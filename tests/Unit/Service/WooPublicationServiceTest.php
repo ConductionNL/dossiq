@@ -106,7 +106,7 @@ interface WooPublicationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Publication\WithheldListRecorder
  * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
  * @uses \OCA\Dossiq\Service\Assessment\NothingToDisclose
- * @uses \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
 class WooPublicationServiceTest extends TestCase {
 

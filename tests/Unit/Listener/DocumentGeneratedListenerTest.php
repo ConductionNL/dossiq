@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\DocumentGeneratedListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseObjectReference;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Filinq\Event\DocumentGeneratedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Listener\DocumentGeneratedListener
  * @covers \OCA\Dossiq\Service\Support\CaseObjectReference
- * @uses \OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler
+ * @uses \OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler
  */
 class DocumentGeneratedListenerTest extends TestCase {
 

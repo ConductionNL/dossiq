@@ -302,11 +302,9 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @param string $orphans What is left behind when the OIO scope is unsearchable, for the log.
 	 *
 	 * @return ZgwSearchScope|null The OIO register and schema.
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 *  constructor on a value object, not a service call. Injecting it would put a
-	 *  collaborator in four controllers to answer one question about their own config.
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function oioScope(string $orphans): ?ZgwSearchScope {
 		$oioMappingConfig = $this->zgwService->loadMappingConfig('documenten', 'objectinformatieobjecten');
@@ -317,7 +315,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 		// An unsearchable scope answers with an empty page and no error
 		// ({@see ZgwSearchScope}), so the besluit goes and every OIO that
 		// pointed at it survives as an orphan. Name it instead.
-		$oioScope = ZgwSearchScope::fromMapping(mappingConfig: $oioMappingConfig);
+		$oioScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $oioMappingConfig);
 		if ($oioScope === null) {
 			$this->zgwService->getLogger()->error(
 				'brc-005b: objectinformatieobject mapping has no searchable register/schema, '

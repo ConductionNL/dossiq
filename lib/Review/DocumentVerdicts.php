@@ -26,7 +26,7 @@ use OCA\Dossiq\Kernel\Contracts\DocumentVerdictsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments as DocumentTitles;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IL10N;
 use Throwable;
 
@@ -57,7 +57,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 * @param SettingsServiceInterface              $settingsService The settings and OpenRegister access.
 	 * @param WOODocumentAssessmentServiceInterface $assessments     The documents of a case under review.
 	 * @param DocumentTitles               $titles          The title of a document.
-	 * @param WooRefusalGrounds            $grounds         The label of a cited ground.
+	 * @param DisclosureRefusalGrounds            $grounds         The label of a cited ground.
 	 * @param IL10N                        $l10n            The translations.
 	 *
 	 * @return void
@@ -66,7 +66,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly WOODocumentAssessmentServiceInterface $assessments,
 		private readonly DocumentTitles $titles,
-		private readonly WooRefusalGrounds $grounds,
+		private readonly DisclosureRefusalGrounds $grounds,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()

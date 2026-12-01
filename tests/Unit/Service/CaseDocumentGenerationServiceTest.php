@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\Flow\RetiredTemplateSyntax;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TemplateLibraryService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;

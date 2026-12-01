@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\Registrar\WooListenerRegistrar;
 use OCA\Dossiq\Listener\WooReportsInitialStateListener;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Listener\WooReportsInitialStateListener
  * @covers \OCA\Dossiq\Listener\Registrar\WooListenerRegistrar
- * @covers \OCA\Dossiq\Woo\WooReportSwitches
+ * @covers \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  *
  * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
  */
@@ -80,7 +80,7 @@ class WooReportsInitialStateListenerTest extends TestCase {
 
 		$listener = new WooReportsInitialStateListener(
 			initialState: $initialState,
-			switches: new WooReportSwitches(appConfig: $appConfig, groupManager: $groups, userSession: $session),
+			switches: new DisclosureReportSwitches(appConfig: $appConfig, groupManager: $groups, userSession: $session),
 		);
 		$listener->handle($event ?? new BeforeTemplateRenderedEvent(true, new TemplateResponse('dossiq', 'index')));
 
@@ -93,7 +93,7 @@ class WooReportsInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAReaderIsOfferedTheThroughputWhileItIsOn(): void {
-		$on = [WooReportSwitches::THROUGHPUT => 'true', WooReportSwitches::READERS => 'woo-leiding'];
+		$on = [DisclosureReportSwitches::THROUGHPUT => 'true', DisclosureReportSwitches::READERS => 'woo-leiding'];
 
 		$this->assertSame(['throughput' => false, 'parties' => false], $this->provided(stored: [], uid: 'lead'));
 		$this->assertSame(['throughput' => false, 'parties' => false], $this->provided(stored: $on, uid: 'reviewer-a'));
@@ -107,11 +107,14 @@ class WooReportsInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePartiesReportIsOfferedWhileItIsOn(): void {
-		$on = [WooReportSwitches::PARTIES => 'true'];
+		$on = [DisclosureReportSwitches::PARTIES => 'true'];
 
 		$this->assertSame(['throughput' => false, 'parties' => true], $this->provided(stored: $on, uid: 'reviewer-a'));
 		$this->assertSame(['throughput' => false, 'parties' => false], $this->provided(stored: $on, uid: null));
-		$this->assertSame(['throughput' => false, 'parties' => false], $this->provided(stored: [WooReportSwitches::PARTIES => 'false'], uid: 'reviewer-a'));
+		$this->assertSame(
+			expected: ['throughput' => false, 'parties' => false],
+			actual: $this->provided(stored: [DisclosureReportSwitches::PARTIES => 'false'], uid: 'reviewer-a')
+		);
 	}//end testThePartiesReportIsOfferedWhileItIsOn()
 
 	/**
@@ -120,7 +123,7 @@ class WooReportsInitialStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyDossiqsOwnLoggedInPageIsTouched(): void {
-		$on = [WooReportSwitches::THROUGHPUT => 'true', WooReportSwitches::READERS => 'woo-leiding'];
+		$on = [DisclosureReportSwitches::THROUGHPUT => 'true', DisclosureReportSwitches::READERS => 'woo-leiding'];
 
 		$this->assertSame('not provided', $this->provided(stored: $on, uid: 'lead', event: new BeforeTemplateRenderedEvent(true, new TemplateResponse('files', 'index'))));
 		$this->assertSame('not provided', $this->provided(stored: $on, uid: 'lead', event: new BeforeTemplateRenderedEvent(false, new TemplateResponse('dossiq', 'index'))));

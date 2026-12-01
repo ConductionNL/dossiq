@@ -52,8 +52,8 @@ use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
 use OCP\AppFramework\Http;
@@ -71,12 +71,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\TermijnController
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\DeadlineExtensionService
- * @uses \OCA\Dossiq\Service\TermijnTimerService
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
+ * @uses \OCA\Dossiq\Service\TermTimerService
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Tests\Support\PhpInputStream
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Termijn\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  * @uses \OCA\Dossiq\Service\ExtensionRun
  */
 class TermijnControllerContractTest extends TestCase {
@@ -93,9 +93,9 @@ class TermijnControllerContractTest extends TestCase {
 	/**
 	 * The termijn service.
 	 *
-	 * @var TermijnService|MockObject
+	 * @var TermService|MockObject
 	 */
-	private TermijnService $term;
+	private TermService $term;
 
 	/**
 	 * The pause service.
@@ -141,7 +141,7 @@ class TermijnControllerContractTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->term = $this->createMock(TermijnService::class);
+		$this->term = $this->createMock(originalClassName: TermService::class);
 		$this->pause = $this->createMock(DeadlinePauseService::class);
 		$this->extension = $this->createMock(DeadlineExtensionService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -395,7 +395,7 @@ class TermijnControllerContractTest extends TestCase {
 			extension: new DeadlineExtensionService(
 				termService: $this->term,
 				dates: $this->caseDates(),
-				timerService: new TermijnTimerService(
+				timerService: new TermTimerService(
 					settingsService: $settings,
 					logger: $this->logger,
 					dates: $this->caseDates(),

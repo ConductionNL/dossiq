@@ -25,7 +25,7 @@ use OCA\Dossiq\Review\ReviewSummary;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,7 +83,7 @@ final class ReviewSummaryTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$documents = $this->createMock(originalClassName: WooCaseDocuments::class);
+		$documents = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
 		$documents->method('idsFor')->with('case-1')->willReturn(['d1', 'd2', 'd3']);
 
 		$pages = $this->createMock(originalClassName: PagesSeen::class);

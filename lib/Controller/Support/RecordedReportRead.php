@@ -32,8 +32,8 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
-use OCA\Dossiq\Kernel\Contracts\WooReportReadLogInterface;
-use OCA\Dossiq\Kernel\Contracts\WooThroughputReportInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureReportReadLogInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureThroughputReportInterface;
 
 /**
  * One read of the report, recorded before it is answered.
@@ -51,15 +51,15 @@ class RecordedReportRead {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooThroughputReportInterface     $report  The throughput report.
-	 * @param WooReportReadLogInterface        $readLog The read log on the audit trail.
+	 * @param DisclosureThroughputReportInterface     $report  The throughput report.
+	 * @param DisclosureReportReadLogInterface        $readLog The read log on the audit trail.
 	 * @param CaseDateNormaliserInterface|null $dates   Reads a moment as the tenant's calendar date.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly WooThroughputReportInterface $report,
-		private readonly WooReportReadLogInterface $readLog,
+		private readonly DisclosureThroughputReportInterface $report,
+		private readonly DisclosureReportReadLogInterface $readLog,
 		private readonly ?CaseDateNormaliserInterface $dates = null,
 	) {
 	}//end __construct()

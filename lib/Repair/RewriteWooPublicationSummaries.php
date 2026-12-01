@@ -8,7 +8,7 @@
  * (and into its `description` when the decision had no explanation). The
  * public site shows the summary under the publication's title, so a resident
  * read a code. New decisions name the request by the case's title
- * ({@see WooPublicationSummary::forTitle()}); this step gives the rows
+ * ({@see DisclosurePublicationSummary::forTitle()}); this step gives the rows
  * written before that fix the same words.
  *
  * Two kinds of row, one rule:
@@ -44,7 +44,7 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Woo\WooPublicationSummary;
+use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -193,7 +193,7 @@ class RewriteWooPublicationSummaries implements IRepairStep {
 	 *
 	 * @return array<string, string> The changes.
 	 *
-	 * The wording comes from {@see WooPublicationSummary::forTitle()}, the one
+	 * The wording comes from {@see DisclosurePublicationSummary::forTitle()}, the one
 	 * place it lives, so a repaired row and a new one cannot come to read
 	 * differently.
 	 *
@@ -205,7 +205,7 @@ class RewriteWooPublicationSummaries implements IRepairStep {
 			return [];
 		}
 
-		$summary = (new WooPublicationSummary())->forTitle(caseTitle: $this->titleOf(caseId: strtolower($match[1])));
+		$summary = (new DisclosurePublicationSummary())->forTitle(caseTitle: $this->titleOf(caseId: strtolower($match[1])));
 
 		$changes = [];
 		foreach ($fields as $field) {

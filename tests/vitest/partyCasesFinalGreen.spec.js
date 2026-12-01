@@ -8,12 +8,10 @@
  * @spec openspec/specs/party-pages/spec.md#requirement-a-case-pill-takes-its-status-types-colour
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages
+const pages = expandedManifest().pages
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s Zaken card', (pageId) => {
 	it('colours a case by its status type\'s colour', () => {

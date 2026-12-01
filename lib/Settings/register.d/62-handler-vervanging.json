@@ -11,7 +11,7 @@
       "substitution": {
         "slug": "substitution",
         "icon": "AccountSwitchOutline",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "searchable": false,
         "title": "Substitution",
         "authorization": {
@@ -55,6 +55,19 @@
             "subject": {
               "nl": "Je bent geregistreerd als waarnemer voor {{absentee}}",
               "en": "You have been registered as waarnemer for {{absentee}}"
+            }
+          },
+          "substitutionRegisteredForAbsentee": {
+            "_note": "A coordinator who registers a waarnemer for an absent handler tells both (handler-vervanging-waarneming, 'Coordinator registers a substitution on behalf of an absent handler'). The rule above reaches the substitute; this one reaches the absentee, and RegisteredOnBehalfRecipients names them only when createdBy is someone else, so a handler registering their own cover is not told what they just did.",
+            "trigger": {"type": "created"},
+            "enabled": true,
+            "channels": ["nc-notification"],
+            "recipients": [
+              {"kind": "expression", "resolver": "OCA\\Dossiq\\Service\\Substitution\\RegisteredOnBehalfRecipients"}
+            ],
+            "subject": {
+              "nl": "{{substitute}} neemt je werk waar van {{startDate}} tot en met {{endDate}}",
+              "en": "{{substitute}} stands in for you from {{startDate}} to {{endDate}}"
             }
           }
         }

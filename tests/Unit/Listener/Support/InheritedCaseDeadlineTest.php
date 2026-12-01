@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Listener\Support\InheritedCaseDeadline;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -111,7 +111,7 @@ class InheritedCaseDeadlineTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCalendarRollsTheEnd(): void {
-		$timers = $this->createMock(originalClassName: TermijnTimerServiceInterface::class);
+		$timers = $this->createMock(originalClassName: TermTimerServiceInterface::class);
 		$timers->expects($this->once())->method('rollTermEndFor')
 			->with($this->callback(callback: static fn (DateTimeImmutable $d): bool => $d->format('Y-m-d') === '2026-12-26'))
 			->willReturn(new DateTimeImmutable('2026-12-28'));

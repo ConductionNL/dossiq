@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Review;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\RecallSamplesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -59,7 +59,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 * @param DocumentRelevance $reviews The relevance of each document.
-	 * @param WooCaseDocumentsInterface $caseDocuments The documents on a case.
+	 * @param DisclosureCaseDocumentsInterface $caseDocuments The documents on a case.
 	 * @param ReviewBatches $batches The batch the sample is judged in.
 	 * @param ReviewDepth $depth The seeded draw.
 	 * @param StoppingRules $rules The case's stopping rule.
@@ -74,7 +74,7 @@ class RecallSamples implements RecallSamplesInterface {
 	public function __construct(
 		SettingsServiceInterface $settingsService,
 		private readonly DocumentRelevance $reviews,
-		private readonly WooCaseDocumentsInterface $caseDocuments,
+		private readonly DisclosureCaseDocumentsInterface $caseDocuments,
 		private readonly ReviewBatches $batches,
 		private readonly ReviewDepth $depth,
 		private readonly StoppingRules $rules,

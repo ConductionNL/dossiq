@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Status;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use Psr\Log\LoggerInterface;
@@ -177,7 +177,7 @@ class StatusDwellTimer {
 	private function dwellSla(int $maximumDwell): array {
 		return [
 			'value' => $maximumDwell,
-			'unit' => TermijnTimerService::UNIT_BUSINESS_DAYS,
+			'unit' => TermTimerService::UNIT_BUSINESS_DAYS,
 		];
 	}//end dwellSla()
 
@@ -193,7 +193,7 @@ class StatusDwellTimer {
 			[
 				'trigger' => 'slaBreached',
 				'offset' => 0,
-				'offsetUnit' => TermijnTimerService::UNIT_BUSINESS_DAYS,
+				'offsetUnit' => TermTimerService::UNIT_BUSINESS_DAYS,
 				'notifyRole' => ['handler'],
 				'escalateToRole' => [],
 				'priority' => 'medium',
@@ -304,7 +304,7 @@ class StatusDwellTimer {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function engine(): ?object {
-		return $this->settingsService->getOpenRegisterClass(TermijnTimerService::ENGINE_CLASS);
+		return $this->settingsService->getOpenRegisterClass(TermTimerService::ENGINE_CLASS);
 	}//end engine()
 
 	/**

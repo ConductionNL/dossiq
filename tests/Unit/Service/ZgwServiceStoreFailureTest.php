@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
@@ -136,9 +137,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 		$mappings->method('getMapping')->willReturn(['sourceRegister' => '5', 'sourceSchema' => '50']);
 
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body]
-		);
+		));
 
 		$notifications = $this->createMock(NotificatieService::class);
 		$notifications->method('publish')->willReturnCallback(
@@ -188,7 +189,10 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			zgwApi: 'zaken',
 			resource: 'zaken',
-			uuid: 'z-1'
+			uuid: 'z-1',
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
 		);
 
 		return [$response->getStatus(), $response->getData()];
@@ -277,7 +281,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 
 		$this->assertSame(404, $absent->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
 		$this->assertSame(503, $down->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(404, $absent->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(503, $down->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
+		$absentAnswer = $absent->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(expected: 404, actual: $absentAnswer->getStatus());
+		$downAnswer = $down->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(expected: 503, actual: $downAnswer->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

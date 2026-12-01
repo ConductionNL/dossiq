@@ -59,9 +59,9 @@ use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarAuditTrailInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
@@ -214,7 +214,7 @@ use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeclaredAccessExceptionsInterface;
-use OCA\Dossiq\Kernel\Contracts\DeelzaakServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadReportInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadSeedDataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
@@ -426,8 +426,8 @@ use OCA\Dossiq\Kernel\Contracts\StatusTypePaletteInterface;
 use OCA\Dossiq\Kernel\Contracts\StoredDecisionTablesInterface;
 use OCA\Dossiq\Kernel\Contracts\StufIntegriqBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieRegisterExporterInterface;
-use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantRegisterExporterInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\RaiseDecisionHandlerInterface;
@@ -446,9 +446,9 @@ use OCA\Dossiq\Kernel\Contracts\TenantOnboardingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantQuotaServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnNotificationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\TermsEndingFirstInterface;
 use OCA\Dossiq\Kernel\Contracts\TermStatusClockInterface;
@@ -473,7 +473,7 @@ use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowTemplateFlowMigratorInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkQueueServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZaakdossierServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseDocumentsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwJwtValidatorInterface;
@@ -506,13 +506,13 @@ use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\Assistant\CaseAssistantService;
 use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
-use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTimer;
-use OCA\Dossiq\Service\Beschikking\BezwaarArchiveTrigger;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\CommitteeDelegationService;
-use OCA\Dossiq\Service\Bezwaar\DecisionService;
-use OCA\Dossiq\Service\Bezwaar\HearingService;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTimer;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionPeriodArchiveTrigger;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
+use OCA\Dossiq\Service\Objection\DecisionService;
+use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
@@ -552,7 +552,7 @@ use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
@@ -737,11 +737,11 @@ use OCA\Dossiq\Service\Status\StatusDeclarations;
 use OCA\Dossiq\Service\Stuf\NeedsInputDispatcher;
 use OCA\Dossiq\Service\Stuf\StufIntegriqBridge;
 use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
-use OCA\Dossiq\Service\Subsidie\BewijsstukService;
-use OCA\Dossiq\Service\Subsidie\SubsidieRegisterExporter;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
-use OCA\Dossiq\Service\Subsidie\InterimReportSteps;
-use OCA\Dossiq\Service\Subsidie\VaststellingService;
+use OCA\Dossiq\Service\Grant\BewijsstukService;
+use OCA\Dossiq\Service\Grant\GrantRegisterExporter;
+use OCA\Dossiq\Service\Grant\GrantService;
+use OCA\Dossiq\Service\Grant\InterimReportSteps;
+use OCA\Dossiq\Service\Grant\VaststellingService;
 use OCA\Dossiq\Service\Substitution\CoveredWork;
 use OCA\Dossiq\Service\Support\CaseAssigneeWriter;
 use OCA\Dossiq\Service\Support\CaseObjectReference;
@@ -763,12 +763,12 @@ use OCA\Dossiq\Service\Term\DependentTermOffer;
 use OCA\Dossiq\Service\Term\FirstResponseOutcome;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\Term\TermStatusClock;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\ExtensionNotice;
-use OCA\Dossiq\Service\Termijn\NoticeOfDefaultRows;
-use OCA\Dossiq\Service\Termijn\PenaltyPaymentRows;
-use OCA\Dossiq\Service\Termijn\TermEndRoll;
-use OCA\Dossiq\Service\Termijn\TermsEndingFirst;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\ExtensionNotice;
+use OCA\Dossiq\Service\Term\NoticeOfDefaultRows;
+use OCA\Dossiq\Service\Term\PenaltyPaymentRows;
+use OCA\Dossiq\Service\Term\TermEndRoll;
+use OCA\Dossiq\Service\Term\TermsEndingFirst;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCA\Dossiq\Service\Transfer\TransferredCaseFollow;
@@ -783,31 +783,31 @@ use OCA\Dossiq\Service\Transitions\SetStatusHandler;
 use OCA\Dossiq\Service\Transitions\RaiseDecisionHandler;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
 use OCA\Dossiq\Service\Transitions\SuspendTermHandler;
-use OCA\Dossiq\Service\Vth\LhsMatrixDecisionTableMigrator;
-use OCA\Dossiq\Service\Vth\LhsRecommendationService;
+use OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\CaseFileCollector;
-use OCA\Dossiq\Service\Zaakdossier\DeclaredAccessExceptions;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionRule;
-use OCA\Dossiq\Service\Zaakdossier\DocumentAccessExceptionWriter;
-use OCA\Dossiq\Service\Zaakdossier\DocumentApprovalClearance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCaseWriteGuard;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCopier;
-use OCA\Dossiq\Service\Zaakdossier\DocumentIntegrityVerifier;
-use OCA\Dossiq\Service\Zaakdossier\DocumentJoinHoming;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
-use OCA\Dossiq\Service\Zaakdossier\DocumentWriteGate;
-use OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler;
-use OCA\Dossiq\Service\Zaakdossier\DossierZipExporter;
-use OCA\Dossiq\Service\Zaakdossier\FileDocumentLookup;
-use OCA\Dossiq\Service\Zaakdossier\GeneratedDocumentFiler;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\Zaakdossier\LinkedDocumentsReader;
-use OCA\Dossiq\Service\Zaakdossier\MailPartiesReport;
-use OCA\Dossiq\Service\Zaakdossier\RestrictedDocumentReaders;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\CaseFileCollector;
+use OCA\Dossiq\Service\CaseDocuments\DeclaredAccessExceptions;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
+use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentApprovalClearance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCopier;
+use OCA\Dossiq\Service\CaseDocuments\DocumentIntegrityVerifier;
+use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentWriteGate;
+use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
+use OCA\Dossiq\Service\CaseDocuments\DossierZipExporter;
+use OCA\Dossiq\Service\CaseDocuments\FileDocumentLookup;
+use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocuments\LinkedDocumentsReader;
+use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
+use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync;
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler;
 use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
@@ -880,9 +880,9 @@ final class ContractBindings {
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
 		BewijsstukServiceInterface::class => BewijsstukService::class,
-		BezwaarArchiveTimerInterface::class => BezwaarArchiveTimer::class,
-		BezwaarArchiveTriggerInterface::class => BezwaarArchiveTrigger::class,
-		BezwaarAuditTrailInterface::class => BezwaarAuditTrail::class,
+		ObjectionPeriodArchiveTimerInterface::class => ObjectionPeriodArchiveTimer::class,
+		ObjectionPeriodArchiveTriggerInterface::class => ObjectionPeriodArchiveTrigger::class,
+		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
 		BezwaarDecisionDelegationServiceInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
 		BoundFormsCheckInterface::class => BoundFormsCheck::class,
@@ -1036,7 +1036,7 @@ final class ContractBindings {
 		DecisionLetterInterface::class => DecisionLetter::class,
 		DecisionServiceInterface::class => DecisionService::class,
 		DeclaredAccessExceptionsInterface::class => DeclaredAccessExceptions::class,
-		DeelzaakServiceInterface::class => DeelzaakService::class,
+		SubCaseServiceInterface::class => SubCaseService::class,
 		DemoCaseloadReportInterface::class => DemoCaseloadReport::class,
 		DemoCaseloadSeedDataServiceInterface::class => DemoCaseloadSeedDataService::class,
 		DemoDataServiceInterface::class => DemoDataService::class,
@@ -1247,8 +1247,8 @@ final class ContractBindings {
 		StoredDecisionTablesInterface::class => StoredDecisionTables::class,
 		StufIntegriqBridgeInterface::class => StufIntegriqBridge::class,
 		StufRegisterAccessInterface::class => StufRegisterAccess::class,
-		SubsidieRegisterExporterInterface::class => SubsidieRegisterExporter::class,
-		SubsidieServiceInterface::class => SubsidieService::class,
+		GrantRegisterExporterInterface::class => GrantRegisterExporter::class,
+		GrantServiceInterface::class => GrantService::class,
 		SubstitutionAuditServiceInterface::class => SubstitutionAuditService::class,
 		SubstitutionServiceInterface::class => SubstitutionService::class,
 		RaiseDecisionHandlerInterface::class => RaiseDecisionHandler::class,
@@ -1270,9 +1270,9 @@ final class ContractBindings {
 		TermResolutionInterface::class => TermResolution::class,
 		TermStatusClockInterface::class => TermStatusClock::class,
 		TermToolsInterface::class => TermTools::class,
-		TermijnNotificationServiceInterface::class => TermijnNotificationService::class,
-		TermijnServiceInterface::class => TermijnService::class,
-		TermijnTimerServiceInterface::class => TermijnTimerService::class,
+		TermNotificationServiceInterface::class => TermNotificationService::class,
+		TermServiceInterface::class => TermService::class,
+		TermTimerServiceInterface::class => TermTimerService::class,
 		TermsEndingFirstInterface::class => TermsEndingFirst::class,
 		TimelineKindsInterface::class => TimelineKinds::class,
 		TranscriptionServiceInterface::class => TranscriptionService::class,
@@ -1294,7 +1294,7 @@ final class ContractBindings {
 		WorkflowDefinitionServiceInterface::class => WorkflowDefinitionService::class,
 		WorkflowLifecycleGuardInterface::class => WorkflowLifecycleGuard::class,
 		WorkflowTemplateFlowMigratorInterface::class => WorkflowTemplateFlowMigrator::class,
-		ZaakdossierServiceInterface::class => ZaakdossierService::class,
+		CaseDocumentsServiceInterface::class => CaseDocumentsService::class,
 		ZgwBusinessRulesServiceInterface::class => ZgwBusinessRulesService::class,
 		ZgwDocumentServiceInterface::class => ZgwDocumentService::class,
 		ZgwJwtValidatorInterface::class => ZgwJwtValidator::class,

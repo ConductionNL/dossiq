@@ -4,7 +4,7 @@
  * Test stub for OCA\OpenRegister\Db\FlowTimer.
  *
  * Only the surface dossiq reads: the timer's uuid, its owning app id and
- * its metadata (where TermijnTimerService parks the instance binding the
+ * its metadata (where TermTimerService parks the instance binding the
  * fired-listener resolves). Self-skips when the real class is present.
  *
  * SPDX-License-Identifier: EUPL-1.2

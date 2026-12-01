@@ -23,8 +23,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\ZaakdossierService;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +46,7 @@ class CaseCompletenessTest extends TestCase {
 		return new CaseCompleteness(
 			cases: $this->createMock(CaseStatusStore::class),
 			caseTypes: $this->createMock(CaseTypeResolver::class),
-			dossier: $this->createMock(ZaakdossierService::class),
+			dossier: $this->createMock(CaseDocumentsService::class),
 			reader: $this->createMock(InformatieobjectReader::class),
 		);
 	}//end service()
@@ -234,7 +234,7 @@ class CaseCompletenessTest extends TestCase {
 	public function testForCaseReadsTheCaseTypeAndTheReadableDocuments(): void {
 		$cases     = $this->createMock(CaseStatusStore::class);
 		$caseTypes = $this->createMock(CaseTypeResolver::class);
-		$dossier   = $this->createMock(ZaakdossierService::class);
+		$dossier   = $this->createMock(CaseDocumentsService::class);
 		$reader    = $this->createMock(InformatieobjectReader::class);
 		$user      = $this->createMock(IUser::class);
 		$doc       = ['id' => 'd1', 'bestandsnaam' => 'machtiging.pdf', 'informatieobjecttype' => 'machtiging'];

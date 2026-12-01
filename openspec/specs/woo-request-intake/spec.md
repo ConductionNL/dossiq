@@ -6,7 +6,7 @@ How a Woo request enters dossiq: one intake service (`WooRequestIntake`) opens e
 ## Requirements
 
 ### Requirement: The Woo request keeps what kind of documents and which requester (REQ-SWS-010)
-`WooRequestForm` MUST accept the optional fields `documentSoorten` (a list of `besluiten`,
+`DisclosureRequestForm` MUST accept the optional fields `documentSoorten` (a list of `besluiten`,
 `rapporten`, `correspondentie`, `alles`), `toelichting`, `verzoekerNaam`, `verzoekerEmail` and
 `verzoekerType` (`burger`, `journalist`, `organisatie`), and MUST keep them on `case.wooRequest`.
 The requester fields MUST also fill the Woo case type's intake properties of the same name. A

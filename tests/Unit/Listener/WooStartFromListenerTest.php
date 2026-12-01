@@ -33,7 +33,7 @@ use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MakesCaseReviewerAccess;
-use OCA\Dossiq\Woo\WooSearchPlans;
+use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Listener\WooStartFromListener
- * @uses   \OCA\Dossiq\Woo\WooSearchPlans
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureSearchPlans
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\Access\CaseReviewerAccess
@@ -77,7 +77,15 @@ class WooStartFromListenerTest extends TestCase {
 		$slugs = $this->createMock(ObjectSchemaSlugResolver::class);
 		$slugs->method('resolveFromPayload')->willReturnCallback(fn (): string => $this->slug);
 
-		return new WooStartFromListener(plans: new WooSearchPlans(settingsService: $settings, templates: $this->createMock(RecordTemplateReader::class), access: $this->caseReviewerAccessOver($settings)), slugResolver: $slugs, logger: $this->createMock(LoggerInterface::class));
+		return new WooStartFromListener(
+			plans: new DisclosureSearchPlans(
+				settingsService: $settings,
+				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
+				access: $this->caseReviewerAccessOver(settings: $settings)
+			),
+			slugResolver: $slugs,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 	}//end listener()
 
 	/**

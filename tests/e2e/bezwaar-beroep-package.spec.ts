@@ -166,7 +166,15 @@ test.describe('The bezwaar case type comes from its package', () => {
 		await expect(row.first(), 'the case type list offers Bezwaar').toBeVisible({
 			timeout: PAGE_LOAD_MS,
 		})
-		await row.first().getByText(BEZWAAR.title, { exact: true }).first().click()
+		// A row that opens its record carries a link over the whole row, which
+		// takes the click from the title under it; follow that link when present
+		// (helpers/nav.ts does the same).
+		const link = row.first().getByTestId('cn-row-link')
+		if ((await link.count()) > 0) {
+			await link.first().click()
+		} else {
+			await row.first().getByText(BEZWAAR.title, { exact: true }).first().click()
+		}
 		await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, {
 			timeout: PAGE_LOAD_MS,
 		})

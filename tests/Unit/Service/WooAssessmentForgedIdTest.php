@@ -17,7 +17,7 @@ use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +32,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  */
@@ -84,7 +84,7 @@ class WooAssessmentForgedIdTest extends TestCase {
 			$session,
 			$logger,
 			null,
-			new WooRefusalGrounds(settingsService: $settings, logger: $logger),
+			new DisclosureRefusalGrounds(settingsService: $settings, logger: $logger),
 			reviewerAccess: $this->createMock(CaseReviewerAccess::class),
 		);
 

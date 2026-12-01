@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 
 use OCA\Dossiq\BackgroundJob\DeadlineNotificationDispatchJob;
-use OCA\Dossiq\Service\TermijnNotificationService;
+use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
@@ -85,7 +85,7 @@ class DeadlineNotificationDispatchJobGoldenTest extends TestCase {
 	 * @return DeadlineNotificationDispatchJob
 	 */
 	private function jobFor(bool $fails): DeadlineNotificationDispatchJob {
-		$service = $this->createMock(TermijnNotificationService::class);
+		$service = $this->createMock(originalClassName: TermNotificationService::class);
 		$service->method('sendTermijnNotification')->willReturnCallback(
 			function (...$args) use ($fails): array {
 				$this->events[] = 'send ' . json_encode($args);

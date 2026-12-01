@@ -45,7 +45,7 @@ use OCA\Dossiq\Controller\LhsController;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\LhsLookupService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
-use OCA\Dossiq\Service\Vth\LhsRecommendationService;
+use OCA\Dossiq\Service\Enforcement\LhsRecommendationService;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;

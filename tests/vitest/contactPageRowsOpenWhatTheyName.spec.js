@@ -16,9 +16,10 @@ import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactMomentDetailDialog from '../../src/dialogs/ContactMomentDetailDialog.vue'
 import { documentUrlOfDispatch, openDocumentOfDispatch } from '../../src/utils/contactDocuments.js'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = expandedManifest()
 const PAGES = ['ContactDetail', 'OrganisationDetail']
 
 /**

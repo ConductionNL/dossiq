@@ -35,7 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 
 /**

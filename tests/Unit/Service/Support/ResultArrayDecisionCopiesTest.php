@@ -30,8 +30,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use ArrayObject;
 use JsonSerializable;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
 use OCA\Dossiq\Service\Obligations\ObligationService;
 use OCA\Dossiq\Service\WorkflowStepAuthorizationResolver;
 use PHPUnit\Framework\TestCase;
@@ -42,8 +42,8 @@ use stdClass;
 /**
  * Every copy answers the same array for the same result.
  *
- * @covers \OCA\Dossiq\Service\Beschikking\BeschikkingRepository
- * @covers \OCA\Dossiq\Service\Beschikking\MandaatVerifier
+ * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
+ * @covers \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
  * @covers \OCA\Dossiq\Service\Obligations\ObligationService
  * @covers \OCA\Dossiq\Service\WorkflowStepAuthorizationResolver
  *
@@ -58,7 +58,7 @@ class ResultArrayDecisionCopiesTest extends TestCase {
 	 */
 	public static function cases(): array {
 		$classes = [
-			BeschikkingRepository::class,
+			DecisionDocumentRepository::class,
 			MandaatVerifier::class,
 			ObligationService::class,
 			WorkflowStepAuthorizationResolver::class,

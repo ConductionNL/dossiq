@@ -217,6 +217,8 @@ class ZtcController extends ZgwController {
 			$this->request,
 			self::ZGW_API,
 			$resource,
+			caseClosed: null,
+			hasForceer: true,
 			parentCaseTypeDraft: $parentCaseTypeDraft
 		);
 
@@ -358,7 +360,9 @@ class ZtcController extends ZgwController {
 			$resource,
 			$uuid,
 			$isPatch,
-			$parentZtDraft
+			$parentZtDraft,
+			null,
+			true
 		);
 
 		return $this->presented(resource: $resource, response: $response);
@@ -394,7 +398,9 @@ class ZtcController extends ZgwController {
 			self::ZGW_API,
 			$resource,
 			$uuid,
-			$parentZtDraft
+			$parentZtDraft,
+			null,
+			true
 		);
 	}//end destroy()
 

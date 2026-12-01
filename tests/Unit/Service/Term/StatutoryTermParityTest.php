@@ -51,12 +51,12 @@ use OCA\Dossiq\Service\DeadlineReportingService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\WOOAnonymisationAssistService;
 use OCA\Dossiq\Service\WOODeadlineService;
@@ -80,8 +80,8 @@ use Psr\Log\NullLogger;
  * REQ-WTO-003: the term behaves as opencatalogi's did.
  *
  * @covers \OCA\Dossiq\Service\DeadlineReportingService
- * @uses \OCA\Dossiq\Service\Termijn\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Termijn\TermOutcome
+ * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
+ * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Controller\DeadlineReportingController
  * @uses \OCA\Dossiq\Controller\WOOAssessmentController
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -90,17 +90,17 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Service\InformationRequestService
  * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\WOODeadlineService
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
- * @uses \OCA\Dossiq\Service\Termijn\TermDashboardFigures
+ * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
  * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
  * @uses \OCA\Dossiq\Service\InformationRequestRun
  * @uses \OCA\Dossiq\Service\PauseRegistrationRun
- * @uses \OCA\Dossiq\Service\Termijn\TermLookups
+ * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
@@ -129,16 +129,16 @@ class StatutoryTermParityTest extends TestCase {
 	/**
 	 * The term store, stateful over {@see $terms}.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The engine timers, with a roll that leaves a weekday where it is.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * Seed one running statutory term received 5 October 2026, ending 2 November.
@@ -161,7 +161,7 @@ class StatutoryTermParityTest extends TestCase {
 		];
 		$this->events = [];
 
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->termService->method('instancesForCase')->willReturnCallback(
 			fn (string $caseId): array => array_values(
 				array_filter($this->terms, static fn (array $term): bool => $term['case'] === $caseId)
@@ -190,7 +190,7 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 
-		$this->timers = $this->createMock(TermijnTimerService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 		$this->timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date
 		);
@@ -433,7 +433,7 @@ class StatutoryTermParityTest extends TestCase {
 		return new InformationRequestService(
 			termService: $this->termService,
 			pause: new DeadlinePauseService(termService: $this->termService, timerService: $this->timers),
-			notifications: $this->createMock(TermijnNotificationService::class),
+			notifications: $this->createMock(originalClassName: TermNotificationService::class),
 			terms: $terms,
 			logger: new NullLogger(),
 		);

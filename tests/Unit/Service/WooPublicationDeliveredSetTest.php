@@ -29,7 +29,7 @@ use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
-use OCA\Dossiq\Woo\WooDeliveredSetWriter;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +40,7 @@ use RuntimeException;
  * REQ-WDS-001 and REQ-WDS-002 through OutcomePublisher::publish() and withdraw(), over a real store.
  *
  * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
- * @covers \OCA\Dossiq\Woo\WooDeliveredSetWriter
+ * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
  * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
  *
  * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
@@ -51,7 +51,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
  * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
  * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
- * @uses \OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
 class WooPublicationDeliveredSetTest extends TestCase {
 
@@ -139,7 +139,11 @@ class WooPublicationDeliveredSetTest extends TestCase {
 			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
 			logger: new NullLogger(),
-			caseLedger: new CasePublicationState(settingsService: $settings, logger: new NullLogger(), deliveredSets: new WooDeliveredSetWriter(settings: $settings)),
+			caseLedger: new CasePublicationState(
+				settingsService: $settings,
+				logger: new NullLogger(),
+				deliveredSets: new DisclosureDeliveredSetWriter(settings: $settings)
+			),
 		);
 	}//end service()
 
@@ -173,7 +177,12 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->assertSame('doc-3-red', $set['items'][2]['deliveredRef']);
 		$this->assertSame('doc-3', $set['items'][2]['originalRef']);
 		$this->assertSame(hash('sha256', 'gelakte versie'), $set['items'][2]['sha256']);
-		$this->assertSame((new WooDeliveredSetWriter(settings: $this->createMock(SettingsService::class)))->setHash(items: $set['items']), $set['setHash']);
+		$this->assertSame(
+			expected: (
+				new DisclosureDeliveredSetWriter(settings: $this->createMock(originalClassName: SettingsService::class))
+			)->setHash(items: $set['items']),
+			actual: $set['setHash']
+		);
 	}//end testAPublishWritesAFrozenSet()
 
 	/**

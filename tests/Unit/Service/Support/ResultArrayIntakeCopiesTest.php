@@ -35,7 +35,7 @@ use JsonSerializable;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard;
 use OCA\Dossiq\Service\CaseTypeStore;
-use OCA\Dossiq\Service\Deelzaak\SubCaseDeriver;
+use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
 use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\FormsIntakeService;
@@ -53,7 +53,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\Advice\AdviceRepository
  * @covers \OCA\Dossiq\Service\Bulk\CaseTypeVersionGuard
  * @covers \OCA\Dossiq\Service\CaseTypeStore
- * @covers \OCA\Dossiq\Service\Deelzaak\SubCaseDeriver
+ * @covers \OCA\Dossiq\Service\SubCase\SubCaseDeriver
  * @covers \OCA\Dossiq\Service\Email\UnmatchedMailIntake
  * @covers \OCA\Dossiq\Service\Intake\IntakeSourceRecords
  * @covers \OCA\Dossiq\Service\FormsIntakeService

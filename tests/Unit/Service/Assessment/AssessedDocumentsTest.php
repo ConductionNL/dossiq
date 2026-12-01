@@ -26,9 +26,9 @@ use OCA\Dossiq\Service\Assessment\AssessedDocuments;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -44,9 +44,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
@@ -141,7 +141,7 @@ class AssessedDocumentsTest extends TestCase {
 			settingsService: $settings,
 			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
-			caseDocuments: new WooCaseDocuments(
+			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $this->createMock(IRootFolder::class),
 				logger: new NullLogger(),

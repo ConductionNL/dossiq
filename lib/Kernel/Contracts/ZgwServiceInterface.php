@@ -329,16 +329,15 @@ interface ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   — ZGW scope flags from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleCreate(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		?bool $caseClosed,
+		bool $hasForceer,
 		?bool $parentCaseTypeDraft = null,
 	): JSONResponse;
 
@@ -355,18 +354,17 @@ interface ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — ZGW scope flags from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleDestroy(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
 		string $uuid,
-		?bool $parentZtDraft = null,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		?bool $parentZtDraft,
+		?bool $caseClosed,
+		bool $hasForceer,
 	): JSONResponse;
 
 	/**
@@ -415,19 +413,18 @@ interface ZgwServiceInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   — ZGW scope flags from middleware
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleUpdate(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
 		string $uuid,
-		bool $partial = false,
-		?bool $parentZtDraft = null,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		bool $partial,
+		?bool $parentZtDraft,
+		?bool $caseClosed,
+		bool $hasForceer,
 	): JSONResponse;
 
 	/**

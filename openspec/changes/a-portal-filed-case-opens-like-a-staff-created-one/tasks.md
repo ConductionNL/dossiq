@@ -7,7 +7,7 @@
 - [x] 1.3 `SystemCaseStore::write()` applies both; `WooRequestIntake` hands it the announcer
   - Files: lib/Service/Intake/SystemCaseStore.php, lib/Woo/WooRequestIntake.php
 - [x] 1.4 Test through the real caller, `WooRequestIntake::start()`, ending at the real acknowledgement listener
-  - Test: tests/Unit/Woo/PortalFiledCaseOpensLikeAStaffCaseTest.php
+  - Test: tests/Unit/Disclosure/PortalFiledCaseOpensLikeAStaffCaseTest.php
 - [x] 1.6 The case schema grants create to `app:portaliq` (decision 29 Nov 2026, option (a); OpenRegister half openregister#11435, `runForOrganisationAsApp`), create only
   - Files: lib/Settings/register.d/99-case-create-by-portaliq.json
   - Test: tests/Unit/Settings/CaseCreateByPortaliqRuleTest.php

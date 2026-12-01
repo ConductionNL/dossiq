@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
  * @uses \OCA\Dossiq\Service\Transitions\GuardResult
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  */
 class DocumentAssessmentGuardRedactedTest extends TestCase {
 

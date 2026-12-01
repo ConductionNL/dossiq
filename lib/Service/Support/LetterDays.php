@@ -9,7 +9,7 @@
  * letter, "15 June 2026" in an English one.
  *
  * It exists so the language travels as an object instead of as a boolean
- * passed to every date. {@see \OCA\Dossiq\Service\Termijn\TermLetters} used to
+ * passed to every date. {@see \OCA\Dossiq\Service\Term\TermLetters} used to
  * thread `$english` through two private helpers, which left each call site
  * deciding the language again and two of them deciding it by omission.
  *

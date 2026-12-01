@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pins the whole timer configuration TermijnTimerService arms, key for key.
+ * Pins the whole timer configuration TermTimerService arms, key for key.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeInterface;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,12 +34,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Golden test of the configurations handed to the engine on arm.
  *
- * @covers \OCA\Dossiq\Service\TermijnTimerService
+ * @covers \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\TermTimerFields
  * @uses \OCA\Dossiq\Service\TimerArmRun
@@ -61,7 +61,7 @@ class TermijnTimerArmGoldenTest extends TestCase {
 		$engine = new FlowTimerEngineFake();
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn($engine);
-		$service = new TermijnTimerService(
+		$service = new TermTimerService(
 			settingsService: $settings,
 			logger: $this->createMock(LoggerInterface::class),
 			dates: $this->caseDates(),

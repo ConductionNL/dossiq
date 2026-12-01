@@ -312,7 +312,7 @@ if ($ncBaseLoaded === false) {
 // Shared in-memory ObjectService fake. Lives in tests/Unit/Fixtures/ so
 // every termijnbewaking + archief-edepot unit test file can resolve
 // `FakeTermijnStore` even when run standalone (previously it sat at the
-// bottom of TermijnServiceTest.php and only loaded if PHPUnit happened
+// bottom of TermServiceTest.php and only loaded if PHPUnit happened
 // to require that file first).
 require_once __DIR__ . '/Unit/Fixtures/FakeTermijnStore.php';
 
@@ -487,7 +487,7 @@ if (class_exists('\\OCA\\Decidiq\\Event\\MeetingRequestedEvent') === false) {
 // SourceRequestedEvent rides it too (webhook-steps-through-integriq): the
 // retired webhook translation asks integriq for a Source by name.
 // DocumentSearchRequestedEvent and DocumentFetchRequestedEvent ride it too
-// (woo-requests-gather-documents-from-sources): WooSources searches and fetches
+// (woo-requests-gather-documents-from-sources): DisclosureSources searches and fetches
 // integriq's Microsoft 365 connection by name.
 // The three StUF-ZDS events ride it too (stuf onto integriq, decision 193):
 // StufIntegriqBridge sends outbound StUF by name.

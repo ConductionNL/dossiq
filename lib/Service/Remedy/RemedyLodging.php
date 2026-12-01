@@ -40,12 +40,12 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\RemedyLodgingInterface;
 use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use Psr\Log\LoggerInterface;
@@ -74,7 +74,7 @@ class RemedyLodging implements RemedyLodgingInterface {
 	 * @param RoleLinkServiceInterface $links           Links the remedy case to the decision by its declared role.
 	 * @param LoggerInterface          $logger          Logger.
 	 * @param CaseDateNormaliser       $dates           The one place a stored date is read.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; without it the term ends on the counted day.
+	 * @param TermTimerService|null $timerService The engine calendar bridge; without it the term ends on the counted day.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -82,7 +82,7 @@ class RemedyLodging implements RemedyLodgingInterface {
 		private readonly RoleLinkServiceInterface $links,
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 

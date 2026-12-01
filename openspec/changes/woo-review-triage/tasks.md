@@ -32,11 +32,11 @@ routes `/api/cases/{id}/review/...`. A case type switches it on with `documentRe
     Open: "create one per document at the gather add" belongs in the add that lane L9 builds
     (`woo-requests-gather-documents-from-sources`). Until then a document without a review reads as unmarked,
     which is the same state the add would write.
-  - Built (pass 3): the gather add (`WooGatherAdd::addPicks()`, landed with
+  - Built (pass 3): the gather add (`DisclosureGatherAdd::addPicks()`, landed with
     `woo-requests-gather-documents-from-sources`) opens one unmarked review per added document through
     `ReviewWrites::openReviews()`, only on a case type with `documentReview.enabled`, keeping a review a document
     already has, and reconciles the case once in the same request (6.2). A review that cannot be written leaves the
-    document added and is logged. Tests: `WooGatherAddTest::testEveryAddedDocumentGetsAnUnmarkedReview`,
+    document added and is logged. Tests: `DisclosureGatherAddTest::testEveryAddedDocumentGetsAnUnmarkedReview`,
     `testACaseTypeWithoutDocumentReviewGetsNoReview`, `testAReviewThatCannotBeWrittenLeavesTheDocumentAdded`
     (red with the call removed), `ReviewWritesTest::testAddedDocumentsEachGetOneUnmarkedReview`,
     `testOnlyACaseTypeWithDocumentReviewOpensReviews`.
@@ -184,8 +184,8 @@ record. OpenRegister refuses a parent that references another schema
   - Partly built (configuration, round 5): `reviewBatch` and `triageRule` (87-document-review.json) carry the
     private block, no hierarchy, versions raised, register 0.20.33; their creators already reconcile the case in
     the same request. Held back on purpose: `documentReview`, `wooExclusion`, `wooSearchPlan`, `wooCollectionQuery`
-    stay public until their writers (`DocumentRelevance::mark`, triage apply, `WooCollection::record`,
-    `WooSearchPlans::record`, `WooCollectionQueries` save) call `CaseReviewerAccess::reconcile()`: RBAC-scoped reads
+    stay public until their writers (`DocumentRelevance::mark`, triage apply, `DisclosureCollection::record`,
+    `DisclosureSearchPlans::record`, `DisclosureCollectionQueries` save) call `CaseReviewerAccess::reconcile()`: RBAC-scoped reads
     would otherwise hide a record from everyone but its author (a plan recorded by a coordinator would read as no
     plan to the gatherer). `wooDeliveredSet` is not on this branch (lane L10).
     Built (pass 2): the four above are private on `development` now, their writers reconciling; `wooDeliveredSet` (lane L10
@@ -207,18 +207,18 @@ record. OpenRegister refuses a parent that references another schema
   create and `OutcomePublisher::publish()`. The repair step of 1.1 does not call it. The
   administrator reconcile route of `woo-request-scoped-access` covers the seven through the same
   method. No background job sets a grant (REQ-WRT-006).
-  - **fails today**: `tests/Unit/Woo/WooAssessmentAccessTest.php`
+  - **fails today**: `tests/Unit/Disclosure/WooAssessmentAccessTest.php`
     `testTheAssigneeIsGrantedEveryCaseRecord`, `testABatchReviewerGetsOnlyTheirBatchAndItsReviews`,
     `testTheDeliveredSetIsNeverGrantedUpdate`, `testNoGrantReachesAnotherCase`,
     `testAGrantTheCallerMayNotSetIsCountedAndNotRetried` (the sharing double throws
     `NotAuthorizedException`, built with `environmentAwareDouble()` from the real signature).
-  - Built (pass 2): `WooDeliveredSetWriter::open()` reconciles the case after the set is stored, so publishing grants the
-    assignee read in the same request (`tests/Unit/Woo/WooDeliveredSetAccessTest.php`). Open: the gather add creates no
+  - Built (pass 2): `DisclosureDeliveredSetWriter::open()` reconciles the case after the set is stored, so publishing grants the
+    assignee read in the same request (`tests/Unit/Disclosure/WooDeliveredSetAccessTest.php`). Open: the gather add creates no
     `documentReview` yet (1.1), so it has nothing of the seven to reconcile.
   - Built (pass 3): the gather add now creates the `documentReview` of each added document and reconciles the case
     after it (`ReviewWrites::openReviews()`, see 1.1). Still open: the Newman folder `scoped` (needs an instance).
   - Through the caller: `DocumentReviewControllerTest::testCreateBatchGrantsTheReviewerTheirReviews`,
-    `testCreateRuleGrantsTheAssignee`; `WooSourcesControllerTest::testTheAddGrantsTheCaseRecords`;
+    `testCreateRuleGrantsTheAssignee`; `DisclosureSourcesControllerTest::testTheAddGrantsTheCaseRecords`;
     `WooPublicationServiceTest::testTheDeliveredSetIsGrantedToTheAssignee`;
     `CreateDocumentReviewsTest::testTheRepairGrantsNothing`.
   - Partly built (decision 182, generic): the batch create, the recall sample batch and the rule create call
@@ -294,13 +294,13 @@ record. OpenRegister refuses a parent that references another schema
   - Round 8, the three records of the collection (6.1, and the rest of (c)). `wooSearchPlan`, `wooExclusion` and
     `wooCollectionQuery` (86-woo-corpus.json, each 1.0.1) carry the private block; woo-verzoek 1.4.7 lists them
     with `readers: assignee`, `assigneeMay: update`; register 0.20.41. Their writers reconcile after a create:
-    `WooSearchPlans::record()` (a new plan only) and `startFrom()`, `WooCollectionQueries::store()`,
-    `WooCollection::record()` (which the exclusion route and the gather add both use). Each read is split:
+    `DisclosureSearchPlans::record()` (a new plan only) and `startFrom()`, `DisclosureCollectionQueries::store()`,
+    `DisclosureCollection::record()` (which the exclusion route and the gather add both use). Each read is split:
     what a person is shown stays under their own access (`planOf()`, `exclusions()`, `forCase()`, and
     `rerun()`, which answers a search over the query's terms), and a rule reads the whole case
     (`planOfCase()` behind `recorded()` and the plan lookup of `record()`; the totals of the collection report
-    and the already-excluded check; the excluded documents in `OutstandingDocuments`). Tests: `WooSearchPlansTest`, `WooCollectionReportTest`,
-    `WooCollectionQueryTest`, per schema over the shipped register
+    and the already-excluded check; the excluded documents in `OutstandingDocuments`). Tests: `DisclosureSearchPlansTest`, `DisclosureCollectionReportTest`,
+    `DisclosureCollectionQueryTest`, per schema over the shipped register
     `CaseTypePrivateRecordAccessTest::testARecordOfTheCollectionIsForTheAssigneeAndTheSupervisors`, and
     `ReconcileCaseRecordGrantsTest` (the upgrade gives existing plans, exclusions and queries their grants).
     Red control in `dq-l8-logs/r8/`. Still open of 6.1: `wooDeliveredSet` (lane L10) and the Newman folder.
@@ -333,10 +333,10 @@ record. OpenRegister refuses a parent that references another schema
     `TriageRuleControllerTest::testAUserWithoutAGrantOnTheCaseIsRefused`,
     `WOOAssessmentControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`
     (every mutation endpoint) and `testANonHandlerIsRefusedPublicationWithA403` (publish, withdraw),
-    `WooCollectionControllerTest::testTheReportRefusesAUserWithoutCaseAccess`,
+    `DisclosureCollectionControllerTest::testTheReportRefusesAUserWithoutCaseAccess`,
     `WooDeliveredSetControllerTest::testVerifyRefusesAUserWithoutCaseAccess` and
     `testTheCompareReadsRefuseAUserWithoutCaseAccess`,
-    `WooSourcesControllerTest::testTheSourcesRefuseACallerWhoCannotReadTheCase`,
+    `DisclosureSourcesControllerTest::testTheSourcesRefuseACallerWhoCannotReadTheCase`,
     `testTheSearchRefusesACallerWithoutCaseAccess` and `testTheAddRefusesNoPicksAndACallerWithoutCaseAccess`.
     Not per case, so not this guard: `CaseReviewerAccessController` (administrators only),
     `WooReportController` (a cross-case report behind its group check), and the portal controllers (the
@@ -357,7 +357,7 @@ record. OpenRegister refuses a parent that references another schema
     Not run (live pass, decision 139). The triage-rule test is red until 2.1 lands.
   - Run live 29 Nov 2026 (sandbox NC 34.0.6, PostgreSQL 16, OpenRegister main 232b9774, dossiq development, decidiq development 021b7a4, woo-verzoek 1.2.1): `woo-review-triage.spec.ts` 2 passed (apply rules, overturn one, two batches, pages seen, refused, finish and decide; the unseen-page refusal naming it), 2 `fixme` that wait on 5.1's paged viewer; `document-review.spec.ts` with it: 8 passed. Without decidiq the decide step answers 500 by design (ContractDecisionDelegationService fails closed), so the live pass needs decidiq installed.
   - First live runs 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development): 4 of 8 green after the spec sent the request headers on its reads (412 CSRF) and seeded case documents as `informatieobject` + `zaakinformatieobject`. Still red: the rule sets aside newsletters (0 of 5 marked), no verdict before every page (publish answers 422, the test expects 409), the recall sample (the 2,000-document seed outlives the test: "Request context disposed"), and the woo-verzoek case's Review tab (not found in 15 s). The page-by-page step also waits on Q-dossiq-L8-1.
-  - Live 29 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development + this fix): 8 of 8 green. Two app reds found and fixed on the way: a case's documents were read one page of 500 only (`WooCaseDocuments::search`, so review, recall and publication missed every document past 500), and a recall sample's 64-bit seed overflowed its integer column on MariaDB (every draw 503). The spec now seeds the sender in `provenance.mail`, tests the closing step on the decision assembly (409 naming document and page), bulk-seeds the 2,000 documents, and opens Review from the strip's overflow menu. Left unticked only for the page-by-page viewer step (5.1, Q-dossiq-L8-1).
+  - Live 29 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development + this fix): 8 of 8 green. Two app reds found and fixed on the way: a case's documents were read one page of 500 only (`DisclosureCaseDocuments::search`, so review, recall and publication missed every document past 500), and a recall sample's 64-bit seed overflowed its integer column on MariaDB (every draw 503). The spec now seeds the sender in `provenance.mail`, tests the closing step on the decision assembly (409 naming document and page), bulk-seeds the 2,000 documents, and opens Review from the strip's overflow menu. Left unticked only for the page-by-page viewer step (5.1, Q-dossiq-L8-1).
 
 ## 8. Verify and deliver
 

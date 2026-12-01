@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Milestone;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Service\Milestone\MilestoneSchedule;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\TestCase;
 

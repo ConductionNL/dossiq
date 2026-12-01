@@ -39,8 +39,8 @@ namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseDateNormaliser;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 
 /**
@@ -80,13 +80,13 @@ class TermCarryOver {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService      $terms  The one writer of a term instance.
-	 * @param TermijnTimerService $timers The engine timer mapping.
+	 * @param TermService      $terms  The one writer of a term instance.
+	 * @param TermTimerService $timers The engine timer mapping.
 	 * @param CaseDateNormaliser  $dates  The one reader of a date.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
-		private readonly TermijnTimerService $timers,
+		private readonly TermService $terms,
+		private readonly TermTimerService $timers,
 		private readonly CaseDateNormaliser $dates,
 	) {
 	}//end __construct()

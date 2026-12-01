@@ -34,14 +34,14 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
@@ -306,7 +306,7 @@ class RemedyTermBindingTest extends TestCase {
 		$today = new DateTimeImmutable('2026-10-21');
 		$sent = $today->modify('-50 days');
 
-		$termService = $this->createMock(originalClassName: TermijnService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			[
 				'id' => 'term-remedy',
@@ -321,7 +321,7 @@ class RemedyTermBindingTest extends TestCase {
 			sources: new CaseTermSources(
 				termService: $termService,
 				declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
-				timers: $this->createMock(originalClassName: TermijnTimerService::class),
+				timers: $this->createMock(originalClassName: TermTimerService::class),
 			),
 			logger: new NullLogger(),
 		);
@@ -342,8 +342,8 @@ class RemedyTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRemedyKindIsKnownAndStaysOffTheCitizenSurface(): void {
-		self::assertTrue(condition: TermKind::isKnown(kind: TermKind::REMEDY));
-		self::assertSame(expected: TermKind::REMEDY, actual: TermKind::ofInstance(instance: ['kind' => 'remedy']));
-		self::assertFalse(condition: TermKind::isCitizenVisible(kind: TermKind::REMEDY));
+		self::assertTrue(condition: (new TermKind())->isKnown(kind: TermKind::REMEDY));
+		self::assertSame(expected: TermKind::REMEDY, actual: (new TermKind())->ofInstance(instance: ['kind' => 'remedy']));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(kind: TermKind::REMEDY));
 	}//end testTheRemedyKindIsKnownAndStaysOffTheCitizenSurface()
 }//end class

@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DocumentVendor;
 
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +43,7 @@ final class VendorRenderRecorderTest extends TestCase {
 	 * @return VendorRenderRecorder
 	 */
 	private function recorder(): VendorRenderRecorder {
-		$repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$repository->method('findByCase')->willReturnCallback(fn (string $caseId): array => $this->onTheCase);
 		$repository->method('save')->willReturnCallback(
 			function (array $decision): array {

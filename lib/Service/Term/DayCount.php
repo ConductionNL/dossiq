@@ -21,7 +21,7 @@
  * instant is read in its own zone. It deliberately normalises nothing. A
  * caller that means "calendar dates apart" sets both sides to midnight in one
  * zone first, as the timers do, and a caller that means working days asks
- * {@see \OCA\Dossiq\Service\Termijn\WorkingDayRoll::daysBetween()}, which
+ * {@see \OCA\Dossiq\Service\Term\WorkingDayRoll::daysBetween()}, which
  * answers from the administered calendar and uses this class for its calendar
  * mode.
  *

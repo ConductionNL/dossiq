@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -88,12 +89,12 @@ final class ZgwResourceDestroyTest extends TestCase {
 		};
 
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			function (mixed ...$values) use (&$steps, $refusal, $store): array {
 				$steps[] = $this->validateStep(values: $values, store: $store);
 				return ($refusal ?? ['valid' => true, 'status' => 200]);
 			}
-		);
+		));
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('buildValidationError')->willReturnCallback(
@@ -123,8 +124,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 	 * @return string The step.
 	 */
 	private function validateStep(array $values, object $store): string {
-		$method = new \ReflectionMethod(objectOrMethod: ZgwBusinessRulesService::class, method: 'validate');
-		$names  = array_map(callback: static fn (\ReflectionParameter $p): string => $p->getName(), array: $method->getParameters());
+		$names  = ZgwWriteCheckArguments::NAMES;
 		$args   = array_combine(keys: array_slice(array: $names, offset: 0, length: count(value: $values)), values: $values);
 		$handed = 'none';
 		if (($args['objectService'] ?? null) === $store) {

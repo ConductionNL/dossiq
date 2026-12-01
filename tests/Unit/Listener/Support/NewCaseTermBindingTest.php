@@ -28,10 +28,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\NewCaseIdentity;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use PHPUnit\Framework\TestCase;
@@ -76,7 +76,7 @@ final class NewCaseTermBindingTest extends TestCase {
 	 */
 	public function testTheTermStartsAtReceiptAndTheOtherClocksFollow(): void {
 		$day = new DateTimeImmutable('2026-11-02');
-		$terms = $this->createMock(originalClassName: TermijnServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->expects($this->once())->method('createTermijnInstance')
 			->with('case-1', 'omgevingsvergunning', $day, ['definition' => ['id' => 'def-1']])
 			->willReturn(['id' => 'inst-1']);
@@ -104,8 +104,8 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDefinitionWarnsAndStillBindsTheOtherClocks(): void {
-		$terms = $this->createMock(originalClassName: TermijnServiceInterface::class);
-		$terms->method('createTermijnInstance')->willThrowException(new NoTermijnDefinitieException(message: 'none'));
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms->method('createTermijnInstance')->willThrowException(new NoTermDefinitionException(message: 'none'));
 		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
 		$caseTerms->expects($this->once())->method('bindForCase')->willReturn([]);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -123,7 +123,7 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherFailureIsAnErrorAndBindsNothingFurther(): void {
-		$terms = $this->createMock(originalClassName: TermijnServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->method('createTermijnInstance')->willThrowException(new RuntimeException('store down'));
 		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
 		$caseTerms->expects($this->never())->method('bindForCase');
@@ -141,7 +141,7 @@ final class NewCaseTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingOtherClockIsAWarning(): void {
-		$terms = $this->createMock(originalClassName: TermijnServiceInterface::class);
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
 		$terms->expects($this->once())->method('createTermijnInstance')->willReturn(['id' => 'inst-1']);
 		$caseTerms = $this->createMock(originalClassName: CaseTermsServiceInterface::class);
 		$caseTerms->method('bindForCase')->willThrowException(new RuntimeException('calendar down'));

@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\EioUpdateRun;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -187,14 +188,11 @@ final class DrcDocumentUpdate {
 			$action = 'partial_update';
 		}
 
-		return $this->zgwService->getBusinessRulesService()->validate(
-			zgwApi: self::ZGW_API,
-			resource: $run->resource,
-			action: $action,
-			body: $run->body,
-			objectService: $this->zgwService->getObjectService(),
-			mappingConfig: $run->mappingConfig
-		);
+		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $run->resource, action: $action, body: $run->body);
+		$check->objectService = $this->zgwService->getObjectService();
+		$check->mappingConfig = $run->mappingConfig;
+
+		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
 	}//end validateUpdate()
 
 	/**

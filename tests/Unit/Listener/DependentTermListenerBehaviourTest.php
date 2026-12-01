@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\DependentTermListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -147,7 +147,7 @@ class DependentTermListenerBehaviourTest extends TestCase {
 		);
 		$settings->method('getObjectService')->willReturnCallback(fn (): ?object => $this->objectService);
 
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturnCallback(fn (string $termInstanceId): ?array => $this->instance);
 
 		$offers = $this->createMock(DependentTermOffer::class);
@@ -259,7 +259,7 @@ class DependentTermListenerBehaviourTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => (string)($this->config[$key] ?? $default)
 		);
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstance')->willReturn(['id' => 'term-1', 'case' => 'case-a']);
 		$offers = $this->createMock(DependentTermOffer::class);
 		$offers->method('offer')->willThrowException(new RuntimeException('task schema missing'));

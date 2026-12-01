@@ -38,7 +38,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Repair\SummaryTarget
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Woo\WooPublicationSummary
+ * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
  */
 class RewriteWooPublicationSummariesEdgesTest extends TestCase {
 	private const OLD = 'WOO besluit voor zaak b9e5d911-16ef-4cbc-9d6d-659b5585e1f7';

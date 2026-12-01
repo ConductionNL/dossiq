@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Controller\Support\VerifiesPortalAssertions;
 use OCA\Dossiq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Dossiq\Woo\WooRequestRefused;
+use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -92,9 +92,9 @@ class PortalWooRequestController extends Controller {
 	 * The status each refusal answers with.
 	 */
 	private const STATUS = [
-		WooRequestRefused::INVALID => Http::STATUS_BAD_REQUEST,
-		WooRequestRefused::NOT_FOUND => Http::STATUS_NOT_FOUND,
-		WooRequestRefused::UNAVAILABLE => Http::STATUS_SERVICE_UNAVAILABLE,
+		DisclosureRequestRefused::INVALID => Http::STATUS_BAD_REQUEST,
+		DisclosureRequestRefused::NOT_FOUND => Http::STATUS_NOT_FOUND,
+		DisclosureRequestRefused::UNAVAILABLE => Http::STATUS_SERVICE_UNAVAILABLE,
 	];
 
 	/**
@@ -207,7 +207,7 @@ class PortalWooRequestController extends Controller {
 	private function open(array $request, string $key): JSONResponse {
 		try {
 			$answer = $this->submissions->open(request: $request, key: $key);
-		} catch (WooRequestRefused $refused) {
+		} catch (DisclosureRequestRefused $refused) {
 			return new JSONResponse(
 				$this->refusalBody(refused: $refused),
 				(self::STATUS[$refused->getReason()] ?? Http::STATUS_BAD_REQUEST)
@@ -225,13 +225,13 @@ class PortalWooRequestController extends Controller {
 	 * in the form's error summary (site-action-forms), so the resident reads
 	 * which answer to change instead of "Niet alles is goed ingevuld".
 	 *
-	 * @param WooRequestRefused $refused The refusal.
+	 * @param DisclosureRequestRefused $refused The refusal.
 	 *
 	 * @return array<string, mixed> The body.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-refused-woo-request-names-the-field-in-the-residents-language-req-wdi-002
 	 */
-	private function refusalBody(WooRequestRefused $refused): array {
+	private function refusalBody(DisclosureRequestRefused $refused): array {
 		$sentence = $refused->getDetail();
 		if ($sentence !== '' && $this->l10n !== null) {
 			$sentence = (string)$this->l10n->get($this->appName, $this->readerLanguage())->t($sentence);

@@ -631,15 +631,14 @@ class CaseTransferService implements CaseTransferServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The declaration Awb 2:3
-	 * hangs on, stored on the record. See InternalHandover::initiate().
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handToTeam(
 		string $caseId,
 		string $targetTeam,
 		string $reason,
 		string $initiatedBy,
-		bool $doorzending = false,
+		bool $doorzending,
 	): array {
 		$record = $this->internal->initiate(
 			caseId: $caseId,

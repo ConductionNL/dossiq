@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for the Algemene termijnenwet roll on TermijnTimerService.
+ * Unit tests for the Algemene termijnenwet roll on TermTimerService.
  *
  * The roll is consumed from the engine, never recomputed here: the test
  * asserts that dossiq resolves the administered calendar and then asks the
@@ -32,21 +32,21 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\TermEndRoll;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\Term\TermEndRoll;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\TermijnTimerService
- * @covers \OCA\Dossiq\Service\Termijn\TermEndRoll
+ * @covers \OCA\Dossiq\Service\TermTimerService
+ * @covers \OCA\Dossiq\Service\Term\TermEndRoll
  *
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Termijn\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  */
 class TermijnTimerRollTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -85,9 +85,9 @@ class TermijnTimerRollTest extends TestCase {
 	 *
 	 * @param bool $engine Whether OpenRegister answers at all.
 	 *
-	 * @return TermijnTimerService The service under test.
+	 * @return TermTimerService The service under test.
 	 */
-	private function service(bool $engine = true): TermijnTimerService {
+	private function service(bool $engine = true): TermTimerService {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			function (string $class) use ($engine): ?object {
@@ -96,14 +96,14 @@ class TermijnTimerRollTest extends TestCase {
 				}
 
 				return match ($class) {
-					TermijnTimerService::CALENDAR_SERVICE_CLASS => $this->calendars,
-					TermijnTimerService::SLA_CALCULATOR_CLASS => $this->calculator,
+					TermTimerService::CALENDAR_SERVICE_CLASS => $this->calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $this->calculator,
 					default => null,
 				};
 			}
 		);
 
-		return new TermijnTimerService(
+		return new TermTimerService(
 			settingsService: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(),
@@ -171,13 +171,13 @@ class TermijnTimerRollTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			function (string $class) use ($calendars): ?object {
 				return match ($class) {
-					TermijnTimerService::CALENDAR_SERVICE_CLASS => $calendars,
-					TermijnTimerService::SLA_CALCULATOR_CLASS => $this->calculator,
+					TermTimerService::CALENDAR_SERVICE_CLASS => $calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $this->calculator,
 					default => null,
 				};
 			}
 		);
-		$service = new TermijnTimerService(
+		$service = new TermTimerService(
 			settingsService: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(),
@@ -262,7 +262,7 @@ class TermijnTimerRollTest extends TestCase {
 
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
-		$service = new TermijnTimerService(
+		$service = new TermTimerService(
 			settingsService: $settings,
 			logger: $logger,
 			dates: $this->caseDates(),

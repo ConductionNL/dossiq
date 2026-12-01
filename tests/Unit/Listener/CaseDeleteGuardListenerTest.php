@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Exception\CaseHeldException;
+use OCA\Dossiq\Exception\HeldCaseErrors;
 use OCA\Dossiq\Listener\CaseDeleteGuardListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\CaseDeleteGuardListener
  *
  * @uses \OCA\Dossiq\Exception\CaseHeldException
+ * @uses \OCA\Dossiq\Exception\HeldCaseErrors
  */
 class CaseDeleteGuardListenerTest extends TestCase {
 
@@ -290,7 +292,7 @@ class CaseDeleteGuardListenerTest extends TestCase {
 		$event = $this->deleteEventFor(payload: $this->closedAndDisposable());
 		$this->listener()->handle($event);
 
-		$held = CaseHeldException::fromHookErrors(errors: $event->getErrors());
+		$held = (new HeldCaseErrors())->heldCase(errors: $event->getErrors());
 
 		$this->assertNotNull(actual: $held, message: 'the guard body is recognisable to the controller');
 		$this->assertSame(expected: 409, actual: CaseHeldException::STATUS);
@@ -305,12 +307,12 @@ class CaseDeleteGuardListenerTest extends TestCase {
 	 */
 	public function testAForeignRefusalIsNotRebuilt(): void {
 		$this->assertNull(
-			actual: CaseHeldException::fromHookErrors(
+			actual: (new HeldCaseErrors())->heldCase(
 				errors: ['message' => 'nope', 'code' => 'beschikking.immutable']
 			)
 		);
 		$this->assertNull(
-			actual: CaseHeldException::fromHookErrors(
+			actual: (new HeldCaseErrors())->heldCase(
 				errors: ['error' => CaseHeldException::ERROR_CODE, 'blockedBy' => ['invented']]
 			),
 			message: 'a body naming no rule this guard knows is not this guard speaking',

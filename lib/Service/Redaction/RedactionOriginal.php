@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Redaction;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use Throwable;
@@ -47,14 +47,14 @@ class RedactionOriginal {
 	/**
 	 * Constructor.
 	 *
-	 * @param WooCaseDocumentsInterface $documents The original's informatieobject.
+	 * @param DisclosureCaseDocumentsInterface $documents The original's informatieobject.
 	 * @param ZgwDocumentService        $zgw       Finds a legacy document's file by its name.
 	 * @param IL10N                     $l10n      The refusals, in the officer's language.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly WooCaseDocumentsInterface $documents,
+		private readonly DisclosureCaseDocumentsInterface $documents,
 		private readonly ZgwDocumentService $zgw,
 		private readonly IL10N $l10n,
 	) {

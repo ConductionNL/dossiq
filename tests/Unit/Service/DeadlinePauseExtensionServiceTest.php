@@ -29,8 +29,8 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -43,18 +43,18 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\PauseRegistrationRun
  * @uses \OCA\Dossiq\Service\TermTimerFields
- * @uses \OCA\Dossiq\Service\Termijn\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  * @uses \OCA\Dossiq\Service\TimerArmRun
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\ExtensionLimits
@@ -64,7 +64,12 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 
 	private FakeTermijnStore $objects;
 	private FlowTimerEngineFake $engine;
-	private TermijnService $termService;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
+	private TermService $termService;
 	private DeadlinePauseService $pauseService;
 	private DeadlineExtensionService $extService;
 	/**
@@ -91,9 +96,9 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			function (string $class) use ($slaCalculator): ?object {
 				return match ($class) {
-					TermijnTimerService::ENGINE_CLASS => $this->engine,
-					TermijnTimerService::CALENDAR_SERVICE_CLASS => $this->calendars,
-					TermijnTimerService::SLA_CALCULATOR_CLASS => $slaCalculator,
+					TermTimerService::ENGINE_CLASS => $this->engine,
+					TermTimerService::CALENDAR_SERVICE_CLASS => $this->calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $slaCalculator,
 					default => null,
 				};
 			}
@@ -111,13 +116,13 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$timerService = new TermijnTimerService(
+		$timerService = new TermTimerService(
 			settingsService: $settings,
 			logger: $logger,
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
-		$this->termService = new TermijnService($settings, $logger, $timerService);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger, timerService: $timerService);
 		$this->pauseService = new DeadlinePauseService($this->termService, $timerService);
 		$this->extService = new DeadlineExtensionService(termService: $this->termService, dates: $this->caseDates(), timerService: $timerService);
 

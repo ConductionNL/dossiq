@@ -26,8 +26,8 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CasePriorityRaiseService;
 use OCA\Dossiq\Service\CasePriorityService;
 use OCA\Dossiq\Service\DeadlineEscalationService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\Termijn\TermHandlerNotice;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\Term\TermHandlerNotice;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -78,7 +78,7 @@ class DeadlineEscalationServiceTest extends TestCase {
 		$raiser->method('raiseForThreshold')->willReturn($casePriority);
 
 		return new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $logger
 		);
@@ -140,7 +140,7 @@ class DeadlineEscalationServiceTest extends TestCase {
 			->willReturn('urgent');
 
 		$service = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->recordingLogger()
 		);
@@ -160,7 +160,7 @@ class DeadlineEscalationServiceTest extends TestCase {
 		$raiser->expects(self::never())->method('raiseForThreshold');
 
 		$service = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $this->recordingLogger()
 		);
@@ -223,7 +223,7 @@ class DeadlineEscalationServiceTest extends TestCase {
 		$raiser->method('raiseForThreshold')->willThrowException(new RuntimeException('store down'));
 
 		$service = new DeadlineEscalationService(
-			termService: $this->createMock(originalClassName: TermijnService::class),
+			termService: $this->createMock(originalClassName: TermService::class),
 			priorityRaiseService: $raiser,
 			logger: $logger
 		);
@@ -270,7 +270,7 @@ class DeadlineEscalationServiceTest extends TestCase {
 		$logger = $this->recordingLogger();
 		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
 		$raiser->method('raiseForThreshold')->willReturn('urgent');
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->expects($this->once())->method('updateTermijnInstance')
 			->with('ti-1', ['notificatiesVerstuurd' => [14, 7]])
 			->willReturnCallback(static function () use (&$order) {
@@ -312,7 +312,7 @@ class DeadlineEscalationServiceTest extends TestCase {
 	public function testAThresholdOutsideTheMatrixSendsNothing(): void {
 		$raiser = $this->createMock(originalClassName: CasePriorityRaiseService::class);
 		$raiser->expects($this->never())->method('raiseForThreshold');
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->expects($this->never())->method('updateTermijnInstance');
 		$logger = $this->recordingLogger();
 

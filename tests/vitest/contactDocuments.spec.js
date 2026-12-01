@@ -21,14 +21,10 @@
  * @spec openspec/specs/kcc-klantcontact-integratie/spec.md
  */
 
-import fs from 'fs'
-import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
-)
+const manifest = expandedManifest()
 
 const PAGES = ['ContactDetail', 'OrganisationDetail']
 

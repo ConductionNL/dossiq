@@ -25,7 +25,7 @@ use OCA\Dossiq\Review\OutstandingDocuments;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -61,10 +61,10 @@ class OutstandingDocumentsCollaboratorsTest extends TestCase {
 	 * @param array<int, string>        $ids   The document ids on the case.
 	 * @param array<string, array|null> $metas The metadata per document id.
 	 *
-	 * @return WooCaseDocuments&MockObject
+	 * @return DisclosureCaseDocuments&MockObject
 	 */
-	private function caseDocuments(array $ids, array $metas = []): WooCaseDocuments&MockObject {
-		$documents = $this->createMock(WooCaseDocuments::class);
+	private function caseDocuments(array $ids, array $metas = []): DisclosureCaseDocuments&MockObject {
+		$documents = $this->createMock(DisclosureCaseDocuments::class);
 		$documents->method('idsFor')->with('case-1')->willReturn($ids);
 		$documents->method('meta')->willReturnCallback(static fn (string $id): ?array => $metas[$id] ?? null);
 

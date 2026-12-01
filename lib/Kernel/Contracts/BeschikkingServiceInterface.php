@@ -88,7 +88,7 @@ interface BeschikkingServiceInterface {
 	/**
 	 * Load a single beschikking by id. [T06]
 	 *
-	 * Delegates to {@see BeschikkingRepository::find()}.
+	 * Delegates to {@see DecisionDocumentRepository::find()}.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 *

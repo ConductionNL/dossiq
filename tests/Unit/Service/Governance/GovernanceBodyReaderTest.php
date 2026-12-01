@@ -36,8 +36,8 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\Governance\GovernanceBodyReader
  *
- * @uses \OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail
+ * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
+ * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
 class GovernanceBodyReaderTest extends TestCase {

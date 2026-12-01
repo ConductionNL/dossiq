@@ -11,10 +11,11 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const pages = read('src/manifest.json').pages
+const pages = expandedManifest().pages
 const nl = read('l10n/nl.json').translations
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s Tickets card', (id) => {

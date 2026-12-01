@@ -25,8 +25,8 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermCalendarGuard;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -44,12 +44,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\TermCalendarGuard
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Termijn\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
  */
 class TermijnKindTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -64,9 +64,9 @@ class TermijnKindTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The declarations.
@@ -78,9 +78,9 @@ class TermijnKindTest extends TestCase {
 	/**
 	 * The calendar bridge.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * The service under test.
@@ -95,9 +95,9 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 
 		$this->termService->method('instancesForCase')->willReturnCallback(
 			fn (string $caseId): array => $this->instances
@@ -123,7 +123,7 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInstanceWithNoKindReadsAsStatutory(): void {
-		self::assertSame(TermKind::STATUTORY, TermKind::ofInstance(['case' => 'c1']));
+		self::assertSame(expected: TermKind::STATUTORY, actual: (new TermKind())->ofInstance(['case' => 'c1']));
 	}//end testAnInstanceWithNoKindReadsAsStatutory()
 
 	/**
@@ -133,8 +133,8 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownKindReadsAsStatutory(): void {
-		self::assertSame(TermKind::STATUTORY, TermKind::ofInstance(['kind' => 'something-else']));
-		self::assertFalse(TermKind::isKnown('something-else'));
+		self::assertSame(expected: TermKind::STATUTORY, actual: (new TermKind())->ofInstance(['kind' => 'something-else']));
+		self::assertFalse(condition: (new TermKind())->isKnown('something-else'));
 	}//end testAnUnknownKindReadsAsStatutory()
 
 	/**
@@ -199,11 +199,26 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheStatutoryTermIsCitizenVisible(): void {
-		self::assertTrue(TermKind::isCitizenVisible(TermKind::STATUTORY));
-		self::assertFalse(TermKind::isCitizenVisible(TermKind::PLANNED));
-		self::assertFalse(TermKind::isCitizenVisible(TermKind::INTERNAL));
-		self::assertFalse(TermKind::isCitizenVisible(TermKind::PHASE));
+		self::assertTrue(condition: (new TermKind())->isCitizenVisible(TermKind::STATUTORY));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(TermKind::PLANNED));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(TermKind::INTERNAL));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(TermKind::PHASE));
 	}//end testOnlyTheStatutoryTermIsCitizenVisible()
+
+	/**
+	 * The citizen read through an instance keeps the rule: an unknown kind reads
+	 * as statutory and is shown, the team's own clocks are not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAnUnknownKindIsShownToTheCitizenAsStatutory(): void {
+		self::assertSame(
+			expected: [['kind' => 'nonsense']],
+			actual: (new TermKind())->citizenVisible([['kind' => TermKind::PHASE], ['kind' => 'nonsense'], ['kind' => TermKind::INTERNAL]])
+		);
+	}//end testAnUnknownKindIsShownToTheCitizenAsStatutory()
 
 	/**
 	 * The citizen read drops the other three kinds rather than labelling them.
@@ -232,7 +247,7 @@ class TermijnKindTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryBoundClockReachesTheCalendar(): void {
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects(self::once())
 			->method('rollTermEndFor')
 			->willReturnArgument(0);
@@ -284,7 +299,7 @@ class TermijnKindTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
-		$timers = new TermijnTimerService(
+		$timers = new TermTimerService(
 			settingsService: $settings,
 			logger: new NullLogger(),
 			dates: $this->caseDates(),
@@ -317,7 +332,7 @@ class TermijnKindTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
 
-		$timers = new TermijnTimerService(
+		$timers = new TermTimerService(
 			settingsService: $settings,
 			logger: new NullLogger(),
 			dates: $this->caseDates(),

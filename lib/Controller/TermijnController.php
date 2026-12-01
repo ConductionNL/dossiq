@@ -5,7 +5,7 @@
  *
  * REST surface for TermijnInstance lifecycle (create, get, pauze,
  * hervat, verleng, voltooi). Defers all business logic to
- * {@see TermijnService}, {@see DeadlinePauseService} and
+ * {@see TermService}, {@see DeadlinePauseService} and
  * {@see DeadlineExtensionService} (ADR-022).
  *
  * Auth: @NoAdminRequired — handler / caseworker calls only. Per-object
@@ -41,7 +41,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -66,7 +66,7 @@ class TermijnController extends Controller {
 	 *
 	 * @param string $appName App id.
 	 * @param IRequest $request Request.
-	 * @param TermijnServiceInterface $term Termijn service.
+	 * @param TermServiceInterface $term Termijn service.
 	 * @param DeadlinePauseServiceInterface $pause Pause service.
 	 * @param DeadlineExtensionServiceInterface $extension Extension service.
 	 * @param CaseDateNormaliserInterface $dates The one date write path.
@@ -77,7 +77,7 @@ class TermijnController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly TermijnServiceInterface $term,
+		private readonly TermServiceInterface $term,
 		private readonly DeadlinePauseServiceInterface $pause,
 		private readonly DeadlineExtensionServiceInterface $extension,
 		private readonly CaseDateNormaliserInterface $dates,
@@ -93,7 +93,7 @@ class TermijnController extends Controller {
 	 *
 	 * Returns a Http::STATUS_FORBIDDEN response when no user is logged in.
 	 * Per-object IDOR enforcement (the user must have access to the
-	 * specific zaak) is delegated to {@see TermijnService} which only
+	 * specific zaak) is delegated to {@see TermService} which only
 	 * returns instances bound to a zaak the caller can see — the NC
 	 * SecurityMiddleware enforces base auth + we re-check the session
 	 * here so the controller cannot be reached anonymously even if

@@ -52,7 +52,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ResidentQuestionTaskInterface;
-use OCA\Dossiq\Kernel\Contracts\WooRequestIntakeInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Support\AskedItems;
 use OCA\Dossiq\Service\Support\PortalTaskOfRequest;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -103,7 +103,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * There is deliberately NO TermijnService here. Everything this class needs
+	 * There is deliberately NO TermService here. Everything this class needs
 	 * to know about the clock comes back on the instance the act already
 	 * returned, so reaching for the term service again would be a second read
 	 * of a fact it was just handed — and a second chance to disagree with it.
@@ -204,7 +204,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		// A Woo request on any version of the case type: the first version by
 		// its fixed id, a later one by the identifier the chain shares.
-		$wooKeys = [WooRequestIntakeInterface::CASE_TYPE_ID, WooRequestIntakeInterface::CASE_TYPE_IDENTIFIER];
+		$wooKeys = [DisclosureRequestIntakeInterface::CASE_TYPE_ID, DisclosureRequestIntakeInterface::CASE_TYPE_IDENTIFIER];
 		if (in_array($this->caseTypeOf(caseId: $ask['caseId']), $wooKeys, true) === false) {
 			throw new RefusedException(
 				rule: 'aanvullingsverzoek-clarification-woo-only',

@@ -6,7 +6,7 @@
  * The notifier plus the OpenRegister object-lifecycle listeners that are not
  * scoped to a single subsystem: KPI cache invalidation and role-routing
  * cache invalidation. Subsystem-scoped listeners live in their own
- * registrars ({@see IntakeListenerRegistrar}, {@see TermijnTimerRegistrar}).
+ * registrars ({@see IntakeListenerRegistrar}, {@see TermTimerRegistrar}).
  *
  * @category AppInfo
  * @package  OCA\Dossiq\Listener\Registrar

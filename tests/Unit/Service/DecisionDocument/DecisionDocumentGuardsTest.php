@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
@@ -37,7 +37,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
  * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentTypeResolver
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Service\Support\TranslatedText

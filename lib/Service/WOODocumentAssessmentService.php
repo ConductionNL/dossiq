@@ -30,13 +30,13 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DocumentRelevanceInterface;
-use OCA\Dossiq\Kernel\Contracts\WooCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use OCA\Dossiq\Kernel\Contracts\WOODocumentAssessmentServiceInterface;
 use OCA\Dossiq\Review\OutstandingDocuments;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\Assessment\AssessmentBatchWriter;
 use OCA\Dossiq\Service\Assessment\AssessmentRecords;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -78,8 +78,8 @@ class WOODocumentAssessmentService implements WOODocumentAssessmentServiceInterf
 	 * @param SettingsService $settingsService Settings service
 	 * @param IUserSession $userSession Current user session
 	 * @param LoggerInterface $logger Logger
-	 * @param WooCaseDocumentsInterface|null $caseDocuments Where a case's documents are: its informatieobjecten.
-	 * @param WooRefusalGrounds|null $refusalGrounds The settled list a cited ground is checked against.
+	 * @param DisclosureCaseDocumentsInterface|null $caseDocuments Where a case's documents are: its informatieobjecten.
+	 * @param DisclosureRefusalGrounds|null $refusalGrounds The settled list a cited ground is checked against.
 	 *        Built over the same settings and logger when left out, because those are its only
 	 *        collaborators and a default built from them is the instance the container wires.
 	 * @param CaseReviewerAccess|null $reviewerAccess Who may change an assessment and who reads it,
@@ -94,13 +94,13 @@ class WOODocumentAssessmentService implements WOODocumentAssessmentServiceInterf
 		private readonly SettingsService $settingsService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		?WooCaseDocumentsInterface $caseDocuments = null,
-		?WooRefusalGrounds $refusalGrounds = null,
+		?DisclosureCaseDocumentsInterface $caseDocuments = null,
+		?DisclosureRefusalGrounds $refusalGrounds = null,
 		?CaseReviewerAccess $reviewerAccess = null,
 		?DocumentRelevanceInterface $reviews = null,
 		?OutstandingDocuments $outstanding = null,
 	) {
-		$refusalGrounds = ($refusalGrounds ?? new WooRefusalGrounds(settingsService: $settingsService, logger: $logger));
+		$refusalGrounds = ($refusalGrounds ?? new DisclosureRefusalGrounds(settingsService: $settingsService, logger: $logger));
 		$this->records = new AssessmentRecords(settingsService: $settingsService, userSession: $userSession, reviewerAccess: $reviewerAccess);
 		$this->batchWriter = new AssessmentBatchWriter(
 			records: $this->records,

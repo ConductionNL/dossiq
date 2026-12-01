@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Support;
 
-use OCA\Dossiq\Service\Termijn\TermNoticeLedger;
+use OCA\Dossiq\Service\Term\TermNoticeLedger;
 
 /**
  * Claims by key, in memory.

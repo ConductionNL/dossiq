@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermStatusClock;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,12 +52,12 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $instance    The case's term instance.
 	 * @param array<string, mixed>|null $definition  The case type's term definition.
-	 * @param TermijnTimerService|null  $timers      The engine, or a quiet one.
+	 * @param TermTimerService|null  $timers      The engine, or a quiet one.
 	 *
 	 * @return TermStatusClock
 	 */
-	private function clock(?array $instance, ?array $definition, ?TermijnTimerService $timers = null): TermStatusClock {
-		$terms = $this->createMock(TermijnService::class);
+	private function clock(?array $instance, ?array $definition, ?TermTimerService $timers = null): TermStatusClock {
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturn($instance);
 		$terms->method('getTermijnDefinitie')->willReturnCallback(
 			static fn (string $caseType): ?array => ($caseType === 'ct-permit' ? $definition : null)
@@ -74,7 +74,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 			$this->warnings[] = $message;
 		});
 
-		return new TermStatusClock(terms: $terms, timers: ($timers ?? $this->createMock(TermijnTimerService::class)), logger: $logger);
+		return new TermStatusClock(terms: $terms, timers: ($timers ?? $this->createMock(originalClassName: TermTimerService::class)), logger: $logger);
 	}//end clock()
 
 	/**
@@ -83,7 +83,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedStopChangesNothing(): void {
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->once())->method('suspendBeslistermijn')->willThrowException(new RuntimeException('engine down'));
 
 		$result = $this->clock(['id' => 'ti-1', 'status' => 'lopend'], ['runsInStatuses' => ['st-open']], $timers)
@@ -100,7 +100,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedStartChangesNothing(): void {
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->once())->method('resumeBeslistermijn')->willThrowException(new RuntimeException('engine down'));
 
 		$result = $this->clock(['id' => 'ti-1', 'status' => 'opgeschort', 'clockStoppedByStatus' => true], ['runsInStatuses' => ['st-open']], $timers)
@@ -118,7 +118,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 */
 	public function testAStopPassesTheReasonAndFlagsTheInstance(): void {
 		$instance = ['id' => 'ti-1', 'status' => 'verlengd'];
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->once())->method('suspendBeslistermijn')
 			->with($instance, 'Status buiten de lopende statussen van de termijn', null)
 			->willReturn(true);
@@ -135,7 +135,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclarationIsReadDefensively(): void {
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->never())->method('suspendBeslistermijn');
 		$instance = ['id' => 'ti-1', 'status' => 'lopend'];
 
@@ -152,7 +152,7 @@ final class TermStatusClockEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyATrueFlagCountsAsStopped(): void {
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->expects($this->never())->method('resumeBeslistermijn');
 
 		$result = $this->clock(['id' => 'ti-1', 'status' => 'opgeschort', 'clockStoppedByStatus' => 'true'], ['runsInStatuses' => ['st-open']], $timers)

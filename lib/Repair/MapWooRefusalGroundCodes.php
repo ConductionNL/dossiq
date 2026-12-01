@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -91,12 +91,12 @@ class MapWooRefusalGroundCodes implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface   $settingsService Bridge to OpenRegister and the configured schemas.
-	 * @param WooRefusalGrounds $grounds         The settled list, so a code already on it is kept.
+	 * @param DisclosureRefusalGrounds $grounds         The settled list, so a code already on it is kept.
 	 * @param LoggerInterface   $logger          Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly WooRefusalGrounds $grounds,
+		private readonly DisclosureRefusalGrounds $grounds,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -256,7 +256,7 @@ class MapWooRefusalGroundCodes implements IRepairStep {
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-stored-codes-are-mapped-never-guessed-req-wrg-006
 	 */
 	public function changesFor(array $row, array $settled): array {
-		if ((string)($row['groundsListVersion'] ?? '') === WooRefusalGrounds::LIST_VERSION) {
+		if ((string)($row['groundsListVersion'] ?? '') === DisclosureRefusalGrounds::LIST_VERSION) {
 			return [];
 		}
 
@@ -267,7 +267,7 @@ class MapWooRefusalGroundCodes implements IRepairStep {
 
 		[$mapped, $unmapped] = $this->mappedCodes(stored: $stored, settled: $settled);
 
-		$changes = ['weigeringsgronden' => $mapped, 'groundsListVersion' => WooRefusalGrounds::LIST_VERSION];
+		$changes = ['weigeringsgronden' => $mapped, 'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION];
 		if ($unmapped !== []) {
 			$changes['groundsUnmapped'] = $unmapped;
 		}

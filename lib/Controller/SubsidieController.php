@@ -31,10 +31,10 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\SubsidieServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
-use OCA\Dossiq\Service\Subsidie\BeschikkingService;
+use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -56,16 +56,16 @@ class SubsidieController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param SubsidieServiceInterface $subsidyService Core subsidy service.
-	 * @param BeschikkingService $decisionService Grant-decision service.
+	 * @param GrantServiceInterface $subsidyService Core subsidy service.
+	 * @param GrantDecisionService $decisionService Grant-decision service.
 	 * @param TussenrapportageServiceInterface $tussenrapportage Interim-report service.
 	 * @param VaststellingServiceInterface $determinationService Settlement service.
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly SubsidieServiceInterface $subsidyService,
-		private readonly BeschikkingService $decisionService,
+		private readonly GrantServiceInterface $subsidyService,
+		private readonly GrantDecisionService $decisionService,
 		private readonly TussenrapportageServiceInterface $tussenrapportage,
 		private readonly VaststellingServiceInterface $determinationService,
 		private readonly IUserSession $userSession,
@@ -123,7 +123,7 @@ class SubsidieController extends Controller {
 			$body['handler'] = $userId;
 		}
 
-		$term = (int)($body['termijnWeken'] ?? SubsidieServiceInterface::DEFAULT_AANVRAAG_TERMIJN_WEKEN);
+		$term = (int)($body['termijnWeken'] ?? GrantServiceInterface::DEFAULT_AANVRAAG_TERMIJN_WEKEN);
 		unset($body['termijnWeken']);
 
 		try {

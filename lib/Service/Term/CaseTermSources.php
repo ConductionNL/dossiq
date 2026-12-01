@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 
 /**
  * Where a case's terms are read from: its term instances, the case type's term declarations and the engine timers.
@@ -37,14 +37,14 @@ final class CaseTermSources {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService        $termService  The one writer of a term instance.
+	 * @param TermService        $termService  The one writer of a term instance.
 	 * @param TermDeclarationReader $declarations What the case type and its phases declare.
-	 * @param TermijnTimerService   $timers       The engine calendar bridge.
+	 * @param TermTimerService   $timers       The engine calendar bridge.
 	 */
 	public function __construct(
-		public readonly TermijnService $termService,
+		public readonly TermService $termService,
 		public readonly TermDeclarationReader $declarations,
-		public readonly TermijnTimerService $timers,
+		public readonly TermTimerService $timers,
 	) {
 	}//end __construct()
 }//end class

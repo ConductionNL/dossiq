@@ -3957,8 +3957,8 @@
 						"type": "integration",
 						"integrationId": "files",
 						"title": "Files",
-						"_note": "The Files tab: the case's own folder as a files browser on the Files app's primitives (nextcloud-vue CnFilesBrowser through the `files` leaf): the trail of crumbs from the user's root down to this folder, the Files app's New menu (new folder, templates, create file request) and its row actions, DAV upload, rename. Replaces the Documents tab of 2026-09-13, which held the ZGW document list (DossierTab) above this folder as two sections under two headings: one title on the page, and the word is files (Ruben). The ZGW informatieobject API, the register and the ZaakdossierController stay; only their page surface is retired.",
-						"_propsNote": "documents-live-on-the-case: `rowActions` puts Document properties on every file row (dispatched as an open-modal on DocumentMetadataDialog with the row's fileId and fileName merged in); `linkedItemsUrl` lists the documents joined to this case whose file lives in another case's folder, shown as linked rows after the folder's own files. document-correspondents: `columns` declares Sender and Recipients, read by nextcloud-vue `files-browser-columns` as `source: row` columns over `rowDataUrl` (the dossier listing, keyed by `fileId`, which carries senderName and recipientNames). 🔴 THE LIBRARY DROPS A COLUMN WITHOUT `key` AND A NON-EMPTY LIST REPLACES ITS DEFAULT: declared as `{id, property}` alone, every column was dropped and the name column went with the default, so the Files tab showed icon-only rows (rehearsal R2, 15 Oct). `name` and `modified` are therefore declared here too. scan-verdict-on-the-row: `columns` also declares Scan, over `scanVerdict` and the formatter of the same name in src/services/formatters.js; the dossier listing carries the verdict per row (ZaakdossierController reads it through ScanVerdictReader), and a row without a file reads Not scanned. Visible to shows the row's confidentiality level; a document's access exception is shown on the Who can see this card. document-acts-reach-a-surface: `rowActions` also carries Versions (VersionHistoryPanel), Mark as final and Change confidentiality (BulkDocumentActionDialog in its two mutating modes). All three were registered in src/registry.js and named by NO manifest action from 2026-09-13, when the Documents tab that opened them was retired and this leaf replaced it; tests/vitest/registryOrphans.spec.js fails on a modal no page opens, so the next retirement says so on its own branch. CnFilesBrowser merges the clicked node's `fileId`, `fileName` and `path` onto an `open-modal` action's props, which is how each dialog knows which file it was opened on; `caseId` is the unresolved `@objectId` token here, exactly as it is for every other open-modal on this page, and each dialog falls back to the route. DqManageDocuments (nextcloud-vue 2.97, #1751): the table shows the board's three columns (name, Scan as a badge toned from `scanVerdict.state`, Visible to in the warning tone from vertrouwelijk upwards); Sender, Recipients, Approval and Modified moved into the Details side card, which shows for the last ticked file beside the Who can see this card (the confidentiality level as Default, and since document-access-exception the Exception, the named people and groups by display name from the listing's accessExceptionNames, and its Reason; Change exception opens DocumentAccessExceptionDialog and is offered only where the row's canChangeAccess is true, through nextcloud-vue visibleIf.row; Change confidentiality stays in the row menu) and the Checksum card (`integrity.value`, computed at upload; nothing re-checks it, so there is no last-checked line). `bulkActions` puts Who can see this and Mark as final on the selection, through BulkDocumentActionDialog with the ticked `fileIds`; the whole case file as one download is the CaseDetail Export dossier header action. inbound-messages-consume-integriq: `rowActions` also carries Read as a message, a FUNCTION handler rather than a declarative act, because CnFilesBrowser's row-action vocabulary is `open-modal` and `handler` and holds no `api-call`, so a declared POST would render a menu item that does nothing when clicked. It is offered on EVERY file row and not only on a `.eml` or `.msg`, because the browser has no per-row condition at all; the handler checks the name and answers with a sentence rather than being absent, and the SERVER decides what a file really is, since integriq's reader looks at the bytes and a `.msg` renamed `.eml` still parses as what it is. dossiq parses nothing itself: reading MS-CFB in two apps is two answers to one question and the one in integriq is tested. The original file is never moved or deleted, because it is the record and an archive that kept only the reading cannot answer a question about the bytes later on. dossiq scans nothing: the verdict is whatever `files_antivirus` recorded for the node, read through GET /api/files/{fileId}/scan, and an instance with no scanner reads Not scanned rather than clean (ADR-102). case-files-list-columns: Document type, Direction and Sender or recipient are row columns in the Columns chooser, off by default because DqCaseDocuments draws Document and Assessment only; the dossier listing carries `documentType` (the type's name) and `partyName` (the sender of an incoming document, the recipients of an outgoing one).",
+						"_note": "The Files tab: the case's own folder as a files browser on the Files app's primitives (nextcloud-vue CnFilesBrowser through the `files` leaf): the trail of crumbs from the user's root down to this folder, the Files app's New menu (new folder, templates, create file request) and its row actions, DAV upload, rename. Replaces the Documents tab of 2026-09-13, which held the ZGW document list (DossierTab) above this folder as two sections under two headings: one title on the page, and the word is files (Ruben). The ZGW informatieobject API, the register and the CaseDocumentsController stay; only their page surface is retired.",
+						"_propsNote": "documents-live-on-the-case: `rowActions` puts Document properties on every file row (dispatched as an open-modal on DocumentMetadataDialog with the row's fileId and fileName merged in); `linkedItemsUrl` lists the documents joined to this case whose file lives in another case's folder, shown as linked rows after the folder's own files. document-correspondents: `columns` declares Sender and Recipients, read by nextcloud-vue `files-browser-columns` as `source: row` columns over `rowDataUrl` (the dossier listing, keyed by `fileId`, which carries senderName and recipientNames). 🔴 THE LIBRARY DROPS A COLUMN WITHOUT `key` AND A NON-EMPTY LIST REPLACES ITS DEFAULT: declared as `{id, property}` alone, every column was dropped and the name column went with the default, so the Files tab showed icon-only rows (rehearsal R2, 15 Oct). `name` and `modified` are therefore declared here too. scan-verdict-on-the-row: `columns` also declares Scan, over `scanVerdict` and the formatter of the same name in src/services/formatters.js; the dossier listing carries the verdict per row (CaseDocumentsController reads it through ScanVerdictReader), and a row without a file reads Not scanned. Visible to shows the row's confidentiality level; a document's access exception is shown on the Who can see this card. document-acts-reach-a-surface: `rowActions` also carries Versions (VersionHistoryPanel), Mark as final and Change confidentiality (BulkDocumentActionDialog in its two mutating modes). All three were registered in src/registry.js and named by NO manifest action from 2026-09-13, when the Documents tab that opened them was retired and this leaf replaced it; tests/vitest/registryOrphans.spec.js fails on a modal no page opens, so the next retirement says so on its own branch. CnFilesBrowser merges the clicked node's `fileId`, `fileName` and `path` onto an `open-modal` action's props, which is how each dialog knows which file it was opened on; `caseId` is the unresolved `@objectId` token here, exactly as it is for every other open-modal on this page, and each dialog falls back to the route. DqManageDocuments (nextcloud-vue 2.97, #1751): the table shows the board's three columns (name, Scan as a badge toned from `scanVerdict.state`, Visible to in the warning tone from vertrouwelijk upwards); Sender, Recipients, Approval and Modified moved into the Details side card, which shows for the last ticked file beside the Who can see this card (the confidentiality level as Default, and since document-access-exception the Exception, the named people and groups by display name from the listing's accessExceptionNames, and its Reason; Change exception opens DocumentAccessExceptionDialog and is offered only where the row's canChangeAccess is true, through nextcloud-vue visibleIf.row; Change confidentiality stays in the row menu) and the Checksum card (`integrity.value`, computed at upload; nothing re-checks it, so there is no last-checked line). `bulkActions` puts Who can see this and Mark as final on the selection, through BulkDocumentActionDialog with the ticked `fileIds`; the whole case file as one download is the CaseDetail Export dossier header action. inbound-messages-consume-integriq: `rowActions` also carries Read as a message, a FUNCTION handler rather than a declarative act, because CnFilesBrowser's row-action vocabulary is `open-modal` and `handler` and holds no `api-call`, so a declared POST would render a menu item that does nothing when clicked. It is offered on EVERY file row and not only on a `.eml` or `.msg`, because the browser has no per-row condition at all; the handler checks the name and answers with a sentence rather than being absent, and the SERVER decides what a file really is, since integriq's reader looks at the bytes and a `.msg` renamed `.eml` still parses as what it is. dossiq parses nothing itself: reading MS-CFB in two apps is two answers to one question and the one in integriq is tested. The original file is never moved or deleted, because it is the record and an archive that kept only the reading cannot answer a question about the bytes later on. dossiq scans nothing: the verdict is whatever `files_antivirus` recorded for the node, read through GET /api/files/{fileId}/scan, and an instance with no scanner reads Not scanned rather than clean (ADR-102). case-files-list-columns: Document type, Direction and Sender or recipient are row columns in the Columns chooser, off by default because DqCaseDocuments draws Document and Assessment only; the dossier listing carries `documentType` (the type's name) and `partyName` (the sender of an incoming document, the recipients of an outgoing one).",
 						"_dropNote": "files-dropped-on-the-list (boards DqCaseDocuments and DqCaseDocumentsDrag, design-system#148): `uploadButton` puts Add files beside the New menu as the primary button, `dropOverlay` draws Drop to add over the list while files are dragged onto it and announces it in a polite live region, `dropHint` puts Or drag files onto this list. under it. All three are nextcloud-vue CnFilesBrowser opt-ins (nextcloud-vue#1419) whose words, and their Dutch, come from the library: a label declared here would reach the component untranslated. The drop is never the only way in: the button stays, and the New menu keeps its upload entry. Carried since nextcloud-vue 2.77.0: the tabs widget renders this leaf bare, so the props reach CnFilesTab, which hands them to CnFilesBrowser.",
 						"props": {
 							"uploadButton": true,
@@ -5339,7 +5339,7 @@
 										"id": "case-sub-cases",
 										"type": "object-list",
 										"title": "Sub-cases",
-										"_note": "deelzaak-support REQ 'Sub-cases section on parent case detail': 'The case detail view SHALL display a \"Sub-cases\" section ... listing all cases whose parentCase references the current case. The section MUST show each sub-case's title, status, assignee, and deadline.' Rows deep-link to CaseDetail because a sub-case IS a case. `createAction` replaces the list's own create form with DeelzaakCreateModal, which creates through /api/deelzaken so the sub-case inherits what case.parentCase declares; it shows only on an open case that is not itself a sub-case, and elsewhere its `hiddenNote` says why, as the old list page did. `summary` is the completion roll-up under the list. The separate /cases/:id/deelzaken page that carried both is retired and redirects here.",
+										"_note": "deelzaak-support REQ 'Sub-cases section on parent case detail': 'The case detail view SHALL display a \"Sub-cases\" section ... listing all cases whose parentCase references the current case. The section MUST show each sub-case's title, status, assignee, and deadline.' Rows deep-link to CaseDetail because a sub-case IS a case. `createAction` replaces the list's own create form with SubCaseCreateModal, which creates through /api/deelzaken so the sub-case inherits what case.parentCase declares; it shows only on an open case that is not itself a sub-case, and elsewhere its `hiddenNote` says why, as the old list page did. `summary` is the completion roll-up under the list. The separate /cases/:id/deelzaken page that carried both is retired and redirects here.",
 										"content": {
 											"register": "dossiq",
 											"schema": "case",
@@ -5375,7 +5375,7 @@
 											"createAction": {
 												"id": "create-sub-case",
 												"type": "open-modal",
-												"target": "DeelzaakCreateModal",
+												"target": "SubCaseCreateModal",
 												"label": "Create sub-case",
 												"icon": "Plus",
 												"props": {
@@ -6558,7 +6558,7 @@
 				"_versionMoveNote": "case-version-move (case-type-version-chain): move this case to another version of its OWN case type, which nothing could do. A case filed the day before a correction was published had to be closed and refiled under a new number. It is a modal and not a confirm-gated api-call because the PREVIEW is the act's substance: the person moving the case is shown the status it lands in, the statuses and fields the other version adds and drops, and which of the dropped fields this case has already answered. Every one of those, and the refusal when the other version has no status by the name this case is sitting in, comes from the server, so the dialog cannot disagree with the write. Moving a case to a DIFFERENT case type is a rebind and is not this act: `case-type-rebind` owns that and declares this change as its dependency. Hidden on a closed case, like the other acts that rewrite what governs it.",
 				"_sendDigitalPostNote": "digital-post-consumes-integriq, the `send-digital-post` header action. It opens BerichtenboxComposeDialog, which was referenced NOWHERE in dossiq until 2026-09-18: not by src/registry.js, not by this file, not by another component, and the only occurrence of its name in the repository was its own `name:` line. So the compose surface worked, the routing service worked, the message was stored on the case, and nobody could press anything to reach any of it. `open: true` because CnAppRoot mounts a registry modal with the action's props verbatim and the dialog renders on `open`; `caseId` is passed for the same reason GenerateDocumentDialog's is and is IGNORED while it holds the unresolved `@objectId` token, because open-modal resolves no tokens and the route answers instead. `visibleWhen` tests `initiatorType`, a materialised field on the CASE and therefore readable by a local predicate, exactly as `case-reopen` tests `isFinalStatus`: only a person has a digital post box, and a company case would otherwise offer a gesture whose recipient field can only be filled with a KvK number. It is NOT gated on integriq being installed, and that is deliberate: an instance without integriq refuses the send and names the missing app, which is a sentence a handler can act on, while a button that is simply absent is a capability nobody can ask about.",
 				"_wooPublishNote": "woo-publish-decision-from-the-case D-4 and D-11. The Woo header actions replace the removed assessment view's publish and withdraw controls (#867), which no page reached; nothing else on the case page publishes. Publish is offered on a ready case only, so a withdrawn decision is published again through the same route, not from the header. Publish and withdraw show only to the case's assignee (`assignee` eq `@me`): the API (CaseAccessGuard::hasCaseMutationAccess) also lets an admin through, but every gate here is LOCAL on purpose. CnActionButtons evaluates header predicates one after another and renders an action whose predicate has not answered yet, so an `endpoint` condition (the admin probe) leaves Publish on screen for as long as that request is pending, and so does every action listed after an endpoint-gated one. That is why these three sit before case-rebind, the first endpoint-gated action. An admin who does not handle the case claims it first. A hidden button is not an authorization; the endpoint still checks. Publishing asks first, because it makes documents public; the dialog carries the action's label and the library's question, since the manifest schema (2.41.0) has no confirmTitle or confirmMessage though CnActionButtons reads both. Once published, the header carries a link to the publication (`woo-publication-open`), an external `navigate` the action bar renders as an anchor. A refusal shows the server's `message`, which the controller translates.",
-				"_exportDossierNote": "document-acts-reach-a-surface REQ-ZAK-022, the `export-dossier` header action. The whole case file as one download, over ZaakdossierDownloadController::downloadZip, which answers a DataDownloadResponse of a zip carrying manifest.csv at its root and one sub-folder per informatieobjecttype (ZipManifestBuilder). `download: true` is the shape that asks for the response as a blob and hands it to the browser; without it an api-call shows a success toast over a zip nobody receives. NOT `/api/dossier/{caseId}/export`, which the change's own tasks named: that route is DossierExportController and it answers a JSON export PLAN for a beroep dossier, not bytes, so an action declared on it would have downloaded a file called dossier.zip holding JSON. Both routes guard on CaseAccessGuard::hasCaseReadAccess and refuse with 403 and no bytes; the plan route had no test for that until this change and has one now. No `visibleWhen`: the export is offered on an open case and on a closed one, because the archive export of a CLOSED case is half of what this action is for. FolderZipOutline was not in src/icons.js and is registered now, because an unregistered name renders no icon at all rather than a fallback glyph (hydra gate-60).",
+				"_exportDossierNote": "document-acts-reach-a-surface REQ-ZAK-022, the `export-dossier` header action. The whole case file as one download, over CaseDocumentsDownloadController::downloadZip, which answers a DataDownloadResponse of a zip carrying manifest.csv at its root and one sub-folder per informatieobjecttype (ZipManifestBuilder). `download: true` is the shape that asks for the response as a blob and hands it to the browser; without it an api-call shows a success toast over a zip nobody receives. NOT `/api/dossier/{caseId}/export`, which the change's own tasks named: that route is DossierExportController and it answers a JSON export PLAN for a beroep dossier, not bytes, so an action declared on it would have downloaded a file called dossier.zip holding JSON. Both routes guard on CaseAccessGuard::hasCaseReadAccess and refuse with 403 and no bytes; the plan route had no test for that until this change and has one now. No `visibleWhen`: the export is offered on an open case and on a closed one, because the archive export of a CLOSED case is half of what this action is for. FolderZipOutline was not in src/icons.js and is registered now, because an unregistered name renders no icon at all rather than a fallback glyph (hydra gate-60).",
 				"headerActions": [
 					{
 						"id": "add-party",
@@ -17160,17 +17160,32 @@
 				"headerMeta": "{residence.street} {residence.houseNumber}, {residence.city}"
 			},
 			"_note": "One person, what they have with us, and the two things you do next. The card is read only: `brpPerson` is read from its source and editing it here would write a fourth version of a citizen's data. The cases list filters `case.requester` on this row's uuid exactly, so a case whose requester is a Nextcloud contact rather than a register row does not appear — the gap requester-on-the-case D1 accepts. No menu entry: a detail page spends no navigation budget."
-		},
+		}
+	],
+	"pageInstances": [
 		{
-			"id": "OrganisationDetail",
-			"route": "/organisations/:id",
-			"type": "detail",
-			"title": "Organisation",
-			"config": {
-				"recordLastChange": true,
-				"register": "dossiq",
-				"schema": "kvkCompany",
-				"documentationUrl": "https://dossiq.conduction.nl",
+			"templateRef": "cn:organisation-detail",
+			"register": "dossiq",
+			"schema": "kvkCompany",
+			"params": {
+				"id": "OrganisationDetail",
+				"route": "/organisations/:id",
+				"title": "Organisation",
+				"identifierField": "kvkNumber",
+				"identifierLabel": "KvK number",
+				"legalFormField": "legalForm",
+				"breadcrumb": {
+					"label": "Organisations",
+					"route": "Organisations"
+				},
+				"headerMeta": {
+					"count": "open",
+					"one": "{count:open} open case",
+					"other": "{count:open} open cases",
+					"zero": ""
+				},
+				"casesList": { "register": "dossiq", "schema": "case", "filter": { "requester": "@objectId" } },
+				"contactPersons": "org-contact-persons",
 				"headerActions": [
 					{
 						"id": "new-case-for-contact",
@@ -17257,197 +17272,11 @@
 						}
 					}
 				],
+				"quickActions": [
+					"log-contact",
+					"new-case-for-contact"
+				],
 				"widgets": [
-						{
-							"id": "org-key-facts",
-							"type": "facts",
-							"title": "Key facts",
-							"icon": "OfficeBuildingOutline",
-							"content": {
-								"columns": 2,
-								"fields": [
-									{
-										"path": "kvkNumber",
-										"label": "KvK number"
-									},
-									{
-										"path": "legalForm",
-										"label": "Legal form"
-									},
-									{
-										"path": "statutoryName",
-										"label": "Statutory name"
-									},
-									{
-										"path": "statutorySeat",
-										"label": "Statutory seat"
-									},
-									{
-										"path": "incorporatedOn",
-										"label": "Incorporated on",
-										"format": "longdate"
-									},
-									{
-										"path": "registeredOn",
-										"label": "Registered on",
-										"format": "longdate"
-									},
-									{
-										"path": "deregisteredOn",
-										"label": "Deregistered on",
-										"format": "longdate"
-									},
-									{
-										"path": "activityCodes",
-										"label": "Activities",
-										"itemTemplate": "{code} {description}"
-									},
-									{
-										"path": "employees",
-										"label": "Employees"
-									},
-									{
-										"path": "financialYearEnd",
-										"label": "Financial year ends"
-									}
-								]
-							},
-							"_note": "Board kvk/DqOnderneming Kerngegevens over the registered-organisation profile; same card as nextcloud-vue cn:organisation-detail."
-						},
-						{
-							"id": "org-establishments",
-							"type": "field-list",
-							"title": "Establishments",
-							"icon": "StoreOutline",
-							"content": {
-								"field": "establishments",
-								"readOnly": true,
-								"variant": "table",
-								"columns": [
-									{
-										"path": "identifier",
-										"header": "Establishment number",
-										"code": true
-									},
-									{
-										"path": "name",
-										"header": "Name"
-									},
-									{
-										"header": "Visiting address",
-										"template": [
-											"{address.street} {address.houseNumber}, {address.postcode} {address.place}",
-											"{address.street} {address.houseNumber}, {address.place}",
-											"{address.place}"
-										]
-									},
-									{
-										"path": "main",
-										"header": "Kind",
-										"map": {
-											"true": "Main establishment",
-											"false": "Branch"
-										}
-									},
-									{
-										"path": "employees",
-										"header": "People"
-									}
-								],
-								"emptyText": "No establishments registered"
-							}
-						},
-						{
-							"id": "org-officers",
-							"type": "field-list",
-							"title": "Officers",
-							"icon": "AccountTieOutline",
-							"content": {
-								"field": "officers",
-								"readOnly": true,
-								"variant": "table",
-								"columns": [
-									{
-										"path": "name",
-										"header": "Name",
-										"strong": true
-									},
-									{
-										"path": "role",
-										"header": "Role"
-									},
-									{
-										"path": "authority",
-										"header": "Authority"
-									},
-									{
-										"path": "since",
-										"header": "In office since",
-										"format": "date-long"
-									}
-								],
-								"emptyText": "No officers registered"
-							}
-						},
-						{
-							"id": "org-beneficial-owners",
-							"type": "field-list",
-							"title": "Beneficial owners",
-							"icon": "ShieldAccountOutline",
-							"subtitle": "Restricted: only shown to staff allowed to read it",
-							"visibleWhen": {
-								"field": "beneficialOwners",
-								"op": "notEmpty"
-							},
-							"content": {
-								"field": "beneficialOwners",
-								"readOnly": true,
-								"variant": "table",
-								"columns": [
-									{
-										"path": "name",
-										"header": "Name",
-										"strong": true
-									},
-									{
-										"path": "natureOfInterest",
-										"header": "Nature of interest"
-									},
-									{
-										"path": "interestBand",
-										"header": "Size"
-									},
-									{
-										"path": "since",
-										"header": "Since",
-										"format": "date-long"
-									}
-								],
-								"emptyText": "No beneficial owners registered"
-							}
-						},
-						{
-							"id": "org-related",
-							"type": "field-list",
-							"title": "Related organisations",
-							"icon": "Link",
-							"visibleWhen": {
-								"field": "relatedOrganisations",
-								"op": "notEmpty"
-							},
-							"content": {
-								"field": "relatedOrganisations",
-								"readOnly": true,
-								"row": {
-									"title": "name",
-									"meta": [
-										"identifier",
-										"relation",
-										"note"
-									]
-								}
-							}
-						},
 					{
 						"id": "contact-card",
 						"type": "facts",
@@ -18002,273 +17831,250 @@
 							}
 						}
 					}
-				],
-				"follow": false,
-				"breadcrumb": {
-					"label": "Organisations",
-					"route": "Organisations"
-				},
-				"quickActions": [
-					"log-contact",
-					"new-case-for-contact"
-				],
-				"sideColumn": [
-					{
-						"id": "side-kvk",
-						"type": "facts",
-						"title": "KvK and address",
-						"content": {
-							"fields": [
-								{
-									"as": "lead",
-									"icon": "OfficeBuildingOutline",
-									"title": [
-										{
-											"path": "kvkNumber",
-											"label": "KvK"
-										}
-									],
-									"subtitle": [
-										"legalForm",
-										{
-											"text": "Trade register"
-										}
-									]
-								},
-								{
-									"as": "text",
-									"parts": [
-										"address.streetName",
-										"address.houseNumber"
-									],
-									"separator": " "
-								},
-								{
-									"as": "text",
-									"parts": [
-										{ "path": "address.postcode", "format": "postcode" },
-										"address.place"
-									],
-									"separator": " ",
-									"joinPrevious": true,
-									"joinSeparator": "\n"
-								}
-							],
-							"link": {
-								"label": "Cases on the map",
-								"icon": "MapMarkerOutline",
-								"route": {
-									"name": "Cases",
-									"query": {
-										"_view": "map",
-										"requester": "@objectId"
-									}
-								}
-							}
-						}
-					},
-					{
-						"id": "side-main-contact",
-						"type": "parties",
-						"title": "Main contact",
-						"_note": "Board DqOrganisation Hoofdcontact: the primary party of the organisation, its role and its OWN correspondence e-mail (the organisation's mailbox stays on the organisation, Ruben 24 Oct), and the link to the Contact persons tab.",
-						"content": {
-							"presentation": "primary",
-							"roleLabels": {
-								"chair": "Chair",
-								"secretary": "Secretary",
-								"treasurer": "Treasurer",
-								"contact": "Contact person"
-							},
-							"labels": {
-								"noPrimary": "No main contact yet"
-							},
-							"link": {
-								"label": "All {total} contact persons",
-								"tab": "org-contact-persons"
-							}
-						}
-					},
-					{
-						"id": "side-open-case",
-						"type": "record-list",
-						"title": "Open cases",
-						"content": {
+				]
+			},
+			"override": {
+				"_note": "The same anatomy as ContactDetail over `kvkCompany`, because a detail page takes one schema and an organisation is not a person. Reached from a case's initiator card, not from the Contacts index: the index lists people until a folder can swap the index's schema (the Contacts page's own note has the measurement). Widget ids repeat ContactDetail's on purpose; they are page-scoped, and `npm run check:manifest` is what says so. Since organisation-register-profile-adoption 2.1 the page is an instance of nextcloud-vue's `cn:organisation-detail`: the register cards (key facts, establishments, officers, beneficial owners, related organisations) come from the template, dossiq's own cards, tabs and side column ride in as parameters and this override. The override removes the template's `org-cases`, `org-history` and `org-panels` (dossiq's `contact-open-cases`, `contact-history` and `contact-panels` stand in their place, with the ids ContactDetail shares) and keeps the header as the dossiq boards draw it: no register-number chip (the side card `side-kvk` names the KvK number) and no legal-status pill (an empty `values` list draws the template's pill for no value).",
+				"config": {
+					"documentationUrl": "https://dossiq.conduction.nl",
+					"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
+					"headerMetaCounts": {
+						"open": {
 							"register": "dossiq",
 							"schema": "case",
 							"filter": {
 								"requester": "@objectId",
 								"isFinalStatus": false
-							},
-							"extend": [
-								"caseType",
-								"status"
-							],
-							"sort": {
-								"field": "deadline",
-								"dir": "asc"
-							},
-							"limit": 1,
-							"presentation": "rows",
-							"density": "stacked",
-							"title": "{title}",
-							"meta": {
-								"parts": [
-									"{identifier}",
-									"handler {assignee|user}"
-								]
-							},
-							"pill": {
-								"field": "status.name",
-								"variant": "purple",
-								"colorField": "status.colour"
-							},
-							"trailing": "Term {deadline|date}",
-							"rowRoute": "CaseDetail",
-							"emptyText": "No open cases"
-						}
-					},
-					{
-						"id": "side-open-ticket",
-						"type": "record-list",
-						"title": "Open tickets",
-						"visibleWhen": {
-							"appInstalled": "pipelinq"
-						},
-						"content": {
-							"requiresApp": "pipelinq",
-							"endpointSource": {
-								"url": "/apps/dossiq/api/parties/open-tickets/list",
-								"params": {
-									"key": "@object.masterEntityRef"
-								},
-								"responsePath": "results"
-							},
-							"limit": 1,
-							"presentation": "rows",
-							"density": "stacked",
-							"title": "{title}",
-							"meta": {
-								"parts": [
-									"{reference}",
-									"handler {assigneeName}"
-								]
-							},
-							"pill": {
-								"field": "status",
-								"variant": "purple",
-								"labels": {
-									"new": "New",
-									"in_progress": "In progress",
-									"awaiting_customer": "Awaiting customer",
-									"resolved": "Handled",
-									"closed": "Handled",
-									"completed": "Handled",
-									"converted": "Converted to a case"
-								},
-								"colorMap": {
-									"resolved": "success",
-									"closed": "success",
-									"completed": "success",
-									"converted": "success"
-								}
-							},
-							"trailing": [
-								"Done {resolvedAt|date}",
-								"Term {slaDeadline|date}"
-							],
-							"valueLabels": {
-								"ticketType": {
-									"request": "Request",
-									"complaint": "Complaint"
-								}
-							},
-							"emptyText": "No open tickets"
-						}
-					},
-					"org-related",
-					{
-						"id": "side-history",
-						"type": "facts",
-						"title": "Record history",
-						"content": {
-							"fields": [
-								{
-									"as": "text",
-									"parts": [
-										{
-											"text": "Last changed on"
-										},
-										{
-											"path": "@self.updated",
-											"format": "longdate"
-										},
-										{
-											"path": "_lastChange.userName",
-											"label": "last changed by"
-										}
-									],
-									"separator": " "
-								}
-							],
-							"link": {
-								"label": "View history",
-								"icon": "History",
-								"sidebarTab": "audit"
 							}
 						}
-					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "contact-panels",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 18,
-						"showTitle": false
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
+					},
+					"statusPill": { "values": [] },
+					"headerFields": [],
+					"widgets": [
+						{ "id": "org-cases", "$op": "remove" },
+						{ "id": "org-history", "$op": "remove" },
+						{ "id": "org-panels", "$op": "remove" }
+					],
+					"layout": [
 						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
+							"id": "1",
+							"widgetId": "contact-panels",
+							"gridX": 0,
+							"gridY": 0,
+							"gridWidth": 12,
+							"gridHeight": 18,
+							"showTitle": false
+						}
+					],
+					"sideColumn": [
+						{
+							"id": "side-kvk",
+							"type": "facts",
+							"title": "KvK and address",
+							"content": {
+								"fields": [
+									{
+										"as": "lead",
+										"icon": "OfficeBuildingOutline",
+										"title": [
+											{
+												"path": "kvkNumber",
+												"label": "KvK"
+											}
+										],
+										"subtitle": [
+											"legalForm",
+											{
+												"text": "Trade register"
+											}
+										]
+									},
+									{
+										"as": "text",
+										"parts": [
+											"address.streetName",
+											"address.houseNumber"
+										],
+										"separator": " "
+									},
+									{
+										"as": "text",
+										"parts": [
+											{ "path": "address.postcode", "format": "postcode" },
+											"address.place"
+										],
+										"separator": " ",
+										"joinPrevious": true,
+										"joinSeparator": "\n"
+									}
+								],
+								"link": {
+									"label": "Cases on the map",
+									"icon": "MapMarkerOutline",
+									"route": {
+										"name": "Cases",
+										"query": {
+											"_view": "map",
+											"requester": "@objectId"
+										}
+									}
 								}
-							]
+							}
+						},
+						{
+							"id": "side-main-contact",
+							"type": "parties",
+							"title": "Main contact",
+							"_note": "Board DqOrganisation Hoofdcontact: the primary party of the organisation, its role and its OWN correspondence e-mail (the organisation's mailbox stays on the organisation, Ruben 24 Oct), and the link to the Contact persons tab.",
+							"content": {
+								"presentation": "primary",
+								"roleLabels": {
+									"chair": "Chair",
+									"secretary": "Secretary",
+									"treasurer": "Treasurer",
+									"contact": "Contact person"
+								},
+								"labels": {
+									"noPrimary": "No main contact yet"
+								},
+								"link": {
+									"label": "All {total} contact persons",
+									"tab": "org-contact-persons"
+								}
+							}
+						},
+						{
+							"id": "side-open-case",
+							"type": "record-list",
+							"title": "Open cases",
+							"content": {
+								"register": "dossiq",
+								"schema": "case",
+								"filter": {
+									"requester": "@objectId",
+									"isFinalStatus": false
+								},
+								"extend": [
+									"caseType",
+									"status"
+								],
+								"sort": {
+									"field": "deadline",
+									"dir": "asc"
+								},
+								"limit": 1,
+								"presentation": "rows",
+								"density": "stacked",
+								"title": "{title}",
+								"meta": {
+									"parts": [
+										"{identifier}",
+										"handler {assignee|user}"
+									]
+								},
+								"pill": {
+									"field": "status.name",
+									"variant": "purple",
+									"colorField": "status.colour"
+								},
+								"trailing": "Term {deadline|date}",
+								"rowRoute": "CaseDetail",
+								"emptyText": "No open cases"
+							}
+						},
+						{
+							"id": "side-open-ticket",
+							"type": "record-list",
+							"title": "Open tickets",
+							"visibleWhen": {
+								"appInstalled": "pipelinq"
+							},
+							"content": {
+								"requiresApp": "pipelinq",
+								"endpointSource": {
+									"url": "/apps/dossiq/api/parties/open-tickets/list",
+									"params": {
+										"key": "@object.masterEntityRef"
+									},
+									"responsePath": "results"
+								},
+								"limit": 1,
+								"presentation": "rows",
+								"density": "stacked",
+								"title": "{title}",
+								"meta": {
+									"parts": [
+										"{reference}",
+										"handler {assigneeName}"
+									]
+								},
+								"pill": {
+									"field": "status",
+									"variant": "purple",
+									"labels": {
+										"new": "New",
+										"in_progress": "In progress",
+										"awaiting_customer": "Awaiting customer",
+										"resolved": "Handled",
+										"closed": "Handled",
+										"completed": "Handled",
+										"converted": "Converted to a case"
+									},
+									"colorMap": {
+										"resolved": "success",
+										"closed": "success",
+										"completed": "success",
+										"converted": "success"
+									}
+								},
+								"trailing": [
+									"Done {resolvedAt|date}",
+									"Term {slaDeadline|date}"
+								],
+								"valueLabels": {
+									"ticketType": {
+										"request": "Request",
+										"complaint": "Complaint"
+									}
+								},
+								"emptyText": "No open tickets"
+							}
+						},
+						"org-related",
+						{
+							"id": "side-history",
+							"type": "facts",
+							"title": "Record history",
+							"content": {
+								"fields": [
+									{
+										"as": "text",
+										"parts": [
+											{
+												"text": "Last changed on"
+											},
+											{
+												"path": "@self.updated",
+												"format": "longdate"
+											},
+											{
+												"path": "_lastChange.userName",
+												"label": "last changed by"
+											}
+										],
+										"separator": " "
+									}
+								],
+								"link": {
+									"label": "View history",
+									"icon": "History",
+									"sidebarTab": "audit"
+								}
+							}
 						}
 					]
-				},
-				"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
-				"headerMetaCounts": {
-					"open": {
-						"register": "dossiq",
-						"schema": "case",
-						"filter": {
-							"requester": "@objectId",
-							"isFinalStatus": false
-						}
-					}
-				},
-				"headerMeta": {
-					"count": "open",
-					"one": "{count:open} open case",
-					"other": "{count:open} open cases",
-					"zero": ""
-				},
-				"typePill": {
-					"field": "legalForm",
-					"variant": "teal"
 				}
-			},
-			"_note": "The same anatomy as ContactDetail over `kvkCompany`, because a detail page takes one schema and an organisation is not a person. Reached from a case's initiator card, not from the Contacts index: the index lists people until a folder can swap the index's schema (the Contacts page's own note has the measurement). Widget ids repeat ContactDetail's on purpose; they are page-scoped, and `npm run check:manifest` is what says so."
+			}
 		}
 	],
 	"observability": {

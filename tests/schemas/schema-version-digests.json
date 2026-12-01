@@ -1280,8 +1280,8 @@
         "digest": "423897ce2daa7becc764809b952278c82c2b81c4184e313b3209f3828bfbc679"
     },
     "lib/Settings/register.d/62-handler-vervanging.json::substitution": {
-        "version": "1.0.2",
-        "digest": "b16bed6d751fb6893c74e7babd718d3052946d5df24d830b459ace2c38d768ad"
+        "version": "1.0.3",
+        "digest": "6a1ec6b98ccc774680fc0da4f036d84aebc9fa776727d7c74a13d33432dfc266"
     },
     "lib/Settings/register.d/63-aanvullingsverzoek.json::aanvullingsverzoek": {
         "version": "1.3.1",
@@ -1317,7 +1317,7 @@
     },
     "lib/Settings/register.d/66-notification-routing.json::substitution": {
         "version": "",
-        "digest": "82cbf548a55f97fefe9df26208db3113f3af67ec301808a5f21a3f4502b897bf"
+        "digest": "b3ab0cf55b42d45ca39e4204be7016f1200acb8bf4af9321a99769af2102859f"
     },
     "lib/Settings/register.d/66-notification-routing.json::workDigest": {
         "version": "",

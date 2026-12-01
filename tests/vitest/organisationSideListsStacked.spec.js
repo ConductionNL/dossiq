@@ -8,12 +8,10 @@
  * @spec openspec/changes/archive/2026-11-25-organisation-side-lists-stacked/specs/party-pages/spec.md#requirement-the-organisations-side-lists-are-short-stacked-lists
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const side = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const side = expandedManifest()
 	.pages.find((page) => page.id === 'OrganisationDetail').config.sideColumn
 
 describe('organisation side lists (DqOrganisation)', () => {

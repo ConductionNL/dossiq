@@ -41,7 +41,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermijnServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -55,11 +55,6 @@ use Throwable;
  *
  * @spec openspec/specs/termijn-binding/spec.md
  *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: four
- * constants and four pure predicates over an array, with no state, no I/O and
- * nothing to inject. Making it an instance would add a constructor dependency
- * to every class that names a kind, to hide a `::` behind a `->`.
- *
  * @template-implements IEventListener<Event>
  */
 class CasePhaseTermListener implements IEventListener {
@@ -67,13 +62,13 @@ class CasePhaseTermListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param PhaseTermServiceInterface $phases Starting and stopping phase clocks.
-	 * @param TermijnServiceInterface $termService The term instances on a case.
+	 * @param TermServiceInterface $termService The term instances on a case.
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Schema id-to-slug resolver.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private readonly PhaseTermServiceInterface $phases,
-		private readonly TermijnServiceInterface $termService,
+		private readonly TermServiceInterface $termService,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly LoggerInterface $logger,
 	) {
@@ -154,10 +149,12 @@ class CasePhaseTermListener implements IEventListener {
 	 * @param string $statusTypeId The phase the case is in.
 	 *
 	 * @return bool True when a clock for this phase is already running.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function alreadyClocked(string $caseId, string $statusTypeId): bool {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if (TermKind::ofInstance($row) !== TermKind::PHASE) {
+			if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
 				continue;
 			}
 

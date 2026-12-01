@@ -33,13 +33,14 @@ import { buildManifest } from '@conduction/nextcloud-vue/dist/esm/utils/buildMan
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 const readJson = (...parts) => JSON.parse(read(...parts))
 
-const manifest = readJson('src', 'manifest.json')
+const manifest = expandedManifest()
 const menuLayout = readJson('src', 'menu-layout.json')
 const iconsSource = read('src', 'icons.js')
 const brpRegister = readJson('lib', 'Settings', 'register.d', '25-brp-kvk.json')

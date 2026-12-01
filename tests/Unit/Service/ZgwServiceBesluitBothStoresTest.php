@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -92,14 +93,14 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 			['sourceRegister' => '5', 'sourceSchema' => '50', 'zgwResource' => 'besluit', 'propertyMapping' => [], 'reverseMapping' => []]
 		);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => [
 				'valid' => true,
 				'status' => 200,
 				'detail' => '',
 				'enrichedBody' => $body,
 			]
-		);
+		));
 		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
 			static fn (array $mappedObjects, int $totalCount): array => ['count' => $totalCount, 'results' => $mappedObjects]
@@ -188,7 +189,9 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return JSONResponse
 	 */
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
-		return $service->handleUpdate($this->request(uuid: $uuid, params: $params), 'besluiten', 'besluiten', $uuid, $partial);
+		$request = $this->request(uuid: $uuid, params: $params);
+
+		return $service->handleUpdate($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
 	}//end update()
 
 	/**
@@ -200,7 +203,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return int The status
 	 */
 	private function destroy(ZgwService $service, string $uuid): int {
-		return $service->handleDestroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid)->getStatus();
+		return $service->handleDestroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
 	}//end destroy()
 
 	/**

@@ -48,7 +48,7 @@ use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectActivatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -290,7 +290,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 		$acknowledgementJobs->method('add')->with(AcknowledgementDispatchJob::class, self::anything())
 			->willReturnCallback($counter(AcknowledgementOnCreateListener::class));
 
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$count[DeadlineCaseCreatedListener::class] = 0;
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			static function () use (&$count): array {

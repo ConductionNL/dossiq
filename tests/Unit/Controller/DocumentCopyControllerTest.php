@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DocumentCopyController;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCopier;
-use OCA\Dossiq\Service\Zaakdossier\DossierUploadHandler;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCopier;
+use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;

@@ -6,7 +6,7 @@
  * Reads the verdict column of
  * `docs/research/date-arithmetic-audit-2026-09-14.md` and, for every file the
  * audit calls a statutory term path, checks that the file actually reaches a
- * working calendar: the engine bridge `TermijnTimerService::rollTermEnd()` or
+ * working calendar: the engine bridge `TermTimerService::rollTermEnd()` or
  * `rollTermEndFor()`, or `WorkingDayCalculator`, which is that bridge's
  * documented fallback. A file that reaches neither is reported with the line
  * of its first date arithmetic, because "somewhere in this file" is not a

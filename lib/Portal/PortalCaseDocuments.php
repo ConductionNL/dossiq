@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Portal;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\UnscopedObjectReader;
-use OCA\Dossiq\Service\Zaakdossier\AccessExceptionValue;
+use OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue;
 use Psr\Log\LoggerInterface;
 use Throwable;
 

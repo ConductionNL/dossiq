@@ -31,7 +31,7 @@ use OCA\Dossiq\Service\AssembledDecision;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\WooDecisionSubject;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -200,7 +200,7 @@ final class LocalDecisionRecord {
 				'description' => $subject->label,
 				'wooSummary' => $record['summary'],
 				'weigeringsgronden' => $record['weigeringsgronden'],
-				'groundsListVersion' => WooRefusalGrounds::LIST_VERSION,
+				'groundsListVersion' => DisclosureRefusalGrounds::LIST_VERSION,
 				'assessmentCount' => $record['assessmentCount'],
 				'decidedBy' => $userId,
 			],

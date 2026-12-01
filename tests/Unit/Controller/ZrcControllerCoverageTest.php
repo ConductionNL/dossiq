@@ -33,6 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -172,6 +173,7 @@ class ZrcCoverageStore {
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
  * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class ZrcControllerCoverageTest extends TestCase {
@@ -366,7 +368,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
 		$rules->expects($this->once())->method('validate')
-			->with('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false)
+			->with(ZgwWriteCheckArguments::startsWith('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false))
 			->willReturn(['valid' => false, 'status' => 400]);
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 
@@ -613,7 +615,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		];
 		$this->logger->expects($this->exactly(count: 2))->method('info');
 
-		$scope = ZgwSearchScope::fromMapping(['sourceRegister' => '12', 'sourceSchema' => '34']);
+		$scope = new ZgwSearchScope(register: 12, schema: 34);
 		$this->callLinks(method: 'syncDeleteOiosOfCase', args: ['uuid' => 'case-1', 'zioScope' => $scope]);
 
 		$this->assertSame(expected: ['oio-1', 'oio-2'], actual: $this->store->deleted);
@@ -680,7 +682,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with('zrc-023: Failed to sync-delete OIOs for zaak case-1: search down');
 
-		$scope = ZgwSearchScope::fromMapping(['sourceRegister' => '12', 'sourceSchema' => '34']);
+		$scope = new ZgwSearchScope(register: 12, schema: 34);
 		$this->callLinks(method: 'syncDeleteOiosOfCase', args: ['uuid' => 'case-1', 'zioScope' => $scope]);
 
 		$this->assertSame(expected: [], actual: $this->store->deleted);

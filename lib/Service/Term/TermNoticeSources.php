@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Term;
 
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\Termijn\TermLetters;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\Term\TermLetters;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 
 /**
  * What a term notice is made from: the term instances, the notice sender and the letters.
@@ -37,13 +37,13 @@ final class TermNoticeSources {
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService   $termService Termijn service.
+	 * @param TermService   $termService Termijn service.
 	 * @param TermNoticeSender $sender      Mails a notice once, after integriq allows it.
 	 * @param TermLetters      $letters     The wording of every term notification; defaulted, as it
 	 *                                      has no collaborators of its own.
 	 */
 	public function __construct(
-		public readonly TermijnService $termService,
+		public readonly TermService $termService,
 		public readonly TermNoticeSender $sender,
 		public readonly TermLetters $letters = new TermLetters(),
 	) {

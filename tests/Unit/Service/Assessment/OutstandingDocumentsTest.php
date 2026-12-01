@@ -27,9 +27,9 @@ use OCA\Dossiq\Review\OutstandingDocuments as ReviewOutstandingDocuments;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -43,9 +43,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
@@ -97,7 +97,7 @@ class OutstandingDocumentsTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$caseDocuments = new WooCaseDocuments(
+		$caseDocuments = new DisclosureCaseDocuments(
 			settingsService: $settings,
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
 			logger: new NullLogger(),
