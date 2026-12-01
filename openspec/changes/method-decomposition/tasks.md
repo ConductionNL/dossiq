@@ -3545,6 +3545,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `TermsEndingFirstTest`, `OneStatutoryTermPerCaseListenerTest`, `CasePhaseTermListenerTest`).
         `StatelessReadersTest` now also holds TermKind to no static method, and `TermijnKindTest` pins the citizen read
         through an instance (an unknown kind shows as statutory, a phase and an internal target do not).
+  - [x] 8ss1 The ZGW search scope is read by an instance (6 method-level StaticAccess suppressions). Reading a
+        searchable scope off a stored ZGW mapping (`ofMapping()`, `isSearchable()` and the int-cast rule of
+        `toObjectStoreId()`) moved off the value object to the new stateless reader `Zgw/ZgwSearchScopes`; bodies
+        moved unchanged. `ZgwSearchScope` keeps its two ids and has no static method left; its constructor is
+        public and refuses an id that is not positive, so a scope built directly still names a register and a
+        schema a search can use. `ZrcUsageRights`, `DocumentReferences`, `BrcCrossRegisterSync`,
+        `BrcDecisionDeletion`, `ZrcDocumentLinkSync` and `ZgwMappingController` call `(new ZgwSearchScopes())->...`,
+        as in 8gv. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 92 to 86, `.debt-baseline.json`
+        with it. phpmd (both rulesets) and phpcs: no finding on the eight touched files.
+        Characterisation, green on development first and after: `ZgwSearchScopeTest` (now `ZgwSearchScopesTest`,
+        14 tests over every unsearchable spelling) and the 13 suites over the six callers (`ZgwMappingControllerTest`,
+        `ZrcControllerCoverageTest`, `ZrcDocumentLinkSyncTest`, the BRC sync, deletion and link suites,
+        `ZrcUsageRightsTest`, `DocumentReferencesTest` and the usage-rights rules), 161 tests. Own test: one more
+        in `ZgwSearchScopesTest` for a scope built directly and the three ids it refuses; `StatelessReadersTest`
+        holds both classes to no static method.
   - [x] 8qp1 The quarter a complaint-patterns request names is read by an instance (1 class-level StaticAccess
         suppression on `ComplaintPatternsController`). Reading a `YYYY-Qn` parameter, or the last full quarter when
         it is empty, moved off the value object `Complaint/QuarterPeriod` (`fromParam()`) to the new stateless reader

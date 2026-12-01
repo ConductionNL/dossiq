@@ -172,11 +172,10 @@ final class DocumentReferences {
 	 *
 	 * @return ZgwSearchScope|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ZgwSearchScope::fromMapping() is a named
-	 * constructor that refuses an unsearchable mapping; a plain `new` would not.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function searchScope(?array $mappingConfig): ?ZgwSearchScope {
-		return ZgwSearchScope::fromMapping(mappingConfig: $mappingConfig);
+		return (new ZgwSearchScopes())->ofMapping(mappingConfig: $mappingConfig);
 	}//end searchScope()
 
 	/**
