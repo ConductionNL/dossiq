@@ -10,5 +10,5 @@ First-time setup is admin-only: `GET /apps/dossiq/api/setup/status` answers 403 
 
 ## What changes
 
-- The SPA page (`DashboardController::renderIndex`) preloads `setup_status: {forbidden: true}` for a user who is not an admin. An admin gets no preload and keeps reading the live status.
+- Dossiq's own page preloads `setup_status: {forbidden: true}` for a user who is not an admin (an initial-state listener on `BeforeTemplateRenderedEvent`, like the other first-load states). An admin gets no preload and keeps reading the live status.
 - No change to the endpoint, its admin-only attribute, or the wizard.

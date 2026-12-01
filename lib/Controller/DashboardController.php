@@ -53,9 +53,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Controller for the main Dossiq dashboard page plus the PWA assets.
@@ -125,8 +123,6 @@ class DashboardController extends Controller {
 	 * @param IInitialState $initialState Page initial state, for the roadmap feature list.
 	 * @param IAppConfig    $appConfig    App configuration.
 	 * @param SurfaceLoadEvents $surfaces The Files and Viewer load events a page dispatches.
-	 * @param IUserSession|null $userSession The session, to tell an admin from a user.
-	 * @param IGroupManager|null $groupManager Group manager, to tell an admin from a user.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -135,8 +131,6 @@ class DashboardController extends Controller {
 		private readonly IInitialState $initialState,
 		private readonly IAppConfig $appConfig,
 		private readonly SurfaceLoadEvents $surfaces,
-		private readonly ?IUserSession $userSession=null,
-		private readonly ?IGroupManager $groupManager=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->assets = new PublicAssetDownloads();
@@ -198,36 +192,9 @@ class DashboardController extends Controller {
 			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'staff_app_name', default: '')
 		);
 		$this->initialState->provideInitialState('config', $this->listConfig());
-		if ($this->currentUserIsAdmin() === false) {
-			$this->initialState->provideInitialState('setup_status', ['forbidden' => true]);
-		}
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
-
-	/**
-	 * Whether the signed-in user administers the instance.
-	 *
-	 * First-time setup is admin-only (`GET /api/setup/status` answers 403 to
-	 * everyone else), so a non-admin gets `setup_status: {forbidden: true}`
-	 * preloaded and the shell settles without that request.
-	 *
-	 * @return bool True for an admin, or when the session is not wired (old callers).
-	 *
-	 * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md
-	 */
-	private function currentUserIsAdmin(): bool {
-		if ($this->userSession === null || $this->groupManager === null) {
-			return true;
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->groupManager->isAdmin($user->getUID());
-	}//end currentUserIsAdmin()
 
 	/**
 	 * The app config the pages resolve `@config.<key>` tokens against.
