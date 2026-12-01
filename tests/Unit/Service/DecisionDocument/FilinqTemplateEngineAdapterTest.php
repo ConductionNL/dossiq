@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use DateTimeInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine;
-use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Unit tests for the filinq-backed template adapter.
  *
- * @covers \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
+ * @covers \OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine
  */

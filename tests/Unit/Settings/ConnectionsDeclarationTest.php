@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter;
-use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\IntegrationStatusService;
 use PHPUnit\Framework\TestCase;

@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
+use OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 

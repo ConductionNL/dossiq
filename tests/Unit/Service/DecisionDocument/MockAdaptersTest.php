@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
+ * @covers \OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter
  */
 class MockAdaptersTest extends TestCase {
 

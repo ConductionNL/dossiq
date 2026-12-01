@@ -30,7 +30,7 @@
  * logged and shown on the Integrations page.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\DecisionDocument
+ * @package  OCA\Dossiq\Service\Beschikking
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -49,10 +49,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\DecisionDocument;
+namespace OCA\Dossiq\Service\Beschikking;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine;
+use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\DocumentVendor\VendorRenderRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Support\FleetAppId;

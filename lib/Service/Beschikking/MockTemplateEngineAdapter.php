@@ -9,7 +9,7 @@
  * its tests run without a live Docudesk instance.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\DecisionDocument
+ * @package  OCA\Dossiq\Service\Beschikking
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -27,7 +27,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\DecisionDocument;
+namespace OCA\Dossiq\Service\Beschikking;
+
+use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 
 /**
  * Mock implementation of the template-engine adapter.

@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
-use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;

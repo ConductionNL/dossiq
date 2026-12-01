@@ -32,8 +32,8 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine;
 use OCA\Dossiq\Service\Registrar\ConfiguredAdapter;
 use OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar;
-use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
-use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter;
@@ -98,10 +98,10 @@ class NotAnAdapter {
  * @covers \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  *
  * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter
- * @uses \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter
  * @uses \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
  */

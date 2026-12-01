@@ -45,7 +45,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Registrar;
 
-use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice;
 use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;

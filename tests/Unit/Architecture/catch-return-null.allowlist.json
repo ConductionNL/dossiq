@@ -164,7 +164,7 @@
       "reason": "`find()` answers `return null` when the read fails; the catch logs at error (\"BeschikkingService: find failed\"), so a failed read and an absent record are the same answer."
     },
     {
-      "file": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php",
+      "file": "lib/Service/Beschikking/FilinqTemplateEngineAdapter.php",
       "method": "versionInForce",
       "occurrence": 1,
       "class": "degradation",

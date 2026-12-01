@@ -280,7 +280,7 @@ describe('the connection declaration', () => {
 		// so only the mock class itself reads Simulated; dossiq reports the
 		// rest (IntegrationStatusService::recordTemplates()).
 		expect(byKey.templates.adapter.simulatedValues).toEqual([
-			'OCA\\Dossiq\\Service\\DecisionDocument\\MockTemplateEngineAdapter',
+			'OCA\\Dossiq\\Service\\Beschikking\\MockTemplateEngineAdapter',
 		])
 		expect(connections.some((c) => 'reportedOnly' in c)).toBe(false)
 	})

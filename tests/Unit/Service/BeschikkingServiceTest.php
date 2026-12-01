@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
-use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
 use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
@@ -180,7 +180,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
- * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
  * @uses \OCA\Dossiq\Service\StateMachineService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
