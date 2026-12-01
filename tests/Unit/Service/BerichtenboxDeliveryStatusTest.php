@@ -139,12 +139,32 @@ class BerichtenboxDeliveryStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWithoutALetter(): void {
-		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(externalMessageId: ' ', status: 'read', lastError: '', simulated: false));
-		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(externalMessageId: 'm', status: '', lastError: '', simulated: false));
+		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(
+			externalMessageId: ' ',
+			status: 'read',
+			lastError: '',
+			simulated: false
+		));
+		$this->assertFalse(condition: $this->service(stored: [['caseId' => 'c']])->recordDeliveryStatus(
+			externalMessageId: 'm',
+			status: '',
+			lastError: '',
+			simulated: false
+		));
 		$withoutStore = $this->service(stored: [['caseId' => 'c']], installed: false);
 		$this->assertFalse(condition: $withoutStore->recordDeliveryStatus(externalMessageId: 'm', status: 'read', lastError: '', simulated: false));
-		$this->assertFalse(condition: $this->service(stored: [])->recordDeliveryStatus(externalMessageId: 'm', status: 'read', lastError: '', simulated: false));
-		$this->assertFalse(condition: $this->service(stored: ['not a letter'])->recordDeliveryStatus(externalMessageId: 'm', status: 'read', lastError: '', simulated: false));
+		$this->assertFalse(condition: $this->service(stored: [])->recordDeliveryStatus(
+			externalMessageId: 'm',
+			status: 'read',
+			lastError: '',
+			simulated: false
+		));
+		$this->assertFalse(condition: $this->service(stored: ['not a letter'])->recordDeliveryStatus(
+			externalMessageId: 'm',
+			status: 'read',
+			lastError: '',
+			simulated: false
+		));
 
 		$this->assertSame(expected: [], actual: $this->saved);
 		$this->assertSame(expected: [], actual: $this->entries);

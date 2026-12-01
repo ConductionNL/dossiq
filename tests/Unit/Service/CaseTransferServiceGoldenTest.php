@@ -43,6 +43,13 @@ use Throwable;
  * @covers \OCA\Dossiq\Service\CaseTransfer\TransferStore
  */
 class CaseTransferServiceGoldenTest extends TestCase {
+
+	/**
+	 * The handover every hand-to-team case starts from.
+	 *
+	 * @var array<string, string>
+	 */
+	private const HANDOVER = ['caseId' => 'case-1', 'targetTeam' => 'team-b', 'reason' => 'r', 'initiatedBy' => 'alice'];
 	use MakesRecordedCaseTransfers;
 	use MatchesGoldenFiles;
 
@@ -119,9 +126,9 @@ class CaseTransferServiceGoldenTest extends TestCase {
 			'case id / no schema' => ['getCaseIdForTransfer', $byId, $found + ['scope' => [5, 0]]],
 			'resolve token' => ['resolveFederatedTransferShare', ['shareToken' => 'tok', 'transferId' => 't-1'], []],
 			'resolve token / refused' => ['resolveFederatedTransferShare', ['shareToken' => 'tok', 'transferId' => 't-1'], ['resolve' => null]],
-			'hand to team' => ['handToTeam', ['caseId' => 'case-1', 'targetTeam' => 'team-b', 'reason' => 'r', 'initiatedBy' => 'alice', 'doorzending' => false], []],
-			'hand to team / doorzending' => ['handToTeam', ['caseId' => 'case-1', 'targetTeam' => 'team-b', 'reason' => 'r', 'initiatedBy' => 'alice', 'doorzending' => true], []],
-			'hand to team / custody refuses' => ['handToTeam', ['caseId' => 'case-1', 'targetTeam' => 'team-b', 'reason' => 'r', 'initiatedBy' => 'alice', 'doorzending' => false], ['custodyRefuses' => true]],
+			'hand to team' => ['handToTeam', self::HANDOVER + ['doorzending' => false], []],
+			'hand to team / doorzending' => ['handToTeam', self::HANDOVER + ['doorzending' => true], []],
+			'hand to team / custody refuses' => ['handToTeam', self::HANDOVER + ['doorzending' => false], ['custodyRefuses' => true]],
 			'accept handover' => ['acceptHandover', ['transferId' => 'h-1', 'acceptedBy' => 'carol'], []],
 			'refuse handover' => ['refuseHandover', ['transferId' => 'h-1', 'reason' => 'no', 'refusedBy' => 'carol'], []],
 			'outstanding handovers' => ['outstandingHandovers', ['team' => 'team-a'], []],
