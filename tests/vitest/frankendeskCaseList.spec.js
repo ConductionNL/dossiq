@@ -79,6 +79,12 @@ describe('the frankendesk example set\'s overlay', () => {
 		expect(segmentFiltersLabel).toBe('Whose cases')
 	})
 
+	it('draws the case type select after the segment switch, over the case types by title', () => {
+		expect(view().overrides.filterSelects).toEqual([
+			{ field: 'caseType', label: 'Case type', source: { register: 'dossiq', schema: 'caseType', labelField: 'title' } },
+		])
+	})
+
 	it('counts in the line under the title only the tokens it fills', () => {
 		const { countText, countValues } = view().overrides
 		const tokens = [...countText.matchAll(/\{([a-zA-Z]+)\}/g)].map((match) => match[1])
@@ -93,6 +99,7 @@ describe('the frankendesk example set\'s overlay', () => {
 		const strings = [
 			myCases.name, myCases.description, myCases.overrides.title, myCases.overrides.headerMeta,
 			myCases.overrides.segmentFiltersLabel, ...myCases.overrides.segmentFilters.map((entry) => entry.label),
+			...myCases.overrides.filterSelects.map((entry) => entry.label),
 			myCases.overrides.countText, myCases.overrides.searchPlaceholder,
 			...myCases.overrides.columns.map((col) => col.label),
 			...myCases.overrides.quickFilters.map((tab) => tab.label),
