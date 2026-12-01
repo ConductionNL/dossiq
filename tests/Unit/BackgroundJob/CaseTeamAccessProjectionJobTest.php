@@ -41,12 +41,12 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunReappliesTheProjection(): void {
-		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
 		$projector->expects($this->once())->method('reapply')->willReturn(true);
 
-		$job = new CaseTeamAccessProjectionJob($this->createMock(ITimeFactory::class), $projector);
-		$run = new ReflectionMethod($job, 'run');
-		$run->invoke($job, null);
+		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(originalClassName: ITimeFactory::class), projector: $projector);
+		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
+		$run->invoke($job, null); // phpcs:ignore
 	}//end testARunReappliesTheProjection()
 
 	/**
@@ -55,12 +55,12 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunWithNothingToWriteEndsQuietly(): void {
-		$projector = $this->createMock(CaseTeamAccessProjectorInterface::class);
+		$projector = $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class);
 		$projector->expects($this->once())->method('reapply')->willReturn(false);
 
-		$job = new CaseTeamAccessProjectionJob($this->createMock(ITimeFactory::class), $projector);
-		$run = new ReflectionMethod($job, 'run');
-		$run->invoke($job, null);
+		$job = new CaseTeamAccessProjectionJob(time: $this->createMock(originalClassName: ITimeFactory::class), projector: $projector);
+		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
+		$run->invoke($job, null); // phpcs:ignore
 	}//end testARunWithNothingToWriteEndsQuietly()
 
 	/**
@@ -70,12 +70,12 @@ class CaseTeamAccessProjectionJobTest extends TestCase {
 	 */
 	public function testItRunsEveryQuarterOfAnHourAndIsRegistered(): void {
 		$job = new CaseTeamAccessProjectionJob(
-			$this->createMock(ITimeFactory::class),
-			$this->createMock(CaseTeamAccessProjectorInterface::class)
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+			projector: $this->createMock(originalClassName: CaseTeamAccessProjectorInterface::class)
 		);
-		$this->assertSame(900, $job->getInterval());
+		$this->assertSame(expected: 900, actual: $job->getInterval());
 
-		$infoXml = (string) file_get_contents(dirname(__DIR__, 3).'/appinfo/info.xml');
-		$this->assertStringContainsString('<job>OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob</job>', $infoXml);
+		$infoXml = (string) file_get_contents(filename: dirname(path: __DIR__, levels: 3).'/appinfo/info.xml');
+		$this->assertStringContainsString(needle: '<job>OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob</job>', haystack: $infoXml);
 	}//end testItRunsEveryQuarterOfAnHourAndIsRegistered()
 }//end class
