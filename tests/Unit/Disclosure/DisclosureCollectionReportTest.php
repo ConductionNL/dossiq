@@ -109,7 +109,12 @@ class DisclosureCollectionReportTest extends TestCase {
 			settingsService: $settings,
 			caseDocuments: $caseDocuments,
 			store: new DocumentRecordStore(settingsService: $settings),
-			assessments: new DisclosureDocumentAssessmentService(settingsService: $settings, userSession: $this->createMock(IUserSession::class), logger: $logger, caseDocuments: $caseDocuments),
+			assessments: new DisclosureDocumentAssessmentService(
+				settingsService: $settings,
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				logger: $logger,
+				caseDocuments: $caseDocuments
+			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $settings,
 				templates: $this->createMock(originalClassName: RecordTemplateReader::class),

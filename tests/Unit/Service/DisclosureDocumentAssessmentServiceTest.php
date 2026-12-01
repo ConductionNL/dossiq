@@ -138,11 +138,11 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$groundSettings->method('getObjectService')->willReturn($this->grounds);
 
 		$this->service = new DisclosureDocumentAssessmentService(
-			$this->settingsService,
-			$this->userSession,
-			$this->logger,
-			null,
-			new DisclosureRefusalGrounds(settingsService: $groundSettings, logger: $this->logger),
+			settingsService: $this->settingsService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $groundSettings, logger: $this->logger),
 		);
 	}//end setUp()
 
@@ -820,11 +820,11 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
 		return new DisclosureDocumentAssessmentService(
-			$settings,
-			$this->userSession,
-			$this->logger,
-			null,
-			null,
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: null,
 			reviews: new \OCA\Dossiq\Review\DocumentRelevance(settingsService: $settings, logger: $this->logger),
 		);
 	}//end relevanceCase()
@@ -877,7 +877,14 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$service = new DisclosureDocumentAssessmentService($settings, $this->userSession, $this->logger, null, null, reviews: new \OCA\Dossiq\Review\DocumentRelevance(settingsService: $settings, logger: $this->logger));
+		$service = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: null,
+			reviews: new \OCA\Dossiq\Review\DocumentRelevance(settingsService: $settings, logger: $this->logger)
+		);
 
 		$this->assertFalse($service->allDocumentsAssessed(caseId: 'case-x'));
 

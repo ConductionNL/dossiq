@@ -95,17 +95,17 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new DocumentRedactionService(
-			$this->double(DisclosureDocumentAssessmentService::class, ['findAssessment', 'saveRedaction']),
-			$this->double(FilinqRedactionClient::class, ['detect', 'markChecked', 'anonymize']),
-			$this->double(DisclosureAnonymisationAssistService::class, ['spansFor']),
-			$this->double(DocumentText::class, ['extracted']),
+			$this->double(class: DisclosureDocumentAssessmentService::class, methods: ['findAssessment', 'saveRedaction']),
+			$this->double(class: FilinqRedactionClient::class, methods: ['detect', 'markChecked', 'anonymize']),
+			$this->double(class: DisclosureAnonymisationAssistService::class, methods: ['spansFor']),
+			$this->double(class: DocumentText::class, methods: ['extracted']),
 			new RedactionOriginal(
 				documents: $this->double(class: DisclosureCaseDocuments::class, methods: ['meta']),
 				zgw: $this->double(class: ZgwDocumentService::class, methods: ['getFileId']),
 				l10n: $l10n
 			),
-			$this->double(RedactedCopyRecorder::class, ['recordFile', 'storeUpload']),
-			$this->double(RedactionEntities::class, ['fromFilinq', 'fromSpans', 'fromOfficer', 'merge']),
+			$this->double(class: RedactedCopyRecorder::class, methods: ['recordFile', 'storeUpload']),
+			$this->double(class: RedactionEntities::class, methods: ['fromFilinq', 'fromSpans', 'fromOfficer', 'merge']),
 			$l10n
 		);
 	}//end service()

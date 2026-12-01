@@ -123,17 +123,17 @@ class DisclosureDecisionServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$this->delegation->method('raiseDecision')->willReturn('decidiq-decision-1');
 
 		$this->service = new DisclosureDecisionService(
-			$this->settingsService,
-			$this->assessmentService,
-			$this->userSession,
-			$this->logger,
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
 			decisionDelegation: $this->delegation,
 		);
 	}//end setUp()
@@ -172,7 +172,14 @@ class DisclosureDecisionServiceTest extends TestCase {
 			new RefusedException(rule: 'review-pages-unseen', sentence: 'The decision waits until every required page has been seen.', status: 409)
 		);
 		$this->settingsService->expects($this->never())->method('getObjectService');
-		$service = new DisclosureDecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, pagesSeen: $pagesSeen, decisionDelegation: $this->delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			pagesSeen: $pagesSeen,
+			decisionDelegation: $this->delegation
+		);
 
 		$this->assertSame(['doc-7' => [7]], $service->unseenPages(caseId: 'case-001'));
 		$this->assertSame([], $this->service->unseenPages(caseId: 'case-001'));
@@ -280,13 +287,20 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$drafts->expects($this->exactly(2))->method('draft')->willReturnCallback(
 			static fn (string $caseId, string $purpose): array => array_merge($drafted, ['reason' => $caseId . '/' . $purpose])
 		);
-		$service = new DisclosureDecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, $drafts, decisionDelegation: $this->delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			drafts: $drafts,
+			decisionDelegation: $this->delegation
+		);
 
 		$result = $service->assembleDecision('case-uuid-002');
 
 		$this->assertSame('decision-uuid-002', $result['decisionId'], 'a draft that failed does not undo the decision');
-		$this->assertSame('case-uuid-002/' . DisclosureDecisionService::DRAFT_PURPOSE, $result['draft']['reason']);
-		$this->assertSame('case-uuid-002/' . DisclosureDecisionService::INVENTORY_PURPOSE, $result['inventoryDraft']['reason']);
+		$this->assertSame(expected: 'case-uuid-002/' . DisclosureDecisionService::DRAFT_PURPOSE, actual: $result['draft']['reason']);
+		$this->assertSame(expected: 'case-uuid-002/' . DisclosureDecisionService::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['reason']);
 		$this->assertSame('failed', $result['draft']['status']);
 	}//end testTheDecisionCarriesTheDraftStatus()
 
@@ -588,7 +602,13 @@ class DisclosureDecisionServiceTest extends TestCase {
 			)
 			->willReturn('decidiq-decision-7');
 
-		$service = new DisclosureDecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, decisionDelegation: $delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $delegation
+		);
 		$result = $service->assembleDecision('case-uuid-001');
 
 		$this->assertSame('decidiq-decision-7', $result['decisionRef']);
@@ -609,7 +629,13 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willThrowException(new \RuntimeException('decidiq is not installed'));
 
-		$service = new DisclosureDecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger, decisionDelegation: $delegation);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $delegation
+		);
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Decision service unavailable: decidiq is not installed');
@@ -627,7 +653,12 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$objectServiceMock = $this->assessedCase();
 		$objectServiceMock->expects($this->never())->method('saveObject');
 
-		$service = new DisclosureDecisionService($this->settingsService, $this->assessmentService, $this->userSession, $this->logger);
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger
+		);
 
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('Decision service unavailable: the decision seam is not wired');

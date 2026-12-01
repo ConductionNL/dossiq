@@ -140,11 +140,11 @@ class WOOAssessmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(DisclosureDeadlineService::class);
-		$this->decisionService = $this->createMock(DisclosureDecisionService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->deadlineService = $this->createMock(originalClassName: DisclosureDeadlineService::class);
+		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(DisclosureAnonymisationAssistService::class);
+		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);
@@ -273,11 +273,11 @@ class WOOAssessmentControllerTest extends TestCase {
 		);
 
 		$service = new DisclosureDocumentAssessmentService(
-			$settings,
-			$this->userSession,
-			$this->logger,
-			null,
-			new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger),
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger),
 		);
 
 		return $this->wire(
@@ -342,7 +342,14 @@ class WOOAssessmentControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $this->logger);
-		$service = new DisclosureDocumentAssessmentService($settings, $this->userSession, $this->logger, null, null, reviews: $reviews);
+		$service = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: null,
+			reviews: $reviews
+		);
 		$controller = $this->wire(
 			c: [
 				'appName' => 'dossiq',

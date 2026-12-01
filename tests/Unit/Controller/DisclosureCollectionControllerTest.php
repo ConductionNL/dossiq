@@ -192,7 +192,12 @@ class DisclosureCollectionControllerTest extends TestCase {
 				settingsService: $settings,
 				caseDocuments: $caseDocuments,
 				store: new DocumentRecordStore(settingsService: $settings),
-				assessments: new DisclosureDocumentAssessmentService(settingsService: $settings, userSession: $session, logger: $logger, caseDocuments: $caseDocuments),
+				assessments: new DisclosureDocumentAssessmentService(
+					settingsService: $settings,
+					userSession: $session,
+					logger: $logger,
+					caseDocuments: $caseDocuments
+				),
 				plans: $plans,
 				provenance: new CaseDocumentProvenance(store: new DocumentRecordStore(settingsService: $settings), caseDocuments: $caseDocuments),
 				access: $access,

@@ -80,11 +80,11 @@ class WooAssessmentForgedIdTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$logger  = new NullLogger();
 		$service = new DisclosureDocumentAssessmentService(
-			$settings,
-			$session,
-			$logger,
-			null,
-			new DisclosureRefusalGrounds(settingsService: $settings, logger: $logger),
+			settingsService: $settings,
+			userSession: $session,
+			logger: $logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $logger),
 			reviewerAccess: $this->createMock(CaseReviewerAccess::class),
 		);
 

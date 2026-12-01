@@ -325,7 +325,12 @@ class DisclosureGatherAddTest extends TestCase {
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
-			assessments: new DisclosureDocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
+			assessments: new DisclosureDocumentAssessmentService(
+				settingsService: $this->settings,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				caseDocuments: $caseDocuments
+			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $this->settings,
 				templates: $this->createMock(originalClassName: RecordTemplateReader::class),
@@ -550,7 +555,12 @@ class DisclosureGatherAddTest extends TestCase {
 			settingsService: $this->settings,
 			caseDocuments: $caseDocuments,
 			store: $store,
-			assessments: new DisclosureDocumentAssessmentService(settingsService: $this->settings, userSession: $session, logger: $this->createMock(LoggerInterface::class), caseDocuments: $caseDocuments),
+			assessments: new DisclosureDocumentAssessmentService(
+				settingsService: $this->settings,
+				userSession: $session,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				caseDocuments: $caseDocuments
+			),
 			plans: new DisclosureSearchPlans(
 				settingsService: $this->settings,
 				templates: $this->createMock(originalClassName: RecordTemplateReader::class),

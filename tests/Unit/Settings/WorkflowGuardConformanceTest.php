@@ -300,7 +300,11 @@ class WorkflowGuardConformanceTest extends TestCase {
 			statusEntry: new StatusEntryGuards(
 				capacity: $this->createMock(CapacityGuard::class),
 				documentAssessment: new DocumentAssessmentGuard(
-					new DisclosureDocumentAssessmentService($settings, $this->createMock(IUserSession::class), new NullLogger()),
+					new DisclosureDocumentAssessmentService(
+						settingsService: $settings,
+						userSession: $this->createMock(originalClassName: IUserSession::class),
+						logger: new NullLogger()
+					),
 					new NullLogger(),
 					l10n: new SourceL10n()
 				),

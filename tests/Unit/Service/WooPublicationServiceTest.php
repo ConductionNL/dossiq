@@ -466,7 +466,7 @@ class WooPublicationServiceTest extends TestCase {
 			}
 		);
 
-		$documents = $this->createMock(DisclosureDocumentAssessmentService::class);
+		$documents = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$documents->method('getDocumentsUnderReview')->willReturn($underReview);
 		$documents->method('getOutstanding')->willReturn(['count' => $outstanding, 'documents' => []]);
 

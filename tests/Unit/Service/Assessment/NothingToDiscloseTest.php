@@ -28,11 +28,16 @@ class NothingToDiscloseTest extends TestCase {
 
 	private const WITHHELD = [['classification' => 'niet_openbaar'], ['classification' => 'niet_openbaar']];
 
+	/**
+	 * The assessment service double.
+	 *
+	 * @var DisclosureDocumentAssessmentService&MockObject
+	 */
 	private DisclosureDocumentAssessmentService&MockObject $assessments;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->assessments = $this->createMock(DisclosureDocumentAssessmentService::class);
+		$this->assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 	}//end setUp()
 
 	private function check(): NothingToDisclose {

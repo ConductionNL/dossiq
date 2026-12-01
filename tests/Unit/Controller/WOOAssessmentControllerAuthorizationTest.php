@@ -153,11 +153,11 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$this->assessmentService = $this->createMock(DisclosureDocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(DisclosureDeadlineService::class);
-		$this->decisionService = $this->createMock(DisclosureDecisionService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->deadlineService = $this->createMock(originalClassName: DisclosureDeadlineService::class);
+		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(DisclosureAnonymisationAssistService::class);
+		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
 
 		$this->settingsService->method('getObjectService')->willReturn($this->objectService);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
