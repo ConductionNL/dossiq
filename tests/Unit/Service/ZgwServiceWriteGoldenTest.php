@@ -205,7 +205,10 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturnCallback(
 			function (mixed ...$values) use ($world, $trace): array {
-				$names = array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod(ZgwBusinessRulesService::class, 'validate'))->getParameters());
+				$names = array_map(
+					static fn (\ReflectionParameter $p): string => $p->getName(),
+					(new \ReflectionMethod(ZgwBusinessRulesService::class, 'validate'))->getParameters()
+				);
 				$args = array_combine(array_slice($names, 0, count($values)), $values);
 				$args['objectService'] = (is_object($args['objectService'] ?? null) === true ? 'store' : null);
 				$trace->append(['validate', $args]);

@@ -43,6 +43,11 @@ class DecisionDocumentToolsTest extends TestCase {
 
 	private BeschikkingService&MockObject $decisions;
 
+	/**
+	 * The tools under test.
+	 *
+	 * @var DecisionDocumentTools
+	 */
 	private DecisionDocumentTools $tools;
 
 	protected function setUp(): void {
