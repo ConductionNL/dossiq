@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq BezwaarAuditCopy.
+ * Dossiq ObjectionAuditCopy.
  *
  * One schema's copy of embedded bezwaar audit entries onto the audit trail:
  * the register and schema it copies, and the repair output it reports to.
@@ -34,7 +34,7 @@ use OCP\Migration\IOutput;
  *
  * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
  */
-final class BezwaarAuditCopy {
+final class ObjectionAuditCopy {
 
 	/**
 	 * Constructor.

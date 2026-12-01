@@ -45,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-publication-status-surfaced-on-the-woo-assessment-view
  */
-class BackfillWooPublicationState implements IRepairStep {
+class BackfillDisclosurePublicationState implements IRepairStep {
 
 	use SearchesObjects;
 
@@ -155,7 +155,7 @@ class BackfillWooPublicationState implements IRepairStep {
 		return (array)$this->runAsSystemIfAvailable(
 			objectService: $objectService,
 			operation: fn (): array => $this->backfill(
-				store: new WooBackfillStore(
+				store: new DisclosureBackfillStore(
 					objectService: $objectService,
 					register: $register,
 					decisionSchema: $decisionSchema,
@@ -222,11 +222,11 @@ class BackfillWooPublicationState implements IRepairStep {
 	/**
 	 * Walk every decision and write the cases whose state differs.
 	 *
-	 * @param WooBackfillStore $store The object service, register, decision schema and case schema.
+	 * @param DisclosureBackfillStore $store The object service, register, decision schema and case schema.
 	 *
 	 * @return array{written: int, unchanged: int, missing: int, failed: int, readable: bool} The tally.
 	 */
-	private function backfill(WooBackfillStore $store): array {
+	private function backfill(DisclosureBackfillStore $store): array {
 		$read = fn (int $page): ?array => $this->readDecisionPage(store: $store, page: $page);
 		$write = fn (string $caseId, array $state): string => $this->writeOne(store: $store, change: [$caseId, $state]);
 
@@ -263,12 +263,12 @@ class BackfillWooPublicationState implements IRepairStep {
 	/**
 	 * Read one page of decisions, or null when the read fails.
 	 *
-	 * @param WooBackfillStore $store The object service, register and decision schema.
+	 * @param DisclosureBackfillStore $store The object service, register and decision schema.
 	 * @param int              $page  The zero-based page.
 	 *
 	 * @return array<int, array<string, mixed>>|null The decisions, or null when unreadable.
 	 */
-	private function readDecisionPage(WooBackfillStore $store, int $page): ?array {
+	private function readDecisionPage(DisclosureBackfillStore $store, int $page): ?array {
 		try {
 			return $this->searchObjectsAsArraysUnscoped(
 				objectService: $store->objectService,
@@ -309,12 +309,12 @@ class BackfillWooPublicationState implements IRepairStep {
 	/**
 	 * Write one case when its state differs, and say which tally it belongs to.
 	 *
-	 * @param WooBackfillStore                          $store  The object service, register and case schema.
+	 * @param DisclosureBackfillStore                          $store  The object service, register and case schema.
 	 * @param array{0: string, 1: array<string, string>} $change The case UUID, and the fields to show before the result link.
 	 *
 	 * @return string One of written|unchanged|missing|failed.
 	 */
-	private function writeOne(WooBackfillStore $store, array $change): string {
+	private function writeOne(DisclosureBackfillStore $store, array $change): string {
 		[$caseId, $state] = $change;
 		$objectService = $store->objectService;
 		$register = $store->register;

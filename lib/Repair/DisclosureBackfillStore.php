@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Repair;
  *
  * @spec exclude Parameter object, no functional requirement.
  */
-final class WooBackfillStore {
+final class DisclosureBackfillStore {
 	/**
 	 * Constructor.
 	 *

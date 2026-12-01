@@ -49,7 +49,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-stored-codes-are-mapped-never-guessed-req-wrg-006
  */
-class MapWooRefusalGroundCodes implements IRepairStep {
+class MapDisclosureRefusalGroundCodes implements IRepairStep {
 
 	use SearchesObjects;
 

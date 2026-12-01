@@ -57,7 +57,7 @@ use Throwable;
  *
  * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
  */
-class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
+class CopyEmbeddedObjectionAuditTrail implements IRepairStep {
 
 	use SearchesObjects;
 
@@ -132,7 +132,7 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 				operation: function () use ($objectService, $register, $schema, $output): void {
 					$this->copySchema(
 						objectService: $objectService,
-						copy: new BezwaarAuditCopy(register: $register, schema: $schema, output: $output),
+						copy: new ObjectionAuditCopy(register: $register, schema: $schema, output: $output),
 					);
 				}
 			);
@@ -143,11 +143,11 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 	 * Copy the arrays of every record of one schema, page by page.
 	 *
 	 * @param object           $objectService OpenRegister's ObjectService.
-	 * @param BezwaarAuditCopy $copy          The register, the schema and the repair output.
+	 * @param ObjectionAuditCopy $copy          The register, the schema and the repair output.
 	 *
 	 * @return void
 	 */
-	private function copySchema(object $objectService, BezwaarAuditCopy $copy): void {
+	private function copySchema(object $objectService, ObjectionAuditCopy $copy): void {
 		$copied = 0;
 		$failed = [];
 		$offset = 0;
@@ -169,11 +169,11 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 	 * Copy the arrays of every record on one page.
 	 *
 	 * @param array<int, mixed> $rows The page of records.
-	 * @param BezwaarAuditCopy  $copy The register, the schema and the repair output.
+	 * @param ObjectionAuditCopy  $copy The register, the schema and the repair output.
 	 *
 	 * @return array{0: int, 1: list<string>} How many entries were copied, and the records that could not be.
 	 */
-	private function copyPage(array $rows, BezwaarAuditCopy $copy): array {
+	private function copyPage(array $rows, ObjectionAuditCopy $copy): array {
 		$copied = 0;
 		$failed = [];
 		foreach ($this->normaliseObjectRows(rows: $rows) as $row) {
@@ -190,12 +190,12 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 	/**
 	 * Copy one record's array, reporting a record that could not be copied.
 	 *
-	 * @param BezwaarAuditCopy     $copy The register, the schema and the repair output.
+	 * @param ObjectionAuditCopy     $copy The register, the schema and the repair output.
 	 * @param array<string, mixed> $row  The record.
 	 *
 	 * @return array{0: int, 1: string|null} How many entries were copied, and the record when it could not be.
 	 */
-	private function copyRow(BezwaarAuditCopy $copy, array $row): array {
+	private function copyRow(ObjectionAuditCopy $copy, array $row): array {
 		$uuid = (string)($row['@self']['id'] ?? ($row['id'] ?? ($row['uuid'] ?? '')));
 		$entries = $row['auditTrail'] ?? [];
 		if ($uuid === '' || is_array($entries) === false || $entries === []) {
@@ -213,12 +213,12 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 	/**
 	 * Report a record whose entries could not be copied.
 	 *
-	 * @param BezwaarAuditCopy                      $copy    The schema and the repair output.
+	 * @param ObjectionAuditCopy                      $copy    The schema and the repair output.
 	 * @param array{uuid: string, error: Throwable} $failure `uuid` the record; `error` why the copy failed.
 	 *
 	 * @return void
 	 */
-	private function reportNotCopied(BezwaarAuditCopy $copy, array $failure): void {
+	private function reportNotCopied(ObjectionAuditCopy $copy, array $failure): void {
 		[$uuid, $error] = [$failure['uuid'], $failure['error']];
 		$copy->output->warning('The bezwaar audit entries of '.$copy->schema.' '.$uuid.' could not be copied: '.$error->getMessage());
 		$this->logger->error(
@@ -230,14 +230,14 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 	/**
 	 * Copy one record's entries that are not on its trail yet, in order.
 	 *
-	 * @param BezwaarAuditCopy                       $copy   The register and the schema.
+	 * @param ObjectionAuditCopy                       $copy   The register and the schema.
 	 * @param array{0: string, 1: array<int, mixed>} $record The record, and its embedded entries in array order.
 	 *
 	 * @return int How many entries were copied.
 	 *
 	 * @throws RuntimeException When an entry names no event or cannot be written.
 	 */
-	private function copyRecord(BezwaarAuditCopy $copy, array $record): int {
+	private function copyRecord(ObjectionAuditCopy $copy, array $record): int {
 		[$uuid, $entries] = $record;
 		$done = $this->copiedIndexes(objectUuid: $uuid);
 		$copied = 0;

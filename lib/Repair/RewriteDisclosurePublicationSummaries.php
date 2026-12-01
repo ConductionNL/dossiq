@@ -55,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  */
-class RewriteWooPublicationSummaries implements IRepairStep {
+class RewriteDisclosurePublicationSummaries implements IRepairStep {
 
 	use SearchesObjects;
 

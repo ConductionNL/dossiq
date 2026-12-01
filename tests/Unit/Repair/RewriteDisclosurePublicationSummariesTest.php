@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RewriteWooPublicationSummaries: the old "WOO besluit voor zaak <uuid>" text.
+ * RewriteDisclosurePublicationSummaries: the old "WOO besluit voor zaak <uuid>" text.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Repair
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\RewriteWooPublicationSummaries;
+use OCA\Dossiq\Repair\RewriteDisclosurePublicationSummaries;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * summary AND description both read the old text, and a decision whose
  * description does.
  */
-class RewriteWooPublicationSummariesTest extends TestCase {
+class RewriteDisclosurePublicationSummariesTest extends TestCase {
 	private const CASE_ID = 'b9e5d911-16ef-4cbc-9d6d-659b5585e1f7';
 
 	private const OLD = 'WOO besluit voor zaak b9e5d911-16ef-4cbc-9d6d-659b5585e1f7';
@@ -165,9 +165,9 @@ class RewriteWooPublicationSummariesTest extends TestCase {
 	 *
 	 * @param object $store The fake store.
 	 *
-	 * @return RewriteWooPublicationSummaries
+	 * @return RewriteDisclosurePublicationSummaries
 	 */
-	private function step(object $store): RewriteWooPublicationSummaries {
+	private function step(object $store): RewriteDisclosurePublicationSummaries {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -179,7 +179,7 @@ class RewriteWooPublicationSummariesTest extends TestCase {
 		);
 		$settings->method('getWooPublicationConfigValue')->willReturn('publication');
 
-		return new RewriteWooPublicationSummaries($settings, $this->createMock(LoggerInterface::class));
+		return new RewriteDisclosurePublicationSummaries(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end step()
 
 	/**

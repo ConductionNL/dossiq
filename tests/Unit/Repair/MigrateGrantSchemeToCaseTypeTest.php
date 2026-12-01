@@ -1,7 +1,7 @@
 <?php
 
 /**
- * MigrateSubsidieRegelingToCaseType Unit Tests
+ * MigrateGrantSchemeToCaseType Unit Tests
  *
  * WHY THESE EXIST. The e2e specs for this change cannot cover the migration in
  * CI: it is a post-migration repair step, CI installs rather than upgrades, and
@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\MigrateSubsidieRegelingToCaseType;
+use OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -38,10 +38,10 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Dossiq\Repair\MigrateSubsidieRegelingToCaseType
+ * @covers \OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType
  * @uses   \OCA\Dossiq\Repair\Support\PropertyDefinitionRecord
  */
-class MigrateSubsidieRegelingToCaseTypeTest extends TestCase {
+class MigrateGrantSchemeToCaseTypeTest extends TestCase {
 	/**
 	 * Every payload the step asked to save, in order.
 	 *
@@ -67,7 +67,7 @@ class MigrateSubsidieRegelingToCaseTypeTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $schemes The stored subsidieRegelingen.
 	 * @param array<string, string>            $config  App config overrides.
 	 *
-	 * @return array{0: MigrateSubsidieRegelingToCaseType, 1: IOutput} Step and output.
+	 * @return array{0: MigrateGrantSchemeToCaseType, 1: IOutput} Step and output.
 	 */
 	private function newStep(array $schemes, array $config = []): array {
 		$config = array_merge(
@@ -83,7 +83,7 @@ class MigrateSubsidieRegelingToCaseTypeTest extends TestCase {
 		$test = $this;
 		$objectService = new class ($test, $schemes) {
 			/**
-			 * @param MigrateSubsidieRegelingToCaseTypeTest $test    The test.
+			 * @param MigrateGrantSchemeToCaseTypeTest $test    The test.
 			 * @param array<int, array<string, mixed>>      $schemes The schemes.
 			 */
 			public function __construct(
@@ -141,7 +141,7 @@ class MigrateSubsidieRegelingToCaseTypeTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$step = new MigrateSubsidieRegelingToCaseType(
+		$step = new MigrateGrantSchemeToCaseType(
 			settingsService: $settings,
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),

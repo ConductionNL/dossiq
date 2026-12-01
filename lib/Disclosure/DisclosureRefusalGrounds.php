@@ -53,7 +53,7 @@ class DisclosureRefusalGrounds {
 
 	/**
 	 * The version of the settled list, written as `groundsListVersion` on every
-	 * row that stores grounds. MapWooRefusalGroundCodes skips a row carrying it,
+	 * row that stores grounds. MapDisclosureRefusalGroundCodes skips a row carrying it,
 	 * because six of dossiq's old codes are also new codes with another meaning.
 	 */
 	public const LIST_VERSION = '2026-10-09';

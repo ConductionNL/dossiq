@@ -100,7 +100,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Listener/DsoDeadlineTimerFiredListener.php` | 143 | Turns a DSO term rung into the notification or the overdue marker. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/DsoDeadlineTimerListener.php` | 109 | Syncs the DSO timer on every case save that moved its status or deadline. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Listener/TermTimerFiredListener.php` | 383 | Maps engine rung fires onto the AWB termijn domain actions. service account's refusal: a fire from cron writes as that account or not at... | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
-| `Repair/ArmBezwaarArchiveTimers.php` | 158 | Syncs the timer of every active bezwaar trigger once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
+| `Repair/ArmObjectionPeriodArchiveTimers.php` | 158 | Syncs the timer of every active bezwaar trigger once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmDsoDeadlineTimers.php` | 150 | Syncs the timer of every open DSO case once. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/ArmTermijnEngineTimers.php` | 270 | Arms engine timers for existing in-flight TermijnInstances. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
 | `Repair/RearmBeslistermijnTimers.php` | 233 | Re-arms every running beslistermijn timer once, so it breaches the day after the last day. | procedure logic | C01 term and deadline timer | OpenRegister engine timers + dossiq Term core |
@@ -162,7 +162,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Controller/BesluitvormingController.php` | 125 | Controller exposing besluitvorming template-activation endpoints. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Controller/VTHTemplateController.php` | 113 | Controller for VTH zaaktype template management. Admin-only; activating a template creates case type configuration in OpenRegister.... | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/DefaultDsoIntakeSchema.php` | 182 | Fills the DSO intake schema key once, when it was never set. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
-| `Repair/MigrateSubsidieRegelingToCaseType.php` | 463 | Migrates subsidieRegeling objects onto caseType + propertyDefinition. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
+| `Repair/MigrateGrantSchemeToCaseType.php` | 463 | Migrates subsidieRegeling objects onto caseType + propertyDefinition. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/RealignLhsActorTypeVocabulary.php` | 203 | Repair step restoring the LHS actorType axis vocabulary. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/SeedBesluitvormingTemplates.php` | 111 | Repair step that seeds besluitvorming zaaktype templates into OpenRegister. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
 | `Repair/SeedBezwaarBeroepData.php` | 115 | Repair step that seeds bezwaar and beroep case types into OpenRegister. | procedure seeder | C19 case definition package | dossiq CaseDefinition package + ShippedSets |
@@ -351,10 +351,10 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Command/Backfill/AwbProceedingScanner.php` | 288 | Finds the cases that still carry an open Awb proceeding. | one-off migration | - | retire after it has run on every instance |
 | `Command/MigrateBesluitenToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
 | `Repair/BackfillAdviceRequestObjection.php` | 202 | Copy the legacy objection key onto the schema-declared one. | one-off migration | - | retire after it has run on every instance |
-| `Repair/CopyEmbeddedBezwaarAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
-| `Repair/MapWooRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |
+| `Repair/CopyEmbeddedObjectionAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
+| `Repair/MapDisclosureRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |
 | `Repair/MigrateCommitteesToDecidiq.php` | 266 | Raises a GovernanceBody per local committee and records the mapping. | one-off migration | - | retire after it has run on every instance |
-| `Repair/RewriteWooPublicationSummaries.php` | 308 | Rewrites "WOO besluit voor zaak <uuid>" to the summary new decisions carry. | one-off migration | - | retire after it has run on every instance |
+| `Repair/RewriteDisclosurePublicationSummaries.php` | 308 | Rewrites "WOO besluit voor zaak <uuid>" to the summary new decisions carry. | one-off migration | - | retire after it has run on every instance |
 | `Service/BesluitMigrationService.php` | 569 | Migrates besluiten from this app's `decision` schema onto decidiq's. | one-off migration | - | retire after it has run on every instance |
 
 ## subsidie

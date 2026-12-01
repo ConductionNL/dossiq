@@ -3,7 +3,7 @@
 /**
  * Dossiq RefusalGroundMapping.
  *
- * One schema while MapWooRefusalGroundCodes maps its stored refusal grounds:
+ * One schema while MapDisclosureRefusalGroundCodes maps its stored refusal grounds:
  * where it lives, the settled codes it is mapped onto, and the tally.
  *
  * @category Repair
@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 /**
- * The mapping of one schema, built and read by MapWooRefusalGroundCodes only.
+ * The mapping of one schema, built and read by MapDisclosureRefusalGroundCodes only.
  *
  * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-stored-codes-are-mapped-never-guessed-req-wrg-006
  */

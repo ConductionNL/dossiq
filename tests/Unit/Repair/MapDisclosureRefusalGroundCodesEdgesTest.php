@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
-use OCA\Dossiq\Repair\MapWooRefusalGroundCodes;
+use OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
@@ -34,12 +34,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Repair\MapWooRefusalGroundCodes
+ * @covers \OCA\Dossiq\Repair\MapDisclosureRefusalGroundCodes
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Repair\RefusalGroundMapping
  */
-class MapWooRefusalGroundCodesEdgesTest extends TestCase {
+class MapDisclosureRefusalGroundCodesEdgesTest extends TestCase {
 
 	/**
 	 * The assessments and decisions.
@@ -72,16 +72,16 @@ class MapWooRefusalGroundCodesEdgesTest extends TestCase {
 	 * @param DisclosureRefusalGrounds     $grounds The settled list.
 	 * @param LoggerInterface|null  $logger  The logger.
 	 *
-	 * @return MapWooRefusalGroundCodes The step.
+	 * @return MapDisclosureRefusalGroundCodes The step.
 	 */
-	private function step(array $config, DisclosureRefusalGrounds $grounds, ?LoggerInterface $logger = null): MapWooRefusalGroundCodes {
+	private function step(array $config, DisclosureRefusalGrounds $grounds, ?LoggerInterface $logger = null): MapDisclosureRefusalGroundCodes {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new MapWooRefusalGroundCodes(
+		return new MapDisclosureRefusalGroundCodes(
 			settingsService: $settings,
 			grounds: $grounds,
 			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
@@ -107,11 +107,11 @@ class MapWooRefusalGroundCodesEdgesTest extends TestCase {
 	/**
 	 * Run a step and record its output.
 	 *
-	 * @param MapWooRefusalGroundCodes $step The step.
+	 * @param MapDisclosureRefusalGroundCodes $step The step.
 	 *
 	 * @return void
 	 */
-	private function runStep(MapWooRefusalGroundCodes $step): void {
+	private function runStep(MapDisclosureRefusalGroundCodes $step): void {
 		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $line): void {
 			$this->said[] = $line;
