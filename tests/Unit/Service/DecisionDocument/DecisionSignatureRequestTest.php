@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
@@ -47,9 +47,9 @@ class DecisionSignatureRequestTest extends TestCase {
 	/**
 	 * Beschikking persistence.
 	 *
-	 * @var BeschikkingRepository&MockObject
+	 * @var DecisionDocumentRepository&MockObject
 	 */
-	private BeschikkingRepository&MockObject $repository;
+	private DecisionDocumentRepository&MockObject $repository;
 
 	/**
 	 * The seat a case type may insist on.
@@ -73,7 +73,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
-		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->coordinator = $this->createMock(originalClassName: CoordinatorRequirement::class);
 		$this->requester = $this->createMock(originalClassName: DocumentSigningRequester::class);
 	}//end setUp()

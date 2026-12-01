@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
-use OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException;
+use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -234,7 +234,7 @@ class ConcludedDecisionRecord {
 				decisionId: $deviation['reference'],
 				rationaleRef: $deviation['rationale']
 			);
-		} catch (BezwaarEntryNotWrittenException $notWritten) {
+		} catch (ObjectionEntryNotWrittenException $notWritten) {
 			// The besluit stands; the Awb art. 7:13 record of the deviation did
 			// not land. Log the whole entry so it is not lost silently.
 			$this->logger->error(

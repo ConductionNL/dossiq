@@ -41,7 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Repair;
 
-use OCA\Dossiq\Kernel\Contracts\BezwaarAuditTrailInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\App\IAppManager;
@@ -79,14 +79,14 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface    $settingsService Register and schema configuration, and the ObjectService.
-	 * @param BezwaarAuditTrailInterface  $auditTrail      Writes the copied rows.
+	 * @param ObjectionAuditTrailInterface  $auditTrail      Writes the copied rows.
 	 * @param ContainerInterface $container       Resolves OpenRegister's AuditTrailMapper, to read what was already copied.
 	 * @param IAppManager        $appManager      OpenRegister availability check.
 	 * @param LoggerInterface    $logger          Logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly BezwaarAuditTrailInterface $auditTrail,
+		private readonly ObjectionAuditTrailInterface $auditTrail,
 		private readonly ContainerInterface $container,
 		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
@@ -259,7 +259,7 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 				register: $copy->register,
 				schema: $copy->schema,
 				objectUuid: $uuid,
-				action: BezwaarAuditTrailInterface::ACTION_PREFIX.$event,
+				action: ObjectionAuditTrailInterface::ACTION_PREFIX.$event,
 				context: $entry + ['migratedFrom' => 'auditTrail', 'migratedIndex' => $index],
 				actorId: 'system',
 			);
@@ -289,7 +289,7 @@ class CopyEmbeddedBezwaarAuditTrail implements IRepairStep {
 		}
 
 		$rows = $this->container->get('OCA\\OpenRegister\\Db\\AuditTrailMapper')->findAll(
-			filters: ['object_uuid' => $objectUuid, 'action' => BezwaarAuditTrailInterface::ACTION_PREFIX.'*']
+			filters: ['object_uuid' => $objectUuid, 'action' => ObjectionAuditTrailInterface::ACTION_PREFIX.'*']
 		);
 
 		$indexes = [];

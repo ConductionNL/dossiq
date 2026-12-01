@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Listener\RestrictedDocumentHandlerListener;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
@@ -212,7 +212,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				: null
 		);
 		$this->files->expects($this->once())->method('restrict')->with(88, ['pieter'], ['woo-team'], 'Prijzen');
-		$repository = $this->createMock(BeschikkingRepository::class);
+		$repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$repository->method('find')->willReturn(
 			[
 				'id' => 'dec-1',

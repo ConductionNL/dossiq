@@ -43,8 +43,9 @@ Built 12 Oct 2026 (lane L7). 4.1: `src/services/cmmnApi.js` and `src/utils/cmmnH
   - Run on the live-pass rig (fresh NC 34 + openregister main, 2026-11-16): passed.
 - [x] 5.2 Migration proof in the same spec: seed a case with a populated blob, run the migration, assert the case detail shows the same items in the same states from openregister rows; anchor `#a-drained-case-shows-the-same-plan`.
   - Run on the live-pass rig (fresh NC 34 + openregister main, 2026-11-16): passed.
-- [ ] 5.3 Update `tests/e2e/case-detail-kpis-and-tabs.spec.ts`: remove the `cmmn-plan` 409 allowances from its console and network assertions and anchor `#a-bpmn-case-is-untouched` on the BPMN case-detail assertions.
+- [x] 5.3 Update `tests/e2e/case-detail-kpis-and-tabs.spec.ts`: remove the `cmmn-plan` 409 allowances from its console and network assertions and anchor `#a-bpmn-case-is-untouched` on the BPMN case-detail assertions.
   - Live pass 2026-11-16: case-detail-kpis-and-tabs.spec.ts fails on assertions unrelated to the cmmn-plan allowances (tab names, KPI tiles, More button no longer match the current case page), so the spec needs rework against the case page board before this closes.
+  - Live pass 2026-12-01 (NC 34.0.6 from git + PostgreSQL 16, php -S, OpenRegister main 23b20142, dossiq development aeda51c5e, `tests/e2e/ci-seed.sh`, CI=1, retries 0): 13/13 passed. The spec carries no `cmmn-plan` 409 allowance in its console or network assertions, and `#a-bpmn-case-is-untouched` anchors 'a BPMN case page asks OpenRegister for no case plan' in the identity-row test, which passed. The rework the 2026-11-16 note asked for landed with dossiq#6982 and #7473. Without the ci-seed step the same run is 6/13 (the seeded case type and its header are missing), so seed first.
 
 Written 12 Oct 2026 (lane L7), not run (live pass, decision 139): `tests/e2e/cmmn-retirement.spec.ts` (5.1, 5.2) and the updated `tests/e2e/case-detail-kpis-and-tabs.spec.ts` (5.3). The boxes stay open until the live pass has run them.
 
