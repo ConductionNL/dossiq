@@ -842,7 +842,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Characterisation, green on the single class first (own commit): 1 test added to
         `BeschikkingServiceTest` (28 in all) for the original's template, the one the handler names
         and the default when the original names none. Own test:
-        `tests/Unit/Service/Beschikking/SuccessorRequestTest` (3); preferring the original's template
+        `tests/Unit/Service/DecisionDocument/SuccessorRequestTest` (3); preferring the original's template
         over the named one turns 2 tests red (checked).
   - [x] 8ag `Flow/PlannedSeriesLedger` (1: ExcessiveClassComplexity 53 against 50). Two parts that
         need no case lookup moved out. Reading a `findAll()` answer as the `{id, title}` of every
@@ -2715,8 +2715,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         constructor arguments against 10; the reason said fourteen and was stale). Three acts leave as classes of their own
         in the generic `Service/DecisionDocument/`, named by what they do, so no procedure-named file is added (gate-119);
         bodies moved unchanged. `DecisionDocumentSending` (`send()`: the status check, the declared term read before
-        dispatch, the transport, the save, the term and the clock, the timeline lines) builds the `BeschikkingSendRun` and
-        works over `DecisionDocumentDispatch` (the transport, and the timeline lines through `BeschikkingSendRecorder`) and
+        dispatch, the transport, the save, the term and the clock, the timeline lines) builds the `DecisionDocumentSendRun` and
+        works over `DecisionDocumentDispatch` (the transport, and the timeline lines through `DecisionDocumentSendRecorder`) and
         `DecisionObjectionTerm` (the declared days, the term and the clock), so that no constructor takes five arguments.
         `DecisionSignatureRequest` (`request()`: the status check, the open-request refusal, the coordinator's seat before
         filinq is asked, the `signing` record) owns the `REQUESTED` constant, which the service keeps as the alias
@@ -3437,7 +3437,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         a forced import. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 140 (development measured
         144 against a baseline of 143), `.debt-baseline.json` `phpmd.suppressWarnings` to 140; its other metrics are
         left as they stand. phpmd: no finding on the six files under both rulesets. Characterisation, green on the old
-        code first and unchanged after but for passing the flag: `tests/Unit/Service/Subsidie` (111 tests) and the
+        code first and unchanged after but for passing the flag: `tests/Unit/Service/Grant` (111 tests) and the
         settings, import, repair and controller suites (129). `InitializeSettingsStepTest` now holds the repair step
         to `force: false`; `InstallShippedPackagesTest` already did.
   - [x] 8ml1 The inbound-mail value objects are built and read without static calls (11 class-level StaticAccess
@@ -3529,6 +3529,22 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `CaseReassignmentServiceTest`, `CaseReassignmentReleaseGoldenTest`, `BerichtenboxDeliveryStatusTest`,
         `BerichtenboxServiceAccountTest`). New: `tests/Unit/Service/DeclaredFlagsArePassedTest` (10) holds each argument
         to no default on the contract and the class.
+  - [x] 8gw `TermKind`'s readings are instances, as in 8fg and 8gv: `isKnown()`, `ofInstance()`, `isCitizenVisible()`
+        and `citizenVisible()` are instance methods on the stateless vocabulary (its constants stay, and its private
+        constructor went). Their callers (`TermsEndingFirst::isRunningStatutory()`, `PhaseTermService::isRunningPhase()`
+        and `spentPerPhase()`, `InformationRequestService::runningTermFor()` and `suspendedTermFor()`,
+        `CaseTermsService::bindStatutory()`, `bindLeadTime()`, `termsForCase()` and `citizenTermsFor()`,
+        `OneStatutoryTermPerCaseListener::handle()` and `takenOver()`, `CasePhaseTermListener::alreadyClocked()`) call
+        them as `(new TermKind())->...`, so the six class-level StaticAccess suppressions that named TermKind are
+        removed. `CaseTermsService` also reached `TermDefinitions::plannedClock()` statically under that class-level
+        suppression; `TermDefinitions` has collaborators, so that one suppression moved onto `bindPlanned()`, the one
+        method that calls it (`@SuppressWarnings(PHPMD.*)` in `lib/` 144 to 139 when built; merged after 8sr2 and 8bf3, 97 to 92, `.debt-baseline.json` with it).
+        No behaviour changes. phpmd: no finding on the seven files under `phpmd.xml` (with `--strict`, only the
+        narrowed `bindPlanned()` one). Characterisation, green before and after: the 55 suites that name TermKind or
+        one of the six callers (369 tests, among them `TermijnKindTest`, `RemedyTermBindingTest`, `PhaseTermTest`,
+        `TermsEndingFirstTest`, `OneStatutoryTermPerCaseListenerTest`, `CasePhaseTermListenerTest`).
+        `StatelessReadersTest` now also holds TermKind to no static method, and `TermijnKindTest` pins the citizen read
+        through an instance (an unknown kind shows as statutory, a phase and an internal target do not).
   - [x] 8bf4 The ZGW write's scope flags lose their default (6 BooleanArgumentFlag suppressions, as 8bf1 to 8bf3), on
         `ZgwService::handleCreate()`, `handleUpdate()` and `handleDestroy()` and their contract in
         `lib/Kernel/Contracts/ZgwServiceInterface.php`: `$hasForceer` (geforceerd-bijwerken) and `$partial` have no
@@ -3539,7 +3555,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         unchanged, so the positional mock expectations hold; no behaviour change. `ZgwBusinessRulesService::validate()`
         keeps its flag and suppression (2): its ten-parameter signature is the same on contract and class, so touching
         it is a gate-122 duplicated fragment; it goes with a parameter object (the `ZgwWriteCheck` it already builds)
-        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 97 to 91, `.debt-baseline.json` with it. phpmd:
+        in a slice of its own. `@SuppressWarnings(PHPMD.*)` in `lib/` 92 to 86 (after 8gw), `.debt-baseline.json` with it. phpmd:
         no new finding under both rulesets. Characterisation: `ZgwServiceWriteGoldenTest` (every path through the
         three handlers, recorded before the split) unchanged and green with each row that names no flag passing the
         old default, and the 79 test files that name the ZGW service, its handlers or its rules, green before and

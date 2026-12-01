@@ -20,10 +20,12 @@
 import { describe, expect, it } from 'vitest'
 import wooFragment from '../../lib/Settings/register.d/81-woo-verzoek.json'
 import wooTemplate from '../../lib/Settings/templates/woo-verzoek.json'
-import manifest from '../../src/manifest.json'
 import menuLayout from '../../src/menu-layout.json'
 import simpleMenuLayout from '../../src/menu-layout.simple.json'
 import { caseCreateFormProps } from '../../src/utils/caseCreateForm.js'
+import { expandedManifest } from './helpers/expandedManifest.js'
+
+const manifest = expandedManifest()
 
 /** The page whose form edits an existing case rather than creating one. */
 const EDIT_PAGE = 'CaseDetail'

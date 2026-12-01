@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCP\IUserSession;
 
 /**
@@ -44,14 +44,14 @@ class DecisionLetterChainReader {
 	 *
 	 * @param IUserSession             $session    Who is asking.
 	 * @param CaseAccessGuardInterface $guard      Whether they may read the case (fails closed).
-	 * @param BeschikkingRepository    $repository Reads the case's beschikkingen.
+	 * @param DecisionDocumentRepository    $repository Reads the case's beschikkingen.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IUserSession $session,
 		private readonly CaseAccessGuardInterface $guard,
-		private readonly BeschikkingRepository $repository,
+		private readonly DecisionDocumentRepository $repository,
 	) {
 	}//end __construct()
 

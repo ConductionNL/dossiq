@@ -57,11 +57,6 @@ use Psr\Log\LoggerInterface;
  * One act that asks, records and suspends, and one that resumes (REQ-TERM-067).
  *
  * @spec openspec/specs/termijn-pause-extension/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) {@see TermKind} is a vocabulary: four
- * constants and four pure predicates over an array, with no state, no I/O and
- * nothing to inject. Making it an instance would add a constructor dependency
- * to every class that names a kind, to hide a `::` behind a `->`.
  */
 class InformationRequestService {
 	/**
@@ -440,10 +435,11 @@ class InformationRequestService {
 	 * @return array<string, mixed> The instance.
 	 *
 	 * @throws RefusedException When there is no running term to suspend.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function runningTermFor(string $caseId): array {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if (TermKind::ofInstance($row) !== TermKind::STATUTORY) {
+			if ((new TermKind())->ofInstance($row) !== TermKind::STATUTORY) {
 				continue;
 			}
 
@@ -467,10 +463,11 @@ class InformationRequestService {
 	 * @return array<string, mixed> The instance.
 	 *
 	 * @throws RefusedException When there is no suspended term to resume.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function suspendedTermFor(string $caseId): array {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
-			if (TermKind::ofInstance($row) === TermKind::STATUTORY && (string)($row['status'] ?? '') === 'paused') {
+			if ((new TermKind())->ofInstance($row) === TermKind::STATUTORY && (string)($row['status'] ?? '') === 'paused') {
 				return $row;
 			}
 		}//end foreach

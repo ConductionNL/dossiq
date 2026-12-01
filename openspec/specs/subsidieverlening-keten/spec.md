@@ -19,7 +19,7 @@ status-note: |
   - REQ-SUB-008 (staatssteun): `StaatssteunClassifier::requiresStaatssteunGrondslag()`
     is never invoked — no de-minimis gate runs on assessment, and no AGVV/TAM
     melding is emitted.
-  - Related: `SubsidieService::isVoorschotReleasable()` has no caller, and
+  - Related: `GrantService::isVoorschotReleasable()` has no caller, and
     `TussenrapportageService::approveReport()` only sets a status — there is no
     voorschot-release engine behind it, so an approved report releases nothing.
 

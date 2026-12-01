@@ -8,12 +8,10 @@
  * @spec openspec/changes/archive/2026-11-28-party-dates-longdate/specs/party-pages/spec.md#requirement-a-partys-side-cards-spell-the-month-out
  */
 
-import fs from 'fs'
-import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages
+const pages = expandedManifest().pages
 const side = (id) => pages.find((page) => page.id === id).config.sideColumn
 
 describe('party side-card dates', () => {

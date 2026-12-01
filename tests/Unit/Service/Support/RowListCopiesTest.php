@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Support;
 use OCA\Dossiq\Controller\RoutingController;
 use OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator;
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
-use OCA\Dossiq\Service\Subsidie\SubsidieService;
+use OCA\Dossiq\Service\Grant\GrantService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -42,7 +42,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Controller\RoutingController
  * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
  * @covers \OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration
- * @covers \OCA\Dossiq\Service\Subsidie\SubsidieService
+ * @covers \OCA\Dossiq\Service\Grant\GrantService
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\RowList
@@ -58,7 +58,7 @@ class RowListCopiesTest extends TestCase {
 			ApprovalGateDeclaration::class . '::rowsOf',
 			RoutingController::class . '::decodeSteps',
 			AutomaticActionFlowMigrator::class . '::decodeList',
-			SubsidieService::class . '::rowsOf',
+			GrantService::class . '::rowsOf',
 		];
 		$values = [
 			'a JSON list' => ['[{"a":1},5,{"b":2}]', [['a' => 1], ['b' => 2]]],

@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DocumentVendor;
 
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 
 /**
  * Writes a settled vendor render onto the beschikking that waits on it.
@@ -66,10 +66,10 @@ class VendorRenderRecorder {
 	/**
 	 * Constructor.
 	 *
-	 * @param BeschikkingRepository $repository Beschikking persistence.
+	 * @param DecisionDocumentRepository $repository Beschikking persistence.
 	 */
 	public function __construct(
-		private readonly BeschikkingRepository $repository,
+		private readonly DecisionDocumentRepository $repository,
 	) {
 	}//end __construct()
 

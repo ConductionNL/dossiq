@@ -17,7 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,9 +47,9 @@ class DecisionLetterChainReaderTest extends TestCase {
 	/**
 	 * The repository double.
 	 *
-	 * @var BeschikkingRepository&MockObject
+	 * @var DecisionDocumentRepository&MockObject
 	 */
-	private BeschikkingRepository&MockObject $repository;
+	private DecisionDocumentRepository&MockObject $repository;
 
 	/**
 	 * Set up the doubles.
@@ -60,7 +60,7 @@ class DecisionLetterChainReaderTest extends TestCase {
 		parent::setUp();
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
 		$this->guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$this->repository = $this->createMock(originalClassName: BeschikkingRepository::class);
+		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 	}//end setUp()
 
 	/**
