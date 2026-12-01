@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Remedy;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;

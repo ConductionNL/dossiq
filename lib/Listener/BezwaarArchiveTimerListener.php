@@ -7,7 +7,7 @@
  * a new trigger is armed, a moved bekendmaking or archive date re-arms, a
  * trigger switched off cancels. A save that moved none of those is left
  * alone. A trigger saved with its archive date already reached is handed to
- * {@see BezwaarArchiveTrigger} at once, as BezwaarTermijnJob would have on
+ * {@see ObjectionPeriodArchiveTrigger} at once, as BezwaarTermijnJob would have on
  * its next run.
  *
  * @category Listener
@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTimerInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarArchiveTriggerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\ReadsTimedChange;
 use OCA\Dossiq\Listener\Support\SavedObjectPayload;
@@ -63,14 +63,14 @@ class BezwaarArchiveTimerListener implements IEventListener {
 	 * Build the listener.
 	 *
 	 * @param SettingsServiceInterface       $settingsService Names the watched schema.
-	 * @param BezwaarArchiveTimerInterface   $timer           Arms and cancels the timer.
-	 * @param BezwaarArchiveTriggerInterface $trigger         Acts on a trigger already due.
+	 * @param ObjectionPeriodArchiveTimerInterface   $timer           Arms and cancels the timer.
+	 * @param ObjectionPeriodArchiveTriggerInterface $trigger         Acts on a trigger already due.
 	 * @param LoggerInterface       $logger          Logs a failed sync.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly BezwaarArchiveTimerInterface $timer,
-		private readonly BezwaarArchiveTriggerInterface $trigger,
+		private readonly ObjectionPeriodArchiveTimerInterface $timer,
+		private readonly ObjectionPeriodArchiveTriggerInterface $trigger,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -86,12 +86,12 @@ class BezwaarArchiveTimerListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		try {
-			$saved = $this->timedChange(event: $event, schemaKey: BezwaarArchiveTriggerInterface::SCHEMA_CONFIG_KEY);
+			$saved = $this->timedChange(event: $event, schemaKey: ObjectionPeriodArchiveTriggerInterface::SCHEMA_CONFIG_KEY);
 			if ($saved === null) {
 				return;
 			}
 
-			if ($this->timer->sync(trigger: $saved) === BezwaarArchiveTimerInterface::DUE) {
+			if ($this->timer->sync(trigger: $saved) === ObjectionPeriodArchiveTimerInterface::DUE) {
 				$this->trigger->process(trigger: $saved);
 			}
 		} catch (Throwable $e) {

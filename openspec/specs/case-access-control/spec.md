@@ -446,7 +446,7 @@ Stated here rather than left for a reader to discover.
   list, not present and greyed. Nothing says a case exists and is not for you.
 - **Sign in and the second factor.** dossiq has no credentials of its own. Two factor
   authentication, password policy and login history are Nextcloud's.
-- **A tamper evident audit chain.** `lib/Service/Beschikking/AuditPacketBuilder.php` stamps one
+- **A tamper evident audit chain.** `lib/Service/DecisionDocument/AuditPacketBuilder.php` stamps one
   beschikking export with a digest. No hash links one entry of the trail to the next.
 - **A token narrower than the person who issued it.** An API token carries what its issuer
   carries.
