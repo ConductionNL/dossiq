@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
  */
 class SetupStatusInitialStateListener implements IEventListener {
 
@@ -75,7 +75,7 @@ class SetupStatusInitialStateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
 	 */
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(event: $event, provide: fn () => $this->preloadUnlessAdmin());
@@ -86,7 +86,7 @@ class SetupStatusInitialStateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
 	 */
 	private function preloadUnlessAdmin(): void {
 		if ($this->currentUserIsAdmin() === true) {
@@ -101,7 +101,7 @@ class SetupStatusInitialStateListener implements IEventListener {
 	 *
 	 * @return bool False without a user, so an unknown caller never reads setup.
 	 *
-	 * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
 	 */
 	private function currentUserIsAdmin(): bool {
 		$user = $this->userSession->getUser();

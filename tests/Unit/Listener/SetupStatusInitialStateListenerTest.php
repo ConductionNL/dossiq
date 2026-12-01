@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Listener\SetupStatusInitialStateListener
  *
- * @spec openspec/changes/setup-status-non-admin-preload/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
  */
 final class SetupStatusInitialStateListenerTest extends TestCase {
 
