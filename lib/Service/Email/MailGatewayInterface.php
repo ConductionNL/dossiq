@@ -217,7 +217,7 @@ interface MailGatewayInterface {
 	 *
 	 * @throws \Throwable When the mail app cannot find or read the message.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array;
 }//end interface

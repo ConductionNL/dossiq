@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * A connected mail, filed on its case with its attachments.
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class ConnectedMailFiling {
 
@@ -94,7 +94,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return array{0: int, 1: int}|null
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function parseReference(string $reference): ?array {
 		if (preg_match('#^(\d+)/(\d+)$#', trim($reference), $match) !== 1) {
@@ -113,7 +113,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return array{filed: bool, files: int, reason: string}
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function fileOnCase(string $caseId, string $reference, string $userId): array {
 		$ids = self::parseReference(reference: $reference);
@@ -146,7 +146,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return integer How many documents were written.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function storeFiles(string $caseId, array $message): int {
 		$common = [
@@ -191,7 +191,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return array{0: string, 1: string, 2: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function messageFile(array $message): array {
 		$name  = self::fileName(name: $message['subject'], fallback: 'mail', extension: 'eml');
@@ -221,7 +221,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return array{0: string, 1: string, 2: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function attachmentFile(array $attachment, int $index, string $subject): array {
 		$name   = self::fileName(name: $attachment['name'], fallback: 'attachment-' . ($index + 1), extension: '');
@@ -249,7 +249,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return string The type reference.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function type(string $name): string {
 		$type = $this->types->resolve(name: $name);
@@ -267,7 +267,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return string The day, `Y-m-d`.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private static function day(string $sentAt): string {
 		$time = strtotime($sentAt);
@@ -285,7 +285,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function address(string $header): string {
 		if (preg_match('/<([^<>@\s]+@[^<>\s]+)>/', $header, $match) === 1) {
@@ -304,7 +304,7 @@ class ConnectedMailFiling {
 	 *
 	 * @return string The file name.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function fileName(string $name, string $fallback, string $extension): string {
 		$clean = trim((string)preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $name), " .\t");

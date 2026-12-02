@@ -432,7 +432,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @throws \Throwable When Mail cannot find or read the message.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
 		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getMailAttachments');
