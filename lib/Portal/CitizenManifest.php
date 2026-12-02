@@ -445,6 +445,9 @@ class CitizenManifest implements CitizenManifestInterface {
 			'minTrust' => 'low',
 			'fields' => [
 				'case',
+				// The case's name for the task's case line, copied onto the
+				// row because the portal cannot follow `case` to it.
+				'caseTitle',
 				'summary',
 				'missingItems',
 				'hersteltermijn',

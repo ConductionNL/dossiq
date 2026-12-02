@@ -110,7 +110,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt'],
+			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt'],
 			$collection['fields']
 		);
 		// Written for a colleague, so never handed to the applicant.

@@ -558,6 +558,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -1446,6 +1447,9 @@
                         "dueField": "hersteltermijn",
                         "titleFields": [
                             "summary"
+                        ],
+                        "subtitleFields": [
+                            "caseTitle"
                         ],
                         "label": "Wat u nog moet doen",
                         "display": "highlight",
@@ -1794,6 +1798,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2683,6 +2688,9 @@
                         "titleFields": [
                             "summary"
                         ],
+                        "subtitleFields": [
+                            "caseTitle"
+                        ],
                         "label": "Wat u nog moet doen",
                         "display": "highlight",
                         "tone": "warning",
@@ -3030,6 +3038,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -3918,6 +3927,9 @@
                         "dueField": "hersteltermijn",
                         "titleFields": [
                             "summary"
+                        ],
+                        "subtitleFields": [
+                            "caseTitle"
                         ],
                         "label": "Wat u nog moet doen",
                         "display": "highlight",

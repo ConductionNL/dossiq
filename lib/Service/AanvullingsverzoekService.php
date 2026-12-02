@@ -304,7 +304,18 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		// follow `case` to find it (site-resident-portal-design D1). A case
 		// without a portal subject leaves this empty, and the request then
 		// reaches nobody rather than everybody.
-		return $request + array_diff(['portalSubject' => $this->portalSubjectOf(caseId: $ask['caseId'])], ['']);
+		// THE CASE THE QUESTION IS FOR, BY NAME. Copied from the case for the
+		// same reason: the portal's task line reads "for your application"
+		// off the row and cannot follow `case` to its title (board MyOverview,
+		// the highlighted task's case line). A case without a title leaves
+		// it out rather than writing an empty line.
+		return $request + array_diff(
+			[
+				'portalSubject' => $this->portalSubjectOf(caseId: $ask['caseId']),
+				'caseTitle' => $this->caseTitleOf(caseId: $ask['caseId']),
+			],
+			['']
+		);
 	}//end requestRow()
 
 	/**
@@ -416,6 +427,32 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		return trim((string)(($case ?? [])['portalSubject'] ?? ''));
 	}//end portalSubjectOf()
+
+	/**
+	 * The case's title, or '' when it has none or cannot be read.
+	 *
+	 * Protected for the same reason as `portalSubjectOf()`: a test hands the
+	 * title in without an OpenRegister.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string The case title.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 */
+	protected function caseTitleOf(string $caseId): string {
+		try {
+			// A request without its case's name is still a request; the
+			// portal then draws the task without a case line.
+			return trim((string)($this->caseRowOf(caseId: $caseId)['title'] ?? ''));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: the case title could not be read, so the portal task names no case',
+				['app' => AppIdentity::APP_ID, 'case' => $caseId, 'error' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end caseTitleOf()
 
 	/**
 	 * The open request on a case, or null when nothing is outstanding.
