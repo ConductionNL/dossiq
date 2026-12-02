@@ -130,6 +130,7 @@
         "Override",
         "{identifier}",
         "{statusLabel}",
+        "{number} · {subject}",
         "{identifier} · {title}",
         "{subject.title}",
         "{subject}",

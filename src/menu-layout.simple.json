@@ -2089,6 +2089,36 @@
 						}
 					},
 					{
+						"id": "side-case-contract",
+						"type": "record-list",
+						"title": "Contract",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-contract"
+						},
+						"_note": "DqTender Contract: the contract this case led to (supplierContract.caseRef), and while there is none the sentence that it is made after the final award and joins the other contracts, with a way to Contracts under it either way (a footer action: the footer link hides on an empty list). Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierContract",
+							"filter": {
+								"caseRef": "@objectId"
+							},
+							"limit": 3,
+							"presentation": "rows",
+							"density": "compact",
+							"title": "{number} · {subject}",
+							"meta": "until {endDate|date}",
+							"emptyText": "After the final award you create the contract. It joins the other contracts.",
+							"footerAction": {
+								"label": "To contracts",
+								"type": "navigate",
+								"target": "/procurement/contracts",
+								"variant": "tertiary"
+							}
+						}
+					},
+					{
 						"id": "side-special-data-health",
 						"type": "banner",
 						"title": "Special categories of personal data",
