@@ -55,3 +55,14 @@ The fragment SHALL declare the service account `dossiq-background` in group `dos
 - **THEN** `dossiq background_service_account` SHALL name an enabled account in `dossiq-background-service`, and both finished cases SHALL point at their result
 
 @e2e exclude Accounts, app config and changes are written, recorded and proven by the loader (REQ-EXS-014, REQ-EXS-015, REQ-EXS-018 in openregister#4603); dossiq adds no code here.
+
+### Requirement: The kvk set pauses the terms of cases waiting on the entrepreneur
+
+The kvk example set SHALL declare, for each case that waits on the entrepreneur (HR-2026-0405, 0410, 0393, 0392 and
+0391), exactly one statutory `deadlineInstance` in status `paused`, starting with the case and ending at the case's
+start date plus its case type's processing period.
+
+#### Scenario: the team lead counts the stopped clocks
+- **GIVEN** the kvk set is installed
+- **WHEN** Ruud's team page counts `deadlineInstance` objects with status `paused`
+- **THEN** the figure "wacht op ondernemer" reads 5

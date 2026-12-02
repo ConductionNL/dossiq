@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/kvk-waiting-terms-paused/specs/example-set/spec.md#requirement-the-kvk-set-pauses-the-terms-of-cases-waiting-on-the-entrepreneur
+ * @spec openspec/specs/example-set/spec.md#requirement-the-kvk-set-pauses-the-terms-of-cases-waiting-on-the-entrepreneur
  */
 
 declare(strict_types=1);
