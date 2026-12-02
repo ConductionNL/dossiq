@@ -381,7 +381,7 @@ def registration_statuses(done='Afgehandeld', done_description='De opgave is ver
 
 def registration_transitions(done='Afgehandeld', done_label='Inschrijven', done_en='Register', done_fields=('datumInschrijving',),
                              done_documents=(), counter=False, notify_role='Ondernemer',
-                             notify_message='Uw opgave is verwerkt. U krijgt een bevestiging.'):
+                             notify_message='Uw opgave is verwerkt. U krijgt een bevestiging.', done_actions=()):
     t = []
     if counter:
         t += [('Ontvangen', 'Afspraak gepland', 'Afspraak inplannen', 'Schedule the appointment'),
@@ -396,7 +396,7 @@ def registration_transitions(done='Afgehandeld', done_label='Inschrijven', done_
           ('Wacht op aanvulling', 'In behandeling', 'Aanvulling ontvangen', 'Information received'),
           ('In behandeling', 'Beoordeling', 'Controle afronden', 'Finish the check'),
           ('Beoordeling', done, done_label, done_en, guards,
-           [{'type': 'notify', 'roleName': notify_role, 'message': notify_message}]),
+           [{'type': 'notify', 'roleName': notify_role, 'message': notify_message}, *done_actions]),
           ('Beoordeling', 'Wacht op aanvulling', 'Aanvulling vragen', 'Ask for more information'),
           ('Beoordeling', 'Geweigerd', 'Weigeren', 'Refuse',
            [{'type': 'requiredField', 'field': 'weigeringsgrond'},
