@@ -65,6 +65,11 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	private const TIMELINE = 'OCA\\OpenRegister\\Notifications\\Service\\Timeline\\TimelineWriteService';
 
 	/**
+	 * A case id that is its uuid, so its read state can be asked for without the case.
+	 */
+	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+
+	/**
 	 * How many items "First thing tomorrow" lists.
 	 */
 	private const TOMORROW_LIMIT = 2;
@@ -262,8 +267,9 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	}//end openedToday()
 
 	/**
-	 * The reader's read state of a queue item, or null: a case's through its
-	 * register object, a task's through the task engine by the task's uuid.
+	 * The reader's read state of a queue item, or null: a case named by its
+	 * uuid by that uuid, another case through its register object, a task's
+	 * through the task engine by the task's uuid.
 	 *
 	 * @param array<string, mixed> $item   The queue item.
 	 * @param string               $userId The reader.
@@ -273,6 +279,17 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
 	 */
 	private function readStateOf(array $item, string $userId): ?object {
+		$subjectId = (string)$item['subjectId'];
+		if ($item['subjectType'] === 'case' && preg_match(self::UUID, $subjectId) === 1) {
+			// The case came from the reader's own queue, which the register
+			// already searched with the reader's rights, and the read state
+			// is the reader's own row by the case's uuid: rendering the whole
+			// case only to learn that uuid cost ~3 ms per row.
+			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
+
+			return $states?->findOne(userId: $userId, objectUuid: $subjectId);
+		}
+
 		if ($item['subjectType'] === 'task') {
 			$task = $this->tasks->find(taskId: (string)$item['subjectId']);
 			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
