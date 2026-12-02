@@ -224,7 +224,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md
 	 */
 	public function testTheShippedCaseBlockIsClosed(): void {
 		$block = $this->projector(rows: [])->shippedBlock();

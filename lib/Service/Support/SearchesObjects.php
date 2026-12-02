@@ -236,7 +236,7 @@ trait SearchesObjects {
 	 *
 	 * @return array<string,mixed>|null The object, or null when it does not exist.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	protected function findObjectAsArrayUnscoped(
 		object $objectService,
@@ -311,7 +311,7 @@ trait SearchesObjects {
 	 *
 	 * @return array<string,mixed>|null The stored object, or null if it cannot be represented as one.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	protected function saveObjectAsArrayUnscoped(
 		object $objectService,
