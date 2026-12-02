@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Portal;
 /**
  * Reads a case type's portal theme.
  *
- * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 class CaseTypeTheme {
 	/**
@@ -40,7 +40,7 @@ class CaseTypeTheme {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function themeOf(array $caseType): ?string {
 		$candidates = [($caseType[PortalThemes::FIELD] ?? null)];

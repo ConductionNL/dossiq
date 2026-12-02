@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Portal;
 /**
  * The theme collections of the resident's portal.
  *
- * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 final class PortalThemes {
 
@@ -66,7 +66,7 @@ final class PortalThemes {
 	 *
 	 * @return array<int, array<string, mixed>> The collections.
 	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function collections(array $cases, array $questions): array {
 		$collections = [];

@@ -49,7 +49,7 @@ interface IntakeCaseTypesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The case type rows that declare a `portalStart` with a label.
 	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function startable(): array;
 

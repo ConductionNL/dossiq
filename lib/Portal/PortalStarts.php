@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Portal;
 /**
  * The start actions of the case types a resident may start.
  *
- * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 final class PortalStarts {
 
@@ -57,7 +57,7 @@ final class PortalStarts {
 	 *
 	 * @return array<int, array<string, mixed>> The actions.
 	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function actions(array $caseTypes, array $filing): array {
 		$actions = [];
@@ -78,7 +78,7 @@ final class PortalStarts {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public static function idOf(string $identifier): string {
 		$words = (array)preg_split('/[^a-z0-9]+/', strtolower($identifier), -1, PREG_SPLIT_NO_EMPTY);

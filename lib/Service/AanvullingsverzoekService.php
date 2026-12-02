@@ -435,7 +435,7 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 	 *
 	 * @return string The portal theme.
 	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	protected function portalThemeOf(string $caseId): string {
 		try {
