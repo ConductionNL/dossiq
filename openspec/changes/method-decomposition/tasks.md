@@ -3613,3 +3613,18 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
         `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
         contract and class).
+  - [x] 8td2 A reconciled lifecycle keeps its projected states through an instance (1 method-level StaticAccess
+        suppression, on `Settings/SchemaAnnotationReconciler::changedBlocks()`). Keeping the `states` block the
+        projector wrote when the lifecycle annotation is copied from the register JSON (`carryForwardStates()`)
+        moved off `Status/CaseStateFieldRuleProjector` to the new stateless reader `Status/CarriedForwardStates`,
+        beside the projector that owns the key; body moved unchanged, it reads the projector's `LIFECYCLE_KEY`.
+        The projector has no static method left; the reconciler writes `(new CarriedForwardStates())->...`, as in
+        8gv, so it gains no dependency on a case-type store. No behaviour change. `@SuppressWarnings(PHPMD.*)` in
+        `lib/` 78 to 77 on development (development had drifted one above the baseline of 77, so the baseline
+        stays 77 here; 8td1 lowers it further). phpmd (both rulesets) and phpcs: no finding on the three touched
+        files; phpstan reports only the `$fragments` only-written note development already has.
+        Characterisation, green on development first and after: the 21 test files that name the projector or the
+        reconciler (among them `CaseStateFieldRuleProjectorTest` with its five carry-forward tests,
+        `SettingsServiceReconcileRegressionTest` and `SettingsSaveGoldenTest`), unchanged but for the calls that now
+        go through the reader. Own test: `tests/Unit/Service/Status/CarriedForwardStatesTest` (1); dropping the
+        carried states turns 2 test files red (checked). `StatelessReadersTest` holds the reader to no static method.

@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Status;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCA\Dossiq\Service\Status\CarriedForwardStates;
 use OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector;
 use OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector
+ * @covers \OCA\Dossiq\Service\Status\CarriedForwardStates
  * @uses \OCA\Dossiq\Service\Status\StatusFieldRuleDeclaration
  * @uses \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  *
@@ -397,7 +399,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReconcileKeepsThePublishedStates(): void {
-		$declared = CaseStateFieldRuleProjector::carryForwardStates(
+		$declared = (new CarriedForwardStates())->carryForwardStates(
 			annotationKey: 'x-openregister-lifecycle',
 			declared: ['field' => 'status', 'provider' => 'OCA\\Dossiq\\Lifecycle\\CaseActionProvider'],
 			live: [
@@ -416,7 +418,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testADeclaredStatesBlockIsNotOverwrittenByTheLiveOne(): void {
-		$declared = CaseStateFieldRuleProjector::carryForwardStates(
+		$declared = (new CarriedForwardStates())->carryForwardStates(
 			annotationKey: 'x-openregister-lifecycle',
 			declared: ['states' => ['Received' => []]],
 			live: ['states' => ['s2' => ['fields' => []]]],
@@ -431,7 +433,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherAnnotationBlockPassesThrough(): void {
-		$declared = CaseStateFieldRuleProjector::carryForwardStates(
+		$declared = (new CarriedForwardStates())->carryForwardStates(
 			annotationKey: 'x-openregister-references',
 			declared: ['caseType' => ['schema' => 'caseType']],
 			live: ['states' => ['s2' => []]],
@@ -460,7 +462,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 
 		$this->assertSame(
 			expected: $declared,
-			actual: CaseStateFieldRuleProjector::carryForwardStates(
+			actual: (new CarriedForwardStates())->carryForwardStates(
 				annotationKey: CaseStateFieldRuleProjector::LIFECYCLE_KEY,
 				declared: $declared,
 				live: ['field' => 'status', 'states' => []],
@@ -468,7 +470,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: $declared,
-			actual: CaseStateFieldRuleProjector::carryForwardStates(
+			actual: (new CarriedForwardStates())->carryForwardStates(
 				annotationKey: CaseStateFieldRuleProjector::LIFECYCLE_KEY,
 				declared: $declared,
 				live: ['states' => 'not-a-map'],
@@ -476,7 +478,7 @@ class CaseStateFieldRuleProjectorTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: $declared,
-			actual: CaseStateFieldRuleProjector::carryForwardStates(
+			actual: (new CarriedForwardStates())->carryForwardStates(
 				annotationKey: CaseStateFieldRuleProjector::LIFECYCLE_KEY,
 				declared: $declared,
 				live: null,

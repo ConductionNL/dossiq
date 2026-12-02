@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Settings;
 
+use OCA\Dossiq\Service\Status\CarriedForwardStates;
 use OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector;
 use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
 use OCA\Dossiq\Service\Support\SystemOperation;
@@ -287,19 +288,13 @@ class SchemaAnnotationReconciler {
 	 *
 	 * @return array<string, mixed> The blocks to write, by key.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `carryForwardStates()` reads one
-	 *   annotation block and returns another, with no state of its own to hold.
-	 *   It is static because it lives with the class that OWNS the key rather
-	 *   than with the one that happens to copy it, and injecting a whole
-	 *   projector here for one pure function would make the reconciler depend
-	 *   on a case-type store it never reads.
-	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private static function changedBlocks(array $current, array $annotations): array {
 		$changed = [];
 		foreach ($annotations as $annotationKey => $annotationValue) {
-			$annotationValue = CaseStateFieldRuleProjector::carryForwardStates(
+			$annotationValue = (new CarriedForwardStates())->carryForwardStates(
 				annotationKey: $annotationKey,
 				declared: $annotationValue,
 				live: ($current[$annotationKey] ?? null)
