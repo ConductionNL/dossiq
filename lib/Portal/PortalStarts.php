@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
-use OCA\Dossiq\Listener\CasePortalThemeListener;
 
 /**
  * The start actions of the case types a resident may start.
@@ -132,7 +131,7 @@ final class PortalStarts {
 			],
 			'successMessage' => 'Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken.',
 		];
-		$theme = CasePortalThemeListener::themeOf(caseType: $caseType);
+		$theme = (new CaseTypeTheme())->themeOf(caseType: $caseType);
 		if ($theme !== null) {
 			$action['theme'] = $theme;
 		}

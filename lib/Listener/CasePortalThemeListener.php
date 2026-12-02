@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\Dossiq\Portal\CaseTypeTheme;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -109,7 +110,7 @@ class CasePortalThemeListener implements IEventListener {
 		}
 
 		try {
-			$theme = self::themeOf(caseType: $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId));
+			$theme = (new CaseTypeTheme())->themeOf(caseType: $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId));
 		} catch (Throwable $e) {
 			// The save goes on with the theme it carried; the next save puts it right.
 			$this->logger->warning(
@@ -125,29 +126,4 @@ class CasePortalThemeListener implements IEventListener {
 
 		$event->setModifiedData(array_merge($modified, [self::FIELD => $theme]));
 	}//end stamp()
-
-	/**
-	 * A case type's portal theme: its `portalTheme`, else the theme of the permit it issues, or null.
-	 *
-	 * @param array<string, mixed> $caseType The case type row.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
-	 */
-	public static function themeOf(array $caseType): ?string {
-		$permit = ($caseType['issuesPermit'] ?? null);
-		$candidates = [($caseType[self::FIELD] ?? null)];
-		if (is_array($permit) === true) {
-			$candidates[] = ($permit['theme'] ?? null);
-		}
-
-		foreach ($candidates as $theme) {
-			if (is_string($theme) === true && trim($theme) !== '') {
-				return trim($theme);
-			}
-		}
-
-		return null;
-	}//end themeOf()
 }//end class
