@@ -71,7 +71,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	private const VERSIONS = 25;
 
 	/**
-	 * Enough case types for any instance's catalogue, when reading which ones declare a joint filing.
+	 * Enough case types for any instance's catalogue, when reading which ones declare a portal start or a joint filing.
 	 */
 	private const CATALOGUE = 500;
 
@@ -149,6 +149,52 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 
 		return $caseTypes;
 	}//end caseTypes()
+
+	/**
+	 * The current version of every case type a resident may start from the portal.
+	 *
+	 * A case type says so in `portalStart` (its label, the line under it and
+	 * what the form asks), which is configuration: which procedures a
+	 * resident starts online is the organisation's choice, not the app's.
+	 * Of the versions sharing an identifier only the one nothing supersedes
+	 * counts, so a superseded version offers nothing. A failed read is not
+	 * hidden as "nothing to start", for the reason {@see self::jointFilings()}
+	 * gives.
+	 *
+	 * @return array<int, array<string, mixed>> The case type rows.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function startable(): array {
+		$source = $this->configuredSource(schemaKey: 'case_type_schema');
+		if ($source === null) {
+			return [];
+		}
+
+		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
+
+		$byIdentifier = [];
+		foreach ($rows as $row) {
+			if (is_array($row) === true && $this->declaresStart(row: $row) === true) {
+				$byIdentifier[trim((string)($row['identifier'] ?? ($row['id'] ?? '')))][] = $row;
+			}
+		}
+
+		return array_values(array_map(fn (array $versions): array => $this->currentVersion(rows: $versions), $byIdentifier));
+	}//end startable()
+
+	/**
+	 * Whether a case type row declares a portal start with a label.
+	 *
+	 * @param array<string, mixed> $row The case type row.
+	 *
+	 * @return bool
+	 */
+	private function declaresStart(array $row): bool {
+		$start = ($row['portalStart'] ?? null);
+
+		return is_array($start) === true && is_string($start['label'] ?? null) === true && trim($start['label']) !== '';
+	}//end declaresStart()
 
 	/**
 	 * The setting as a map of path key to case type reference.

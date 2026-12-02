@@ -15,6 +15,7 @@ use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
+use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
 use OCA\Dossiq\Listener\CaseTypePortalJointFilingListener;
@@ -53,6 +54,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 			$expected[] = [$event, CaseTypePortalJointFilingListener::class, 0];
 			$expected[] = [$event, CaseTypeStatusActionKeysListener::class, 0];
 			$expected[] = [$event, MilestoneDependencyCycleListener::class, 0];
+			$expected[] = [$event, CasePortalThemeListener::class, 0];
 			$expected[] = [$event, CaseInheritedDeadlineListener::class, -100];
 		}
 

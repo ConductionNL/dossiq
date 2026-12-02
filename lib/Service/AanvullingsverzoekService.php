@@ -304,7 +304,15 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 		// follow `case` to find it (site-resident-portal-design D1). A case
 		// without a portal subject leaves this empty, and the request then
 		// reaches nobody rather than everybody.
-		return $request + array_diff(['portalSubject' => $this->portalSubjectOf(caseId: $ask['caseId'])], ['']);
+		// THE THEME PAGE IT SHOWS ON, copied from the case for the same
+		// reason (portal-parking-theme-collections).
+		return $request + array_diff(
+			[
+				'portalSubject' => $this->portalSubjectOf(caseId: $ask['caseId']),
+				'portalTheme' => $this->portalThemeOf(caseId: $ask['caseId']),
+			],
+			['']
+		);
 	}//end requestRow()
 
 	/**
@@ -416,6 +424,39 @@ class AanvullingsverzoekService implements AanvullingsverzoekServiceInterface {
 
 		return trim((string)(($case ?? [])['portalSubject'] ?? ''));
 	}//end portalSubjectOf()
+
+	/**
+	 * The case's portal theme, or '' when it has none or cannot be read.
+	 *
+	 * Protected rather than private so a test can hand the theme in without
+	 * an OpenRegister, like `portalSubjectOf()`.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string The portal theme.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	protected function portalThemeOf(string $caseId): string {
+		try {
+			[$objectService, $register] = $this->openRegister();
+			$schema = (string)$this->settingsService->getConfigValue('case_schema');
+			$case = [];
+			if ($schema !== '') {
+				$case = ($this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
+			}
+		} catch (Throwable $e) {
+			// A request without a theme still reaches the resident under Mijn
+			// taken; it is only left off the theme page.
+			$this->logger->debug(
+				'Dossiq: the case portal theme could not be read, so the request shows on no theme page',
+				['app' => AppIdentity::APP_ID, 'case' => $caseId, 'error' => $e->getMessage()]
+			);
+			return '';
+		}
+
+		return trim((string)($case['portalTheme'] ?? ''));
+	}//end portalThemeOf()
 
 	/**
 	 * The open request on a case, or null when nothing is outstanding.

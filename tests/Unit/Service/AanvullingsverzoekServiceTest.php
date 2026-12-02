@@ -146,6 +146,41 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	}//end testTheRequestNamesWhoMayReadItInThePortal()
 
 	/**
+	 * The request carries its case's portal theme, so the portal lists it on
+	 * that theme page; a case without one writes none.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestCarriesItsCasesPortalTheme(): void {
+		$this->act->expects($this->exactly(count: 2))->method('ask')->willReturn($this->sent());
+
+		$requests = [];
+		foreach (['parkeren', ''] as $theme) {
+			$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+				->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
+				->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'portalThemeOf'])
+				->getMock();
+			$service->method('openFor')->willReturn(null);
+			$service->method('write')->willReturnArgument(0);
+			$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
+			$service->method('portalThemeOf')->willReturn($theme);
+
+			$requests[] = $service->ask(
+				caseId: 'case-1',
+				items: ['Kopie ID-bewijs'],
+				recipient: '',
+				durationDays: 14,
+				userId: 'handler1',
+				pauseReason: 'reason-awb-45',
+				rationale: 'Wij moeten weten dat u op dit adres woont',
+			);
+		}
+
+		self::assertSame(expected: 'parkeren', actual: $requests[0]['portalTheme']);
+		self::assertArrayNotHasKey(key: 'portalTheme', array: $requests[1]);
+	}//end testTheRequestCarriesItsCasesPortalTheme()
+
+	/**
 	 * The act gets the case row, so the letter can reach the requester's portal
 	 * inbox (or digital post, or paper): sent on the case id alone, a request
 	 * on a portal case found no channel and was refused (30 Nov 2026 live,

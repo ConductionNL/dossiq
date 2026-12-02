@@ -713,8 +713,13 @@ class PortalContributionProviderTest extends TestCase {
 		// `vragenAanU` is what the organisation still needs from the resident
 		// (site-resident-portal-design D1), between their cases and their
 		// messages.
-		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031), last.
-		$this->assertSame(expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases'], actual: $ids);
+		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031),
+		// then the cases and requests of the theme page Parkeren
+		// (portal-parking-theme-collections).
+		$this->assertSame(
+			expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases', 'parkerenZaken', 'parkerenTaken'],
+			actual: $ids
+		);
 
 		// Three creates and the one update a resident makes on their own
 		// case (dossiq#3152). The two creates that name a case were deferred until Portaliq
