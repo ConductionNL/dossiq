@@ -114,7 +114,7 @@ class PortalContributionProviderTest extends TestCase {
 			$collection['fields']
 		);
 		// The banner on the case page names the day the request asks the answer by.
-		$this->assertSame('hersteltermijn', $collection['dueField']);
+		$this->assertSame(expected: 'hersteltermijn', actual: $collection['dueField']);
 		// Written for a colleague, so never handed to the applicant.
 		foreach (['rationale', 'party', 'recipient', 'requestedBy', 'pauseReason', 'deadlineInstance', 'pauseDays'] as $internal) {
 			$this->assertNotContains($internal, $collection['fields'], $internal);
@@ -285,7 +285,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertNotNull($case, 'the case page must be declared');
 		$tasks = $case['blocks'][2];
 		$this->assertSame('tasks', $tasks['type']);
-		$this->assertSame('Uw taken bij deze zaak', $tasks['label']);
+		$this->assertSame(expected: 'Uw taken bij deze zaak', actual: $tasks['label']);
 		$this->assertSame('vragenAanU', $tasks['collection']);
 		$this->assertSame('case', $tasks['recordField'], 'the open record is matched on the request\'s case');
 	}//end testTheCasePageAsksOnlyAboutTheCaseOnScreen()

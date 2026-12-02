@@ -45,7 +45,7 @@ class StatusActionKeysTest extends TestCase {
 	public function testARoleKeyGetsTheUuidOfItsStatus(): void {
 		$keyed = (new StatusActionKeys())->keyed(actions: ['in-progress' => self::BUTTON], statuses: self::STATUSES);
 
-		$this->assertSame(['in-progress' => self::BUTTON, 'st-behandeling' => self::BUTTON], $keyed);
+		$this->assertSame(expected: ['in-progress' => self::BUTTON, 'st-behandeling' => self::BUTTON], actual: $keyed);
 	}//end testARoleKeyGetsTheUuidOfItsStatus()
 
 	/**
@@ -56,9 +56,9 @@ class StatusActionKeysTest extends TestCase {
 	public function testANameKeyMatchesInAnyLanguage(): void {
 		$keys = new StatusActionKeys();
 
-		$this->assertArrayHasKey('st-behandeling', $keys->keyed(actions: ['in behandeling' => self::BUTTON], statuses: self::STATUSES));
-		$this->assertArrayHasKey('st-ontvangen', $keys->keyed(actions: ['Received' => self::BUTTON], statuses: self::STATUSES));
-		$this->assertArrayHasKey('st-besluit', $keys->keyed(actions: ['Besluitvorming' => self::BUTTON], statuses: self::STATUSES));
+		$this->assertArrayHasKey(key: 'st-behandeling', array: $keys->keyed(actions: ['in behandeling' => self::BUTTON], statuses: self::STATUSES));
+		$this->assertArrayHasKey(key: 'st-ontvangen', array: $keys->keyed(actions: ['Received' => self::BUTTON], statuses: self::STATUSES));
+		$this->assertArrayHasKey(key: 'st-besluit', array: $keys->keyed(actions: ['Besluitvorming' => self::BUTTON], statuses: self::STATUSES));
 	}//end testANameKeyMatchesInAnyLanguage()
 
 	/**
@@ -75,7 +75,7 @@ class StatusActionKeysTest extends TestCase {
 
 		$keyed = (new StatusActionKeys())->keyed(actions: ['in-progress' => self::BUTTON], statuses: $statuses);
 
-		$this->assertSame(['in-progress', 'st-first'], array_keys($keyed));
+		$this->assertSame(expected: ['in-progress', 'st-first'], actual: array_keys(array: $keyed));
 	}//end testARoleWinsAndTheLowestOrderIsMeant()
 
 	/**
@@ -86,8 +86,9 @@ class StatusActionKeysTest extends TestCase {
 	public function testWhatNamesNoStatusAddsNothing(): void {
 		$actions = ['st-besluit' => self::BUTTON, 'ingetrokken' => self::BUTTON, 'intake' => 'not an entry'];
 
-		$this->assertSame($actions, (new StatusActionKeys())->keyed(actions: $actions, statuses: self::STATUSES));
-		$this->assertSame(['in-progress' => self::BUTTON], (new StatusActionKeys())->keyed(actions: ['in-progress' => self::BUTTON], statuses: []));
+		$this->assertSame(expected: $actions, actual: (new StatusActionKeys())->keyed(actions: $actions, statuses: self::STATUSES));
+		$alone = (new StatusActionKeys())->keyed(actions: ['in-progress' => self::BUTTON], statuses: []);
+		$this->assertSame(expected: ['in-progress' => self::BUTTON], actual: $alone);
 	}//end testWhatNamesNoStatusAddsNothing()
 
 	/**
@@ -100,6 +101,6 @@ class StatusActionKeysTest extends TestCase {
 
 		$keyed = (new StatusActionKeys())->keyed(actions: ['in-progress' => self::BUTTON, 'st-behandeling' => $old], statuses: self::STATUSES);
 
-		$this->assertSame(self::BUTTON, $keyed['st-behandeling']);
+		$this->assertSame(expected: self::BUTTON, actual: $keyed['st-behandeling']);
 	}//end testTheUuidKeyFollowsItsRole()
 }//end class

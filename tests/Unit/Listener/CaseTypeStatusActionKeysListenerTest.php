@@ -51,24 +51,30 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 	 * @return CaseTypeStatusActionKeysListener
 	 */
 	private function listener(?array $statuses, ?LoggerInterface $logger = null): CaseTypeStatusActionKeysListener {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key): string => ($key === 'case_type_schema' ? self::SCHEMA : '')
+			static fn (string $key): string => match ($key) {
+				'case_type_schema' => self::SCHEMA,
+				default => '',
+			}
 		);
 
-		$resolver = $this->createMock(CaseTypeResolverInterface::class);
+		$resolver = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
 		if ($statuses === null) {
 			$resolver->method('statusTypesFor')->willThrowException(new RuntimeException('store down'));
 		} else {
 			$resolver->method('statusTypesFor')->willReturnCallback(
-				static fn (string $caseTypeId): array => ($caseTypeId === 'ct-1' ? $statuses : [])
+				static fn (string $caseTypeId): array => match ($caseTypeId) {
+					'ct-1' => $statuses,
+					default => [],
+				}
 			);
 		}
 
 		return new CaseTypeStatusActionKeysListener(
 			settingsService: $settings,
 			resolver: $resolver,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -108,14 +114,15 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateGetsTheUuidKey(): void {
-		$event = new ObjectUpdatingEvent($this->entity(payload: ['title' => 'Omgevingsvergunning', 'portalStatusActions' => ['in-progress' => self::BUTTON]]));
+		$payload = ['title' => 'Omgevingsvergunning', 'portalStatusActions' => ['in-progress' => self::BUTTON]];
+		$event = new ObjectUpdatingEvent($this->entity(payload: $payload));
 		$event->setModifiedData(['isDraft' => false]);
 
 		$this->listener(statuses: $this->statuses())->handle($event);
 
 		$this->assertSame(
-			['isDraft' => false, 'portalStatusActions' => ['in-progress' => self::BUTTON, 'st-behandeling' => self::BUTTON]],
-			$event->getModifiedData()
+			expected: ['isDraft' => false, 'portalStatusActions' => ['in-progress' => self::BUTTON, 'st-behandeling' => self::BUTTON]],
+			actual: $event->getModifiedData()
 		);
 	}//end testAnUpdateGetsTheUuidKey()
 
@@ -130,7 +137,8 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 
 		$this->listener(statuses: $this->statuses())->handle($event);
 
-		$this->assertSame(['Ontvangen' => self::BUTTON, 'st-ontvangen' => self::BUTTON], $event->getModifiedData()['portalStatusActions']);
+		$keyed = $event->getModifiedData()['portalStatusActions'];
+		$this->assertSame(expected: ['Ontvangen' => self::BUTTON, 'st-ontvangen' => self::BUTTON], actual: $keyed);
 	}//end testTheModifiedActionsAreKeyed()
 
 	/**
@@ -143,15 +151,15 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 
 		$keyed = new ObjectUpdatingEvent($this->entity(payload: ['portalStatusActions' => ['st-behandeling' => self::BUTTON]]));
 		$listener->handle($keyed);
-		$this->assertSame([], $keyed->getModifiedData());
+		$this->assertSame(expected: [], actual: $keyed->getModifiedData());
 
 		$case = new ObjectUpdatingEvent($this->entity(payload: ['portalStatusActions' => ['in-progress' => self::BUTTON]], schema: 'case-schema-id'));
 		$listener->handle($case);
-		$this->assertSame([], $case->getModifiedData());
+		$this->assertSame(expected: [], actual: $case->getModifiedData());
 
 		$none = new ObjectUpdatingEvent($this->entity(payload: ['title' => 'Melding']));
 		$listener->handle($none);
-		$this->assertSame([], $none->getModifiedData());
+		$this->assertSame(expected: [], actual: $none->getModifiedData());
 	}//end testNothingToKeyLeavesTheSaveAlone()
 
 	/**
@@ -160,12 +168,12 @@ class CaseTypeStatusActionKeysListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableStatusesLeaveTheSaveAsWritten(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$event = new ObjectUpdatingEvent($this->entity(payload: ['portalStatusActions' => ['in-progress' => self::BUTTON]]));
 
 		$this->listener(statuses: null, logger: $logger)->handle($event);
 
-		$this->assertSame([], $event->getModifiedData());
+		$this->assertSame(expected: [], actual: $event->getModifiedData());
 	}//end testUnreadableStatusesLeaveTheSaveAsWritten()
 }//end class

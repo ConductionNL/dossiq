@@ -42,8 +42,8 @@ class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 	 * @return array<string, mixed> The change.
 	 */
 	private function change(): array {
-		$fragment = json_decode((string)file_get_contents(self::FRAGMENT), true);
-		$this->assertCount(1, $fragment['changes']);
+		$fragment = json_decode(json: (string)file_get_contents(filename: self::FRAGMENT), associative: true);
+		$this->assertCount(expectedCount: 1, haystack: $fragment['changes']);
 
 		return $fragment['changes'][0];
 	}//end change()
@@ -54,7 +54,7 @@ class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The status rows.
 	 */
 	private function shippedStatuses(): array {
-		$register = json_decode((string)file_get_contents(self::REGISTER), true);
+		$register = json_decode(json: (string)file_get_contents(filename: self::REGISTER), associative: true);
 		$rows = [];
 		foreach ($register['components']['objects'] as $object) {
 			$self = ($object['@self'] ?? []);
@@ -74,16 +74,16 @@ class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 	public function testTheCaseTypeDeclaresTheButtonInThePortalsShape(): void {
 		$change = $this->change();
 
-		$this->assertSame('caseType', $change['schema']);
-		$this->assertSame(['identifier' => 'omgevingsvergunning'], $change['where']);
+		$this->assertSame(expected: 'caseType', actual: $change['schema']);
+		$this->assertSame(expected: ['identifier' => 'omgevingsvergunning'], actual: $change['where']);
 		$actions = $change['set']['portalStatusActions'];
-		$this->assertSame(['in-progress'], array_keys($actions));
+		$this->assertSame(expected: ['in-progress'], actual: array_keys(array: $actions));
 		$entry = $actions['in-progress'];
-		$this->assertSame('Stuur de ontbrekende stukken', $entry['label']);
-		$this->assertLessThanOrEqual(80, mb_strlen($entry['label']));
-		$this->assertSame('task', $entry['kind']);
+		$this->assertSame(expected: 'Stuur de ontbrekende stukken', actual: $entry['label']);
+		$this->assertLessThanOrEqual(expected: 80, actual: mb_strlen(string: $entry['label']));
+		$this->assertSame(expected: 'task', actual: $entry['kind']);
 		// The kind of request vragenAanU projects, the task type the portal matches.
-		$this->assertSame('aanvulling', $entry['target']);
+		$this->assertSame(expected: 'aanvulling', actual: $entry['target']);
 	}//end testTheCaseTypeDeclaresTheButtonInThePortalsShape()
 
 	/**
@@ -96,8 +96,8 @@ class ZuiddrechtOmgevingsvergunningStatusActionsTest extends TestCase {
 
 		$keyed = (new StatusActionKeys())->keyed(actions: $actions, statuses: $this->shippedStatuses());
 
-		$this->assertArrayHasKey('omgevingsvergunning-in-behandeling', $keyed);
-		$this->assertSame($actions['in-progress'], $keyed['omgevingsvergunning-in-behandeling']);
-		$this->assertSame(['in-progress', 'omgevingsvergunning-in-behandeling'], array_keys($keyed));
+		$this->assertArrayHasKey(key: 'omgevingsvergunning-in-behandeling', array: $keyed);
+		$this->assertSame(expected: $actions['in-progress'], actual: $keyed['omgevingsvergunning-in-behandeling']);
+		$this->assertSame(expected: ['in-progress', 'omgevingsvergunning-in-behandeling'], actual: array_keys(array: $keyed));
 	}//end testTheRoleKeysTheButtonAtInBehandeling()
 }//end class
