@@ -325,7 +325,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testACreatedBatchReconcilesTheCase(): void {
 		$this->access->expects($this->once())->method('reconcile')->with('case-x');
@@ -340,7 +340,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testASampleBatchReconcilesAndAFailedReconcileKeepsTheBatch(): void {
 		$this->access = $this->createMock(CaseReviewerAccess::class);

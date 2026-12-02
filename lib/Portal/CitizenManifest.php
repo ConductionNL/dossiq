@@ -456,7 +456,14 @@ class CitizenManifest implements CitizenManifestInterface {
 				'hersteltermijn',
 				'state',
 				'requestedAt',
+				// Aanvulling or verduidelijking: the task type a case type's
+				// `portalStatusActions` names as the `target` of a `task`
+				// button (portal-case-page-status-button).
+				'kind',
 			],
+			// The day the request asks the answer by: the banner on the
+			// case page names it (portal-case-page-status-button).
+			'dueField' => 'hersteltermijn',
 			// Answered and withdrawn requests are not tasks. Presentation
 			// only (portaliq "Manifest UI configuration is
 			// presentation-only"), which is enough: every row is the

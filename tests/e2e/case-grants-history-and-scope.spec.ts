@@ -206,7 +206,8 @@ test.describe('A case answers who holds which right, and who held it then', () =
 	// is a disclosure nobody would notice.
 	// @e2e case-access-control::a-grant-that-runs-out-names-its-last-day
 	test('a grant that runs out names its last day', async () => {
-		const ends = '2026-12-31T17:00:00+01:00'
+		// Next year's last day, so the grant has not run out when the suite runs.
+		const ends = `${new Date().getFullYear() + 1}-12-31T17:00:00+01:00`
 		const written = await api.put(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/${SCHEMA}/${caseId}`,
 			{

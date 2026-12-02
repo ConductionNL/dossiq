@@ -84,7 +84,11 @@ interface EmailTemplateServiceInterface {
 	 * @param string $caseId Case UUID.
 	 * @param string $templateId Template id/slug.
 	 *
-	 * @return array{subject: string, body: string, unresolved: array<int, string>, caseId: string, templateId: string}
+	 * The template id `blank` (EmailTemplateService::BLANK_TEMPLATE_ID) is the
+	 * empty draft: no subject, no body, nothing unresolved. `to` is the case's
+	 * contact address, or '' when it has none.
+	 *
+	 * @return array{subject: string, body: string, unresolved: array<int, string>, to: string, caseId: string, templateId: string}
 	 *
 	 * @throws \RuntimeException When the case is final or inputs are missing.
 	 *

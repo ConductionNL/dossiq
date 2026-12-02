@@ -612,8 +612,8 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.54.3",
-        "digest": "bc822e511228a21e096e0dc30381aaf0e9cf596bad67dfbf6fba47db69d0e342"
+        "version": "1.54.4",
+        "digest": "19cd81fd8097889ee18e597373c85cf74fa2b2ea4cc08c0a6f5f02d678ef7cdf"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.1.0",

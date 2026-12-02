@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/woo-request-scoped-access/spec.md#requirement-the-redaction-decisions-on-a-woo-cases-documents-follow-the-same-rule-req-wsa-007
+ * @spec openspec/specs/woo-request-scoped-access/spec.md#requirement-the-redaction-decisions-on-a-woo-cases-documents-follow-the-same-rule-req-wsa-007
  */
 
 declare(strict_types=1);

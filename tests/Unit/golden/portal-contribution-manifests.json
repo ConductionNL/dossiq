@@ -562,8 +562,10 @@
                     "missingItems",
                     "hersteltermijn",
                     "state",
-                    "requestedAt"
+                    "requestedAt",
+                    "kind"
                 ],
+                "dueField": "hersteltermijn",
                 "defaultFilters": {
                     "state": "open"
                 },
@@ -1712,15 +1714,6 @@
                 },
                 "blocks": [
                     {
-                        "type": "tasks",
-                        "collection": "vragenAanU",
-                        "recordField": "case",
-                        "dueField": "hersteltermijn",
-                        "titleFields": [
-                            "summary"
-                        ]
-                    },
-                    {
                         "type": "citizenCase",
                         "collection": "mijnZaken",
                         "display": "outcome"
@@ -1728,6 +1721,16 @@
                     {
                         "type": "steps",
                         "collection": "mijnZaken"
+                    },
+                    {
+                        "type": "tasks",
+                        "collection": "vragenAanU",
+                        "recordField": "case",
+                        "dueField": "hersteltermijn",
+                        "titleFields": [
+                            "summary"
+                        ],
+                        "label": "Uw taken bij deze zaak"
                     },
                     {
                         "type": "detail",
@@ -2016,8 +2019,10 @@
                     "missingItems",
                     "hersteltermijn",
                     "state",
-                    "requestedAt"
+                    "requestedAt",
+                    "kind"
                 ],
+                "dueField": "hersteltermijn",
                 "defaultFilters": {
                     "state": "open"
                 },
@@ -3166,15 +3171,6 @@
                 },
                 "blocks": [
                     {
-                        "type": "tasks",
-                        "collection": "vragenAanU",
-                        "recordField": "case",
-                        "dueField": "hersteltermijn",
-                        "titleFields": [
-                            "summary"
-                        ]
-                    },
-                    {
                         "type": "citizenCase",
                         "collection": "mijnZaken",
                         "display": "outcome"
@@ -3182,6 +3178,16 @@
                     {
                         "type": "steps",
                         "collection": "mijnZaken"
+                    },
+                    {
+                        "type": "tasks",
+                        "collection": "vragenAanU",
+                        "recordField": "case",
+                        "dueField": "hersteltermijn",
+                        "titleFields": [
+                            "summary"
+                        ],
+                        "label": "Uw taken bij deze zaak"
                     },
                     {
                         "type": "detail",
@@ -3470,8 +3476,10 @@
                     "missingItems",
                     "hersteltermijn",
                     "state",
-                    "requestedAt"
+                    "requestedAt",
+                    "kind"
                 ],
+                "dueField": "hersteltermijn",
                 "defaultFilters": {
                     "state": "open"
                 },
@@ -4620,15 +4628,6 @@
                 },
                 "blocks": [
                     {
-                        "type": "tasks",
-                        "collection": "vragenAanU",
-                        "recordField": "case",
-                        "dueField": "hersteltermijn",
-                        "titleFields": [
-                            "summary"
-                        ]
-                    },
-                    {
                         "type": "citizenCase",
                         "collection": "mijnZaken",
                         "display": "outcome"
@@ -4636,6 +4635,16 @@
                     {
                         "type": "steps",
                         "collection": "mijnZaken"
+                    },
+                    {
+                        "type": "tasks",
+                        "collection": "vragenAanU",
+                        "recordField": "case",
+                        "dueField": "hersteltermijn",
+                        "titleFields": [
+                            "summary"
+                        ],
+                        "label": "Uw taken bij deze zaak"
                     },
                     {
                         "type": "detail",

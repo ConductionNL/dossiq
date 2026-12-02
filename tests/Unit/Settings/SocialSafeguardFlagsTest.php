@@ -127,7 +127,8 @@ class SocialSafeguardFlagsTest extends TestCase {
 		$this->assertTrue(condition: $caseType['requiresSpecialCategory']);
 		$this->assertContains(needle: 'subjectBsn', haystack: $caseType['identifyingFields']);
 		$this->assertContains(needle: 'requester', haystack: $caseType['identifyingFields']);
-		// Team-only reading is not enforced yet, so no package claims it.
+		// Team-only reading keeps administrators out too, so an administrator
+		// switches it on per case type; no package does it for them.
 		$this->assertArrayNotHasKey(key: 'handlingTeamOnly', array: $caseType);
 	}//end testASocialPackageSwitchesConsentAndClassificationOn()
 

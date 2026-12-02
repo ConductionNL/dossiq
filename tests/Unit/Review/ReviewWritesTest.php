@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Review\ReviewWrites
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Listener\LinkMarkerListener
  * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
