@@ -36,8 +36,11 @@ procedure (decision 182).
 - The `caseType` schema gains `portalReportDeclaration`, the object portaliq
   reads (`ReportTermsService::DECLARATION`): `custodianGroup` (the group whose
   members may reveal), `handlerGroup` (who may read and answer on the thread),
-  `acknowledgementDays` and `feedbackDays` (the terms the reporter sees), and
-  `shownFields` (the case fields shown back to the reporter).
+  `acknowledgementDays` and `feedbackDays` (the terms the reporter sees).
+- The resident contribution declares which case fields and notes are shown
+  back to the reporter on the thread (portaliq REQ-RWA-003 shows only what the
+  contribution declares visible); the key follows portaliq's contribution
+  contract when this is built.
 - A report received from portaliq opens a case of the case type that declares
   it, with no requester, no `portalSubject` and no party: the case holds the
   report reference only.
