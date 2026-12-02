@@ -450,10 +450,14 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function archiveOnCase(InboundMessage $message, string $onCase): void {
 		try {
-			$this->filing->archival->archiveLinkedEmail(caseId: $onCase, metadata: $message->toArray());
+			$this->filing->archival->archiveLinkedEmail(
+				caseId: $onCase,
+				metadata: array_merge($message->toArray(), ['source' => $message->source])
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: filing an accepted message on its case failed',

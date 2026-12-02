@@ -328,5 +328,14 @@ class CrossAppListenerRegistrar {
 			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
 			'OCA\\Dossiq\\Listener\\RequesterRegistrySubscriptionListener'
 		);
+
+		// A report filed without an account on a portal opens a case of the
+		// case type that declares it (a-report-without-an-account-is-a-case-type
+		// T03). Portaliq stores the report as an object and raises nothing of
+		// its own, so the created object is the seam. FQN strings as above.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
+			'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'
+		);
 	}//end registerPortalListeners()
 }//end class

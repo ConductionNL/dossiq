@@ -124,6 +124,26 @@ final class CaseTypeBreakdownTest extends TestCase {
 	}//end testBreakdownAveragesClosedCasesPerTypeSlowestFirst()
 
 	/**
+	 * A case type listed without a title, or with a null one, is titled by its id.
+	 *
+	 * @return void
+	 */
+	public function testBreakdownTitlesAListedCaseTypeWithoutATitleByItsId(): void {
+		$cases = [
+			self::caseRow(caseType: 'ct-no-title', days: 4),
+			self::caseRow(caseType: 'ct-null-title', days: 2),
+		];
+		$caseTypes = [
+			['id' => 'ct-no-title'],
+			['id' => 'ct-null-title', 'title' => null],
+		];
+
+		$rows = (new CaseTypeThroughputCalculator())->computeCaseTypeBreakdown(cases: $cases, caseTypes: $caseTypes);
+
+		self::assertSame(expected: ['ct-no-title', 'ct-null-title'], actual: array_column(array: $rows, column_key: 'title'));
+	}//end testBreakdownTitlesAListedCaseTypeWithoutATitleByItsId()
+
+	/**
 	 * With a clock, working hours are measured between the dates; a case without
 	 * dates falls back to days times eight and unreadable dates count zero hours.
 	 *

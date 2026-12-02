@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 
 /**
  * Re-verifies a batch of stored checksums once a day.
@@ -74,9 +75,8 @@ class DocumentIntegrityCheckJob extends TimedJob {
 	 * @param mixed $argument The job argument.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The job list hands every job an argument; this one takes none.
 	 */
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$this->serviceAccount->runAs(operation: fn (): int => $this->verifier->verifyNext(batch: self::BATCH));

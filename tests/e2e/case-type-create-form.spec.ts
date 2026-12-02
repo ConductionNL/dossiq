@@ -150,8 +150,16 @@ test.describe('New case type dialog', () => {
 		await page.goto(CASE_TYPES_URL, { timeout: 60_000 })
 		await expect(page).not.toHaveURL(/login/, { timeout: 15000 })
 		// The header's primary action, by its label: the `cn-cta-primary` test id
-		// it was found by is no longer drawn (run live 30 Nov 2026).
-		await page.getByRole('button', { name: /^(New case type|Nieuw zaaktype)$/ }).first().click()
+		// it was found by is no longer drawn (run live 30 Nov 2026). The simple
+		// menu layout labels it as board DqCaseTypes does ("New case type"); the
+		// full layout, the suite's baseline (ci-seed), keeps the index page's
+		// default "Add Case type".
+		await page
+			.getByRole('button', {
+				name: /^(New case type|Nieuw zaaktype|Add case type|Zaaktype toevoegen)$/i,
+			})
+			.first()
+			.click()
 		const dialog = page.getByRole('dialog').filter({
 			has: page.locator('[data-testid-modal="cn-form-dialog"]'),
 		})

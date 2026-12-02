@@ -38,7 +38,7 @@ interface CaseTeamAccessProjectorInterface {
 	/**
 	 * Every case type with its handling teams.
 	 *
-	 * @return array<int, array{id: string, teams: array<int, string>}> The case types.
+	 * @return array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> The case types.
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */

@@ -110,9 +110,11 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt'],
+			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind'],
 			$collection['fields']
 		);
+		// The banner on the case page names the day the request asks the answer by.
+		$this->assertSame(expected: 'hersteltermijn', actual: $collection['dueField']);
 		// Written for a colleague, so never handed to the applicant.
 		foreach (['rationale', 'party', 'recipient', 'requestedBy', 'pauseReason', 'deadlineInstance', 'pauseDays'] as $internal) {
 			$this->assertNotContains($internal, $collection['fields'], $internal);
@@ -281,8 +283,9 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$this->assertNotNull($case, 'the case page must be declared');
-		$tasks = $case['blocks'][0];
+		$tasks = $case['blocks'][2];
 		$this->assertSame('tasks', $tasks['type']);
+		$this->assertSame(expected: 'Uw taken bij deze zaak', actual: $tasks['label']);
 		$this->assertSame('vragenAanU', $tasks['collection']);
 		$this->assertSame('case', $tasks['recordField'], 'the open record is matched on the request\'s case');
 	}//end testTheCasePageAsksOnlyAboutTheCaseOnScreen()
@@ -710,8 +713,13 @@ class PortalContributionProviderTest extends TestCase {
 		// `vragenAanU` is what the organisation still needs from the resident
 		// (site-resident-portal-design D1), between their cases and their
 		// messages.
-		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031), last.
-		$this->assertSame(expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases'], actual: $ids);
+		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031),
+		// then the cases and requests of the theme page Parkeren
+		// (portal-parking-theme-collections).
+		$this->assertSame(
+			expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases', 'parkerenZaken', 'parkerenTaken'],
+			actual: $ids
+		);
 
 		// Three creates and the one update a resident makes on their own
 		// case (dossiq#3152). The two creates that name a case were deferred until Portaliq

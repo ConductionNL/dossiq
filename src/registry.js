@@ -91,6 +91,7 @@
 import { lazyComponent } from '@conduction/nextcloud-vue'
 import { leafTab } from './integrations/leafTabs.js'
 import { createCaseWithDuplicateCheck } from './services/createCaseWithDuplicateCheck.js'
+import { caseTypeServedLayout } from './services/servedRegistrationForm.js'
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
@@ -120,6 +121,7 @@ const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseTyp
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
 const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
 const CaseTypePartyKindsWidget = lazyComponent(() => import('./components/caseType/CaseTypePartyKindsWidget.vue'), 'CaseTypePartyKindsWidget')
+const CaseTypeDecisionsWidget = lazyComponent(() => import('./components/caseType/CaseTypeDecisionsWidget.vue'), 'CaseTypeDecisionsWidget')
 const CaseTypePortalWidget = lazyComponent(() => import('./components/caseType/CaseTypePortalWidget.vue'), 'CaseTypePortalWidget')
 const CaseTypeRulesWidget = lazyComponent(() => import('./components/caseType/CaseTypeRulesWidget.vue'), 'CaseTypeRulesWidget')
 const CaseTypeTranslationsWidget = lazyComponent(() => import('./components/caseType/CaseTypeTranslationsWidget.vue'), 'CaseTypeTranslationsWidget')
@@ -566,6 +568,15 @@ const registry = {
 		_note: "CaseTypeDetail: the Partijsoorten section. Lists pipelinq's kinds with the accepted ones first in declared order, moves them up and down, and saves the declaration to pipelinq. Without pipelinq it lists dossiq's own three read only and says nothing can be saved.",
 	},
 
+	// @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	CaseTypeDecisionsWidget: {
+		// @custom-widget-ratchet exclude the engines on offer are the ones filinq reports at its own endpoint, and decisionDocuments is a map keyed by kind of decision that a declared data card cannot edit per entry
+		kind: 'widget',
+		component: CaseTypeDecisionsWidget,
+		...PANEL_WIDGET_META,
+		_note: 'CaseTypeDetail: the Decisions section. Per kind in the case type\'s decisionDocuments, the template and the engine that renders it, chosen from what filinq reports (filinq and each active integriq document vendor). Without filinq only filinq and the stored engines are offered.',
+	},
+
 	CasePublishDialog: {
 		kind: 'modal',
 		component: CasePublishDialog,
@@ -791,6 +802,14 @@ const registry = {
 		kind: 'create-override',
 		handler: createCaseWithDuplicateCheck,
 		_note: "Named by `createOverride` on every `new-case` open-form action. It owns the persist, so it can ask OpenRegister whether a case like this one already exists BEFORE the case is written, and show the matches with a link to each. It is not the enforcement: DuplicatePolicy refuses a blocked create on the pre-persist event, so the mail intake, an import and any integration are refused the same way. A createOverride runs on the press rather than on the keystroke, which is the one part of REQ-FCF-10 this seam cannot give: disabling the library dialog's own Create button needs a `beforeConfirm` hook in @conduction/nextcloud-vue.",
+	},
+
+	// --- The served registration form's layout on the create dialog (competitor-parity-2026-09 15.4). ---
+	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	caseTypeServedLayout: {
+		kind: 'handler',
+		handler: caseTypeServedLayout,
+		_note: "Named by `layoutFrom` on every `new-case` open-form action: when the handler picks a case type, the create dialog asks buildiq's `buildiq-registration-form` leaf on it (desk audience and channel) and draws the served fields first, in the administrator's order, under their section labels; fields the form does not serve keep their manifest place after them. Without buildiq, without a form for the type or with a failed read the dialog stays as the manifest built it. The hidden presets and the channel are written on save by caseCreateWithDuplicateCheck, not here.",
 	},
 
 	// --- Send digital post, the CaseDetail header action (digital-post-consumes-integriq). ---

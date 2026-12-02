@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
  */
 
 declare(strict_types=1);
@@ -106,7 +106,7 @@ class CaseDecisionAccessListenerTest extends TestCase {
 	/**
 	 * A supervisor of the case is shown the hidden decision (REQ-CRA-007).
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
 	 */
 	public function testASupervisorOfTheCaseSeesTheHiddenDecision(): void {
 		$access = $this->createMock(CaseDecisionAccess::class);
@@ -121,7 +121,7 @@ class CaseDecisionAccessListenerTest extends TestCase {
 	/**
 	 * Anyone else, a subject without an object, and a failed read leave it hidden.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
 	 */
 	public function testAnyoneElseOrAFailedReadLeavesItHidden(): void {
 		$access = $this->createMock(CaseDecisionAccess::class);

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Money\PaymentScheduleOverview
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Service\Money\SettlementOverview
  */
 class PaymentScheduleOverviewTest extends TestCase {
 
@@ -135,6 +136,43 @@ class PaymentScheduleOverviewTest extends TestCase {
 		$settings->method('getObjectService')->willReturn(null);
 		$this->assertSame($empty, (new PaymentScheduleOverview(settings: $settings))->forCase(caseId: 'case-1', today: new DateTimeImmutable('2026-10-30')));
 	}//end testNoScheduleAnswersEmpty()
+
+	/**
+	 * A case whose decision carries no schedule still shows what its grant is
+	 * known to be: granted 24.000, 12.000 paid in advances, 12.000 to pay
+	 * (board DqGrant, Bedragen), with no instalment rows.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAScheduleTheTotalsComeFromTheGrant(): void {
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-4', row: ['case' => 'case-4', 'requestedAmount' => 27500]);
+		$this->register->seed(schema: 'subsidieBeschikking', id: 'grant-4', row: ['subsidieaanvraag' => 'application-4', 'grantedAmount' => 24000]);
+		$this->register->seed(
+			schema: 'subsidieUitvoering',
+			id: 'execution-4',
+			row: ['subsidieaanvraag' => 'application-4', 'subsidyDecision' => 'grant-4', 'betaaldeVoorschotten' => '12000']
+		);
+
+		$schedule = $this->overview()->forCase(caseId: 'case-4', today: new DateTimeImmutable('2026-10-30'));
+
+		$this->assertFalse($schedule['empty']);
+		$this->assertSame([], $schedule['instalments']);
+		$this->assertSame(['total' => 24000.0, 'paid' => 12000.0, 'ready' => 0.0, 'toPay' => 12000.0], $schedule['totals']);
+	}//end testWithoutAScheduleTheTotalsComeFromTheGrant()
+
+	/**
+	 * A schedule wins over the grant: the totals are the instalments' own.
+	 *
+	 * @return void
+	 */
+	public function testAScheduleWinsOverTheGrantTotals(): void {
+		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-1', row: ['case' => 'case-1']);
+		$this->register->seed(schema: 'subsidieBeschikking', id: 'grant-1', row: ['subsidieaanvraag' => 'application-1', 'grantedAmount' => 99999]);
+
+		$schedule = $this->overview()->forCase(caseId: 'case-1', today: new DateTimeImmutable('2026-10-30'));
+
+		$this->assertSame(24000.0, $schedule['totals']['total']);
+	}//end testAScheduleWinsOverTheGrantTotals()
 
 	/**
 	 * The overview over the in-memory register.

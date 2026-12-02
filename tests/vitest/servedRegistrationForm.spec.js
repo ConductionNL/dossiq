@@ -33,7 +33,7 @@ vi.mock('../../src/services/intakeTriageApi.js', () => ({
 }))
 vi.mock('../../src/services/initiatorSearch.js', () => ({ initiatorChoice: async () => ({}) }))
 
-const { DESK_ASK, INTAKE_CHANNELS, fetchServedRegistrationForm, withServedForm } = await import('../../src/services/servedRegistrationForm.js')
+const { DESK_ASK, INTAKE_CHANNELS, SERVED_ORDER_FROM, caseTypeServedLayout, fetchServedRegistrationForm, servedFormLayout, withServedForm } = await import('../../src/services/servedRegistrationForm.js')
 const { createCaseWithDuplicateCheck } = await import('../../src/services/createCaseWithDuplicateCheck.js')
 
 const served = {
@@ -130,5 +130,76 @@ describe('createCaseWithDuplicateCheck with a served form', () => {
 		await createCaseWithDuplicateCheck({ title: 'Dakkapel', caseType: 'ct-1' }, { type: 'case' })
 
 		expect(saved).toEqual([['case', { title: 'Dakkapel', caseType: 'ct-1' }]])
+	})
+})
+
+describe('servedFormLayout (15.4)', () => {
+	const form = {
+		sections: [{ id: 'applicant', label: 'Aanvrager' }, { id: 'request', label: 'Aanvraag' }],
+		fields: [
+			{ key: 'requester', section: 'applicant', required: true },
+			{ key: 'title', section: 'request' },
+			{ key: 'description', section: 'request' },
+			{ key: 'priority' },
+			{ key: 'handling.teams', section: 'request' },
+			{ key: 'title', section: 'applicant' },
+			{ section: 'request' },
+		],
+	}
+
+	it('puts the served fields first, in the served order, under their section labels', () => {
+		expect(servedFormLayout(form)).toEqual({
+			requester: { order: SERVED_ORDER_FROM, section: 'Aanvrager' },
+			title: { order: SERVED_ORDER_FROM + 1, section: 'Aanvraag' },
+			description: { order: SERVED_ORDER_FROM + 2, section: 'Aanvraag' },
+			priority: { order: SERVED_ORDER_FROM + 3 },
+		})
+	})
+
+	it('names a section by its id when it has no label, and leaves an unknown section out', () => {
+		expect(servedFormLayout({ sections: [{ id: 'x' }], fields: [{ key: 'title', section: 'x' }, { key: 'description', section: 'nope' }] })).toEqual({
+			title: { order: SERVED_ORDER_FROM, section: 'x' },
+			description: { order: SERVED_ORDER_FROM + 1 },
+		})
+	})
+
+	it('answers null for no form or a form without fields, so the manifest form stands', () => {
+		expect(servedFormLayout(null)).toBeNull()
+		expect(servedFormLayout({ fields: [] })).toBeNull()
+		expect(servedFormLayout({ fields: [{ key: '' }, { key: 'a.b' }] })).toBeNull()
+	})
+
+	it('serves a picked case type its layout through the leaf, and nothing when the leaf is absent', async () => {
+		get.mockResolvedValueOnce({ data: { items: [form] } })
+		expect((await caseTypeServedLayout('ct-1')).requester).toEqual({ order: SERVED_ORDER_FROM, section: 'Aanvrager' })
+		expect(get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/caseType/ct-1/integrations/buildiq-registration-form',
+			{ params: { audience: 'employee', channel: 'balie' } },
+		)
+
+		get.mockRejectedValueOnce(new Error('Integration not found'))
+		expect(await caseTypeServedLayout('ct-1')).toBeNull()
+	})
+
+	it('is asked for by every new-case form that files through the duplicate check', () => {
+		for (const file of ['../../src/manifest.json', '../../src/menu-layout.simple.json']) {
+			const text = readFileSync(resolve(__dirname, file), 'utf8')
+			const actions = []
+			const walk = (node) => {
+				if (Array.isArray(node)) {
+					node.forEach(walk)
+				} else if (node && typeof node === 'object') {
+					if (node.createOverride === 'caseCreateWithDuplicateCheck') {
+						actions.push(node)
+					}
+					Object.values(node).forEach(walk)
+				}
+			}
+			walk(JSON.parse(text))
+			expect(actions.length).toBeGreaterThan(0)
+			for (const action of actions) {
+				expect(action.layoutFrom).toEqual({ key: 'caseType', handler: 'caseTypeServedLayout' })
+			}
+		}
 	})
 })

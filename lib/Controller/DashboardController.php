@@ -43,8 +43,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\PublicAssetDownloads;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Service\Settings\MenuOverlay;
-use OCA\Dossiq\Service\Settings\MenuStructure;
+use OCA\Dossiq\Service\Settings\MenuLayout;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -185,8 +184,7 @@ class DashboardController extends Controller {
 	protected function renderIndex(): TemplateResponse {
 		$this->surfaces->forPage();
 		$this->initialState->provideInitialState('features_roadmap_features', $this->roadmapFeatures());
-		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
-		$this->initialState->provideInitialState(MenuOverlay::KEY, $this->menuOverlay());
+		(new MenuLayout(appConfig: $this->appConfig))->provideTo(state: $this->initialState);
 		$this->initialState->provideInitialState('version', $this->installedVersion());
 		$this->initialState->provideInitialState('features_roadmap_app_version', $this->installedVersion());
 		$this->initialState->provideInitialState(
@@ -263,42 +261,6 @@ class DashboardController extends Controller {
 
 		return new TemplateResponse($this->appName, 'surfaces', [], TemplateResponse::RENDER_AS_BASE);
 	}//end filesSurfaces()
-
-	/**
-	 * Which structure this instance shows: `simple` or `full`.
-	 *
-	 * The frontend picks its layout file from this before it builds a single
-	 * route, so it travels as initial state and not over HTTP: a menu that
-	 * arrives after the first render makes the navigation rebuild in front of
-	 * the reader. The default is asked for as an empty string and decided in
-	 * one place, {@see MenuStructure::normalise()}.
-	 *
-	 * @return string `simple` or `full`.
-	 *
-	 * @spec openspec/specs/nav-dedup-and-grouping/spec.md#REQ-PNDG-007
-	 */
-	protected function menuStructure(): string {
-		return (new MenuStructure())->normalise(
-			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructure::KEY, '')
-		);
-	}//end menuStructure()
-
-	/**
-	 * This instance's overlay on the structure profile, or an empty list.
-	 *
-	 * Initial state for the same reason as the structure itself: the layout
-	 * has to be final before the first route is built. Decided in one place,
-	 * {@see MenuOverlay::decode()}.
-	 *
-	 * @return array<string, mixed> The overlay; empty without one.
-	 *
-	 * @spec openspec/specs/nav-dedup-and-grouping/spec.md
-	 */
-	protected function menuOverlay(): array {
-		return (new MenuOverlay())->decode(
-			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuOverlay::KEY, '')
-		);
-	}//end menuOverlay()
 
 	/**
 	 * The committed feature list, or an empty list when it cannot be read.

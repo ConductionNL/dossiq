@@ -37,6 +37,7 @@ use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Override;
 
 /**
  * Finds cases by number or title for the unified search.
@@ -94,9 +95,8 @@ class CaseSearchProvider implements IProvider {
 	 * @return integer
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — the parameters are the interface's; only the route decides.
 	 */
+	#[Override]
 	public function getOrder(string $route, array $routeParameters): int {
 		if (str_starts_with($route, AppIdentity::APP_ID . '.') === true) {
 			return -1;
@@ -115,6 +115,7 @@ class CaseSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$source = $this->configuredSource(schemaKey: 'case_schema');
 		$term = trim($query->getTerm());

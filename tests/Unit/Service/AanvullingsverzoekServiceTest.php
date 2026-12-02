@@ -196,11 +196,12 @@ class AanvullingsverzoekServiceTest extends TestCase {
 
 		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
 			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
-			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf'])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf', 'portalThemeOf'])
 			->getMock();
 		$service->method('openFor')->willReturn(null);
 		$service->method('write')->willReturnArgument(0);
 		$service->method('portalSubjectOf')->willReturn('');
+		$service->method('portalThemeOf')->willReturn('');
 		$service->method('caseRowOf')->willReturnCallback(
 			function (string $caseId): array {
 				static $calls = 0;
@@ -229,15 +230,52 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	private function serviceForCaseRow(array $row): AanvullingsverzoekService {
 		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
 			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
-			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf'])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf', 'portalThemeOf'])
 			->getMock();
 		$service->method('openFor')->willReturn(null);
 		$service->method('write')->willReturnArgument(0);
 		$service->method('portalSubjectOf')->willReturn('');
+		$service->method('portalThemeOf')->willReturn('');
 		$service->method('caseRowOf')->willReturn($row);
 
 		return $service;
 	}//end serviceForCaseRow()
+
+	/**
+	 * The request carries its case's portal theme, so the portal lists it on
+	 * that theme page; a case without one writes none.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestCarriesItsCasesPortalTheme(): void {
+		$this->act->expects($this->exactly(count: 2))->method('ask')->willReturn($this->sent());
+
+		$requests = [];
+		foreach (['parkeren', ''] as $theme) {
+			$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+				->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
+				->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'portalThemeOf', 'caseRowOf'])
+				->getMock();
+			$service->method('openFor')->willReturn(null);
+			$service->method('write')->willReturnArgument(0);
+			$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
+			$service->method('portalThemeOf')->willReturn($theme);
+			$service->method('caseRowOf')->willReturn([]);
+
+			$requests[] = $service->ask(
+				caseId: 'case-1',
+				items: ['Kopie ID-bewijs'],
+				recipient: '',
+				durationDays: 14,
+				userId: 'handler1',
+				pauseReason: 'reason-awb-45',
+				rationale: 'Wij moeten weten dat u op dit adres woont',
+			);
+		}
+
+		self::assertSame(expected: 'parkeren', actual: $requests[0]['portalTheme']);
+		self::assertArrayNotHasKey(key: 'portalTheme', array: $requests[1]);
+	}//end testTheRequestCarriesItsCasesPortalTheme()
 
 	/**
 	 * The act gets the case row, so the letter can reach the requester's portal
