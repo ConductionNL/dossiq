@@ -47,9 +47,10 @@
 				class="initiator-picker-modal__selection"
 				data-testid="initiator-picker-selection">
 				{{ t('dossiq', 'Selected:') }}
-				<strong>{{ selection.initiatorDisplayName }}</strong> ({{
-					selection.initiatorSourceId
-				}})
+				<strong>{{ selection.initiatorDisplayName }}</strong>
+				<template v-if="selection.initiatorSourceId">
+					({{ selection.initiatorSourceId }})
+				</template>
 			</div>
 
 			<div class="initiator-picker-modal__actions">
@@ -74,9 +75,11 @@ import { NcButton, NcModal } from '@nextcloud/vue'
 import { initiatorChoice } from '../services/initiatorSearch.js'
 
 /**
- * Where a case's initiator is searched: the brpPerson and kvkCompany register
- * sets and the reader's Nextcloud contacts. A person shows birth date and BSN
- * and a company its KvK number, so two parties of one name are told apart.
+ * Where a case's initiator is searched: the brpPerson, kvkCompany and
+ * unregisteredOrganisation register sets and the reader's Nextcloud contacts.
+ * A person shows birth date and BSN, a company its KvK number and an
+ * organisation without a registry entry its country, so two parties of one
+ * name are told apart. Such an organisation is recorded as a `company`.
  * The `id` of each is the kind a choice is recorded as (`initiatorType`).
  *
  * @type {Array<object>}
@@ -84,6 +87,7 @@ import { initiatorChoice } from '../services/initiatorSearch.js'
 const PARTY_SOURCES_WITH_CONTACTS = Object.freeze([
 	{ id: 'person', register: 'dossiq', schema: 'brpPerson', lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' }, label: 'Resident', title: '{displayName}', secondary: '{birth.date}' },
 	{ id: 'company', register: 'dossiq', schema: 'kvkCompany', label: 'Organisation', title: '{tradeName}', secondary: 'KVK {kvkNumber}' },
+	{ id: 'organisation', register: 'dossiq', schema: 'unregisteredOrganisation', label: 'Organisation', title: '{name}', secondary: '{country}' },
 	{ id: 'contact', type: 'contacts', label: 'Contact' },
 ])
 
