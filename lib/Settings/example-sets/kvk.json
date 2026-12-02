@@ -922,7 +922,7 @@
 					{
 						"propertyDefinition": "{{lookup:veld-bezoekadresHuisnummer}}",
 						"name": "bezoekadresHuisnummer",
-						"value": "{{cast:goudenkorst.address.number}}"
+						"value": "12"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-bezoekadresPostcode}}",

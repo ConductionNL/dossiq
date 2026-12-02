@@ -276,7 +276,7 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
  *
  * @return {object|null} The query parameters, or null.
  *
- * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+ * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
  */
 export function lookupParamsOf(section, caseObject) {
 	const lookup = section?.lookup
@@ -302,7 +302,7 @@ export function lookupParamsOf(section, caseObject) {
  *
  * @return {string} The path below the Nextcloud root.
  *
- * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+ * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
  */
 export function lookupPathOf(section) {
 	return '/apps/openregister/api/objects/' + encodeURIComponent(section.lookup.register) + '/' + encodeURIComponent(section.lookup.schema)
@@ -335,7 +335,7 @@ function fill(template, object) {
  *
  * @return {{rows: Array<object>, pill: string, note: string}} The parts.
  *
- * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+ * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
  */
 function lookupOutcome(section, caseObject, found) {
 	const lookup = section.lookup

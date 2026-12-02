@@ -39,11 +39,25 @@ import { storesReady } from '../../store/store.js'
  */
 const PAGE_REFRESH = 'cn:page:refresh'
 
-// The register sets a requester uuid can come from, asked in this order.
+// The register sets a requester uuid can come from, asked in this order, each
+// with what a row of it carries. OpenRegister answers a uuid under any schema
+// path of the register, so a company read as a brpPerson comes back as the
+// company; without the check it was projected as a person with no name and no
+// number, and that save wiped the case's requester.
 const REQUESTER_SOURCES = [
-	['brpPerson', personResult, 'person'],
-	['kvkCompany', companyResult, 'company'],
+	['brpPerson', personResult, 'person', (row) => !hasKvkNumber(row) && Boolean(row.citizenServiceNumber || row.citizen_service_number || row.name || row.displayName)],
+	['kvkCompany', companyResult, 'company', hasKvkNumber],
 ]
+
+/**
+ * Whether a register row carries a KVK number, as a kvkCompany row does.
+ *
+ * @param {object} row The row.
+ * @return {boolean}
+ */
+function hasKvkNumber(row) {
+	return Boolean(row?.kvkNumber || row?.kvk_number)
+}
 
 /**
  * The projection fields of one shaped requester row.
@@ -202,9 +216,9 @@ export default {
 		async requesterProjection(caseObject) {
 			// A uuid says nothing about which register set it came from, so
 			// both are asked in turn.
-			for (const [schema, shape, type] of REQUESTER_SOURCES) {
+			for (const [schema, shape, type, owns] of REQUESTER_SOURCES) {
 				const row = await this.fetchRow(schema, caseObject.requester)
-				if (row) {
+				if (row && owns(row)) {
 					return keepKnownNumber(projectionOf(shape(row), type), caseObject)
 				}
 			}
