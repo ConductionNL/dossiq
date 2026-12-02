@@ -68,3 +68,16 @@ Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
 - **GIVEN** a complaint moved on to Oordeel
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 4: oordeel" and "Daarna: naar stap 5, antwoordbrief", not the hearing's card
+
+### Requirement: A session marks its case (REQ-CMP-CT-05)
+
+Planning a session on a case MUST write when it takes place on the case (`sessionPlannedFor`), and
+recording its minutes MUST write when they were recorded (`sessionMinutesAt`), so the case's "What now?"
+checklist can tick "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast" (board
+DqComplaints). A mark that cannot be written MUST be logged and MUST NOT undo or refuse the session act.
+
+#### Scenario: The hearing's checklist follows the session
+@e2e exclude PHPUnit tests/Unit/Service/Session/SessionServiceTest.php, SessionFollowUpsTest and CaseSessionMarksTest; the rendered ticks are checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek whose acknowledgement went out
+- **WHEN** the handler plans the hearing, and later records its minutes
+- **THEN** "Hoorgesprek gepland" ticks after the first, and "Leg het verslag van het hoorgesprek vast" after the second

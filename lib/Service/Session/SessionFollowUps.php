@@ -48,6 +48,7 @@ class SessionFollowUps {
 	 * @param SessionMeeting|null        $meetings Opens a planned session as a meeting in the decision app.
 	 * @param CaseTimelineInterface|null $timeline Records the planned session on the case's history.
 	 * @param LoggerInterface            $logger   Names the cause of a refused session.
+	 * @param CaseSessionMarks|null      $marks    Marks the case planned and its minutes recorded, for its checklist.
 	 *
 	 * @return void
 	 */
@@ -55,6 +56,7 @@ class SessionFollowUps {
 		private readonly ?SessionMeeting $meetings = null,
 		private readonly ?CaseTimelineInterface $timeline = null,
 		private readonly LoggerInterface $logger = new NullLogger(),
+		private readonly ?CaseSessionMarks $marks = null,
 	) {
 	}//end __construct()
 
@@ -85,8 +87,10 @@ class SessionFollowUps {
 	 * @return void
 	 *
 	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function recordPlanned(SessionWrite $write, array $session): void {
+		$this->marks?->planned(caseId: $write->caseId, scheduled: $write->scheduled);
 		if ($this->timeline === null) {
 			return;
 		}
@@ -103,6 +107,19 @@ class SessionFollowUps {
 			],
 		);
 	}//end recordPlanned()
+
+	/**
+	 * Mark the case with its session's recorded minutes, so its checklist can tick the step.
+	 *
+	 * @param string $caseId The case the session belongs to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 */
+	public function recordMinutes(string $caseId): void {
+		$this->marks?->minutesRecorded(caseId: $caseId);
+	}//end recordMinutes()
 
 	/**
 	 * Log why the register refused a session, so the error answer names its cause somewhere an operator can read.

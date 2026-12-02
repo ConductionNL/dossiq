@@ -446,7 +446,10 @@ class SessionService implements SessionServiceInterface {
 			'status'          => $session->definition->status(step: 'executed'),
 		];
 
-		return $this->patch(session: $session, changes: $this->withRecordingFields(changes: $changes, payload: $payload));
+		$updated = $this->patch(session: $session, changes: $this->withRecordingFields(changes: $changes, payload: $payload));
+		$this->followUps?->recordMinutes(caseId: $this->reads()->uuidOf(value: ($session->current['case'] ?? '')));
+
+		return $updated;
 	}//end addMinutes()
 
 	/**
