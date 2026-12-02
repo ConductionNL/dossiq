@@ -1,0 +1,173 @@
+<?php
+
+/**
+ * Dossiq ConnectedMessageReader.
+ *
+ * Reads one message a person connected to a case from Nextcloud Mail: its
+ * headers, its source and its attachments. It names no `OCA\Mail` symbol:
+ * NextcloudMailGateway hands it the account and Mail's manager (design D-1, one
+ * file names Mail).
+ *
+ * The message is looked up as the person who connected it. Mail's
+ * `getMessage($userId, $id)` only finds a message in that person's own
+ * mailboxes, and the account must be theirs and hold the message's folder, so
+ * a request naming somebody else's account or message reads nothing.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Email
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Email;
+
+use Closure;
+use Throwable;
+
+/**
+ * One connected message, read as the person who connected it.
+ *
+ * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ */
+final class ConnectedMessageReader {
+
+	/**
+	 * The message, or null when the person may not read it or Mail cannot answer.
+	 *
+	 * @param ThreadingLookup $call          The account and Mail's manager.
+	 * @param Closure         $clientFactory Resolves Mail's IMAP client factory: fn (): ?object.
+	 * @param array{0: string, 1: int, 2: int} $wanted The user id, the account id and Mail's message id.
+	 *
+	 * @return array<string, mixed>|null Subject, from, to, sentAt, messageId, source and attachments; null when not theirs.
+	 *
+	 * @throws Throwable When Mail cannot find or read the message, for this user or at all.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public function read(ThreadingLookup $call, Closure $clientFactory, array $wanted): ?array {
+		[$userId, $accountId, $messageId] = $wanted;
+		if ((string)$call->account->getUserId() !== $userId) {
+			return null;
+		}
+
+		// Mail's own lookup finds only this user's messages; it throws for any other.
+		$message = $call->manager->getMessage($userId, $messageId);
+		$mailbox = $call->manager->getMailbox($userId, (int)$message->getMailboxId());
+		if ((int)$mailbox->getAccountId() !== $accountId) {
+			return null;
+		}
+
+		$source      = (new MailSourceReader())->read(
+			manager: $call->manager,
+			clientFactory: $clientFactory,
+			account: $call->account,
+			mailbox: (string)$mailbox->getName(),
+			uid: (int)$message->getUid()
+		);
+		$attachments = $call->manager->getMailAttachments($call->account, $mailbox, $message);
+
+		if (is_string($source) === false) {
+			$source = '';
+		}
+
+		return array_merge(
+			self::headers(source: $source),
+			['source' => $source, 'attachments' => self::attachmentFiles(found: $attachments)]
+		);
+	}//end read()
+
+	/**
+	 * The subject, addresses, date and Message-ID a raw message carries.
+	 *
+	 * @param string $source The raw message.
+	 *
+	 * @return array{subject: string, from: string, to: string, sentAt: string, messageId: string}
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public static function headers(string $source): array {
+		$block   = preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '';
+		$decoded = iconv_mime_decode_headers($block, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
+		if (is_array($decoded) === false) {
+			$decoded = [];
+		}
+
+		$headers = array_change_key_case($decoded, CASE_LOWER);
+		$first   = static function (string $name) use ($headers): string {
+			$value = ($headers[$name] ?? '');
+			if (is_array($value) === true) {
+				$value = (string)($value[0] ?? '');
+			}
+
+			return trim((string)$value);
+		};
+
+		$sentAt = '';
+		$time   = strtotime($first('date'));
+		if ($time !== false) {
+			$sentAt = gmdate('Y-m-d\TH:i:s\Z', $time);
+		}
+
+		return [
+			'subject' => $first('subject'),
+			'from' => $first('from'),
+			'to' => $first('to'),
+			'sentAt' => $sentAt,
+			'messageId' => trim($first('message-id'), '<> '),
+		];
+	}//end headers()
+
+	/**
+	 * Mail's attachment objects as name, type and bytes; ones without bytes are left out.
+	 *
+	 * @param mixed $found What getMailAttachments() answered.
+	 *
+	 * @return array<int, array{name: string, mimeType: string, content: string}>
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public static function attachmentFiles(mixed $found): array {
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		$files = [];
+		foreach ($found as $attachment) {
+			if (is_object($attachment) === false || method_exists($attachment, 'getContent') === false) {
+				continue;
+			}
+
+			$content = (string)$attachment->getContent();
+			if ($content === '') {
+				continue;
+			}
+
+			$name = '';
+			if (method_exists($attachment, 'getName') === true) {
+				$name = (string)$attachment->getName();
+			}
+
+			$type = '';
+			if (method_exists($attachment, 'getType') === true) {
+				$type = (string)$attachment->getType();
+			}
+
+			$files[] = ['name' => $name, 'mimeType' => $type, 'content' => $content];
+		}//end foreach
+
+		return $files;
+	}//end attachmentFiles()
+}//end class
