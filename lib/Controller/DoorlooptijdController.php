@@ -90,6 +90,7 @@ class DoorlooptijdController extends Controller {
 			'granularity' => $this->request->getParam('granularity', 'month'),
 			'atRiskDays' => $this->request->getParam('atRiskDays', 5),
 			'format' => $this->request->getParam('format', 'json'),
+			'breakdownClosedWithin' => $this->request->getParam('breakdownClosedWithin'),
 		];
 
 		$refusal = (
@@ -175,6 +176,11 @@ class DoorlooptijdController extends Controller {
 			$params['caseType'] = $caseType;
 		}
 
+		$within = ($query['breakdownClosedWithin'] ?? null);
+		if (is_string($within) === true && $within !== '') {
+			$params['breakdownClosedWithin'] = $within;
+		}
+
 		return $params;
 	}//end metricsParams()
 
@@ -237,6 +243,11 @@ class DoorlooptijdController extends Controller {
 
 		if (is_numeric($query['atRiskDays']) === false) {
 			return new JSONResponse(['message' => 'atRiskDays must be a number'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$within = ($query['breakdownClosedWithin'] ?? null);
+		if ($within !== null && (is_string($within) === false || preg_match('/^\d+[dm]$/', $within) !== 1)) {
+			return new JSONResponse(['message' => 'breakdownClosedWithin must look like 1m or 30d'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return null;

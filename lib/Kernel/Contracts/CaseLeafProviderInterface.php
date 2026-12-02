@@ -36,9 +36,10 @@ namespace OCA\Dossiq\Kernel\Contracts;
 interface CaseLeafProviderInterface {
 
 	/**
-	 * The party schemas a master entity can resolve to.
+	 * The party schemas a master entity can resolve to: the two registry sets,
+	 * then organisations without a registry entry.
 	 *
 	 * @var array<int, string>
 	 */
-	public const PARTY_SCHEMAS = ['brpPerson', 'kvkCompany'];
+	public const PARTY_SCHEMAS = ['brpPerson', 'kvkCompany', 'unregisteredOrganisation'];
 }//end interface

@@ -830,8 +830,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.274.0",
-      "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.274.0",
+      "version": "2.285.0",
+      "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.285.0",
       "licenses": [
         {
           "license": {
@@ -839,15 +839,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.274.0",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.285.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.274.0.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.285.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "92e4c3ce31099d79711168d3ef2564e1ee38996cbb10a0d5c62c7d49064d79c75a1d33c9127c41a414b807404271f6433e12ebeac24ccd1ec3fd98507d964cb4"
+              "content": "7cda25bdf2d589baac4e7a4c3cb2387a873c862f63672576c93d27c16049d22f1d4b3ddf165cfb55023ccee01e917d53aa4883439b956950540450b0a765126e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -864,7 +864,7 @@
           "type": "library",
           "name": "commander",
           "version": "14.0.3",
-          "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.274.0|commander@14.0.3",
+          "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.285.0|commander@14.0.3",
           "licenses": [
             {
               "license": {
@@ -6742,8 +6742,8 @@
       "type": "library",
       "name": "compat",
       "group": "@vue",
-      "version": "3.5.42",
-      "bom-ref": "dossiq@0.1.0|@vue/compat@3.5.42",
+      "version": "3.5.46",
+      "bom-ref": "dossiq@0.1.0|@vue/compat@3.5.46",
       "licenses": [
         {
           "license": {
@@ -6751,15 +6751,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compat@3.5.42",
+      "purl": "pkg:npm/%40vue/compat@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compat/-/compat-3.5.42.tgz",
+          "url": "https://registry.npmjs.org/@vue/compat/-/compat-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0f88c27e0f7410b8f8ec7103c26844b9d4298a019c3fa99a27cfa78e2da9f2e74cb616df7319fb17df2b877a5631f56e2839d2992b14530e63706fb7e1eecffd"
+              "content": "b02b0270b67dec8e39d9f532dae4e0e04c98de95e391d6f1eb55b2ec58d9e4948a3c6ebd1c8c404691845dfc92d55acc4099affae0926f918232c09a82d57b3a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21832,8 +21832,8 @@
     {
       "type": "library",
       "name": "vue-router",
-      "version": "4.6.4",
-      "bom-ref": "dossiq@0.1.0|vue-router@4.6.4",
+      "version": "4.6.5",
+      "bom-ref": "dossiq@0.1.0|vue-router@4.6.5",
       "licenses": [
         {
           "license": {
@@ -21841,15 +21841,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-router@4.6.4",
+      "purl": "pkg:npm/vue-router@4.6.5",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue-router/-/vue-router-4.6.4.tgz",
+          "url": "https://registry.npmjs.org/vue-router/-/vue-router-4.6.5.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1f3f6ae6c6b7dd885dba0970cfa83db244fc3813e28bee1b167f3cc3a27e27831f128e0a451a6688d1bf8471e475b44594b04eab137ccbc81fd856f431352056"
+              "content": "1c1a06aa2c690767a3d64235ecda2d74e6ad51d288b22df27ce439be1c0085ca0793dd3e26dc2d232ecc11e3aa74f8b5fa7a66415304bb917e1efc3edd3538f3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21867,7 +21867,7 @@
           "name": "devtools-api",
           "group": "@vue",
           "version": "6.6.4",
-          "bom-ref": "dossiq@0.1.0|vue-router@4.6.4|@vue/devtools-api@6.6.4",
+          "bom-ref": "dossiq@0.1.0|vue-router@4.6.5|@vue/devtools-api@6.6.4",
           "licenses": [
             {
               "license": {

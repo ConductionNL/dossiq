@@ -14395,6 +14395,10 @@
 				],
 				"_shippedNote": "admin-tabs-carry-the-settings-board-blocks 2.4 (board DqCaseTypes): a case type a case definition package placed carries `shipped: true` and its `package` (2.3); a copy, or one the organisation made, carries `shipped: false`. The Origin column reads Shipped (as a pill) or Own, and the Shipped chip lists the current version of every shipped case type. Not counted: the board counts All, Published and Draft only.",
 				"_rowGroupsNote": "DqCaseTypes: one section per package that placed the case types (caseType.package), headed by the package's title and summary from /api/packages; the organisation's own case types (package empty) come last.",
+				"_paginationNote": "The sections count the rows on the page, so the page reads the whole catalogue at once: a 20-row page split a package's case types over pages and showed the first page under 'Own case types' only.",
+				"pagination": {
+					"limit": 200
+				},
 				"rowGroups": {
 					"field": "package",
 					"source": {

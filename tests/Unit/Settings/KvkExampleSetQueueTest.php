@@ -58,6 +58,7 @@ class KvkExampleSetQueueTest extends TestCase {
 		}
 
 		sort($queued);
-		self::assertSame(expected: ['HR-2026-0380', 'HR-2026-0401', 'HR-2026-0414'], actual: $queued);
+		// HR-2026-0380 is Sanne's since board LpTeamLead (openspec kvk-team-caseload); 0411 and 0413 joined the queue.
+		self::assertSame(expected: ['HR-2026-0401', 'HR-2026-0411', 'HR-2026-0413', 'HR-2026-0414'], actual: $queued);
 	}//end testNewCasesWaitInTheQueue()
 }//end class

@@ -1,0 +1,245 @@
+{
+  "caseType": {
+    "id": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+    "identifier": "organisatie-onboarding",
+    "title": "Onboarding organisatie",
+    "shortName": "Onboarding",
+    "category": "Onboarding",
+    "colour": "blue",
+    "icon": "OfficeBuildingOutline",
+    "description": "Een organisatie sluit aan op de gedeelde werkplek: aanvraag, intake, inrichten, oplevering en akkoord.",
+    "purpose": "De organisatie werkt binnen de norm op een ingerichte werkplek.",
+    "trigger": "Een aanvraag van een organisatie voor een gedeelde werkplek.",
+    "subject": "Aansluiting van een organisatie",
+    "processingDeadline": "P14D",
+    "extensionAllowed": true,
+    "extensionPeriod": "P7D",
+    "suspensionAllowed": true,
+    "pauseReasons": [
+      {
+        "key": "wacht-op-organisatie",
+        "name": "Wacht op de organisatie",
+        "category": "applicant",
+        "waitingOn": "applicant"
+      }
+    ],
+    "internalOrExternal": "extern",
+    "publicationRequired": false,
+    "isDraft": false,
+    "confidentiality": "zaakvertrouwelijk",
+    "initialStatus": "2dfc2e73-0342-5824-a26b-db9ae2b151d7",
+    "workflowDefinition": "02da8621-1834-5b91-b135-b551a1350a68",
+    "legalBasis": "contract",
+    "processesPersonalData": true,
+    "personalDataCategories": [
+      "naw"
+    ],
+    "stepProgress": true,
+    "transitionActions": [
+      {
+        "id": "abort-onboarding",
+        "label": "Afbreken",
+        "to": "c9a60ec7-2ddd-5b88-a690-2c3b884c23de",
+        "reason": {
+          "label": "Waarom stopt de onboarding?",
+          "required": true
+        }
+      },
+      {
+        "id": "complete-intake",
+        "label": "Intake afronden",
+        "to": "a53de3e3-15ea-51fa-ba8c-7f5f8c5a1844",
+        "icon": "Check"
+      }
+    ],
+    "headerActions": [
+      "abort-onboarding",
+      "request-information"
+    ],
+    "primaryAction": "complete-intake",
+    "tabs": [
+      "overview",
+      "case-files",
+      "case-tasks-card",
+      "case-timeline-panel"
+    ]
+  },
+  "propertyDefinitions": [
+    {
+      "id": "9bbd2e1f-1e95-5a77-a48c-f8ee498f2676",
+      "name": "organisatie",
+      "definition": "Organisatie",
+      "description": "De organisatie die aansluit.",
+      "propertyType": "string",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "25263bd3-6dd5-5d8a-9a93-47ac0d685abb",
+      "name": "land",
+      "definition": "Land",
+      "description": "Het land van de organisatie.",
+      "propertyType": "string",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "1f159dde-c986-57a0-a643-c8c014143cb0",
+      "name": "werkplekken",
+      "definition": "Werkplekken",
+      "description": "Het aantal werkplekken dat de organisatie afneemt.",
+      "propertyType": "number",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "minimum": 0
+    },
+    {
+      "id": "a9b034fc-8517-5ec7-945e-f0da1c312d8e",
+      "name": "kantoorLicenties",
+      "definition": "Kantoorlicenties",
+      "description": "Het aantal licenties voor de kantoorsuite.",
+      "propertyType": "number",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "minimum": 0
+    },
+    {
+      "id": "72830cf1-18e1-5603-a737-ad99abf5a8d0",
+      "name": "gewensteStart",
+      "definition": "Gewenste start",
+      "description": "De dag waarop de organisatie wil starten.",
+      "propertyType": "string",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "format": "date"
+    },
+    {
+      "id": "79d417a3-d33d-5a3e-a54a-c47ca9eb50ed",
+      "name": "identiteit",
+      "definition": "Identiteit",
+      "description": "Hoe de medewerkers inloggen, zoals een eigen identiteitsbron of lokale accounts.",
+      "propertyType": "string",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "703554ae-7107-55a9-bee4-8e7814a24467",
+      "name": "taal",
+      "definition": "Taal",
+      "description": "De talen van de werkplek.",
+      "propertyType": "string",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "0c5a3d19-2e72-547f-acf6-d9357d33cad9",
+      "name": "chatruimte",
+      "definition": "Chatruimte",
+      "description": "De chatruimte voor het project.",
+      "propertyType": "string",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "2dfc2e73-0342-5824-a26b-db9ae2b151d7",
+      "phase": "Aanvraag",
+      "name": "Aanvraag ontvangen",
+      "description": "De aanvraag van de organisatie is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "c10125fd-52c4-526e-9bd2-40859fcd9d8a",
+      "phase": "Intake",
+      "name": "In behandeling",
+      "description": "Intakegesprek met de organisatie: contactpersoon, aantallen, verwerkersovereenkomst, domein, identiteit en planning.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "a53de3e3-15ea-51fa-ba8c-7f5f8c5a1844",
+      "phase": "Inrichten tenant",
+      "name": "In uitvoering",
+      "description": "De werkplekken, de identiteitskoppeling en de chatruimte worden ingericht.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "1a74a11b-20e9-5f47-98bb-4c797e16b5c9",
+      "phase": "Oplevering",
+      "name": "Ter goedkeuring",
+      "description": "De omgeving is opgeleverd en wacht op het akkoord van de organisatie.",
+      "order": 4,
+      "isFinal": false,
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "d869452c-7b01-5de7-b7b9-454cae126e65",
+      "phase": "Afgerond",
+      "name": "Afgerond",
+      "description": "De organisatie heeft de omgeving geaccepteerd.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "colour": "green",
+      "role": "closed"
+    },
+    {
+      "id": "c9a60ec7-2ddd-5b88-a690-2c3b884c23de",
+      "phase": "Afgebroken",
+      "name": "Beëindigd",
+      "description": "De onboarding is afgebroken.",
+      "order": 6,
+      "isFinal": true,
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
+      "colour": "grey",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "25599f78-2b16-5167-929b-2aedde3df390",
+      "name": "Aanvrager",
+      "description": "De contactpersoon van de organisatie die aansluit",
+      "genericRole": "initiator",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "e1f8b2fd-0f77-54bf-915f-1a54af248442",
+      "name": "Behandelaar",
+      "description": "De adviseur die de onboarding begeleidt",
+      "genericRole": "handler",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "96a8ba87-602f-5ff3-a4a7-1f9a291ff3a6",
+      "name": "Techniek",
+      "description": "Richt de identiteitskoppeling en de werkplekken in",
+      "genericRole": "advisor",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "b043cabc-9287-59ae-9d03-562f1032e02b",
+      "name": "Opgeleverd",
+      "description": "De organisatie werkt op de gedeelde werkplek.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    },
+    {
+      "id": "41748cab-66ae-5fb6-ada3-5a382f1a0e56",
+      "name": "Afgebroken",
+      "description": "De onboarding is gestopt voordat de organisatie live ging.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f"
+    }
+  ]
+}
