@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * The mails a save connects to a case are filed, once, as the person who connected them.
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class CaseMailConnectedListenerTest extends TestCase {
 

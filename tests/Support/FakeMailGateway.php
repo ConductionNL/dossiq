@@ -355,7 +355,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<string, mixed>|null The message.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
 		return ($this->connected[$userId . '|' . $accountId . '|' . $messageId] ?? null);

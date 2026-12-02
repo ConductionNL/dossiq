@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * A mail connected to a case from Nextcloud Mail is filed on it.
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class ConnectedMailFilingTest extends TestCase {
 
