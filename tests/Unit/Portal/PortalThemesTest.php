@@ -81,6 +81,7 @@ class PortalThemesTest extends TestCase {
 
 		$this->assertSame(expected: PortalThemes::PARKING, actual: $permits['theme']);
 		$this->assertSame(expected: 'Kenteken', actual: $permits['fieldConfigs']['kenteken']['label']);
-		$this->assertArrayNotHasKey(key: 'adres', array: $permits['fieldConfigs']);
+		// An empty label, not an absent one: without it portaliq writes the schema's title ("Address") before the value.
+		$this->assertSame(expected: '', actual: $permits['fieldConfigs']['adres']['label']);
 	}//end testThePermitsReadAsTheBoard()
 }//end class

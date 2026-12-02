@@ -911,6 +911,9 @@
                     "kenteken": {
                         "label": "Kenteken"
                     },
+                    "adres": {
+                        "label": ""
+                    },
                     "validFrom": {
                         "label": "Ingegaan op"
                     },
@@ -2486,6 +2489,9 @@
                     "kenteken": {
                         "label": "Kenteken"
                     },
+                    "adres": {
+                        "label": ""
+                    },
                     "validFrom": {
                         "label": "Ingegaan op"
                     },
@@ -3995,6 +4001,9 @@
                 "fieldConfigs": {
                     "kenteken": {
                         "label": "Kenteken"
+                    },
+                    "adres": {
+                        "label": ""
                     },
                     "validFrom": {
                         "label": "Ingegaan op"
