@@ -38,24 +38,21 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 class InboundMessageDocument {
 
 	/**
-	 * The document type name of a filed message.
+	 * The document type name of a filed message, as for a mail connected from Mail.
 	 */
 	public const MESSAGE_TYPE = 'E-mail';
-
-	/**
-	 * Longest file name kept from a subject, before the extension.
-	 */
-	private const NAME_LENGTH = 120;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param CaseDocumentsService $documents The writer that makes the file, its informatieobject and the case join.
 	 * @param DocumentTypeResolver $types The document type catalogue lookup.
+	 * @param MailDocumentNames $names How a filed mail is named and dated.
 	 */
 	public function __construct(
 		private readonly CaseDocumentsService $documents,
 		private readonly DocumentTypeResolver $types,
+		private readonly MailDocumentNames $names,
 	) {
 	}//end __construct()
 
@@ -77,7 +74,7 @@ class InboundMessageDocument {
 		}
 
 		$subject = trim((string)($metadata['subject'] ?? ''));
-		$name = self::fileName(subject: $subject);
+		$name = $this->names->fileName(name: $subject, fallback: 'mail', extension: 'eml');
 		$title = $subject;
 		if ($title === '') {
 			$title = $name;
@@ -89,7 +86,7 @@ class InboundMessageDocument {
 			'description' => (string)($metadata['from'] ?? ''),
 			'direction' => 'incoming',
 			'keywords' => ['email'],
-			'creatiedatum' => self::day(sentAt: (string)($metadata['sentAt'] ?? '')),
+			'creatiedatum' => $this->names->day(sentAt: (string)($metadata['sentAt'] ?? '')),
 			'informatieobjecttype' => $this->type(),
 		];
 		if ($sender !== '') {
@@ -116,41 +113,4 @@ class InboundMessageDocument {
 
 		return $type;
 	}//end type()
-
-	/**
-	 * A file name for the message: its subject without characters a file name cannot hold.
-	 *
-	 * @param string $subject The subject.
-	 *
-	 * @return string The file name, ending in `.eml`.
-	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
-	 */
-	public static function fileName(string $subject): string {
-		$clean = (string)preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $subject);
-		$clean = trim((string)preg_replace('/\s+/u', ' ', $clean), " .\t");
-		if ($clean === '') {
-			$clean = 'mail';
-		}
-
-		return mb_substr($clean, 0, self::NAME_LENGTH) . '.eml';
-	}//end fileName()
-
-	/**
-	 * The day the message was sent, else today.
-	 *
-	 * @param string $sentAt The Date header or timestamp.
-	 *
-	 * @return string The day as Y-m-d.
-	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
-	 */
-	private static function day(string $sentAt): string {
-		$time = strtotime($sentAt);
-		if ($sentAt === '' || $time === false) {
-			return date('Y-m-d');
-		}
-
-		return gmdate('Y-m-d', $time);
-	}//end day()
 }//end class

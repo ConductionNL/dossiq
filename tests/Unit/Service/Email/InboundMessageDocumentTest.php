@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\Email\InboundMessageDocument;
+use OCA\Dossiq\Service\Email\MailDocumentNames;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +46,7 @@ class InboundMessageDocumentTest extends TestCase {
 	 * @return InboundMessageDocument The service.
 	 */
 	private function document(string $type = 'type-email'): InboundMessageDocument {
-		$documents = $this->createMock(CaseDocumentsService::class);
+		$documents = $this->createMock(originalClassName: CaseDocumentsService::class);
 		$documents->method('uploadDocument')->willReturnCallback(
 			function (string $caseId, string $fileName, string $content, array $metadata): array {
 				$this->uploads[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'metadata' => $metadata];
@@ -53,12 +54,18 @@ class InboundMessageDocumentTest extends TestCase {
 			}
 		);
 
-		$types = $this->createMock(DocumentTypeResolver::class);
+		$types = $this->createMock(originalClassName: DocumentTypeResolver::class);
 		$types->method('resolve')->willReturnCallback(
-			static fn (string $name): string => ($name === InboundMessageDocument::MESSAGE_TYPE) ? $type : ''
+			static function (string $name) use ($type): string {
+				if ($name === InboundMessageDocument::MESSAGE_TYPE) {
+					return $type;
+				}
+
+				return '';
+			}
 		);
 
-		return new InboundMessageDocument(documents: $documents, types: $types);
+		return new InboundMessageDocument(documents: $documents, types: $types, names: new MailDocumentNames());
 	}//end document()
 
 	/**
@@ -78,18 +85,18 @@ class InboundMessageDocumentTest extends TestCase {
 			sender: 'party-jan',
 		);
 
-		self::assertSame('info-1', $id);
-		self::assertCount(1, $this->uploads);
+		self::assertSame(expected: 'info-1', actual: $id);
+		self::assertCount(expectedCount: 1, haystack: $this->uploads);
 		$upload = $this->uploads[0];
-		self::assertSame('case-1', $upload['caseId']);
-		self::assertSame('Aanvulling bouwtekening.eml', $upload['fileName']);
-		self::assertSame("Subject: Aanvulling\r\n\r\nZie bijlage.", $upload['content']);
-		self::assertSame('Aanvulling: bouwtekening', $upload['metadata']['title']);
-		self::assertSame('message/rfc822', $upload['metadata']['format']);
-		self::assertSame('incoming', $upload['metadata']['direction']);
-		self::assertSame('type-email', $upload['metadata']['informatieobjecttype']);
-		self::assertSame('party-jan', $upload['metadata']['sender']);
-		self::assertSame('2026-12-01', $upload['metadata']['creatiedatum']);
+		self::assertSame(expected: 'case-1', actual: $upload['caseId']);
+		self::assertSame(expected: 'Aanvulling bouwtekening.eml', actual: $upload['fileName']);
+		self::assertSame(expected: "Subject: Aanvulling\r\n\r\nZie bijlage.", actual: $upload['content']);
+		self::assertSame(expected: 'Aanvulling: bouwtekening', actual: $upload['metadata']['title']);
+		self::assertSame(expected: 'message/rfc822', actual: $upload['metadata']['format']);
+		self::assertSame(expected: 'incoming', actual: $upload['metadata']['direction']);
+		self::assertSame(expected: 'type-email', actual: $upload['metadata']['informatieobjecttype']);
+		self::assertSame(expected: 'party-jan', actual: $upload['metadata']['sender']);
+		self::assertSame(expected: '2026-12-01', actual: $upload['metadata']['creatiedatum']);
 	}//end testTheSourceIsFiledAsAnIncomingEmail()
 
 	/**
@@ -100,9 +107,9 @@ class InboundMessageDocumentTest extends TestCase {
 	public function testNothingToFileFilesNothing(): void {
 		$document = $this->document();
 
-		self::assertSame('', $document->file(caseId: 'case-1', metadata: ['subject' => 'Leeg'], sender: ''));
-		self::assertSame('', $document->file(caseId: '', metadata: ['source' => 'x'], sender: ''));
-		self::assertSame([], $this->uploads);
+		self::assertSame(expected: '', actual: $document->file(caseId: 'case-1', metadata: ['subject' => 'Leeg'], sender: ''));
+		self::assertSame(expected: '', actual: $document->file(caseId: '', metadata: ['source' => 'x'], sender: ''));
+		self::assertSame(expected: [], actual: $this->uploads);
 	}//end testNothingToFileFilesNothing()
 
 	/**
@@ -114,20 +121,9 @@ class InboundMessageDocumentTest extends TestCase {
 		$this->document(type: '')->file(caseId: 'case-1', metadata: ['source' => 'x', 'subject' => ''], sender: '');
 
 		$metadata = $this->uploads[0]['metadata'];
-		self::assertSame('E-mail', $metadata['informatieobjecttype']);
-		self::assertArrayNotHasKey('sender', $metadata);
-		self::assertSame('mail.eml', $this->uploads[0]['fileName']);
-		self::assertSame('mail.eml', $metadata['title']);
+		self::assertSame(expected: 'E-mail', actual: $metadata['informatieobjecttype']);
+		self::assertArrayNotHasKey(key: 'sender', array: $metadata);
+		self::assertSame(expected: 'mail.eml', actual: $this->uploads[0]['fileName']);
+		self::assertSame(expected: 'mail.eml', actual: $metadata['title']);
 	}//end testWithoutACatalogueRowTheTypeIsTheName()
-
-	/**
-	 * A subject is cleaned of what a file name cannot hold and kept short.
-	 *
-	 * @return void
-	 */
-	public function testTheFileNameIsSafe(): void {
-		self::assertSame('Re a b c.eml', InboundMessageDocument::fileName(subject: 'Re: a/b\\c'));
-		self::assertSame('mail.eml', InboundMessageDocument::fileName(subject: ' ... '));
-		self::assertSame(124, mb_strlen(InboundMessageDocument::fileName(subject: str_repeat('x', 300))));
-	}//end testTheFileNameIsSafe()
 }//end class

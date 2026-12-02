@@ -217,7 +217,7 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
 		// The message itself is filed first; the join then links it.
-		$messageDocument = $this->createMock(InboundMessageDocument::class);
+		$messageDocument = $this->createMock(originalClassName: InboundMessageDocument::class);
 		$messageDocument->method('file')->willReturn('info-1');
 
 		$threading = new ThreadingCheck(gateway: $this->gateway);

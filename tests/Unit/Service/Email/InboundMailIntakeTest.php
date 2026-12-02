@@ -350,7 +350,7 @@ final class InboundMailIntakeTest extends TestCase {
 	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public function testTheArchiveReceivesTheMessageSource(): void {
-		$this->cases = $this->createMock(CaseEmailRepository::class);
+		$this->cases = $this->createMock(originalClassName: CaseEmailRepository::class);
 		$this->cases->method('findCaseIdByIdentifier')->willReturn('case-142');
 		$this->cases->method('loadCaseRecord')->willReturn(['caseType' => ['id' => 'bezwaar']]);
 
@@ -359,7 +359,7 @@ final class InboundMailIntakeTest extends TestCase {
 			->method('archiveLinkedEmail')
 			->with(
 				'case-142',
-				self::callback(static fn (array $metadata): bool => ($metadata['source'] ?? null) === $source
+				self::callback(callback: static fn (array $metadata): bool => ($metadata['source'] ?? null) === $source
 					&& ($metadata['subject'] ?? null) === 'Re: [ZAAK-2026-000142] bezwaar')
 			);
 
