@@ -1,6 +1,6 @@
 {
 	"set": "frankendesk",
-	"$comment": "Dossiq's part of the La Frankendesk example set: the onboarding case of Stadt Freiburg (2026-0412) as board DqCase draws it, handled by Inês Carvalho, in its intake step (step 2 of 5) on day 4 of the ten-working-day norm. Install the case type packages first: `occ dossiq:package:install organisatie-onboarding werkplek-beheer`; the case type, its statuses and fields are found by lookups on what that package ships. People and the organisation come from the cast in openregister/lib/Settings/example-sets/frankendesk.json. Dates are offsets from the install day; startDate is chosen so the computed deadline falls on the board's date. The case carries the board's people (Aanvrager Mathilde Lefèvre, Behandelaar Inês Carvalho, Techniek Jonas Weber), its four documents (files in example-sets/frankendesk/, the type written as its name), the open Intake task with six checklist points of which four are done, and Inês's note on the Keycloak coupling. The other rows of board DqCases are cases too, on the generic werkplek-beheer package: Inês's 2026-0398 SLA-wijziging (Région Occitanie, deadline today), 2026-0405 Gedeelde werkplek (Ministério da Mobilidade, waiting on the organisation through an open request for the signed quote), 2026-0377 Toegangsaudit (Joint Office) and 2026-0401 Uitbreiding licenties (Stadt Freiburg), Piotr's onboarding of Comune di Trento (2026-0388), Nadia's Beëindiging werkplek of Gemeente Westervoorde (2026-0391), and two closed cases (2026-0380, 2026-0352). 2026-0420 Gedeelde werkplek of Stadt Freiburg has just come in and has no handler yet (board PqOrganisation). Inês therefore has five open cases, one due today and one waiting, as the board's count line says. Stadt Freiburg is a German municipality without a KVK number, so it is an unregisteredOrganisation row (masterEntityRef 6b766b00-0000-4000-8002-000000000087, the value Pipelinq's frankendesk client carries) and the requester of 2026-0412, 2026-0401 and 2026-0420, so Pipelinq's organisation page lists those cases.",
+	"$comment": "Dossiq's part of the La Frankendesk example set: the onboarding case of Stadt Freiburg (2026-0412) as board DqCase draws it, handled by Inês Carvalho, in its intake step (step 2 of 5) on day 4 of the ten-working-day norm. Install the case type packages first: `occ dossiq:package:install organisatie-onboarding werkplek-beheer`; the case type, its statuses and fields are found by lookups on what that package ships. People and the organisation come from the cast in openregister/lib/Settings/example-sets/frankendesk.json. The house number, workplaces and Euro-Office seats are written as text here (2, 320, 40): the cast holds them as numbers and the dossiq fields are text, and a whole-value placeholder keeps the number's type, which the schema refuses. Case objects name statusHistory in jsonFields, as the kvk and zuiddrecht fragments do: the case stores it as JSON text. Dates are offsets from the install day; startDate is chosen so the computed deadline falls on the board's date. The case carries the board's people (Aanvrager Mathilde Lefèvre, Behandelaar Inês Carvalho, Techniek Jonas Weber), its four documents (files in example-sets/frankendesk/, the type written as its name), the open Intake task with six checklist points of which four are done, and Inês's note on the Keycloak coupling. The other rows of board DqCases are cases too, on the generic werkplek-beheer package: Inês's 2026-0398 SLA-wijziging (Région Occitanie, deadline today), 2026-0405 Gedeelde werkplek (Ministério da Mobilidade, waiting on the organisation through an open request for the signed quote), 2026-0377 Toegangsaudit (Joint Office) and 2026-0401 Uitbreiding licenties (Stadt Freiburg), Piotr's onboarding of Comune di Trento (2026-0388), Nadia's Beëindiging werkplek of Gemeente Westervoorde (2026-0391), and two closed cases (2026-0380, 2026-0352). 2026-0420 Gedeelde werkplek of Stadt Freiburg has just come in and has no handler yet (board PqOrganisation). Inês therefore has five open cases, one due today and one waiting, as the board's count line says. Stadt Freiburg is a German municipality without a KVK number, so it is an unregisteredOrganisation row (masterEntityRef 6b766b00-0000-4000-8002-000000000087, the value Pipelinq's frankendesk client carries) and the requester of 2026-0412, 2026-0401 and 2026-0420, so Pipelinq's organisation page lists those cases.",
 	"appConfig": [
 		{
 			"key": "menu_overlay",
@@ -20,7 +20,7 @@
 				"country": "{{cast:stadtfreiburg.country}}",
 				"address": {
 					"streetName": "{{cast:stadtfreiburg.address.street}}",
-					"houseNumber": "{{cast:stadtfreiburg.address.number}}",
+					"houseNumber": "2",
 					"postcode": "{{cast:stadtfreiburg.address.postcode}}",
 					"place": "{{cast:stadtfreiburg.address.city}}",
 					"country": "{{cast:stadtfreiburg.address.country}}"
@@ -30,6 +30,7 @@
 		},
 		{
 			"key": "fd-onboarding-freiburg",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -155,12 +156,12 @@
 					{
 						"propertyDefinition": "{{lookup:veld-werkplekken}}",
 						"name": "werkplekken",
-						"value": "{{cast:stadtfreiburg.workplaces}}"
+						"value": "320"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-kantoorLicenties}}",
 						"name": "kantoorLicenties",
-						"value": "{{cast:stadtfreiburg.euroOfficeSeats}}"
+						"value": "40"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-gewensteStart}}",
@@ -399,6 +400,7 @@
 		},
 		{
 			"key": "fd-sla-occitanie",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -454,6 +456,7 @@
 		},
 		{
 			"key": "fd-werkplek-mobilidade",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -509,6 +512,7 @@
 		},
 		{
 			"key": "fd-audit-joint-office",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -575,6 +579,7 @@
 		},
 		{
 			"key": "fd-licenties-freiburg",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -631,6 +636,7 @@
 		},
 		{
 			"key": "fd-onboarding-trento",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -697,6 +703,7 @@
 		},
 		{
 			"key": "fd-beeindiging-westervoorde",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -763,6 +770,7 @@
 		},
 		{
 			"key": "fd-werkplek-occitanie-verlenging",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -830,6 +838,7 @@
 		},
 		{
 			"key": "fd-audit-trento",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
@@ -908,6 +917,7 @@
 		},
 		{
 			"key": "fd-werkplek-freiburg",
+			"jsonFields": ["statusHistory"],
 			"register": "dossiq",
 			"schema": "case",
 			"lookups": {
