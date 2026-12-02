@@ -582,6 +582,26 @@ export default {
 	},
 
 	/**
+	 * A special category of personal data (GDPR articles 9 and 10) by its
+	 * code, as the side warning names it ("gezondheid"); '' for a code it
+	 * does not know. Used per entry: `{subject.gdprClassification|values:specialCategory}`.
+	 *
+	 * @param {unknown} value The code (`health`, `ethnicity`, `religion`, `politicalOpinion`, `criminal`).
+	 * @return {string}
+	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 */
+	specialCategory: (value) => {
+		const labels = {
+			health: t('dossiq', 'health'),
+			ethnicity: t('dossiq', 'racial or ethnic origin'),
+			religion: t('dossiq', 'religion or belief'),
+			politicalOpinion: t('dossiq', 'political opinions'),
+			criminal: t('dossiq', 'criminal convictions and offences'),
+		}
+		return typeof value === 'string' ? (labels[value] ?? '') : ''
+	},
+
+	/**
 	 * The year of a day or date-time ("2026"), for a column that lists rows
 	 * per year (DqGrant Beschikkingen "Jaar"); '' when it is no date.
 	 *

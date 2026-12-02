@@ -5527,7 +5527,7 @@
 						"content": {
 							"variant": "warning",
 							"icon": "ShieldAccountOutline",
-							"lead": "This case processes special categories of personal data: {subject.gdprClassification|values}.",
+							"lead": "This case processes special categories of personal data: {subject.gdprClassification|values:specialCategory}.",
 							"fallbackLead": "This case processes special categories of personal data.",
 							"visibleWhen": {
 								"field": "gdprClassification",

@@ -237,3 +237,15 @@ describe('year (DqGrant Beschikkingen "Jaar")', () => {
 		expect(formatters.year('1 jan')).toBe('')
 	})
 })
+
+describe('specialCategory (DqSocialDomain, the special categories on the case)', () => {
+	it('names each GDPR special category as the side warning does, and nothing for an unknown code', () => {
+		expect(formatters.specialCategory('health')).toBe('health')
+		expect(formatters.specialCategory('ethnicity')).toBe('racial or ethnic origin')
+		expect(formatters.specialCategory('religion')).toBe('religion or belief')
+		expect(formatters.specialCategory('politicalOpinion')).toBe('political opinions')
+		expect(formatters.specialCategory('criminal')).toBe('criminal convictions and offences')
+		expect(formatters.specialCategory('other')).toBe('')
+		expect(formatters.specialCategory(['health'])).toBe('')
+	})
+})

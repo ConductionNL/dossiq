@@ -51,7 +51,7 @@ describe('the special categories on the case page', () => {
 		expect(stack.content.sections).toContainEqual({ widgetId: 'case-special-categories' })
 		expect(banner.type).toBe('banner')
 		expect(banner.content.visibleWhen).toEqual({ field: 'gdprClassification', op: 'notEmpty' })
-		expect(banner.content.lead).toContain('{subject.gdprClassification|values}')
+		expect(banner.content.lead).toContain('{subject.gdprClassification|values:specialCategory}')
 	})
 })
 
