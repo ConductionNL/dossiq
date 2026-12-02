@@ -690,6 +690,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -712,6 +713,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -1031,6 +1035,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -1050,6 +1055,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -1149,6 +1157,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -1171,6 +1180,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -1374,6 +1386,7 @@
                     "resultPublicDescription",
                     "startDate",
                     "endDate",
+                    "plannedDecisionDate",
                     "deadline",
                     "receivedAt",
                     "termStartsAt",
@@ -1396,6 +1409,9 @@
                 },
                 "endDate": {
                     "label": "Einddatum"
+                },
+                "plannedDecisionDate": {
+                    "label": "Verwacht besluit op"
                 },
                 "receivedAt": {
                     "label": "Ontvangen op"
@@ -2267,6 +2283,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -2289,6 +2306,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -2609,6 +2629,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -2628,6 +2649,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -2727,6 +2751,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -2749,6 +2774,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -2952,6 +2980,7 @@
                     "resultPublicDescription",
                     "startDate",
                     "endDate",
+                    "plannedDecisionDate",
                     "deadline",
                     "receivedAt",
                     "termStartsAt",
@@ -2974,6 +3003,9 @@
                 },
                 "endDate": {
                     "label": "Einddatum"
+                },
+                "plannedDecisionDate": {
+                    "label": "Verwacht besluit op"
                 },
                 "receivedAt": {
                     "label": "Ontvangen op"
@@ -3781,6 +3813,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -3803,6 +3836,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -4122,6 +4158,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -4141,6 +4178,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -4240,6 +4280,7 @@
                         "resultPublicDescription",
                         "startDate",
                         "endDate",
+                        "plannedDecisionDate",
                         "deadline",
                         "receivedAt",
                         "termStartsAt",
@@ -4262,6 +4303,9 @@
                     },
                     "endDate": {
                         "label": "Einddatum"
+                    },
+                    "plannedDecisionDate": {
+                        "label": "Verwacht besluit op"
                     },
                     "receivedAt": {
                         "label": "Ontvangen op"
@@ -4465,6 +4509,7 @@
                     "resultPublicDescription",
                     "startDate",
                     "endDate",
+                    "plannedDecisionDate",
                     "deadline",
                     "receivedAt",
                     "termStartsAt",
@@ -4487,6 +4532,9 @@
                 },
                 "endDate": {
                     "label": "Einddatum"
+                },
+                "plannedDecisionDate": {
+                    "label": "Verwacht besluit op"
                 },
                 "receivedAt": {
                     "label": "Ontvangen op"
