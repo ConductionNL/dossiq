@@ -349,7 +349,10 @@ const addPageRoutes = followManifestPages(
 	() => editedManifest.value,
 	savedEditsLanded,
 	manifestRouteOptions(RoutePageRenderer),
-	ncVue,
+	// Only the two hooks it feature-detects: passing the whole namespace makes
+	// webpack keep every library export (the manifest validator, every
+	// component) in the chunk every page loads.
+	{ syncManifestRoutes: ncVue.syncManifestRoutes, holdUnmatchedNavigation: ncVue.holdUnmatchedNavigation },
 )
 if (addPageRoutes) {
 	watch(() => editedManifest.value?.pages, addPageRoutes)
