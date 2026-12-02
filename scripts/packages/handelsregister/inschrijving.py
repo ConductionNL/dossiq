@@ -5,7 +5,8 @@ Run: python3 scripts/packages/handelsregister/inschrijving.py
 from kvklib import (BEZOEKADRES, DATUM_INGANG, DATUM_INSCHRIJVING, DOC_CONFIRMATION, DOC_ID, DOC_REFUSAL, DOC_SUPPLEMENT, HANDELSNAAM,
                     HANDELSNAMEN, ID_CHECK, KANAAL, KVK_NUMBER, R_CONTACT, R_DIRECTOR, R_ENTREPRENEUR, R_HANDLER, R_LEAD,
                     R_LEGAL, R_NOTARY, RECHTSVORM, REFUSAL_GROUND, REMEDY_BEZWAAR, RESULT_REFUSED, RESULT_WITHDRAWN,
-                    SBI_ACTIVITEITEN, UBO_DATE, VESTIGINGSNUMMER, address_lookup_sections, date_property, fee_property, manifest,
+                    SBI_ACTIVITEITEN, UBO_DATE, VESTIGINGSNUMMER, WRITE_ORGANISATION, address_lookup_sections, date_property,
+                    fee_property, manifest,
                     registration_buttons, registration_statuses, registration_steps, registration_transitions,
                     write_package)
 
@@ -65,7 +66,8 @@ EENMANSZAAK = {
     # The counter checks the ID and keeps no copy (board DqCaseSoleProprietorship): the guard is the check's date.
     'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'datumIdentiteitscontrole'),
                                             counter=True,
-                                            notify_message='Uw eenmanszaak is ingeschreven. U krijgt een bevestiging met uw KVK-nummer.'),
+                                            notify_message='Uw eenmanszaak is ingeschreven. U krijgt een bevestiging met uw KVK-nummer.',
+                                            done_actions=(WRITE_ORGANISATION,)),
 }
 
 SAMENWERKINGSVERBAND = {
@@ -118,7 +120,8 @@ SAMENWERKINGSVERBAND = {
                                                                'datumIdentiteitscontrole'),
                                             done_documents=('UBO-gegevens',), counter=True,
                                             notify_role='Vennoot',
-                                            notify_message='Uw samenwerkingsverband is ingeschreven. U krijgt een bevestiging met het KVK-nummer.'),
+                                            notify_message='Uw samenwerkingsverband is ingeschreven. U krijgt een bevestiging met het KVK-nummer.',
+                                            done_actions=(WRITE_ORGANISATION,)),
 }
 
 KAPITAALVENNOOTSCHAP = {
@@ -163,7 +166,8 @@ KAPITAALVENNOOTSCHAP = {
     **registration_buttons(DONE, 'Inschrijving bevestigen'),
     'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'datumUboRegistratie'),
                                             done_documents=('Oprichtingsakte', 'UBO-gegevens'), notify_role='Notaris',
-                                            notify_message='De vennootschap is ingeschreven. De bevestiging met het KVK-nummer gaat naar het postadres.'),
+                                            notify_message='De vennootschap is ingeschreven. De bevestiging met het KVK-nummer gaat naar het postadres.',
+                                            done_actions=(WRITE_ORGANISATION,)),
 }
 
 RECHTSPERSOON_ZONDER_AANDELEN = {
@@ -204,7 +208,8 @@ RECHTSPERSOON_ZONDER_AANDELEN = {
     **registration_buttons(DONE, 'Inschrijving bevestigen'),
     'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'uboPlichtig'),
                                             done_documents=('Oprichtingsakte',), notify_role='Bestuurder',
-                                            notify_message='De rechtspersoon is ingeschreven. U krijgt een bevestiging met het KVK-nummer.'),
+                                            notify_message='De rechtspersoon is ingeschreven. U krijgt een bevestiging met het KVK-nummer.',
+                                            done_actions=(WRITE_ORGANISATION,)),
 }
 
 BUITENLANDS = {
@@ -250,7 +255,8 @@ BUITENLANDS = {
     **registration_buttons(DONE, 'Inschrijving bevestigen'),
     'transitions': registration_transitions(DONE, done_fields=('kvkNummer', 'datumInschrijving', 'datumBuitenlandsUittreksel'),
                                             done_documents=('Formulier 6', 'Buitenlands uittreksel'), notify_role='Gevolmachtigde',
-                                            notify_message='De Nederlandse vestiging is ingeschreven. U krijgt een bevestiging met het KVK-nummer.'),
+                                            notify_message='De Nederlandse vestiging is ingeschreven. U krijgt een bevestiging met het KVK-nummer.',
+                                            done_actions=(WRITE_ORGANISATION,)),
 }
 
 
