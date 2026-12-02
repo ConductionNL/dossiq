@@ -74,12 +74,14 @@ class CaseTermListenerRegistrar {
 			priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
 		);
 
-		// UPDATE ONLY, for the same reason: a new case has no open request
-		// and no extension, and its first update writes the date.
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: ApplicantTermNoteListener::class,
-			priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
-		);
+		// Create and update: a case created with its dates (an example set,
+		// an import) is never updated, so a create alone must carry them too.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: ApplicantTermNoteListener::class,
+				priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
+			);
+		}
 	}//end register()
 }//end class
