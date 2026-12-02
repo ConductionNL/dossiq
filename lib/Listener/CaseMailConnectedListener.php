@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class CaseMailConnectedListener implements IEventListener {
 
@@ -74,7 +74,7 @@ class CaseMailConnectedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
@@ -98,7 +98,7 @@ class CaseMailConnectedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function fileAdded(ObjectUpdatedEvent $event): void {
 		$new   = $event->getNewObject();
@@ -134,7 +134,7 @@ class CaseMailConnectedListener implements IEventListener {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function mailIds(?object $entity): array {
 		if ($entity === null || is_callable([$entity, 'getMail']) === false) {

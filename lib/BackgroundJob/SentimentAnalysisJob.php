@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -84,10 +85,9 @@ class SentimentAnalysisJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
 	 */
+	#[Override]
 	protected function run($argument): void {
 		// Without a usable account this runs nothing: that is already logged as an
 		// error and told to the admins. Nothing was read, sent or

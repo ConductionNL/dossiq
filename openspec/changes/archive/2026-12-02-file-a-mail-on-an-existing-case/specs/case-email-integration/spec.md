@@ -1,6 +1,6 @@
 # case-email-integration Delta: file-a-mail-on-an-existing-case
 
-**Status**: proposed
+**Status**: done
 **Scope**: dossiq
 **OpenSpec changes**:
 

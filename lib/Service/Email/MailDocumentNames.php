@@ -48,7 +48,7 @@ class MailDocumentNames {
 	 *
 	 * @return string The file name.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public function fileName(string $name, string $fallback, string $extension): string {
@@ -73,7 +73,7 @@ class MailDocumentNames {
 	 *
 	 * @return string The day, `Y-m-d`.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public function day(string $sentAt): string {
