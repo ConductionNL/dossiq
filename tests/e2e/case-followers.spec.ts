@@ -261,7 +261,9 @@ test.describe('Following a case', () => {
 		// baseline) and People in the simple one, and it sits in the strip's
 		// overflow (Actions) menu; the helper opens a tab wherever it sits.
 		await openCaseTab(page, /^(Parties|People)\b/)
-		await expect(page.locator('[data-testid="cn-section-case-followers"]')).toHaveCount(0)
+		await expect(
+			page.locator('[data-testid="cn-section-case-followers"]'),
+		).toHaveCount(0)
 
 		expect(errors).toEqual([])
 	})
@@ -317,10 +319,16 @@ test.describe('Following a case', () => {
 		const rule = rules.caseMovedForItsFollowers
 
 		expect(rule, 'the live case schema addresses no followers').toBeTruthy()
-		// `transition` and not `updated`: the status engine's own event, where
-		// `updated` fires on every save and a follower would hear about every
-		// field edit until they stopped reading.
-		expect(rule.trigger?.type).toBe('transition')
+		// `updated` on a changed `status`, not a bare `updated`, which fires on
+		// every save: a follower would hear about every field edit until they
+		// stopped reading. Not `transition` either: OpenRegister raises that
+		// only from its own lifecycle engine, and dossiq moves a case with a
+		// save, so a `transition` rule addressed its followers and never fired.
+		expect(rule.trigger?.type).toBe('updated')
+		expect(rule.trigger?.condition).toEqual({
+			field: 'status',
+			operator: 'changed',
+		})
 		expect(rule.enabled).toBe(true)
 		// `{"watchers": true}` carries no `kind`, and the validator refuses
 		// anything but boolean true: `"yes"` is how a rule quietly addresses
