@@ -24,7 +24,7 @@
           "handlingTeamOnly": {
             "type": "boolean",
             "title": "Only the handling team",
-            "description": "Whether reading a case of this type is limited to its handling teams. Not enforced yet: until the read rule of this change lands, restrict access through the case type's rights.",
+            "description": "Whether reading a case of this type is limited to its handling teams, administrators included: an administrator outside every handling team of a team-only case type does not read its cases. An administrator who must read them joins the handling team.",
             "default": false
           },
           "identifyingFields": {
