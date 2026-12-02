@@ -9,12 +9,14 @@
  */
 
 import { useObjectStore } from '@conduction/nextcloud-vue'
+import { showWarning } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp, h } from 'vue'
 import MailNewCaseHost from './MailNewCaseHost.vue'
 import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
 import registry from '../registry.js'
+import { caseTarget, fileMailOnCase } from './fileMailOnCase.js'
 import { readMailQuestions } from './mailAnswers.js'
 import { actionFromMail, findNewCaseAction } from './newCaseAction.js'
 import { prefetchFormSchema, prefetchReferencedObject } from './prefetchFormSchema.js'
@@ -56,9 +58,12 @@ export async function openNewCaseDialog(context) {
 		const app = createApp({
 			render: () => h(MailNewCaseHost, {
 				action: opened,
-				onDone: (created) => {
+				onDone: async (created) => {
 					app.unmount()
 					host.remove()
+					if (created) {
+						await fileTheMail(context, created)
+					}
 					resolve(created || null)
 				},
 			}),
@@ -74,4 +79,27 @@ export async function openNewCaseDialog(context) {
 		app.config.globalProperties.n = n
 		app.mount(host)
 	})
+}
+
+/**
+ * File the mail the case was made from, and its attachments, on the new case.
+ * A failure leaves the case as it is and says so: the panel still connects
+ * the mail to it.
+ *
+ * @param {object} context What the Mail panel passed (`register`, `schema`, `mail`).
+ * @param {object} created The created case.
+ * @return {Promise<void>}
+ * @spec openspec/changes/mail-new-case-files-the-mail/specs/case-email-integration/spec.md
+ */
+export async function fileTheMail(context, created) {
+	const target = caseTarget(context, created)
+	const messageId = context?.mail?.messageId
+	if (!target || messageId === undefined || messageId === null || messageId === '') {
+		return
+	}
+	try {
+		await fileMailOnCase(target, messageId)
+	} catch {
+		showWarning(t('dossiq', 'The case was created, but the mail and its attachments could not be saved on it'))
+	}
 }
