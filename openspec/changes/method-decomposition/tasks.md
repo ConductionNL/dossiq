@@ -3655,6 +3655,19 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
         `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
         file no UnusedFormalParameter suppression).
+  - [x] 8rd1 The recycle window and the retention clocks read a day through the function form (2 StaticAccess
+        suppressions). `Recycle/DeletionWindowReader::endsOn()` and `Recycle/RetentionClocks::date()` called
+        `DateTimeImmutable::createFromFormat('!Y-m-d', ...)` statically for its false-instead-of-throw answer; both now
+        call `date_create_immutable_from_format()`, its function form with the same answers, as
+        `Email/MessageThreadReader::date()` already does. No new class, no constructor change, no behaviour change; the
+        unreadable-date warning and the null answers stay. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 76
+        (development had drifted one above the baseline of 77), `.debt-baseline.json` phpmd 76. phpmd (both
+        rulesets), phpcs and phpstan: no finding on the two files. Characterisation, green on the old code first (own
+        commit): `RetentionClocksTest::testTheEndDateIsReadAsTheDayItStartsWith` (a full timestamp counts from its
+        own day, blanks around the date are trimmed, `gisteren`, `31-01-2023`, blank and absent read no date), beside
+        `DeletionWindowFromMarkerTest` (the unreadable `soon` warned about) and the rest of `tests/Unit/Service/Recycle`
+        (68 tests in all), unchanged and green after. Reading the whole value instead of its first ten characters
+        turns the new test red (checked).
   - [x] 8lg1 The bezwaar lifecycle guards build their verdict through an instance (3 StaticAccess suppressions, 1 left
         on the funnel). OpenRegister's `GuardResult` has a private constructor and two static named constructors
         (`allow()`, `deny()`), so `Lifecycle/BezwaarDeadlineGuard` (`check()` and `beforeDeadline()`) and
