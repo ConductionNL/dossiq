@@ -83,43 +83,4 @@ class PortalThemesTest extends TestCase {
 		$this->assertSame(expected: 'Kenteken', actual: $permits['fieldConfigs']['kenteken']['label']);
 		$this->assertArrayNotHasKey(key: 'adres', array: $permits['fieldConfigs']);
 	}//end testThePermitsReadAsTheBoard()
-
-	/**
-	 * A filing is offered on the parking page only when its case type is configured.
-	 *
-	 * @return void
-	 */
-	public function testAFilingIsOfferedOnlyForAConfiguredCaseType(): void {
-		$actions = (new PortalThemes())->actions(
-			caseTypes: ['applyParkingPermit' => 'ct-parking'],
-			filing: ['schema' => 'case', 'scopeField' => 'portalSubject']
-		);
-
-		$this->assertCount(expectedCount: 1, haystack: $actions);
-		$apply = $actions[0];
-		$this->assertSame(expected: 'applyParkingPermit', actual: $apply['id']);
-		$this->assertSame(expected: 'create', actual: $apply['type']);
-		$this->assertSame(expected: 'Parkeervergunning aanvragen', actual: $apply['label']);
-		$this->assertSame(expected: 'Voor bewoners en bedrijven in de binnenstad.', actual: $apply['summary']);
-		$this->assertSame(expected: 'parkeren', actual: $apply['theme']);
-		$this->assertSame(expected: ['caseType' => 'ct-parking', 'intakeChannel' => 'website'], actual: $apply['defaults']);
-		$this->assertSame(expected: 'portalSubject', actual: $apply['scopeField']);
-	}//end testAFilingIsOfferedOnlyForAConfiguredCaseType()
-
-	/**
-	 * Both parking filings reach the manifest when both case types are there.
-	 *
-	 * @return void
-	 */
-	public function testBothParkingFilingsReachTheManifest(): void {
-		$manifest = new CitizenManifest(caseTypes: ['applyParkingPermit' => 'ct-1', 'buyVisitorHours' => 'ct-2']);
-		$actions = array_column(array: $manifest->actions(), column_key: null, index_key: 'id');
-
-		$this->assertSame(expected: 'Bezoekersuren kopen', actual: $actions['buyVisitorHours']['label']);
-		$this->assertSame(expected: 'Koop extra uren voor uw bezoek bij uw bezoekersvergunning.', actual: $actions['buyVisitorHours']['summary']);
-		$this->assertSame(expected: 'parkeren', actual: $actions['buyVisitorHours']['theme']);
-		$this->assertArrayHasKey(key: 'applyParkingPermit', array: $actions);
-		$unconfigured = array_column(array: (new CitizenManifest())->actions(), column_key: null, index_key: 'id');
-		$this->assertArrayNotHasKey(key: 'buyVisitorHours', array: $unconfigured);
-	}//end testBothParkingFilingsReachTheManifest()
 }//end class

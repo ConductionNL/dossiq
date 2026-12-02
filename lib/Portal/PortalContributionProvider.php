@@ -930,6 +930,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$manifest = new CitizenManifest(
 			caseTypes: $this->filingCaseTypes(),
 			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
+			startCaseTypes: ($this->caseTypes?->startable() ?? []),
 		);
 		$collections = $manifest->collections();
 		$actions = $manifest->actions();

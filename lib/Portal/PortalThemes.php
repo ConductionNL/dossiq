@@ -5,13 +5,10 @@
  *
  * Portaliq draws a theme page per life domain (life-domain-theme-pages) from
  * the collections and actions tagged with its slug. Per theme dossiq declares
- * the resident's cases of that domain, the requests on those cases, and the
- * filings that start a case of that domain. A case belongs to a theme through
- * its case type (`portalTheme`, else `issuesPermit.theme`), which dossiq
- * copies onto the case and onto each request for completion; the collections
- * read that field. Which case type a filing opens is configuration
- * (`portal_filing_case_types`); a filing whose case type the instance does
- * not have is not offered.
+ * the resident's cases of that domain and the requests on those cases. A case
+ * belongs to a theme through its case type (`portalTheme`, else
+ * `issuesPermit.theme`), which dossiq copies onto the case and onto each
+ * request for completion; the collections read that field.
  *
  * @category Portal
  * @package  OCA\Dossiq\Portal
@@ -35,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Portal;
 
 /**
- * The theme collections and filings of the resident's portal.
+ * The theme collections of the resident's portal.
  *
  * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
  */
@@ -52,29 +49,11 @@ final class PortalThemes {
 	public const FIELD = 'portalTheme';
 
 	/**
-	 * The filings per theme: the action id (the key of `portal_filing_case_types`),
-	 * its label and the line under it, as board ThemeOverview words them.
+	 * The themes dossiq contributes collections for.
 	 *
-	 * @var array<string, array<int, array{id: string, label: string, summary: string, title: string, description: string}>>
+	 * @var array<int, string>
 	 */
-	private const FILINGS = [
-		self::PARKING => [
-			[
-				'id' => 'applyParkingPermit',
-				'label' => 'Parkeervergunning aanvragen',
-				'summary' => 'Voor bewoners en bedrijven in de binnenstad.',
-				'title' => 'Voor welke auto vraagt u de vergunning aan?',
-				'description' => 'Uw kenteken en uw adres',
-			],
-			[
-				'id' => 'buyVisitorHours',
-				'label' => 'Bezoekersuren kopen',
-				'summary' => 'Koop extra uren voor uw bezoek bij uw bezoekersvergunning.',
-				'title' => 'Hoeveel uren wilt u erbij?',
-				'description' => 'Een toelichting, als u die wilt geven',
-			],
-		],
-	];
+	public const THEMES = [self::PARKING];
 
 	/**
 	 * Per theme, the resident's cases of that domain and the requests on them.
@@ -91,37 +70,13 @@ final class PortalThemes {
 	 */
 	public function collections(array $cases, array $questions): array {
 		$collections = [];
-		foreach (array_keys(self::FILINGS) as $theme) {
+		foreach (self::THEMES as $theme) {
 			$collections[] = $this->narrowed(collection: $cases, theme: $theme, id: $theme.'Zaken', label: 'Mijn zaken over '.$theme);
 			$collections[] = $this->narrowed(collection: $questions, theme: $theme, id: $theme.'Taken', label: 'Wat moet ik regelen');
 		}
 
 		return $collections;
 	}//end collections()
-
-	/**
-	 * Per theme, the filings that start a case of that domain whose case type the instance has.
-	 *
-	 * @param array<string, string> $caseTypes The case type uuid each filing opens, by action id.
-	 * @param array<string, mixed>  $filing    What every resident filing that opens a case shares.
-	 *
-	 * @return array<int, array<string, mixed>> The actions.
-	 *
-	 * @spec openspec/changes/portal-parking-theme-collections/specs/portal-contribution/spec.md
-	 */
-	public function actions(array $caseTypes, array $filing): array {
-		$actions = [];
-		foreach (self::FILINGS as $theme => $declared) {
-			foreach ($declared as $entry) {
-				$caseType = trim((string)($caseTypes[$entry['id']] ?? ''));
-				if ($caseType !== '') {
-					$actions[] = $this->filingAction(entry: $entry, theme: $theme, caseType: $caseType, filing: $filing);
-				}
-			}
-		}
-
-		return $actions;
-	}//end actions()
 
 	/**
 	 * A collection narrowed to one theme, under its own id and label.
@@ -142,35 +97,4 @@ final class PortalThemes {
 
 		return $collection;
 	}//end narrowed()
-
-	/**
-	 * A filing that opens a case of the configured case type, on the theme page.
-	 *
-	 * @param array{id: string, label: string, summary: string, title: string, description: string} $entry    The filing.
-	 * @param string                                                                                $theme    The theme slug.
-	 * @param string                                                                                $caseType The case type uuid.
-	 * @param array<string, mixed>                                                                  $filing   What every resident filing shares.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function filingAction(array $entry, string $theme, string $caseType, array $filing): array {
-		return [
-			'id' => $entry['id'],
-			'type' => 'create',
-			'label' => $entry['label'],
-			'summary' => $entry['summary'],
-			'theme' => $theme,
-			...$filing,
-			'fields' => ['title', 'description', 'attachments'],
-			// Stamped server-side, like every filing's.
-			'defaults' => ['caseType' => $caseType, 'intakeChannel' => 'website'],
-			'requiredFields' => ['title'],
-			'fieldConfigs' => [
-				'title' => ['label' => $entry['title']],
-				'description' => ['label' => $entry['description'], 'size' => 'large'],
-				'attachments' => ['label' => 'Stukken die u meestuurt'],
-			],
-			'successMessage' => 'Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken.',
-		];
-	}//end filingAction()
 }//end class

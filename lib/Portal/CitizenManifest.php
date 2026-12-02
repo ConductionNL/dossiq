@@ -116,12 +116,15 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *                                         whose case type is unknown is left out.
 	 * @param string                $caseListIntro The text an organisation shows above Mijn zaken
 	 *                                             (app setting `portal_intro_text`); empty shows none.
+	 * @param array<int, array<string, mixed>> $startCaseTypes The case types a resident may start, each
+	 *                                                       declaring `portalStart`.
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	public function __construct(
 		private readonly array $caseTypes = [],
 		private readonly string $caseListIntro = '',
+		private readonly array $startCaseTypes = [],
 	) {
 	}//end __construct()
 
@@ -503,8 +506,9 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->answerQuestionAction(),
 			$this->payFeeAction(),
 			$this->feeStatusAction(),
-			// What a resident can start from a theme page (portal-parking-theme-collections).
-			...(new PortalThemes())->actions(caseTypes: $this->caseTypes, filing: $this->residentCaseFiling()),
+			// What a resident can start from the portal, per case type that
+			// declares `portalStart` (portal-parking-theme-collections).
+			...(new PortalStarts())->actions(caseTypes: $this->startCaseTypes, filing: $this->residentCaseFiling()),
 		];
 
 		// A filing whose case type is unknown on this instance is not offered:

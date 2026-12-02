@@ -192,6 +192,12 @@
         "origin": "indienen",
         "category": "Vergunningen",
         "initialStatus": "5e7a1000-0000-4000-a000-000000000101",
+        "portalStart": {
+          "label": "Parkeervergunning aanvragen",
+          "summary": "Voor bewoners en bedrijven in de binnenstad.",
+          "titleLabel": "Voor welke auto vraagt u de vergunning aan?",
+          "descriptionLabel": "Uw kenteken en uw adres"
+        },
         "issuesPermit": {
           "kind": "parkeren-bewoner",
           "theme": "parkeren",
@@ -518,7 +524,13 @@
         "origin": "indienen",
         "category": "Vergunningen",
         "initialStatus": "5e7a1000-0000-4000-a000-000000000301",
-        "portalTheme": "parkeren"
+        "portalTheme": "parkeren",
+        "portalStart": {
+          "label": "Bezoekersuren kopen",
+          "summary": "Koop extra uren voor uw bezoek bij uw bezoekersvergunning.",
+          "titleLabel": "Hoeveel uren wilt u erbij?",
+          "descriptionLabel": "Een toelichting, als u die wilt geven"
+        }
       },
       {
         "@self": {
