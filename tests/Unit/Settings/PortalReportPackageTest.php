@@ -1,0 +1,74 @@
+<?php
+
+/**
+ * The shipped example case type for reports without an account declares them, and the schema knows the declaration.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category  Test
+ * @package   OCA\Dossiq\Tests\Unit\Settings
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2
+ * @link      https://github.com/ConductionNL/dossiq
+ *
+ * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Settings;
+
+use OCA\Dossiq\Service\Intake\PortalReportCase;
+use OCA\Dossiq\Service\SettingsService;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+/**
+ * @coversNothing
+ */
+class PortalReportPackageTest extends TestCase {
+
+	/**
+	 * Where the settings live.
+	 */
+	private const SETTINGS = __DIR__ . '/../../../lib/Settings';
+
+	/**
+	 * The example case type declares a custodian, a handler group and the terms 7 and 91 days.
+	 * @return void
+	 */
+	public function testTheExampleCaseTypeDeclaresTheReport(): void {
+		$data = json_decode((string)file_get_contents(self::SETTINGS . '/packages/melding-misstand/case-type.json'), true);
+		$declaration = $data['caseType'][PortalReportCase::DECLARATION];
+
+		self::assertSame(
+			['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'integriteit', 'acknowledgementDays' => 7, 'feedbackDays' => 91],
+			$declaration
+		);
+
+		$settings = $this->createMock(SettingsService::class);
+		$opener = new PortalReportCase(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
+		self::assertTrue($opener->declares(caseType: $data['caseType']));
+
+		$manifest = json_decode((string)file_get_contents(self::SETTINGS . '/packages/melding-misstand/package.json'), true);
+		self::assertSame('on-request', $manifest['install'], 'an example set is installed on request, never on every install');
+	}//end testTheExampleCaseTypeDeclaresTheReport()
+
+	/**
+	 * The caseType schema declares every key of the declaration, and the case schema the report reference,
+	 * so OpenRegister keeps them instead of dropping undeclared properties.
+	 * @return void
+	 */
+	public function testTheSchemasDeclareTheDeclarationAndTheReference(): void {
+		$fragment = json_decode((string)file_get_contents(self::SETTINGS . '/register.d/99-case-type-portal-report.json'), true);
+		$schemas = $fragment['components']['schemas'];
+
+		self::assertSame(
+			['custodianGroup', 'handlerGroup', 'acknowledgementDays', 'feedbackDays'],
+			array_keys($schemas['caseType']['properties'][PortalReportCase::DECLARATION]['properties'])
+		);
+		self::assertSame('string', $schemas['case']['properties'][PortalReportCase::REPORT_REF]['type']);
+	}//end testTheSchemasDeclareTheDeclarationAndTheReference()
+}//end class
