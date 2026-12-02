@@ -64,6 +64,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected[] = [ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
 		$expected[] = [ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
 		$expected[] = [ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, -110];
+		$expected[] = [ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120];
 		$expected[] = [ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120];
 		foreach (RequestReadsForgetListener::EVENTS as $event) {
 			$expected[] = [$event, RequestReadsForgetListener::class, CaseTypeListenerRegistrar::STORE_FORGET_PRIORITY];

@@ -298,26 +298,69 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	}//end testNoPlannedEndDateClearsThePlannedDecisionDate()
 
 	/**
-	 * Another schema is left alone, and a create is not handled.
+	 * Another schema is left alone, on an update and on a create.
 	 *
 	 * @return void
 	 */
-	public function testAnotherSchemaAndACreateAreLeftAlone(): void {
+	public function testAnotherSchemaIsLeftAlone(): void {
 		$paused = ['waitingOnApplicant' => true, 'waitingOnApplicantSince' => '2026-10-06'];
 
-		self::assertSame([], $this->update($paused, 'other-schema')->getModifiedData());
-
-		$entity = new ObjectEntity();
-		$entity->setObject($paused);
-		$entity->setSchema('case-schema-id');
-		$entity->setUuid('case-1');
-		$creating = new ObjectCreatingEvent($entity);
-		$this->listener->handle($creating);
-		self::assertSame([], $creating->getModifiedData());
-	}//end testAnotherSchemaAndACreateAreLeftAlone()
+		self::assertSame(expected: [], actual: $this->update(payload: $paused, schemaId: 'other-schema')->getModifiedData());
+		self::assertSame(expected: [], actual: $this->create(payload: $paused, schemaId: 'other-schema')->getModifiedData());
+	}//end testAnotherSchemaIsLeftAlone()
 
 	/**
-	 * The listener is registered on the update, below the deadline it reads.
+	 * A case created with its dates, as an example set or an import writes it and never updates, carries
+	 * the planned decision date, the date it is due and the standing sentence from its create alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
+	 */
+	public function testACreateCarriesTheDatesItIsCreatedWith(): void {
+		$running = $this->create(payload: [
+			'caseType' => 'ct-1',
+			'deadline' => '2026-12-01',
+			'plannedEndDate' => '2026-11-24',
+		])->getModifiedData();
+		$paused  = $this->create(payload: [
+			'caseType' => 'ct-1',
+			'plannedEndDate' => '2026-11-24',
+			'waitingOnApplicant' => true,
+			'waitingOnApplicantSince' => '2026-10-06T09:12:00+02:00',
+		])->getModifiedData();
+
+		self::assertSame(expected: '2026-11-24', actual: $running['plannedDecisionDate']);
+		self::assertSame(expected: '2026-12-01', actual: $running['legalDecisionDate']);
+		self::assertSame(expected: '2026-11-24', actual: $paused['plannedDecisionDate']);
+		self::assertSame(
+			expected: 'De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zodra wij uw antwoord hebben.',
+			actual: $paused['termNote']
+		);
+	}//end testACreateCarriesTheDatesItIsCreatedWith()
+
+	/**
+	 * A create event for a case, run through the listener.
+	 *
+	 * @param array<string, mixed> $payload  Its fields.
+	 * @param string               $schemaId Its schema.
+	 *
+	 * @return ObjectCreatingEvent The event.
+	 */
+	private function create(array $payload, string $schemaId = 'case-schema-id'): ObjectCreatingEvent {
+		$entity = new ObjectEntity();
+		$entity->setObject(object: $payload);
+		$entity->setSchema(schema: $schemaId);
+		$entity->setUuid(uuid: 'case-1');
+
+		$event = new ObjectCreatingEvent(object: $entity);
+		$this->listener->handle(event: $event);
+
+		return $event;
+	}//end create()
+
+	/**
+	 * The listener is registered on the create and the update, below the deadline it reads.
 	 *
 	 * @return void
 	 */
@@ -333,6 +376,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 		(new CaseTypeListenerRegistrar())->register($context);
 
 		self::assertContains([ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120], $registered);
+		self::assertContains(needle: [ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120], haystack: $registered);
 		self::assertLessThan(
 			CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY,
 			CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY

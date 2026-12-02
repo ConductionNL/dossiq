@@ -10,7 +10,8 @@
  * the case to a field list and cannot follow the term, the open request or
  * the journal, so the words live on the case.
  *
- * Runs on the PRE-persist update event, below
+ * Runs on the PRE-persist create and update events (a case an example set
+ * or an import creates with its dates is never updated), below
  * {@see CaseDeadlineFollowsTermListener}: it reads the deadline that
  * listener just put into the save, so it reads no term itself. Its values go
  * back through `setModifiedData`, and only the ones that differ from what
@@ -42,6 +43,7 @@ use OCA\Dossiq\Kernel\Contracts\ApplicantTermNoteInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -89,7 +91,7 @@ class ApplicantTermNoteListener implements IEventListener {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatingEvent) === false) {
+		if (($event instanceof ObjectUpdatingEvent) === false && ($event instanceof ObjectCreatingEvent) === false) {
 			return;
 		}
 
@@ -104,13 +106,14 @@ class ApplicantTermNoteListener implements IEventListener {
 	/**
 	 * The payload being saved, when it is a case.
 	 *
-	 * @param ObjectUpdatingEvent $event The update.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The create or the update.
 	 *
 	 * @return array<string, mixed>|null The payload, or null when it is unreadable or not a case.
 	 */
-	private function casePayload(ObjectUpdatingEvent $event): ?array {
+	private function casePayload(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?array {
 		try {
-			$payload = $event->getNewObject()->jsonSerialize();
+			$entity  = ($event instanceof ObjectCreatingEvent) ? $event->getObject() : $event->getNewObject();
+			$payload = $entity->jsonSerialize();
 		} catch (Throwable $e) {
 			$this->logger->debug('Dossiq: the applicant term note listener could not read the payload: ' . $e->getMessage());
 			return null;
@@ -126,12 +129,12 @@ class ApplicantTermNoteListener implements IEventListener {
 	/**
 	 * Write the note fields that changed into the save.
 	 *
-	 * @param ObjectUpdatingEvent  $event   The update.
-	 * @param array<string, mixed> $payload The case payload.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event   The create or the update.
+	 * @param array<string, mixed>                    $payload The case payload.
 	 *
 	 * @return void
 	 */
-	private function writeNote(ObjectUpdatingEvent $event, array $payload): void {
+	private function writeNote(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $payload): void {
 		// What the save will hold: the payload with what earlier listeners
 		// (the calculation, the statutory term's deadline) already changed.
 		$modified = $event->getModifiedData();
