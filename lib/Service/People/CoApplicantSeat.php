@@ -126,6 +126,32 @@ class CoApplicantSeat {
 	}//end seat()
 
 	/**
+	 * The co-applicant role type a case of this case type would be seated on, '' when it has none.
+	 *
+	 * The case type's own role type of generic role `co_initiator`, else the
+	 * instance-wide one, read as the system: the same choice {@see self::seat()}
+	 * makes, so a guard that asks this answers what the seat will do.
+	 *
+	 * @param string $caseTypeId The case type.
+	 *
+	 * @return string The role type id.
+	 *
+	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
+	 */
+	public function roleTypeOf(string $caseTypeId): string {
+		$objects  = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		if (trim($caseTypeId) === '' || $objects === null || $register === '') {
+			return '';
+		}
+
+		return (string)$this->runAsSystemIfAvailable(
+			objectService: $objects,
+			operation: fn (): string => $this->roleTypeFor(objects: $objects, register: $register, caseTypeId: $caseTypeId)
+		);
+	}//end roleTypeOf()
+
+	/**
 	 * The seat's role row id: the existing one, else a new row; '' without a co-applicant role type.
 	 *
 	 * @param object                                                         $objects  The object service.

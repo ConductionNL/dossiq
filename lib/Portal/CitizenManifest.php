@@ -118,13 +118,18 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *                                             (app setting `portal_intro_text`); empty shows none.
 	 * @param array<int, array<string, mixed>> $startCaseTypes The case types a resident may start, each
 	 *                                                       declaring `portalStart`.
+	 * @param array<int, array<string, string>> $jointFilings The joint filings the current case types declare
+	 *                                                        ({@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes::jointFilings()}),
+	 *                                                        one create action each.
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function __construct(
 		private readonly array $caseTypes = [],
 		private readonly string $caseListIntro = '',
 		private readonly array $startCaseTypes = [],
+		private readonly array $jointFilings = [],
 	) {
 	}//end __construct()
 
@@ -492,6 +497,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<int, array<string, mixed>> The actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function actions(): array {
 		$conversation = new PortalConversation();
@@ -517,6 +523,12 @@ class CitizenManifest implements CitizenManifestInterface {
 			// declares `portalStart` (portal-parking-theme-collections).
 			...(new PortalStarts())->actions(caseTypes: $this->startCaseTypes, filing: $this->residentCaseFiling()),
 		];
+
+		// One start point per case type that declares a joint filing.
+		$joint = new JointFilingAction();
+		foreach ($this->jointFilings as $filing) {
+			$actions[] = $joint->declaration(filing: $filing, base: $this->residentCaseFiling());
+		}
 
 		// A filing whose case type is unknown on this instance is not offered:
 		// every send would be refused for the missing case type.

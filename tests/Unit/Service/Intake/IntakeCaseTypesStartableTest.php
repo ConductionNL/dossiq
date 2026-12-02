@@ -85,11 +85,12 @@ class IntakeCaseTypesStartableTest extends TestCase {
 	}//end testOnlyTheCurrentVersionOfADeclaredStartIsStartable()
 
 	/**
-	 * A store that fails offers no start.
+	 * A store that fails is not read as "nothing to start": the error surfaces.
 	 *
 	 * @return void
 	 */
-	public function testAFailingStoreOffersNothing(): void {
-		$this->assertSame(expected: [], actual: $this->resolver(rows: null)->startable());
-	}//end testAFailingStoreOffersNothing()
+	public function testAFailingStoreIsNotHiddenAsNoStarts(): void {
+		$this->expectException(exception: RuntimeException::class);
+		$this->resolver(rows: null)->startable();
+	}//end testAFailingStoreIsNotHiddenAsNoStarts()
 }//end class
