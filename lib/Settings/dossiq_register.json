@@ -13132,11 +13132,11 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.8.0",
+                    "version": "1.9.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
-                "overviewCards": ["case-overview-sections"],
+                "overviewCards": ["case-overview-sections", "case-type-terms-at-risk"],
                 "overviewSections": [
                   {
                     "id": "gegevens",

@@ -126,3 +126,16 @@ only the source's description, link it on both cases as `vervolg`, and leave the
 @e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
 - **WHEN** the new case is written but the link is refused
 - **THEN** the answer carries the new case with `linked: false`
+
+### Requirement: A case shows the terms of its case type's other open cases at risk (REQ-CMP-CT-08)
+
+A case whose type lists `case-type-terms-at-risk` in `overviewCards` (the complaint type; board DqComplaints
+"Dreigend verlopen en verlopen") MUST show, under its overview, the open cases of the same case type whose term
+ends within a week (About to expire) and those whose term has passed (Expired), each with its number, title and
+term date, the nearest term first.
+
+#### Scenario: The handler sees the complaints about to expire and expired
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** open complaints whose terms end in two days, in six days and in twenty days, and two whose terms passed
+- **WHEN** the handler opens any complaint
+- **THEN** About to expire lists the first two and Expired the last two, and the complaint due in twenty days is in neither

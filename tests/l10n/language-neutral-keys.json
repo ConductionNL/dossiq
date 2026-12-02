@@ -130,6 +130,7 @@
         "Override",
         "{identifier}",
         "{statusLabel}",
+        "{identifier} · {title}",
         "{subject.title}",
         "{subject}",
         "initiatorDisplayName",
