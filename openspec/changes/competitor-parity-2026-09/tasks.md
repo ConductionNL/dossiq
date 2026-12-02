@@ -104,7 +104,7 @@ named change is archived.
     the one answered layout over the manifest config, render the manifest
     unchanged when `items` is empty (buildiq `case-page-layout-per-case-type`,
     `screen-overrides-as-a-patch-with-fall-through` 5.1).
-  - [ ] 15.2 Task panel: place the case's task list where the answered
+  - [x] 15.2 Task panel: place the case's task list where the answered
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
     `pages-task-panel-beside-case-tabs`, REQ-BQTP-003).
@@ -122,6 +122,14 @@ named change is archived.
     > 1 Dec 2026: the library half is nextcloud-vue#2612 (`detail-card-folds`:
     > a card whose widget says `collapsible` folds, `collapsed` draws it folded
     > first). Left: raise nextcloud-vue to the release that carries it.
+    > Done 2 Dec 2026: development runs nextcloud-vue 2.288.0, which carries #2612.
+    > `tests/vitest/servedTaskPanelFolds.spec.js` mounts the library's real
+    > CnDetailPage through `servedLayoutDetailPage` on the manifest's CaseDetail,
+    > with the buildiq-page-layout leaf answering `side` + `collapsed`: the task
+    > list is drawn in the side column on CnWidgetWrapper's chrome folded to its
+    > header (content hidden, the button says "Expand Tasks"), and its button opens
+    > it; served not collapsed, it is drawn open with no collapse button.
+    > Mutation-checked: without dossiq's `collapsed` marking the first test is red.
   - [x] 15.3 Task list and upload dialog may read the same leaf answer
     (`taskList`, `uploadFields`) and keep their manifest shape when nothing
     answers (buildiq `case-page-layout-per-case-type` 8.5).
