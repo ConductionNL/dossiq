@@ -132,7 +132,7 @@ def build_case_type(spec, colours):
         row = {'id': uid(key, 'property', p['name']), 'name': p['name'], 'definition': p['definition'],
                'description': p['description'], 'propertyType': p.get('type', 'string'), 'caseType': ct_id,
                'order': order}
-        for extra in ('enumValues', 'pattern', 'defaultValue', 'format', 'group', 'isRequired', 'filterable', 'minimum',
+        for extra in ('enumValues', 'items', 'pattern', 'defaultValue', 'format', 'group', 'isRequired', 'filterable', 'minimum',
                       'sensitive'):
             if extra in p:
                 row[extra] = p[extra]
@@ -295,6 +295,18 @@ VESTIGINGSNUMMER = {'name': 'vestigingsnummer', 'definition': 'Vestigingsnummer'
                     'group': 'Onderneming', 'description': 'Het vestigingsnummer, twaalf cijfers.'}
 HANDELSNAAM = {'name': 'handelsnaam', 'definition': 'Handelsnaam', 'filterable': True, 'group': 'Onderneming',
                'description': 'De naam waaronder de onderneming handelt.'}
+# Every name the business trades under, the first trade name included: a list, one name per entry.
+HANDELSNAMEN = {'name': 'handelsnamen', 'definition': 'Handelsnamen', 'type': 'array', 'items': {'type': 'string'},
+                'group': 'Onderneming',
+                'description': 'Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.'}
+# The SBI activity codes as a code list: the answer is one or more entries of SBI_CODES, the main activity first.
+SBI_CODES = ['10711 Brood- en banketbakkerijen', '47241 Winkels in brood en banketbakkerswerk',
+             '47819 Markthandel in overige voedings- en genotmiddelen', '56101 Restaurants', '56102 Fastfoodrestaurants',
+             '43999 Gespecialiseerde bouw', '46900 Niet-gespecialiseerde groothandel', '69102 Notariaat',
+             '70221 Organisatieadviesbureaus', '81301 Hoveniers', '94991 Ideële organisaties']
+SBI_ACTIVITEITEN = {'name': 'sbiActiviteiten', 'definition': 'Activiteiten (SBI)', 'type': 'array',
+                    'items': {'type': 'string', 'enum': SBI_CODES}, 'filterable': True, 'group': 'Onderneming',
+                    'description': 'De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.'}
 DATUM_INGANG = date_property('datumIngang', 'Datum ingang', 'De datum waarop het feit ingaat. Die kan in de toekomst liggen.',
                              'Registratie')
 DATUM_INSCHRIJVING = date_property('datumInschrijving', 'Datum inschrijving',
