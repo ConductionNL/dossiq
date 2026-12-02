@@ -382,7 +382,9 @@ class CitizenManifest implements CitizenManifestInterface {
 			'fieldConfigs' => [
 				'kenteken' => ['label' => 'Kenteken'],
 				// The address stands in the meta line without a label, as
-				// board ThemeOverview writes it.
+				// board ThemeOverview writes it: an empty label says so,
+				// otherwise portaliq writes the schema's title before it.
+				'adres' => ['label' => ''],
 				'validFrom' => ['label' => 'Ingegaan op'],
 				'validUntil' => ['label' => 'Geldig tot en met'],
 			],
