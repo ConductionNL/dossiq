@@ -4821,6 +4821,7 @@
 							"templates": { "url": "/apps/dossiq/api/casetypes/@object.caseType/email-templates", "responsePath": "results", "labelField": "name", "idField": "id", "preselect": "first" },
 							"noTemplatesText": "No templates for this case type yet",
 							"draft": { "url": "/apps/dossiq/api/cases/@objectId/email-templates/{templateId}/draft", "blankTemplateId": "blank" },
+							"attachments": { "url": "/apps/openregister/api/objects/dossiq/case/@objectId/files", "responsePath": "results", "labelField": "title", "idField": "id", "label": "Attach case documents", "emptyText": "This case has no documents yet" },
 							"closedWhen": { "field": "endDate", "op": "notEmpty" },
 							"linkedMail": true
 						},

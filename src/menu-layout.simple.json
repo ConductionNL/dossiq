@@ -3187,6 +3187,14 @@
 								"blankTemplateId": "blank",
 								"blankButton": true
 							},
+							"attachments": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/files",
+								"responsePath": "results",
+								"labelField": "title",
+								"idField": "id",
+								"label": "Attach case documents",
+								"emptyText": "This case has no documents yet"
+							},
 							"closedWhen": {
 								"field": "endDate",
 								"op": "notEmpty"
