@@ -26,7 +26,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	useAppStatus: (app) => ({ enabled: { value: enabledApps.has(app) } }),
 }))
 
-const { PAGE_LAYOUT_LEAF, applyTaskPanel, fetchCaseUploadFields, fetchServedPageLayout, isPageLayoutServed, taskPanelOf, uploadFieldsOf } = await import('../../src/services/servedPageLayout.js')
+const { PAGE_LAYOUT_LEAF, applyServedHeader, applyServedLayout, applyServedTabs, applyTaskPanel, fetchCaseUploadFields, fetchServedPageLayout, isPageLayoutServed, taskPanelOf, uploadFieldsOf } = await import('../../src/services/servedPageLayout.js')
 const { servedLayoutDetailPage } = await import('../../src/components/case/ServedLayoutDetailPage.js')
 
 const TARGET = Object.freeze({ tabsWidget: 'case-panels', host: 'case-work-panel', widget: 'case-tasks' })
@@ -146,6 +146,80 @@ describe('applyTaskPanel', () => {
 	})
 })
 
+describe('applyServedTabs (15.1)', () => {
+	it('puts the served tabs first, in the served order and under the served labels, the rest after', () => {
+		const config = caseConfig()
+		const next = applyServedTabs(config, { tabs: [{ id: 'decisions', label: 'Besluiten' }, { id: 'overview', label: 'Overzicht' }] }, 'case-panels')
+		expect(tabsOf(next).map((t) => [t.widgetId, t.label])).toEqual([
+			['case-decisions-panel', 'Besluiten'],
+			['case-data-panel', 'Overzicht'],
+			['case-files', 'Files'],
+			['case-work-panel', 'Tasks'],
+		])
+		// The manifest config is never changed.
+		expect(tabsOf(config).map((t) => t.label)).toEqual(['Overview', 'Files', 'Tasks', 'Decisions'])
+	})
+
+	it('matches a tab on its widget id, keeps its label without a served one, and leaves out tabs dossiq lacks', () => {
+		const next = applyServedTabs(caseConfig(), { tabs: [{ id: 'gone', label: 'Weg' }, { id: 'case-files' }, 'case-files'] }, 'case-panels')
+		expect(tabsOf(next).map((t) => [t.widgetId, t.label])).toEqual([
+			['case-files', 'Files'],
+			['case-data-panel', 'Overview'],
+			['case-work-panel', 'Tasks'],
+			['case-decisions-panel', 'Decisions'],
+		])
+	})
+
+	it('changes nothing when the layout names no tab this page has, or the page has no tabs widget', () => {
+		const config = caseConfig()
+		expect(applyServedTabs(config, { tabs: [] }, 'case-panels')).toBe(config)
+		expect(applyServedTabs(config, { tabs: [{ id: 'gone' }] }, 'case-panels')).toBe(config)
+		expect(applyServedTabs(config, { tabs: [{ id: 'overview' }] }, 'no-such-widget')).toBe(config)
+		expect(applyServedTabs(config, null, 'case-panels')).toBe(config)
+	})
+})
+
+describe('applyServedHeader (15.1)', () => {
+	const step = { key: 'step', format: 'steps' }
+
+	it('shows the served header fields first, keeping the manifest entry of a key it already shows', () => {
+		const config = caseConfig({ subtitleField: 'identifier', headerFields: [step, 'owner'] })
+		const next = applyServedHeader(config, { header: { fields: ['identifier', 'deadline', 'step', 'deadline'] } })
+		expect(next.headerFields).toEqual(['deadline', step, 'owner'])
+		expect(config.headerFields).toEqual([step, 'owner'])
+	})
+
+	it('changes nothing without served header fields', () => {
+		const config = caseConfig({ headerFields: [step] })
+		expect(applyServedHeader(config, {})).toBe(config)
+		expect(applyServedHeader(config, { header: { fields: [] } })).toBe(config)
+		expect(applyServedHeader(config, { header: { fields: [''] } })).toBe(config)
+	})
+})
+
+describe('applyServedLayout (15.1)', () => {
+	const declared = { leaf: PAGE_LAYOUT_LEAF, taskList: TARGET }
+
+	it('renders the manifest unchanged with no layout', () => {
+		const config = caseConfig()
+		expect(applyServedLayout(config, null, declared)).toBe(config)
+	})
+
+	it('lays the tabs, the header and the task panel of one layout over the page', () => {
+		const layout = {
+			header: { fields: ['deadline'] },
+			tabs: [{ id: 'documents', label: 'Documenten' }, { id: 'files', label: 'Bestanden' }, { id: 'overview', label: 'Overzicht' }],
+			widgets: [{ id: 'permit-map', component: 'CnMapWidget', tab: 'overview' }],
+			taskList: { panel: { placement: 'tab', tabs: ['overview'], collapsed: false } },
+		}
+		const next = applyServedLayout(caseConfig(), layout, declared)
+		expect(tabsOf(next).map((t) => t.label)).toEqual(['Bestanden', 'Overzicht', 'Tasks', 'Work', 'Decisions'])
+		expect(next.headerFields).toEqual(['deadline'])
+		// A served widget names a buildiq component; dossiq does not place it.
+		expect(JSON.stringify(next)).not.toContain('permit-map')
+	})
+})
+
 describe('fetchServedPageLayout', () => {
 	beforeEach(() => {
 		get.mockReset()
@@ -248,6 +322,15 @@ describe('servedLayoutDetailPage', () => {
 		expect(sectionsOf(seen.at(-1))).toEqual(['case-incidents'])
 		expect(seen.at(-1).servedLayout).toBeUndefined()
 		expect(seen.at(-1).objectId).toBe('c1')
+	})
+
+	it('lays the served tabs over the page once the layout answers', async () => {
+		get.mockResolvedValue({ data: { items: [{ tabs: [{ id: 'decisions', label: 'Besluiten' }] }] } })
+		const { seen } = mount(caseConfig({ objectId: 'c1', servedLayout: { taskList: TARGET } }))
+		expect(tabsOf(seen[0])[0].label).toBe('Overview')
+		await settle()
+		expect(tabsOf(seen.at(-1)).map((t) => t.label)).toEqual(['Besluiten', 'Overview', 'Files', 'Tasks'])
+		expect(sectionsOf(seen.at(-1))).toEqual(['case-tasks', 'case-incidents'])
 	})
 
 	it('keeps the manifest when buildiq does not answer', async () => {
