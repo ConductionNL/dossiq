@@ -262,6 +262,7 @@ class CaseLeafProviderTest extends TestCase {
 			[
 				['brpPerson', ['masterEntityRef' => 'master-7', '_limit' => CaseLeafProvider::MAX_ROWS]],
 				['kvkCompany', ['masterEntityRef' => 'master-7', '_limit' => CaseLeafProvider::MAX_ROWS]],
+				['unregisteredOrganisation', ['masterEntityRef' => 'master-7', '_limit' => CaseLeafProvider::MAX_ROWS]],
 				['case', ['requester' => 'org-1', '_limit' => CaseLeafProvider::MAX_ROWS]],
 				['caseType', ['_ids' => ['t-melding', 't-subsidie'], '_limit' => CaseLeafProvider::MAX_ROWS]],
 				['statusType', ['_ids' => ['s-done', 's-besluit'], '_limit' => CaseLeafProvider::MAX_ROWS]],

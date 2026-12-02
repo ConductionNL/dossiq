@@ -5,7 +5,7 @@
  * The Handelsregister packages give their queue team a read on every case
  * type, through the generic `handling.teams` (case-access-by-handling-team).
  *
- * @spec openspec/changes/handelsregister-queue-team-reads-every-case-type/specs/case-access-control/spec.md
+ * @spec openspec/specs/case-access-control/spec.md
  */
 
 import fs from 'fs'

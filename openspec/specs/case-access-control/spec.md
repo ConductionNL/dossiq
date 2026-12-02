@@ -420,6 +420,18 @@ dossiq's per-case read check SHALL let a member of one of the handling teams of 
 - **WHEN** they open the case
 - **THEN** dossiq's reads refuse with 403
 
+### Requirement: A package may name a queue team that handles all its case types (REQ-ACC-14)
+
+A case type package MAY declare, beside each case type's own handling team, a queue team in `handling.teams`. Its members SHALL read the cases of those case types through the same handling-team rule as the own team (REQ-ACC-10).
+
+#### Scenario: The registration team sees a UBO filing
+- **GIVEN** the Handelsregister packages are installed
+- **AND** case HR-2026-0399 is a UBO filing handled by the UBO team and assigned to Iris
+- **AND** Sanne is in the registration team and not in the UBO team
+- **WHEN** Sanne opens the case list
+- **THEN** HR-2026-0399 is in it
+- **AND** the company page of Groenwerk Van Dijk B.V. lists it under its cases
+
 ## What this capability does not cover
 
 Stated here rather than left for a reader to discover.
