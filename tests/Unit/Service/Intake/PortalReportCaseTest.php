@@ -1,0 +1,185 @@
+<?php
+
+/**
+ * A report filed without an account opens a case that holds the report reference only.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category  Test
+ * @package   OCA\Dossiq\Tests\Unit\Service\Intake
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2
+ * @link      https://github.com/ConductionNL/dossiq
+ *
+ * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Intake;
+
+use OCA\Dossiq\Service\Intake\PortalReportCase;
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+/**
+ * @covers \OCA\Dossiq\Service\Intake\PortalReportCase
+ * @uses   \OCA\Dossiq\Service\Intake\SystemCaseStore
+ * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
+ * @uses   \OCA\Dossiq\Service\Intake\WrittenCase
+ * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
+ * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
+ */
+class PortalReportCaseTest extends TestCase {
+
+	/**
+	 * The case type that declares it takes reports.
+	 */
+	private const DECLARING = [
+		'title' => 'Melding van een vermoeden van een misstand',
+		'initialStatus' => 'status-received',
+		'portalReportDeclaration' => [
+			'custodianGroup' => 'vertrouwenspersonen',
+			'handlerGroup' => 'integriteit',
+			'acknowledgementDays' => 7,
+			'feedbackDays' => 91,
+		],
+	];
+
+	/**
+	 * The register the cases are written in.
+	 * @var InMemoryRegister
+	 */
+	private InMemoryRegister $register;
+
+	/**
+	 * The logger, to see a refusal told.
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * A register with one declaring and one ordinary case type.
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->register = new InMemoryRegister();
+		$this->register->seed(schema: 'caseType', uuid: 'type-report', row: self::DECLARING);
+		$this->register->seed(schema: 'caseType', uuid: 'type-ordinary', row: ['title' => 'Omgevingsvergunning']);
+		$this->logger = $this->createMock(LoggerInterface::class);
+	}//end setUp()
+
+	/**
+	 * The opener under test, on the in-memory register.
+	 * @return PortalReportCase
+	 */
+	private function opener(): PortalReportCase {
+		/** @var SettingsService&MockObject $settings */
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->register);
+		$settings->method('getConfigValue')->willReturnCallback(
+			fn (string $key, string $default = ''): string => [
+				'register' => 'dossiq',
+				'case_schema' => 'case',
+				'case_type_schema' => 'caseType',
+			][$key] ?? $default
+		);
+
+		return new PortalReportCase(settingsService: $settings, logger: $this->logger);
+	}//end opener()
+
+	/**
+	 * A report on a declaring case type opens a case with the report reference and nothing about the reporter.
+	 * @return void
+	 */
+	public function testAReportOpensACaseHoldingTheReferenceOnly(): void {
+		$caseId = $this->opener()->open(report: [
+			'id' => 'report-1',
+			'caseType' => 'type-report',
+			'subject' => 'Fraude bij inkoop',
+			'body' => 'Wat ik zag',
+			'receivedAt' => '2026-12-02T10:15:00+00:00',
+			'contactRef' => 'contact-9',
+			'answers' => ['afdeling' => 'Inkoop'],
+		]);
+
+		self::assertNotSame('', $caseId);
+		$case = $this->register->row(schema: 'case', uuid: $caseId);
+		self::assertSame('report-1', $case['portalReportRef']);
+		self::assertSame('type-report', $case['caseType']);
+		self::assertSame('Melding van een vermoeden van een misstand', $case['title']);
+		self::assertSame('2026-12-02', $case['startDate']);
+		self::assertSame('integriteit', $case['assignedGroup']);
+		foreach (['requester', 'portalSubject', 'parties', 'contactRef', 'body', 'subject', 'answers'] as $absent) {
+			self::assertArrayNotHasKey($absent, $case, $absent . ' must not reach the case');
+		}
+	}//end testAReportOpensACaseHoldingTheReferenceOnly()
+
+	/**
+	 * A report naming a case type without the declaration is refused: no case, and the refusal is told.
+	 * @return void
+	 */
+	public function testACaseTypeWithoutTheDeclarationIsRefused(): void {
+		$this->logger->expects(self::once())->method('warning');
+
+		$caseId = $this->opener()->open(report: ['id' => 'report-2', 'caseType' => 'type-ordinary', 'receivedAt' => '2026-12-02']);
+
+		self::assertSame('', $caseId);
+		self::assertSame([], $this->register->all(schema: 'case'));
+	}//end testACaseTypeWithoutTheDeclarationIsRefused()
+
+	/**
+	 * A report heard twice opens one case.
+	 * @return void
+	 */
+	public function testAReportHeardTwiceOpensOneCase(): void {
+		$report = ['id' => 'report-3', 'caseType' => 'type-report', 'receivedAt' => '2026-12-02'];
+
+		$first = $this->opener()->open(report: $report);
+		$second = $this->opener()->open(report: $report);
+
+		self::assertSame($first, $second);
+		self::assertCount(1, $this->register->all(schema: 'case'));
+	}//end testAReportHeardTwiceOpensOneCase()
+
+	/**
+	 * A report without an id or a case type opens nothing.
+	 * @return void
+	 */
+	public function testAReportWithoutReferenceOrCaseTypeOpensNothing(): void {
+		self::assertSame('', $this->opener()->open(report: ['caseType' => 'type-report']));
+		self::assertSame('', $this->opener()->open(report: ['id' => 'report-4']));
+		self::assertSame([], $this->register->all(schema: 'case'));
+	}//end testAReportWithoutReferenceOrCaseTypeOpensNothing()
+
+	/**
+	 * Only a declaration that names a custodian group counts.
+	 * @return void
+	 */
+	public function testOnlyADeclarationNamingACustodianCounts(): void {
+		$opener = $this->opener();
+
+		self::assertTrue($opener->declares(caseType: self::DECLARING));
+		self::assertFalse($opener->declares(caseType: ['portalReportDeclaration' => ['handlerGroup' => 'integriteit']]));
+		self::assertFalse($opener->declares(caseType: ['portalReportDeclaration' => 'yes']));
+		self::assertFalse($opener->declares(caseType: []));
+	}//end testOnlyADeclarationNamingACustodianCounts()
+
+	/**
+	 * A report without a readable receipt moment leaves the start date to the case type.
+	 * @return void
+	 */
+	public function testAnUnreadableReceiptLeavesTheStartDateOut(): void {
+		$case = $this->opener()->caseFor(report: ['id' => 'report-5', 'receivedAt' => 'not a date'], caseType: ['id' => 'type-report', 'title' => 'Melding']);
+
+		self::assertArrayNotHasKey('startDate', $case);
+		self::assertArrayNotHasKey('assignedGroup', $case);
+		self::assertSame(['caseType' => 'type-report', 'title' => 'Melding', 'portalReportRef' => 'report-5'], $case);
+	}//end testAnUnreadableReceiptLeavesTheStartDateOut()
+}//end class
