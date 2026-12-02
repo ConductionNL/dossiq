@@ -50,7 +50,8 @@
             "display": "highlight",
             "tone": "warning",
             "dueInLine": true,
-            "buttonLabel": "Document toevoegen"
+            "buttonLabel": "Document toevoegen",
+            "buttonLabelField": "actionLabel"
         },
         {
             "type": "cases",

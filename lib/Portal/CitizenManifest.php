@@ -470,7 +470,16 @@ class CitizenManifest implements CitizenManifestInterface {
 				// `portalStatusActions` names as the `target` of a `task`
 				// button (portal-case-page-status-button).
 				'kind',
+				// What the answering button says (Betalen, Ondertekenen);
+				// empty keeps the task card's own label.
+				'actionLabel',
 			],
+			// HOW A TASK READS WHEREVER THE PORTAL LISTS IT, the theme page
+			// included: the summary as its title, its case under it. The
+			// overview block says the same; a theme collection narrowed
+			// from this one carries no block, only these.
+			'titleFields' => ['summary'],
+			'subtitleFields' => ['caseTitle'],
 			// The day the request asks the answer by: the banner on the
 			// case page names it (portal-case-page-status-button).
 			'dueField' => 'hersteltermijn',
