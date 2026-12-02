@@ -3613,3 +3613,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
         `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
         contract and class).
+  - [x] 8td1 What one term definition row declares is read by an instance (2 method-level StaticAccess suppressions,
+        on `CaseTermsService::bindPlanned()` and `Term/TermTimerConfigs::slaFor()`). The three pure readings of a
+        definition row, its counting mode (`countingModeOf()`), whether it sets the statutory term (`isStatutory()`)
+        and the planned clock a case gets (`plannedClock()`), moved off `Term/TermDefinitions` to the new stateless
+        reader `Term/TermDefinitionReader`; bodies moved unchanged. `TermDefinitions` keeps the store reads and the
+        end-date arithmetic and has no public static method left (its private `plusDays()` stays); it and the two
+        callers write `(new TermDefinitionReader())->...`, as in 8gv, so no class gains a dependency and the
+        container is unchanged. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 76 (development
+        had drifted one above the baseline of 77), `.debt-baseline.json` 76. phpmd (both rulesets), phpcs and phpstan:
+        no finding on the four touched files.
+        Characterisation, green on development first and after: the 45 test files that name `TermDefinitions`,
+        `TermTimerConfigs` or `CaseTermsService` (among them `TermDefinitionsLookupTest`, `TermDefinitionsActiveTest`,
+        `TermDefinitionsKindTest`, `TermDefinitionsEndDateTest`, `TermTimerConfigsTest`, `TermijnTimerArmGoldenTest`,
+        `CaseTermsServicePlannedDefinitionTest` and the `DeadlineCaseCreated*` listeners), unchanged but for the
+        static calls that now go through the reader and one `@uses` line. Own test:
+        `tests/Unit/Service/Term/TermDefinitionReaderTest` (2: every counting-mode spelling, a planned definition in
+        its own mode); `StatelessReadersTest` holds the reader to no static method. Reading every mode as calendar
+        days turns 5 test files red (checked).

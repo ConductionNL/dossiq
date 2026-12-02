@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReader
  * @uses \OCA\Dossiq\Service\CaseTermBinding
  */
 class CaseTermsServicePlannedDefinitionTest extends TestCase {

@@ -44,6 +44,7 @@ use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\RowList;
 use OCA\Dossiq\Service\Support\StoredArray;
+use OCA\Dossiq\Service\Term\TermDefinitionReader;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
@@ -67,6 +68,7 @@ use ReflectionClass;
  * @covers \OCA\Dossiq\Service\Queue\JsonPreference
  * @covers \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  * @covers \OCA\Dossiq\Service\Transitions\StatusPublicLabels
+ * @covers \OCA\Dossiq\Service\Term\TermDefinitionReader
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  */
@@ -139,6 +141,7 @@ final class StatelessReadersTest extends TestCase {
 			TermKind::class,
 			ZgwSearchScope::class,
 			ZgwSearchScopes::class,
+			TermDefinitionReader::class,
 		];
 		foreach ($classes as $class) {
 			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {

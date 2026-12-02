@@ -165,18 +165,10 @@ final class TermTimerConfigs {
 	 *
 	 * @return array{value: int, unit: string} The SLA.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `TermDefinitions::countingModeOf()` is a
-	 *  pure function of the array handed to it: no state, no collaborators, and
-	 *  nothing resolved implicitly, so the hidden dependency this rule exists to
-	 *  catch is not present. Reading `countingMode` here instead would put the
-	 *  rule that decides calendar against working days in two places, and the two
-	 *  disagreeing is how a ten day term silently becomes fourteen. It was
-	 *  `TermService::countingModeOf()` until the definitions got their own
-	 *  class; injecting either is still not open, because TermService already
-	 *  depends on this one.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function slaFor(TimerArmRun $run): array {
-		$mode = TermDefinitions::countingModeOf(definitie: $run->definitie);
+		$mode = (new TermDefinitionReader())->countingModeOf(definitie: $run->definitie);
 		$slaUnit = WorkingDayRoll::UNIT_CALENDAR_DAYS;
 		if ($mode === WorkingDayRoll::MODE_WORKING_DAYS) {
 			$slaUnit = WorkingDayRoll::UNIT_BUSINESS_DAYS;
