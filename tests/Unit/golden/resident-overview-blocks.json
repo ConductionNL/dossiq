@@ -43,6 +43,9 @@
             "titleFields": [
                 "summary"
             ],
+            "subtitleFields": [
+                "caseTitle"
+            ],
             "label": "Wat u nog moet doen",
             "display": "highlight",
             "tone": "warning",

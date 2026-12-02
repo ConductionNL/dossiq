@@ -110,7 +110,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind'],
+			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind'],
 			$collection['fields']
 		);
 		// The banner on the case page names the day the request asks the answer by.
@@ -865,15 +865,8 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('Wat u nog moet doen', $pages[0]['blocks'][1]['label']);
 		// What the resident can arrange comes next: a tile to the page of the
 		// one start point, not its form (resident-start-points-have-a-page).
-		// The first tile names the run "Wat kan ik regelen" (portaliq#3320, board MyOverview).
 		$this->assertSame(
-			[
-				'type' => 'cta',
-				'page' => 'startWooVerzoekAlgemeen',
-				'label' => 'Informatie opvragen (Woo-verzoek)',
-				'groupHeading' => 'Wat kan ik regelen',
-				'groupLead' => 'Dit kunt u meteen online regelen.',
-			],
+			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'],
 			$pages[0]['blocks'][2]
 		);
 		$this->assertSame(
@@ -884,7 +877,7 @@ class PortalContributionProviderTest extends TestCase {
 		// Bezwaar and klacht act on one case: they left the overview for the
 		// case page (case-actions-on-the-case-page). The only cta left there
 		// opens a page, never an action.
-		// "Recent" closes the overview: the messages about her cases (portaliq#3325).
+		// "Recent" closes the overview: the changes to her cases (portaliq#3325).
 		$this->assertSame(
 			['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'],
 			$pages[0]['blocks'][5]
@@ -1285,14 +1278,33 @@ class PortalContributionProviderTest extends TestCase {
 			$berichten['messageFields']
 		);
 		$this->assertTrue($berichten['filesDownload']);
-		// A message names its case, so portaliq links it to the case page (portaliq#3321).
-		$this->assertSame('caseId', $berichten['recordField']);
-		$this->assertSame('mijnZaken', $berichten['recordCollection']);
-		$this->assertContains('caseId', $berichten['fields']);
 
 		$supplier = array_column($this->provider->getContribution(['audience' => 'supplier'])['collections'], null, 'id')['messages'];
 		$this->assertSame(['receivedAt' => 'sentAt', 'readAt' => 'readByRecipientAt', 'attachments' => 'attachmentRefs'], $supplier['messageFields']);
 	}
+
+	/**
+	 * The citizen inbox names which fields hold the sender and the case number,
+	 * and the case a message is about, so portaliq's message page draws the
+	 * sender line and the case card (portaliq a-resident-opens-one-message T11).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-message-names-its-sender-its-case-number-and-its-case-req-portal-035
+	 */
+	public function testTheInboxNamesItsSenderCaseNumberAndCase(): void {
+		$collections = array_column($this->provider->getContribution(['audience' => 'citizen'])['collections'], null, 'id');
+		$berichten = $collections['berichten'];
+
+		$this->assertSame(expected: 'senderName', actual: $berichten['senderRoleField']);
+		$this->assertSame(expected: 'caseReference', actual: $berichten['aboutField']);
+		$this->assertSame(expected: 'caseId', actual: $berichten['recordField']);
+		$this->assertSame(expected: 'mijnZaken', actual: $berichten['recordCollection']);
+		$this->assertArrayHasKey(key: $berichten['recordCollection'], array: $collections);
+		foreach (['senderRoleField', 'aboutField', 'recordField'] as $key) {
+			$this->assertContains(needle: $berichten[$key], haystack: $berichten['fields'], message: "{$key} is projected");
+		}
+	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
 
 	/**
 	 * Every inbox names its fields, each name is a property of its schema, and

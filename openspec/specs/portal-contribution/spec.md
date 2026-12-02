@@ -348,32 +348,17 @@ block MUST carry the label "Wat u nog moet doen", its `cases` block "Lopende zak
 - **WHEN** the pages are built
 - **THEN** the case page's blocks are as before, in the same order
 
-### Requirement: The overview heads its start tiles and ends with Recent (REQ-ROD-002)
-On the citizen contribution's `overzicht` page the first start tile MUST declare
-`groupHeading: "Wat kan ik regelen"` and `groupLead: "Dit kunt u meteen online regelen."`, so
-portaliq draws the start tiles under that heading and line (board MyOverview, portaliq#3320); the
-other tiles MUST declare neither. After the "Nieuwe berichten" list the page MUST end with an
-`inbox` block on `berichten` with `display: "recent"` and the label "Recent", which portaliq fills
-with the messages about the resident's records (portaliq#3325). An overview without a start point
-MUST carry no heading.
+### Requirement: The overview ends with Recent (REQ-ROD-002)
+After the "Nieuwe berichten" list the citizen contribution's `overzicht` page MUST end with an
+`inbox` block on `berichten` with `display: "recent"`, the label "Recent" and a limit of 5, which
+portaliq fills with the messages about the resident's records (board MyOverview, portaliq#3325).
+Those are the messages that carry a case (REQ-PORTAL-035).
 
-#### Scenario: Sanne's overview reads as the board
-@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php and ResidentStartPointsTest read the declaration; portaliq renders it (tests/tiles-heading.spec.mjs, tests/zuiddrecht-resident-boards.spec.mjs)
-- **GIVEN** the citizen contribution with its one start point, the Woo request
+#### Scenario: Sanne's overview ends with what changed on her cases
+@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php and ResidentStartPointsTest read the declaration; portaliq renders it (tests/zuiddrecht-resident-boards.spec.mjs)
+- **GIVEN** the citizen contribution
 - **WHEN** the overview's blocks are built
-- **THEN** the Woo tile carries "Wat kan ik regelen" and its line, and the last block is the "Recent" inbox with `display: recent`
-
-### Requirement: A message about a case links to its case (REQ-ROD-003)
-The citizen inbox collection `berichten` MUST declare `recordField: "caseId"` and
-`recordCollection: "mijnZaken"`, and MUST project `caseId`, so portaliq gives each message that
-names a case a `recordLink` to that case's page: the message's case card and "Naar uw zaak" open
-the case (portaliq#3321). A message without a case keeps no link.
-
-#### Scenario: A message about the dakkapel opens the case
-@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php pins the keys; portaliq InboxMessageFields::withRecordLink projects the link
-- **GIVEN** Sanne's message "Wij hebben nog een bouwtekening van u nodig" with the dakkapel case in `caseId`
-- **WHEN** portaliq projects the berichten inbox
-- **THEN** the message carries a link to `mijnZaken` with that case's id
+- **THEN** the last block is the "Recent" inbox on `berichten` with `display: recent`, after "Nieuwe berichten"
 
 ### Requirement: A resident's writes on their own case are declared (REQ-PORTAL-013)
 The contribution MUST declare exactly one `type: update` action on `case`
@@ -996,7 +981,9 @@ point. For every start point that no resident page offers through an `action` bl
 contribution SHALL declare a page whose `id` is the action id, whose `label` is the action label,
 with the resident group, `menu: false` and exactly one block, `{type: action, action: <id>}`. The
 overview SHALL carry, right after its `tasks` block, one `{type: cta, page: <id>, label: <action
-label>}` per such page. The rule SHALL read the declaration only; no code names a procedure.
+label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat kan ik regelen` and
+`groupLead: Dit kunt u meteen online regelen.`, so portaliq draws the run under the board's heading.
+The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
 @e2e exclude dossiq declares the contribution only; the page renders in portaliq, whose tests/e2e/woo-journey.spec.ts walks it. Asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
@@ -1406,3 +1393,13 @@ version MUST NOT be offered. The shipped `parkeervergunning-bewoners` and
 - WHEN portaliq reads the citizen manifest
 - THEN "Parkeervergunning aanvragen" and "Bezoekersuren kopen" are actions tagged `theme: parkeren`
 - @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest` and `IntakeCaseTypesStartableTest`
+
+### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
+
+The citizen inbox collection `berichten` MUST name the field that holds who wrote a message (`senderRoleField: senderName`), the field that holds the case number it is about (`aboutField: caseReference`), and the case it is about (`recordField: caseId`, `recordCollection: mijnZaken`). Each named field MUST be one the collection projects.
+
+#### Scenario: Sanne opens the Woo decision message
+- GIVEN a message from Gemeente Zuiddrecht about case 2026-0082 in Sanne's inbox
+- WHEN portaliq draws the message page
+- THEN it reads the sender from `senderName` and the case number from `caseReference`, and the case card opens that case in Mijn zaken
+- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase
