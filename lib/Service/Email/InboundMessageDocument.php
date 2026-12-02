@@ -98,7 +98,7 @@ class InboundMessageDocument {
 
 		$summary = $this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $source, metadata: $document);
 
-		return $this->addresses->of(id: (string)($summary['id'] ?? ''));
+		return $this->addresses->forId(id: (string)($summary['id'] ?? ''));
 	}//end file()
 
 	/**

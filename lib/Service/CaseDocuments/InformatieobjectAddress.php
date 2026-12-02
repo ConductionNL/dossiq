@@ -58,7 +58,7 @@ class InformatieobjectAddress {
 	 *
 	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
-	public function of(string $id): string {
+	public function forId(string $id): string {
 		if ($id === '') {
 			return '';
 		}
@@ -71,5 +71,5 @@ class InformatieobjectAddress {
 				'id' => $id,
 			]
 		);
-	}//end of()
+	}//end forId()
 }//end class

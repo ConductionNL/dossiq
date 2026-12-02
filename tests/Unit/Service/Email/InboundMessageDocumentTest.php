@@ -67,7 +67,7 @@ class InboundMessageDocumentTest extends TestCase {
 		);
 
 		$addresses = $this->createMock(originalClassName: InformatieobjectAddress::class);
-		$addresses->method('of')->willReturnCallback(
+		$addresses->method('forId')->willReturnCallback(
 			static fn (string $id): string => 'https://nc.example/index.php/apps/openregister/api/objects/dossiq/io/' . $id
 		);
 

@@ -51,7 +51,7 @@ class InformatieobjectAddressTest extends TestCase {
 
 		$addresses = new InformatieobjectAddress(settingsService: $settings, urls: $urls);
 
-		self::assertSame(expected: 'http://nc/index.php/apps/openregister/api/objects/27/58/io-1', actual: $addresses->of(id: 'io-1'));
-		self::assertSame(expected: '', actual: $addresses->of(id: ''));
+		self::assertSame(expected: 'http://nc/index.php/apps/openregister/api/objects/27/58/io-1', actual: $addresses->forId(id: 'io-1'));
+		self::assertSame(expected: '', actual: $addresses->forId(id: ''));
 	}//end testTheAddressEndsInTheId()
 }//end class
