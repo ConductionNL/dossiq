@@ -1,0 +1,323 @@
+<?php
+
+/**
+ * Dossiq ConnectedMailFiling.
+ *
+ * Files a mail a person connected to a case from Nextcloud Mail: the message
+ * itself (`.eml`) and each of its attachments become incoming documents of the
+ * case, through the same writer as an upload on the case's Documents tab (a
+ * file in the case's folder, a document record and its join to the case), with
+ * the sender as correspondent when a party of the case holds that address.
+ *
+ * The person is the one who connected it: the message is read as them, so a
+ * mail reference naming somebody else's account or message files nothing.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Email
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Email;
+
+use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
+use OCA\Dossiq\Service\CaseDocumentsService;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * A connected mail, filed on its case with its attachments.
+ *
+ * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ */
+class ConnectedMailFiling {
+
+	/**
+	 * The longest file name written, without its extension.
+	 *
+	 * @var integer
+	 */
+	private const NAME_LENGTH = 120;
+
+	/**
+	 * The document type of the message itself, by name: the catalogue row of that name, or the name.
+	 *
+	 * @var string
+	 */
+	public const MESSAGE_TYPE = 'E-mail';
+
+	/**
+	 * The document type of an attachment, by name.
+	 *
+	 * @var string
+	 */
+	public const ATTACHMENT_TYPE = 'Bijlage';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param MailGatewayInterface $mail           Reads the message as the person who connected it.
+	 * @param CaseDocumentsService $documents      Writes a document onto a case, as an upload does.
+	 * @param CorrespondentWriter  $correspondents The party of the case that holds the sender's address.
+	 * @param DocumentTypeResolver $types          The catalogue row of a document type name.
+	 * @param LoggerInterface      $logger         Logger.
+	 */
+	public function __construct(
+		private readonly MailGatewayInterface $mail,
+		private readonly CaseDocumentsService $documents,
+		private readonly CorrespondentWriter $correspondents,
+		private readonly DocumentTypeResolver $types,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * The account id and Mail's message id a link reference names, or null for anything else.
+	 *
+	 * The Mail panel connects a mail as `<accountId>/<messageId>`.
+	 *
+	 * @param string $reference The linked mail id.
+	 *
+	 * @return array{0: int, 1: int}|null
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public static function parseReference(string $reference): ?array {
+		if (preg_match('#^(\d+)/(\d+)$#', trim($reference), $match) !== 1) {
+			return null;
+		}
+
+		return [(int)$match[1], (int)$match[2]];
+	}//end parseReference()
+
+	/**
+	 * File one connected mail on a case.
+	 *
+	 * @param string $caseId    The case uuid.
+	 * @param string $reference The linked mail id, `<accountId>/<messageId>`.
+	 * @param string $userId    The person who connected it.
+	 *
+	 * @return array{filed: bool, files: int, reason: string}
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public function fileOnCase(string $caseId, string $reference, string $userId): array {
+		$ids = self::parseReference(reference: $reference);
+		if ($ids === null || $caseId === '' || $userId === '') {
+			return ['filed' => false, 'files' => 0, 'reason' => 'not a mail reference'];
+		}
+
+		try {
+			$message = $this->mail->connectedMessage(userId: $userId, accountId: $ids[0], messageId: $ids[1]);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: a connected mail could not be read from Mail, so it is not filed',
+				['case' => $caseId, 'mail' => $reference, 'error' => $e->getMessage()]
+			);
+			return ['filed' => false, 'files' => 0, 'reason' => 'Mail could not read the message'];
+		}
+
+		if ($message === null) {
+			return ['filed' => false, 'files' => 0, 'reason' => 'the message is not readable as the person who connected it'];
+		}
+
+		return ['filed' => true, 'files' => $this->storeFiles(caseId: $caseId, message: $message), 'reason' => ''];
+	}//end fileOnCase()
+
+	/**
+	 * Write the message and its attachments as incoming documents of the case.
+	 *
+	 * @param string               $caseId  The case uuid.
+	 * @param array<string, mixed> $message The message the gateway read.
+	 *
+	 * @return integer How many documents were written.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	private function storeFiles(string $caseId, array $message): int {
+		$common = [
+			'direction' => 'incoming',
+			'keywords' => ['email'],
+			'creatiedatum' => self::day(sentAt: $message['sentAt']),
+		];
+		$sender = $this->correspondents->partyHolding(caseId: $caseId, address: self::address(header: $message['from']));
+		if ($sender !== '') {
+			$common['sender'] = $sender;
+		}
+
+		$files = [];
+		if ($message['source'] !== '') {
+			$files[] = $this->messageFile(message: $message);
+		}
+
+		foreach ($message['attachments'] as $index => $attachment) {
+			$files[] = $this->attachmentFile(attachment: $attachment, index: $index, subject: $message['subject']);
+		}
+
+		$stored = 0;
+		foreach ($files as [$name, $content, $metadata]) {
+			try {
+				$this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $content, metadata: array_merge($common, $metadata));
+				$stored++;
+			} catch (Throwable $e) {
+				$this->logger->warning(
+					'Dossiq: a file of a connected mail could not be filed on its case',
+					['case' => $caseId, 'file' => $name, 'error' => $e->getMessage()]
+				);
+			}
+		}
+
+		return $stored;
+	}//end storeFiles()
+
+	/**
+	 * The message itself as a document: its name, bytes and metadata.
+	 *
+	 * @param array<string, mixed> $message The message the gateway read.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	private function messageFile(array $message): array {
+		$name  = self::fileName(name: $message['subject'], fallback: 'mail', extension: 'eml');
+		$title = $message['subject'];
+		if ($title === '') {
+			$title = $name;
+		}
+
+		return [
+			$name,
+			$message['source'],
+			[
+				'title' => $title,
+				'format' => 'message/rfc822',
+				'description' => $message['from'],
+				'informatieobjecttype' => $this->type(name: self::MESSAGE_TYPE),
+			],
+		];
+	}//end messageFile()
+
+	/**
+	 * One attachment as a document: its name, bytes and metadata.
+	 *
+	 * @param array<string, string> $attachment The attachment: name, mimeType, content.
+	 * @param integer               $index      Its position, for a name when it has none.
+	 * @param string                $subject    The message's subject, as the description.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	private function attachmentFile(array $attachment, int $index, string $subject): array {
+		$name   = self::fileName(name: $attachment['name'], fallback: 'attachment-' . ($index + 1), extension: '');
+		$format = $attachment['mimeType'];
+		if ($format === '') {
+			$format = 'application/octet-stream';
+		}
+
+		return [
+			$name,
+			$attachment['content'],
+			[
+				'title' => $name,
+				'format' => $format,
+				'description' => $subject,
+				'informatieobjecttype' => $this->type(name: self::ATTACHMENT_TYPE),
+			],
+		];
+	}//end attachmentFile()
+
+	/**
+	 * The catalogue row of a document type name, or the name when the catalogue has none.
+	 *
+	 * @param string $name The type name.
+	 *
+	 * @return string The type reference.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	private function type(string $name): string {
+		$type = $this->types->resolve(name: $name);
+		if ($type === '') {
+			return $name;
+		}
+
+		return $type;
+	}//end type()
+
+	/**
+	 * The day a message was sent, today when it carries no date.
+	 *
+	 * @param string $sentAt The sent time, ISO 8601, or ''.
+	 *
+	 * @return string The day, `Y-m-d`.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	private static function day(string $sentAt): string {
+		$time = strtotime($sentAt);
+		if ($sentAt === '' || $time === false) {
+			return date('Y-m-d');
+		}
+
+		return gmdate('Y-m-d', $time);
+	}//end day()
+
+	/**
+	 * The bare address in a From header, or the header itself when it holds none.
+	 *
+	 * @param string $header The header value, such as `Jan <jan@example.nl>`.
+	 *
+	 * @return string The address.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public static function address(string $header): string {
+		if (preg_match('/<([^<>@\s]+@[^<>\s]+)>/', $header, $match) === 1) {
+			return $match[1];
+		}
+
+		return trim($header);
+	}//end address()
+
+	/**
+	 * A file name safe for a folder: no path separators or control characters, never empty.
+	 *
+	 * @param string $name      The name the mail gives.
+	 * @param string $fallback  The name when it gives none.
+	 * @param string $extension An extension to add, '' to keep the name's own.
+	 *
+	 * @return string The file name.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public static function fileName(string $name, string $fallback, string $extension): string {
+		$clean = trim((string)preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $name), " .\t");
+		$clean = trim((string)preg_replace('/\s+/u', ' ', $clean));
+		if ($clean === '') {
+			$clean = $fallback;
+		}
+
+		$clean = mb_substr($clean, 0, self::NAME_LENGTH);
+		if ($extension === '') {
+			return $clean;
+		}
+
+		return $clean . '.' . $extension;
+	}//end fileName()
+}//end class
