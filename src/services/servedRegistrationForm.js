@@ -4,8 +4,9 @@
  * buildiq answers the app-local leaf `buildiq-registration-form` on the case
  * type object (OpenRegister's integration route); dossiq asks, buildiq never
  * writes the case. The desk asks as the signed-in handler with the
- * `employee` audience and the `balie` channel; the channel's own forms come
- * first, so `items[0]` is the one this create files under.
+ * `internal` audience (buildiq's form audiences are `client`, `internal` and
+ * `supplier`; REQ-OBRF-006) and the `balie` channel; the channel's own forms
+ * come first, so `items[0]` is the one this create files under.
  *
  * A channel is a value of the case's own `intakeChannel` enum: buildiq checks
  * a form's channel against the property its `channelProperty` names, so the
@@ -52,7 +53,7 @@ export const INTAKE_CHANNELS = Object.freeze(['manual', 'balie', 'phone', 'email
 export const DEFAULT_INTAKE_CHANNEL = 'manual'
 
 /** Who asks from the desk, and on which channel. */
-export const DESK_ASK = Object.freeze({ audience: 'employee', channel: 'balie' })
+export const DESK_ASK = Object.freeze({ audience: 'internal', channel: 'balie' })
 
 /**
  * The form buildiq serves for a case type on a channel.

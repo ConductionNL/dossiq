@@ -12,7 +12,7 @@ button.
   action "Create account". It opens `CnActionDialog` with the contact person's name and an e-mail
   address and posts to portaliq's `POST /apps/portaliq/api/accounts/for-object`
   (portaliq#3323, `account-for-a-register-object`) with the organisation as the object
-  (`dossiq`/`kvkCompany`), audience `supplier` and the claim `kvkNumber`. The dialog shows
+  (`dossiq`/`kvkCompany`) and the claim `kvkNumber`; the audience is the portal's own business audience (portaliq `object-account-takes-the-portal-business-audience`). The dialog shows
   portaliq's answer (the login name and, for a new user, the initial password).
 - The action shows only when portaliq is installed AND answers `available` on
   `GET /apps/portaliq/api/accounts/for-object`, which needs portaliq's setting
