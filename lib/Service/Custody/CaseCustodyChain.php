@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,6 +75,8 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * @param CaseDateNormaliser $dates        The one class that may resolve a time zone. A holding
 	 *                                         is a case date, so the chain reads and writes its
 	 *                                         moments through it rather than parsing them here.
+	 * @param IUserSession|null $userSession   Whether anybody is signed in; with nobody, the
+	 *                                         opening holding is written without RBAC.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
@@ -81,6 +84,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -271,7 +275,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			return null;
 		}
 
-		return $this->write(holding: $move->openHolding(from: $this->moment(candidate: $move->movedAt), sequence: 1), uuid: null);
+		return $this->writeOpening(holding: $move->openHolding(from: $this->moment(candidate: $move->movedAt), sequence: 1));
 	}//end beginCase()
 
 	/**
@@ -377,10 +381,63 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 * @throws RefusedException When it could not be stored.
 	 */
 	private function write(array $holding, ?string $uuid): array {
+		return $this->stored(
+			holding: $holding,
+			save: fn (array $clean): ?array => $this->saveHolding(holding: $clean, uuid: $uuid)
+		);
+	}//end write()
+
+	/**
+	 * Store a case's opening holding.
+	 *
+	 * With nobody signed in, as when a resident files a case on the portal and
+	 * it is saved inside OpenRegister's anonymous evaluation scope, the holding
+	 * is the app's own record and is written without RBAC; a signed-in caller
+	 * writes it with their own rights.
+	 *
+	 * @param array<string, mixed> $holding The opening holding.
+	 *
+	 * @return array<string, mixed> The stored holding.
+	 *
+	 * @throws RefusedException When it could not be stored.
+	 *
+	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 */
+	private function writeOpening(array $holding): array {
+		if ($this->userSession === null || $this->userSession->getUser() !== null) {
+			return $this->write(holding: $holding, uuid: null);
+		}
+
+		return $this->stored(
+			holding: $holding,
+			save: function (array $clean): ?array {
+				[$objectService, $register] = $this->dossierRegister()->context();
+
+				return $this->saveObjectAsArrayUnscoped(
+					objectService: $objectService,
+					register: $register,
+					schema: $this->dossierRegister()->schema(key: 'case_custody_schema'),
+					object: $clean,
+				);
+			}
+		);
+	}//end writeOpening()
+
+	/**
+	 * Run a holding's save, without its identifiers, and refuse when nothing was stored.
+	 *
+	 * @param array<string, mixed> $holding The holding.
+	 * @param callable             $save    Stores the cleaned holding and returns it, or null.
+	 *
+	 * @return array<string, mixed> The stored holding.
+	 *
+	 * @throws RefusedException When it could not be stored.
+	 */
+	private function stored(array $holding, callable $save): array {
 		unset($holding['@self'], $holding['id'], $holding['uuid']);
 
 		try {
-			$saved = $this->saveHolding(holding: $holding, uuid: $uuid);
+			$saved = $save($holding);
 		} catch (Throwable $e) {
 			throw $this->unwritable(previous: $e);
 		}
@@ -390,7 +447,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 		}
 
 		return $saved;
-	}//end write()
+	}//end stored()
 
 	/**
 	 * Save a holding in the custody schema.
