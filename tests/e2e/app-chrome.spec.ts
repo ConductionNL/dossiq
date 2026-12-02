@@ -46,6 +46,11 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(footer).toBeAttached({ timeout: 15_000 })
 
 		const rows = footer.locator('li')
+		// The list is attached before its rows are drawn; reading the texts at
+		// once read an empty list under load.
+		await expect(rows.filter({ hasText: /roadmap/i }).first()).toBeVisible({
+			timeout: 15_000,
+		})
 		const texts = (await rows.allInnerTexts())
 			.map((t) => t.trim())
 			.filter(Boolean)
@@ -84,10 +89,11 @@ test.describe('app chrome (ADR-114)', () => {
 
 		// Named individually rather than counted: a count assertion reds on
 		// ADDING a report, passes on a swap, and never names what went missing.
+		// The labels are board DqRapportages' words (src/manifest.json, 23 Nov).
 		for (const label of [
-			'Processing time',
-			'Deadline monitoring',
-			'Process mining',
+			'Lead time',
+			'Deadlines',
+			'Process analysis',
 		]) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible(
 				{ timeout: 15_000 },
@@ -168,12 +174,13 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(page.locator('.cn-features-and-roadmap-view')).toBeVisible({
 			timeout: 30_000,
 		})
-		await expect(page.locator('.cn-features-tab__card').first()).toBeVisible({
+		// CnFeaturesBoard draws each feature as a row or a card, both tagged
+		// `cn-features-board-feature`.
+		const features = page.locator('[data-testid="cn-features-board-feature"]')
+		await expect(features.first()).toBeVisible({
 			timeout: 15_000,
 		})
-		expect(await page.locator('.cn-features-tab__card').count()).toBeGreaterThan(
-			5,
-		)
+		expect(await features.count()).toBeGreaterThan(5)
 	})
 
 	// @e2e openspec/specs/features-roadmap/spec.md#the-comparison-is-one-link-away
