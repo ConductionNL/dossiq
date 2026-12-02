@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Support\PageAssets;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\Util;
 
 /**
  * Loads the small script that offers dossiq's New case dialog on Mail's page.
@@ -46,14 +46,12 @@ class MailCreateDialogListener implements IEventListener {
 	/**
 	 * Add the script to Mail's logged-in page.
 	 *
-	 * Guarded on the server's script pipeline: `Util::addScript` reaches into
+	 * Guarded on the server's script pipeline: `Util::addScript` (through `PageAssets`) reaches into
 	 * `OC\AppScriptDependency`, which a unit test process does not autoload.
 	 *
 	 * @param Event $event The event.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 *
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
 	 */
@@ -64,8 +62,9 @@ class MailCreateDialogListener implements IEventListener {
 			return;
 		}
 
-		Util::addTranslations(application: AppIdentity::APP_ID);
-		Util::addScript(application: AppIdentity::APP_ID, file: AppIdentity::APP_ID.'-mail-create-dialog');
+		$assets = new PageAssets();
+		$assets->addTranslations(application: AppIdentity::APP_ID);
+		$assets->addScript(application: AppIdentity::APP_ID, file: AppIdentity::APP_ID.'-mail-create-dialog');
 	}//end handle()
 
 	/**

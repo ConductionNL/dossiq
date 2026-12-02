@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCA\Dossiq\Service\People\CoApplicantSeat;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,7 +71,7 @@ class CoApplicantSeatListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-named-on-the-portal-is-seated-on-the-case-req-portal-032
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$case = $this->receipt->receivedObject(event: $event, for: self::class);

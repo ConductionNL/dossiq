@@ -1917,7 +1917,11 @@
                     },
                     "caseMovedForItsFollowers": {
                         "trigger": {
-                            "type": "transition"
+                            "type": "updated",
+                            "condition": {
+                                "field": "status",
+                                "operator": "changed"
+                            }
                         },
                         "enabled": true,
                         "channels": [
@@ -1935,11 +1939,11 @@
                             "nl": "Zaak \"{{title}}\" is van status veranderd",
                             "en": "Case \"{{title}}\" moved to another status"
                         },
-                        "x-notes": "case-followers, row 13.18. What a follower actually hears. `{\"watchers\": true}` names a subscription list rather than a value to look up, which is why it carries no `kind`; NotificationRecipientResolver normalises it to the `watchers` kind and resolves the list at DISPATCH time, dropping anyone who has since lost read on the case. So this rule cannot leak a sensitive case to a colleague whose group changed, and dossiq dispatches nothing of its own. The trigger is `transition` and not `updated`: ObjectTransitionedEvent fires when the status engine moves the case, where `updated` fires on every save, and a follower who hears about every field edit stops reading the ones that matter. The recipients are the watchers ALONE. The handler and the team already hear through their own rules, and a second rule addressing them would arrive as a second notification about one move. The subject deliberately names no status: a case status reaches this template as the stored value rather than the label an administrator gave it, and a notification reading \"moved to 7f3a-...\" is worse than one that says to go and look."
+                        "x-notes": "case-followers, row 13.18. What a follower actually hears. `{\"watchers\": true}` names a subscription list rather than a value to look up, which is why it carries no `kind`; NotificationRecipientResolver normalises it to the `watchers` kind and resolves the list at DISPATCH time, dropping anyone who has since lost read on the case. So this rule cannot leak a sensitive case to a colleague whose group changed, and dossiq dispatches nothing of its own. The trigger is `updated` with the condition that `status` changed, so a follower hears about a move and not about every field edit, which they would stop reading. It used to be `transition`, and that never fired: OpenRegister raises ObjectTransitionedEvent only from its own lifecycle TransitionEngine, while dossiq's status engine, the admin free-form move, the ending acts and a reopen all move the case with a save. The status condition catches all four. The recipients are the watchers ALONE. The handler and the team already hear through their own rules, and a second rule addressing them would arrive as a second notification about one move. The subject deliberately names no status: a case status reaches this template as the stored value rather than the label an administrator gave it, and a notification reading \"moved to 7f3a-...\" is worse than one that says to go and look."
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.3",
+                "version": "1.54.4",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {

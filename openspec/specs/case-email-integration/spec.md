@@ -481,3 +481,68 @@ never `behandelaar`.
 - **WHEN** the variable catalogue is read
 - **THEN** it SHALL contain `handler`
 - **AND** it SHALL NOT contain `behandelaar`
+
+### Requirement: A mail connected to a case from Nextcloud Mail is filed on it
+
+When a save adds a mail to a case's linked mail ids (OpenRegister's Mail panel
+connects a mail as `<accountId>/<messageId>`), dossiq SHALL file that mail on
+the case after the save: the message itself as an `.eml` document of type
+`E-mail` and each attachment as a document of type `Bijlage`, both incoming,
+each with its file in the case's folder and its join to the case. The sender
+SHALL be the documents' correspondent when a party of the case holds that
+address. The message SHALL be read as the person who connected it, from their
+own account, message and folder only. Filing SHALL NOT block or undo the
+connection, and a mail the case already had SHALL NOT be filed again.
+
+#### Scenario: A handler files a mail with its attachment on an existing case
+
+- **GIVEN** a mail "Aanvulling op mijn vergunningaanvraag" with the attachment bouwtekening.pdf in the handler's own Mail account
+- **AND** case 2026-4836 the handler may update
+- **WHEN** the handler connects the mail to the case from the Mail panel
+- **THEN** the case's dossier SHALL list "Aanvulling op mijn vergunningaanvraag.eml" as an incoming `E-mail`
+- **AND** it SHALL list "bouwtekening.pdf" as an incoming `Bijlage`
+
+#### Scenario: A case made from a mail holds the mail once
+
+- **GIVEN** a mail with the attachment bouwtekening.pdf in the handler's own Mail account
+- **WHEN** the handler makes a case from it with "+ New case from this mail" in the Mail panel
+- **THEN** the panel SHALL connect the mail to the new case
+- **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
+
+#### Scenario: Somebody else's mail files nothing
+@e2e exclude an authorization branch below the UI; covered by ConnectedMailFilingTest::testAMailThePersonMayNotReadFilesNothing and ::testTheReaderReadsOnlyThePersonsOwnMail
+
+- **GIVEN** a reference naming a mail account or message that is not the signed-in person's
+- **WHEN** it is connected to a case
+- **THEN** no document SHALL be written on the case
+
+#### Scenario: A mail already on the case is not filed again
+@e2e exclude a save-diff branch; covered by CaseMailConnectedListenerTest::testNothingElseIsFiled
+
+- **GIVEN** a case that already carries mail `7/42`
+- **WHEN** the case is saved again with the same mail ids
+- **THEN** nothing SHALL be filed
+
+### Requirement: An accepted inbound mail is filed on its case as the message itself
+
+When the shared-mailbox intake accepts a message for a case, the system SHALL file the message's raw source on that
+case as an incoming document of type `E-mail` named after its subject (`<subject>.eml`, format `message/rfc822`), with
+the party holding the From address as its sender, through the same writer the Documents tab uses. The `caseDocument`
+row the archive keeps SHALL link that document. A message without a source SHALL write no `caseDocument` row.
+
+@e2e exclude The intake is a headless background job reading a live IMAP mailbox; covered by PHPUnit and the live
+task of the archived change 2026-12-02-inbound-mail-files-the-message-on-its-case.
+
+#### Scenario: a reply naming its case lands in the dossier
+
+- **GIVEN** a case `2026-000142` and a message in the intake mailbox with subject `Re: [ZAAK-2026-000142] Aanvulling`
+- **WHEN** `InboundEmailJob` runs and accepts the message for that case
+- **THEN** the case's dossier SHALL list `Re [ZAAK-2026-000142] Aanvulling.eml` as an incoming `E-mail` document
+- **AND** the archive's `caseDocument` row for the message SHALL name that document
+
+#### Scenario: a message without its source writes nothing the schema refuses
+
+- **GIVEN** the Mail app returns no source for an accepted message
+- **WHEN** the archive files it
+- **THEN** no `caseDocument` row SHALL be written, a warning SHALL be logged and the archive SHALL answer `pdfStatus: skipped`
+

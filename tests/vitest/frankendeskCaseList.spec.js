@@ -79,6 +79,11 @@ describe('the frankendesk example set\'s overlay', () => {
 		expect(segmentFiltersLabel).toBe('Whose cases')
 	})
 
+	it('draws the state tabs as underlined tabs on a row of their own above the switch', () => {
+		expect(view().overrides.quickFilterStyle).toBe('tabs')
+		expect(view().overrides.quickFilterPlacement).toBe('row')
+	})
+
 	it('draws the case type select after the segment switch, over the case types by title', () => {
 		expect(view().overrides.filterSelects).toEqual([
 			{ field: 'caseType', label: 'Case type', source: { register: 'dossiq', schema: 'caseType', labelField: 'title' } },

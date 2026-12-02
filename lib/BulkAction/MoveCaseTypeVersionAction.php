@@ -56,12 +56,6 @@ use Throwable;
  * unauditable afterwards.
  *
  * @spec openspec/specs/zaaktype-versioning/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `BulkActionResult` is a value object
- * whose constructor is PRIVATE: `applied()`, `skipped()`, `refused()` and
- * `failed()` are its only constructors, and they are static by OpenRegister's
- * design so the four outcomes read as four named things rather than as four
- * flags. There is no instance to call, so the rule cannot be satisfied here.
  */
 class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 
@@ -215,9 +209,9 @@ class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 
 			return $this->commitMove(caseId: $caseId, target: $target, reason: $reason, actor: $step->actor);
 		} catch (RefusedException $e) {
-			return BulkActionResult::refused(rule: $e->getSentence());
+			return $this->outcome()->refused(rule: $e->getSentence());
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}//end try
 	}//end attempt()
 
@@ -239,7 +233,7 @@ class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 			actorUid: $this->uidOf(actor: $actor),
 		);
 
-		return BulkActionResult::applied();
+		return $this->outcome()->applied();
 	}//end commitMove()
 
 	/**
@@ -257,12 +251,12 @@ class MoveCaseTypeVersionAction implements StepBulkActionInterface {
 	private function rehearse(string $caseId, string $target): BulkActionResult {
 		$preview = $this->move->preview(caseId: $caseId, targetCaseTypeId: $target);
 		if ($preview['canMove'] === true) {
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		}
 
 		$refusals = $preview['refusals'];
 
-		return BulkActionResult::refused(
+		return $this->outcome()->refused(
 			rule: (string)($refusals[0] ?? 'This case cannot move to that version.')
 		);
 	}//end rehearse()

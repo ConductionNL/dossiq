@@ -422,6 +422,32 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	}//end attachments()
 
 	/**
+	 * One message a person connected to a case, read as that person.
+	 *
+	 * @param string  $userId    The person who connected it.
+	 * @param integer $accountId The mail account.
+	 * @param integer $messageId Mail's own message id.
+	 *
+	 * @return array<string, mixed>|null The message, or null when it is not theirs or Mail is absent.
+	 *
+	 * @throws \Throwable When Mail cannot find or read the message.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
+		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getMailAttachments');
+		if ($call === null || $userId === '') {
+			return null;
+		}
+
+		return $this->calls->connected(
+			call: $call,
+			clientFactory: fn (): ?object => $this->services->service(name: self::IMAP_CLIENT_FACTORY),
+			wanted: [$userId, $accountId, $messageId]
+		);
+	}//end connectedMessage()
+
+	/**
 	 * Unpack a Mail synchronisation event into normalised message rows.
 	 *
 	 * @param object $event The dispatched event.

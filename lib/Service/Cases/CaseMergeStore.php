@@ -104,17 +104,30 @@ class CaseMergeStore {
 	}//end readCase()
 
 	/**
-	 * Write a few fields onto a case.
+	 * Write a few fields onto a case, as the system.
+	 *
+	 * What a merge writes on a case (`mergedInto`, `mergeRelinked`) is
+	 * declared `readOnly` on the case schema: no client may write it, and
+	 * OpenRegister refuses a readOnly change outside a system operation
+	 * ("Cannot modify readOnly properties"). This store is their writer, and
+	 * every value is one CaseMergeService computed, never request data.
 	 *
 	 * @param string               $caseId  The case uuid.
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return bool True when the write landed.
 	 *
-	 * @spec openspec/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
 	public function patchCase(string $caseId, array $changes): bool {
-		return $this->patchRow(schemaId: $this->caseSchemaId(), id: $caseId, changes: $changes);
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->registerId();
+		$schemaId = $this->caseSchemaId();
+		if ($objectService === null || $register === '' || $schemaId === '') {
+			return false;
+		}
+
+		return $this->patchedAsSystem(row: [$objectService, $register, $schemaId, $caseId], changes: $changes);
 	}//end patchCase()
 
 	/**
@@ -148,21 +161,65 @@ class CaseMergeStore {
 	 */
 	private function patched(array $row, array $changes): bool {
 		[$objectService, $register, $schemaId, $id] = $row;
-		try {
-			return $this->patchObjectAsArray(
+
+		return $this->landed(
+			id: $id,
+			write: fn (): ?array => $this->patchObjectAsArray(
 				objectService: $objectService,
 				register: $register,
 				schema: $schemaId,
 				id: $id,
 				changes: $changes
-			) !== null;
+			)
+		);
+	}//end patched()
+
+	/**
+	 * Write the fields onto the row as a system operation, logging a refused write.
+	 *
+	 * For fields the schema declares readOnly, which OpenRegister refuses
+	 * outside a system operation.
+	 *
+	 * @param array{0: object, 1: string, 2: string, 3: string} $row     The object service, the register id, the schema id and the row uuid.
+	 * @param array<string, mixed>                               $changes The fields to write.
+	 *
+	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
+	 */
+	private function patchedAsSystem(array $row, array $changes): bool {
+		[$objectService, $register, $schemaId, $id] = $row;
+
+		return $this->landed(
+			id: $id,
+			write: fn (): ?array => $this->patchObjectAsSystem(
+				source: [$objectService, $register, $schemaId],
+				id: $id,
+				changes: $changes
+			)
+		);
+	}//end patchedAsSystem()
+
+	/**
+	 * Whether a write landed, logging a refused one.
+	 *
+	 * @param string                       $id    The row uuid, for the log.
+	 * @param callable(): (array|null)     $write The write.
+	 *
+	 * @return bool True when the write answered a stored row.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
+	 */
+	private function landed(string $id, callable $write): bool {
+		try {
+			return $write() !== null;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: a merge write on "' . $id . '" failed: ' . $e->getMessage()
 			);
 			return false;
 		}
-	}//end patched()
+	}//end landed()
 
 	/**
 	 * Every row of a schema that points at one case.

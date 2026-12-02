@@ -120,6 +120,7 @@ const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseTyp
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
 const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
 const CaseTypePartyKindsWidget = lazyComponent(() => import('./components/caseType/CaseTypePartyKindsWidget.vue'), 'CaseTypePartyKindsWidget')
+const CaseTypeDecisionsWidget = lazyComponent(() => import('./components/caseType/CaseTypeDecisionsWidget.vue'), 'CaseTypeDecisionsWidget')
 const CaseTypePortalWidget = lazyComponent(() => import('./components/caseType/CaseTypePortalWidget.vue'), 'CaseTypePortalWidget')
 const CaseTypeRulesWidget = lazyComponent(() => import('./components/caseType/CaseTypeRulesWidget.vue'), 'CaseTypeRulesWidget')
 const CaseTypeTranslationsWidget = lazyComponent(() => import('./components/caseType/CaseTypeTranslationsWidget.vue'), 'CaseTypeTranslationsWidget')
@@ -564,6 +565,15 @@ const registry = {
 		component: CaseTypePartyKindsWidget,
 		...PANEL_WIDGET_META,
 		_note: "CaseTypeDetail: the Partijsoorten section. Lists pipelinq's kinds with the accepted ones first in declared order, moves them up and down, and saves the declaration to pipelinq. Without pipelinq it lists dossiq's own three read only and says nothing can be saved.",
+	},
+
+	// @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	CaseTypeDecisionsWidget: {
+		// @custom-widget-ratchet exclude the engines on offer are the ones filinq reports at its own endpoint, and decisionDocuments is a map keyed by kind of decision that a declared data card cannot edit per entry
+		kind: 'widget',
+		component: CaseTypeDecisionsWidget,
+		...PANEL_WIDGET_META,
+		_note: 'CaseTypeDetail: the Decisions section. Per kind in the case type\'s decisionDocuments, the template and the engine that renders it, chosen from what filinq reports (filinq and each active integriq document vendor). Without filinq only filinq and the stored engines are offered.',
 	},
 
 	CasePublishDialog: {

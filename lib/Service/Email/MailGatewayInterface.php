@@ -200,4 +200,24 @@ interface MailGatewayInterface {
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 */
 	public function sendMessage(int $accountId, array $message): array;
+	/**
+	 * One message a person connected to a case, read as that person.
+	 *
+	 * Null when the account is not theirs, the message is not in that
+	 * account's folders, or the mail app is absent: a request naming
+	 * somebody else's mail reads nothing. A lookup the mail app refuses or
+	 * cannot run throws.
+	 *
+	 * @param string  $userId    The person who connected it.
+	 * @param integer $accountId The mail account.
+	 * @param integer $messageId The mail app's own message id.
+	 *
+	 * @return array<string, mixed>|null `subject`, `from`, `to`, `sentAt`, `messageId`, `source`, and
+	 *         `attachments` (each `name`, `mimeType`, `content`); null when not theirs.
+	 *
+	 * @throws \Throwable When the mail app cannot find or read the message.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array;
 }//end interface

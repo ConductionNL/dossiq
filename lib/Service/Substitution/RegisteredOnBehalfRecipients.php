@@ -36,6 +36,7 @@ namespace OCA\Dossiq\Service\Substitution;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface;
+use Override;
 
 /**
  * The absentee of a substitution somebody else registered.
@@ -54,10 +55,9 @@ final class RegisteredOnBehalfRecipients implements RecipientResolverInterface {
 	 *
 	 * @return array<int, string> The absentee's user id, or nobody.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The context is part of the interface.
-	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#scenario-coordinator-registers-a-substitution-on-behalf-of-an-absent-handler
 	 */
+	#[Override]
 	public function resolve(ObjectEntity $object, array $context): array {
 		$data      = $object->getObject();
 		$absentee  = trim((string)($data['absentee'] ?? ''));
