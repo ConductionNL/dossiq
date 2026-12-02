@@ -129,6 +129,7 @@
         "Actor type",
         "Override",
         "{identifier}",
+        "{statusLabel}",
         "{subject.title}",
         "{subject}",
         "initiatorDisplayName",

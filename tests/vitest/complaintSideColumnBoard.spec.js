@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board DqComplaints draws a complaint's side column as Termijn and Wie
- * (Klager, Behandelaar, Klachtencoördinator). The complaint case type lists
- * those two cards, and the Who card shows on any case whose type lists it,
- * not only on social-domain cases.
+ * Board DqComplaints draws a complaint's side column as Termijn, Wie
+ * (Klager, Behandelaar, Klachtencoördinator) and Gerelateerd. The complaint
+ * case type lists those three cards, and the Who and Related cards show on any
+ * case whose type lists them, not only on social-domain cases.
  *
  * @spec openspec/changes/complaints-are-a-case-type/tasks.md
  */
@@ -22,13 +22,23 @@ const complaintType = readJson('lib', 'Settings', 'dossiq_register.json').compon
 	.find((row) => row['@self']?.schema === 'caseType' && row.identifier === 'klacht-behandeling')
 
 describe('DqComplaints side column', () => {
-	it('lists Termijn and Wie for a complaint, both cards of the side column', () => {
-		expect(complaintType.sideCards).toEqual(['case-tile-deadline', 'side-social-people'])
+	it('lists Termijn, Wie and Gerelateerd for a complaint, all cards of the side column', () => {
+		expect(complaintType.sideCards).toEqual(['case-tile-deadline', 'side-social-people', 'side-related-cases'])
 		complaintType.sideCards.forEach((id) => expect(sideIds).toContain(id))
 	})
 
 	it('shows Who on any case whose type lists it', () => {
 		const who = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-social-people')
 		expect(who.visibleWhen.any).toContainEqual({ field: '@context.caseType.sideCards', op: 'contains', value: 'side-social-people' })
+	})
+
+	it('shows Related only on a case whose type lists it, with Escalate to a case under its rows', () => {
+		const related = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-related-cases')
+		expect(related.visibleWhen).toEqual({ field: '@context.caseType.sideCards', op: 'contains', value: 'side-related-cases' })
+		expect(related.content.endpointSource.url).toBe('/apps/dossiq/api/cases/@objectId/relations')
+		const escalate = related.content.footerAction
+		expect(escalate.label).toBe('Escalate to a case')
+		expect(escalate.props.config.confirm.request).toEqual({ method: 'POST', url: '/apps/dossiq/api/cases/@objectId/related-case' })
+		expect(escalate.props.config.fields.map((field) => field.field)).toEqual(['caseType', 'title'])
 	})
 })
