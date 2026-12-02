@@ -622,6 +622,8 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -1678,7 +1680,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -1698,6 +1702,13 @@
                         "limit": 3,
                         "label": "Nieuwe berichten",
                         "display": "list"
+                    },
+                    {
+                        "type": "inbox",
+                        "collection": "berichten",
+                        "limit": 5,
+                        "label": "Recent",
+                        "display": "recent"
                     }
                 ]
             },
@@ -2081,6 +2092,8 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -3137,7 +3150,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -3157,6 +3172,13 @@
                         "limit": 3,
                         "label": "Nieuwe berichten",
                         "display": "list"
+                    },
+                    {
+                        "type": "inbox",
+                        "collection": "berichten",
+                        "limit": 5,
+                        "label": "Recent",
+                        "display": "recent"
                     }
                 ]
             },
@@ -3540,6 +3562,8 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -4596,7 +4620,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -4616,6 +4642,13 @@
                         "limit": 3,
                         "label": "Nieuwe berichten",
                         "display": "list"
+                    },
+                    {
+                        "type": "inbox",
+                        "collection": "berichten",
+                        "limit": 5,
+                        "label": "Recent",
+                        "display": "recent"
                     }
                 ]
             },

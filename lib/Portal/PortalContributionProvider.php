@@ -125,7 +125,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * and never read (portaliq#702). Each name must also be in the
 	 * `fields` whitelist below: portaliq projects before it maps. The files a
 	 * handler attaches to a message are listed and downloadable for the
-	 * resident who received it (`filesDownload`).
+	 * resident who received it (`filesDownload`); a message links its case (`recordField`).
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
 	 */
@@ -152,6 +152,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			'attachments' => 'attachments',
 		],
 		'filesDownload' => true,
+		'recordField' => 'caseId',
+		'recordCollection' => 'mijnZaken',
 	];
 
 	/**

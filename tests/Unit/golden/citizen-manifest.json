@@ -846,6 +846,8 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -2415,6 +2417,8 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -3919,6 +3923,8 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
