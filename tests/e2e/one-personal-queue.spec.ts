@@ -315,10 +315,18 @@ test.describe('One personal queue', () => {
 			.getByTestId('cn-action-dialog-field-title')
 			.locator('input')
 			.fill(`${RUN_PREFIX} call the applicant back`)
+		// Tomorrow at nine, never a fixed date: the queue lists a planned item
+		// from now to the agenda horizon (PersonalAgendaItemService::upcomingFor
+		// reads the calendar from the current moment), so a date that has
+		// passed is planned, answered "Done", and never reaches the group.
+		// The fixed 2026-12-01 went stale on 2 Dec 2026.
+		const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+		const pad = (n: number) => String(n).padStart(2, '0')
+		const startsAt = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T09:00`
 		await dialog
 			.getByTestId('cn-action-dialog-field-startsAt')
 			.locator('input')
-			.fill('2026-12-01T09:00')
+			.fill(startsAt)
 		await dialog.getByRole('button', { name: /schedule it|plan it|plan het in|inplannen/i }).click()
 
 		await expect(page.getByTestId('cn-work-queue-group-planned-items')).toBeVisible(
