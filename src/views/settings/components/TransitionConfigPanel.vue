@@ -473,7 +473,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use './_configPanel.scss' as panel;
+@use './configPanel.scss' as panel;
 
 @include panel.config-panel(transition-config-panel, 400px);
 

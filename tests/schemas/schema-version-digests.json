@@ -911,6 +911,10 @@
         "version": "1.8.0",
         "digest": "246ca7d38a8c946fe5e81190e023190abc57eba78527cca430bf32ab00ff9c04"
     },
+    "lib/Settings/register.d/25-unregistered-organisation.json::unregisteredOrganisation": {
+        "version": "1.0.0",
+        "digest": "91ecc3355bd93762e51fb3f44646161d812b859cd117b0998d171c346c57bd63"
+    },
     "lib/Settings/register.d/30-beschikking.json::beschikking": {
         "version": "1.2.0",
         "digest": "329e9dff1c44db3345bc05096cc589c1bd935176dadc5cc6e82e174b0949100e"

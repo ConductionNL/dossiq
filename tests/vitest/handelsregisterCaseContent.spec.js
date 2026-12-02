@@ -6,7 +6,7 @@
  * steps and guard on the ID check, the annual accounts walk the board's five
  * steps with no decision step, and the demo cases carry what their next move needs.
  *
- * @spec openspec/changes/handelsregister-case-content-as-drawn/specs/case-type-packages/spec.md
+ * @spec openspec/specs/case-type-packages/spec.md
  */
 
 import fs from 'fs'

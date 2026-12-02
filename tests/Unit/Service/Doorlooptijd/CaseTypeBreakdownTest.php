@@ -148,6 +148,31 @@ final class CaseTypeBreakdownTest extends TestCase {
 	}//end testBreakdownMeasuresWorkingHoursOnTheClock()
 
 	/**
+	 * With a closed-on-or-after date only the cases closed on or after it count,
+	 * so a long case closed long ago no longer sets the average.
+	 *
+	 * @return void
+	 */
+	public function testBreakdownCountsOnlyCasesClosedOnOrAfterTheDate(): void {
+		$cases = [
+			self::caseRow(caseType: 'ct-1', days: 182, start: '2025-01-03', end: '2025-07-04'),
+			self::caseRow(caseType: 'ct-2', days: 4, start: '2026-11-09', end: '2026-11-13'),
+			self::caseRow(caseType: 'ct-2', days: 2, start: '2026-11-02', end: '2026-11-02'),
+			self::caseRow(caseType: 'ct-2', days: 9, start: '2026-10-01', end: '2026-10-10'),
+		];
+
+		$all = (new CaseTypeThroughputCalculator())->computeCaseTypeBreakdown(cases: $cases, caseTypes: []);
+		$recent = (new CaseTypeThroughputCalculator())
+			->computeCaseTypeBreakdown(cases: $cases, caseTypes: [], closedOnOrAfter: '2026-11-02');
+
+		self::assertSame(expected: ['ct-1', 'ct-2'], actual: array_column($all, 'id'));
+		self::assertSame(
+			expected: [['id' => 'ct-2', 'title' => 'ct-2', 'avgDays' => 3, 'avgWorkingHours' => 24.0, 'count' => 2]],
+			actual: $recent
+		);
+	}//end testBreakdownCountsOnlyCasesClosedOnOrAfterTheDate()
+
+	/**
 	 * A closed case without a case type does not enter the within-norm shares.
 	 *
 	 * @return void

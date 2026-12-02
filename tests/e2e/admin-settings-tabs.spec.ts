@@ -30,12 +30,20 @@ test.describe('admin settings tabs in the fragment', () => {
 		await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'false')
 	})
 
-	test('opening another tab writes its id to the fragment without a new history entry', async ({ page }) => {
+	// nextcloud-vue's CnAdminSettingsShell writes each picked tab as a new
+	// history entry, so Back returns to the tab open before it (nextcloud-vue
+	// change admin-settings-tab-in-fragment, settings-board-look spec).
+	test('opening another tab writes its id to the fragment, and Back returns to the tab before it', async ({ page }) => {
 		await page.goto(`${SETTINGS}#general`, PAGE_LOAD)
+		const tabs = page.getByRole('tab')
+		await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
 		const before = await page.evaluate(() => window.history.length)
-		await page.getByRole('tab').nth(3).click()
+		await tabs.nth(3).click()
 		await expect(page).toHaveURL(/#mail$/)
-		expect(await page.evaluate(() => window.history.length)).toBe(before)
+		expect(await page.evaluate(() => window.history.length)).toBe(before + 1)
+		await page.goBack()
+		await expect(page).toHaveURL(/#general$/)
+		await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
 	})
 
 	test('an older ?tab= address lands on the fragment form', async ({ page }) => {
