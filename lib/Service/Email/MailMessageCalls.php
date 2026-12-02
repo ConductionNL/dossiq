@@ -170,4 +170,21 @@ final class MailMessageCalls {
 
 		return $this->values->attachmentRows(found: $found);
 	}//end attachments()
+
+	/**
+	 * A message a person connected to a case, read as that person.
+	 *
+	 * @param ThreadingLookup $call          The account and Mail's manager.
+	 * @param Closure         $clientFactory Resolves Mail's IMAP client factory: fn (): ?object.
+	 * @param array{0: string, 1: int, 2: int} $wanted The user id, the account id and Mail's message id.
+	 *
+	 * @return array<string, mixed>|null The message, or null when it is not theirs.
+	 *
+	 * @throws Throwable When Mail cannot find or read the message.
+	 *
+	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 */
+	public function connected(ThreadingLookup $call, Closure $clientFactory, array $wanted): ?array {
+		return (new ConnectedMessageReader())->read(call: $call, clientFactory: $clientFactory, wanted: $wanted);
+	}//end connected()
 }//end class
