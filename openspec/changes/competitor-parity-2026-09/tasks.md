@@ -185,11 +185,22 @@ named change is archived.
     > only `{form, id, updated}`; resuming one needs buildiq's draft read and
     > CnFormDialog's draft support), and the nextcloud-vue bump. Not run live (no
     > buildiq in the sandbox).
+    > 2 Dec 2026: nextcloud-vue bumped to 2.292.0 (carries #2683, `layoutFrom`),
+    > and the desk now asks `audience=internal`, the value buildiq's forms carry
+    > (REQ-OBRF-006); `employee` matched no form. Live (NC 34 + PostgreSQL 16,
+    > buildiq development aa2e1e0) the form is still not served: OpenRegister's
+    > integration route needs an existing host object, so dossiq asks on the case
+    > type (`dossiq/caseType/<id>`), and buildiq's leaf keeps only forms whose
+    > `register`/`schema` equal the host's, so a form targeting `dossiq/case` is
+    > dropped (buildiq's own contract test asks `dossiq/Zaak/<type value>`, a host
+    > the route 404s). Waits on buildiq matching a form on `typeValue` when the
+    > host is the type object (BLOCKED line in the coordinator queue).
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the
     > `new-case` create-override beside the requester; the desk asks with
-    > `audience=employee`, `channel=balie` (dossiq's own desk value, since buildiq
+    > `audience=internal` (corrected 2 Dec from `employee`, which no buildiq form
+    > carries), `channel=balie` (dossiq's own desk value, since buildiq
     > checks a channel against the case's `intakeChannel` enum). The channel is
     > written only when it is in that enum and the handler left the field empty
     > or at its default `manual`. Test: tests/vitest/servedRegistrationForm.spec.js.

@@ -289,6 +289,50 @@ def date_property(name, definition, description, group=None):
     return row
 
 
+# The visiting address as the entrepreneur gives it; the address cards look it up in the BAG and the KVK register.
+BEZOEKADRES = [
+    {'name': 'bezoekadresStraat', 'definition': 'Straat bezoekadres', 'group': 'Bezoekadres',
+     'description': 'De straat van het bezoekadres van de onderneming.'},
+    {'name': 'bezoekadresHuisnummer', 'definition': 'Huisnummer bezoekadres', 'pattern': '^[0-9]{1,5}$', 'group': 'Bezoekadres',
+     'description': 'Het huisnummer van het bezoekadres, zonder letter of toevoeging.'},
+    {'name': 'bezoekadresPostcode', 'definition': 'Postcode bezoekadres', 'pattern': '^[1-9][0-9]{3}[A-Z]{2}$',
+     'group': 'Bezoekadres', 'description': 'De postcode van het bezoekadres, vier cijfers en twee hoofdletters zonder spatie.'},
+    {'name': 'bezoekadresPlaats', 'definition': 'Plaats bezoekadres', 'group': 'Bezoekadres',
+     'description': 'De woonplaats van het bezoekadres.'},
+]
+
+
+def address_lookup_sections():
+    """Two overview cards that look the visiting address up: in the BAG, and in the KVK register for other branches there."""
+    match_bag = {'postcode': 'bezoekadresPostcode', 'huisnummer': 'bezoekadresHuisnummer'}
+    match_kvk = {'_element[adressen][postcode]': 'bezoekadresPostcode',
+                 '_element[adressen][huisnummer]': 'bezoekadresHuisnummer'}
+    return [
+        {'id': 'adres-bag', 'title': {'nl': 'Adres in de BAG', 'en': 'Address in the BAG'},
+         'intro': {'nl': 'Het bezoekadres van de opgave, opgezocht in de Basisregistratie Adressen en Gebouwen.',
+                   'en': 'The visiting address of the filing, looked up in the Basisregistratie Adressen en Gebouwen.'},
+         'lookup': {'register': 'bag', 'schema': 'nummeraanduiding', 'match': match_bag, 'limit': 5,
+                    'label': {'nl': 'Adres', 'en': 'Address'},
+                    'value': '{openbareRuimteNaam} {huisnummer}{huisletter}, {postcode} {woonplaatsNaam}',
+                    'found': {'nl': 'Bestaat', 'en': 'Exists'},
+                    'notFoundPill': {'nl': 'Niet gevonden', 'en': 'Not found'},
+                    'notFound': {'nl': 'Dit adres staat niet in de BAG. Vraag de ondernemer om het adres te controleren.',
+                                 'en': 'This address is not in the BAG. Ask the entrepreneur to check the address.'},
+                    'unknown': {'nl': 'Vul postcode en huisnummer van het bezoekadres in om het adres te controleren.',
+                                'en': 'Fill in the postcode and house number of the visiting address to check it.'}}},
+        {'id': 'adres-andere-inschrijvingen', 'title': {'nl': 'Andere inschrijvingen op dit adres',
+                                                        'en': 'Other registrations at this address'},
+         'lookup': {'register': 'kvk', 'schema': 'vestiging', 'match': match_kvk, 'limit': 10,
+                    'label': '{eersteHandelsnaam}',
+                    'value': {'nl': 'KVK {kvkNummer}, vestiging {vestigingsnummer}',
+                              'en': 'KVK {kvkNummer}, branch {vestigingsnummer}'},
+                    'notFound': {'nl': 'Op dit adres staat geen andere vestiging ingeschreven.',
+                                 'en': 'No other branch is registered at this address.'},
+                    'unknown': {'nl': 'Vul postcode en huisnummer van het bezoekadres in.',
+                                'en': 'Fill in the postcode and house number of the visiting address.'}}},
+    ]
+
+
 KVK_NUMBER = {'name': 'kvkNummer', 'definition': 'KVK-nummer', 'pattern': '^[0-9]{8}$', 'filterable': True,
               'group': 'Onderneming', 'description': 'Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.'}
 VESTIGINGSNUMMER = {'name': 'vestigingsnummer', 'definition': 'Vestigingsnummer', 'pattern': '^[0-9]{12}$',

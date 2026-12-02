@@ -13261,11 +13261,11 @@
                         },
                         {
                           "label": "The hearing is planned",
-                "doneField": "sessionPlannedFor"
+                          "doneField": "sessionPlannedFor"
                         },
                         {
                           "label": "Record the minutes of the hearing",
-                "doneField": "sessionMinutesAt"
+                          "doneField": "sessionMinutesAt"
                         }
                       ],
                       "after": "Then: on to step 4, the verdict"
