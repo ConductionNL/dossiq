@@ -3625,3 +3625,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         development first and unchanged after: `tests/Unit/BulkAction` (71 tests). Own test: `BulkOutcomeTest` (3: each
         outcome equals the named constructor's, no static method, and no other `lib/BulkAction` file calls
         `BulkActionResult::` or carries a StaticAccess suppression).
+  - [x] 8pa1 Page scripts, styles and translations are added through an instance (3 method-level StaticAccess
+        suppressions, one class-level left). Nextcloud's `\OCP\Util::addScript()`, `addStyle()` and
+        `addTranslations()` are static with no injectable counterpart, so `Dashboard/DashboardPageWidget::load()`,
+        `Listener/MailCreateDialogListener::handle()` and `Controller/Support/SurfaceLoadEvents::forFiles()` each
+        carried a suppression. The new `Service/Support/PageAssets` is the one place that calls them, each method
+        handing its arguments through unchanged; the three callers write `(new PageAssets())->addScript(...)`, as in
+        8gv, so no constructor changes and the `OC\AppScriptDependency` guards stay where they were. No behaviour
+        change. Stacked on 8bo1: `@SuppressWarnings(PHPMD.*)` in `lib/` 73 to 71, `.debt-baseline.json` with it.
+        phpmd and phpcs: no finding on the four files. Characterisation, green on development first and unchanged
+        after: `MailCreateDialogListenerTest`, `SurfaceLoadEventsTest`, the `DashboardController*` suites,
+        `WidgetAudienceTest`, `MenuOverlayTest`, `MenuStructureTest` (41 tests). Own test: `PageAssetsTest` (2: the
+        three calls are instance methods, and no other file in `lib/` calls `Util::addScript/addStyle/addTranslations`).
