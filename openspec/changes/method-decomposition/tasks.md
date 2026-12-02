@@ -3637,3 +3637,21 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         after: `MailCreateDialogListenerTest`, `SurfaceLoadEventsTest`, the `DashboardController*` suites,
         `WidgetAudienceTest`, `MenuOverlayTest`, `MenuStructureTest` (41 tests). Own test: `PageAssetsTest` (2: the
         three calls are instance methods, and no other file in `lib/` calls `Util::addScript/addStyle/addTranslations`).
+  - [x] 8ov1 An inherited signature says `#[Override]` instead of suppressing its unused parameters (25
+        UnusedFormalParameter suppressions). PHPMD 3 skips UnusedFormalParameter on a method carrying `#[Override]`, and
+        PHP (8.3, the app's floor) refuses to load a class whose `#[Override]` names no parent method, so the attribute
+        proves what each suppression only claimed: the parameters are fixed by the parent or interface. Marked: `run()`
+        of 15 background jobs, `beforeController()`/`afterException()` of `ZgwAuthMiddleware`, `afterController()` of
+        `ApiContractMiddleware`, `MigratePartnersCommand::execute()`, `CaseSearchProvider::getOrder()` and `search()`
+        (the latter cleared development's one open unused-parameters finding, `$user`), `check()` of the two lifecycle
+        guards (their StaticAccess on `GuardResult` stays), `MockAdapter::sendMessage()` and
+        `RegisteredOnBehalfRecipients::resolve()`, in the repo's form (`use Override;`, `#[Override]`). Left with their
+        suppression: `DailyDigestJob` and `MandateValidationMiddleware`, where the attribute counts as a dependency and
+        takes the class's coupling to 14 against 13; the route-segment controllers (`ZrcNestedController`'s
+        `$zaakUuid`, `EmailController::preview()`, `CaseDocumentsDownloadController`), whose methods override nothing.
+        Psalm's MissingOverrideAttribute on the marked methods goes with it. No behaviour change. Stacked on 8pa1:
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 71 to 46, `.debt-baseline.json` with it. phpmd (both rulesets) and phpcs:
+        no finding on the 24 files. Characterisation, green before and after: `tests/Unit/BackgroundJob`, `Middleware`,
+        `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
+        `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
+        file no UnusedFormalParameter suppression).
