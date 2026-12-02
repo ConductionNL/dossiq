@@ -356,7 +356,7 @@ class DocumentReviewControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function testAReviewTheCallerCannotReadIsNotMadeTwiceAndStillCounts(): void {
 		$this->store->hiddenFromCaller = ['documentReview'];

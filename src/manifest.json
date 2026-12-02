@@ -693,6 +693,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -1241,6 +1242,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -3366,7 +3368,19 @@
 				"schema": "case",
 				"subtitleField": "identifier",
 				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
+				"_headerStatusNote": "REQ-CT-19 (case-types), scenario 'A coloured status shows on the case': the case's status badge renders in its status's colour. The status stat tile that carried it left the top row, so the badge is a header chip now: `status` resolves to its statusType, `name` labels it and the authored `colour` (an NL Design System hue) picks the CnStatusBadge variant through nextcloud-vue's header-chip colour map (orange -> warning, the -light tints fold onto their hue). A case whose type sets `stepProgress` shows the step chip instead, as the KvK boards draw it.",
 				"headerFields": [
+					{
+						"key": "status",
+						"format": "badge",
+						"labelField": "name",
+						"colorField": "colour",
+						"visibleWhen": {
+							"field": "@context.caseType.stepProgress",
+							"op": "neq",
+							"value": true
+						}
+					},
 					{
 						"key": "step",
 						"format": "steps",
@@ -4821,6 +4835,7 @@
 							"templates": { "url": "/apps/dossiq/api/casetypes/@object.caseType/email-templates", "responsePath": "results", "labelField": "name", "idField": "id", "preselect": "first" },
 							"noTemplatesText": "No templates for this case type yet",
 							"draft": { "url": "/apps/dossiq/api/cases/@objectId/email-templates/{templateId}/draft", "blankTemplateId": "blank" },
+							"attachments": { "url": "/apps/openregister/api/objects/dossiq/case/@objectId/files", "responsePath": "results", "labelField": "title", "idField": "id", "label": "Attach case documents", "emptyText": "This case has no documents yet" },
 							"closedWhen": { "field": "endDate", "op": "notEmpty" },
 							"linkedMail": true
 						},
@@ -16410,6 +16425,7 @@
 							}
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17262,6 +17278,7 @@
 							}
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17290,6 +17307,50 @@
 						"successMessage": "Contact moment logged.",
 						"props": {
 							"contact": "@objectId"
+						}
+					},
+					{
+						"id": "create-portal-account",
+						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new.",
+						"type": "open-modal",
+						"target": "CnActionDialog",
+						"label": "Create account",
+						"icon": "AccountPlusOutline",
+						"visibleWhen": {
+							"appInstalled": "portaliq",
+							"endpoint": "/apps/portaliq/api/accounts/for-object",
+							"field": "available",
+							"op": "eq",
+							"value": true
+						},
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Create a portal account",
+								"subtitle": "The organisation signs in to the portal with this account.",
+								"fields": [
+									{ "field": "displayName", "type": "text", "label": "Name of the contact person", "required": false },
+									{ "field": "email", "type": "text", "label": "E-mail address", "hint": "Becomes the login name." }
+								],
+								"requireOneOf": ["email"],
+								"confirm": {
+									"label": "Create account",
+									"icon": "AccountPlusOutline",
+									"request": {
+										"method": "POST",
+										"url": "/apps/portaliq/api/accounts/for-object",
+										"body": {
+											"register": "dossiq",
+											"schema": "kvkCompany",
+											"objectId": "{objectId}",
+											"audience": "supplier",
+											"claimFields": { "kvkNumber": "kvkNumber" }
+										},
+										"answerPath": "message",
+										"errorText": "The account could not be created."
+									}
+								}
+							}
 						}
 					}
 				],

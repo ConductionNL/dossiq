@@ -346,8 +346,17 @@ class PortalPages {
 		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
 		// their running cases, as the overview board orders it: a tile to the
 		// page of each start point (portaliq REQ-SMO-024), not the form itself.
-		foreach ($startPages as $page) {
-			$blocks[] = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+		// The first tile carries the heading and line the run stands under
+		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
+		// regelen."); portaliq groups the tiles after it under them.
+		foreach (array_values($startPages) as $index => $page) {
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+			if ($index === 0) {
+				$tile['groupHeading'] = 'Wat kan ik regelen';
+				$tile['groupLead']    = 'Dit kunt u meteen online regelen.';
+			}
+
+			$blocks[] = $tile;
 		}
 
 		$blocks[] = $this->casesBlock(labels: $labels);
@@ -376,6 +385,9 @@ class PortalPages {
 			'collection' => 'vragenAanU',
 			'dueField' => 'hersteltermijn',
 			'titleFields' => ['summary'],
+			// THE CASE LINE under the question ("Voor uw aanvraag ..." on
+			// the board): the title of the case the request was sent on.
+			'subtitleFields' => ['caseTitle'],
 			'label' => 'Wat u nog moet doen',
 			// THE BOARD'S CARD (portaliq#1253 board keys): one highlighted
 			// question in the warning tone, the due day in its sub line
@@ -416,10 +428,10 @@ class PortalPages {
 	}//end casesBlock()
 
 	/**
-	 * The case page's blocks, in the order the design reads them: the question
-	 * on THIS case, where it stands, the facts, its documents, what happened,
-	 * a way to write, and the case screen, which lists the bezwaar and the
-	 * klacht placed on the case.
+	 * The case page's blocks, in the order the design reads them: what the
+	 * case still needs or how it ended, where it stands, the requests on THIS
+	 * case, the facts, its documents, what happened, a way to write, and the
+	 * case screen, which lists the bezwaar and the klacht placed on the case.
 	 *
 	 * @param array<int, array<string, mixed>> $collections The citizen collections.
 	 * @param array<int, array<string, mixed>> $actions     The citizen actions.
@@ -429,26 +441,31 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function residentCaseBlocks(array $collections, array $actions): array {
 		$blocks = [];
+		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
+		// CaseCompleted draws it: portaliq's case screen as the outcome only.
+		// It renders nothing until the case has ended; on a running case it
+		// draws the banner of what the case still needs from the resident.
+		// The case screen at the bottom keeps `display: actions`, which shows
+		// no outcome.
+		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
+		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
+		// "Uw taken bij deze zaak" below the steps, as board Zaak draws it
+		// (portal-case-page-status-button): only the requests on THIS case.
 		if ($this->declares(rows: $collections, id: 'vragenAanU') === true) {
 			$blocks[] = [
 				'type' => 'tasks',
 				'collection' => 'vragenAanU',
-				// Only the question on THIS case.
 				'recordField' => 'case',
 				'dueField' => 'hersteltermijn',
 				'titleFields' => ['summary'],
+				'label' => 'Uw taken bij deze zaak',
 			];
 		}
 
-		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
-		// CaseCompleted draws it: portaliq's case screen as the outcome only.
-		// It renders nothing until the case has ended. The case screen at
-		// the bottom keeps `display: actions`, which shows no outcome.
-		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
-		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
 		// "Gegevens" over the facts without a second history under them, then
 		// "Stukken" with the add button beside it, as the Zaak board orders
 		// them (portaliq#1253).

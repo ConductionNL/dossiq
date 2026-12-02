@@ -116,12 +116,20 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *                                         whose case type is unknown is left out.
 	 * @param string                $caseListIntro The text an organisation shows above Mijn zaken
 	 *                                             (app setting `portal_intro_text`); empty shows none.
+	 * @param array<int, array<string, mixed>> $startCaseTypes The case types a resident may start, each
+	 *                                                       declaring `portalStart`.
+	 * @param array<int, array<string, string>> $jointFilings The joint filings the current case types declare
+	 *                                                        ({@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes::jointFilings()}),
+	 *                                                        one create action each.
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function __construct(
 		private readonly array $caseTypes = [],
 		private readonly string $caseListIntro = '',
+		private readonly array $startCaseTypes = [],
+		private readonly array $jointFilings = [],
 	) {
 	}//end __construct()
 
@@ -277,6 +285,8 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->requestsCollection(),
 			$this->permitCollection(),
 			(new SharedCaseCollection())->declaration(),
+			// The cases and requests per theme page (portal-parking-theme-collections).
+			...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
 		];
 	}//end collections()
 
@@ -363,7 +373,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'listable' => true,
 			'minTrust' => 'low',
 			'kind' => 'products',
-			'theme' => 'parkeren',
+			'theme' => PortalThemes::PARKING,
 			'fields' => ['title', 'kind', 'theme', 'validFrom', 'validUntil', 'status', 'kenteken', 'adres'],
 			'titleField' => 'title',
 			'validFromField' => 'validFrom',
@@ -371,7 +381,8 @@ class CitizenManifest implements CitizenManifestInterface {
 			'metaFields' => ['kenteken', 'adres', 'validFrom'],
 			'fieldConfigs' => [
 				'kenteken' => ['label' => 'Kenteken'],
-				'adres' => ['label' => 'Adres'],
+				// The address stands in the meta line without a label, as
+				// board ThemeOverview writes it.
 				'validFrom' => ['label' => 'Ingegaan op'],
 				'validUntil' => ['label' => 'Geldig tot en met'],
 			],
@@ -398,7 +409,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'endpoint' => '/index.php/apps/dossiq/api/portal/vergunning/kenteken',
 			'method' => 'POST',
 			'rowField' => 'permitId',
-			'theme' => 'parkeren',
+			'theme' => PortalThemes::PARKING,
 			'when' => ['field' => 'kind', 'op' => 'eq', 'value' => 'parkeren-bewoner'],
 			'minTrust' => 'low',
 			'fields' => ['permitId', 'nieuwKenteken'],
@@ -445,12 +456,22 @@ class CitizenManifest implements CitizenManifestInterface {
 			'minTrust' => 'low',
 			'fields' => [
 				'case',
+				// The case's name for the task's case line, copied onto the
+				// row because the portal cannot follow `case` to it.
+				'caseTitle',
 				'summary',
 				'missingItems',
 				'hersteltermijn',
 				'state',
 				'requestedAt',
+				// Aanvulling or verduidelijking: the task type a case type's
+				// `portalStatusActions` names as the `target` of a `task`
+				// button (portal-case-page-status-button).
+				'kind',
 			],
+			// The day the request asks the answer by: the banner on the
+			// case page names it (portal-case-page-status-button).
+			'dueField' => 'hersteltermijn',
 			// Answered and withdrawn requests are not tasks. Presentation
 			// only (portaliq "Manifest UI configuration is
 			// presentation-only"), which is enough: every row is the
@@ -479,6 +500,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<int, array<string, mixed>> The actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function actions(): array {
 		$conversation = new PortalConversation();
@@ -500,7 +522,16 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->answerQuestionAction(),
 			$this->payFeeAction(),
 			$this->feeStatusAction(),
+			// What a resident can start from the portal, per case type that
+			// declares `portalStart` (portal-parking-theme-collections).
+			...(new PortalStarts())->actions(caseTypes: $this->startCaseTypes, filing: $this->residentCaseFiling()),
 		];
+
+		// One start point per case type that declares a joint filing.
+		$joint = new JointFilingAction();
+		foreach ($this->jointFilings as $filing) {
+			$actions[] = $joint->declaration(filing: $filing, base: $this->residentCaseFiling());
+		}
 
 		// A filing whose case type is unknown on this instance is not offered:
 		// every send would be refused for the missing case type.

@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Service\Access;
 /**
  * The readers of one private record of a case.
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
  */
 class CaseRecordReaders {
 
@@ -88,7 +88,7 @@ class CaseRecordReaders {
 	 *
 	 * @return array{readers: string, userField: string, reviewerRowField: string, assigneeMay: string, reviewersMay: string}
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
 	 */
 	public function ruleOf(array $declared): array {
 		$readers = trim((string)($declared['readers'] ?? ''));
@@ -135,7 +135,7 @@ class CaseRecordReaders {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
 	 */
 	public function readersFor(array $rule, array $record, string $assignee, array $reviewers, bool $hideOthers): array {
 		$readers = array_merge([$assignee], $this->reviewersReading(
@@ -166,7 +166,7 @@ class CaseRecordReaders {
 	 *
 	 * @return array<string, int> Permission bits by user id; a numeric user id comes back as an integer key.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-may-update-it-req-cra-010
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-may-update-it-req-cra-010
 	 */
 	public function toGrant(array $rule, array $record, string $assignee, array $reviewers, bool $hideOthers): array {
 		$reading = $this->cleaned(users: $this->reviewersReading(

@@ -224,7 +224,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md
 	 */
 	public function testTheShippedCaseBlockIsClosed(): void {
 		$block = $this->projector(rows: [])->shippedBlock();
@@ -267,6 +267,60 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$this->assertContains(['group' => 'woo', 'match' => ['caseType' => ['$in' => ['ct-woo']]]], $read);
 		$this->assertSame(['admin'], $this->schema->authorization['delete']);
 	}//end testACaseTypesHandlingTeamsReachTheLiveSchema()
+
+	/**
+	 * A team-only case type puts the classification scale on the case schema in
+	 * the same projection, with its teams cleared to the top and administrators
+	 * bound to their groups; when it stops being team-only the scale comes off.
+	 *
+	 * @return void
+	 */
+	public function testATeamOnlyCaseTypeBindsItsCasesThroughTheClassificationScale(): void {
+		$this->schema = new class {
+			/**
+			 * @var array<string, mixed>|null
+			 */
+			public ?array $authorization = [];
+
+			/**
+			 * @var array<string, mixed>|null
+			 */
+			public ?array $configuration = ['objectNameField' => 'title'];
+
+			public function getAuthorization(): ?array {
+				return $this->authorization;
+			}
+
+			public function setAuthorization(?array $authorization): void {
+				$this->authorization = $authorization;
+			}
+
+			public function getConfiguration(): ?array {
+				return $this->configuration;
+			}
+
+			public function setConfiguration(?array $configuration): void {
+				$this->configuration = $configuration;
+			}
+		};
+
+		$rows = [
+			['id' => 'ct-wmo', 'handlingTeamOnly' => true, 'handling' => ['defaultGroup' => 'wijkteam-noord']],
+			['id' => 'ct-permit', 'handling' => ['defaultGroup' => 'vergunningen']],
+		];
+		$this->assertTrue($this->projector(rows: $rows)->reapply());
+
+		$scale = $this->schema->configuration['x-openregister-classification'];
+		$this->assertSame(['ct-permit', 'shared-case-types', 'ct-wmo'], $scale['levels']);
+		$this->assertContains(['group' => 'wijkteam-noord', 'level' => 'ct-wmo'], $scale['clearances']);
+		$this->assertNotContains(['group' => 'vergunningen', 'level' => 'ct-wmo'], $scale['clearances']);
+		$this->assertSame('groups', $scale['administratorClearance']);
+		$this->assertSame('title', $this->schema->configuration['objectNameField']);
+
+		$rows[0]['handlingTeamOnly'] = false;
+		$this->projector(rows: $rows)->reapply();
+		$this->assertSame(['objectNameField' => 'title'], $this->schema->configuration);
+	}//end testATeamOnlyCaseTypeBindsItsCasesThroughTheClassificationScale()
 
 	/**
 	 * The live block is replaced, not added to, so a removed team goes.

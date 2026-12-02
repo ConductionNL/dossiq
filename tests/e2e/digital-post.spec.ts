@@ -125,7 +125,15 @@ test.describe('digital post reaches integriq, or says why it did not', () => {
 		// The dialog is STILL OPEN, which is half the assertion: a dialog that
 		// closed would have told the handler the letter went out.
 		await expect(dialog).toBeVisible()
-		const note = dialog.locator('.NcNoteCard, [class*="notecard"]')
+		// The refusal, not the dialog's standing "The message goes through"
+		// note: a refusal is drawn as an error or warning notice, which carries
+		// role="alert" (utils/dialogNotice.js), whether CnDialog draws it in its
+		// notices band or DialogNotice does inside the form. Any note card
+		// matched both, and the info card alone would pass a silent refusal.
+		const note = page
+			.getByRole('dialog', { name: /Berichtenbox/ })
+			.getByRole('alert')
+			.first()
 		await expect(note).toBeVisible({ timeout: 30_000 })
 		// Not the word "failed" on its own: the sentence names what is missing,
 		// which is what a handler can act on.

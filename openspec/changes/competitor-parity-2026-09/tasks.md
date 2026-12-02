@@ -119,7 +119,7 @@ named change is archived.
     name a buildiq component (for example `CnMapWidget`) that dossiq's page has
     no registry entry for. Place one once buildiq and dossiq agree on how a
     served component is resolved.
-  - [ ] 15.2 Task panel: place the case's task list where the answered
+  - [x] 15.2 Task panel: place the case's task list where the answered
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
     `pages-task-panel-beside-case-tabs`, REQ-BQTP-003).
@@ -137,6 +137,14 @@ named change is archived.
     > 1 Dec 2026: the library half is nextcloud-vue#2612 (`detail-card-folds`:
     > a card whose widget says `collapsible` folds, `collapsed` draws it folded
     > first). Left: raise nextcloud-vue to the release that carries it.
+    > Done 2 Dec 2026: development runs nextcloud-vue 2.288.0, which carries #2612.
+    > `tests/vitest/servedTaskPanelFolds.spec.js` mounts the library's real
+    > CnDetailPage through `servedLayoutDetailPage` on the manifest's CaseDetail,
+    > with the buildiq-page-layout leaf answering `side` + `collapsed`: the task
+    > list is drawn in the side column on CnWidgetWrapper's chrome folded to its
+    > header (content hidden, the button says "Expand Tasks"), and its button opens
+    > it; served not collapsed, it is drawn open with no collapse button.
+    > Mutation-checked: without dossiq's `collapsed` marking the first test is red.
   - [x] 15.3 Task list and upload dialog may read the same leaf answer
     (`taskList`, `uploadFields`) and keep their manifest shape when nothing
     answers (buildiq `case-page-layout-per-case-type` 8.5).
@@ -163,6 +171,20 @@ named change is archived.
     > in the served order grouped by `sections`, and offer `drafts`; the create
     > dialog is nextcloud-vue's CnAdvancedFormDialog, so that needs a library prop
     > that takes a served field list first.
+    > 2 Dec 2026: the served order and sections are drawn. The create dialog is
+    > CnFormDialog (CnActionButtons' plain form); nextcloud-vue#2683 gives it
+    > `layoutFrom` (`served-form-layout`), and every `new-case` action names
+    > `layoutFrom: {key: caseType, handler: caseTypeServedLayout}`: when the handler
+    > picks a case type, `servedFormLayout` (src/services/servedRegistrationForm.js)
+    > turns `items[0].fields` into per-field overrides, the served fields first in the
+    > served order under their section labels, the rest after in the manifest order.
+    > Inert until dossiq's nextcloud-vue carries #2683 (the vendored schema
+    > tests/schemas/app-manifest-v2.schema.json is 2.217.0, so check:manifest reads
+    > `layoutFrom` as the library's lag). Tests: tests/vitest/servedRegistrationForm.spec.js,
+    > tests/vitest/validateManifestLag.spec.js. Left: offer `drafts` (the leaf answers
+    > only `{form, id, updated}`; resuming one needs buildiq's draft read and
+    > CnFormDialog's draft support), and the nextcloud-vue bump. Not run live (no
+    > buildiq in the sandbox).
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the
