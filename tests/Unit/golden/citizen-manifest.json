@@ -782,6 +782,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -1237,6 +1238,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2351,6 +2353,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2806,6 +2809,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -3855,6 +3859,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -4310,6 +4315,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",

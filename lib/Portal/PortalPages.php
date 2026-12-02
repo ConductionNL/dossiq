@@ -376,6 +376,9 @@ class PortalPages {
 			'collection' => 'vragenAanU',
 			'dueField' => 'hersteltermijn',
 			'titleFields' => ['summary'],
+			// THE CASE LINE under the question ("Voor uw aanvraag ..." on
+			// the board): the title of the case the request was sent on.
+			'subtitleFields' => ['caseTitle'],
 			'label' => 'Wat u nog moet doen',
 			// THE BOARD'S CARD (portaliq#1253 board keys): one highlighted
 			// question in the warning tone, the due day in its sub line
