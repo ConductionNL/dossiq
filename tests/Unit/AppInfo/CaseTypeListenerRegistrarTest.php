@@ -15,8 +15,11 @@ use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
+use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
+use OCA\Dossiq\Listener\CaseTypePortalJointFilingListener;
+use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
@@ -35,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  */
 class CaseTypeListenerRegistrarTest extends TestCase {
@@ -47,7 +51,10 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$expected[] = [$event, CaseTypeParentCycleListener::class, 0];
 			$expected[] = [$event, CaseTypePortalWithdrawalListener::class, 0];
+			$expected[] = [$event, CaseTypePortalJointFilingListener::class, 0];
+			$expected[] = [$event, CaseTypeStatusActionKeysListener::class, 0];
 			$expected[] = [$event, MilestoneDependencyCycleListener::class, 0];
+			$expected[] = [$event, CasePortalThemeListener::class, 0];
 			$expected[] = [$event, CaseInheritedDeadlineListener::class, -100];
 		}
 

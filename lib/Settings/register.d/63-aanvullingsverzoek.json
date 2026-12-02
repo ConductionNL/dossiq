@@ -12,7 +12,7 @@
       "aanvullingsverzoek": {
         "slug": "aanvullingsverzoek",
         "icon": "FileQuestionOutline",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "x-schema-org": "schema:Action",
         "title": "Aanvullingsverzoek",
         "description": "A request to an applicant to complete their submission, under Awb 4:5. It names the party asked, what is missing, who asked, when, and the date the hersteltermijn ends. It stays readable after it is answered, and after it expires unanswered.",
@@ -72,6 +72,13 @@
             "description": "Whose portal account may read this request. It is copied from the case when the request is written, and it is the only field the portal reads it by, so a request on a case without one stays invisible. Nobody fills this in by hand.",
             "visible": false,
             "facetable": true
+          },
+          "caseTitle": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Case title",
+            "description": "The title of the case this request was sent on, copied from the case when the request is written, so the resident's portal can name the case on the task line without following `case` (it cannot). Nobody fills this in by hand; empty when the case has no title.",
+            "visible": false
           },
           "portalTask": {
             "type": "string",

@@ -224,6 +224,41 @@ trait SearchesObjects {
 	}//end findObjectAsArray()
 
 	/**
+	 * Read one object without RBAC or tenancy, for a lookup the app makes itself.
+	 *
+	 * A scoped read inside OpenRegister's anonymous evaluation scope (a portal
+	 * filing) finds nothing even under runAsSystem().
+	 *
+	 * @param object     $objectService The OpenRegister object service.
+	 * @param int|string $register      Register id, UUID or slug.
+	 * @param int|string $schema        Schema id, UUID or slug.
+	 * @param string     $id            The object id.
+	 *
+	 * @return array<string,mixed>|null The object, or null when it does not exist.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 */
+	protected function findObjectAsArrayUnscoped(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+	): ?array {
+		try {
+			$object = $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $register, schema: $schema),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+
+		return $this->objectToArrayOrNull(value: $object);
+	}//end findObjectAsArrayUnscoped()
+
+	/**
 	 * Persist an object and return it as an array.
 	 *
 	 * The symmetric counterpart to findObjectAsArray(), and needed for the same
@@ -260,6 +295,42 @@ trait SearchesObjects {
 			)
 		);
 	}//end saveObjectAsArray()
+
+	/**
+	 * Save an object without RBAC, for a record the app keeps itself.
+	 *
+	 * OpenRegister's runAsSystem() does not elevate inside its anonymous
+	 * evaluation scope, which is where portaliq files a resident's case, so a
+	 * listener on that save is refused unless the write itself bypasses RBAC.
+	 *
+	 * @param object              $objectService The OpenRegister object service.
+	 * @param int|string          $register      Register id, UUID or slug.
+	 * @param int|string          $schema        Schema id, UUID or slug.
+	 * @param array<string,mixed> $object        The object to store.
+	 * @param string|null         $uuid          The UUID of the object to update, or null to create.
+	 *
+	 * @return array<string,mixed>|null The stored object, or null if it cannot be represented as one.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 */
+	protected function saveObjectAsArrayUnscoped(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		array $object,
+		?string $uuid = null,
+	): ?array {
+		return $this->objectToArrayOrNull(
+			value: $objectService->saveObject(
+				object: $object,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $register, schema: $schema),
+					uuid: $uuid
+				),
+				_rbac: false
+			)
+		);
+	}//end saveObjectAsArrayUnscoped()
 
 	/**
 	 * Write only these fields onto a stored object, and return it as an array.

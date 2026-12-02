@@ -60,7 +60,7 @@ class TermCaseTypeResolverTest extends TestCase {
 			 *
 			 * @return array<int, array<string, mixed>>
 			 */
-			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): array {
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->searches++;
 				return parent::searchObjectsBySlug(registerSlug: $registerSlug, schemaSlug: $schemaSlug, filters: $filters);
 			}
@@ -306,7 +306,7 @@ class TermCaseTypeResolverTest extends TestCase {
 			 *
 			 * @return array<int, array<string, mixed>>
 			 */
-			public function searchObjectsBySlug(): array {
+			public function searchObjectsBySlug(string $registerSlug = '', string $schemaSlug = '', array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				throw new RuntimeException('store down');
 			}
 		};

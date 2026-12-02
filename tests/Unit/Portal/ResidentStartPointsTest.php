@@ -92,8 +92,8 @@ class ResidentStartPointsTest extends TestCase {
 		$types = array_column($overview['blocks'], 'type');
 
 		$cta = $overview['blocks'][array_search('cta', $types, true)];
-		$this->assertSame(['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)'], $cta);
-		$this->assertSame(['greeting', 'tasks', 'cta', 'cases', 'inbox'], $types);
+		$this->assertSame(['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'], $cta);
+		$this->assertSame(['greeting', 'tasks', 'cta', 'cases', 'inbox', 'inbox'], $types);
 	}//end testTheOverviewHasATileToTheStartPage()
 
 	/**
@@ -134,7 +134,7 @@ class ResidentStartPointsTest extends TestCase {
 		// `fileRequest` already starts the verzoeken page, so it gets no second page.
 		$this->assertSame(['overzicht', 'mijnZaken', 'verzoeken', 'askSomething'], $ids);
 		$this->assertSame(
-			[['type' => 'cta', 'page' => 'askSomething', 'label' => 'Iets vragen']],
+			[['type' => 'cta', 'page' => 'askSomething', 'label' => 'Iets vragen', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.']],
 			array_values(array_filter($pages[0]['blocks'], static fn (array $b): bool => $b['type'] === 'cta'))
 		);
 	}//end testAnyStartPointGetsOnePageAndAnOfferedOneNone()

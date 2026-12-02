@@ -7,6 +7,7 @@
 			"schema": "aanvullingsverzoek",
 			"data": {
 				"case": "{{object:woo-parkeervergunningen-binnenstad.id}}",
+				"caseTitle": "Parkeervergunningen binnenstad",
 				"summary": "Stuur de machtiging waarmee u namens de bewoners verzoekt",
 				"missingItems": [
 					{
