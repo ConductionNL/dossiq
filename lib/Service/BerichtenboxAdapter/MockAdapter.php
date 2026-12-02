@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\BerichtenboxAdapter;
 
 use DateTime;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,10 +59,9 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 	 *
 	 * @return array<string, string> Mock send result with a generated messageId.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) the mock simulates a send and has no opt-out list to read.
-	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function sendMessage(
 		string $bsn,
 		string $subject,
