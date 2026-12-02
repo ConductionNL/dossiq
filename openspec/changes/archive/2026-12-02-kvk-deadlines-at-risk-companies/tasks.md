@@ -1,0 +1,6 @@
+- [x] kvk.json: HR-2026-0412 and HR-2026-0380 company requesters, Joris Bestuurder role on HR-2026-0380
+- [x] kvk.json: initiatorSourceId on every company-requested case
+- [x] vitest kvkDeadlinesAtRisk asserts company and KVK number on the six
+- [x] compdiff kvk/LpTeamLead: Onderneming and KVK-nummer as drawn
+  - Live 2 Dec 2026 (own NC 34 + PostgreSQL 16, OpenRegister main 317b662e, dossiq development 45feb4de, launchpad development, the kvk set and launchpad's kvk-boards seed; signed in as ruud.hofstede, dashboard "Mijn team"): "Termijnen in gevaar" lists HR-2026-0349 Kwakkel Advies B.V. 90918342, HR-2026-0412 Bakkerij De Gouden Korst 90412736, HR-2026-0409 Nordlicht Handels GmbH 90655019, HR-2026-0380 Stichting Buurtkracht Oost 90266480, HR-2026-0399 Groenwerk Van Dijk B.V. 90733105, HR-2026-0410 Nordlicht Handels GmbH 90655019: every Onderneming and KVK-nummer as the board (design-system screens-src/kvk/LpTeamLead.dc.html) draws it.
+  - Not this change, left for the widget's owners: the two cases due today come out 0412 before 0409 (the board draws 0409, the spoed request, first; the list sorts on deadline only), and the Termijn and Actie texts differ from the board's (for example "5 december" / "Volgen" where the board draws "3 december" / "Herverdelen").

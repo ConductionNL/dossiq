@@ -71,6 +71,11 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	private const VERSIONS = 25;
 
 	/**
+	 * Enough case types for any instance's catalogue, when reading which ones declare a portal start or a joint filing.
+	 */
+	private const CATALOGUE = 500;
+
+	/**
 	 * What an instance that sets nothing gets: the portal actions dossiq
 	 * declares, each on the case type dossiq ships for it.
 	 *
@@ -146,6 +151,52 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	}//end caseTypes()
 
 	/**
+	 * The current version of every case type a resident may start from the portal.
+	 *
+	 * A case type says so in `portalStart` (its label, the line under it and
+	 * what the form asks), which is configuration: which procedures a
+	 * resident starts online is the organisation's choice, not the app's.
+	 * Of the versions sharing an identifier only the one nothing supersedes
+	 * counts, so a superseded version offers nothing. A failed read is not
+	 * hidden as "nothing to start", for the reason {@see self::jointFilings()}
+	 * gives.
+	 *
+	 * @return array<int, array<string, mixed>> The case type rows.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function startable(): array {
+		$source = $this->configuredSource(schemaKey: 'case_type_schema');
+		if ($source === null) {
+			return [];
+		}
+
+		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
+
+		$byIdentifier = [];
+		foreach ($rows as $row) {
+			if (is_array($row) === true && $this->declaresStart(row: $row) === true) {
+				$byIdentifier[trim((string)($row['identifier'] ?? ($row['id'] ?? '')))][] = $row;
+			}
+		}
+
+		return array_values(array_map(fn (array $versions): array => $this->currentVersion(rows: $versions), $byIdentifier));
+	}//end startable()
+
+	/**
+	 * Whether a case type row declares a portal start with a label.
+	 *
+	 * @param array<string, mixed> $row The case type row.
+	 *
+	 * @return bool
+	 */
+	private function declaresStart(array $row): bool {
+		$start = ($row['portalStart'] ?? null);
+
+		return is_array($start) === true && is_string($start['label'] ?? null) === true && trim($start['label']) !== '';
+	}//end declaresStart()
+
+	/**
 	 * The setting as a map of path key to case type reference.
 	 *
 	 * A setting that does not read as a JSON object is logged and treated as
@@ -205,10 +256,8 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 * @return string The uuid, or the empty string.
 	 */
 	private function searchIdentifier(array $source, string $reference): string {
-		[$objectService, $register, $schema] = $source;
 		try {
-			$filters = ['identifier' => $reference, '_limit' => self::VERSIONS];
-			$rows = $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+			$rows = $this->caseTypeRows(source: $source, filters: ['identifier' => $reference, '_limit' => self::VERSIONS]);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq intake: the case type could not be looked up',
@@ -221,6 +270,43 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 
 		return trim((string)($row['id'] ?? ($row['@self']['id'] ?? '')));
 	}//end searchIdentifier()
+
+	/**
+	 * The joint filings the current case types declare, one per identifier.
+	 *
+	 * Read as the system, like the lookup: the citizen manifest is built for
+	 * a resident who may read no case type. A failed read is not hidden as
+	 * "no joint filings": a store that cannot list case types cannot serve
+	 * the resident's cases either, and the error says so where it happens.
+	 *
+	 * @return array<int, array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 */
+	public function jointFilings(): array {
+		$source = $this->configuredSource(schemaKey: 'case_type_schema');
+		if ($source === null) {
+			return [];
+		}
+
+		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
+
+		return (new JointFilingDeclarations())->filings(rows: $rows);
+	}//end jointFilings()
+
+	/**
+	 * Case type rows matching the filters, read across the register.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $source  The object service, register and case type schema.
+	 * @param array<string, mixed>                   $filters The search.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function caseTypeRows(array $source, array $filters): array {
+		[$objectService, $register, $schema] = $source;
+
+		return $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+	}//end caseTypeRows()
 
 	/**
 	 * Of the versions sharing an identifier, the one nothing has superseded.

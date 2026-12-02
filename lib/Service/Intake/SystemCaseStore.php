@@ -216,7 +216,7 @@ class SystemCaseStore {
 	 * @return array{id: string, answer: array<string, string>}|null The written case, or null when the write failed.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	public function write(object $objectService, string $register, array $case, ?array $caseType = null): ?array {
 		$store = [$objectService, $register];
@@ -264,7 +264,7 @@ class SystemCaseStore {
 	 * @return array<string, mixed> The case.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	private function withOpeningDefaults(array $case, ?array $caseType): array {
 		if ($caseType !== null) {
@@ -283,7 +283,7 @@ class SystemCaseStore {
 	 * @return array{saved: mixed, failed: bool} What the write returned, and whether it failed.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	private function saveAsSystem(array $store, array $case): array {
 		[$objectService, $register] = $store;

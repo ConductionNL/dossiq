@@ -346,6 +346,19 @@
       "validFrom": "2026-01-01"
     },
     {
+      "id": "td-bezoekersuren-kopen",
+      "caseType": "bezoekersuren-kopen",
+      "kind": "planned",
+      "legalBasis": "Servicenorm, geen wettelijke beslistermijn",
+      "legalBasisSources": [],
+      "standardDurationDays": 14,
+      "standardDurationWeeks": 2,
+      "countingMode": "calendarDays",
+      "extensionCapacity": 0,
+      "countExtensions": 0,
+      "validFrom": "2026-01-01"
+    },
+    {
       "id": "td-building-permit",
       "caseType": "building-permit",
       "kind": "planned",

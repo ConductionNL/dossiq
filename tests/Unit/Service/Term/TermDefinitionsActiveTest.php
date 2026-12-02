@@ -212,7 +212,7 @@ class RecordingObjectService {
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 */
-	public function searchObjects(array $query): array {
+	public function searchObjects(array $query, bool $_rbac = true, bool $_multitenancy = true): array {
 		if ($this->fails === true) {
 			throw new RuntimeException(message: 'search failed');
 		}
@@ -231,7 +231,7 @@ class RecordingObjectService {
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 */
-	public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
+	public function searchObjectsBySlug(string $register, string $schema, array $filters, bool $_rbac = true, bool $_multitenancy = true): array {
 		if ($this->fails === true) {
 			throw new RuntimeException(message: 'search failed');
 		}

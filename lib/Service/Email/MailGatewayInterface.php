@@ -220,4 +220,22 @@ interface MailGatewayInterface {
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array;
+
+	/**
+	 * Put one draft in a person's own mail account, in its Drafts folder.
+	 *
+	 * The person opens and sends it in the mail app. Message keys: `to`
+	 * (list of addresses), `subject`, `html`, `plain`, `account` (the
+	 * address to prefer among the person's accounts, may be ''), and
+	 * `attachments` (each `name`, `mimeType`, `content`).
+	 *
+	 * @param string               $userId  The person drafting.
+	 * @param array<string, mixed> $message The draft.
+	 *
+	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
+	 *         `state` is one of the MailDraftHandoff STATE_ constants.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 */
+	public function saveDraft(string $userId, array $message): array;
 }//end interface

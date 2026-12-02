@@ -81,7 +81,7 @@ class RecordingObjectService {
 	 *
 	 * @return mixed The canned rows.
 	 */
-	public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): mixed {
+	public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): mixed {
 		$this->calls[] = ['search', ['register' => $registerSlug, 'schema' => $schemaSlug, 'filters' => $filters]];
 		return $this->searched;
 	}//end searchObjectsBySlug()

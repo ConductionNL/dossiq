@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -59,7 +59,7 @@ use Throwable;
 /**
  * Walks every case that keeps records private and reconciles their grants.
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
  */
 class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 
@@ -135,7 +135,7 @@ class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 	 * the special right `grant_manage`; nothing written). `actor` is the account the grants were
 	 * written as.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
 	public function run(): array {
 		$answer = $this->blank();
@@ -168,7 +168,7 @@ class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 	 *
 	 * @return array<string, mixed> The same answer as run(), with the caller as `actor`.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
 	 */
 	public function runAsCaller(): array {
 		$answer = $this->blank();

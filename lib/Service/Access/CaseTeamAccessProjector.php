@@ -105,6 +105,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	 * @param RegisterFragmentMerger $fragments Folds the register fragments onto the base JSON.
 	 * @param ContainerInterface     $container The DI container, for OpenRegister's SchemaMapper.
 	 * @param LoggerInterface        $logger    The logger.
+	 * @param CaseTeamOnlyClassification $teamOnly Puts the team-only classification scale on the case schema.
 	 */
 	public function __construct(
 		private readonly CaseTypeStore $store,
@@ -114,6 +115,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 		private readonly RegisterFragmentMerger $fragments,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly CaseTeamOnlyClassification $teamOnly=new CaseTeamOnlyClassification(),
 	) {
 	}//end __construct()
 
@@ -148,9 +150,9 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	}//end reapply()
 
 	/**
-	 * Every case type with its handling teams.
+	 * Every case type with its handling teams, and whether only those teams read its cases.
 	 *
-	 * @return array<int, array{id: string, teams: array<int, string>}> The case types.
+	 * @return array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> The case types.
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
@@ -160,6 +162,7 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 			$caseTypes[] = [
 				'id' => $this->store->rowId(row: $row),
 				'teams' => $this->handling->teams(caseType: $row),
+				'teamOnly' => (($row['handlingTeamOnly'] ?? false) === true),
 			];
 		}
 
@@ -215,21 +218,29 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 			return false;
 		}
 
-		return $this->projectOnto(schemaMapper: $schemaMapper, schema: $schema);
+		$caseTypes    = $this->caseTypeTeams();
+		$rulesWritten = $this->projectOnto(schemaMapper: $schemaMapper, schema: $schema, caseTypes: $caseTypes);
+		$scaleWritten = $this->teamOnly->apply(
+			schemaMapper: $schemaMapper,
+			schema: $schema,
+			caseTypes: $caseTypes,
+			services: ['container' => $this->container, 'logger' => $this->logger],
+		);
+		return ($rulesWritten === true || $scaleWritten === true);
 	}//end writeToSchema()
 
 	/**
 	 * Merge the team rules into the case schema's block, write it when it changed, and record the baseline.
 	 *
-	 * @param object $schemaMapper OpenRegister's schema mapper.
-	 * @param object $schema The case schema.
+	 * @param object                                                                   $schemaMapper OpenRegister's schema mapper.
+	 * @param object                                                                   $schema       The case schema.
+	 * @param array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> $caseTypes    Every case type, with its handling teams.
 	 *
 	 * @return bool True when the schema was written.
 	 *
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
-	private function projectOnto($schemaMapper, $schema): bool {
-		$caseTypes = $this->caseTypeTeams();
+	private function projectOnto($schemaMapper, $schema, array $caseTypes): bool {
 		$desired = $this->rules->block(shipped: $this->shippedBlock(), caseTypes: $caseTypes);
 		$this->declareRuntimeRights(block: $desired);
 		$live = ($schema->getAuthorization() ?? []);
