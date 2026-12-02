@@ -96,7 +96,7 @@ class SessionFollowUpsTest extends TestCase {
 
 		$followUps = new SessionFollowUps(marks: $marks);
 		$followUps->recordPlanned(write: $this->write(label: 'Hearing'), session: ['id' => 's-1']);
-		$followUps->recordMinutes(caseId: 'case-1');
+		$followUps->recordMinutes(session: ['id' => 's-1', 'case' => 'case-1']);
 	}//end testPlanningAndMinutesMarkTheCase()
 
 	/**

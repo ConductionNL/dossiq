@@ -170,6 +170,8 @@ $extra = [
     // A case's declared sessions and the ones it holds; plan one (complaints-are-a-case-type 2.3).
     ['name' => 'caseSession#index', 'url' => '/api/cases/{caseId}/sessions', 'verb' => 'GET'],
     ['name' => 'caseSession#create', 'url' => '/api/cases/{caseId}/sessions', 'verb' => 'POST'],
+    // Record a session's minutes from the case (complaints-are-a-case-type 4.2, board DqComplaints "Verslag vastleggen").
+    ['name' => 'caseSession#minutes', 'url' => '/api/cases/{caseId}/sessions/{sessionId}/minutes', 'verb' => 'POST'],
     // The scoring sheet of a case and the scoring of one submission with the case's formula (tenders-run-on-the-tender-case-type 3.2).
     ['name' => 'scoring#sheet', 'url' => '/api/cases/{caseId}/scoring', 'verb' => 'GET'],
     ['name' => 'scoring#score', 'url' => '/api/cases/{caseId}/scoring', 'verb' => 'POST'],

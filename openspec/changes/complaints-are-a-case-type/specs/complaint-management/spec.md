@@ -81,3 +81,18 @@ DqComplaints). A mark that cannot be written MUST be logged and MUST NOT undo or
 - **GIVEN** a complaint in Hoorgesprek whose acknowledgement went out
 - **WHEN** the handler plans the hearing, and later records its minutes
 - **THEN** "Hoorgesprek gepland" ticks after the first, and "Leg het verslag van het hoorgesprek vast" after the second
+
+### Requirement: The handler records a session's minutes from the case (REQ-CMP-CT-06)
+
+A case with a planned session MUST offer "Record minutes" (board DqComplaints, "Verslag vastleggen"), which
+offers the case's sessions without minutes, the latest first, and posts what the handler wrote to
+`POST /api/cases/{caseId}/sessions/{sessionId}/minutes`. The server MUST refuse a caller who may not change
+the case (403) and a session the case does not hold (404) before anything is written, MUST answer minutes
+the session's rules refuse with the rule's sentence (400), and on success MUST close the session as held
+and mark the case (`sessionMinutesAt`, REQ-CMP-CT-05).
+
+#### Scenario: The hearing's minutes tick the last item
+@e2e exclude PHPUnit tests/Unit/Controller/CaseSessionControllerTest.php and vitest tests/vitest/sessionMinutesDialog.spec.js; checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek with its hearing planned
+- **WHEN** the handler records the minutes from the case
+- **THEN** the session is held, and "Leg het verslag van het hoorgesprek vast" ticks on the case's card
