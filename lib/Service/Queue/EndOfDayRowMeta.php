@@ -49,13 +49,6 @@ class EndOfDayRowMeta {
 	private const SEPARATOR = ' · ';
 
 	/**
-	 * The objects read this request, by schema and uuid: rows share status types.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private array $read = [];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settings The app's OpenRegister configuration.
@@ -87,11 +80,7 @@ class EndOfDayRowMeta {
 			$caseId = $this->caseOfTask(taskId: $caseId);
 		}
 
-		$case = $this->caseCarriedBy(item: $item, caseId: $caseId);
-		if ($case === null) {
-			$case = $this->objectData(id: $caseId, schema: $this->config(key: 'case_schema', default: 'case'));
-		}
-
+		$case = $this->objectData(id: $caseId, schema: $this->config(key: 'case_schema', default: 'case'));
 		$status = '';
 		if ($task === false && is_string($case['status'] ?? null) === true && $case['status'] !== '') {
 			$statusType = $this->objectData(id: $case['status'], schema: $this->config(key: 'status_type_schema', default: 'statusType'));
@@ -149,30 +138,6 @@ class EndOfDayRowMeta {
 	}//end recordedLine()
 
 	/**
-	 * The case a case row's queue item already carries, or null: the queue
-	 * read it with the reader's rights, so reading it again is only cost.
-	 *
-	 * @param array<string, mixed> $item   The queue item.
-	 * @param string               $caseId The case the row is about.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
-	 */
-	private function caseCarriedBy(array $item, string $caseId): ?array {
-		$case = ($item['case'] ?? null);
-		if (($item['subjectType'] ?? '') !== 'case' || is_array($case) === false || $caseId === '') {
-			return null;
-		}
-
-		if ((string)($case['id'] ?? ($case['uuid'] ?? '')) !== $caseId) {
-			return null;
-		}
-
-		return $case;
-	}//end caseCarriedBy()
-
-	/**
 	 * The uuid of the case a task is on, '' when the engine does not say.
 	 *
 	 * @param string $taskId The task.
@@ -191,8 +156,7 @@ class EndOfDayRowMeta {
 	}//end caseOfTask()
 
 	/**
-	 * A register object's data, [] when it does not exist; each object is
-	 * read once per request.
+	 * A register object's data, [] when it does not exist.
 	 *
 	 * @param string $id     The uuid.
 	 * @param string $schema The schema.
@@ -205,17 +169,12 @@ class EndOfDayRowMeta {
 			return [];
 		}
 
-		$key = $schema . '/' . $id;
-		if (array_key_exists($key, $this->read) === false) {
-			$this->read[$key] = ($this->findObjectAsArray(
-				objectService: $objectService,
-				register: $this->config(key: 'register', default: 'dossiq'),
-				schema: $schema,
-				id: $id
-			) ?? []);
-		}
-
-		return $this->read[$key];
+		return ($this->findObjectAsArray(
+			objectService: $objectService,
+			register: $this->config(key: 'register', default: 'dossiq'),
+			schema: $schema,
+			id: $id
+		) ?? []);
 	}//end objectData()
 
 	/**

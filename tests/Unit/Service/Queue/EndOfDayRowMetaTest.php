@@ -40,13 +40,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 class EndOfDayRowMetaTest extends TestCase {
 
 	/**
-	 * The ids the fake ObjectService was asked to find, in order.
-	 *
-	 * @var list<string>
-	 */
-	private array $finds = [];
-
-	/**
 	 * The meta reader over register objects by uuid and engine tasks by id.
 	 *
 	 * @param array<string, array<string, mixed>> $objects Register objects by uuid (cases and status types).
@@ -55,13 +48,11 @@ class EndOfDayRowMetaTest extends TestCase {
 	 * @return EndOfDayRowMeta The reader.
 	 */
 	private function meta(array $objects, array $tasks=[]): EndOfDayRowMeta {
-		$this->finds = [];
-		$objectService = new class($objects, $this->finds) {
+		$objectService = new class($objects) {
 			/**
 			 * @param array<string, array<string, mixed>> $objects Objects by uuid.
-			 * @param list<string>                        $finds   The ids asked for, in order.
 			 */
-			public function __construct(private array $objects, private array &$finds) {
+			public function __construct(private array $objects) {
 			}
 
 			/**
@@ -72,7 +63,6 @@ class EndOfDayRowMetaTest extends TestCase {
 			 * @return object The object.
 			 */
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): object {
-				$this->finds[] = $id;
 				$register = $options?->register;
 				$schema = $options?->schema;
 				if (isset($this->objects[$id]) === false) {
@@ -135,33 +125,6 @@ class EndOfDayRowMetaTest extends TestCase {
 		$this->assertSame(expected: '2026-4836 · In behandeling', actual: $meta->openLine(facts: $facts));
 		$this->assertSame(expected: '2026-4836 · 15:40', actual: $meta->recordedLine(facts: $facts, time: '15:40'));
 	}//end testACaseNamesItsNumberAndStatus()
-
-	/**
-	 * A case row whose queue item carries its case reads only the status, and
-	 * a status two rows share is read once; a carried case of another id is
-	 * not trusted and the row's own case is read.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
-	 */
-	public function testACarriedCaseAndASharedStatusAreNotReadAgain(): void {
-		$meta = $this->meta(
-			objects: [
-				'c3' => ['identifier' => '2026-0003', 'title' => 'Read from the store', 'status' => 's1'],
-				's1' => ['name' => 'In behandeling'],
-			]
-		);
-
-		$first = $meta->factsOf(item: ['subjectType' => 'case', 'subjectId' => 'c1', 'case' => ['id' => 'c1', 'identifier' => '2026-0001', 'status' => 's1']]);
-		$second = $meta->factsOf(item: ['subjectType' => 'case', 'subjectId' => 'c2', 'case' => ['id' => 'c2', 'identifier' => '2026-0002', 'status' => 's1']]);
-		$other = $meta->factsOf(item: ['subjectType' => 'case', 'subjectId' => 'c3', 'case' => ['id' => 'c9', 'identifier' => 'wrong']]);
-
-		$this->assertSame(expected: '2026-0001 · In behandeling', actual: $meta->openLine(facts: $first));
-		$this->assertSame(expected: '2026-0002 · In behandeling', actual: $meta->openLine(facts: $second));
-		$this->assertSame(expected: '2026-0003 · In behandeling', actual: $meta->openLine(facts: $other));
-		$this->assertSame(expected: ['s1', 'c3'], actual: $this->finds);
-	}//end testACarriedCaseAndASharedStatusAreNotReadAgain()
 
 	/**
 	 * A status name stored as a language map reads as its Dutch text, not "Array".
