@@ -3613,3 +3613,16 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
         `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
         contract and class).
+  - [x] 8rd1 The recycle window and the retention clocks read a day through the function form (2 StaticAccess
+        suppressions). `Recycle/DeletionWindowReader::endsOn()` and `Recycle/RetentionClocks::date()` called
+        `DateTimeImmutable::createFromFormat('!Y-m-d', ...)` statically for its false-instead-of-throw answer; both now
+        call `date_create_immutable_from_format()`, its function form with the same answers, as
+        `Email/MessageThreadReader::date()` already does. No new class, no constructor change, no behaviour change; the
+        unreadable-date warning and the null answers stay. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 76
+        (development had drifted one above the baseline of 77), `.debt-baseline.json` phpmd 76. phpmd (both
+        rulesets), phpcs and phpstan: no finding on the two files. Characterisation, green on the old code first (own
+        commit): `RetentionClocksTest::testTheEndDateIsReadAsTheDayItStartsWith` (a full timestamp counts from its
+        own day, blanks around the date are trimmed, `gisteren`, `31-01-2023`, blank and absent read no date), beside
+        `DeletionWindowFromMarkerTest` (the unreadable `soon` warned about) and the rest of `tests/Unit/Service/Recycle`
+        (68 tests in all), unchanged and green after. Reading the whole value instead of its first ten characters
+        turns the new test red (checked).
