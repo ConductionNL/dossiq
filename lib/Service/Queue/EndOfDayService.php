@@ -270,7 +270,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			$seen = (string)($state->jsonSerialize()['lastSeenAt'] ?? '');
 		}
 
-		return $this->isToday(moment: $seen, day: $day);
+		return $day->includes(moment: $seen);
 	}//end openedToday()
 
 	/**
@@ -387,7 +387,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 * @return bool True when the note is not the reader's of today.
 	 */
 	private function isOtherNote(mixed $note, string $created, ReaderDay $day): bool {
-		return (($note['actorId'] ?? '') !== $day->userId || $this->isToday(moment: $created, day: $day) === false);
+		return (($note['actorId'] ?? '') !== $day->userId || $day->includes(moment: $created) === false);
 	}//end isOtherNote()
 
 	/**
@@ -444,26 +444,6 @@ class EndOfDayService implements EndOfDayServiceInterface {
 
 		return array_slice($due, 0, self::TOMORROW_LIMIT);
 	}//end tomorrowFirst()
-
-	/**
-	 * Whether a moment falls on today in the reader's zone.
-	 *
-	 * @param string    $moment An ISO 8601 moment, or ''.
-	 * @param ReaderDay $day    Today, `Y-m-d`, and the reader's zone.
-	 *
-	 * @return bool
-	 */
-	private function isToday(string $moment, ReaderDay $day): bool {
-		if ($moment === '') {
-			return false;
-		}
-
-		try {
-			return (new DateTimeImmutable($moment))->setTimezone($day->zone)->format('Y-m-d') === $day->today;
-		} catch (Throwable $e) {
-			return false;
-		}
-	}//end isToday()
 
 	/**
 	 * One sentence per queue source that could not be read, '' when all were.
