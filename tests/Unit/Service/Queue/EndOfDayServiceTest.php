@@ -368,14 +368,14 @@ class EndOfDayServiceTest extends TestCase {
 		$today = '08b3720b-0f7a-4145-b11b-eb28977e740a';
 		$yesterday = 'eb49024c-60f8-464f-9760-3c436ac0518c';
 		$day = $this->service(
-			items: [$this->item('case', $today), $this->item('case', $yesterday)],
+			items: [$this->item(type: 'case', id: $today), $this->item(type: 'case', id: $yesterday)],
 			lastSeen: [$today => '2026-10-20T09:30:00+00:00', $yesterday => '2026-10-19T09:30:00+00:00'],
 			notes: []
 		)->dayFor(userId: 'pieter', now: $this->now());
 
-		$this->assertSame(['cases:case:' . $today], array_column($day['open'], 'id'));
+		$this->assertSame(expected: ['cases:case:' . $today], actual: array_column(array: $day['open'], column_key: 'id'));
 		$this->assertSame(expected: 'N-' . $today, actual: $day['open'][0]['meta']);
-		$this->assertSame([$today], $this->finds);
+		$this->assertSame(expected: [$today], actual: $this->finds);
 	}//end testACaseNamedByItsUuidIsReadWithoutReadingTheCase()
 
 	/**
