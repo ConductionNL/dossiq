@@ -261,7 +261,6 @@ class ConnectedMailFiling {
 	 * @return string The day, `Y-m-d`.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	private static function day(string $sentAt): string {
 		return (new MailDocumentNames())->day(sentAt: $sentAt);
@@ -294,7 +293,6 @@ class ConnectedMailFiling {
 	 * @return string The file name.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public static function fileName(string $name, string $fallback, string $extension): string {
 		return (new MailDocumentNames())->fileName(name: $name, fallback: $fallback, extension: $extension);

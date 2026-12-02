@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The message's raw source becomes an incoming E-mail document on its case.
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class InboundMessageDocumentTest extends TestCase {
 
