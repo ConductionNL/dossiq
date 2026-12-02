@@ -416,10 +416,10 @@ class PortalPages {
 	}//end casesBlock()
 
 	/**
-	 * The case page's blocks, in the order the design reads them: the question
-	 * on THIS case, where it stands, the facts, its documents, what happened,
-	 * a way to write, and the case screen, which lists the bezwaar and the
-	 * klacht placed on the case.
+	 * The case page's blocks, in the order the design reads them: what the
+	 * case still needs or how it ended, where it stands, the requests on THIS
+	 * case, the facts, its documents, what happened, a way to write, and the
+	 * case screen, which lists the bezwaar and the klacht placed on the case.
 	 *
 	 * @param array<int, array<string, mixed>> $collections The citizen collections.
 	 * @param array<int, array<string, mixed>> $actions     The citizen actions.
@@ -429,26 +429,31 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 * @spec openspec/changes/portal-case-page-status-button/specs/portal-contribution/spec.md
 	 */
 	private function residentCaseBlocks(array $collections, array $actions): array {
 		$blocks = [];
+		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
+		// CaseCompleted draws it: portaliq's case screen as the outcome only.
+		// It renders nothing until the case has ended; on a running case it
+		// draws the banner of what the case still needs from the resident.
+		// The case screen at the bottom keeps `display: actions`, which shows
+		// no outcome.
+		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
+		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
+		// "Uw taken bij deze zaak" below the steps, as board Zaak draws it
+		// (portal-case-page-status-button): only the requests on THIS case.
 		if ($this->declares(rows: $collections, id: 'vragenAanU') === true) {
 			$blocks[] = [
 				'type' => 'tasks',
 				'collection' => 'vragenAanU',
-				// Only the question on THIS case.
 				'recordField' => 'case',
 				'dueField' => 'hersteltermijn',
 				'titleFields' => ['summary'],
+				'label' => 'Uw taken bij deze zaak',
 			];
 		}
 
-		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
-		// CaseCompleted draws it: portaliq's case screen as the outcome only.
-		// It renders nothing until the case has ended. The case screen at
-		// the bottom keeps `display: actions`, which shows no outcome.
-		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
-		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
 		// "Gegevens" over the facts without a second history under them, then
 		// "Stukken" with the add button beside it, as the Zaak board orders
 		// them (portaliq#1253).
