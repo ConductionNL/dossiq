@@ -3655,3 +3655,18 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
         `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
         file no UnusedFormalParameter suppression).
+  - [x] 8lg1 The bezwaar lifecycle guards build their verdict through an instance (3 StaticAccess suppressions, 1 left
+        on the funnel). OpenRegister's `GuardResult` has a private constructor and two static named constructors
+        (`allow()`, `deny()`), so `Lifecycle/BezwaarDeadlineGuard` (`check()` and `beforeDeadline()`) and
+        `Lifecycle/HoorzittingAfzienGuard::check()` each carried a StaticAccess suppression. The new
+        `Lifecycle/GuardVerdict` is the one place that calls them (each method hands its argument through unchanged),
+        as 8bo1's `BulkOutcome` does for the bulk actions. The deadline guard builds it in a private `verdict()`, so
+        its constructor stays argument-free and the test subclass that pins "today" keeps working; the hearing guard
+        builds it inline. Deny sentences, the fail-open on an unparseable deadline and the interface are unchanged; no
+        behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 76 (development had drifted one above the
+        baseline of 77), `.debt-baseline.json` phpmd 76. phpmd (both rulesets) and phpcs: no finding on the three
+        files. Characterisation: `BezwaarGuardEdgesTest` (17: the deadline day itself, the day after, the fail-open,
+        every waived spelling) and `BezwaarLifecycleTest` (7), green before and unchanged after but for one `@uses`
+        line. Own test: `tests/Unit/Lifecycle/GuardVerdictTest` (3: each verdict is OpenRegister's own, no static
+        method, and no file in `lib/Lifecycle` but the funnel calls `GuardResult::` or carries StaticAccess);
+        putting one static `GuardResult::allow()` back in a guard turns it red (checked).
