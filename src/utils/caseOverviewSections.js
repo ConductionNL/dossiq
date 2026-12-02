@@ -31,14 +31,18 @@ function propertyOf(caseObject, name) {
  * The value of one row: its `field`, read from the case's properties and then
  * from the case, else its fixed `value`.
  *
- * @param {{field?: string, value?: string}} row The declared row.
+ * @param {{field?: string, value?: string, source?: string}} row The declared row.
  * @param {object} caseObject The case.
+ * @param {object} [sources] The answers of the case endpoints rows read, by name.
  *
  * @return {string} The value, a date in words, or a dash.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  */
-function rowValue(row, caseObject) {
+function rowValue(row, caseObject, sources = {}) {
+	if (sourceOf(row)) {
+		return sourcedValue(row, caseObject, sources?.[row.source])
+	}
 	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : row.value
 	const scalar = typeof read === 'string' || typeof read === 'number'
 	if (!scalar || read === '') {
@@ -46,6 +50,136 @@ function rowValue(row, caseObject) {
 	}
 
 	return typeof read === 'string' && ISO_DATE.test(read) ? formatDate(read) : String(read)
+}
+
+/** The name of a case endpoint a row may read: `/api/cases/{caseId}/<name>`. */
+const SOURCE_NAME = /^[a-z][a-z0-9-]*$/
+
+/**
+ * The case endpoint a row reads, or '' when it reads the case.
+ *
+ * @param {object} row The declared row.
+ *
+ * @return {string} The endpoint's name.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+function sourceOf(row) {
+	return typeof row?.source === 'string' && SOURCE_NAME.test(row.source) ? row.source : ''
+}
+
+/**
+ * The case endpoints the declared sections' rows read (`source`), each once.
+ *
+ * @param {Array<object>} declared The case type's `overviewSections`.
+ *
+ * @return {Array<string>} The endpoint names.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+export function rowSourcesOf(declared) {
+	if (!Array.isArray(declared)) {
+		return []
+	}
+
+	return [...new Set(declared.flatMap((section) => (section?.rows || []).map(sourceOf)).filter(Boolean))]
+}
+
+/**
+ * The path a row source reads, below the Nextcloud root.
+ *
+ * @param {string} source The endpoint's name.
+ * @param {string} caseId The case.
+ *
+ * @return {string} The path.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+export function rowSourcePathOf(source, caseId) {
+	return '/apps/dossiq/api/cases/' + encodeURIComponent(caseId) + '/' + source
+}
+
+/**
+ * An amount in euro in the reader's language ("€ 24.000", "€ 1.500,50").
+ *
+ * @param {number} amount The amount.
+ * @param {string} [language] The reader's language.
+ *
+ * @return {string} The amount.
+ */
+function euro(amount, language = getLanguage()) {
+	const whole = Number.isInteger(amount)
+	try {
+		return new Intl.NumberFormat(language || 'nl', { style: 'currency', currency: 'EUR', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(amount)
+	} catch {
+		return '€ ' + String(amount)
+	}
+}
+
+/**
+ * One placeholder's text: the value at its dot path, through the row's
+ * `maps` (a value to a label) and its format (`currency`, `date`).
+ *
+ * @param {string} path The dot path; `@case.` reads the case.
+ * @param {string} format The format, or ''.
+ * @param {object} context The source's answer with the case under `@case`.
+ * @param {object} maps The row's value labels, by path.
+ *
+ * @return {string} The text, '' when there is no value.
+ */
+function placeholderText(path, format, context, maps) {
+	const value = path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), context)
+	if ((typeof value !== 'string' && typeof value !== 'number') || value === '') {
+		return ''
+	}
+	const mapped = maps?.[path]?.[value]
+	if (mapped !== undefined) {
+		return labelIn(mapped)
+	}
+	if (format === 'currency' && typeof value === 'number') {
+		return euro(value)
+	}
+	if (format === 'date' && typeof value === 'string' && ISO_DATE.test(value)) {
+		return formatDate(value)
+	}
+
+	return String(value)
+}
+
+/**
+ * A row that reads a case endpoint. Its `template` (a label, or a list of
+ * labels tried in turn) fills `{path}` or `{path|format}` placeholders from
+ * the answer; the first template whose placeholders all have a value wins.
+ * Without a template the row shows its `field` path. A dash while the
+ * answer is on its way, could not be read or holds none of it.
+ *
+ * @param {object} row The declared row.
+ * @param {object} caseObject The case.
+ * @param {object|null|undefined} answer The endpoint's answer.
+ *
+ * @return {string} The value.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+function sourcedValue(row, caseObject, answer) {
+	if (!answer || typeof answer !== 'object') {
+		return '—'
+	}
+	const context = { ...answer, '@case': caseObject }
+	const templates = row.template === undefined ? ['{' + (row.field || '') + (row.format ? '|' + row.format : '') + '}'] : [].concat(row.template)
+	for (const template of templates) {
+		let complete = true
+		const text = labelIn(template).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
+			const filled = placeholderText(path, format || '', context, row.maps)
+			complete = complete && filled !== ''
+			return filled
+		}).trim()
+		if (complete && text !== '') {
+			return text
+		}
+	}
+
+	return '—'
 }
 
 /**
@@ -99,18 +233,19 @@ export function recordSchemasOf(declared) {
  * @param {object|null} caseObject The case.
  * @param {object} [records] The newest record of each schema a section names, by schema.
  * @param {object} [lookups] The objects each lookup section found, by section id: undefined while reading, null when it could not be read.
+ * @param {object} [sources] The answer of each case endpoint a row reads (`source`), by name: undefined while reading, null when it could not be read.
  *
  * @return {Array<object>} The sections to draw.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
-export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}) {
+export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}, sources = {}) {
 	if (!Array.isArray(declared) || !caseObject) {
 		return []
 	}
 
-	const sourceOf = (section) => (section.record ? (records?.[section.record] ?? {}) : caseObject)
+	const recordOf = (section) => (section.record ? (records?.[section.record] ?? {}) : caseObject)
 
 	return declared
 		.filter((section) => section?.id && labelIn(section.title))
@@ -120,8 +255,8 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 				title: labelIn(section.title),
 				intro: labelIn(section.intro),
 				note: labelIn(section.note),
-				pill: section.pillField ? (propertyOf(sourceOf(section), section.pillField) ?? '') : '',
-				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, sourceOf(section)) })),
+				pill: section.pillField ? (propertyOf(recordOf(section), section.pillField) ?? '') : '',
+				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources) })),
 			}
 			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
 		})
