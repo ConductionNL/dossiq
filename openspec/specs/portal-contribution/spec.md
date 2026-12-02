@@ -285,13 +285,14 @@ calls to action. A klacht's case reference SHALL NOT be required.
 
 ### Requirement: The case page orders its blocks as the Zaak board
 
-The case page SHALL declare Gegevens before Stukken and the timeline.
+The case page SHALL declare the requests on the case below the steps, as
+"Uw taken bij deze zaak", and Gegevens before Stukken and the timeline.
 
 #### Scenario: The facts come before the documents
 
 - **GIVEN** the resident's case page
 - **WHEN** it is declared
-- **THEN** its blocks SHALL read tasks, steps, detail, documents, timeline, the calls to action, citizenCase
+- **THEN** its blocks SHALL read citizenCase (outcome), steps, tasks, detail, documents, timeline, the calls to action, citizenCase
 - @e2e exclude {a declaration; asserted in tests/Unit/Portal/PortalCasePageTest.php::testTheCasePageCarriesTheResidentsOwnCase}
 
 ### Requirement: The case collection publishes the documents a resident may see (REQ-PORTAL-018)
@@ -705,7 +706,6 @@ overwrite it. A decision without a case SHALL write nothing.
 - **THEN** the case SHALL carry `decisionSentOn` 2026-09-01
 - @e2e exclude {a server-side stamp; asserted in tests/Unit/Service/RemedyTermBindingTest.php::testSendingStampsTheDaySentOnTheCase}
 
-
 ### Requirement: The requester answers a question from Mijn zaken, and the answer lands on the open request (REQ-WDS-001)
 
 The citizen manifest SHALL declare an endpoint action `beantwoordVraag` on the collection `vragenAanU`, for the audiences `citizen` and `client`, scoped to the row's `portalSubject`. It SHALL take `antwoord` (text, required, at most 4000 characters). It SHALL declare `files: {field: bijlagen, max: 5, maxBytes: 10485760}`, so the requester can add up to five files of at most 10 MB under "Bestanden toevoegen" (board CaseWooRequest); portaliq forwards them multipart (portaliq row-action-carries-files REQ-RAF-001). dossiq SHALL check the number and size again and refuse with 422 before anything is written, and SHALL store each file in the case's folder, where the document projection files it as an incoming document; a file that cannot be stored SHALL be logged and SHALL NOT undo the answer. dossiq SHALL accept it only for a request in the state `open` on a case of the same portal subject; any other request SHALL be refused with 404 and nothing written. On acceptance dossiq SHALL call `AanvullingsverzoekResolutionService::recordAnswer(caseId, received: [], complete: false, userId: 'portal', when: now)`, store the text on the request as the requester's answer, and call `ApplicantPortalActs::recordWrite()` with act `answer`, naming `documents` among the fields when files were stored, so the handler is told. The request SHALL stay `open` and the term SHALL stay paused until the handler records the request complete, as `termijn-pause-extension` already requires.
@@ -1048,7 +1048,6 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 - **AND** the acknowledgement goes out through the next channel that takes it
 - @e2e exclude transport wiring, covered by PHPUnit `RequesterNoticeSenderPaperPostTest`
 
-
 ### Requirement: A resident pays the fee of the case they filed through dossiq's pay action (REQ-PFP-001)
 
 Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` audiences at `substantial` trust. The action MUST take portaliq's server-built body `{reference, amount, currency, description, returnUrl}` under a verified `X-Portal-Subject` assertion, find the case by its case number, earlier reference or uuid only when its `portalSubject` is the asserted subject, raise a `leges` payment request on that case through shillinq's payment leaf as `app:dossiq`, and answer `{checkoutUrl, paymentIntentId}`. Dossiq MUST NOT compute or store the amount itself.
@@ -1229,3 +1228,38 @@ A message a handler sends from the case SHALL appear in the resident's portal in
 - **THEN** the handler's message SHALL show as read
 - **AND** the reply SHALL be listed on the case's contact tab
 - @e2e tests/e2e/portal-conversation-on-the-case.spec.ts
+
+### Requirement: A status action may name its status by role or name (REQ-PCSB-001)
+
+A case type's `portalStatusActions` MAY be keyed by a status's `role` or by its
+`name` in any language, besides its uuid. On every create and update of a case
+type, dossiq MUST add, for each key that is not the uuid of one of the case
+type's statuses (inherited ones included) and that names one, the same entry
+under that status's uuid. A role MUST win over a name; of two statuses with the
+role, the one with the lowest `order` is meant. The key as written MUST stay. A
+key that names no status adds nothing. When the statuses cannot be read the
+save MUST go on as written.
+
+#### Scenario: An example set names the step by its role
+- GIVEN the omgevingsvergunning case type, whose status "In behandeling" has role `in-progress`
+- WHEN it is saved with `portalStatusActions: {"in-progress": {"label": "Stuur de ontbrekende stukken", "kind": "task", "target": "aanvulling"}}`
+- THEN it is stored with that entry under `in-progress` and under the uuid of "In behandeling"
+- @e2e exclude pre-persist hook, covered by PHPUnit `CaseTypeStatusActionKeysListenerTest` and `ZuiddrechtOmgevingsvergunningStatusActionsTest`
+
+#### Scenario: A key that names no status adds nothing
+- GIVEN a case type without a status named or with role `ingetrokken`
+- WHEN it is saved with `portalStatusActions: {"ingetrokken": {...}}`
+- THEN it is stored as written
+- @e2e exclude covered by PHPUnit `StatusActionKeysTest`
+
+### Requirement: A request names its task type and its day (REQ-PCSB-002)
+
+`vragenAanU` MUST project `kind`, the task type a `task` button names as its
+`target`, and MUST declare `dueField: hersteltermijn`, so the portal's banner
+names the day the answer is asked by.
+
+#### Scenario: The button opens the open request
+- GIVEN a case in progress with an open request for completion of kind `aanvulling`
+- WHEN the portal draws the step's `task` button with target `aanvulling`
+- THEN the button opens that request
+- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheQuestionsToTheResidentAreScopedAndMinimal
