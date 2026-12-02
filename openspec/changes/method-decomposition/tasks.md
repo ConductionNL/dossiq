@@ -3613,3 +3613,18 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
         `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
         contract and class).
+  - [x] 8td3 The samenwerkverzoek guard loses the parameter it never read (1 method-level UnusedFormalParameter
+        suppression, on `SamenwerkverzoekService::authorizeSamenwerkMutation()`, "reserved for future ACL"). The
+        guard decides on the user alone, so `$samenwerk` goes from the service, its contract
+        `SamenwerkverzoekServiceInterface` and the one caller `Controller/Support/CooperationRequestActions`.
+        `EmailTemplateService::getAvailableVariables()`'s unread `$caseTypeId` stays: the route of
+        `EmailTemplateController::variables()` hands it in, so removing it would move the suppression, not end it.
+        Characterisation first (own commit): the guard had no test, so `SamenwerkverzoekServiceTest` gained two (an
+        administrator passes and anyone else is refused; a group manager that cannot be resolved is logged and
+        refuses). The first was RED on development and found a bug, fixed in that commit: the guard asked
+        `IGroupManager::isAdmin(uid: ...)`, a parameter name the interface does not have (`$userId`), so PHP threw on
+        the unknown named argument, the catch logged "could not resolve IGroupManager" and refused, and nobody,
+        administrators included, could answer a samenwerkverzoek. No other `isAdmin(uid:)` on an OCP object in `lib/`.
+        Then the parameter went; both tests unchanged but for the dropped argument. The 5 test files that name the
+        service, its caller or the DSO controller are green on development and after. `@SuppressWarnings(PHPMD.*)`
+        in `lib/` 78 to 77 on development; phpmd (both rulesets), phpcs and phpstan: no finding on the three files.

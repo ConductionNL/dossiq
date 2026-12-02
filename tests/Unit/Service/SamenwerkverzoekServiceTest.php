@@ -351,15 +351,15 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function testOnlyAnAdministratorMayChangeACooperationRequest(): void {
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
 		$this->container->method('get')->with('OCP\IGroupManager')->willReturn($groups);
 
-		$this->service->authorizeSamenwerkMutation(samenwerk: ['id' => 'sw-1'], user: $this->user(uid: 'admin'));
+		$this->service->authorizeSamenwerkMutation(user: $this->user(uid: 'admin'));
 
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('Not authorized');
-		$this->service->authorizeSamenwerkMutation(samenwerk: ['id' => 'sw-1'], user: $this->user(uid: 'mallory'));
+		$this->expectException(exception: \Exception::class);
+		$this->expectExceptionMessage(message: 'Not authorized');
+		$this->service->authorizeSamenwerkMutation(user: $this->user(uid: 'mallory'));
 	}//end testOnlyAnAdministratorMayChangeACooperationRequest()
 
 	/**
@@ -373,11 +373,11 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	public function testAnUnresolvableGroupManagerRefuses(): void {
 		$this->container->method('get')->willThrowException(new \RuntimeException('no container'));
 		$this->logger->expects($this->once())->method('warning')
-			->with($this->stringContains('could not resolve IGroupManager: no container'));
+			->with($this->stringContains(string: 'could not resolve IGroupManager: no container'));
 
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('Not authorized');
-		$this->service->authorizeSamenwerkMutation(samenwerk: ['id' => 'sw-1'], user: $this->user(uid: 'admin'));
+		$this->expectException(exception: \Exception::class);
+		$this->expectExceptionMessage(message: 'Not authorized');
+		$this->service->authorizeSamenwerkMutation(user: $this->user(uid: 'admin'));
 	}//end testAnUnresolvableGroupManagerRefuses()
 
 	/**
@@ -388,7 +388,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;
