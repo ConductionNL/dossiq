@@ -17,5 +17,5 @@ number to get past the pattern would be dishonest data.
   2026-0412, 2026-0401 and 2026-0420. Pipelinq's frankendesk client carries the same ref (pipelinq PR).
 
 ## Not in this change
-- The requester picker (`InitiatorPickerModal`) does not search the new set yet; a case gets such a requester from a
+- (Built as the follow-up task: the requester picker searches the new set too.) Before it, a case got such a requester from a
   seed, an import or the ns#Case handoff. Persons without a BSN stay out of scope.

@@ -302,7 +302,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use './_modalForm.scss' as form;
+@use './modalForm.scss' as form;
 
 .bulk-reassign {
 	@include form.form-stack;

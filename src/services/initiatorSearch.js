@@ -138,6 +138,25 @@ function legalFormOf(company) {
 }
 
 /**
+ * Normalise an unregisteredOrganisation register object into a unified
+ * initiator result: a company with no registry number, told apart by its
+ * country (RequesterProjection projects the same row the same way).
+ *
+ * @param {object} organisation The unregisteredOrganisation object.
+ * @return {object} {type, sourceId, displayName, detail, objectId}.
+ * @spec openspec/specs/initiator-selection/spec.md
+ */
+export function organisationResult(organisation) {
+	return {
+		type: 'company',
+		sourceId: '',
+		displayName: organisation.name || '',
+		detail: organisation.country || organisation.address?.country || '',
+		objectId: registerObjectId(organisation),
+	}
+}
+
+/**
  * Normalise a core contactsmenu entry into a unified initiator result.
  *
  * @param {object} contact The contactsmenu contact entry.
@@ -205,7 +224,8 @@ export function initiatorProjection(result) {
  * Map a picked initiator result onto the four fields the case carries for
  * its requester: the canonical reference plus its display projection.
  *
- * `requester` is the uuid of the chosen `brpPerson` or `kvkCompany` row.
+ * `requester` is the uuid of the chosen `brpPerson`, `kvkCompany` or
+ * `unregisteredOrganisation` row.
  * A Nextcloud contact has no register row, so a contact selection fills the
  * projection and leaves `requester` empty — the same shape a case that
  * named a contact has today.
@@ -237,14 +257,15 @@ export function requesterPayload(result) {
  * address then name one record, not two that no merge would find. A register
  * row is already the record and is taken as it is.
  *
- * @param {string} kind The source the row came from.
+ * @param {string} kind The source the row came from (`organisation` is a
+ *     party without a registry entry and is recorded as a `company`).
  * @param {object} row The row.
  * @return {Promise<object>} `{ requester, initiatorType, initiatorSourceId, initiatorDisplayName }`.
  * @spec openspec/specs/initiator-selection/spec.md
  * @spec openspec/specs/roles-decisions/spec.md
  */
 export async function initiatorChoice(kind, row) {
-	const shapes = { person: personResult, company: companyResult, contact: contactResult }
+	const shapes = { person: personResult, company: companyResult, organisation: organisationResult, contact: contactResult }
 	const shape = shapes[kind]
 	if (!shape || !row) {
 		return {}
