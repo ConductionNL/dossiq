@@ -235,7 +235,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @return array<int, array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}>
 	 *
-	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function jointFilings(): array {
 		$source = $this->configuredSource(schemaKey: 'case_type_schema');

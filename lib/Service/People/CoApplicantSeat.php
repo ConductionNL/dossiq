@@ -138,7 +138,7 @@ class CoApplicantSeat {
 	 *
 	 * @return string The role type id.
 	 *
-	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
 	 */
 	public function roleTypeOf(string $caseTypeId): string {
 		$objects  = $this->settingsService->getObjectService();
