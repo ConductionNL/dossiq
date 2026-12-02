@@ -13131,7 +13131,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.5.0",
+                    "version": "1.6.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13217,6 +13217,96 @@
                     ]
                   }
                 ],
+                "nextStep": {
+                  "field": "statusStage",
+                  "stages": {
+                    "ontvangen": {
+                      "title": "What now? Step 1: received",
+                      "checklist": [
+                        {
+                          "label": "Choose a handler",
+                          "doneField": "assignee"
+                        },
+                        {
+                          "label": "Complete the case details",
+                          "doneWhen": {
+                            "field": "isIncomplete",
+                            "op": "neq",
+                            "value": true
+                          }
+                        }
+                      ],
+                      "after": "Then: on to step 2, confirm receipt"
+                    },
+                    "bevestigd": {
+                      "title": "What now? Step 2: confirmed",
+                      "checklist": [
+                        {
+                          "label": "Acknowledgement of receipt sent",
+                          "doneField": "acknowledgementDuty.sentAt"
+                        },
+                        {
+                          "label": "Choose a handler",
+                          "doneField": "assignee"
+                        }
+                      ],
+                      "after": "Then: on to step 3, hearing"
+                    },
+                    "hoorgesprek": {
+                      "title": "What now? Step 3: hearing",
+                      "checklist": [
+                        {
+                          "label": "Acknowledgement of receipt sent",
+                          "doneField": "acknowledgementDuty.sentAt"
+                        },
+                        {
+                          "label": "The hearing is planned"
+                        },
+                        {
+                          "label": "Record the minutes of the hearing"
+                        }
+                      ],
+                      "after": "Then: on to step 4, the verdict"
+                    },
+                    "oordeel": {
+                      "title": "What now? Step 4: verdict",
+                      "checklist": [
+                        {
+                          "label": "Choose a verdict"
+                        },
+                        {
+                          "label": "The complaints coordinator has approved the verdict"
+                        }
+                      ],
+                      "after": "Then: on to step 5, reply letter"
+                    },
+                    "antwoordbrief": {
+                      "title": "What now? Step 5: reply letter",
+                      "checklist": [
+                        {
+                          "label": "Write the reply letter from the template"
+                        },
+                        {
+                          "label": "Send the reply letter to the complainant"
+                        }
+                      ],
+                      "after": "Then: close the case"
+                    },
+                    "afgehandeld": {
+                      "title": "What now? Close out",
+                      "checklist": [
+                        {
+                          "label": "Record the result",
+                          "doneField": "result"
+                        },
+                        {
+                          "label": "Archive the case",
+                          "doneField": "@self.archived"
+                        }
+                      ]
+                    }
+                  }
+                },
                 "sideCards": ["case-tile-deadline", "side-social-people"],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
@@ -13607,8 +13697,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-ontvangen"
+                    "slug": "klacht-ontvangen",
+                    "version": "1.2.0"
                 },
+                "stage": "ontvangen",
                 "phase": {"nl": "Ontvangst", "en": "Receipt"},
                 "name": {"nl": "Ontvangen", "en": "Received"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13624,8 +13716,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-bevestigd"
+                    "slug": "klacht-bevestigd",
+                    "version": "1.2.0"
                 },
+                "stage": "bevestigd",
                 "phase": {"nl": "Ontvangst", "en": "Receipt"},
                 "name": {"nl": "Bevestigd", "en": "Confirmed"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13642,8 +13736,9 @@
                     "register": "dossiq",
                     "schema": "statusType",
                     "slug": "klacht-onderzoek",
-                    "version": "1.1.0"
+                    "version": "1.2.0"
                 },
+                "stage": "hoorgesprek",
                 "phase": {"nl": "Beoordeling", "en": "Assessment"},
                 "name": {"nl": "Hoorgesprek", "en": "Hearing"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13659,8 +13754,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-oordeel"
+                    "slug": "klacht-oordeel",
+                    "version": "1.2.0"
                 },
+                "stage": "oordeel",
                 "phase": {"nl": "Beoordeling", "en": "Assessment"},
                 "name": {"nl": "Oordeel", "en": "Verdict"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13676,8 +13773,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-antwoordbrief"
+                    "slug": "klacht-antwoordbrief",
+                    "version": "1.2.0"
                 },
+                "stage": "antwoordbrief",
                 "phase": {"nl": "Afhandeling", "en": "Completion"},
                 "name": {"nl": "Antwoordbrief", "en": "Reply letter"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13694,8 +13793,9 @@
                     "register": "dossiq",
                     "schema": "statusType",
                     "slug": "klacht-afgehandeld",
-                    "version": "1.1.0"
+                    "version": "1.2.0"
                 },
+                "stage": "afgehandeld",
                 "name": {"nl": "Afgehandeld", "en": "Completed"},
                 "caseType": "@ref:klacht-behandeling",
                 "description": "Klacht is afgehandeld met formeel antwoord",
