@@ -7044,6 +7044,28 @@
 						}
 					},
 					{
+						"id": "session-minutes",
+						"type": "open-modal",
+						"label": "Record minutes",
+						"icon": "FileDocumentEditOutline",
+						"target": "SessionMinutesDialog",
+						"props": {
+							"caseId": "@objectId"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "sessionPlannedFor",
+									"op": "notEmpty"
+								},
+								{
+									"field": "@self.archived",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
 						"id": "log-contact",
 						"type": "open-modal",
 						"label": "Record contact",

@@ -2226,6 +2226,9 @@
 					"session-schedule": {
 						"group": "Case"
 					},
+					"session-minutes": {
+						"group": "Case"
+					},
 					"case-acknowledgement-met": {
 						"group": "Case"
 					},

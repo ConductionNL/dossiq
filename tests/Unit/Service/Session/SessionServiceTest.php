@@ -381,6 +381,25 @@ class SessionServiceTest extends TestCase {
 	}//end testAnUndeclaredSessionIsRefused()
 
 	/**
+	 * Recording the minutes of a planned session follows the session lifecycle:
+	 * invited first, then held, as OpenRegister's transitions allow.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	public function testMinutesOnAPlannedSessionFollowTheLifecycle(): void {
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$this->store->judgesMoves = true;
+		$this->store->moves       = [];
+
+		$held = $this->service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
+
+		self::assertSame('executed', $held['status']);
+		self::assertSame(['hearingSession: planned -> uitgenodigd', 'hearingSession: uitgenodigd -> executed'], $this->store->moves);
+	}//end testMinutesOnAPlannedSessionFollowTheLifecycle()
+
+	/**
 	 * The case type's own status names are written.
 	 *
 	 * @return void

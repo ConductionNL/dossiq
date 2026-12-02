@@ -109,16 +109,21 @@ class SessionFollowUps {
 	}//end recordPlanned()
 
 	/**
-	 * Mark the case with its session's recorded minutes, so its checklist can tick the step.
+	 * Mark the session's case with its recorded minutes, so its checklist can tick the step.
 	 *
-	 * @param string $caseId The case the session belongs to.
+	 * @param array<string, mixed> $session The stored session, which names its case.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
-	public function recordMinutes(string $caseId): void {
-		$this->marks?->minutesRecorded(caseId: $caseId);
+	public function recordMinutes(array $session): void {
+		$case = ($session['case'] ?? '');
+		if (is_array($case) === true) {
+			$case = ($case['id'] ?? ($case['uuid'] ?? ''));
+		}
+
+		$this->marks?->minutesRecorded(caseId: (string)$case);
 	}//end recordMinutes()
 
 	/**
