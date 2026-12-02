@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
+use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
@@ -158,6 +159,11 @@ class CaseTypeListenerRegistrar {
 		// intake's cases do: its case type's team, handler and first status
 		// where the writer gave none (CaseOpeningDefaults).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
+
+		// A request written without the send (an example set, an import)
+		// carries its case's portal account, title and theme as a sent one
+		// does, the fields the portal reads it by.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
 	}//end registerSavingListeners()
 
 	/**
