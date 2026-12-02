@@ -401,7 +401,7 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 	 *
 	 * @throws RefusedException When it could not be stored.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	private function writeOpening(array $holding): array {
 		if ($this->userSession === null || $this->userSession->getUser() !== null) {

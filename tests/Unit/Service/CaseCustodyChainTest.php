@@ -256,7 +256,7 @@ class CaseCustodyChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
 	 */
 	public function testTheOpeningHoldingSkipsRbacOnlyWithNobodySignedIn(): void {
 		foreach (['nobody' => null, 'jan' => $this->createMock(originalClassName: IUser::class)] as $who => $user) {
