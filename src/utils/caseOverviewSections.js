@@ -98,13 +98,14 @@ export function recordSchemasOf(declared) {
  * @param {Array<object>} declared The case type's `overviewSections`.
  * @param {object|null} caseObject The case.
  * @param {object} [records] The newest record of each schema a section names, by schema.
+ * @param {object} [lookups] The objects each lookup section found, by section id: undefined while reading, null when it could not be read.
  *
  * @return {Array<object>} The sections to draw.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
-export function resolveOverviewSections(declared, caseObject, records = {}) {
+export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}) {
 	if (!Array.isArray(declared) || !caseObject) {
 		return []
 	}
@@ -113,12 +114,105 @@ export function resolveOverviewSections(declared, caseObject, records = {}) {
 
 	return declared
 		.filter((section) => section?.id && labelIn(section.title))
-		.map((section) => ({
-			...section,
-			title: labelIn(section.title),
-			intro: labelIn(section.intro),
-			note: labelIn(section.note),
-			pill: section.pillField ? (propertyOf(sourceOf(section), section.pillField) ?? '') : '',
-			rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, sourceOf(section)) })),
-		}))
+		.map((section) => {
+			const resolved = {
+				...section,
+				title: labelIn(section.title),
+				intro: labelIn(section.intro),
+				note: labelIn(section.note),
+				pill: section.pillField ? (propertyOf(sourceOf(section), section.pillField) ?? '') : '',
+				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, sourceOf(section)) })),
+			}
+			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
+		})
+}
+
+/**
+ * The query a lookup section sends: each `match` key (a filter of the other
+ * register, such as `postcode` or `_element[adressen][postcode]`) with the
+ * value of the named case property or field. Null while any of them is
+ * empty, so a case without the data reads nothing.
+ *
+ * @param {object} section The declared section with its `lookup`.
+ * @param {object|null} caseObject The case.
+ *
+ * @return {object|null} The query parameters, or null.
+ *
+ * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+ */
+export function lookupParamsOf(section, caseObject) {
+	const lookup = section?.lookup
+	if (!lookup?.register || !lookup?.schema || !lookup.match || typeof lookup.match !== 'object' || !caseObject) {
+		return null
+	}
+	const params = {}
+	for (const [key, field] of Object.entries(lookup.match)) {
+		const value = propertyOf(caseObject, field) ?? caseObject[field]
+		if ((typeof value !== 'string' && typeof value !== 'number') || String(value).trim() === '') {
+			return null
+		}
+		params[key] = String(value).trim()
+	}
+	params._limit = Number.isInteger(lookup.limit) && lookup.limit > 0 ? lookup.limit : 10
+	return params
+}
+
+/**
+ * The path a lookup section reads, on OpenRegister's objects endpoint.
+ *
+ * @param {object} section The declared section with its `lookup`.
+ *
+ * @return {string} The path below the Nextcloud root.
+ *
+ * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+ */
+export function lookupPathOf(section) {
+	return '/apps/openregister/api/objects/' + encodeURIComponent(section.lookup.register) + '/' + encodeURIComponent(section.lookup.schema)
+}
+
+/**
+ * Fill `{path}` placeholders (dot paths) from a found object.
+ *
+ * @param {string} template The template.
+ * @param {object} object The found object.
+ *
+ * @return {string} The text, with runs of spaces closed up.
+ */
+function fill(template, object) {
+	return String(template || '').replace(/\{([A-Za-z0-9_.]+)\}/g, (whole, path) => {
+		const value = path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), object)
+		return value === null || value === undefined ? '' : String(value)
+	}).replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim()
+}
+
+/**
+ * What a lookup section shows: a row per found object (`label` and `value`
+ * templates) with the `found` pill, else the `notFoundPill` and `notFound`
+ * note. While the read is on its way (undefined) it shows nothing yet; a case
+ * without the matched data, or a failed read (null), shows the `unknown` note.
+ *
+ * @param {object} section The declared section with its `lookup`.
+ * @param {object} caseObject The case.
+ * @param {Array<object>|null|undefined} found The objects the read found.
+ *
+ * @return {{rows: Array<object>, pill: string, note: string}} The parts.
+ *
+ * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+ */
+function lookupOutcome(section, caseObject, found) {
+	const lookup = section.lookup
+	if (lookupParamsOf(section, caseObject) === null || found === null) {
+		return { rows: [], pill: '', note: labelIn(lookup.unknown) }
+	}
+	if (found === undefined) {
+		return { rows: [], pill: '', note: '' }
+	}
+	if (found.length === 0) {
+		return { rows: [], pill: labelIn(lookup.notFoundPill), note: labelIn(lookup.notFound) }
+	}
+	return {
+		rows: found.map((object) => ({ label: fill(labelIn(lookup.label), object) || '—', value: fill(labelIn(lookup.value), object) || '—' })),
+		pill: labelIn(lookup.found),
+		note: labelIn(section.note),
+	}
 }
