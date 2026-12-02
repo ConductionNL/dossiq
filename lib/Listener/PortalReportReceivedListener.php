@@ -31,6 +31,7 @@ use OCA\Dossiq\Listener\Support\SavedObjectPayload;
 use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -75,6 +76,7 @@ class PortalReportReceivedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$report = $this->savedObject(event: $event);
 		if ($report === null || $this->slugResolver->resolveFromPayload(payload: $report) !== self::REPORT_SCHEMA) {
