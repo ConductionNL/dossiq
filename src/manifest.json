@@ -3366,7 +3366,19 @@
 				"schema": "case",
 				"subtitleField": "identifier",
 				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
+				"_headerStatusNote": "REQ-CT-19 (case-types), scenario 'A coloured status shows on the case': the case's status badge renders in its status's colour. The status stat tile that carried it left the top row, so the badge is a header chip now: `status` resolves to its statusType, `name` labels it and the authored `colour` (an NL Design System hue) picks the CnStatusBadge variant through nextcloud-vue's header-chip colour map (orange -> warning, the -light tints fold onto their hue). A case whose type sets `stepProgress` shows the step chip instead, as the KvK boards draw it.",
 				"headerFields": [
+					{
+						"key": "status",
+						"format": "badge",
+						"labelField": "name",
+						"colorField": "colour",
+						"visibleWhen": {
+							"field": "@context.caseType.stepProgress",
+							"op": "neq",
+							"value": true
+						}
+					},
 					{
 						"key": "step",
 						"format": "steps",
