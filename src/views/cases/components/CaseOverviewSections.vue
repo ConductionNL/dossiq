@@ -114,6 +114,7 @@ export default {
 			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
 			return `${id}|${recordSchemasOf(this.contextSections ?? this.declared).join(',')}`
 		},
+
 		/**
 		 * Each lookup section with the query it sends, as one key to watch: a
 		 * changed case property reads it again.
