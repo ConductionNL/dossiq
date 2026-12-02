@@ -6372,6 +6372,1306 @@
 					}
 				]
 			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0350",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0350",
+				"title": "Inschrijving eenmanszaak Hondentrimsalon Pluis",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Hondentrimsalon Pluis",
+				"initiatorSourceId": "99512047",
+				"intakeChannel": "balie",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-9}}",
+				"receivedAt": "{{datetime:-9 09:40}}",
+				"currentStatusEnteredAt": "{{datetime:-8 15:20}}",
+				"lastActivityAt": "{{datetime:-8 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-9 09:40}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-9 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-8 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99512047"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Hondentrimsalon Pluis"
+					}
+				],
+				"endDate": "{{date:-8}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0351",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0351",
+				"title": "Inschrijving eenmanszaak Fotostudio Lichtval",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Fotostudio Lichtval",
+				"initiatorSourceId": "99512063",
+				"intakeChannel": "balie",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-17}}",
+				"receivedAt": "{{datetime:-17 09:41}}",
+				"currentStatusEnteredAt": "{{datetime:-15 15:20}}",
+				"lastActivityAt": "{{datetime:-15 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-17 09:41}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-17 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-15 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99512063"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Fotostudio Lichtval"
+					}
+				],
+				"endDate": "{{date:-15}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0352",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0352",
+				"title": "Wijziging adres Boekhandel De Leesgrage",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Boekhandel De Leesgrage",
+				"initiatorSourceId": "99623418",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-14}}",
+				"receivedAt": "{{datetime:-14 09:42}}",
+				"currentStatusEnteredAt": "{{datetime:-11 15:20}}",
+				"lastActivityAt": "{{datetime:-11 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-14 09:42}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-14 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-11 15:20}}"
+					}
+				],
+				"tags": [
+					"wijziging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99623418"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Boekhandel De Leesgrage"
+					}
+				],
+				"endDate": "{{date:-11}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0353",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-wijziging-gegevens"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0353",
+				"title": "Wijziging handelsnaam Rijwielhandel Ketting",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Rijwielhandel Ketting",
+				"initiatorSourceId": "99623450",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-24}}",
+				"receivedAt": "{{datetime:-24 09:43}}",
+				"currentStatusEnteredAt": "{{datetime:-21 15:20}}",
+				"lastActivityAt": "{{datetime:-21 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-24 09:43}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-24 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-21 15:20}}"
+					}
+				],
+				"tags": [
+					"wijziging"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99623450"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Rijwielhandel Ketting"
+					}
+				],
+				"endDate": "{{date:-21}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0354",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-uitschrijving-onderneming"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-uitgeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Uitgeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0354",
+				"title": "Uitschrijving Glazenwasserij Helder",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-uitgeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Glazenwasserij Helder",
+				"initiatorSourceId": "99734102",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-12}}",
+				"receivedAt": "{{datetime:-12 09:44}}",
+				"currentStatusEnteredAt": "{{datetime:-9 15:20}}",
+				"lastActivityAt": "{{datetime:-9 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-12 09:44}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-12 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-uitgeschreven}}",
+						"enteredAt": "{{datetime:-9 15:20}}"
+					}
+				],
+				"tags": [
+					"uitschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99734102"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Glazenwasserij Helder"
+					}
+				],
+				"endDate": "{{date:-9}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0356",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-uitschrijving-onderneming"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-uitgeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Uitgeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0356",
+				"title": "Uitschrijving Cateringservice Smulpaap",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-uitgeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Cateringservice Smulpaap",
+				"initiatorSourceId": "99734139",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:noor.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-22}}",
+				"receivedAt": "{{datetime:-22 09:46}}",
+				"currentStatusEnteredAt": "{{datetime:-18 15:20}}",
+				"lastActivityAt": "{{datetime:-18 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-22 09:46}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-22 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-uitgeschreven}}",
+						"enteredAt": "{{datetime:-18 15:20}}"
+					}
+				],
+				"tags": [
+					"uitschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99734139"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Cateringservice Smulpaap"
+					}
+				],
+				"endDate": "{{date:-18}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0357",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0357",
+				"title": "Nieuwe bestuurder Stichting Speeltuin Het Klimrek",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Speeltuin Het Klimrek",
+				"initiatorSourceId": "99845021",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-10}}",
+				"receivedAt": "{{datetime:-10 09:47}}",
+				"currentStatusEnteredAt": "{{datetime:-6 15:20}}",
+				"lastActivityAt": "{{datetime:-6 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-10 09:47}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-10 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-6 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845021"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Speeltuin Het Klimrek"
+					}
+				],
+				"endDate": "{{date:-6}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0358",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0358",
+				"title": "Uitschrijving bestuurder Installatiebedrijf Stroomop B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Installatiebedrijf Stroomop B.V.",
+				"initiatorSourceId": "99845057",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lotte.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-19}}",
+				"receivedAt": "{{datetime:-19 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-14 15:20}}",
+				"lastActivityAt": "{{datetime:-14 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-19 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-19 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-14 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845057"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Installatiebedrijf Stroomop B.V."
+					}
+				],
+				"endDate": "{{date:-14}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0359",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0359",
+				"title": "Inschrijving Kozijnfabriek Vensterwerk B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Kozijnfabriek Vensterwerk B.V.",
+				"initiatorSourceId": "99956113",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:thomas.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-15}}",
+				"receivedAt": "{{datetime:-15 09:49}}",
+				"currentStatusEnteredAt": "{{datetime:-9 15:20}}",
+				"lastActivityAt": "{{datetime:-9 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-15 09:49}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-15 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-9 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956113"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Kozijnfabriek Vensterwerk B.V."
+					}
+				],
+				"endDate": "{{date:-9}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0360",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0360",
+				"title": "UBO-opgave Installatiebedrijf Stroomop B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Installatiebedrijf Stroomop B.V.",
+				"initiatorSourceId": "99845057",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-11}}",
+				"receivedAt": "{{datetime:-11 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-5 15:20}}",
+				"lastActivityAt": "{{datetime:-5 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-11 09:10}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-11 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-5 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845057"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Installatiebedrijf Stroomop B.V."
+					}
+				],
+				"endDate": "{{date:-5}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0362",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0362",
+				"title": "UBO-opgave Stichting Speeltuin Het Klimrek",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Speeltuin Het Klimrek",
+				"initiatorSourceId": "99845021",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-23}}",
+				"receivedAt": "{{datetime:-23 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-17 15:20}}",
+				"lastActivityAt": "{{datetime:-17 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-23 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-23 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-17 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845021"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Speeltuin Het Klimrek"
+					}
+				],
+				"endDate": "{{date:-17}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0363",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-buitenlandse-rechtspersoon"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0363",
+				"title": "Inschrijving Brauerei Nordwind GmbH, Nederlandse nevenvestiging",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Brauerei Nordwind GmbH",
+				"initiatorSourceId": "99967204",
+				"intakeChannel": "post",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-16}}",
+				"receivedAt": "{{datetime:-16 09:13}}",
+				"currentStatusEnteredAt": "{{datetime:-7 15:20}}",
+				"lastActivityAt": "{{datetime:-7 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-16 09:13}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-16 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-7 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99967204"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Brauerei Nordwind GmbH"
+					}
+				],
+				"endDate": "{{date:-7}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0364",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-buitenlandse-rechtspersoon"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0364",
+				"title": "Inschrijving Atelier Lumière SARL, Nederlandse nevenvestiging",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Atelier Lumière SARL",
+				"initiatorSourceId": "99967231",
+				"intakeChannel": "post",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-28}}",
+				"receivedAt": "{{datetime:-28 09:14}}",
+				"currentStatusEnteredAt": "{{datetime:-19 15:20}}",
+				"lastActivityAt": "{{datetime:-19 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-28 09:14}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-28 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-19 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99967231"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Atelier Lumière SARL"
+					}
+				],
+				"endDate": "{{date:-19}}"
+			}
 		}
 	],
 	"changes": [
