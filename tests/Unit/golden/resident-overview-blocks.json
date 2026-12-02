@@ -73,7 +73,9 @@
         {
             "type": "cta",
             "page": "start-vergunning",
-            "label": "Vergunning aanvragen"
+            "label": "Vergunning aanvragen",
+            "groupHeading": "Wat kan ik regelen",
+            "groupLead": "Dit kunt u meteen online regelen."
         },
         {
             "type": "cta",

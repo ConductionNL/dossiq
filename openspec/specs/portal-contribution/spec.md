@@ -969,7 +969,9 @@ point. For every start point that no resident page offers through an `action` bl
 contribution SHALL declare a page whose `id` is the action id, whose `label` is the action label,
 with the resident group, `menu: false` and exactly one block, `{type: action, action: <id>}`. The
 overview SHALL carry, right after its `tasks` block, one `{type: cta, page: <id>, label: <action
-label>}` per such page. The rule SHALL read the declaration only; no code names a procedure.
+label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat kan ik regelen` and
+`groupLead: Dit kunt u meteen online regelen.`, so portaliq draws the run under the board's heading.
+The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
 @e2e exclude dossiq declares the contribution only; the page renders in portaliq, whose tests/e2e/woo-journey.spec.ts walks it. Asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
