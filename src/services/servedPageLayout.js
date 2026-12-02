@@ -133,6 +133,8 @@ export function taskPanelOf(layout) {
  * @return {object} The page config to render.
  *
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ *
+ * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-the-case-page-shows-its-task-panel-beside-the-tabs-req-crs-17
  */
 export function applyTaskPanel(config, panel, target) {
 	const found = panel && target ? locateTaskList(config, target) : null
