@@ -169,3 +169,61 @@ function fits(key, value) {
 	}
 	return typeof value === 'string' && INTAKE_CHANNELS.includes(value)
 }
+
+/**
+ * The first order a served field gets: below every order the case schema
+ * authors, so the served fields come before the ones the form leaves out.
+ */
+export const SERVED_ORDER_FROM = -10000
+
+/**
+ * Where the served form puts its fields: the order the administrator arranged
+ * and the section each field sits in, as per-field overrides the create
+ * dialog lays over the manifest's own (nextcloud-vue `layoutFrom`).
+ *
+ * The served fields come first, in the served order, each under the label of
+ * its section; a field the form does not serve keeps its manifest place after
+ * them. A key into an object (`a.b`) is left out, because an override on a
+ * dotted key would bring that nested field onto the form.
+ *
+ * @param {object|null} form The served form, or null.
+ * @return {object|null} The overrides by field key, or null when the form serves no fields.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function servedFormLayout(form) {
+	const fields = Array.isArray(form?.fields) ? form.fields : []
+	const sections = new Map()
+	for (const section of Array.isArray(form?.sections) ? form.sections : []) {
+		if (typeof section?.id === 'string' && section.id !== '') {
+			sections.set(section.id, typeof section.label === 'string' && section.label !== '' ? section.label : section.id)
+		}
+	}
+	const layout = {}
+	fields.forEach((field) => {
+		const key = typeof field?.key === 'string' ? field.key : ''
+		if (key === '' || key.includes('.') || Object.hasOwn(layout, key)) {
+			return
+		}
+		const override = { order: SERVED_ORDER_FROM + Object.keys(layout).length }
+		const section = typeof field.section === 'string' ? sections.get(field.section) : undefined
+		if (section !== undefined) {
+			override.section = section
+		}
+		layout[key] = override
+	})
+	return Object.keys(layout).length > 0 ? layout : null
+}
+
+/**
+ * The create dialog's `layoutFrom` handler: the served layout of the picked
+ * case type, or null (the manifest form stands) when nothing answers.
+ *
+ * @param {string} caseTypeId The picked case type's id.
+ * @return {Promise<object|null>} The overrides by field key, or null.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export async function caseTypeServedLayout(caseTypeId) {
+	return servedFormLayout(await fetchServedRegistrationForm(caseTypeId))
+}

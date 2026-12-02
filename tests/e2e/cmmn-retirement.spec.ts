@@ -127,6 +127,20 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 	})
 
 	/**
+	 * Bring the plan panel into view. Its grid cell sits below the fold, and
+	 * a grid cell mounts its widget only when it scrolls into view, so the
+	 * panel is not there to find until the cell has been scrolled to.
+	 *
+	 * @param page The page.
+	 */
+	const showPlan = async (page: any) => {
+		const cell = page.locator('[data-cn-widget-id="cmmn-case-plan"]')
+		await expect(cell).toBeAttached(PAGE_LOAD)
+		await cell.scrollIntoViewIfNeeded()
+		await expect(page.getByTestId('cn-plan')).toBeVisible(PAGE_LOAD)
+	}
+
+	/**
 	 * The row of one plan item inside the panel.
 	 *
 	 * @param page The page.
@@ -160,7 +174,7 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 		})
 
 		await page.goto(`/apps/${REGISTER}/cases/${liveCase}`)
-		await expect(page.getByTestId('cn-plan')).toBeVisible(PAGE_LOAD)
+		await showPlan(page)
 
 		for (const item of PLAN_ITEMS) {
 			await expect(row(page, item.id)).toBeVisible({ timeout: 30_000 })
@@ -228,7 +242,7 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 		await api.dispose()
 
 		await page.goto(`/apps/${REGISTER}/cases/${drainCase}`)
-		await expect(page.getByTestId('cn-plan')).toBeVisible(PAGE_LOAD)
+		await showPlan(page)
 
 		for (const [key, state] of Object.entries(RECORDED)) {
 			await expect(

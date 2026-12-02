@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Service\Email\CaseMailDraft;
 use OCA\Dossiq\Controller\EmailSettingsController;
 use OCA\Dossiq\Controller\Support\MailIntakeSettings;
 use OCA\Dossiq\Controller\EmailTemplateController;
@@ -127,6 +128,13 @@ class EmailTemplateControllerContractTest extends TestCase {
 	private SenderBlocklist $blocklist;
 
 	/**
+	 * Hands the rendered draft to Nextcloud Mail.
+	 *
+	 * @var CaseMailDraft|MockObject
+	 */
+	private CaseMailDraft $caseMailDraft;
+
+	/**
 	 * The controller under test.
 	 *
 	 * @var EmailTemplateController
@@ -157,6 +165,10 @@ class EmailTemplateControllerContractTest extends TestCase {
 		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
 		$this->mailGateway = $this->createMock(MailGatewayInterface::class);
 		$this->blocklist = $this->createMock(SenderBlocklist::class);
+		$this->caseMailDraft = $this->createMock(CaseMailDraft::class);
+		$this->caseMailDraft->method('open')->willReturnCallback(
+			static fn (string $userId, array $draft, array $fileIds): array => $draft + ['draftUrl' => '/apps/mail/box/31']
+		);
 
 		$this->controller = new EmailTemplateController(
 			request: $this->request,
@@ -165,6 +177,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
 			caseAccessGuard: $this->caseAccessGuard,
+			caseMailDraft: $this->caseMailDraft,
 		);
 		$this->settings   = new EmailSettingsController(
 			request: $this->request,
@@ -361,8 +374,68 @@ class EmailTemplateControllerContractTest extends TestCase {
 		$response = $this->controller->prefillDraft(caseId: 'case-77', templateId: 'tpl-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['subject' => 'Uw aanvraag', 'to' => 'burger@example.test'], $response->getData());
+		$this->assertSame(['subject' => 'Uw aanvraag', 'to' => 'burger@example.test', 'draftUrl' => '/apps/mail/box/31'], $response->getData());
 	}//end testPrefillDraftReturnsTheRenderedDraftForAClearedCaller()
+
+	/**
+	 * The picked case documents go to the Mail handoff with the rendered draft, as the signed-in handler.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 */
+	public function testPrefillDraftHandsThePickedDocumentsToMail(): void {
+		$this->signIn(uid: 'handler');
+		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->templateService->method('prefillDraft')->willReturn(['subject' => 'Besluit', 'caseId' => 'case-77']);
+
+		$handoff = $this->createMock(CaseMailDraft::class);
+		$handoff->expects($this->once())
+			->method('open')
+			->with('handler', ['subject' => 'Besluit', 'caseId' => 'case-77'], [11, 12])
+			->willReturn(['draftUrl' => '/apps/mail/box/31', 'attachments' => ['besluit.pdf', 'kaart.png']]);
+		$controller = new EmailTemplateController(
+			request: $this->request,
+			templateService: $this->templateService,
+			settingsService: $this->settingsService,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
+			caseAccessGuard: $this->caseAccessGuard,
+			caseMailDraft: $handoff,
+		);
+
+		$response = $controller->prefillDraft(caseId: 'case-77', templateId: 'tpl-1', attachments: [11, 12]);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['besluit.pdf', 'kaart.png'], $response->getData()['attachments']);
+	}//end testPrefillDraftHandsThePickedDocumentsToMail()
+
+	/**
+	 * Without Nextcloud Mail the draft answers 404, which the E-mail tab shows as Mail not available.
+	 *
+	 * @return void
+	 */
+	public function testPrefillDraftAnswers404WithoutMail(): void {
+		$this->signIn(uid: 'handler');
+		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->templateService->method('prefillDraft')->willReturn(['subject' => 'Besluit']);
+
+		$handoff = $this->createMock(CaseMailDraft::class);
+		$handoff->method('open')->willThrowException(new \RuntimeException('Nextcloud Mail is not available to hold the draft.', CaseMailDraft::MAIL_UNAVAILABLE));
+		$controller = new EmailTemplateController(
+			request: $this->request,
+			templateService: $this->templateService,
+			settingsService: $this->settingsService,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
+			caseAccessGuard: $this->caseAccessGuard,
+			caseMailDraft: $handoff,
+		);
+
+		$response = $controller->prefillDraft(caseId: 'case-77', templateId: 'blank');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testPrefillDraftAnswers404WithoutMail()
 
 	/**
 	 * A draft that cannot be rendered answers 409 Conflict — a distinct code

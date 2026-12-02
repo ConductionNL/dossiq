@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Support;
 
 use OCA\Dossiq\Service\Email\AuthenticationResult;
+use OCA\Dossiq\Service\Email\MailDraftHandoff;
 use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\OutboundState;
 
@@ -355,7 +356,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<string, mixed>|null The message.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
 		return ($this->connected[$userId . '|' . $accountId . '|' . $messageId] ?? null);
@@ -401,6 +402,41 @@ class FakeMailGateway implements MailGatewayInterface {
 
 		return ['state' => $this->sendState, 'outboxId' => count($this->sent)];
 	}//end sendMessage()
+
+	/**
+	 * The drafts saved, each `userId` and `message`.
+	 *
+	 * @var array<int, array{userId: string, message: array<string, mixed>}>
+	 */
+	public array $drafts = [];
+
+	/**
+	 * What saveDraft answers as `state`.
+	 *
+	 * @var string
+	 */
+	public string $draftState = MailDraftHandoff::STATE_DRAFTED;
+
+	/**
+	 * Save a draft in memory.
+	 *
+	 * @param string               $userId  The person drafting.
+	 * @param array<string, mixed> $message The draft.
+	 *
+	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 */
+	public function saveDraft(string $userId, array $message): array {
+		if ($this->available === false || $this->draftState !== MailDraftHandoff::STATE_DRAFTED) {
+			$state = ($this->available === false ? MailDraftHandoff::STATE_UNAVAILABLE : $this->draftState);
+			return ['state' => $state, 'accountId' => null, 'draftsMailboxId' => null];
+		}
+
+		$this->drafts[] = ['userId' => $userId, 'message' => $message];
+
+		return ['state' => MailDraftHandoff::STATE_DRAFTED, 'accountId' => 7, 'draftsMailboxId' => 31];
+	}//end saveDraft()
 
 	/**
 	 * Put one message in a folder, with its raw source.

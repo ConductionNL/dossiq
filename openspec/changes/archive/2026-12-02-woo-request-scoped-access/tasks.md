@@ -27,6 +27,7 @@ red; put the failing line in the PR body. Double OpenRegister classes with
     throwaway Woo case of the seeded Woo case type, the reviewer by batch and share as in
     `tests/e2e/woo-blind-review.spec.ts`; teardown removes them. Folder `reassign` is the Newman
     half of 2.3.
+  - live 2 Dec (own NC 34.0.6 + MariaDB, OpenRegister main c7e43a03, dossiq development 9989f5fb, files_antivirus 6.5.1 with a stub scanner): `newman run tests/newman/woo-request-scoped-access.postman_collection.json` 78 requests, 109 assertions, 0 failed; folder `private` green as written.
 
 ## 2. Grants follow the assignment
 
@@ -67,6 +68,13 @@ red; put the failing line in the PR body. Double OpenRegister classes with
     `CaseReviewerAccessTest::testOnlyASupervisorHandsOnACaseWithPrivateRecords`. A write without a
     signed-in user (job, import, flow) is let through and still reconciled. The Newman folder stays
     open with 1.2.
+  - Newman folder `reassign` live 2 Dec (own NC 34.0.6 + MariaDB, OpenRegister main c7e43a03, dossiq development 9989f5fb, files_antivirus 6.5.1 with a stub scanner): was red on two points, both in the test, not the code. (a) The
+    coordinator answered 404 on the case: the Woo case type's case read rule admits its handling team
+    (`handling.defaultGroup` `behandelaars`), so setup now puts the coordinator on that team too. (b) The
+    former handler still read the assessment they had made: they are its owner, and REQ-CRA-002/005 move
+    grants, not ownership. The folder now has an administrator assess a third document, checks the
+    handler reads it through the grant, and after the hand-over that the grant is gone while their own
+    assessment stays theirs; the new handler reads both.
 
 ## 3. A reviewer edits only their own
 
@@ -93,6 +101,7 @@ red; put the failing line in the PR body. Double OpenRegister classes with
     (403 or 422 `owned-by-another-reviewer` without the author) and a PUT on the object API both
     refused, the verdict read back unchanged, then a `dossiq-coordinators` member's PATCH stored and
     read back.
+  - live 2 Dec (own NC 34.0.6 + MariaDB, OpenRegister main c7e43a03, dossiq development 9989f5fb, files_antivirus 6.5.1 with a stub scanner): `newman run tests/newman/woo-request-scoped-access.postman_collection.json` 78 requests, 109 assertions, 0 failed; folder `ownership` green as written.
 
 ## 4. Hiding another reviewer's verdict
 
@@ -129,6 +138,9 @@ red; put the failing line in the PR body. Double OpenRegister classes with
   - done: `lib/Controller/CaseReviewerAccessController.php`,
     `tests/Unit/Controller/CaseReviewerAccessControllerTest.php` (non-admin refused, sums, 503 unavailable).
     Newman folder `reconcile` stays with 1.2.
+  - Newman folder `reconcile` written and live 2 Dec (own NC 34.0.6 + MariaDB, OpenRegister main c7e43a03, dossiq development 9989f5fb, files_antivirus 6.5.1 with a stub scanner): a coordinator who is no administrator gets 403 and
+    no counts; the administrator gets 200 with `status`, `cases`, `granted`, `revoked`, `refused`,
+    `failed` and `unfinished`.
 - [x] 5.2 If `openregister/reviewer-owns-their-decisions` is merged: declare `x-openregister-review`
   on the document schema per REQ-WSA-007, add the key to `SchemaSlugMap::SCHEMA_ANNOTATION_KEYS`,
   and prove it reaches the instance (REQ-WSA-007).
@@ -168,9 +180,13 @@ red; put the failing line in the PR body. Double OpenRegister classes with
       dispatches `DecisionVisibilityRequestedEvent`, both with `objectUuid` in the subject. The
       constructors and getters equal dossiq's two stubs, and `CaseDecisionAccessListener` reads
       `getSubject()['objectUuid']`.
-    - Still owed (live pass, decision 139): the Newman folder `redaction`. The collection
-      `tests/newman/woo-request-scoped-access.postman_collection.json` that 1.2, 3.3 and this task
-      name is not written yet, so the live pass has nothing to run until it is.
+    - Newman folder `redaction` written and live 2 Dec (own NC 34.0.6 + MariaDB, OpenRegister main c7e43a03, dossiq development 9989f5fb, files_antivirus 6.5.1 with a stub scanner): the `document` schema carries
+      `x-openregister-review` on the instance; the handler redacts a regex finding of a document's file
+      under 5.1.2e; the batch reviewer's PATCH on `/api/entity-relations/{id}` answers 403
+      `decision-owned` with `decidedBy` the handler; the redaction stands; a `dossiq-coordinators`
+      member's PATCH answers 200 with a decision record that supersedes the handler's. Needs uploads to
+      pass files_antivirus (OpenRegister refuses them without a scanner); the folder turns regex entity
+      recognition on for its file and puts the previous setting back in teardown.
 
 ## 6. Live
 
@@ -186,16 +202,28 @@ red; put the failing line in the PR body. Double OpenRegister classes with
 
 ## 7. Verify and deliver
 
-- [ ] 7.1 `TMPDIR` set to a sibling directory beside the clone, never inside it.
-- [ ] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on the
+- [x] 7.1 `TMPDIR` set to a sibling directory beside the clone, never inside it.
+- [x] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on the
   touched classes and `npx vitest run` on the touched specs. Judge PHPUnit by the `Tests:` line.
-- [ ] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
+- [x] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
   `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n` and
   `npm run check:manifest`, plus any other leg `code-quality.yml` requires (read `package.json`).
   Then hydra's `scripts/run-hydra-gates.sh --base origin/development`, and count the gates that ran.
-- [ ] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
-- [ ] 7.5 One PR, `--base development`. Merge development in, never rebase. No `Co-Authored-By` on any
+- [x] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
+- [x] 7.5 One PR, `--base development`. Merge development in, never rebase. No `Co-Authored-By` on any
   commit. Done means merged on `development` with CI green. Row 12.28 reads `yes` (build) only with
   `openregister/reviewer-owns-their-decisions` merged too, and `production` only with store
   releases of both. Say in the PR body that an administrator must run the reconcile route once
   after upgrading.
+  - Delivered (2 Dec, archive PR): the code of 1 to 6 reached development in its own PRs over October
+    and November; this PR adds the Newman folders 5.1 and 5.2 owed and runs the collection live.
+    7.1 `TMPDIR` a sibling of the clone. 7.2 the change's classes:
+    `phpunit -c phpunit-unit.xml --filter 'CaseReviewerAccess|ObjectReadGrants|CaseReassignGuardListener|CaseRecordLookup|CaseAccessListenerRegistrar|DisclosureDocumentAssessmentService|WOOAssessmentController|DocumentVerdicts|DocumentSchemaReview|CaseDecisionAccess|ReviewBatches'`
+    OK (185 tests, 526 assertions); `vitest run reviewRowVerdict` 6 passed. 7.3 the branch changes no
+    PHP, JS or Vue, so every red is development's own: `composer check:strict` lint and phpstan green,
+    phpcs 9 files, phpmd 4, psalm and PHPUnit (20510 tests, 21 failures) red on development; `npm run lint`,
+    `check:l10n-js` and `check:manifest` green, `format` and `check:schema-l10n` red on development;
+    hydra `run-hydra-gates.sh --base origin/development`: 101 gates ran, 13 failed, none on the changed
+    file. 7.4 no statements added. 7.5 one PR on development; an administrator runs
+    `POST /api/cases/reviewer-access/reconcile` once after upgrading only where the upgrade step
+    `ReconcileCaseRecordGrants` said it did not finish (REQ-CRA-012 runs it on upgrade).

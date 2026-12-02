@@ -1,0 +1,42 @@
+# portal-contribution delta: a-report-without-an-account-is-a-case-type
+
+## ADDED Requirements
+
+### Requirement: A case type declares that it takes reports filed without an account (REQ-RWA-CT-001)
+
+A case type SHALL declare, in `portalReportDeclaration`, the group whose members may reveal a reporter (`custodianGroup`), the group that reads and answers the reports (`handlerGroup`), and the acknowledgement and feedback terms in days the reporter is shown (`acknowledgementDays`, `feedbackDays`). The key SHALL be the one portaliq reads, so the declaration is one thing across both apps. A case type that declares no custodian group SHALL take no reports.
+
+#### Scenario: The example case type declares the report
+- GIVEN the package `melding-misstand` is installed
+- WHEN portaliq reads the case type "Melding van een vermoeden van een misstand"
+- THEN its declaration names the custodian group `vertrouwenspersonen`, the handler group `integriteit`, an acknowledgement term of 7 days and a feedback term of 91 days
+- @e2e exclude a declaration read across two apps; covered by PHPUnit `PortalReportPackageTest::testTheExampleCaseTypeDeclaresTheReport`
+
+#### Scenario: A declaration without a custodian takes no reports
+- GIVEN a case type whose declaration names a handler group and no custodian group
+- WHEN dossiq checks whether it takes reports
+- THEN it does not
+- @e2e exclude a configuration check; covered by PHPUnit `PortalReportCaseTest::testOnlyADeclarationNamingACustodianCounts`
+
+### Requirement: A report filed without an account opens a case that holds the report reference only (REQ-RWA-CT-002)
+
+When portaliq stores a report naming a case type that declares it takes reports, dossiq SHALL open one case of that case type holding the report reference (`portalReportRef`), the case type's title and the day the report was received, assigned to the declared handler group. The case SHALL carry no requester, no portal subject, no party and nothing the reporter wrote or gave about themselves. A report naming a case type without the declaration SHALL open no case, and that refusal SHALL be logged. A report heard twice SHALL open one case.
+
+#### Scenario: A report opens its case
+- GIVEN the case type "Melding van een vermoeden van een misstand" declares it takes reports, with handler group `integriteit`
+- WHEN a report is filed without an account on 2 December 2026 naming that case type
+- THEN one case of that type is opened with the report reference, start date 2026-12-02 and assigned group `integriteit`
+- AND the case has no requester, portal subject, party, contact reference, subject, body or answers
+- @e2e exclude needs a portal report filed through portaliq on the same instance (task T07, live); covered by PHPUnit `PortalReportCaseTest::testAReportOpensACaseHoldingTheReferenceOnly` and `PortalReportReceivedListenerTest::testACreatedReportOpensItsCase`
+
+#### Scenario: A case type without the declaration is refused
+- GIVEN the case type "Omgevingsvergunning" declares nothing about reports
+- WHEN a report names it
+- THEN no case is opened and the refusal is logged
+- @e2e exclude a refusal no screen shows; covered by PHPUnit `PortalReportCaseTest::testACaseTypeWithoutTheDeclarationIsRefused`
+
+#### Scenario: A report heard twice opens one case
+- GIVEN a report whose case was already opened
+- WHEN the report is heard again
+- THEN no second case is opened
+- @e2e exclude an event delivered twice cannot be staged from a browser; covered by PHPUnit `PortalReportCaseTest::testAReportHeardTwiceOpensOneCase`

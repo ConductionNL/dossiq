@@ -786,8 +786,10 @@
                     "missingItems",
                     "hersteltermijn",
                     "state",
-                    "requestedAt"
+                    "requestedAt",
+                    "kind"
                 ],
+                "dueField": "hersteltermijn",
                 "defaultFilters": {
                     "state": "open"
                 },
@@ -2133,8 +2135,10 @@
                     "missingItems",
                     "hersteltermijn",
                     "state",
-                    "requestedAt"
+                    "requestedAt",
+                    "kind"
                 ],
+                "dueField": "hersteltermijn",
                 "defaultFilters": {
                     "state": "open"
                 },
