@@ -25,7 +25,7 @@ The part no scenario says can be neither built nor checked. This change writes t
 | `13.1` | Each application role states what its members may do (REQ-CRS-14) in `case-access-control` | not-built |
 | `13.16` | An administrator edits the role matrix as a grid (REQ-CRS-15) in `role-routing-via-or-rbac` | provider |
 | `3.11` | A decision table's answer is written to the case (REQ-CRS-16) in `dmn-decision-tables` | built |
-| `3.18` | The case page shows its task panel beside the tabs (REQ-CRS-17) in `case-page` | not-built |
+| `3.18` | The case page shows its task panel beside the tabs (REQ-CRS-17) in `case-page` | built (competitor-parity-2026-09 15.2) |
 | `6.5` | The organisation's mailbox lists every unfiled message and files one on a case (REQ-CRS-18) in `intake-from-a-channel` | not-built |
 | `8.1` | A lead time in days yields the case's target date (REQ-CRS-19) in `termijn-binding` | built |
 | `8.12` | An administrator maintains the working calendar in one place (REQ-CRS-20) in `termijnbewaking-schemas` | provider |
