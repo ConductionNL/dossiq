@@ -346,8 +346,17 @@ class PortalPages {
 		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
 		// their running cases, as the overview board orders it: a tile to the
 		// page of each start point (portaliq REQ-SMO-024), not the form itself.
-		foreach ($startPages as $page) {
-			$blocks[] = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+		// The first tile carries the heading and line the run stands under
+		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
+		// regelen."); portaliq groups the tiles after it under them.
+		foreach (array_values($startPages) as $index => $page) {
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+			if ($index === 0) {
+				$tile['groupHeading'] = 'Wat kan ik regelen';
+				$tile['groupLead']    = 'Dit kunt u meteen online regelen.';
+			}
+
+			$blocks[] = $tile;
 		}
 
 		$blocks[] = $this->casesBlock(labels: $labels);

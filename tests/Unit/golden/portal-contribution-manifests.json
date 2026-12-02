@@ -1687,7 +1687,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -3155,7 +3157,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -4623,7 +4627,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
