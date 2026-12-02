@@ -92,7 +92,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use './_dsoDialog.scss' as dso;
+@use './dsoDialog.scss' as dso;
 
 @include dso.dso-dialog;
 </style>
