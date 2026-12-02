@@ -125,7 +125,16 @@ test.describe('digital post reaches integriq, or says why it did not', () => {
 		// The dialog is STILL OPEN, which is half the assertion: a dialog that
 		// closed would have told the handler the letter went out.
 		await expect(dialog).toBeVisible()
-		const note = dialog.locator('.NcNoteCard, [class*="notecard"]')
+		// The refusal is the dialog's ALERT. The old `[class*="notecard"]`
+		// inside `.compose-dialog` matched the standing info card ("The
+		// message goes through ...") and its own `notecard__content`, a
+		// strict-mode violation before the refusal was read, and the refusal
+		// itself is not inside `.compose-dialog` at all: CnDialog draws the
+		// dialog's notices in its own shell, with role alert.
+		const note = page
+			.getByRole('dialog')
+			.filter({ has: dialog })
+			.getByRole('alert')
 		await expect(note).toBeVisible({ timeout: 30_000 })
 		// Not the word "failed" on its own: the sentence names what is missing,
 		// which is what a handler can act on.
