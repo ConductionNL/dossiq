@@ -502,7 +502,7 @@ const OVERLAY_ID_LISTS = ['removals', 'settingsSection', 'integrationsSection']
  * @param {unknown} overlay The instance's overlay (initial state `menu_overlay`).
  * @return {object} The profile file to build from.
  *
- * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+ * @spec openspec/specs/nav-dedup-and-grouping/spec.md
  */
 export function withProfileOverlay(profileFile, overlay) {
 	const file = profileFile || {}

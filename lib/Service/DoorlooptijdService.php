@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\DoorlooptijdServiceInterface;
 use OCA\Dossiq\Service\Doorlooptijd\CaseEnricher;
 use OCA\Dossiq\Service\Doorlooptijd\CaseTypeThroughputCalculator;
@@ -100,7 +101,11 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 		return [
 			'kpi' => $this->complianceCalculator->computeKpi(cases: $enriched, atRiskDays: $atRiskDays),
 			'compliance' => $this->complianceCalculator->computeMonthlyCompliance(cases: $enriched, period: $period),
-			'caseTypeBreakdown' => $this->throughputCalculator->computeCaseTypeBreakdown(cases: $enriched, caseTypes: $caseTypes),
+			'caseTypeBreakdown' => $this->throughputCalculator->computeCaseTypeBreakdown(
+				cases: $enriched,
+				caseTypes: $caseTypes,
+				closedOnOrAfter: $this->closedOnOrAfter(within: $this->stringParam(params: $params, key: 'breakdownClosedWithin'))
+			),
 			'cases' => $this->complianceCalculator->buildCaseList(cases: $enriched, atRiskDays: $atRiskDays),
 			'summary' => [
 				...$this->complianceCalculator->computeSummary(cases: $enriched, period: $period, granularity: $granularity),
@@ -128,6 +133,32 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 
 		return null;
 	}//end stringParam()
+
+	/**
+	 * The earliest end date the case-type breakdown counts, from a window
+	 * such as `1m` (one month) or `30d` (thirty days) back from today.
+	 *
+	 * @param string|null             $within The window, or null for every closed case.
+	 * @param DateTimeImmutable|null $today  The day to count back from; today when null.
+	 *
+	 * @return string|null The date as `Y-m-d`, or null when there is no (valid) window.
+	 *
+	 * @spec openspec/changes/lead-time-breakdown-closed-within/specs/doorlooptijd-dashboard/spec.md
+	 */
+	public function closedOnOrAfter(?string $within, ?DateTimeImmutable $today = null): ?string {
+		if ($within === null || preg_match('/^(\d+)([dm])$/', $within, $match) !== 1) {
+			return null;
+		}
+
+		$unit = 'months';
+		if ($match[2] === 'd') {
+			$unit = 'days';
+		}
+
+		$today = ($today ?? new DateTimeImmutable('today'));
+
+		return $today->modify('-'.(int)$match[1].' '.$unit)->format('Y-m-d');
+	}//end closedOnOrAfter()
 
 	/**
 	 * The at-risk window in days, 5 when absent and never negative.

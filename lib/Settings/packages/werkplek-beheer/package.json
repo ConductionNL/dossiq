@@ -1,0 +1,12 @@
+{
+  "id": "werkplek-beheer",
+  "title": "Werkplekbeheer",
+  "summary": "Case types for the life of an organisation on a shared workplace after onboarding: service agreement changes, workplaces, access audits, licences and termination.",
+  "version": "1.0.0",
+  "requires": [],
+  "parts": [
+    "case-type"
+  ],
+  "install": "on-request",
+  "description": "Five generic case types for any service that runs a shared environment for organisations: SLA-wijziging (P30D), Gedeelde werkplek (P42D, can wait on the organisation), Toegangsaudit (P42D), Uitbreiding licenties (P56D, can wait on the organisation) and Beëindiging werkplek (P90D). Each starts at Aanvraag ontvangen, has its own working steps, ends at Afgerond and shows step progress. Installed on request: occ dossiq:package:install werkplek-beheer."
+}

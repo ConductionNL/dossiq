@@ -292,7 +292,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return array<string, mixed> The overlay; empty without one.
 	 *
-	 * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+	 * @spec openspec/specs/nav-dedup-and-grouping/spec.md
 	 */
 	protected function menuOverlay(): array {
 		return (new MenuOverlay())->decode(
