@@ -126,7 +126,7 @@ class InboundMessageDocumentTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFileNameIsSafe(): void {
-		self::assertSame('Re a b c.eml', InboundMessageDocument::fileName(subject: "Re: a/b\\c"));
+		self::assertSame('Re a b c.eml', InboundMessageDocument::fileName(subject: 'Re: a/b\\c'));
 		self::assertSame('mail.eml', InboundMessageDocument::fileName(subject: ' ... '));
 		self::assertSame(124, mb_strlen(InboundMessageDocument::fileName(subject: str_repeat('x', 300))));
 	}//end testTheFileNameIsSafe()

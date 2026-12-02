@@ -51,7 +51,7 @@ class InboundMessageDocument {
 	 * Constructor.
 	 *
 	 * @param CaseDocumentsService $documents The writer that makes the file, its informatieobject and the case join.
-	 * @param DocumentTypeResolver $types     The document type catalogue lookup.
+	 * @param DocumentTypeResolver $types The document type catalogue lookup.
 	 */
 	public function __construct(
 		private readonly CaseDocumentsService $documents,
@@ -62,9 +62,9 @@ class InboundMessageDocument {
 	/**
 	 * File the message's source on the case as an incoming `E-mail` document.
 	 *
-	 * @param string               $caseId   The case UUID.
+	 * @param string $caseId The case UUID.
 	 * @param array<string, mixed> $metadata The message: `source`, `subject`, `from`, `sentAt`.
-	 * @param string               $sender   The party the message came from, or ''.
+	 * @param string $sender The party the message came from, or ''.
 	 *
 	 * @return string The informatieobject id, or '' when the message has no source to file.
 	 *
