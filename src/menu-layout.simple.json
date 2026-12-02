@@ -2501,6 +2501,7 @@
 										"case-tender-ranking",
 										"case-tender-award",
 										"case-overview-sections",
+										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
 										"case-payment-schedule",
 										"case-settlement",
@@ -3392,6 +3393,63 @@
 						"type": "case-overview-sections",
 						"visibleWhen": { "field": "@context.caseType.overviewSections", "op": "notEmpty" },
 						"_note": "The cards a case type declares itself: a complaint, a tender and a grant are configuration, so their cards live on the case type and this one widget draws them."
+					},
+					{
+						"id": "case-type-terms-at-risk",
+						"type": "record-list",
+						"title": "About to expire and expired",
+						"subtitle": "Open cases of this case type within a week of their term, and the ones past it",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-type-terms-at-risk"
+						},
+						"_note": "DqComplaints Dreigend verlopen en verlopen: under a complaint, the open complaints whose term ends within a week and the ones whose term has passed, so the handler sees the rest of the queue's terms from any one of them. Generic: any case type that lists `case-type-terms-at-risk` in its overviewCards gets the card, over its own cases (filter caseType: @object.caseType). A week of calendar days stands in for the board's five working days. The case on screen is listed like any other.",
+						"content": {
+							"sections": [
+								{
+									"intro": "About to expire",
+									"introAsHeading": true,
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"caseType": "@object.caseType",
+										"isFinalStatus": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lt]": "@today+8d"
+									},
+									"sort": { "field": "deadline", "dir": "asc" },
+									"limit": 5,
+									"presentation": "rows",
+									"density": "compact",
+									"title": "{identifier} · {title}",
+									"meta": "term ends {deadline|date}",
+									"pill": { "cases": [], "label": "About to expire", "variant": "warning" },
+									"emptyText": "No case of this type is about to expire"
+								},
+								{
+									"intro": "Expired",
+									"introAsHeading": true,
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"caseType": "@object.caseType",
+										"isFinalStatus": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									},
+									"sort": { "field": "deadline", "dir": "asc" },
+									"limit": 5,
+									"presentation": "rows",
+									"density": "compact",
+									"title": "{identifier} · {title}",
+									"meta": "term ended {deadline|date}",
+									"pill": { "cases": [], "label": "Expired", "variant": "error" },
+									"emptyText": "No case of this type is past its term"
+								}
+							]
+						}
 					},
 					{
 						"id": "case-note-card",

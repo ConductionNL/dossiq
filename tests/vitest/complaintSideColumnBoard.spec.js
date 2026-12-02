@@ -41,4 +41,20 @@ describe('DqComplaints side column', () => {
 		expect(escalate.props.config.confirm.request).toEqual({ method: 'POST', url: '/apps/dossiq/api/cases/@objectId/related-case' })
 		expect(escalate.props.config.fields.map((field) => field.field)).toEqual(['caseType', 'title'])
 	})
+
+	it('lists the open cases of its own type about to expire and expired, under the overview', () => {
+		expect(complaintType.overviewCards).toContain('case-type-terms-at-risk')
+		const widgets = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').configAppend.widgets
+		const atRisk = widgets.find((widget) => widget.id === 'case-type-terms-at-risk')
+		expect(atRisk.visibleWhen).toEqual({ field: '@context.caseType.overviewCards', op: 'contains', value: 'case-type-terms-at-risk' })
+		const [soon, past] = atRisk.content.sections
+		for (const section of [soon, past]) {
+			expect(section.filter).toMatchObject({ caseType: '@object.caseType', isFinalStatus: false, isDraft: false })
+			expect(section.sort).toEqual({ field: 'deadline', dir: 'asc' })
+		}
+		expect(soon.filter['deadline[gte]']).toBe('@today')
+		expect(soon.filter['deadline[lt]']).toBe('@today+8d')
+		expect(past.filter['deadline[lt]']).toBe('@today')
+		expect(past.filter).not.toHaveProperty('deadline[gte]')
+	})
 })
