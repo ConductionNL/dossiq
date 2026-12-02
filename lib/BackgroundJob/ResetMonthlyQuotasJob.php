@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -98,9 +99,8 @@ class ResetMonthlyQuotasJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-monthly-quota-reset-req-005-d
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The job list hands every job an argument; this one takes none.
 	 */
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$this->serviceAccount->runAs(operation: fn () => $this->work());

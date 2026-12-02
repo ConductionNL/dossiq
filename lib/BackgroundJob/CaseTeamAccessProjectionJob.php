@@ -34,6 +34,7 @@ namespace OCA\Dossiq\BackgroundJob;
 use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 
 /**
  * Re-projects the handling team rules every quarter of an hour.
@@ -70,9 +71,8 @@ class CaseTeamAccessProjectionJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/changes/case-access-card-lists-team-and-group-grants/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The job list hands every job an argument; this one takes none.
 	 */
+	#[Override]
 	protected function run($argument): void {
 		$this->projector->reapply();
 	}//end run()

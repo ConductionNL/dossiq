@@ -28,13 +28,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\CaseMailConnectedListener;
 use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the link marker listener.
+ * Registers the link marker listener and the listener that files a connected mail.
  *
  * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-a-marker-rule-derives-a-flag-on-the-referenced-object-req-lcr-4
  */
@@ -52,5 +53,8 @@ class CaseLinkListenerRegistrar {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
 			$context->registerEventListener(event: $event, listener: LinkMarkerListener::class);
 		}
+
+		// A mail connected to a case from Nextcloud Mail is filed on it, after the save.
+		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: CaseMailConnectedListener::class);
 	}//end register()
 }//end class

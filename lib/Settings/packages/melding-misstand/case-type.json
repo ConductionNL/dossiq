@@ -1,0 +1,83 @@
+{
+  "caseType": {
+    "id": "029003af-772e-5542-8711-0118603e7624",
+    "identifier": "melding-misstand",
+    "title": "Melding van een vermoeden van een misstand",
+    "category": "Integriteit",
+    "description": "Interne melding van een vermoeden van een misstand onder de Wet bescherming klokkenluiders, ingediend zonder account via het portaal. De zaak bewaart alleen de verwijzing naar de melding; wie meldde blijft bij het portaal en wordt alleen door de vertrouwenspersoon zichtbaar gemaakt.",
+    "purpose": "Een melding van een vermoeden van een misstand ontvangen, bevestigen, onderzoeken en de melder binnen de wettelijke termijnen informeren.",
+    "trigger": "Een melding zonder account via het meldkanaal van het portaal.",
+    "subject": "Vermoeden van een misstand",
+    "processingDeadline": "P91D",
+    "extensionAllowed": false,
+    "suspensionAllowed": false,
+    "internalOrExternal": "intern",
+    "publicationRequired": false,
+    "isDraft": false,
+    "confidentiality": "zeer_geheim",
+    "initialStatus": "6d388b66-8b8a-591a-bddb-e33803213bdd",
+    "handling": {
+      "defaultGroup": "integriteit"
+    },
+    "processesPersonalData": true,
+    "personalDataCategories": [
+      "naw"
+    ],
+    "portalReportDeclaration": {
+      "custodianGroup": "vertrouwenspersonen",
+      "handlerGroup": "integriteit",
+      "acknowledgementDays": 7,
+      "feedbackDays": 91
+    }
+  },
+  "statusTypes": [
+    {
+      "id": "6d388b66-8b8a-591a-bddb-e33803213bdd",
+      "phase": "Ontvangst",
+      "name": "Ontvangen",
+      "description": "De melding is ontvangen; de ontvangst wordt binnen 7 dagen bevestigd.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "029003af-772e-5542-8711-0118603e7624",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "057c0047-1699-5202-a202-8faec9deccef",
+      "phase": "Onderzoek",
+      "name": "In onderzoek",
+      "description": "De melding wordt onderzocht; de melder hoort binnen 91 dagen wat ermee gedaan is.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "029003af-772e-5542-8711-0118603e7624",
+      "role": "in-progress",
+      "colour": "purple"
+    },
+    {
+      "id": "593f853a-78ab-5c73-aeaa-a289d28cd152",
+      "name": "Afgerond",
+      "description": "De melder is geïnformeerd over wat er met de melding is gedaan.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "029003af-772e-5542-8711-0118603e7624",
+      "role": "closed",
+      "colour": "green"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "246ee920-5d99-50be-846d-4d2fad57d34a",
+      "name": "Behandelaar integriteit",
+      "description": "Leest en beantwoordt de melding zonder te weten wie meldde.",
+      "genericRole": "handler",
+      "caseType": "029003af-772e-5542-8711-0118603e7624"
+    },
+    {
+      "id": "08d32fad-dc73-54ee-9870-189c96bade78",
+      "name": "Vertrouwenspersoon",
+      "description": "Mag, op een gemotiveerd verzoek, zichtbaar maken wie de melding deed.",
+      "genericRole": "advisor",
+      "caseType": "029003af-772e-5542-8711-0118603e7624"
+    }
+  ]
+}

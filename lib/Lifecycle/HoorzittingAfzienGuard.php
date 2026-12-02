@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use Override;
 
 /**
  * Allows the bezwaar `hoorzitting_overslaan` transition only when the
@@ -48,11 +49,10 @@ class HoorzittingAfzienGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Allow when hearingWaived is true, deny otherwise.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $action/$userId are mandated by the interface; this guard reads only the payload.
-	 *
 	 * @spec openspec/changes/archive/2026-06-15-migrate-status-engine-to-or-lifecycle/tasks.md#P-3.2
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$waived  = ($object['hearingWaived'] ?? false);
 		$verdict = new GuardVerdict();

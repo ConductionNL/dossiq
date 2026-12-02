@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Lifecycle;
 use DateTimeImmutable;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use Override;
 
 /**
  * Allows the bezwaar `beslissen` transition only while the statutory
@@ -50,11 +51,10 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Allow when the deadline is unset or not yet passed, deny otherwise.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $action/$userId are mandated by the interface; this guard reads only the payload.
-	 *
 	 * @spec openspec/changes/archive/2026-06-15-migrate-status-engine-to-or-lifecycle/tasks.md#P-3.3
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$deadlineRaw = trim((string)($object['decisionDeadline'] ?? ''));
 

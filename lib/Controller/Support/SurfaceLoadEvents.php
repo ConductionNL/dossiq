@@ -29,9 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Support\PageAssets;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Util;
 
 /**
  * Dispatches the load events of a page.
@@ -108,19 +108,17 @@ class SurfaceLoadEvents {
 	 * and copy, open in Files) are registered by its `init` script, which
 	 * only the Files page loads; every other app's arrive on the
 	 * additional-scripts event. Guarded on the server's script pipeline:
-	 * `Util::addScript` reaches into `OC\AppScriptDependency`, which a unit
+	 * `Util::addScript` (through `PageAssets`) reaches into `OC\AppScriptDependency`, which a unit
 	 * test process does not autoload.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function forFiles(): void {
 		if (class_exists('OC\\AppScriptDependency') === true) {
-			Util::addScript('files', 'init');
+			(new PageAssets())->addScript(application: 'files', file: 'init');
 		}
 
 		$this->dispatchLoadEvents(eventClasses: self::FILES_SURFACE_EVENTS);
