@@ -56,7 +56,7 @@ const cases = objects
 		status: o.lookups[o.data.status.slice(9, -2)].where.name,
 		deadline: deadlineOf(o),
 	}))
-	.filter((c) => !FINAL.includes(c.status))
+	.filter((c) => !c.data.endDate && !FINAL.includes(c.status))
 	.sort((a, b) => a.deadline - b.deadline || a.id.localeCompare(b.id))
 
 describe('kvk deadlines at risk', () => {
