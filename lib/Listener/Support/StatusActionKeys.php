@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-case-page-status-button/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Listener\Support;
 /**
  * Keys each status action by the uuid of the status its key names.
  *
- * @spec openspec/changes/portal-case-page-status-button/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 final class StatusActionKeys {
 
@@ -50,7 +50,7 @@ final class StatusActionKeys {
 	 *
 	 * @return array<int|string, mixed> The actions, with the uuid keys.
 	 *
-	 * @spec openspec/changes/portal-case-page-status-button/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function keyed(array $actions, array $statuses): array {
 		$ids = $this->idsOf(statuses: $statuses);
