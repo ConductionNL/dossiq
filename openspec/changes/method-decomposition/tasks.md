@@ -3655,3 +3655,14 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
         `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
         file no UnusedFormalParameter suppression).
+  - [x] 8sr1 The case search builds its result through an instance (the class-level StaticAccess suppression on
+        `Search/CaseSearchProvider` moves to a funnel). Nextcloud's `SearchResult` has a private constructor and static
+        named constructors (`complete()`, `paginated()`), so the provider carried a class-level StaticAccess
+        suppression. The new `Search/SearchOutcome` is the one place that calls them, each method handing its arguments
+        through unchanged, as 8so1's `SetupOutcome` does for the setup checks; `search()` builds it inline, so no
+        constructor or container change. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` stays at 46 (one
+        moved, the provider is free of it). phpmd and phpcs: no finding on `lib/Search`. Characterisation:
+        `CaseSearchProviderTest`, green before and unchanged after. Own test: `tests/Unit/Search/SearchOutcomeTest` (3:
+        each result serialises as the named constructor's, no static method, and no other `lib/` file calls
+        `SearchResult::complete/paginated`); putting `SearchResult::complete()` back in the provider turns it red
+        (checked).
