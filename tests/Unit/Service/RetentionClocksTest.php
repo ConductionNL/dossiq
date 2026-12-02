@@ -240,7 +240,8 @@ class RetentionClocksTest extends TestCase {
 		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 12]);
 		$clocks = $this->clocks();
 
-		$this->assertSame(expected: '2024-01-31', actual: $clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => '2023-01-31T23:30:00+01:00']));
+		$stamped = ['caseType' => 'ct', 'endDate' => '2023-01-31T23:30:00+01:00'];
+		$this->assertSame(expected: '2024-01-31', actual: $clocks->lawfulPurposeEndDate(case: $stamped));
 		$this->assertSame(expected: '2024-01-31', actual: $clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => ' 2023-01-31 ']));
 		$this->assertNull(actual: $clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => 'gisteren']));
 		$this->assertNull(actual: $clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => '31-01-2023']));
