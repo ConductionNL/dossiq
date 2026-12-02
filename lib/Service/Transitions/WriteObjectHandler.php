@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeInvoker;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -86,8 +87,10 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	 * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
 	 */
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
-		$registry = $this->registry();
-		if ($registry === null) {
+		try {
+			$registry = $this->registry();
+		} catch (Throwable $e) {
+			$this->logger->warning('WriteObjectHandler: OpenRegister node catalogue unavailable', ['error' => $e->getMessage()]);
 			return new ActionResult(succeeded: false, error: 'write_object_needs_openregister');
 		}
 
@@ -167,24 +170,22 @@ class WriteObjectHandler implements ActionHandlerInterface {
 	}//end runContext()
 
 	/**
-	 * OpenRegister's node catalogue, or null when OpenRegister is absent.
+	 * OpenRegister's node catalogue.
 	 *
-	 * @return FlowNodeRegistry|null The catalogue.
+	 * Resolved by name: Dossiq has no hard dependency on OpenRegister.
+	 *
+	 * @return FlowNodeRegistry The catalogue.
+	 *
+	 * @throws RuntimeException When OpenRegister or its catalogue is absent.
 	 */
-	private function registry(): ?FlowNodeRegistry {
+	private function registry(): FlowNodeRegistry {
 		if (class_exists(self::NODE_REGISTRY) === false) {
-			return null;
+			throw new RuntimeException('OpenRegister is not installed');
 		}
 
-		try {
-			$registry = $this->container->get(self::NODE_REGISTRY);
-		} catch (Throwable $e) {
-			$this->logger->warning('WriteObjectHandler: OpenRegister node catalogue unavailable', ['error' => $e->getMessage()]);
-			return null;
-		}
-
+		$registry = $this->container->get(self::NODE_REGISTRY);
 		if (($registry instanceof FlowNodeRegistry) === false) {
-			return null;
+			throw new RuntimeException('OpenRegister\'s node catalogue did not resolve');
 		}
 
 		return $registry;

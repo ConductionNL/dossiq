@@ -13441,6 +13441,8 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Write an object from the case": "Write an object from the case",
+        "Create, update or upsert an object in a register from the case; the case's answers are available as answers.<name>.": "Create, update or upsert an object in a register from the case; the case's answers are available as answers.<name>."
     }
 }
