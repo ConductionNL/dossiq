@@ -26,8 +26,9 @@
  *             holds every create path alike, so the create form's refusal is
  *             this refusal; it is asserted on OpenRegister's object API, the
  *             write the form makes.
- *   Team only `handlingTeamOnly` is declared but not enforced (task 3.2), so
- *             that scenario is fixme.
+ *   Team only `handlingTeamOnly` puts the case type above the boundary of
+ *             the case schema's classification scale, which binds
+ *             administrators to their group clearance (task 3.2).
  *   Export    `POST /api/cases/anonymised-export` (`caseAnonymisedExport#export`),
  *             the endpoint the Cases list's bulk action "Export anonymised"
  *             posts the selection to and saves as CSV. It removes every field
@@ -230,7 +231,6 @@ test.describe('Social domain consent and safeguards', () => {
 
 	// @e2e openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#scenario-another-team-cannot-open-the-case
 	test('a case of a team-only type answers as not found outside the handling team, administrators included', async ({ playwright, baseURL }) => {
-		test.fixme(true, 'task 3.2 open: handlingTeamOnly is declared on the case type but no read rule enforces it yet')
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', OUTSIDER, PASSWORD)
 		const wijkteam = `${RUN_PREFIX}-wijkteam-noord`.toLowerCase()
