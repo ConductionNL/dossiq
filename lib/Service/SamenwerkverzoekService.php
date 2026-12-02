@@ -372,7 +372,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	public function authorizeSamenwerkMutation(array $samenwerk, IUser $user): void {
 		try {
 			$groupManager = $this->container->get('OCP\IGroupManager');
-			if ($groupManager->isAdmin(uid: $user->getUID()) === true) {
+			if ($groupManager->isAdmin(userId: $user->getUID()) === true) {
 				return;
 			}
 		} catch (\Throwable $e) {
