@@ -114,7 +114,8 @@ class EndOfDayRowMeta {
 	/**
 	 * Read the cases of these rows in one search and their status types in a
 	 * second, so the row lines that follow do not read them one by one. What
-	 * the searches do not answer is left to the per-row read.
+	 * the searches do not answer is left to the per-row read; a store that
+	 * cannot search leaves every row to it.
 	 *
 	 * @param array<int, array<string, mixed>> $items The queue items the rows are of.
 	 *
@@ -124,7 +125,9 @@ class EndOfDayRowMeta {
 	 */
 	public function prime(array $items): void {
 		$objectService = $this->settings->getObjectService();
-		if ($objectService === null) {
+		if ($objectService === null
+			|| (method_exists($objectService, 'searchObjects') === false && method_exists($objectService, 'searchObjectsBySlug') === false)
+		) {
 			return;
 		}
 
@@ -210,7 +213,7 @@ class EndOfDayRowMeta {
 
 	/**
 	 * Read the objects of one schema by their uuids in one search and keep
-	 * them for objectData(); a failed search keeps nothing.
+	 * them for objectData().
 	 *
 	 * @param object             $objectService OpenRegister's object service.
 	 * @param string             $schema        The schema.
@@ -232,17 +235,13 @@ class EndOfDayRowMeta {
 			return [];
 		}
 
-		try {
-			$rows = $this->searchObjectsAsArrays(
-				objectService: $objectService,
-				register: $this->config(key: 'register', default: 'dossiq'),
-				schema: $schema,
-				filters: ['_ids' => array_values($wanted), '_limit' => count($wanted)]
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug('Dossiq: end-of-day rows read one by one, the search failed: ' . $e->getMessage());
-			return [];
-		}
+		// A store that fails to answer is an error here as in the per-row read.
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $this->config(key: 'register', default: 'dossiq'),
+			schema: $schema,
+			filters: ['_ids' => array_values($wanted), '_limit' => count($wanted)]
+		);
 
 		$found = [];
 		foreach ($rows as $row) {
