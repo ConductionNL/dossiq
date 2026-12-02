@@ -3613,6 +3613,48 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
         `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
         contract and class).
+  - [x] 8bo1 The bulk actions build their outcome through an instance (6 class-level StaticAccess suppressions, one
+        left). OpenRegister's `BulkActionResult` has a private constructor and four static named constructors
+        (`applied()`, `skipped()`, `refused()`, `failed()`), so `ReadsCaseObject` and the five actions that use it
+        (`LifecycleCasesAction`, `MoveCaseTypeVersionAction`, `ReassignCasesAction`, `SetCaseAttributeAction`,
+        `TransitionCasesAction`) each carried a StaticAccess suppression. The new `BulkAction/BulkOutcome` is the one
+        place that calls them, each method handing its argument through unchanged; the trait's `outcome()` builds it
+        and every action writes `$this->outcome()->skipped(...)`. No behaviour change, no constructor or coupling
+        change. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 73 (development stood at 78 against a baseline of 77),
+        `.debt-baseline.json` with it. phpmd and phpcs: no finding on `lib/BulkAction`. Characterisation, green on
+        development first and unchanged after: `tests/Unit/BulkAction` (71 tests). Own test: `BulkOutcomeTest` (3: each
+        outcome equals the named constructor's, no static method, and no other `lib/BulkAction` file calls
+        `BulkActionResult::` or carries a StaticAccess suppression).
+  - [x] 8pa1 Page scripts, styles and translations are added through an instance (3 method-level StaticAccess
+        suppressions, one class-level left). Nextcloud's `\OCP\Util::addScript()`, `addStyle()` and
+        `addTranslations()` are static with no injectable counterpart, so `Dashboard/DashboardPageWidget::load()`,
+        `Listener/MailCreateDialogListener::handle()` and `Controller/Support/SurfaceLoadEvents::forFiles()` each
+        carried a suppression. The new `Service/Support/PageAssets` is the one place that calls them, each method
+        handing its arguments through unchanged; the three callers write `(new PageAssets())->addScript(...)`, as in
+        8gv, so no constructor changes and the `OC\AppScriptDependency` guards stay where they were. No behaviour
+        change. Stacked on 8bo1: `@SuppressWarnings(PHPMD.*)` in `lib/` 73 to 71, `.debt-baseline.json` with it.
+        phpmd and phpcs: no finding on the four files. Characterisation, green on development first and unchanged
+        after: `MailCreateDialogListenerTest`, `SurfaceLoadEventsTest`, the `DashboardController*` suites,
+        `WidgetAudienceTest`, `MenuOverlayTest`, `MenuStructureTest` (41 tests). Own test: `PageAssetsTest` (2: the
+        three calls are instance methods, and no other file in `lib/` calls `Util::addScript/addStyle/addTranslations`).
+  - [x] 8ov1 An inherited signature says `#[Override]` instead of suppressing its unused parameters (25
+        UnusedFormalParameter suppressions). PHPMD 3 skips UnusedFormalParameter on a method carrying `#[Override]`, and
+        PHP (8.3, the app's floor) refuses to load a class whose `#[Override]` names no parent method, so the attribute
+        proves what each suppression only claimed: the parameters are fixed by the parent or interface. Marked: `run()`
+        of 15 background jobs, `beforeController()`/`afterException()` of `ZgwAuthMiddleware`, `afterController()` of
+        `ApiContractMiddleware`, `MigratePartnersCommand::execute()`, `CaseSearchProvider::getOrder()` and `search()`
+        (the latter cleared development's one open unused-parameters finding, `$user`), `check()` of the two lifecycle
+        guards (their StaticAccess on `GuardResult` stays), `MockAdapter::sendMessage()` and
+        `RegisteredOnBehalfRecipients::resolve()`, in the repo's form (`use Override;`, `#[Override]`). Left with their
+        suppression: `DailyDigestJob` and `MandateValidationMiddleware`, where the attribute counts as a dependency and
+        takes the class's coupling to 14 against 13; the route-segment controllers (`ZrcNestedController`'s
+        `$zaakUuid`, `EmailController::preview()`, `CaseDocumentsDownloadController`), whose methods override nothing.
+        Psalm's MissingOverrideAttribute on the marked methods goes with it. No behaviour change. Stacked on 8pa1:
+        `@SuppressWarnings(PHPMD.*)` in `lib/` 71 to 46, `.debt-baseline.json` with it. phpmd (both rulesets) and phpcs:
+        no finding on the 24 files. Characterisation, green before and after: `tests/Unit/BackgroundJob`, `Middleware`,
+        `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
+        `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
+        file no UnusedFormalParameter suppression).
   - [x] 8so1 The setup checks build their result through an instance (2 StaticAccess suppressions, 1 left on the funnel).
         Nextcloud's `SetupResult` has a private constructor and static named constructors, so
         `SetupCheck/BackgroundServiceAccountCheck::run()` and `SetupCheck/DsoIntakeCheck::run()` each carried a

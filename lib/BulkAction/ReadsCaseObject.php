@@ -33,9 +33,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * uuid. This is the whole of the translation between them, kept in one place
  * so four actions cannot disagree about where a case id lives.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) `BulkActionResult` is a value object
- * built through its named constructors.
- *
  * @spec openspec/specs/case-management/spec.md
  */
 trait ReadsCaseObject {
@@ -89,9 +86,20 @@ trait ReadsCaseObject {
 	private function forCase(BulkStep $step, callable $work): BulkActionResult {
 		$caseId = $this->caseId(object: $step->object);
 		if ($caseId === '') {
-			return BulkActionResult::skipped(reason: 'no_case_id');
+			return $this->outcome()->skipped(reason: 'no_case_id');
 		}
 
 		return $work($caseId);
 	}//end forCase()
+
+	/**
+	 * The outcomes a step answers, built without a static call in the action.
+	 *
+	 * @return BulkOutcome The four outcomes.
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	private function outcome(): BulkOutcome {
+		return new BulkOutcome();
+	}//end outcome()
 }//end trait
