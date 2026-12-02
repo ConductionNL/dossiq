@@ -49,12 +49,6 @@ use Throwable;
  * vocabulary a handler is about to overwrite.
  *
  * @spec openspec/specs/case-management/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `BulkActionResult` is a value object
- * whose constructor is PRIVATE: `applied()`, `skipped()`, `refused()` and
- * `failed()` are its only constructors, and they are static by OpenRegister's
- * design so the four outcomes read as four named things rather than as four
- * flags. There is no instance to call, so the rule cannot be satisfied here.
  */
 class SetCaseAttributeAction implements StepBulkActionInterface {
 
@@ -216,11 +210,11 @@ class SetCaseAttributeAction implements StepBulkActionInterface {
 		$value = ($step->parameters['value'] ?? null);
 
 		if (array_key_exists($property, $caseData) === true && $caseData[$property] === $value) {
-			return BulkActionResult::skipped(reason: 'already_set');
+			return $this->outcome()->skipped(reason: 'already_set');
 		}
 
 		if ($step->commit === false) {
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		}
 
 		$caseData[$property] = $value;
@@ -240,9 +234,9 @@ class SetCaseAttributeAction implements StepBulkActionInterface {
 		try {
 			$this->write(caseId: $caseId, case: $caseData);
 
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}//end try
 	}//end written()
 
