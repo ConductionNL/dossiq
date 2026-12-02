@@ -113,7 +113,7 @@ final class AssessmentRecords {
 	 *
 	 * @return array<int, array<string, mixed>> At most one assessment.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function storedOf(AssessmentBatchTarget $target, mixed $documentRef): array {
@@ -134,7 +134,7 @@ final class AssessmentRecords {
 	 *
 	 * @return mixed The refusal, or null.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function refusalOn(AssessmentBatchTarget $target, array $record, string $reference): mixed {
@@ -154,7 +154,7 @@ final class AssessmentRecords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function reconcileAfterCreate(string $caseId, int $created): void {
@@ -304,7 +304,7 @@ final class AssessmentRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or the document has not been assessed.
 	 * @throws RefusedException When the caller may not change this assessment.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function update(string $caseId, string $documentRef, array $fields): array {
