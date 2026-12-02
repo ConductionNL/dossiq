@@ -151,24 +151,38 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @param string $caseId The case UUID.
 	 *
-	 * @return array{empty: bool, executions: list<array<string, mixed>>}
+	 * @return array{empty: bool, executions: list<array<string, mixed>>, granting?: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	#[Override]
 	public function chainForCase(string $caseId): array {
-		$executions = [];
-		foreach ($this->rows(schema: self::APPLICATION_SCHEMA, value: $caseId) as $application) {
-			$granted = $this->grantedAmounts(applicationId: $this->idOf(row: $application));
+		$executions   = [];
+		$applications = $this->rows(schema: self::APPLICATION_SCHEMA, value: $caseId);
+		$decisions    = [];
+		foreach ($applications as $application) {
+			$applicationDecisions = $this->rows(schema: self::DECISION_SCHEMA, value: $this->idOf(row: $application));
+			$decisions            = array_merge($decisions, $applicationDecisions);
+			$granted = $this->grantedAmounts(decisions: $applicationDecisions);
 			foreach ($this->rows(schema: self::EXECUTION_SCHEMA, value: $this->idOf(row: $application)) as $execution) {
 				$executions[] = $this->executionOf(execution: $execution, application: $application, granted: $granted);
 			}
 		}
 
-		return [
+		$chain = [
 			'empty' => $executions === [],
 			'executions' => $executions,
 		];
+		if ($applications !== []) {
+			$summary           = new GrantingSummary(rowNormaliser: $this->rowNormaliser);
+			$scheme            = $summary->schemeTitle(
+				objectService: $this->settings->getObjectService(),
+				caseTypeId: (string)($applications[0]['subsidyScheme'] ?? '')
+			);
+			$chain['granting'] = $summary->summaryOf(applications: $applications, decisions: $decisions, scheme: $scheme);
+		}
+
+		return $chain;
 	}//end chainForCase()
 
 	/**
@@ -343,15 +357,15 @@ class SettlementOverview implements SettlementOverviewInterface {
 	/**
 	 * The amount each decision of the application granted, by decision id.
 	 *
-	 * @param string $applicationId The application id.
+	 * @param list<array<string, mixed>> $decisions The application's decisions.
 	 *
 	 * @return array<string, float>
 	 *
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
-	private function grantedAmounts(string $applicationId): array {
+	private function grantedAmounts(array $decisions): array {
 		$granted = [];
-		foreach ($this->rows(schema: self::DECISION_SCHEMA, value: $applicationId) as $decision) {
+		foreach ($decisions as $decision) {
 			$amount = $this->amountOf(value: $decision['grantedAmount'] ?? null);
 			if ($amount !== null) {
 				$granted[$this->idOf(row: $decision)] = $amount;

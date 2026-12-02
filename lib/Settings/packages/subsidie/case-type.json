@@ -58,23 +58,75 @@
         "rows": [
           {
             "label": "Aanvrager",
-            "field": "aanvrager"
+            "field": "initiatorDisplayName"
           },
           {
             "label": "Regeling",
-            "field": "regeling"
+            "source": "grant-chain",
+            "template": "{granting.scheme}"
           },
           {
             "label": "Aangevraagd",
-            "field": "aangevraagd"
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.requestedAmount|currency} op {@case.receivedAt|date}",
+                "en": "{granting.requestedAmount|currency} on {@case.receivedAt|date}"
+              },
+              {
+                "nl": "{granting.requestedAmount|currency} op {@case.startDate|date}",
+                "en": "{granting.requestedAmount|currency} on {@case.startDate|date}"
+              },
+              "{granting.requestedAmount|currency}"
+            ]
           },
           {
             "label": "Verleend",
-            "field": "verleend"
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.grantedAmount|currency}, beschikking van {granting.decisionDate|date}",
+                "en": "{granting.grantedAmount|currency}, decision of {granting.decisionDate|date}"
+              },
+              "{granting.grantedAmount|currency}"
+            ]
           },
           {
             "label": "Beschikking",
-            "field": "beschikking"
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.decisionType} van {granting.decisionDate|date}",
+                "en": "{granting.decisionType} of {granting.decisionDate|date}"
+              },
+              "{granting.decisionNumber}"
+            ],
+            "maps": {
+              "granting.decisionType": {
+                "verleningsbeschikking": {
+                  "nl": "Verleningsbeschikking",
+                  "en": "Grant decision"
+                },
+                "wijzigingsbeschikking": {
+                  "nl": "Wijzigingsbeschikking",
+                  "en": "Amending decision"
+                },
+                "vaststellingsbeschikking": {
+                  "nl": "Vaststellingsbeschikking",
+                  "en": "Settlement decision"
+                }
+              }
+            }
+          },
+          {
+            "label": "Periode",
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.termStart|date} tot {granting.termEnd|date}",
+                "en": "{granting.termStart|date} to {granting.termEnd|date}"
+              }
+            ]
           }
         ]
       },

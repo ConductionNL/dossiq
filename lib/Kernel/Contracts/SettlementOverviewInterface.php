@@ -56,10 +56,12 @@ interface SettlementOverviewInterface {
 	 * the row they act on.
 	 *
 	 * `empty` is true while the case has no execution, so a dialog can say so.
+	 * `granting` (once the case has an application) is what the case asked
+	 * for and was granted: scheme, requested amount, latest decision.
 	 *
 	 * @param string $caseId The case UUID.
 	 *
-	 * @return array{empty: bool, executions: list<array<string, mixed>>}
+	 * @return array{empty: bool, executions: list<array<string, mixed>>, granting?: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
