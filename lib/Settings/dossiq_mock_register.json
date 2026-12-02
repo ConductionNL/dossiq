@@ -26857,6 +26857,63 @@
         "motivation": "The permit was handled within the statutory term and the reasons were given in writing.",
         "recordedBy": "admin",
         "recordedAt": "2026-03-04T10:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "unregisteredOrganisation",
+          "slug": "unregisteredorganisation-grenzheim",
+          "id": "b7b90017-242a-5b24-bda7-7ad1de73dff5"
+        },
+        "name": "Stadt Grenzheim",
+        "officialName": "Stadtverwaltung Grenzheim",
+        "country": "Duitsland",
+        "address": {
+          "streetName": "Rathausplatz",
+          "houseNumber": "1",
+          "postcode": "52062",
+          "place": "Grenzheim",
+          "country": "Duitsland"
+        },
+        "description": "Fictieve demo-organisatie: een buitenlandse gemeente zonder KVK-inschrijving."
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "unregisteredOrganisation",
+          "slug": "unregisteredorganisation-montclair",
+          "id": "0de2f1de-3cca-5db7-9519-ca27810bcb3f"
+        },
+        "name": "Ville de Montclair",
+        "officialName": "Administration communale de Montclair",
+        "country": "België",
+        "address": {
+          "streetName": "Grand-Place",
+          "houseNumber": "12",
+          "postcode": "4000",
+          "place": "Montclair",
+          "country": "België"
+        },
+        "description": "Fictieve demo-organisatie: een Belgische gemeente zonder KVK-inschrijving."
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "unregisteredOrganisation",
+          "slug": "unregisteredorganisation-demo-agency",
+          "id": "3b41ab49-53e5-5862-ad08-7d8c772bb388"
+        },
+        "name": "European Demo Agency",
+        "officialName": "European Agency for Demonstration Purposes",
+        "country": "België",
+        "address": {
+          "streetName": "Rue de la Démo",
+          "houseNumber": "200",
+          "postcode": "1049",
+          "place": "Brussel",
+          "country": "België"
+        },
+        "description": "Fictieve demo-organisatie: een Europees agentschap zonder KVK-inschrijving."
       }
     ]
   }

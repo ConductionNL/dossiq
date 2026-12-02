@@ -163,6 +163,28 @@ class RequesterProjectionTest extends TestCase {
 	}//end testACompanyIsProjectedWithItsKvkNumberAndTradeName()
 
 	/**
+	 * An organisation without a registry entry projects as a company with no source number.
+	 *
+	 * @return void
+	 */
+	public function testAnUnregisteredOrganisationIsProjectedByNameWithoutANumber(): void {
+		$projection = $this->projection(rows: [
+			'brpPerson' => [],
+			'kvkCompany' => [],
+			'unregisteredOrganisation' => [['name' => 'Stadt Freiburg', 'country' => 'Duitsland']],
+		]);
+
+		self::assertSame(
+			expected: ['initiatorType' => 'company', 'initiatorSourceId' => '', 'initiatorDisplayName' => 'Stadt Freiburg'],
+			actual: $projection->forRequester(uuid: 'o-1')
+		);
+		self::assertSame(
+			expected: ['brpPerson', 'kvkCompany', 'unregisteredOrganisation'],
+			actual: array_column(array: $this->objects->calls, column_key: 1)
+		);
+	}//end testAnUnregisteredOrganisationIsProjectedByNameWithoutANumber()
+
+	/**
 	 * A set that cannot be read is skipped, and the next set still answers.
 	 *
 	 * @return void
@@ -180,15 +202,15 @@ class RequesterProjectionTest extends TestCase {
 	}//end testAnUnreadableSetIsSkipped()
 
 	/**
-	 * A requester in neither set projects nothing.
+	 * A requester in none of the sets projects nothing.
 	 *
 	 * @return void
 	 */
 	public function testARequesterInNeitherSetProjectsNothing(): void {
-		$projection = $this->projection(rows: ['brpPerson' => new RuntimeException('down'), 'kvkCompany' => []]);
+		$projection = $this->projection(rows: ['brpPerson' => new RuntimeException('down'), 'kvkCompany' => [], 'unregisteredOrganisation' => []]);
 
-		self::assertSame([], $projection->forRequester(uuid: 'x-1'));
-		self::assertCount(2, $this->objects->calls);
+		self::assertSame(expected: [], actual: $projection->forRequester(uuid: 'x-1'));
+		self::assertCount(expectedCount: 3, haystack: $this->objects->calls);
 	}//end testARequesterInNeitherSetProjectsNothing()
 
 	/**
