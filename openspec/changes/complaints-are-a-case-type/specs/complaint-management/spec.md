@@ -47,3 +47,24 @@ A case type SHALL be able to name, in `statutoryTermDefinition`, a second statut
 - **WHEN** a complaint received on 1 March becomes a case
 - **THEN** its statutory term SHALL end on 12 April
 - @e2e exclude term resolution is asserted in PHPUnit
+
+### Requirement: A complaint step has its own what-now card (REQ-CMP-CT-04)
+
+Each status of the shipped complaint case type MUST name its own `stage` (`ontvangen`, `bevestigd`,
+`hoorgesprek`, `oordeel`, `antwoordbrief`, `afgehandeld`), the case MUST carry the stage of the status
+it sits in as the materialised, read-only `statusStage`, and the complaint case type's `nextStep` MUST
+key its cards on it (`field: statusStage`) with one card per step. Hoorgesprek and Oordeel share the
+role `in-progress`, and a card keyed on the role stood for both. The buttons keep keying on the role.
+Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
+
+#### Scenario: The hearing's card reads as the board
+@e2e exclude PHPUnit tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php pins the seed and the texts; nextcloud-vue tests/components/CnDetailPageNextStepFrom.spec.js reads the card off the named field; the rendered card is checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek whose acknowledgement of receipt went out
+- **WHEN** the handler opens it
+- **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
+
+#### Scenario: The verdict has a card of its own
+@e2e exclude PHPUnit tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php
+- **GIVEN** a complaint moved on to Oordeel
+- **WHEN** the handler opens it
+- **THEN** the card reads "Wat nu? Stap 4: oordeel" and "Daarna: naar stap 5, antwoordbrief", not the hearing's card
