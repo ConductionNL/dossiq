@@ -176,4 +176,50 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 			}
 		}
 	}//end testEveryTextIsTranslated()
+	/**
+	 * A complaint's trail names the Complaints view, as board DqComplaints draws "Klachten / <number>".
+	 *
+	 * @return void
+	 */
+	public function testTheTrailNamesTheComplaintsList(): void {
+		$root   = dirname(__DIR__, 3);
+		$layout = (string)file_get_contents($root . '/src/menu-layout.simple.json');
+		$decoded = json_decode($layout, true);
+		$crumbs  = null;
+		$find    = static function (mixed $node) use (&$find, &$crumbs): void {
+			if (is_array($node) === false || $crumbs !== null) {
+				return;
+			}
+
+			if (($node['id'] ?? null) === 'CaseDetail' && isset($node['config']['breadcrumb']) === true) {
+				$crumbs = $node['config']['breadcrumb'];
+				return;
+			}
+
+			foreach ($node as $child) {
+				$find($child);
+			}
+		};
+		$find($decoded);
+		$this->assertIsArray(actual: $crumbs);
+
+		$byLabel = array_column(array_filter($crumbs, static fn (array $crumb): bool => isset($crumb['label'])), null, 'label');
+		$this->assertSame(
+			expected: ['field' => 'caseTypeIdentifier', 'op' => 'neq', 'value' => self::CASE_TYPE],
+			actual: $byLabel['All cases']['visibleWhen']
+		);
+		$this->assertSame(
+			expected: ['field' => 'caseTypeIdentifier', 'op' => 'eq', 'value' => self::CASE_TYPE],
+			actual: $byLabel['Complaints']['visibleWhen']
+		);
+		$this->assertSame(expected: ['savedView' => 'default:complaints'], actual: $byLabel['Complaints']['query']);
+		$this->assertSame(expected: 'identifier', actual: $byLabel['Complaints']['currentField']);
+
+		$views = json_decode((string)file_get_contents($root . '/lib/Settings/case-type-views.json'), true)['views'];
+		$this->assertContains(
+			needle: ['complaints', self::CASE_TYPE],
+			haystack: array_map(static fn (array $view): array => [$view['slug'], $view['caseTypeIdentifier']], $views),
+			message: 'the crumb lands on a view that exists'
+		);
+	}//end testTheTrailNamesTheComplaintsList()
 }//end class
