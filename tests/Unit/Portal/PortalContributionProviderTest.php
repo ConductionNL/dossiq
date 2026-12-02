@@ -1279,6 +1279,29 @@ class PortalContributionProviderTest extends TestCase {
 	}
 
 	/**
+	 * The citizen inbox names which fields hold the sender and the case number,
+	 * and the case a message is about, so portaliq's message page draws the
+	 * sender line and the case card (portaliq a-resident-opens-one-message T11).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-message-names-its-sender-its-case-number-and-its-case-req-portal-035
+	 */
+	public function testTheInboxNamesItsSenderCaseNumberAndCase(): void {
+		$collections = array_column($this->provider->getContribution(['audience' => 'citizen'])['collections'], null, 'id');
+		$berichten = $collections['berichten'];
+
+		$this->assertSame(expected: 'senderName', actual: $berichten['senderRoleField']);
+		$this->assertSame(expected: 'caseReference', actual: $berichten['aboutField']);
+		$this->assertSame(expected: 'caseId', actual: $berichten['recordField']);
+		$this->assertSame(expected: 'mijnZaken', actual: $berichten['recordCollection']);
+		$this->assertArrayHasKey(key: $berichten['recordCollection'], array: $collections);
+		foreach (['senderRoleField', 'aboutField', 'recordField'] as $key) {
+			$this->assertContains(needle: $berichten[$key], haystack: $berichten['fields'], message: "{$key} is projected");
+		}
+	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
+
+	/**
 	 * Every inbox names its fields, each name is a property of its schema, and
 	 * a projected collection projects it: portaliq projects before it maps, so
 	 * a name left out of `fields` would arrive empty.

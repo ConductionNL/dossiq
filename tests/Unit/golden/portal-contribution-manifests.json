@@ -623,6 +623,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -2087,6 +2091,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -3551,6 +3559,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
