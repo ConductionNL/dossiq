@@ -1693,6 +1693,15 @@ class PackageInstallerTest extends TestCase {
 			/** @var array<int, string> */
 			public array $ids = [];
 
+			/**
+			 * Records the id of each shipped package the validator reports.
+			 *
+			 * @param mixed              $level   The level.
+			 * @param string|\Stringable $message The message.
+			 * @param array              $context The context.
+			 *
+			 * @return void
+			 */
 			public function log($level, string|\Stringable $message, array $context = []): void {
 				if (str_starts_with((string)$message, 'Validated shipped package') === true) {
 					$this->ids[] = (string)($context['id'] ?? '');
@@ -1701,14 +1710,14 @@ class PackageInstallerTest extends TestCase {
 		};
 		$c = $this->collaborators(root: self::FIXTURES, unconfigured: [], installedApps: ['fixture-app']);
 		$installer = new PackageInstaller(
-			$c['packages'],
-			new PackageValidator($validated, new PackageIds()),
-			new PackageCapabilities($c['apps']),
-			$c['writer'],
-			$c['ledger'],
-			$c['appConfig'],
-			new NullLogger(),
-			$c['references'],
+			packages: $c['packages'],
+			validator: new PackageValidator(logger: $validated, ids: new PackageIds()),
+			capabilities: new PackageCapabilities(appManager: $c['apps']),
+			writer: $c['writer'],
+			ledger: $c['ledger'],
+			appConfig: $c['appConfig'],
+			logger: new NullLogger(),
+			references: $c['references'],
 		);
 
 		$first = array_column($installer->catalogue(), 'installed', 'id');
@@ -1717,11 +1726,11 @@ class PackageInstallerTest extends TestCase {
 		$afterInstall = count($validated->ids);
 		$second = array_column($installer->catalogue(), 'installed', 'id');
 
-		$this->assertSame(count($first), $afterFirst, 'the first catalogue validates every package');
-		$this->assertSame(array_keys($first), array_values(array_unique(array_slice($validated->ids, 0, $afterFirst))));
-		$this->assertSame($afterInstall, count($validated->ids), 'the second catalogue validates nothing again');
-		$this->assertSame('', $first['fixture-settings']);
-		$this->assertSame('1.0.0', $second['fixture-settings'], 'the installed version is read live');
+		$this->assertSame(expected: count($first), actual: $afterFirst, message: 'the first catalogue validates every package');
+		$this->assertSame(expected: array_keys($first), actual: array_values(array_unique(array_slice($validated->ids, 0, $afterFirst))));
+		$this->assertSame(expected: $afterInstall, actual: count($validated->ids), message: 'the second catalogue validates nothing again');
+		$this->assertSame(expected: '', actual: $first['fixture-settings']);
+		$this->assertSame(expected: '1.0.0', actual: $second['fixture-settings'], message: 'the installed version is read live');
 	}//end testTheCatalogueValidatesEachPackageOncePerRequest()
 
 	/**
