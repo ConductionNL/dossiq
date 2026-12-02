@@ -227,3 +227,13 @@ describe('the catalogue formatters', () => {
 		expect(formatters.objectViews(null)).toBe('')
 	})
 })
+
+describe('year (DqGrant Beschikkingen "Jaar")', () => {
+	it('names the year of a day or a date-time, and nothing for anything else', () => {
+		expect(formatters.year('2026-01-01')).toBe('2026')
+		expect(formatters.year('2027-03-31T00:00:00+00:00')).toBe('2027')
+		expect(formatters.year('')).toBe('')
+		expect(formatters.year(null)).toBe('')
+		expect(formatters.year('1 jan')).toBe('')
+	})
+})
