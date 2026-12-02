@@ -73,6 +73,23 @@ local bundle  5981885 bytes sha256:e129b29018d9
 Two different digests means the instance is serving somebody else's code. Build
 in the checkout the container mounts, or move to your own rig.
 
+## Specs that start in Nextcloud Mail
+
+`mail-to-case.spec.ts` drives Nextcloud Mail and OpenRegister's Connections
+panel, so it needs the Mail app and a mail server Mail can read. GreenMail (the
+workspace demo's `mail` service, IMAP 3143 and SMTP 3025, any login) is enough:
+
+```bash
+E2E_MAIL_HOST=127.0.0.1 PLAYWRIGHT_BASE_URL=http://localhost:8095 \
+  npx playwright test tests/e2e/mail-to-case.spec.ts
+```
+
+The spec delivers its own mails over SMTP and gives the signed-in user a Mail
+account on that server (`E2E_MAIL_ADDRESS`, default `admin@dossiq.test`). When
+Nextcloud runs in a container, set `E2E_MAIL_ACCOUNT_HOST` to the name it reaches
+the server by (for example `mail`); `allow_local_remote_servers` must be on.
+Without `E2E_MAIL_HOST` the spec says so and runs nothing.
+
 ## Cleaning up after a crashed run
 
 A run that is interrupted never reaches teardown, and its rows then belong to no

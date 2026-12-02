@@ -495,13 +495,19 @@ own account, message and folder only. Filing SHALL NOT block or undo the
 connection, and a mail the case already had SHALL NOT be filed again.
 
 #### Scenario: A handler files a mail with its attachment on an existing case
-@e2e exclude needs Nextcloud Mail and an IMAP server; proven by the sandbox Playwright run in tasks.md Task 3 and by tests/Unit/Service/Email/ConnectedMailFilingTest.php
 
 - **GIVEN** a mail "Aanvulling op mijn vergunningaanvraag" with the attachment bouwtekening.pdf in the handler's own Mail account
 - **AND** case 2026-4836 the handler may update
 - **WHEN** the handler connects the mail to the case from the Mail panel
 - **THEN** the case's dossier SHALL list "Aanvulling op mijn vergunningaanvraag.eml" as an incoming `E-mail`
 - **AND** it SHALL list "bouwtekening.pdf" as an incoming `Bijlage`
+
+#### Scenario: A case made from a mail holds the mail once
+
+- **GIVEN** a mail with the attachment bouwtekening.pdf in the handler's own Mail account
+- **WHEN** the handler makes a case from it with "+ New case from this mail" in the Mail panel
+- **THEN** the panel SHALL connect the mail to the new case
+- **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
 
 #### Scenario: Somebody else's mail files nothing
 @e2e exclude an authorization branch below the UI; covered by ConnectedMailFilingTest::testAMailThePersonMayNotReadFilesNothing and ::testTheReaderReadsOnlyThePersonsOwnMail
