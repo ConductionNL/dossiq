@@ -13131,7 +13131,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.6.0",
+                    "version": "1.7.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13260,10 +13260,12 @@
                           "doneField": "acknowledgementDuty.sentAt"
                         },
                         {
-                          "label": "The hearing is planned"
+                          "label": "The hearing is planned",
+                "doneField": "sessionPlannedFor"
                         },
                         {
-                          "label": "Record the minutes of the hearing"
+                          "label": "Record the minutes of the hearing",
+                "doneField": "sessionMinutesAt"
                         }
                       ],
                       "after": "Then: on to step 4, the verdict"

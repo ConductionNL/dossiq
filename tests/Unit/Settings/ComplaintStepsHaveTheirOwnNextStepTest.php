@@ -153,7 +153,14 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 			expected: ['Ontvangstbevestiging verstuurd', 'Hoorgesprek gepland', 'Leg het verslag van het hoorgesprek vast'],
 			actual: array_map(static fn (array $item): string => $nl[$item['label']], $hearing['checklist'])
 		);
-		$this->assertSame(expected: 'acknowledgementDuty.sentAt', actual: $hearing['checklist'][0]['doneField']);
+		$this->assertSame(
+			expected: ['acknowledgementDuty.sentAt', 'sessionPlannedFor', 'sessionMinutesAt'],
+			actual: array_column($hearing['checklist'], 'doneField'),
+			message: 'each step of the hearing ticks from what the case holds (CaseSessionMarks)'
+		);
+		$caseFields = $this->register()['components']['schemas']['case']['properties'];
+		$this->assertArrayHasKey(key: 'sessionPlannedFor', array: $caseFields);
+		$this->assertArrayHasKey(key: 'sessionMinutesAt', array: $caseFields);
 		$this->assertSame(expected: 'Daarna: naar stap 4, oordeel', actual: $nl[$hearing['after']]);
 		$this->assertNotSame(expected: $hearing['title'], actual: $stages['oordeel']['title'], message: 'the verdict is not the hearing');
 	}//end testTheHearingReadsAsTheBoard()
