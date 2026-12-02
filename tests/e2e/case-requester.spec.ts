@@ -318,7 +318,18 @@ test.describe('The requester on the case', () => {
 		) {
 			await combo.pressSequentially(caseTypeName, { delay: 30 })
 		}
-		await option.first().click()
+		// A shipped case type is drawn under its translated title ("Klacht
+		// behandeling" reads "Complaint handling" on an English instance), so
+		// the stored title may name no option. The search above ran on the
+		// stored title, so its first answer is this case type; which type it
+		// is does not matter to the requester field under test.
+		const chosen = (await option
+			.first()
+			.isVisible({ timeout: 5_000 })
+			.catch(() => false))
+			? option.first()
+			: page.getByRole('option').first()
+		await chosen.click()
 	}
 
 	// @e2e openspec/specs/initiator-selection/spec.md#the-form-no-longer-disables-the-field

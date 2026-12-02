@@ -441,3 +441,7 @@ export {
 
 // The registry wraps its components in the library's lazy loader.
 export { lazyComponent, loadLazyComponent, resolveLazyComponent } from '@conduction/nextcloud-vue/src/utils/lazyComponent.js'
+
+// The library's own action dispatcher: an act's own dialog opens through it
+// when only CnAppRoot's modal opener reaches the dialog.
+export { dispatchAction } from '@conduction/nextcloud-vue/src/utils/actionsDispatcher.js'
