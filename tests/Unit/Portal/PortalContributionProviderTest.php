@@ -110,9 +110,11 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt'],
+			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind'],
 			$collection['fields']
 		);
+		// The banner on the case page names the day the request asks the answer by.
+		$this->assertSame(expected: 'hersteltermijn', actual: $collection['dueField']);
 		// Written for a colleague, so never handed to the applicant.
 		foreach (['rationale', 'party', 'recipient', 'requestedBy', 'pauseReason', 'deadlineInstance', 'pauseDays'] as $internal) {
 			$this->assertNotContains($internal, $collection['fields'], $internal);
@@ -281,8 +283,9 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$this->assertNotNull($case, 'the case page must be declared');
-		$tasks = $case['blocks'][0];
+		$tasks = $case['blocks'][2];
 		$this->assertSame('tasks', $tasks['type']);
+		$this->assertSame(expected: 'Uw taken bij deze zaak', actual: $tasks['label']);
 		$this->assertSame('vragenAanU', $tasks['collection']);
 		$this->assertSame('case', $tasks['recordField'], 'the open record is matched on the request\'s case');
 	}//end testTheCasePageAsksOnlyAboutTheCaseOnScreen()
@@ -710,8 +713,13 @@ class PortalContributionProviderTest extends TestCase {
 		// `vragenAanU` is what the organisation still needs from the resident
 		// (site-resident-portal-design D1), between their cases and their
 		// messages.
-		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031), last.
-		$this->assertSame(expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases'], actual: $ids);
+		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031),
+		// then the cases and requests of the theme page Parkeren
+		// (portal-parking-theme-collections).
+		$this->assertSame(
+			expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases', 'parkerenZaken', 'parkerenTaken'],
+			actual: $ids
+		);
 
 		// Three creates and the one update a resident makes on their own
 		// case (dossiq#3152). The two creates that name a case were deferred until Portaliq
@@ -858,7 +866,7 @@ class PortalContributionProviderTest extends TestCase {
 		// What the resident can arrange comes next: a tile to the page of the
 		// one start point, not its form (resident-start-points-have-a-page).
 		$this->assertSame(
-			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)'],
+			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'],
 			$pages[0]['blocks'][2]
 		);
 		$this->assertSame(
@@ -869,7 +877,12 @@ class PortalContributionProviderTest extends TestCase {
 		// Bezwaar and klacht act on one case: they left the overview for the
 		// case page (case-actions-on-the-case-page). The only cta left there
 		// opens a page, never an action.
-		$this->assertCount(5, $pages[0]['blocks']);
+		// "Recent" closes the overview: the changes to her cases (portaliq#3325).
+		$this->assertSame(
+			['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'],
+			$pages[0]['blocks'][5]
+		);
+		$this->assertCount(6, $pages[0]['blocks']);
 		foreach ($pages[0]['blocks'] as $block) {
 			if ($block['type'] === 'cta') {
 				$this->assertArrayNotHasKey('action', $block);
@@ -1269,6 +1282,29 @@ class PortalContributionProviderTest extends TestCase {
 		$supplier = array_column($this->provider->getContribution(['audience' => 'supplier'])['collections'], null, 'id')['messages'];
 		$this->assertSame(['receivedAt' => 'sentAt', 'readAt' => 'readByRecipientAt', 'attachments' => 'attachmentRefs'], $supplier['messageFields']);
 	}
+
+	/**
+	 * The citizen inbox names which fields hold the sender and the case number,
+	 * and the case a message is about, so portaliq's message page draws the
+	 * sender line and the case card (portaliq a-resident-opens-one-message T11).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-message-names-its-sender-its-case-number-and-its-case-req-portal-035
+	 */
+	public function testTheInboxNamesItsSenderCaseNumberAndCase(): void {
+		$collections = array_column($this->provider->getContribution(['audience' => 'citizen'])['collections'], null, 'id');
+		$berichten = $collections['berichten'];
+
+		$this->assertSame(expected: 'senderName', actual: $berichten['senderRoleField']);
+		$this->assertSame(expected: 'caseReference', actual: $berichten['aboutField']);
+		$this->assertSame(expected: 'caseId', actual: $berichten['recordField']);
+		$this->assertSame(expected: 'mijnZaken', actual: $berichten['recordCollection']);
+		$this->assertArrayHasKey(key: $berichten['recordCollection'], array: $collections);
+		foreach (['senderRoleField', 'aboutField', 'recordField'] as $key) {
+			$this->assertContains(needle: $berichten[$key], haystack: $berichten['fields'], message: "{$key} is projected");
+		}
+	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
 
 	/**
 	 * Every inbox names its fields, each name is a property of its schema, and

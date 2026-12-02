@@ -56,6 +56,10 @@
 		{
 			"mechanism": "flow:DossiqTxSetCaseAnswerNode",
 			"reason": "Writes a property definition's answer on the case (a case type rule's setField action). It changes data and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqTxWriteObjectNode",
+			"reason": "Writes an object in a register from the case through OpenRegister's object-write node (a transition's writeObject action). It changes data and addresses nobody."
 		}
 	]
 }

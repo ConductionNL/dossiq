@@ -7,7 +7,8 @@
  * session, so the desk asks as the signed-in handler and nothing else. At most
  * one layout comes back.
  *
- * Of that layout this module reads the task list's panel,
+ * Of that layout this module lays the tabs and header fields over the page
+ * (`applyServedLayout`), and reads the task list's panel,
  * `taskList.panel = {placement, tabs[], collapsed}` (buildiq REQ-BQTP-003):
  *
  * - `side`: the task list leaves its tab and stands in the side column beside
@@ -132,6 +133,8 @@ export function taskPanelOf(layout) {
  * @return {object} The page config to render.
  *
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ *
+ * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-the-case-page-shows-its-task-panel-beside-the-tabs-req-crs-17
  */
 export function applyTaskPanel(config, panel, target) {
 	const found = panel && target ? locateTaskList(config, target) : null
@@ -147,6 +150,115 @@ export function applyTaskPanel(config, panel, target) {
 		return withParts(config, asOwnTab(moved, found, target, named))
 	}
 	return withParts(config, asSideCard(config, moved, found, { ...panel, named }))
+}
+
+/**
+ * The page config with the served layout laid over it (buildiq
+ * `case-page-layout-per-case-type`, `screen-overrides-as-a-patch-with-fall-through`):
+ * the served tabs first, in the served order and under the served labels, then
+ * every manifest tab the layout does not name, in the manifest's order; the
+ * served header fields first, then the manifest's own; and the task list
+ * where the served panel puts it (`applyTaskPanel`, applied first).
+ *
+ * A served tab or header field dossiq does not have is left out, and a layout
+ * that names none of them changes nothing: with no layout the config comes
+ * back as it was given. Served `widgets` are not placed: a widget names a
+ * buildiq component dossiq has no registry for.
+ *
+ * @param {object} config The page config (never changed).
+ * @param {object|null} layout The served layout (`items[0]`).
+ * @param {{tabsWidget?: string, taskList?: {tabsWidget: string, host: string, widget: string, label?: string}}} declared The page's `servedLayout` declaration.
+ * @return {object} The page config to render.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function applyServedLayout(config, layout, declared) {
+	if (!layout || typeof layout !== 'object' || !config || typeof config !== 'object') {
+		return config
+	}
+	const tabsWidget = declared?.tabsWidget || declared?.taskList?.tabsWidget || ''
+	// The task panel first: its tab ids are matched on the manifest's labels,
+	// which the served tabs may rename.
+	const next = applyTaskPanel(config, taskPanelOf(layout), declared?.taskList)
+	return applyServedHeader(applyServedTabs(next, layout, tabsWidget), layout)
+}
+
+/**
+ * The page config with the served tabs first, in the served order and under
+ * the served labels, and the tabs the layout does not name after them.
+ *
+ * A served tab is `{id, label}`; it is matched to a dossiq tab on the tab's
+ * id, widget id or label, ignoring case, as the task panel's tabs are.
+ *
+ * @param {object} config The page config (never changed).
+ * @param {object|null} layout The served layout.
+ * @param {string} tabsWidget The id of the page's `tabs` widget.
+ * @return {object} The page config, the same object when nothing changes.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function applyServedTabs(config, layout, tabsWidget) {
+	const served = Array.isArray(layout?.tabs) ? layout.tabs : []
+	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
+	const host = widgets.find((widget) => widget && widget.id === tabsWidget)
+	const tabs = host?.content?.tabs
+	if (served.length === 0 || !Array.isArray(tabs)) {
+		return config
+	}
+	const placed = []
+	served.forEach((entry) => {
+		const id = typeof entry === 'string' ? entry : entry?.id
+		if (typeof id !== 'string' || id === '') {
+			return
+		}
+		const known = dossiqTabId(tabs, id)
+		const tab = known === null ? null : tabs.find((candidate) => tabIdOf(candidate) === known)
+		if (!tab || placed.some((item) => item.tab === tab)) {
+			return
+		}
+		const label = typeof entry?.label === 'string' ? entry.label.trim() : ''
+		placed.push({ tab, label })
+	})
+	if (placed.length === 0) {
+		return config
+	}
+	const named = placed.map(({ tab, label }) => (label !== '' && label !== tab.label ? { ...tab, label } : tab))
+	const rest = tabs.filter((tab) => !placed.some((item) => item.tab === tab))
+	return withParts(config, { widgets, tabsWidget: host, tabs: [...named, ...rest] })
+}
+
+/**
+ * The page config with the served header fields first and the manifest's own
+ * after them.
+ *
+ * `header.fields` lists property keys. A key the manifest already shows
+ * keeps the manifest's entry (its format and conditions), moved to the served
+ * place; a new key is shown as a plain chip. The key the page already shows
+ * as its subtitle is not repeated as a chip.
+ *
+ * @param {object} config The page config (never changed).
+ * @param {object|null} layout The served layout.
+ * @return {object} The page config, the same object when nothing changes.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function applyServedHeader(config, layout) {
+	const served = Array.isArray(layout?.header?.fields) ? layout.header.fields : []
+	const own = Array.isArray(config?.headerFields) ? config.headerFields : []
+	const keyOf = (entry) => (typeof entry === 'string' ? entry : entry?.key)
+	const keys = []
+	served.forEach((entry) => {
+		const key = keyOf(entry)
+		if (typeof key === 'string' && key !== '' && key !== config?.subtitleField && !keys.includes(key)) {
+			keys.push(key)
+		}
+	})
+	if (keys.length === 0) {
+		return config
+	}
+	const first = keys.map((key) => own.find((entry) => keyOf(entry) === key) ?? key)
+	const rest = own.filter((entry) => !keys.includes(keyOf(entry)))
+	return { ...config, headerFields: [...first, ...rest] }
 }
 
 /**

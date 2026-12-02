@@ -49,7 +49,7 @@ interface CaseReviewerAccessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reader-is-somebody-the-register-admits-req-cra-009
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reader-is-somebody-the-register-admits-req-cra-009
 	 */
 	public function isAdmittedReader(string $userId): bool;
 
@@ -66,7 +66,7 @@ interface CaseReviewerAccessInterface {
 	 *
 	 * @return array{error: string, message: string}|null
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
 	 */
 	public function reassignRefusal(array $case, string $userId): ?array;
 
@@ -79,7 +79,7 @@ interface CaseReviewerAccessInterface {
 	 *         `status` is `reconciled`, `not-declared` (the case type keeps nothing private)
 	 *         or `unavailable` (no per-object sharing in this OpenRegister; nothing written).
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function reconcile(string $caseId): array;
 
@@ -97,7 +97,7 @@ interface CaseReviewerAccessInterface {
 	 * @return array{status: string, granted: int, revoked: int, refused: int}
 	 *         `status` is `nothing-created`, `failed`, or what reconcile() answers.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function reconcileAfterCreate(string $caseId, int $created): array;
 
@@ -114,7 +114,7 @@ interface CaseReviewerAccessInterface {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
 	 */
 	public function recordsOf(string $schemaKey, string $caseField, string $caseId): array;
 }//end interface

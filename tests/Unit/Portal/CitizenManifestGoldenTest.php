@@ -48,6 +48,17 @@ class CitizenManifestGoldenTest extends TestCase {
 		$variants = [
 			'none' => new CitizenManifest(),
 			'filing' => new CitizenManifest(['createBezwaar' => ' ct-bezwaar ', 'createKlacht' => 'ct-klacht'], 'Uw zaken'),
+			'joint' => new CitizenManifest(
+				jointFilings: [
+					[
+						'caseType' => 'ct-regulier',
+						'identifier' => 'omgevingsvergunning-regulier',
+						'label' => 'Samen een vergunning aanvragen',
+						'summary' => 'Vraag de vergunning aan samen met uw partner of mede-eigenaar.',
+						'nameLabel' => 'Naam van de mede-aanvrager',
+					],
+				]
+			),
 		];
 		foreach ($variants as $name => $manifest) {
 			$declared[$name] = [

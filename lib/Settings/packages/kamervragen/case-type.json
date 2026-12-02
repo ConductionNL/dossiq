@@ -1,0 +1,180 @@
+{
+  "caseType": [
+    {
+      "id": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "identifier": "kamervragen",
+      "title": "Kamervragen",
+      "shortName": "Kamervragen",
+      "category": "Parlementaire zaken",
+      "colour": "purple",
+      "icon": "BankOutline",
+      "description": "Schriftelijke vragen van een volksvertegenwoordiger aan een bewindspersoon: uitzetten, beantwoorden, afstemmen, laten ondertekenen en verzenden.",
+      "purpose": "De vragen zijn binnen de termijn beantwoord. Lukt dat niet, dan krijgt de volksvertegenwoordiging een uitstelbericht en loopt de termijn drie weken langer.",
+      "trigger": "Schriftelijke vragen die de griffie doorstuurt.",
+      "subject": "Beantwoording van schriftelijke vragen",
+      "processingDeadline": "P21D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P21D",
+      "suspensionAllowed": false,
+      "confidentiality": "intern",
+      "legalBasis": "public_task",
+      "processesPersonalData": false,
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ],
+      "initialStatus": "54636b73-e96f-54f3-a1ba-bd38fc099f7f"
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "1d9229e5-6e14-5327-8713-216e35c7ece9",
+      "name": "vragensteller",
+      "definition": "Vragensteller",
+      "description": "Naam van het lid dat de vragen stelt.",
+      "propertyType": "string",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    },
+    {
+      "id": "03a4d597-20f4-5d83-8d32-60b0ef73523a",
+      "name": "aantalVragen",
+      "definition": "Aantal vragen",
+      "description": "Hoeveel vragen het stuk telt.",
+      "propertyType": "number",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    },
+    {
+      "id": "5daa2a81-8885-5bd5-b27d-4efabf09427d",
+      "name": "uitstelbericht",
+      "definition": "Uitstelbericht verzonden",
+      "description": "Of de volksvertegenwoordiging een uitstelbericht kreeg.",
+      "propertyType": "boolean",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "54636b73-e96f-54f3-a1ba-bd38fc099f7f",
+      "phase": "Ontvangst",
+      "name": "Ontvangen",
+      "description": "De vragen zijn binnen en geregistreerd.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "3515641a-f831-5166-a465-17388f2a90ed",
+      "phase": "Uitzetten",
+      "name": "Uitgezet",
+      "description": "De vragen zijn uitgezet bij de directies die het antwoord leveren.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "colour": "teal",
+      "role": "in-progress"
+    },
+    {
+      "id": "79d60f18-5451-51b6-b9b2-e4cf06f3928e",
+      "phase": "Beantwoorden",
+      "name": "Concept-antwoord",
+      "description": "Het concept-antwoord wordt geschreven.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "35bdffed-f304-5d07-8d41-45491808ee0c",
+      "phase": "Afstemmen",
+      "name": "Afstemming",
+      "description": "Het concept wordt afgestemd met de betrokken directies en organisaties.",
+      "order": 4,
+      "isFinal": false,
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "3569e1ad-effd-5362-b1d3-072b49a2cfd0",
+      "phase": "Ondertekenen",
+      "name": "Ter ondertekening",
+      "description": "Het antwoord ligt bij de bewindspersoon ter ondertekening.",
+      "order": 5,
+      "isFinal": false,
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "88398ad3-b2ab-5043-b72a-126c30879249",
+      "phase": "Verzonden",
+      "name": "Verzonden",
+      "description": "Het antwoord is naar de volksvertegenwoordiging verzonden.",
+      "order": 6,
+      "isFinal": true,
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476",
+      "colour": "green",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "4f92fa91-0044-5ec9-9350-0328ad3200d9",
+      "name": "Vragensteller",
+      "description": "Het lid dat de vragen stelt",
+      "genericRole": "initiator",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    },
+    {
+      "id": "797a4378-3fbe-5fc8-94b4-7cac3f873a3e",
+      "name": "Behandelaar",
+      "description": "De parlementair adviseur die de beantwoording coördineert",
+      "genericRole": "handler",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    },
+    {
+      "id": "26d3412c-0785-564a-ad29-7dc2d237f319",
+      "name": "Leverancier antwoord",
+      "description": "Een directie of organisatie die een deel van het antwoord levert",
+      "genericRole": "advisor",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    },
+    {
+      "id": "958846f9-8e88-5da0-967d-7c57959e59e2",
+      "name": "Ondertekenaar",
+      "description": "De bewindspersoon die het antwoord ondertekent",
+      "genericRole": "decision_maker",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "23c93742-3ff5-5d6e-a723-689b2c63878c",
+      "name": "Beantwoord",
+      "description": "De vragen zijn beantwoord.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "blijvend_bewaren",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    },
+    {
+      "id": "05fbd6b5-aded-5291-8272-8cadf1ae7407",
+      "name": "Ingetrokken",
+      "description": "De vragensteller heeft de vragen ingetrokken.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "blijvend_bewaren",
+      "caseType": "ba12a6b8-0ce6-597d-a454-9c1caae80476"
+    }
+  ]
+}

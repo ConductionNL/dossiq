@@ -732,7 +732,7 @@ test.describe('Case detail — KPI row, tabbed panels, right column', () => {
 		await expect(
 			strip.getByRole('tab', { name: /^(Documents|Documenten)$/ }),
 		).toHaveCount(0)
-		await strip.getByRole('tab', { name: /^(Files|Bestanden)$/ }).click()
+		await strip.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
 		const panel = strip.locator(
 			'.cn-tabs__content > [role="tabpanel"]:not([hidden])',
 		)

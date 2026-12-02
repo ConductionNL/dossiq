@@ -139,7 +139,12 @@ class TermDefinitions {
 		}
 
 		try {
-			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['caseType' => $caseType]);
+			$rows = $this->searchObjectsAsArraysUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				filters: ['caseType' => $caseType]
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('TermDefinitions.allActiveFor lookup failed', ['caseType' => $caseType, 'error' => $e->getMessage()]);
 			return [];

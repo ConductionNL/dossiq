@@ -48,8 +48,11 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -94,7 +97,7 @@ class RoleGenericRoleStampListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->stamp(...));
 	}//end handle()
@@ -145,15 +148,21 @@ class RoleGenericRoleStampListener implements IEventListener {
 		}
 
 		try {
+			// Unscoped: on a portal filing the anonymous evaluation scope
+			// outranks runAsSystem() and a scoped read finds no role type.
 			$roleType = $this->runAsSystemIfAvailable(
 				objectService: $objectService,
-				operation: fn (): ?array => $this->findObjectAsArray(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					id: $roleTypeId
+				operation: fn (): ?array => $this->objectToArrayOrNull(
+					value: $objectService->find(
+						id: $roleTypeId,
+						options: new ObjectFindOptions(register: $register, schema: $schema),
+						_rbac: false,
+						_multitenancy: false
+					)
 				)
 			);
+		} catch (DoesNotExistException) {
+			return null;
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the role type of a role row could not be read, the row carries no generic role',

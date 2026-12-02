@@ -176,6 +176,7 @@
 				"register": "dossiq",
 				"schema": "case",
 				"createOverride": "caseCreateWithDuplicateCheck",
+				"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
@@ -2111,12 +2112,32 @@
 					"count": false
 				},
 				"showTypeEyebrow": false,
+				"_breadcrumbNote": "A complaint's trail names its list, as board DqComplaints draws 'Klachten / <number>': the Complaints view of the case list (case-type-views.json, savedView default:complaints) instead of All cases. Keyed on the case's materialised caseTypeIdentifier, so every version of the complaint type matches.",
 				"breadcrumb": [
 					{
 						"label": "All cases",
 						"route": "Cases",
 						"currentField": "identifier",
-						"separator": "/"
+						"separator": "/",
+						"visibleWhen": {
+							"field": "caseTypeIdentifier",
+							"op": "neq",
+							"value": "klacht-behandeling"
+						}
+					},
+					{
+						"label": "Complaints",
+						"route": "Cases",
+						"query": {
+							"savedView": "default:complaints"
+						},
+						"currentField": "identifier",
+						"separator": "/",
+						"visibleWhen": {
+							"field": "caseTypeIdentifier",
+							"op": "eq",
+							"value": "klacht-behandeling"
+						}
 					},
 					{
 						"parent": "parentCase",
@@ -2203,6 +2224,9 @@
 						"group": "Case"
 					},
 					"session-schedule": {
+						"group": "Case"
+					},
+					"session-minutes": {
 						"group": "Case"
 					},
 					"case-acknowledgement-met": {
@@ -3186,6 +3210,14 @@
 								"url": "/apps/dossiq/api/cases/@objectId/email-templates/{templateId}/draft",
 								"blankTemplateId": "blank",
 								"blankButton": true
+							},
+							"attachments": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/files",
+								"responsePath": "results",
+								"labelField": "title",
+								"idField": "id",
+								"label": "Attach case documents",
+								"emptyText": "This case has no documents yet"
 							},
 							"closedWhen": {
 								"field": "endDate",
@@ -4545,7 +4577,7 @@
 								{
 									"key": "termStart",
 									"label": "Year from",
-									"format": "date"
+									"formatter": "year"
 								},
 								{
 									"key": "grantedAmount",
@@ -5511,7 +5543,7 @@
 								{
 									"key": "termStart",
 									"label": "Year from",
-									"format": "date"
+									"formatter": "year"
 								},
 								{
 									"key": "grantedAmount",
@@ -9133,6 +9165,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -10276,7 +10309,8 @@
 										"case-type-core",
 										"case-type-terms",
 										"case-type-collection",
-										"case-type-list-layout"
+										"case-type-list-layout",
+										"case-type-decisions"
 									]
 								},
 								{
@@ -11326,6 +11360,9 @@
 					},
 					"case-type-party-kinds": {
 						"type": "CaseTypePartyKindsWidget"
+					},
+					"case-type-decisions": {
+						"type": "CaseTypeDecisionsWidget"
 					},
 					"case-type-workflow-editor": {
 						"type": "CaseTypeWorkflowEditorWidget"

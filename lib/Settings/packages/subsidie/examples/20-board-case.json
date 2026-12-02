@@ -50,6 +50,10 @@
           "value": "Verleningsbeschikking van 12 feb"
         },
         {
+          "name": "periode",
+          "value": "1 jan tot 31 dec 2026"
+        },
+        {
           "name": "tussenrapportage",
           "value": "Ontvangen 15 jul, beoordeeld als voldoende op 29 jul"
         },

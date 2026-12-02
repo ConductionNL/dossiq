@@ -46,7 +46,7 @@ v-if="section.rows.length > 0"
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { recordSchemasOf, resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
+import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
@@ -67,7 +67,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {} }
+		return { declared: [], records: {}, lookups: {}, sources: {} }
 	},
 
 	computed: {
@@ -77,7 +77,7 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources)
 		},
 
 		/**
@@ -114,9 +114,62 @@ export default {
 			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
 			return `${id}|${recordSchemasOf(this.contextSections ?? this.declared).join(',')}`
 		},
+
+		/**
+		 * The case and the case endpoints its rows read, as one key to watch.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+		 */
+		sourceKey() {
+			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			return `${id}|${rowSourcesOf(this.contextSections ?? this.declared).join(',')}`
+		},
+
+		/**
+		 * Each lookup section with the query it sends, as one key to watch: a
+		 * changed case property reads it again.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+		 */
+		lookupKey() {
+			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
+			return JSON.stringify(sections.map((section) => [section.id, lookupPathOf(section), lookupParamsOf(section, this.objectData)]))
+		},
 	},
 
 	watch: {
+		sourceKey: {
+			immediate: true,
+			/**
+			 * Read the case endpoints again for the new case or sections.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+			 */
+			handler() {
+				this.loadSources()
+			},
+		},
+
+		lookupKey: {
+			immediate: true,
+			/**
+			 * Look the case up again for the new sections or case data.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+			 */
+			handler() {
+				this.loadLookups()
+			},
+		},
+
 		/**
 		 * Read the newest record of each schema a section names once the
 		 * sections or the case are known.
@@ -167,6 +220,64 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read each case endpoint a row names (`source`); one that cannot be
+		 * read is null, so its rows show dashes.
+		 *
+		 * @return {Promise<void>} Resolves when every endpoint is read.
+		 *
+		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+		 */
+		async loadSources() {
+			const key = this.sourceKey
+			const caseId = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			const names = rowSourcesOf(this.contextSections ?? this.declared)
+			if (!caseId || names.length === 0) {
+				this.sources = {}
+				return
+			}
+			const read = await Promise.all(names.map(async (name) => {
+				try {
+					const { data } = await axios.get(generateUrl(rowSourcePathOf(name, caseId)))
+					return [name, data && typeof data === 'object' ? data : null]
+				} catch {
+					return [name, null]
+				}
+			}))
+			if (key === this.sourceKey) {
+				this.sources = Object.fromEntries(read)
+			}
+		},
+
+		/**
+		 * Read what each lookup section finds in its register. A section whose
+		 * case data is missing reads nothing; a failed read is null.
+		 *
+		 * @return {Promise<void>} Resolves when every lookup is read.
+		 *
+		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+		 */
+		async loadLookups() {
+			const key = this.lookupKey
+			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
+			this.lookups = {}
+			const read = await Promise.all(sections.map(async (section) => {
+				const params = lookupParamsOf(section, this.objectData)
+				if (params === null) {
+					return [section.id, null]
+				}
+				try {
+					const { data } = await axios.get(generateUrl(lookupPathOf(section)), { params })
+					return [section.id, Array.isArray(data?.results) ? data.results : []]
+				} catch {
+					return [section.id, null]
+				}
+			}))
+			if (key === this.lookupKey) {
+				this.lookups = Object.fromEntries(read)
+			}
+		},
+
 		/**
 		 * Read the case's newest record of each schema a section names. A
 		 * schema that cannot be read leaves its section's rows as dashes.

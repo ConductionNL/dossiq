@@ -1,0 +1,1619 @@
+{
+	"set": "voorbeeldzaken",
+	"$comment": "Dossiq's part of the Voorbeeldzaken example set: the case work of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. Install the case type packages first: `occ dossiq:package:install subsidie kamervragen beleidsnota` (woo-verzoek ships on every install); every case type, status, field, role and result here is found by a lookup on what those packages and register.d/81-woo-verzoek-version-2.json ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/voorbeeldzaken.json and are quoted with {{cast:key.field}}. Eleven cases, numbered MVZ-2026-nnnn: four Woo requests (version 2 of woo-verzoek) for Femke de Wit and Daan Mulder: resident Esther van Dam's request about the closed service point in Zuiddrecht (MVZ-2026-1187, filed through the citizen portal MijnOverheid (voorbeeld), so portalSubject is her account), De Voorbode's request about external ICT hiring at Besluit with its deadline two days off, De Voorbode's request about advice on proactive disclosure that came in yesterday and waits in Team Woo without a handler, and a closed request on travel costs (Deels openbaar gemaakt). Three Kamervragen of the member Overdam of the fictitious Tweede Kamer der Voorbeeldstaten for Yasmin Bouzid: wait times at the Woo desk due this week, the subsidy scheme Groene leefomgeving after a postponement notice (extensionCount 1, the case type's P21D extension), and one sent. Two subsidy decisions for Lieke Brouwer: Stichting Groene Wijken Voorbeeldstad in progress and Coöperatie Energiek Westerbroek decided at EUR 185,000. Two policy notes for Wouter Dijkstra: Actieve openbaarmaking in internal alignment with Gemeente Zuiddrecht consulted, and Informatiehuishouding op orde 2027 awaiting the decision. Dates are offsets from the install day; startDate is the day received and no case writes its deadline. Case objects name statusHistory in jsonFields. The organisations are unregisteredOrganisation rows with masterEntityRef 6b766b00-0000-4000-8003-0000000000nn (voorbode 01, voorbeeldkamer 02, groenewijken 03, energiekwesterbroek 04, zuiddrecht 05) and Esther a brpPerson with 6b766b00-0000-4000-8004-000000000001, the refs Pipelinq's voorbeeldzaken fragment gives the same clients, so each app reads the other's cases and contacts by master entity. House numbers of organisations are written as text because the dossiq address field is text.",
+	"objects": [
+		{
+			"key": "mvz-organisatie-voorbode",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000001",
+				"name": "{{cast:voorbode.name}}",
+				"officialName": "{{cast:voorbode.name}}",
+				"country": "Nederland",
+				"address": {
+					"streetName": "{{cast:voorbode.address.street}}",
+					"houseNumber": "5",
+					"postcode": "{{cast:voorbode.address.postcode}}",
+					"place": "{{cast:voorbode.address.city}}",
+					"country": "Nederland"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "mvz-organisatie-voorbeeldkamer",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000002",
+				"name": "{{cast:voorbeeldkamer.name}}",
+				"officialName": "{{cast:voorbeeldkamer.name}}",
+				"country": "Nederland",
+				"address": {
+					"streetName": "{{cast:voorbeeldkamer.address.street}}",
+					"houseNumber": "1",
+					"postcode": "{{cast:voorbeeldkamer.address.postcode}}",
+					"place": "{{cast:voorbeeldkamer.address.city}}",
+					"country": "Nederland"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "mvz-organisatie-groenewijken",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000003",
+				"name": "{{cast:groenewijken.name}}",
+				"officialName": "{{cast:groenewijken.name}}",
+				"country": "Nederland",
+				"address": {
+					"streetName": "{{cast:groenewijken.address.street}}",
+					"houseNumber": "9",
+					"postcode": "{{cast:groenewijken.address.postcode}}",
+					"place": "{{cast:groenewijken.address.city}}",
+					"country": "Nederland"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "mvz-organisatie-energiekwesterbroek",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000004",
+				"name": "{{cast:energiekwesterbroek.name}}",
+				"officialName": "{{cast:energiekwesterbroek.name}}",
+				"country": "Nederland",
+				"address": {
+					"streetName": "{{cast:energiekwesterbroek.address.street}}",
+					"houseNumber": "41",
+					"postcode": "{{cast:energiekwesterbroek.address.postcode}}",
+					"place": "{{cast:energiekwesterbroek.address.city}}",
+					"country": "Nederland"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "mvz-organisatie-zuiddrecht",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000005",
+				"name": "{{cast:zuiddrecht.name}}",
+				"officialName": "{{cast:zuiddrecht.name}}",
+				"country": "Nederland",
+				"address": {
+					"streetName": "{{cast:zuiddrecht.address.street}}",
+					"houseNumber": "1",
+					"postcode": "{{cast:zuiddrecht.address.postcode}}",
+					"place": "{{cast:zuiddrecht.address.city}}",
+					"country": "Nederland"
+				},
+				"description": ""
+			}
+		},
+		{
+			"key": "mvz-persoon-esther",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8004-000000000001",
+				"citizenServiceNumber": "{{cast:esther.bsn}}",
+				"name": {
+					"givenNames": "{{cast:esther.firstNames}}",
+					"surname": "{{cast:esther.prefix}} {{cast:esther.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:esther.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:esther.address.street}}",
+					"houseNumber": "{{cast:esther.address.number}}",
+					"postcode": "{{cast:esther.address.postcode}}",
+					"city": "{{cast:esther.address.city}}"
+				},
+				"displayName": "{{cast:esther.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "mvz-woo-servicepunt",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"veld-onderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veld-verzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veld-verzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-1187",
+				"title": "Sluiting servicepunt Rijksdienstverlening Zuiddrecht",
+				"description": "Mevrouw Van Dam vraagt alle stukken over het besluit om het servicepunt Rijksdienstverlening in Zuiddrecht te sluiten: nota's, verslagen en de mail met de gemeente, uit 2026.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "person",
+				"requester": "{{object:mvz-persoon-esther.id}}",
+				"initiatorDisplayName": "{{cast:esther.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "intern",
+				"assignee": "{{cast:femke.uid}}",
+				"assignedGroup": "{{cast:woo.gid}}",
+				"startDate": "{{date:-12}}",
+				"receivedAt": "{{datetime:-12 19:42}}",
+				"currentStatusEnteredAt": "{{datetime:-10 09:15}}",
+				"lastActivityAt": "{{datetime:-10 09:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-12 19:42}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-10 09:15}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-onderwerp}}",
+						"name": "onderwerp",
+						"value": "Sluiting servicepunt Rijksdienstverlening Zuiddrecht"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:esther.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:esther.email}}"
+					}
+				],
+				"tags": [
+					"servicepunt",
+					"dienstverlening"
+				],
+				"wooRequest": {
+					"onderwerp": "Sluiting servicepunt Rijksdienstverlening Zuiddrecht",
+					"omschrijving": "Mevrouw Van Dam vraagt alle stukken over het besluit om het servicepunt Rijksdienstverlening in Zuiddrecht te sluiten: nota's, verslagen en de mail met de gemeente, uit 2026.",
+					"periodeVan": "{{date:-340}}",
+					"periodeTot": "{{date:-12}}",
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:esther.displayName}}",
+					"verzoekerEmail": "{{cast:esther.email}}"
+				},
+				"portalSubject": "{{cast:esther.uid}}",
+				"portalParty": "subject:{{cast:esther.uid}}"
+			}
+		},
+		{
+			"key": "mvz-woo-inhuur",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-besluit": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Besluit"
+					}
+				},
+				"veld-onderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veld-verzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veld-verzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-1162",
+				"title": "Externe inhuur ICT-projecten 2024-2026",
+				"description": "De Voorbode vraagt de contracten, facturen en interne notities over externe inhuur bij de ICT-projecten van het ministerie, 2024 tot en met 2026.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-besluit}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-voorbode.id}}",
+				"initiatorDisplayName": "{{cast:voorbode.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:daan.uid}}",
+				"assignedGroup": "{{cast:woo.gid}}",
+				"startDate": "{{date:-26}}",
+				"receivedAt": "{{datetime:-26 10:05}}",
+				"currentStatusEnteredAt": "{{datetime:-3 15:10}}",
+				"lastActivityAt": "{{datetime:-3 15:10}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-26 10:05}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-24 11:30}}"
+					},
+					{
+						"status": "{{lookup:status-besluit}}",
+						"enteredAt": "{{datetime:-3 15:10}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-onderwerp}}",
+						"name": "onderwerp",
+						"value": "Externe inhuur ICT-projecten 2024-2026"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:rik.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:rik.email}}"
+					}
+				],
+				"tags": [
+					"inhuur",
+					"ict"
+				],
+				"wooRequest": {
+					"onderwerp": "Externe inhuur ICT-projecten 2024-2026",
+					"omschrijving": "De Voorbode vraagt de contracten, facturen en interne notities over externe inhuur bij de ICT-projecten van het ministerie, 2024 tot en met 2026.",
+					"periodeVan": "{{date:-1060}}",
+					"periodeTot": "{{date:-26}}",
+					"origin": "pipelinq",
+					"verzoekerNaam": "{{cast:rik.displayName}}",
+					"verzoekerEmail": "{{cast:rik.email}}"
+				}
+			}
+		},
+		{
+			"key": "mvz-woo-adviezen",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"veld-onderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veld-verzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veld-verzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-1195",
+				"title": "Adviezen over actieve openbaarmaking",
+				"description": "De Voorbode vraagt de adviezen die het ministerie in 2026 kreeg over actieve openbaarmaking van documenten.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ontvangen}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-voorbode.id}}",
+				"initiatorDisplayName": "{{cast:voorbode.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignedGroup": "{{cast:woo.gid}}",
+				"startDate": "{{date:-1}}",
+				"receivedAt": "{{datetime:-1 16:48}}",
+				"currentStatusEnteredAt": "{{datetime:-1 16:48}}",
+				"lastActivityAt": "{{datetime:-1 16:48}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-1 16:48}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-onderwerp}}",
+						"name": "onderwerp",
+						"value": "Adviezen over actieve openbaarmaking"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:rik.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:rik.email}}"
+					}
+				],
+				"tags": [
+					"openbaarmaking"
+				],
+				"wooRequest": {
+					"onderwerp": "Adviezen over actieve openbaarmaking",
+					"omschrijving": "De Voorbode vraagt de adviezen die het ministerie in 2026 kreeg over actieve openbaarmaking van documenten.",
+					"periodeVan": "{{date:-335}}",
+					"periodeTot": "{{date:-1}}",
+					"origin": "pipelinq",
+					"verzoekerNaam": "{{cast:rik.displayName}}",
+					"verzoekerEmail": "{{cast:rik.email}}"
+				}
+			}
+		},
+		{
+			"key": "mvz-woo-reiskosten",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-besluit": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Besluit"
+					}
+				},
+				"status-publiceren": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Publiceren"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-onderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veld-verzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veld-verzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-1098",
+				"title": "Reiskosten bewindspersonen 2025",
+				"description": "De Voorbode vroeg de declaraties en reisschema's van de bewindspersonen over 2025.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-voorbode.id}}",
+				"initiatorDisplayName": "{{cast:voorbode.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:femke.uid}}",
+				"assignedGroup": "{{cast:woo.gid}}",
+				"startDate": "{{date:-70}}",
+				"receivedAt": "{{datetime:-70 09:20}}",
+				"currentStatusEnteredAt": "{{datetime:-38 16:30}}",
+				"lastActivityAt": "{{datetime:-38 16:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-70 09:20}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-68 10:00}}"
+					},
+					{
+						"status": "{{lookup:status-besluit}}",
+						"enteredAt": "{{datetime:-45 14:00}}"
+					},
+					{
+						"status": "{{lookup:status-publiceren}}",
+						"enteredAt": "{{datetime:-40 11:00}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-38 16:30}}"
+					}
+				],
+				"endDate": "{{date:-38}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-onderwerp}}",
+						"name": "onderwerp",
+						"value": "Reiskosten bewindspersonen 2025"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:rik.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:rik.email}}"
+					}
+				],
+				"tags": [
+					"reiskosten"
+				],
+				"wooRequest": {
+					"onderwerp": "Reiskosten bewindspersonen 2025",
+					"omschrijving": "De Voorbode vroeg de declaraties en reisschema's van de bewindspersonen over 2025.",
+					"periodeVan": "{{date:-400}}",
+					"periodeTot": "{{date:-70}}",
+					"origin": "pipelinq",
+					"verzoekerNaam": "{{cast:rik.displayName}}",
+					"verzoekerEmail": "{{cast:rik.email}}"
+				}
+			}
+		},
+		{
+			"key": "mvz-woo-reiskosten-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Deels openbaar gemaakt"
+					}
+				}
+			},
+			"data": {
+				"name": "Deels openbaar gemaakt",
+				"case": "{{object:mvz-woo-reiskosten.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "De declaraties zijn openbaar gemaakt; persoonsgegevens van medewerkers zijn gelakt.",
+				"publicExplanation": "De declaraties zijn openbaar gemaakt; persoonsgegevens van medewerkers zijn gelakt."
+			}
+		},
+		{
+			"key": "mvz-kv-wooloket",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-uitgezet": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Uitgezet"
+					}
+				},
+				"status-concept-antwoord": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Concept-antwoord"
+					}
+				},
+				"veld-vragensteller": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vragensteller"
+					}
+				},
+				"veld-aantalVragen": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "aantalVragen"
+					}
+				},
+				"veld-uitstelbericht": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "uitstelbericht"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-2041",
+				"title": "Kamervragen over wachttijden bij het Woo-loket",
+				"description": "Vragen van het lid Overdam over de wachttijden bij de afhandeling van Woo-verzoeken door het ministerie. Termijn verloopt deze week.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-concept-antwoord}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-voorbeeldkamer.id}}",
+				"initiatorDisplayName": "{{cast:voorbeeldkamer.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:yasmin.uid}}",
+				"assignedGroup": "{{cast:parlement.gid}}",
+				"startDate": "{{date:-17}}",
+				"receivedAt": "{{datetime:-17 13:00}}",
+				"currentStatusEnteredAt": "{{datetime:-9 10:15}}",
+				"lastActivityAt": "{{datetime:-9 10:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-17 13:00}}"
+					},
+					{
+						"status": "{{lookup:status-uitgezet}}",
+						"enteredAt": "{{datetime:-16 09:30}}"
+					},
+					{
+						"status": "{{lookup:status-concept-antwoord}}",
+						"enteredAt": "{{datetime:-9 10:15}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-vragensteller}}",
+						"name": "vragensteller",
+						"value": "{{cast:mirjam.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-aantalVragen}}",
+						"name": "aantalVragen",
+						"value": "6"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-uitstelbericht}}",
+						"name": "uitstelbericht",
+						"value": "false"
+					}
+				],
+				"tags": [
+					"woo",
+					"kamervragen"
+				]
+			}
+		},
+		{
+			"key": "mvz-kv-groene-leefomgeving",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-uitgezet": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Uitgezet"
+					}
+				},
+				"status-concept-antwoord": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Concept-antwoord"
+					}
+				},
+				"status-afstemming": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afstemming"
+					}
+				},
+				"veld-vragensteller": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vragensteller"
+					}
+				},
+				"veld-aantalVragen": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "aantalVragen"
+					}
+				},
+				"veld-uitstelbericht": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "uitstelbericht"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-2033",
+				"title": "Kamervragen over de subsidieregeling Groene leefomgeving",
+				"description": "Vragen van het lid Overdam over de verdeling van het budget van de subsidieregeling Groene leefomgeving. Uitstelbericht verzonden: de antwoorden vragen afstemming met de uitvoering en de gemeenten.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afstemming}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-voorbeeldkamer.id}}",
+				"initiatorDisplayName": "{{cast:voorbeeldkamer.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:yasmin.uid}}",
+				"assignedGroup": "{{cast:parlement.gid}}",
+				"startDate": "{{date:-30}}",
+				"receivedAt": "{{datetime:-30 11:40}}",
+				"currentStatusEnteredAt": "{{datetime:-8 10:00}}",
+				"lastActivityAt": "{{datetime:-8 10:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-30 11:40}}"
+					},
+					{
+						"status": "{{lookup:status-uitgezet}}",
+						"enteredAt": "{{datetime:-29 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-concept-antwoord}}",
+						"enteredAt": "{{datetime:-20 14:20}}"
+					},
+					{
+						"status": "{{lookup:status-afstemming}}",
+						"enteredAt": "{{datetime:-8 10:00}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-vragensteller}}",
+						"name": "vragensteller",
+						"value": "{{cast:mirjam.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-aantalVragen}}",
+						"name": "aantalVragen",
+						"value": "9"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-uitstelbericht}}",
+						"name": "uitstelbericht",
+						"value": "true"
+					}
+				],
+				"tags": [
+					"subsidies",
+					"kamervragen"
+				],
+				"extensionCount": 1
+			}
+		},
+		{
+			"key": "mvz-kv-mailbereikbaarheid",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-uitgezet": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Uitgezet"
+					}
+				},
+				"status-concept-antwoord": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Concept-antwoord"
+					}
+				},
+				"status-afstemming": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afstemming"
+					}
+				},
+				"status-ter-ondertekening": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ter ondertekening"
+					}
+				},
+				"status-verzonden": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Verzonden"
+					}
+				},
+				"veld-vragensteller": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "vragensteller"
+					}
+				},
+				"veld-aantalVragen": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "aantalVragen"
+					}
+				},
+				"veld-uitstelbericht": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "uitstelbericht"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-2019",
+				"title": "Kamervragen over de bereikbaarheid per e-mail",
+				"description": "Vragen van het lid Overdam over hoe snel burgers antwoord krijgen op mail aan het ministerie. Beantwoord en verzonden.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-verzonden}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-voorbeeldkamer.id}}",
+				"initiatorDisplayName": "{{cast:voorbeeldkamer.name}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:yasmin.uid}}",
+				"assignedGroup": "{{cast:parlement.gid}}",
+				"startDate": "{{date:-50}}",
+				"receivedAt": "{{datetime:-50 10:00}}",
+				"currentStatusEnteredAt": "{{datetime:-31 17:00}}",
+				"lastActivityAt": "{{datetime:-31 17:00}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-50 10:00}}"
+					},
+					{
+						"status": "{{lookup:status-uitgezet}}",
+						"enteredAt": "{{datetime:-49 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-concept-antwoord}}",
+						"enteredAt": "{{datetime:-44 11:00}}"
+					},
+					{
+						"status": "{{lookup:status-afstemming}}",
+						"enteredAt": "{{datetime:-38 15:00}}"
+					},
+					{
+						"status": "{{lookup:status-ter-ondertekening}}",
+						"enteredAt": "{{datetime:-34 09:30}}"
+					},
+					{
+						"status": "{{lookup:status-verzonden}}",
+						"enteredAt": "{{datetime:-31 17:00}}"
+					}
+				],
+				"endDate": "{{date:-31}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-vragensteller}}",
+						"name": "vragensteller",
+						"value": "{{cast:mirjam.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-aantalVragen}}",
+						"name": "aantalVragen",
+						"value": "4"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-uitstelbericht}}",
+						"name": "uitstelbericht",
+						"value": "false"
+					}
+				],
+				"tags": [
+					"kamervragen"
+				]
+			}
+		},
+		{
+			"key": "mvz-kv-wooloket-vragensteller",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Vragensteller"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:mirjam.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-kv-wooloket.id}}",
+				"participant": "{{cast:mirjam.email}}",
+				"description": "Lid van de Tweede Kamer der Voorbeeldstaten."
+			}
+		},
+		{
+			"key": "mvz-kv-groene-leefomgeving-vragensteller",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Vragensteller"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:mirjam.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-kv-groene-leefomgeving.id}}",
+				"participant": "{{cast:mirjam.email}}",
+				"description": "Lid van de Tweede Kamer der Voorbeeldstaten."
+			}
+		},
+		{
+			"key": "mvz-kv-mailbereikbaarheid-vragensteller",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Vragensteller"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:mirjam.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-kv-mailbereikbaarheid.id}}",
+				"participant": "{{cast:mirjam.email}}",
+				"description": "Lid van de Tweede Kamer der Voorbeeldstaten."
+			}
+		},
+		{
+			"key": "mvz-kv-mailbereikbaarheid-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kamervragen"
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beantwoord"
+					}
+				}
+			},
+			"data": {
+				"name": "Beantwoord",
+				"case": "{{object:mvz-kv-mailbereikbaarheid.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "De vier vragen zijn beantwoord en aan de Kamer verzonden.",
+				"publicExplanation": "De vier vragen zijn beantwoord en aan de Kamer verzonden."
+			}
+		},
+		{
+			"key": "mvz-sub-lindeplein",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "subsidie"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-3104",
+				"title": "Subsidie Groene leefomgeving: klimaatbestendig Lindeplein",
+				"description": "Aanvraag van Stichting Groene Wijken Voorbeeldstad voor het vergroenen van het Lindeplein: geveltuinen, wadi's en bomen. Aangevraagd: EUR 48.500.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-groenewijken.id}}",
+				"initiatorDisplayName": "{{cast:groenewijken.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lieke.uid}}",
+				"assignedGroup": "{{cast:subsidies.gid}}",
+				"startDate": "{{date:-40}}",
+				"receivedAt": "{{datetime:-40 14:05}}",
+				"currentStatusEnteredAt": "{{datetime:-36 09:45}}",
+				"lastActivityAt": "{{datetime:-36 09:45}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-40 14:05}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-36 09:45}}"
+					}
+				],
+				"tags": [
+					"groene-leefomgeving"
+				]
+			}
+		},
+		{
+			"key": "mvz-sub-warmtenet",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "subsidie"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-beschikt": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Beschikt"
+					}
+				},
+				"veld-beschiktBedrag": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "beschiktBedrag"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-3087",
+				"title": "Subsidie lokale warmtenetten: warmtenet Westerbroek",
+				"description": "Aanvraag van Coöperatie Energiek Westerbroek voor de aanleg van een warmtenet voor 140 woningen. Beschikt op EUR 185.000.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-beschikt}}",
+				"initiatorType": "company",
+				"requester": "{{object:mvz-organisatie-energiekwesterbroek.id}}",
+				"initiatorDisplayName": "{{cast:energiekwesterbroek.name}}",
+				"intakeChannel": "website",
+				"communicationChannel": "email",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lieke.uid}}",
+				"assignedGroup": "{{cast:subsidies.gid}}",
+				"startDate": "{{date:-95}}",
+				"receivedAt": "{{datetime:-95 10:30}}",
+				"currentStatusEnteredAt": "{{datetime:-10 11:15}}",
+				"lastActivityAt": "{{datetime:-10 11:15}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-95 10:30}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-90 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-beschikt}}",
+						"enteredAt": "{{datetime:-10 11:15}}"
+					}
+				],
+				"endDate": "{{date:-10}}",
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-beschiktBedrag}}",
+						"name": "beschiktBedrag",
+						"value": "185000"
+					}
+				],
+				"tags": [
+					"warmtenet"
+				]
+			}
+		},
+		{
+			"key": "mvz-sub-lindeplein-aanvrager",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "subsidie"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Aanvrager"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:ilona.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-sub-lindeplein.id}}",
+				"participant": "{{cast:ilona.email}}",
+				"description": "Projectleider van Stichting Groene Wijken Voorbeeldstad."
+			}
+		},
+		{
+			"key": "mvz-sub-warmtenet-aanvrager",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "subsidie"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Aanvrager"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:gerrit.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-sub-warmtenet.id}}",
+				"participant": "{{cast:gerrit.email}}",
+				"description": "Voorzitter van Coöperatie Energiek Westerbroek."
+			}
+		},
+		{
+			"key": "mvz-nota-openbaarmaking",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"status-opstellen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Opstellen"
+					}
+				},
+				"status-interne-afstemming": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Interne afstemming"
+					}
+				},
+				"veld-beleidsterrein": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "beleidsterrein"
+					}
+				},
+				"veld-besluitnemer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "besluitnemer"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-4012",
+				"title": "Beleidsnota Actieve openbaarmaking",
+				"description": "Hoe het ministerie meer documenten uit zichzelf openbaar maakt, zodat er minder Woo-verzoeken nodig zijn. Gemeente Zuiddrecht is gevraagd om commentaar vanuit de uitvoering.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-interne-afstemming}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:wouter.uid}}",
+				"assignedGroup": "{{cast:beleid.gid}}",
+				"startDate": "{{date:-30}}",
+				"receivedAt": "{{datetime:-30 09:00}}",
+				"currentStatusEnteredAt": "{{datetime:-6 16:20}}",
+				"lastActivityAt": "{{datetime:-6 16:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-opstellen}}",
+						"enteredAt": "{{datetime:-30 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-interne-afstemming}}",
+						"enteredAt": "{{datetime:-6 16:20}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-beleidsterrein}}",
+						"name": "beleidsterrein",
+						"value": "Informatiehuishouding"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-besluitnemer}}",
+						"name": "besluitnemer",
+						"value": "Directeur Beleid"
+					}
+				],
+				"tags": [
+					"openbaarmaking",
+					"woo"
+				]
+			}
+		},
+		{
+			"key": "mvz-nota-informatiehuishouding",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"status-opstellen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Opstellen"
+					}
+				},
+				"status-interne-afstemming": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Interne afstemming"
+					}
+				},
+				"status-juridische-toets": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Juridische toets"
+					}
+				},
+				"status-ter-besluitvorming": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ter besluitvorming"
+					}
+				},
+				"veld-beleidsterrein": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "beleidsterrein"
+					}
+				},
+				"veld-besluitnemer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "besluitnemer"
+					}
+				}
+			},
+			"data": {
+				"identifier": "MVZ-2026-4007",
+				"title": "Beleidsnota Informatiehuishouding op orde 2027",
+				"description": "Het plan om de informatiehuishouding van het ministerie in 2027 op orde te brengen: archiveren, metadata en het opruimen van oude schijven.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ter-besluitvorming}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:wouter.uid}}",
+				"assignedGroup": "{{cast:beleid.gid}}",
+				"startDate": "{{date:-50}}",
+				"receivedAt": "{{datetime:-50 09:00}}",
+				"currentStatusEnteredAt": "{{datetime:-4 14:30}}",
+				"lastActivityAt": "{{datetime:-4 14:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-opstellen}}",
+						"enteredAt": "{{datetime:-50 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-interne-afstemming}}",
+						"enteredAt": "{{datetime:-35 10:00}}"
+					},
+					{
+						"status": "{{lookup:status-juridische-toets}}",
+						"enteredAt": "{{datetime:-20 11:00}}"
+					},
+					{
+						"status": "{{lookup:status-ter-besluitvorming}}",
+						"enteredAt": "{{datetime:-4 14:30}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-beleidsterrein}}",
+						"name": "beleidsterrein",
+						"value": "Informatiehuishouding"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-besluitnemer}}",
+						"name": "besluitnemer",
+						"value": "Directeur Beleid"
+					}
+				],
+				"tags": [
+					"informatiehuishouding"
+				]
+			}
+		},
+		{
+			"key": "mvz-nota-openbaarmaking-geconsulteerd",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Geconsulteerde partij"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:pieterjan.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-nota-openbaarmaking.id}}",
+				"participant": "{{cast:pieterjan.email}}",
+				"description": "Beleidsadviseur dienstverlening van Gemeente Zuiddrecht."
+			}
+		}
+	],
+	"tasks": [
+		{
+			"key": "mvz-kv-wooloket-paraaf",
+			"data": {
+				"title": "Concept-antwoorden laten paraferen",
+				"description": "Concept-antwoorden op de zes vragen over het Woo-loket aan Hans voorleggen voor paraaf.",
+				"objectUuid": "{{object:mvz-kv-wooloket.id}}",
+				"state": "active",
+				"assignee": "{{cast:yasmin.uid}}",
+				"candidateGroups": [
+					"{{cast:parlement.gid}}"
+				],
+				"priority": "high",
+				"dueAt": "{{date:1}}",
+				"createdAt": "{{datetime:-2 10:00}}",
+				"checklist": [
+					{
+						"id": "input-woo",
+						"label": "Input Team Woo verwerkt",
+						"checked": true
+					},
+					{
+						"id": "cijfers",
+						"label": "Cijfers wachttijden gecontroleerd",
+						"checked": true
+					},
+					{
+						"id": "juridisch",
+						"label": "Juridische Zaken heeft meegelezen",
+						"checked": false
+					},
+					{
+						"id": "paraaf",
+						"label": "Paraaf afdelingshoofd",
+						"checked": false
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-woo-inhuur-besluit",
+			"data": {
+				"title": "Besluit op Woo-verzoek opstellen",
+				"description": "Besluit op het verzoek van De Voorbode over externe inhuur, met de inventarislijst.",
+				"objectUuid": "{{object:mvz-woo-inhuur.id}}",
+				"state": "active",
+				"assignee": "{{cast:daan.uid}}",
+				"candidateGroups": [
+					"{{cast:woo.gid}}"
+				],
+				"priority": "high",
+				"dueAt": "{{date:2}}",
+				"createdAt": "{{datetime:-3 15:10}}"
+			}
+		}
+	],
+	"notes": [
+		{
+			"key": "femke-noteert-servicepunt",
+			"data": {
+				"user": "{{cast:femke.uid}}",
+				"objectUuid": "{{object:mvz-woo-servicepunt.id}}",
+				"message": "Directie Dienstverlening levert de verslagen uiterlijk vrijdag. De mail met de gemeente Zuiddrecht zit in de map van Wouter; die vraag ik op.",
+				"createdAt": "{{datetime:-2 11:20}}"
+			}
+		},
+		{
+			"key": "yasmin-noteert-uitstel-groene-leefomgeving",
+			"data": {
+				"user": "{{cast:yasmin.uid}}",
+				"objectUuid": "{{object:mvz-kv-groene-leefomgeving.id}}",
+				"message": "Uitstelbericht aan de Kamer verstuurd: de beantwoording vraagt afstemming met Uitvoering Subsidies en de gemeenten. De termijn loopt drie weken langer.",
+				"createdAt": "{{datetime:-10 16:00}}"
+			}
+		}
+	]
+}

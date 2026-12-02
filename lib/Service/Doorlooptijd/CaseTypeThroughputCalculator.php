@@ -98,11 +98,11 @@ class CaseTypeThroughputCalculator {
 	public function computeCaseTypeBreakdown(array $cases, array $caseTypes, ?string $closedOnOrAfter = null): array {
 		$accum = $this->accumulateThroughputByCaseType(cases: $cases, closedOnOrAfter: $closedOnOrAfter);
 
-		$caseTypeIndex = $this->caseTypeIndex(caseTypes: $caseTypes);
+		$titles = $this->titlesById(caseTypes: $caseTypes);
 
 		$out = [];
 		foreach ($accum as $caseTypeId => $stats) {
-			$out[] = $this->breakdownRow(caseTypeId: $caseTypeId, stats: $stats, caseTypeIndex: $caseTypeIndex);
+			$out[] = $this->breakdownRow(caseTypeId: $caseTypeId, stats: $stats, title: ($titles[$caseTypeId] ?? $caseTypeId));
 		}
 
 		usort(
@@ -114,39 +114,15 @@ class CaseTypeThroughputCalculator {
 	}//end computeCaseTypeBreakdown()
 
 	/**
-	 * The case types keyed by id; a case type without an id is left out.
-	 *
-	 * @param array<int, array<string, mixed>> $caseTypes Indexed case-type metadata.
-	 *
-	 * @return array<string, array<string, mixed>> The case types by id.
-	 */
-	private function caseTypeIndex(array $caseTypes): array {
-		$caseTypeIndex = [];
-		foreach ($caseTypes as $caseType) {
-			$id = (string)($caseType['id'] ?? '');
-			if ($id !== '') {
-				$caseTypeIndex[$id] = $caseType;
-			}
-		}
-
-		return $caseTypeIndex;
-	}//end caseTypeIndex()
-
-	/**
 	 * One case type's average throughput, under its title.
 	 *
-	 * @param string $caseTypeId The case type id.
-	 * @param array<string, mixed> $stats The accumulated sum, working hours and count.
-	 * @param array<string, array<string, mixed>> $caseTypeIndex The case types by id.
+	 * @param string               $caseTypeId The case type id.
+	 * @param array<string, mixed> $stats      The accumulated sum, working hours and count.
+	 * @param string               $title      The case type's title, or its id when it has none.
 	 *
 	 * @return array{id: string, title: string, avgDays: int, avgWorkingHours: float, count: int}
 	 */
-	private function breakdownRow(string $caseTypeId, array $stats, array $caseTypeIndex): array {
-		$title = $caseTypeId;
-		if (isset($caseTypeIndex[$caseTypeId]['title']) === true) {
-			$title = $this->text->textOf(value: $caseTypeIndex[$caseTypeId]['title']);
-		}
-
+	private function breakdownRow(string $caseTypeId, array $stats, string $title): array {
 		return [
 			'id' => $caseTypeId,
 			'title' => $title,

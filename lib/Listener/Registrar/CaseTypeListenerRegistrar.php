@@ -32,9 +32,11 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
+use OCA\Dossiq\Listener\CasePortalThemeListener;
+use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
-use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
+use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -132,12 +134,20 @@ class CaseTypeListenerRegistrar {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener(event: $event, listener: CaseTypeParentCycleListener::class);
 			// A withdrawal the portal offers must be one the workflow can
-			// write, so the save that declares it is the one refused.
-			$context->registerEventListener(event: $event, listener: CaseTypePortalWithdrawalListener::class);
+			// write, and a joint filing must have a co-applicant role type to
+			// seat the partner on, so the save that declares either is the
+			// one refused.
+			(new CaseTypePortalGuardRegistrar())->register(context: $context, event: $event);
+			// A status action named by role or name gets its status uuid key,
+			// the key the portal reads.
+			$context->registerEventListener(event: $event, listener: CaseTypeStatusActionKeysListener::class);
 			// The same shape one level down: a milestone whose `dependsOn`
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
 			$context->registerEventListener(event: $event, listener: MilestoneDependencyCycleListener::class);
+			// A case carries its case type's portal theme, the field the
+			// portal's theme page reads it by.
+			$context->registerEventListener(event: $event, listener: CasePortalThemeListener::class);
 			$context->registerEventListener(
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,
@@ -149,6 +159,11 @@ class CaseTypeListenerRegistrar {
 		// intake's cases do: its case type's team, handler and first status
 		// where the writer gave none (CaseOpeningDefaults).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
+
+		// A request written without the send (an example set, an import)
+		// carries its case's portal account, title and theme as a sent one
+		// does, the fields the portal reads it by.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
 	}//end registerSavingListeners()
 
 	/**

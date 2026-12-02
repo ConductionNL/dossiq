@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -98,10 +99,9 @@ class AutoCloseOnSilenceJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
+	#[Override]
 	protected function run($argument): void {
 		// Without a usable account this runs nothing: that is already logged as an
 		// error and told to the admins. Nothing was read, warned or

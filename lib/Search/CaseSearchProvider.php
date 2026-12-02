@@ -37,13 +37,12 @@ use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Override;
 
 /**
  * Finds cases by number or title for the unified search.
  *
  * @spec openspec/specs/case-management/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — `SearchResult::complete()` and `::paginated()` are the only way Nextcloud's search API builds a result.
  */
 class CaseSearchProvider implements IProvider {
 	use SearchesObjects;
@@ -94,9 +93,8 @@ class CaseSearchProvider implements IProvider {
 	 * @return integer
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — the parameters are the interface's; only the route decides.
 	 */
+	#[Override]
 	public function getOrder(string $route, array $routeParameters): int {
 		if (str_starts_with($route, AppIdentity::APP_ID . '.') === true) {
 			return -1;
@@ -114,12 +112,15 @@ class CaseSearchProvider implements IProvider {
 	 * @return SearchResult
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
+	#[Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
+		$outcome = new SearchOutcome();
 		$source = $this->configuredSource(schemaKey: 'case_schema');
 		$term = trim($query->getTerm());
 		if ($source === null || $term === '') {
-			return SearchResult::complete(name: $this->getName(), entries: []);
+			return $outcome->complete(name: $this->getName(), entries: []);
 		}
 
 		[$objectService, $register, $schema] = $source;
@@ -136,7 +137,7 @@ class CaseSearchProvider implements IProvider {
 			$entries[] = $this->entry(case: $case);
 		}
 
-		return SearchResult::paginated(name: $this->getName(), entries: $entries, cursor: ($offset + count($entries)));
+		return $outcome->paginated(name: $this->getName(), entries: $entries, cursor: ($offset + count($entries)));
 	}//end search()
 
 	/**

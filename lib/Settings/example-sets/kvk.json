@@ -767,6 +767,34 @@
 						"name": "bezoekadresAfschermen"
 					}
 				},
+				"veld-bezoekadresStraat": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresStraat"
+					}
+				},
+				"veld-bezoekadresHuisnummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresHuisnummer"
+					}
+				},
+				"veld-bezoekadresPostcode": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresPostcode"
+					}
+				},
+				"veld-bezoekadresPlaats": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresPlaats"
+					}
+				},
 				"veld-inschrijfvergoeding": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -885,6 +913,26 @@
 						"propertyDefinition": "{{lookup:veld-bezoekadresAfschermen}}",
 						"name": "bezoekadresAfschermen",
 						"value": "nee"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresStraat}}",
+						"name": "bezoekadresStraat",
+						"value": "{{cast:goudenkorst.address.street}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresHuisnummer}}",
+						"name": "bezoekadresHuisnummer",
+						"value": "12"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresPostcode}}",
+						"name": "bezoekadresPostcode",
+						"value": "{{cast:goudenkorst.address.postcode}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresPlaats}}",
+						"name": "bezoekadresPlaats",
+						"value": "{{cast:goudenkorst.address.city}}"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",
@@ -1281,34 +1329,34 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:yusuf.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-26}}",
-				"receivedAt": "{{datetime:-26 11:20}}",
-				"currentStatusEnteredAt": "{{datetime:-21 11:40}}",
-				"lastActivityAt": "{{datetime:-21 11:40}}",
+				"startDate": "{{date:-39}}",
+				"receivedAt": "{{datetime:-39 11:20}}",
+				"currentStatusEnteredAt": "{{datetime:-35 11:40}}",
+				"lastActivityAt": "{{datetime:-35 11:40}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-26 11:20}}"
+						"enteredAt": "{{datetime:-39 11:20}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-25 08:50}}"
+						"enteredAt": "{{datetime:-38 08:50}}"
 					},
 					{
 						"status": "{{lookup:status-wacht-op-aanvulling}}",
-						"enteredAt": "{{datetime:-25 09:30}}"
+						"enteredAt": "{{datetime:-37 09:30}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-22 13:10}}"
+						"enteredAt": "{{datetime:-37 13:10}}"
 					},
 					{
 						"status": "{{lookup:status-beoordeling}}",
-						"enteredAt": "{{datetime:-21 09:05}}"
+						"enteredAt": "{{datetime:-36 09:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-21 11:40}}"
+						"enteredAt": "{{datetime:-35 11:40}}"
 					}
 				],
 				"tags": [
@@ -1373,7 +1421,7 @@
 						"value": "85.15"
 					}
 				],
-				"endDate": "{{date:-21}}"
+				"endDate": "{{date:-35}}"
 			}
 		},
 		{
@@ -1650,26 +1698,26 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:yusuf.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-26}}",
-				"receivedAt": "{{datetime:-26 11:25}}",
-				"currentStatusEnteredAt": "{{datetime:-20 10:15}}",
-				"lastActivityAt": "{{datetime:-20 10:15}}",
+				"startDate": "{{date:-38}}",
+				"receivedAt": "{{datetime:-38 11:25}}",
+				"currentStatusEnteredAt": "{{datetime:-35 10:15}}",
+				"lastActivityAt": "{{datetime:-35 10:15}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-26 11:25}}"
+						"enteredAt": "{{datetime:-38 11:25}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-22 13:30}}"
+						"enteredAt": "{{datetime:-37 13:30}}"
 					},
 					{
 						"status": "{{lookup:status-beoordeling}}",
-						"enteredAt": "{{datetime:-21 09:10}}"
+						"enteredAt": "{{datetime:-36 09:10}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-20 10:15}}"
+						"enteredAt": "{{datetime:-35 10:15}}"
 					}
 				],
 				"tags": [
@@ -1718,7 +1766,7 @@
 						"value": "85.15"
 					}
 				],
-				"endDate": "{{date:-20}}"
+				"endDate": "{{date:-35}}"
 			}
 		},
 		{
@@ -3301,18 +3349,18 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:yusuf.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-190}}",
-				"receivedAt": "{{datetime:-190 10:40}}",
+				"startDate": "{{date:-185}}",
+				"receivedAt": "{{datetime:-185 10:40}}",
 				"currentStatusEnteredAt": "{{datetime:-182 09:30}}",
 				"lastActivityAt": "{{datetime:-182 09:30}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-190 10:40}}"
+						"enteredAt": "{{datetime:-185 10:40}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-188 09:15}}"
+						"enteredAt": "{{datetime:-184 09:15}}"
 					},
 					{
 						"status": "{{lookup:status-beoordeling}}",
@@ -6374,6 +6422,1806 @@
 			}
 		},
 		{
+			"key": "kvk-afgehandeld-hr-2026-0330",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0330",
+				"title": "Inschrijving Bouwbedrijf Stevig Fundament B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Bouwbedrijf Stevig Fundament B.V.",
+				"initiatorSourceId": "99956140",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-30@mon}}",
+				"receivedAt": "{{datetime:-30@mon 09:49}}",
+				"currentStatusEnteredAt": "{{datetime:-26@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-26@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-30@mon 09:49}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-28@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-26@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956140"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Bouwbedrijf Stevig Fundament B.V."
+					}
+				],
+				"endDate": "{{date:-26@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0331",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0331",
+				"title": "Inschrijving eenmanszaak Bloemsierkunst Margriet",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Bloemsierkunst Margriet",
+				"initiatorSourceId": "99512071",
+				"intakeChannel": "balie",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-16@tue}}",
+				"receivedAt": "{{datetime:-16@tue 09:40}}",
+				"currentStatusEnteredAt": "{{datetime:-15@wed 15:20}}",
+				"lastActivityAt": "{{datetime:-15@wed 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-16@tue 09:40}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-16@tue 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-15@wed 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99512071"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Bloemsierkunst Margriet"
+					}
+				],
+				"endDate": "{{date:-15@wed}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0332",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0332",
+				"title": "Inschrijving eenmanszaak Klusservice Handig",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Klusservice Handig",
+				"initiatorSourceId": "99512098",
+				"intakeChannel": "balie",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-23@thu}}",
+				"receivedAt": "{{datetime:-23@thu 09:40}}",
+				"currentStatusEnteredAt": "{{datetime:-22@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-22@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-23@thu 09:40}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-23@thu 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-22@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99512098"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Klusservice Handig"
+					}
+				],
+				"endDate": "{{date:-22@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0333",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-eenmanszaak"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0333",
+				"title": "Inschrijving eenmanszaak Tekstbureau Kantlijn",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Tekstbureau Kantlijn",
+				"initiatorSourceId": "99512101",
+				"intakeChannel": "balie",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-26@tue}}",
+				"receivedAt": "{{datetime:-26@tue 09:40}}",
+				"currentStatusEnteredAt": "{{datetime:-24@thu 15:20}}",
+				"lastActivityAt": "{{datetime:-24@thu 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-26@tue 09:40}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-25@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-24@thu 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99512101"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Tekstbureau Kantlijn"
+					}
+				],
+				"endDate": "{{date:-24@thu}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0334",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-uitschrijving-onderneming"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-uitgeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Uitgeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0334",
+				"title": "Uitschrijving Schoenmakerij De Zool",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-uitgeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Schoenmakerij De Zool",
+				"initiatorSourceId": "99734155",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-19@tue}}",
+				"receivedAt": "{{datetime:-19@tue 09:44}}",
+				"currentStatusEnteredAt": "{{datetime:-16@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-16@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-19@tue 09:44}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-17@thu 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-uitgeschreven}}",
+						"enteredAt": "{{datetime:-16@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"uitschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99734155"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Schoenmakerij De Zool"
+					}
+				],
+				"endDate": "{{date:-16@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0335",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0335",
+				"title": "Nieuwe bestuurder Stichting Buurtmoestuin Oost",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Buurtmoestuin Oost",
+				"initiatorSourceId": "99845073",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-17@tue}}",
+				"receivedAt": "{{datetime:-17@tue 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-14@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-14@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-17@tue 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-15@thu 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-14@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845073"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Buurtmoestuin Oost"
+					}
+				],
+				"endDate": "{{date:-14@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0336",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0336",
+				"title": "Nieuwe gevolmachtigde Transportbedrijf Snelweg B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Transportbedrijf Snelweg B.V.",
+				"initiatorSourceId": "99845099",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-24@mon}}",
+				"receivedAt": "{{datetime:-24@mon 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-21@thu 15:20}}",
+				"lastActivityAt": "{{datetime:-21@thu 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-24@mon 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-22@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-21@thu 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845099"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Transportbedrijf Snelweg B.V."
+					}
+				],
+				"endDate": "{{date:-21@thu}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0337",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0337",
+				"title": "Uitschrijving bestuurder Vereniging Zangkoor Harmonie",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Vereniging Zangkoor Harmonie",
+				"initiatorSourceId": "99845102",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:noor.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-28@tue}}",
+				"receivedAt": "{{datetime:-28@tue 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-25@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-25@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-28@tue 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-26@thu 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-25@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845102"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Vereniging Zangkoor Harmonie"
+					}
+				],
+				"endDate": "{{date:-25@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0338",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0338",
+				"title": "Nieuwe bestuurder Drukkerij Inktvis B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Drukkerij Inktvis B.V.",
+				"initiatorSourceId": "99845129",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-20@mon}}",
+				"receivedAt": "{{datetime:-20@mon 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-17@thu 15:20}}",
+				"lastActivityAt": "{{datetime:-17@thu 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-20@mon 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-18@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-17@thu 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845129"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Drukkerij Inktvis B.V."
+					}
+				],
+				"endDate": "{{date:-17@thu}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0339",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0339",
+				"title": "Nieuwe bestuurders Stichting Muziekschool De Toonladder",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Muziekschool De Toonladder",
+				"initiatorSourceId": "99845145",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lotte.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-31@mon}}",
+				"receivedAt": "{{datetime:-31@mon 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-27@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-27@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-31@mon 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-29@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-27@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"functionaris"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845145"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Muziekschool De Toonladder"
+					}
+				],
+				"endDate": "{{date:-27@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0340",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0340",
+				"title": "Inschrijving Softwarehuis Bitwijs B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Softwarehuis Bitwijs B.V.",
+				"initiatorSourceId": "99956156",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-21@mon}}",
+				"receivedAt": "{{datetime:-21@mon 09:49}}",
+				"currentStatusEnteredAt": "{{datetime:-17@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-17@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-21@mon 09:49}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-19@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-17@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956156"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Softwarehuis Bitwijs B.V."
+					}
+				],
+				"endDate": "{{date:-17@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0341",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0341",
+				"title": "Inschrijving Zorgboerderij Het Erf B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Zorgboerderij Het Erf B.V.",
+				"initiatorSourceId": "99956172",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:marco.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-25@mon}}",
+				"receivedAt": "{{datetime:-25@mon 09:49}}",
+				"currentStatusEnteredAt": "{{datetime:-21@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-21@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-25@mon 09:49}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-23@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-21@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956172"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Zorgboerderij Het Erf B.V."
+					}
+				],
+				"endDate": "{{date:-21@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0342",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-inschrijving-bv-nv"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0342",
+				"title": "Inschrijving Adviesbureau Koersvast B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Adviesbureau Koersvast B.V.",
+				"initiatorSourceId": "99956199",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:petra.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-13@tue}}",
+				"receivedAt": "{{datetime:-13@tue 09:49}}",
+				"currentStatusEnteredAt": "{{datetime:-10@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-10@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-13@tue 09:49}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-11@thu 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-10@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"inschrijving"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956199"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Adviesbureau Koersvast B.V."
+					}
+				],
+				"endDate": "{{date:-10@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0343",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0343",
+				"title": "UBO-opgave Bouwbedrijf Stevig Fundament B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Bouwbedrijf Stevig Fundament B.V.",
+				"initiatorSourceId": "99956140",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-18@mon}}",
+				"receivedAt": "{{datetime:-18@mon 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-14@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-14@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-18@mon 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-16@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-14@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956140"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Bouwbedrijf Stevig Fundament B.V."
+					}
+				],
+				"endDate": "{{date:-14@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0344",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0344",
+				"title": "UBO-opgave Softwarehuis Bitwijs B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Softwarehuis Bitwijs B.V.",
+				"initiatorSourceId": "99956156",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-22@mon}}",
+				"receivedAt": "{{datetime:-22@mon 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-18@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-18@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-22@mon 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-20@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-18@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99956156"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Softwarehuis Bitwijs B.V."
+					}
+				],
+				"endDate": "{{date:-18@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0345",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0345",
+				"title": "UBO-opgave Drukkerij Inktvis B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Drukkerij Inktvis B.V.",
+				"initiatorSourceId": "99845129",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:yusuf.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-29@mon}}",
+				"receivedAt": "{{datetime:-29@mon 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-25@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-25@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-29@mon 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-27@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-25@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845129"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Drukkerij Inktvis B.V."
+					}
+				],
+				"endDate": "{{date:-25@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0346",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0346",
+				"title": "UBO-opgave Transportbedrijf Snelweg B.V.",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Transportbedrijf Snelweg B.V.",
+				"initiatorSourceId": "99845099",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:noor.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-16@mon}}",
+				"receivedAt": "{{datetime:-16@mon 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-12@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-12@fri 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-16@mon 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-14@wed 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-12@fri 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845099"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Transportbedrijf Snelweg B.V."
+					}
+				],
+				"endDate": "{{date:-12@fri}}"
+			}
+		},
+		{
+			"key": "kvk-afgehandeld-hr-2026-0347",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-ubo-opgave"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-ingeschreven": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ingeschreven"
+					}
+				},
+				"veld-kvkNummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kvkNummer"
+					}
+				},
+				"veld-handelsnaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "handelsnaam"
+					}
+				}
+			},
+			"jsonFields": [
+				"statusHistory"
+			],
+			"data": {
+				"identifier": "HR-2026-0347",
+				"title": "UBO-opgave Stichting Buurtmoestuin Oost",
+				"description": "Afgehandeld door team registratie Utrecht.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-ingeschreven}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "Stichting Buurtmoestuin Oost",
+				"initiatorSourceId": "99845073",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:iris.uid}}",
+				"assignedGroup": "{{cast:registratie.gid}}",
+				"startDate": "{{date:-32@mon}}",
+				"receivedAt": "{{datetime:-32@mon 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-25@mon 15:20}}",
+				"lastActivityAt": "{{datetime:-25@mon 15:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-32@mon 09:12}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-28@fri 13:05}}"
+					},
+					{
+						"status": "{{lookup:status-ingeschreven}}",
+						"enteredAt": "{{datetime:-25@mon 15:20}}"
+					}
+				],
+				"tags": [
+					"ubo"
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-kvkNummer}}",
+						"name": "kvkNummer",
+						"value": "99845073"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-handelsnaam}}",
+						"name": "handelsnaam",
+						"value": "Stichting Buurtmoestuin Oost"
+					}
+				],
+				"endDate": "{{date:-25@mon}}"
+			}
+		},
+		{
 			"key": "kvk-afgehandeld-hr-2026-0350",
 			"register": "dossiq",
 			"schema": "case",
@@ -6437,22 +8285,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-9}}",
-				"receivedAt": "{{datetime:-9 09:40}}",
-				"currentStatusEnteredAt": "{{datetime:-8 15:20}}",
-				"lastActivityAt": "{{datetime:-8 15:20}}",
+				"startDate": "{{date:-12@mon}}",
+				"receivedAt": "{{datetime:-12@mon 09:40}}",
+				"currentStatusEnteredAt": "{{datetime:-11@tue 15:20}}",
+				"lastActivityAt": "{{datetime:-11@tue 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-9 09:40}}"
+						"enteredAt": "{{datetime:-12@mon 09:40}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-9 13:05}}"
+						"enteredAt": "{{datetime:-12@mon 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-8 15:20}}"
+						"enteredAt": "{{datetime:-11@tue 15:20}}"
 					}
 				],
 				"tags": [
@@ -6470,7 +8318,7 @@
 						"value": "Hondentrimsalon Pluis"
 					}
 				],
-				"endDate": "{{date:-8}}"
+				"endDate": "{{date:-11@tue}}"
 			}
 		},
 		{
@@ -6537,22 +8385,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:iris.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-17}}",
-				"receivedAt": "{{datetime:-17 09:41}}",
-				"currentStatusEnteredAt": "{{datetime:-15 15:20}}",
-				"lastActivityAt": "{{datetime:-15 15:20}}",
+				"startDate": "{{date:-20@wed}}",
+				"receivedAt": "{{datetime:-20@wed 09:41}}",
+				"currentStatusEnteredAt": "{{datetime:-19@thu 15:20}}",
+				"lastActivityAt": "{{datetime:-19@thu 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-17 09:41}}"
+						"enteredAt": "{{datetime:-20@wed 09:41}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-17 13:05}}"
+						"enteredAt": "{{datetime:-20@wed 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-15 15:20}}"
+						"enteredAt": "{{datetime:-19@thu 15:20}}"
 					}
 				],
 				"tags": [
@@ -6570,7 +8418,7 @@
 						"value": "Fotostudio Lichtval"
 					}
 				],
-				"endDate": "{{date:-15}}"
+				"endDate": "{{date:-19@thu}}"
 			}
 		},
 		{
@@ -6637,22 +8485,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:yusuf.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-14}}",
-				"receivedAt": "{{datetime:-14 09:42}}",
-				"currentStatusEnteredAt": "{{datetime:-11 15:20}}",
-				"lastActivityAt": "{{datetime:-11 15:20}}",
+				"startDate": "{{date:-17@tue}}",
+				"receivedAt": "{{datetime:-17@tue 09:42}}",
+				"currentStatusEnteredAt": "{{datetime:-15@thu 15:20}}",
+				"lastActivityAt": "{{datetime:-15@thu 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-14 09:42}}"
+						"enteredAt": "{{datetime:-17@tue 09:42}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-14 13:05}}"
+						"enteredAt": "{{datetime:-16@wed 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-afgehandeld}}",
-						"enteredAt": "{{datetime:-11 15:20}}"
+						"enteredAt": "{{datetime:-15@thu 15:20}}"
 					}
 				],
 				"tags": [
@@ -6670,7 +8518,7 @@
 						"value": "Boekhandel De Leesgrage"
 					}
 				],
-				"endDate": "{{date:-11}}"
+				"endDate": "{{date:-15@thu}}"
 			}
 		},
 		{
@@ -6737,22 +8585,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:petra.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-24}}",
-				"receivedAt": "{{datetime:-24 09:43}}",
-				"currentStatusEnteredAt": "{{datetime:-21 15:20}}",
-				"lastActivityAt": "{{datetime:-21 15:20}}",
+				"startDate": "{{date:-27@mon}}",
+				"receivedAt": "{{datetime:-27@mon 09:43}}",
+				"currentStatusEnteredAt": "{{datetime:-25@wed 15:20}}",
+				"lastActivityAt": "{{datetime:-25@wed 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-24 09:43}}"
+						"enteredAt": "{{datetime:-27@mon 09:43}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-24 13:05}}"
+						"enteredAt": "{{datetime:-26@tue 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-afgehandeld}}",
-						"enteredAt": "{{datetime:-21 15:20}}"
+						"enteredAt": "{{datetime:-25@wed 15:20}}"
 					}
 				],
 				"tags": [
@@ -6770,7 +8618,7 @@
 						"value": "Rijwielhandel Ketting"
 					}
 				],
-				"endDate": "{{date:-21}}"
+				"endDate": "{{date:-25@wed}}"
 			}
 		},
 		{
@@ -6837,22 +8685,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:marco.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-12}}",
-				"receivedAt": "{{datetime:-12 09:44}}",
-				"currentStatusEnteredAt": "{{datetime:-9 15:20}}",
-				"lastActivityAt": "{{datetime:-9 15:20}}",
+				"startDate": "{{date:-15@mon}}",
+				"receivedAt": "{{datetime:-15@mon 09:44}}",
+				"currentStatusEnteredAt": "{{datetime:-13@wed 15:20}}",
+				"lastActivityAt": "{{datetime:-13@wed 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-12 09:44}}"
+						"enteredAt": "{{datetime:-15@mon 09:44}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-12 13:05}}"
+						"enteredAt": "{{datetime:-14@tue 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-uitgeschreven}}",
-						"enteredAt": "{{datetime:-9 15:20}}"
+						"enteredAt": "{{datetime:-13@wed 15:20}}"
 					}
 				],
 				"tags": [
@@ -6870,7 +8718,7 @@
 						"value": "Glazenwasserij Helder"
 					}
 				],
-				"endDate": "{{date:-9}}"
+				"endDate": "{{date:-13@wed}}"
 			}
 		},
 		{
@@ -6937,22 +8785,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:noor.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-22}}",
-				"receivedAt": "{{datetime:-22 09:46}}",
-				"currentStatusEnteredAt": "{{datetime:-18 15:20}}",
-				"lastActivityAt": "{{datetime:-18 15:20}}",
+				"startDate": "{{date:-25@wed}}",
+				"receivedAt": "{{datetime:-25@wed 09:46}}",
+				"currentStatusEnteredAt": "{{datetime:-23@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-23@fri 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-22 09:46}}"
+						"enteredAt": "{{datetime:-25@wed 09:46}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-22 13:05}}"
+						"enteredAt": "{{datetime:-24@thu 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-uitgeschreven}}",
-						"enteredAt": "{{datetime:-18 15:20}}"
+						"enteredAt": "{{datetime:-23@fri 15:20}}"
 					}
 				],
 				"tags": [
@@ -6970,7 +8818,7 @@
 						"value": "Cateringservice Smulpaap"
 					}
 				],
-				"endDate": "{{date:-18}}"
+				"endDate": "{{date:-23@fri}}"
 			}
 		},
 		{
@@ -7037,22 +8885,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-10}}",
-				"receivedAt": "{{datetime:-10 09:47}}",
-				"currentStatusEnteredAt": "{{datetime:-6 15:20}}",
-				"lastActivityAt": "{{datetime:-6 15:20}}",
+				"startDate": "{{date:-13@mon}}",
+				"receivedAt": "{{datetime:-13@mon 09:47}}",
+				"currentStatusEnteredAt": "{{datetime:-10@thu 15:20}}",
+				"lastActivityAt": "{{datetime:-10@thu 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-10 09:47}}"
+						"enteredAt": "{{datetime:-13@mon 09:47}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-10 13:05}}"
+						"enteredAt": "{{datetime:-11@wed 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-afgehandeld}}",
-						"enteredAt": "{{datetime:-6 15:20}}"
+						"enteredAt": "{{datetime:-10@thu 15:20}}"
 					}
 				],
 				"tags": [
@@ -7070,7 +8918,7 @@
 						"value": "Stichting Speeltuin Het Klimrek"
 					}
 				],
-				"endDate": "{{date:-6}}"
+				"endDate": "{{date:-10@thu}}"
 			}
 		},
 		{
@@ -7137,22 +8985,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:lotte.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-19}}",
-				"receivedAt": "{{datetime:-19 09:48}}",
-				"currentStatusEnteredAt": "{{datetime:-14 15:20}}",
-				"lastActivityAt": "{{datetime:-14 15:20}}",
+				"startDate": "{{date:-22@tue}}",
+				"receivedAt": "{{datetime:-22@tue 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-19@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-19@fri 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-19 09:48}}"
+						"enteredAt": "{{datetime:-22@tue 09:48}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-19 13:05}}"
+						"enteredAt": "{{datetime:-20@thu 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-afgehandeld}}",
-						"enteredAt": "{{datetime:-14 15:20}}"
+						"enteredAt": "{{datetime:-19@fri 15:20}}"
 					}
 				],
 				"tags": [
@@ -7170,7 +9018,7 @@
 						"value": "Installatiebedrijf Stroomop B.V."
 					}
 				],
-				"endDate": "{{date:-14}}"
+				"endDate": "{{date:-19@fri}}"
 			}
 		},
 		{
@@ -7237,22 +9085,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:thomas.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-15}}",
-				"receivedAt": "{{datetime:-15 09:49}}",
-				"currentStatusEnteredAt": "{{datetime:-9 15:20}}",
-				"lastActivityAt": "{{datetime:-9 15:20}}",
+				"startDate": "{{date:-18@mon}}",
+				"receivedAt": "{{datetime:-18@mon 09:49}}",
+				"currentStatusEnteredAt": "{{datetime:-14@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-14@fri 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-15 09:49}}"
+						"enteredAt": "{{datetime:-18@mon 09:49}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-15 13:05}}"
+						"enteredAt": "{{datetime:-16@wed 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-9 15:20}}"
+						"enteredAt": "{{datetime:-14@fri 15:20}}"
 					}
 				],
 				"tags": [
@@ -7270,7 +9118,7 @@
 						"value": "Kozijnfabriek Vensterwerk B.V."
 					}
 				],
-				"endDate": "{{date:-9}}"
+				"endDate": "{{date:-14@fri}}"
 			}
 		},
 		{
@@ -7337,22 +9185,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:yusuf.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-11}}",
-				"receivedAt": "{{datetime:-11 09:10}}",
-				"currentStatusEnteredAt": "{{datetime:-5 15:20}}",
-				"lastActivityAt": "{{datetime:-5 15:20}}",
+				"startDate": "{{date:-14@mon}}",
+				"receivedAt": "{{datetime:-14@mon 09:10}}",
+				"currentStatusEnteredAt": "{{datetime:-10@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-10@fri 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-11 09:10}}"
+						"enteredAt": "{{datetime:-14@mon 09:10}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-11 13:05}}"
+						"enteredAt": "{{datetime:-12@wed 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-5 15:20}}"
+						"enteredAt": "{{datetime:-10@fri 15:20}}"
 					}
 				],
 				"tags": [
@@ -7370,7 +9218,7 @@
 						"value": "Installatiebedrijf Stroomop B.V."
 					}
 				],
-				"endDate": "{{date:-5}}"
+				"endDate": "{{date:-10@fri}}"
 			}
 		},
 		{
@@ -7437,22 +9285,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:iris.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-23}}",
-				"receivedAt": "{{datetime:-23 09:12}}",
-				"currentStatusEnteredAt": "{{datetime:-17 15:20}}",
-				"lastActivityAt": "{{datetime:-17 15:20}}",
+				"startDate": "{{date:-26@mon}}",
+				"receivedAt": "{{datetime:-26@mon 09:12}}",
+				"currentStatusEnteredAt": "{{datetime:-22@fri 15:20}}",
+				"lastActivityAt": "{{datetime:-22@fri 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-23 09:12}}"
+						"enteredAt": "{{datetime:-26@mon 09:12}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-23 13:05}}"
+						"enteredAt": "{{datetime:-24@wed 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-17 15:20}}"
+						"enteredAt": "{{datetime:-22@fri 15:20}}"
 					}
 				],
 				"tags": [
@@ -7470,7 +9318,7 @@
 						"value": "Stichting Speeltuin Het Klimrek"
 					}
 				],
-				"endDate": "{{date:-17}}"
+				"endDate": "{{date:-22@fri}}"
 			}
 		},
 		{
@@ -7537,22 +9385,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:petra.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-16}}",
-				"receivedAt": "{{datetime:-16 09:13}}",
-				"currentStatusEnteredAt": "{{datetime:-7 15:20}}",
-				"lastActivityAt": "{{datetime:-7 15:20}}",
+				"startDate": "{{date:-19@mon}}",
+				"receivedAt": "{{datetime:-19@mon 09:13}}",
+				"currentStatusEnteredAt": "{{datetime:-11@tue 15:20}}",
+				"lastActivityAt": "{{datetime:-11@tue 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-16 09:13}}"
+						"enteredAt": "{{datetime:-19@mon 09:13}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-16 13:05}}"
+						"enteredAt": "{{datetime:-15@fri 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-7 15:20}}"
+						"enteredAt": "{{datetime:-11@tue 15:20}}"
 					}
 				],
 				"tags": [
@@ -7570,7 +9418,7 @@
 						"value": "Brauerei Nordwind GmbH"
 					}
 				],
-				"endDate": "{{date:-7}}"
+				"endDate": "{{date:-11@tue}}"
 			}
 		},
 		{
@@ -7637,22 +9485,22 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:marco.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-28}}",
-				"receivedAt": "{{datetime:-28 09:14}}",
-				"currentStatusEnteredAt": "{{datetime:-19 15:20}}",
-				"lastActivityAt": "{{datetime:-19 15:20}}",
+				"startDate": "{{date:-34@mon}}",
+				"receivedAt": "{{datetime:-34@mon 09:14}}",
+				"currentStatusEnteredAt": "{{datetime:-25@wed 15:20}}",
+				"lastActivityAt": "{{datetime:-25@wed 15:20}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-28 09:14}}"
+						"enteredAt": "{{datetime:-34@mon 09:14}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-28 13:05}}"
+						"enteredAt": "{{datetime:-30@fri 13:05}}"
 					},
 					{
 						"status": "{{lookup:status-ingeschreven}}",
-						"enteredAt": "{{datetime:-19 15:20}}"
+						"enteredAt": "{{datetime:-25@wed 15:20}}"
 					}
 				],
 				"tags": [
@@ -7670,7 +9518,7 @@
 						"value": "Atelier Lumière SARL"
 					}
 				],
-				"endDate": "{{date:-19}}"
+				"endDate": "{{date:-25@wed}}"
 			}
 		}
 	],

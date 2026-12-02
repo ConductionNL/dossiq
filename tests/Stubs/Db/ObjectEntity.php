@@ -285,6 +285,33 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 	}//end isDraft()
 
 	/**
+	 * Linked mail ids (`<accountId>/<messageId>`), as the real `mail` column holds them.
+	 *
+	 * @var array<int, string>|null
+	 */
+	private ?array $mail = null;
+
+	/**
+	 * The linked mail ids.
+	 *
+	 * @return array<int, string>|null
+	 */
+	public function getMail(): ?array {
+		return $this->mail;
+	}//end getMail()
+
+	/**
+	 * Set the linked mail ids.
+	 *
+	 * @param array<int, string>|null $mail The ids.
+	 *
+	 * @return void
+	 */
+	public function setMail(?array $mail): void {
+		$this->mail = $mail;
+	}//end setMail()
+
+	/**
 	 * Minimal stand-in for the real ObjectEntity::jsonSerialize() — merges
 	 * the raw object data with an `@self.schema` (and `@self.id`) envelope,
 	 * matching the fields dossiq listeners actually read.

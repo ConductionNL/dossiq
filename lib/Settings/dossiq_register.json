@@ -910,12 +910,13 @@
                     "portalIntake": {
                         "type": "object",
                         "title": "Intake of a received case",
-                        "description": "What dossiq does to a case of this type when it is received, whichever path wrote it: answersAt names the case field holding the answers as sent, origin is written there when they name none, copy fills an answer from the case field it landed on, party names the requester's party, properties fills the case's properties from answers named as this type's property definitions, dossierAnswer names the answer that links the case to the resident's dossier, and requesterName names the answer holding the requester's name, written as the case's requester name when it has none. Empty does nothing.",
+                        "description": "What dossiq does to a case of this type when it is received, whichever path wrote it: answersAt names the case field holding the answers as sent, origin is written there when they name none, copy fills an answer from the case field it landed on, fieldsFrom fills a case field from the answer it names (a form's own subject over the binding's fixed title), party names the requester's party, properties fills the case's properties from answers named as this type's property definitions, dossierAnswer names the answer that links the case to the resident's dossier, and requesterName names the answer holding the requester's name, written as the case's requester name when it has none. Empty does nothing.",
                         "visible": false,
                         "properties": {
                             "answersAt": {"type": "string", "title": "Answers kept at"},
                             "origin": {"type": "string", "title": "Origin"},
                             "copy": {"type": "object", "title": "Answers copied from case fields", "additionalProperties": {"type": "string"}},
+                            "fieldsFrom": {"type": "object", "title": "Case fields filled from answers", "description": "Case field name to answer name. A non-empty answer replaces the field as sent.", "additionalProperties": {"type": "string"}},
                             "party": {"type": "boolean", "title": "Name the requester's party"},
                             "properties": {"type": "boolean", "title": "Fill the property definitions"},
                             "dossierAnswer": {"type": "string", "title": "Answer naming the dossier", "description": "The answer whose value links the case to the resident's dossier."},
@@ -1917,7 +1918,11 @@
                     },
                     "caseMovedForItsFollowers": {
                         "trigger": {
-                            "type": "transition"
+                            "type": "updated",
+                            "condition": {
+                                "field": "status",
+                                "operator": "changed"
+                            }
                         },
                         "enabled": true,
                         "channels": [
@@ -1935,11 +1940,11 @@
                             "nl": "Zaak \"{{title}}\" is van status veranderd",
                             "en": "Case \"{{title}}\" moved to another status"
                         },
-                        "x-notes": "case-followers, row 13.18. What a follower actually hears. `{\"watchers\": true}` names a subscription list rather than a value to look up, which is why it carries no `kind`; NotificationRecipientResolver normalises it to the `watchers` kind and resolves the list at DISPATCH time, dropping anyone who has since lost read on the case. So this rule cannot leak a sensitive case to a colleague whose group changed, and dossiq dispatches nothing of its own. The trigger is `transition` and not `updated`: ObjectTransitionedEvent fires when the status engine moves the case, where `updated` fires on every save, and a follower who hears about every field edit stops reading the ones that matter. The recipients are the watchers ALONE. The handler and the team already hear through their own rules, and a second rule addressing them would arrive as a second notification about one move. The subject deliberately names no status: a case status reaches this template as the stored value rather than the label an administrator gave it, and a notification reading \"moved to 7f3a-...\" is worse than one that says to go and look."
+                        "x-notes": "case-followers, row 13.18. What a follower actually hears. `{\"watchers\": true}` names a subscription list rather than a value to look up, which is why it carries no `kind`; NotificationRecipientResolver normalises it to the `watchers` kind and resolves the list at DISPATCH time, dropping anyone who has since lost read on the case. So this rule cannot leak a sensitive case to a colleague whose group changed, and dossiq dispatches nothing of its own. The trigger is `updated` with the condition that `status` changed, so a follower hears about a move and not about every field edit, which they would stop reading. It used to be `transition`, and that never fired: OpenRegister raises ObjectTransitionedEvent only from its own lifecycle TransitionEngine, while dossiq's status engine, the admin free-form move, the ending acts and a reopen all move the case with a save. The status condition catches all four. The recipients are the watchers ALONE. The handler and the team already hear through their own rules, and a second rule addressing them would arrive as a second notification about one move. The subject deliberately names no status: a case status reaches this template as the stored value rather than the label an administrator gave it, and a notification reading \"moved to 7f3a-...\" is worse than one that says to go and look."
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.3",
+                "version": "1.54.4",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -13127,7 +13132,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.5.0",
+                    "version": "1.7.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13213,6 +13218,98 @@
                     ]
                   }
                 ],
+                "nextStep": {
+                  "field": "statusStage",
+                  "stages": {
+                    "ontvangen": {
+                      "title": "What now? Step 1: received",
+                      "checklist": [
+                        {
+                          "label": "Choose a handler",
+                          "doneField": "assignee"
+                        },
+                        {
+                          "label": "Complete the case details",
+                          "doneWhen": {
+                            "field": "isIncomplete",
+                            "op": "neq",
+                            "value": true
+                          }
+                        }
+                      ],
+                      "after": "Then: on to step 2, confirm receipt"
+                    },
+                    "bevestigd": {
+                      "title": "What now? Step 2: confirmed",
+                      "checklist": [
+                        {
+                          "label": "Acknowledgement of receipt sent",
+                          "doneField": "acknowledgementDuty.sentAt"
+                        },
+                        {
+                          "label": "Choose a handler",
+                          "doneField": "assignee"
+                        }
+                      ],
+                      "after": "Then: on to step 3, hearing"
+                    },
+                    "hoorgesprek": {
+                      "title": "What now? Step 3: hearing",
+                      "checklist": [
+                        {
+                          "label": "Acknowledgement of receipt sent",
+                          "doneField": "acknowledgementDuty.sentAt"
+                        },
+                        {
+                          "label": "The hearing is planned",
+                          "doneField": "sessionPlannedFor"
+                        },
+                        {
+                          "label": "Record the minutes of the hearing",
+                          "doneField": "sessionMinutesAt"
+                        }
+                      ],
+                      "after": "Then: on to step 4, the verdict"
+                    },
+                    "oordeel": {
+                      "title": "What now? Step 4: verdict",
+                      "checklist": [
+                        {
+                          "label": "Choose a verdict"
+                        },
+                        {
+                          "label": "The complaints coordinator has approved the verdict"
+                        }
+                      ],
+                      "after": "Then: on to step 5, reply letter"
+                    },
+                    "antwoordbrief": {
+                      "title": "What now? Step 5: reply letter",
+                      "checklist": [
+                        {
+                          "label": "Write the reply letter from the template"
+                        },
+                        {
+                          "label": "Send the reply letter to the complainant"
+                        }
+                      ],
+                      "after": "Then: close the case"
+                    },
+                    "afgehandeld": {
+                      "title": "What now? Close out",
+                      "checklist": [
+                        {
+                          "label": "Record the result",
+                          "doneField": "result"
+                        },
+                        {
+                          "label": "Archive the case",
+                          "doneField": "@self.archived"
+                        }
+                      ]
+                    }
+                  }
+                },
                 "sideCards": ["case-tile-deadline", "side-social-people"],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
@@ -13603,8 +13700,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-ontvangen"
+                    "slug": "klacht-ontvangen",
+                    "version": "1.2.0"
                 },
+                "stage": "ontvangen",
                 "phase": {"nl": "Ontvangst", "en": "Receipt"},
                 "name": {"nl": "Ontvangen", "en": "Received"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13620,8 +13719,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-bevestigd"
+                    "slug": "klacht-bevestigd",
+                    "version": "1.2.0"
                 },
+                "stage": "bevestigd",
                 "phase": {"nl": "Ontvangst", "en": "Receipt"},
                 "name": {"nl": "Bevestigd", "en": "Confirmed"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13638,8 +13739,9 @@
                     "register": "dossiq",
                     "schema": "statusType",
                     "slug": "klacht-onderzoek",
-                    "version": "1.1.0"
+                    "version": "1.2.0"
                 },
+                "stage": "hoorgesprek",
                 "phase": {"nl": "Beoordeling", "en": "Assessment"},
                 "name": {"nl": "Hoorgesprek", "en": "Hearing"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13655,8 +13757,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-oordeel"
+                    "slug": "klacht-oordeel",
+                    "version": "1.2.0"
                 },
+                "stage": "oordeel",
                 "phase": {"nl": "Beoordeling", "en": "Assessment"},
                 "name": {"nl": "Oordeel", "en": "Verdict"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13672,8 +13776,10 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "statusType",
-                    "slug": "klacht-antwoordbrief"
+                    "slug": "klacht-antwoordbrief",
+                    "version": "1.2.0"
                 },
+                "stage": "antwoordbrief",
                 "phase": {"nl": "Afhandeling", "en": "Completion"},
                 "name": {"nl": "Antwoordbrief", "en": "Reply letter"},
                 "caseType": "@ref:klacht-behandeling",
@@ -13690,8 +13796,9 @@
                     "register": "dossiq",
                     "schema": "statusType",
                     "slug": "klacht-afgehandeld",
-                    "version": "1.1.0"
+                    "version": "1.2.0"
                 },
+                "stage": "afgehandeld",
                 "name": {"nl": "Afgehandeld", "en": "Completed"},
                 "caseType": "@ref:klacht-behandeling",
                 "description": "Klacht is afgehandeld met formeel antwoord",

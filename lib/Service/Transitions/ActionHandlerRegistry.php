@@ -55,6 +55,8 @@ class ActionHandlerRegistry {
 	 * @param BesluitvormingPublishHandler $decisionPublish DROP/LVBB publication handler
 	 * @param ResumeTermHandler $resumeTerm Lifts a paused term, as a task effect
 	 * @param RaiseDecisionHandler $raiseDecision Hands the case to the decision app as a decision of a configured type
+	 * @param WriteObjectHandler|null $writeObject Writes an object in a register from the case (needs OpenRegister);
+	 *                                             optional so an existing construction site keeps working
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
@@ -64,6 +66,7 @@ class ActionHandlerRegistry {
 		BesluitvormingPublishHandler $decisionPublish,
 		ResumeTermHandler $resumeTerm,
 		RaiseDecisionHandler $raiseDecision,
+		?WriteObjectHandler $writeObject=null,
 	) {
 		$this->handlers = [
 			'createTask' => $createTask,
@@ -74,7 +77,11 @@ class ActionHandlerRegistry {
 			// aanvulling request put on the term.
 			'resumeTerm' => $resumeTerm,
 			'raiseDecision' => $raiseDecision,
+			// OpenRegister's object-write node does the write; without it the
+			// handler fails by name instead of the action being unknown.
+			'writeObject' => $writeObject,
 		];
+		$this->handlers = array_filter($this->handlers, static fn (?ActionHandlerInterface $handler): bool => $handler !== null);
 	}//end __construct()
 
 	/**

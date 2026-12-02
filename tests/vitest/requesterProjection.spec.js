@@ -109,6 +109,23 @@ describe('RequesterProjection', () => {
 		})
 	})
 
+	it('leaves a company requester alone though OpenRegister answers its uuid under brpPerson too', async () => {
+		// Live 2 Dec (KVK set, HR-2026-0412): a uuid is found under any schema
+		// path of the register, so asking brpPerson for a company returned the
+		// company, and the case was saved as a person with no name and no number.
+		const company = { id: 'uuid-company-1', kvkNumber: '90412736', tradeName: 'Bakkerij De Gouden Korst' }
+		const saveObject = vi.fn().mockResolvedValue({})
+		const fetchObject = vi.fn().mockImplementation(async (type) => (type === 'case'
+			? { id: 'case-1', requester: 'uuid-company-1', initiatorType: 'company', initiatorSourceId: '90412736', initiatorDisplayName: 'Bakkerij De Gouden Korst' }
+			: company))
+
+		await mountProjection({ fetchObject, saveObject })
+
+		const written = saveObject.mock.calls.map((call) => call[1])
+		expect(written.some((row) => row.initiatorType === 'person')).toBe(false)
+		expect(written.every((row) => row.initiatorDisplayName !== '')).toBe(true)
+	})
+
 	it('does not re-write a projection the case already carries', async () => {
 		const saveObject = vi.fn().mockResolvedValue({})
 		const fetchObject = vi.fn().mockImplementation(async (type) =>
