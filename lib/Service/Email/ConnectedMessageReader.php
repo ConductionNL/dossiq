@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * One connected message, read as the person who connected it.
  *
- * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 final class ConnectedMessageReader {
 
@@ -55,7 +55,7 @@ final class ConnectedMessageReader {
 	 *
 	 * @throws Throwable When Mail cannot find or read the message, for this user or at all.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function read(ThreadingLookup $call, Closure $clientFactory, array $wanted): ?array {
 		[$userId, $accountId, $messageId] = $wanted;
@@ -96,7 +96,7 @@ final class ConnectedMessageReader {
 	 *
 	 * @return array{subject: string, from: string, to: string, sentAt: string, messageId: string}
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function headers(string $source): array {
 		$block   = preg_split('/\r?\n\r?\n/', $source, 2)[0] ?? '';
@@ -137,7 +137,7 @@ final class ConnectedMessageReader {
 	 *
 	 * @return array<int, array{name: string, mimeType: string, content: string}>
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public static function attachmentFiles(mixed $found): array {
 		if (is_array($found) === false) {

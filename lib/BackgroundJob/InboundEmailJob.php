@@ -55,6 +55,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -116,9 +117,8 @@ class InboundEmailJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The job list hands every job an argument; this one takes none.
 	 */
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$this->serviceAccount->runAs(operation: fn () => $this->work());
