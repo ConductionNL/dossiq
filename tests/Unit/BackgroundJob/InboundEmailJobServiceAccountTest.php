@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
 use OCA\Dossiq\Service\Email\InboundMailIntake;
+use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\Dossiq\Service\Email\IntakeAccount;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Email\IntakePolicy;
@@ -215,6 +216,9 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 
 		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
+		// The message itself is filed first; the join then links it.
+		$messageDocument = $this->createMock(InboundMessageDocument::class);
+		$messageDocument->method('file')->willReturn('info-1');
 
 		$threading = new ThreadingCheck(gateway: $this->gateway);
 		$logger = new NullLogger();
@@ -245,6 +249,7 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 					settingsService: $settings,
 					logger: $logger,
 					correspondents: $correspondents,
+					message: $messageDocument,
 				),
 			),
 			logger: $logger,
