@@ -58,15 +58,19 @@
         "rows": [
           {
             "label": "Aanvrager",
-            "field": "initiatorDisplayName"
+            "field": "aanvrager",
+            "source": "grant-chain",
+            "template": "{@case.initiatorDisplayName}"
           },
           {
             "label": "Regeling",
+            "field": "regeling",
             "source": "grant-chain",
             "template": "{granting.scheme}"
           },
           {
             "label": "Aangevraagd",
+            "field": "aangevraagd",
             "source": "grant-chain",
             "template": [
               {
@@ -82,6 +86,7 @@
           },
           {
             "label": "Verleend",
+            "field": "verleend",
             "source": "grant-chain",
             "template": [
               {
@@ -93,6 +98,7 @@
           },
           {
             "label": "Beschikking",
+            "field": "beschikking",
             "source": "grant-chain",
             "template": [
               {
@@ -120,6 +126,7 @@
           },
           {
             "label": "Periode",
+            "field": "periode",
             "source": "grant-chain",
             "template": [
               {
@@ -136,6 +143,7 @@
         "rows": [
           {
             "label": "Tussenrapportage",
+            "field": "tussenrapportage",
             "source": "grant-accountability",
             "template": [
               {
@@ -182,6 +190,7 @@
           },
           {
             "label": "Eindverantwoording",
+            "field": "eindverantwoording",
             "source": "grant-chain",
             "template": [
               "{executions.0.status}",
@@ -229,6 +238,7 @@
           },
           {
             "label": "Vaststelling",
+            "field": "vaststelling",
             "source": "settlements",
             "template": [
               {
@@ -256,6 +266,7 @@
           },
           {
             "label": "Terugvordering",
+            "field": "terugvordering",
             "source": "grant-accountability",
             "template": [
               {

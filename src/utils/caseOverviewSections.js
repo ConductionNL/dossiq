@@ -29,7 +29,9 @@ function propertyOf(caseObject, name) {
 
 /**
  * The value of one row: its `field`, read from the case's properties and then
- * from the case, else its fixed `value`.
+ * from the case, else its fixed `value`. A row that names a `source` shows
+ * the case's own `field` when the case holds one, else its template over
+ * that endpoint's answer.
  *
  * @param {{field?: string, value?: string, source?: string}} row The declared row.
  * @param {object} caseObject The case.
@@ -40,11 +42,12 @@ function propertyOf(caseObject, name) {
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  */
 function rowValue(row, caseObject, sources = {}) {
-	if (sourceOf(row)) {
-		return sourcedValue(row, caseObject, sources?.[row.source])
-	}
 	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : row.value
 	const scalar = typeof read === 'string' || typeof read === 'number'
+	if (sourceOf(row) && (!scalar || read === '')) {
+		// What the case itself holds for the row wins; the endpoint fills in otherwise.
+		return sourcedValue(row, caseObject, sources?.[row.source])
+	}
 	if (!scalar || read === '') {
 		return '—'
 	}
@@ -150,7 +153,7 @@ function placeholderText(path, format, context, maps) {
  * A row that reads a case endpoint. Its `template` (a label, or a list of
  * labels tried in turn) fills `{path}` or `{path|format}` placeholders from
  * the answer; the first template whose placeholders all have a value wins.
- * Without a template the row shows its `field` path. A dash while the
+ * A dash without a template, or while the
  * answer is on its way, could not be read or holds none of it.
  *
  * @param {object} row The declared row.
@@ -166,7 +169,7 @@ function sourcedValue(row, caseObject, answer) {
 		return '—'
 	}
 	const context = { ...answer, '@case': caseObject }
-	const templates = row.template === undefined ? ['{' + (row.field || '') + (row.format ? '|' + row.format : '') + '}'] : [].concat(row.template)
+	const templates = row.template === undefined ? [] : [].concat(row.template)
 	for (const template of templates) {
 		let complete = true
 		const text = labelIn(template).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {

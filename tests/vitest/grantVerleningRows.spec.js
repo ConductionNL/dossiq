@@ -75,7 +75,7 @@ describe('overview rows that read a case endpoint', () => {
 	it('shows dashes while the endpoint is on its way or could not be read', () => {
 		for (const sources of [{}, { 'grant-chain': null }]) {
 			const values = verlening(sources).rows.map((row) => row.value)
-			expect(values).toEqual(['Buurtvereniging Oost', '—', '—', '—', '—', '—'])
+			expect(values).toEqual(['—', '—', '—', '—', '—', '—'])
 		}
 	})
 })
@@ -122,5 +122,25 @@ describe('the Verantwoording en vaststelling rows', () => {
 
 	it('reads each endpoint once', () => {
 		expect(rowSourcesOf(declared).sort()).toEqual(['grant-accountability', 'grant-chain', 'settlements'])
+	})
+})
+
+describe('a case that holds the row itself', () => {
+	it('shows its own value, as the board example case writes it, before the endpoint', () => {
+		const written = { id: 'case-2', properties: [{ name: 'aangevraagd', value: '€ 27.500 op 8 jan 2026' }, { name: 'terugvordering', value: 'Nog geen voorstel.' }] }
+		const sections = resolveOverviewSections(declared, written, {}, {}, { 'grant-chain': chain, 'grant-accountability': { interimReports: [], recoveries: [{ amount: 5000, status: 'draft' }] } })
+		const value = (id, label) => sections.find((section) => section.id === id).rows.find((row) => row.label === label).value
+
+		expect(value('verlening', 'Aangevraagd')).toBe('€ 27.500 op 8 jan 2026')
+		expect(value('verantwoording', 'Terugvordering')).toBe('Nog geen voorstel.')
+		expect(value('verlening', 'Verleend')).toBe(euro(24000) + ', beschikking van ' + formatDate('2026-02-12'))
+	})
+
+	it('shows the example case of the package as the board draws it, with no grant records', () => {
+		const example = JSON.parse(fs.readFileSync(path.join(__dirname, '../..', 'lib/Settings/packages/subsidie/examples/20-board-case.json'), 'utf8')).rows[0]
+		const sections = resolveOverviewSections(declared, example, {}, {}, { 'grant-chain': { empty: true, executions: [] }, settlements: { settlements: [] }, 'grant-accountability': { interimReports: [], recoveries: [] } })
+		const values = sections.flatMap((section) => section.rows.map((row) => row.value))
+
+		expect(values).not.toContain('—')
 	})
 })
