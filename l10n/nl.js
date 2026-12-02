@@ -8762,7 +8762,7 @@ OC.L10N.register(
         "Settings, general": "Instellingen, algemeen",
         "Settings, sample data": "Instellingen, voorbeeldgegevens",
         "Settle": "Vaststellen",
-        "Settle grant": "Subsidie vaststellen",
+        "Settle grant": "Vaststellen",
         "Settle the grant": "De subsidie vaststellen",
         "Settled": "Vastgesteld",
         "Settled Amount": "Vastgesteld bedrag",
