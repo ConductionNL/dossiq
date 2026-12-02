@@ -72,7 +72,7 @@ class PackageController extends Controller {
 	 *
 	 * @return JSONResponse `{ results: [...] }`.
 	 *
-	 * @spec openspec/changes/case-types-by-package/specs/case-types/spec.md#requirement-every-user-can-read-the-names-of-the-shipped-packages
+	 * @spec openspec/changes/archive/2026-12-01-case-types-by-package/specs/case-types/spec.md#requirement-every-user-can-read-the-names-of-the-shipped-packages
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

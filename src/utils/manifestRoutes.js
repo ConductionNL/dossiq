@@ -153,7 +153,7 @@ export function substitutionAdminUrl() {
  *
  * @param {object} component The component every manifest route renders.
  * @return {{component: object, decorate: function(object, object): object}} The options.
- * @spec openspec/changes/buildiq-pages-get-routes/specs/case-management/spec.md#requirement-a-page-added-in-buildiq-opens-in-dossiq
+ * @spec openspec/changes/archive/2026-12-01-buildiq-pages-get-routes/specs/case-management/spec.md#requirement-a-page-added-in-buildiq-opens-in-dossiq
  */
 export function manifestRouteOptions(component) {
 	return {
@@ -189,7 +189,7 @@ export function manifestRouteOptions(component) {
  * @param {object} options The route options (`manifestRouteOptions`).
  * @param {{syncManifestRoutes?: function(object, object, object): Array<string>, holdUnmatchedNavigation?: function(object, Promise<unknown>): function(): void}} lib The library helpers.
  * @return {function(): Array<string>|null} Adds the routes of the pages there are now, or null without the helpers.
- * @spec openspec/changes/buildiq-pages-get-routes/specs/case-management/spec.md#requirement-a-page-added-in-buildiq-opens-in-dossiq
+ * @spec openspec/changes/archive/2026-12-01-buildiq-pages-get-routes/specs/case-management/spec.md#requirement-a-page-added-in-buildiq-opens-in-dossiq
  */
 export function followManifestPages(router, manifest, landed, options, lib) {
 	const sync = lib?.syncManifestRoutes
