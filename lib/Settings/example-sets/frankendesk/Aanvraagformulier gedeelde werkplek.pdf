@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 496 >>
+stream
+BT /F1 12 Tf 60 780 Td 16 TL
+(Aanvraagformulier gedeelde werkplek) Tj T*
+() Tj T*
+(Organisatie: Stadt Freiburg \(fictief\)) Tj T*
+(Aanvrager: Mathilde Lefèvre, projectleider digitale werkplek) Tj T*
+(Land: Duitsland) Tj T*
+(Werkplekken: 320) Tj T*
+(Euro-Office: 40 licenties) Tj T*
+(Gewenste start: 1 januari 2027) Tj T*
+(Identiteit: Keycloak, koppeling met Active Directory) Tj T*
+(Taal: Duits, Engels) Tj T*
+(Chatruimte: #tenant-freiburg) Tj T*
+() Tj T*
+(Voorbeeldgegevens, niet echt.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000788 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+885
+%%EOF

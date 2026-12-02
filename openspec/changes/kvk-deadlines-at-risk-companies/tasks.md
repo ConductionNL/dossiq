@@ -1,0 +1,4 @@
+- [x] kvk.json: HR-2026-0412 and HR-2026-0380 company requesters, Joris Bestuurder role on HR-2026-0380
+- [x] kvk.json: initiatorSourceId on every company-requested case
+- [x] vitest kvkDeadlinesAtRisk asserts company and KVK number on the six
+- [ ] compdiff kvk/LpTeamLead: Onderneming and KVK-nummer as drawn

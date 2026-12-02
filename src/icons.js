@@ -46,6 +46,7 @@ import BellOutline from 'vue-material-design-icons/BellOutline.vue'
 import BellPlusOutline from 'vue-material-design-icons/BellPlusOutline.vue'
 import BellRing from 'vue-material-design-icons/BellRing.vue'
 import BellRingOutline from 'vue-material-design-icons/BellRingOutline.vue'
+import Book from 'vue-material-design-icons/Book.vue'
 import BookOpenPageVariant from 'vue-material-design-icons/BookOpenPageVariant.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import BriefcaseAccountOutline from 'vue-material-design-icons/BriefcaseAccountOutline.vue'
@@ -290,6 +291,7 @@ export default {
 	BellPlusOutline,
 	BellRing,
 	BellRingOutline,
+	Book,
 	BookOpenPageVariant,
 	BookOpenVariantOutline,
 	BriefcaseAccountOutline,

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
+use OCA\Dossiq\Kernel\Contracts\CaseLeafProviderInterface;
 use OCA\Dossiq\Service\Access\ReadableObjects;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -212,7 +213,7 @@ final class ReadableObjectsTest extends TestCase {
 		};
 
 		self::assertSame(expected: [], actual: $this->readable(register: $store)->readableMasterEntities(refs: ['me-1']));
-		self::assertLessThanOrEqual(expected: 2, actual: $store->calls);
+		self::assertLessThanOrEqual(expected: count(CaseLeafProviderInterface::PARTY_SCHEMAS), actual: $store->calls);
 	}//end testAFullPageOfOtherReferencesEndsTheRead()
 
 	/**

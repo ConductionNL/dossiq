@@ -81,7 +81,8 @@ class CaseLeafReaderTest extends TestCase {
 	}//end reader()
 
 	/**
-	 * Party ids come from every party schema, only for rows that really carry
+	 * Party ids come from every party schema (an organisation without a
+	 * registry entry too), only for rows that really carry
 	 * the reference, without empty ids and without duplicates.
 	 *
 	 * @return void
@@ -99,14 +100,18 @@ class CaseLeafReaderTest extends TestCase {
 					['id' => 'p-1', 'masterEntityRef' => 'm-1'],
 					['masterEntityRef' => 'm-1'],
 				],
+				'unregisteredOrganisation' => [
+					['id' => 'o-1', 'masterEntityRef' => 'm-1'],
+				],
 			]
 		);
 
-		self::assertSame(['p-1', 'k-1'], $reader->partyIds(ref: 'm-1'));
+		self::assertSame(expected: ['p-1', 'k-1', 'o-1'], actual: $reader->partyIds(ref: 'm-1'));
 		self::assertSame(
 			[
 				['dossiq', 'brpPerson', ['masterEntityRef' => 'm-1', '_limit' => CaseLeafProvider::MAX_ROWS]],
 				['dossiq', 'kvkCompany', ['masterEntityRef' => 'm-1', '_limit' => CaseLeafProvider::MAX_ROWS]],
+				['dossiq', 'unregisteredOrganisation', ['masterEntityRef' => 'm-1', '_limit' => CaseLeafProvider::MAX_ROWS]],
 			],
 			$this->objects->reads
 		);

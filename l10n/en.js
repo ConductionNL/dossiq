@@ -164,6 +164,7 @@ OC.L10N.register(
         "Ontvangstbevestiging": "Receipt confirmation",
         "Ontwerp": "Draft",
         "Oorspronkelijk bedrag": "Original amount",
+        "Open (state)": "Open",
         "Opslaan": "Save",
         "Opslaan...": "Saving...",
         "Opstellen": "Compose",
