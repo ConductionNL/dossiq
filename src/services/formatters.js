@@ -582,6 +582,19 @@ export default {
 	},
 
 	/**
+	 * The year of a day or date-time ("2026"), for a column that lists rows
+	 * per year (DqGrant Beschikkingen "Jaar"); '' when it is no date.
+	 *
+	 * @param {unknown} value The day (YYYY-MM-DD) or an ISO date-time.
+	 * @return {string}
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 */
+	year: (value) => {
+		const match = typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null
+		return match ? match[1] : ''
+	},
+
+	/**
 	 * A notice's penalty in words: "€ 1.442, fixed", "€ 207, running since
 	 * 16 Oct" or "None" (DqDeadlines "Dwangsom").
 	 *

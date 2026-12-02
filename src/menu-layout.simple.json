@@ -4577,7 +4577,7 @@
 								{
 									"key": "termStart",
 									"label": "Year from",
-									"format": "date"
+									"formatter": "year"
 								},
 								{
 									"key": "grantedAmount",
@@ -5543,7 +5543,7 @@
 								{
 									"key": "termStart",
 									"label": "Year from",
-									"format": "date"
+									"formatter": "year"
 								},
 								{
 									"key": "grantedAmount",
