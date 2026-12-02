@@ -215,6 +215,58 @@ class QueueCaseFacts {
 	}//end profileForCaseType()
 
 	/**
+	 * Read the case types of a queue's cases in one request, so scoring finds each row ready.
+	 *
+	 * Scoring asks for each distinct case type once; without this every type was its
+	 * own find. Ids the batch does not answer (a slug, a type this reader cannot see,
+	 * a failed read) keep their own read in caseTypeRow(), exactly as before.
+	 *
+	 * @param object             $objectService OpenRegister ObjectService.
+	 * @param string             $register      Register slug/id.
+	 * @param array<int, string> $caseTypeIds   The case type ids the cases name ('' allowed).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
+	 */
+	public function primeCaseTypes(object $objectService, string $register, array $caseTypeIds): void {
+		$caseTypeSchema = (string)$this->settingsService->getConfigValue('case_type_schema');
+		if ($caseTypeSchema === '') {
+			return;
+		}
+
+		$wanted = [];
+		foreach (array_unique(array_map('strval', $caseTypeIds)) as $id) {
+			if ($id !== '' && array_key_exists($register.'|'.$caseTypeSchema.'|'.$id, $this->caseTypeRows) === false) {
+				$wanted[] = $id;
+			}
+		}
+
+		// One type is one read either way.
+		if (count($wanted) < 2) {
+			return;
+		}
+
+		try {
+			$rows = $this->searchObjectsAsArrays(
+				objectService: $objectService,
+				register: $register,
+				schema: $caseTypeSchema,
+				filters: ['_ids' => $wanted, '_limit' => count($wanted)]
+			);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		foreach ($rows as $row) {
+			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+			if (in_array($id, $wanted, true) === true) {
+				$this->caseTypeRows[$register.'|'.$caseTypeSchema.'|'.$id] = $row;
+			}
+		}
+	}//end primeCaseTypes()
+
+	/**
 	 * A case type row, read once per request.
 	 *
 	 * @param array{objectService: object, register: string, schema: string, id: string} $caseType Where the row lives.

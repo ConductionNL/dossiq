@@ -1083,7 +1083,8 @@ class WorkQueueServiceTest extends TestCase {
 			],
 			$tiers
 		);
-		self::assertSame(['wide', 'gone'], $store->finds['caseType']);
+		// 'wide' comes from the one batched case type read; 'gone', which that read cannot answer, keeps its own find.
+		self::assertSame(['gone'], $store->finds['caseType']);
 		self::assertSame([], array_filter($warnings, static fn (string $w): bool => str_starts_with($w, 'WorkQueue')));
 
 		$warnings = [];
