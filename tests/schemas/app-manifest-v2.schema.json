@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.212.0",
+	"version": "2.217.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -3510,6 +3510,16 @@
 					"type": "string",
 					"description": "Registry handler name that owns the persist for an `open-form` action, replacing the default objectStore.saveObject. Resolved exactly as CnIndexPage resolves its own `createOverride` prop (a kind:'create-override' entry's `.handler`, a function-valued registry entry, or a function in the legacy customComponents map). Needed when the schema requires a field the create form cannot supply on its own — a server-minted foreign key, say — where a straight save would 400."
 				},
+				"layoutFrom": {
+					"type": "object",
+					"description": "open-form: a layout served for the value one field holds, laid over fieldOverrides. Whenever the form's `key` field changes, the registry handler named by `handler` is called with (value, formData) and answers a per-field overrides map (order, section, label, ...) or null. Absent, a null answer or a failed call: the form stays as fieldOverrides built it.",
+					"required": ["key", "handler"],
+					"properties": {
+						"key": { "type": "string", "description": "The field whose value the layout is asked for, e.g. caseType." },
+						"handler": { "type": "string", "description": "Registry handler name (a kind:'handler' entry, a function-valued entry, or a legacy customComponents function)." }
+					},
+					"additionalProperties": false
+				},
 				"includeFields": {
 					"type": "array",
 					"items": { "type": "string" },
@@ -5511,6 +5521,43 @@
 												"minimum": 0,
 												"description": "Same as config.quickFilterMaxVisible."
 											},
+											"quickFilterStyle": {
+												"type": "string",
+												"enum": ["chips", "tabs"],
+												"description": "Same as config.quickFilterStyle (quick-filter-tabs-style)."
+											},
+											"segmentFilters": {
+												"type": ["array", "null"],
+												"items": {
+													"type": "object",
+													"required": ["label"],
+													"properties": {
+														"label": { "type": "string", "minLength": 1 },
+														"filter": { "type": "object" },
+														"default": { "type": "boolean" }
+													}
+												},
+												"description": "A segment switch before the search field: the pressed entry's filter narrows the list together with the quick-filter tab (index-page-segment-switch)."
+											},
+											"segmentFiltersLabel": {
+												"type": "string",
+												"description": "The accessible name of the segment switch."
+											},
+											"filterSelects": {
+												"type": ["array", "null"],
+												"items": {
+													"type": "object",
+													"required": ["field"],
+													"properties": {
+														"field": { "type": "string", "minLength": 1 },
+														"label": { "type": "string" },
+														"allLabel": { "type": "string" },
+														"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" } } } },
+														"source": { "type": "object", "properties": { "register": { "type": "string" }, "schema": { "type": "string" }, "labelField": { "type": "string" }, "filter": { "type": "object" } } }
+													}
+												},
+												"description": "Same as config.filterSelects (index-page-filter-selects)."
+											},
 											"bulkBandAlways": {
 												"type": "boolean",
 												"description": "Same as config.bulkBandAlways: `false` draws the bulk band only once rows are selected while the view is active (DqTeamwachtrij, DqAanMijToegewezen)."
@@ -5572,6 +5619,13 @@
 											"countText": {
 												"type": "string",
 												"description": "Same as config.countText."
+											},
+											"countValues": {
+												"type": "object",
+												"additionalProperties": {
+													"type": "object"
+												},
+												"description": "Same as config.countValues: the named values of the view's own count line, so a view that brings its own countText brings the values it names."
 											},
 											"countSubtitle": {
 												"type": ["string", "null"],
@@ -6410,11 +6464,49 @@
 								}
 							}
 						},
+						"quickFilterStyle": {
+							"type": "string",
+							"enum": ["chips", "tabs"],
+							"default": "chips",
+							"description": "type='index', chips mode: how the quickFilters are drawn. `chips` (the default) as pills; `tabs` as underlined tabs on a hairline, the current one in the primary colour with a 2px indicator and each count in a pill (board frankendesk/DqCases), a tablist in every look. Restyled through the --cn-quick-filter-tab-* CSS variables. Maps to CnIndexPage `quickFilterStyle` (quick-filter-tabs-style)."
+						},
 						"quickFilterMaxVisible": {
 							"type": "integer",
 							"minimum": 0,
 							"default": 0,
 							"description": "type='index', chips mode: how many quickFilters render as pills before the rest move behind one more chip — a `⋯` pill that opens a panel of the hidden lenses, and that wears the label and the active fill of whichever one is on. 0 (the default) renders every lens, which wraps the actions bar onto a second line once a page declares more than a handful. The visible set is the FIRST n entries of quickFilters, so reorder that array to change which lenses stay out. Maps to CnIndexPage `quickFilterMaxVisible`."
+						},
+						"segmentFilters": {
+							"type": ["array", "null"],
+							"items": {
+								"type": "object",
+								"required": ["label"],
+								"properties": {
+									"label": { "type": "string", "minLength": 1 },
+									"filter": { "type": "object" },
+									"default": { "type": "boolean" }
+								}
+							},
+							"description": "type='index': a segment switch before the search field, `[{ label, filter, default? }]`. The pressed entry's filter narrows every fetch after `filter` and before the quick-filter tab, the tab counts count within it, and the route query keeps it as `_segment` (index-page-segment-switch)."
+						},
+						"segmentFiltersLabel": {
+							"type": "string",
+							"description": "type='index': the accessible name of the segment switch, through the app's translate."
+						},
+						"filterSelects": {
+							"type": ["array", "null"],
+							"items": {
+								"type": "object",
+								"required": ["field"],
+								"properties": {
+									"field": { "type": "string", "minLength": 1 },
+									"label": { "type": "string" },
+									"allLabel": { "type": "string" },
+									"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" } } } },
+									"source": { "type": "object", "properties": { "register": { "type": "string" }, "schema": { "type": "string" }, "labelField": { "type": "string" }, "filter": { "type": "object" } } }
+								}
+												},
+							"description": "type='index': selects before the search field, after the segment switch, `[{ field, label?, allLabel?, options?, source? }]`. Each reads '<label>: All'; a choice sets the page filter on its field, All takes it off. Options: the declared ones, else the field's enum, else the records the field references (`source` or the property's $ref) by `labelField` (default title). Absent draws nothing (index-page-filter-selects)."
 						},
 						"actionToggles": {
 							"type": "object",

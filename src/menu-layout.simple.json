@@ -176,6 +176,7 @@
 				"register": "dossiq",
 				"schema": "case",
 				"createOverride": "caseCreateWithDuplicateCheck",
+				"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
@@ -9141,6 +9142,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
