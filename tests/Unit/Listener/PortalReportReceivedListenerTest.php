@@ -59,9 +59,9 @@ class PortalReportReceivedListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->opener = $this->createMock(PortalReportCase::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
-		$resolver = $this->createMock(ObjectSchemaSlugResolver::class);
+		$this->opener = $this->createMock(originalClassName: PortalReportCase::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
 		$resolver->method('resolveFromPayload')->willReturnCallback(
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
@@ -75,7 +75,7 @@ class PortalReportReceivedListenerTest extends TestCase {
 	 */
 	public function testACreatedReportOpensItsCase(): void {
 		$this->opener->expects(self::once())->method('open')->with(
-			self::callback(static fn (array $report): bool => $report['id'] === 'report-1' && $report['caseType'] === 'type-report')
+			self::callback(callback: static fn (array $report): bool => $report['id'] === 'report-1' && $report['caseType'] === 'type-report')
 		)->willReturn('case-1');
 
 		$this->listener->handle(new ObjectCreatedEvent($this->entity(record: ['caseType' => 'type-report'], schema: 'portalReport')));
@@ -110,7 +110,7 @@ class PortalReportReceivedListenerTest extends TestCase {
 	 * @return ObjectEntity The entity.
 	 */
 	private function entity(array $record, string $schema): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'report-1', 'schema' => $schema]], $record));
 
 		return $entity;

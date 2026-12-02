@@ -44,16 +44,16 @@ class PortalReportPackageTest extends TestCase {
 		$declaration = $data['caseType'][PortalReportCase::DECLARATION];
 
 		self::assertSame(
-			['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'integriteit', 'acknowledgementDays' => 7, 'feedbackDays' => 91],
-			$declaration
+			expected: ['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'integriteit', 'acknowledgementDays' => 7, 'feedbackDays' => 91],
+			actual: $declaration
 		);
 
-		$settings = $this->createMock(SettingsService::class);
-		$opener = new PortalReportCase(settingsService: $settings, logger: $this->createMock(LoggerInterface::class));
-		self::assertTrue($opener->declares(caseType: $data['caseType']));
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$opener = new PortalReportCase(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		self::assertTrue(condition: $opener->declares(caseType: $data['caseType']));
 
 		$manifest = json_decode((string)file_get_contents(self::SETTINGS . '/packages/melding-misstand/package.json'), true);
-		self::assertSame('on-request', $manifest['install'], 'an example set is installed on request, never on every install');
+		self::assertSame(expected: 'on-request', actual: $manifest['install'], message: 'an example set is installed on request, never on every install');
 	}//end testTheExampleCaseTypeDeclaresTheReport()
 
 	/**
@@ -66,9 +66,9 @@ class PortalReportPackageTest extends TestCase {
 		$schemas = $fragment['components']['schemas'];
 
 		self::assertSame(
-			['custodianGroup', 'handlerGroup', 'acknowledgementDays', 'feedbackDays'],
-			array_keys($schemas['caseType']['properties'][PortalReportCase::DECLARATION]['properties'])
+			expected: ['custodianGroup', 'handlerGroup', 'acknowledgementDays', 'feedbackDays'],
+			actual: array_keys($schemas['caseType']['properties'][PortalReportCase::DECLARATION]['properties'])
 		);
-		self::assertSame('string', $schemas['case']['properties'][PortalReportCase::REPORT_REF]['type']);
+		self::assertSame(expected: 'string', actual: $schemas['case']['properties'][PortalReportCase::REPORT_REF]['type']);
 	}//end testTheSchemasDeclareTheDeclarationAndTheReference()
 }//end class

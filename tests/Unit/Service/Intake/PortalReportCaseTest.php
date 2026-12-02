@@ -72,7 +72,7 @@ class PortalReportCaseTest extends TestCase {
 		$this->register = new InMemoryRegister();
 		$this->register->seed(schema: 'caseType', uuid: 'type-report', row: self::DECLARING);
 		$this->register->seed(schema: 'caseType', uuid: 'type-ordinary', row: ['title' => 'Omgevingsvergunning']);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -80,8 +80,7 @@ class PortalReportCaseTest extends TestCase {
 	 * @return PortalReportCase
 	 */
 	private function opener(): PortalReportCase {
-		/** @var SettingsService&MockObject $settings */
-		$settings = $this->createMock(SettingsService::class);
+				$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->register);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => [
@@ -109,15 +108,15 @@ class PortalReportCaseTest extends TestCase {
 			'answers' => ['afdeling' => 'Inkoop'],
 		]);
 
-		self::assertNotSame('', $caseId);
+		self::assertNotSame(expected: '', actual: $caseId);
 		$case = $this->register->row(schema: 'case', uuid: $caseId);
-		self::assertSame('report-1', $case['portalReportRef']);
-		self::assertSame('type-report', $case['caseType']);
-		self::assertSame('Melding van een vermoeden van een misstand', $case['title']);
-		self::assertSame('2026-12-02', $case['startDate']);
-		self::assertSame('integriteit', $case['assignedGroup']);
+		self::assertSame(expected: 'report-1', actual: $case['portalReportRef']);
+		self::assertSame(expected: 'type-report', actual: $case['caseType']);
+		self::assertSame(expected: 'Melding van een vermoeden van een misstand', actual: $case['title']);
+		self::assertSame(expected: '2026-12-02', actual: $case['startDate']);
+		self::assertSame(expected: 'integriteit', actual: $case['assignedGroup']);
 		foreach (['requester', 'portalSubject', 'parties', 'contactRef', 'body', 'subject', 'answers'] as $absent) {
-			self::assertArrayNotHasKey($absent, $case, $absent . ' must not reach the case');
+			self::assertArrayNotHasKey(key: $absent, array: $case, message: $absent . ' must not reach the case');
 		}
 	}//end testAReportOpensACaseHoldingTheReferenceOnly()
 
@@ -130,8 +129,8 @@ class PortalReportCaseTest extends TestCase {
 
 		$caseId = $this->opener()->open(report: ['id' => 'report-2', 'caseType' => 'type-ordinary', 'receivedAt' => '2026-12-02']);
 
-		self::assertSame('', $caseId);
-		self::assertSame([], $this->register->all(schema: 'case'));
+		self::assertSame(expected: '', actual: $caseId);
+		self::assertSame(expected: [], actual: $this->register->all(schema: 'case'));
 	}//end testACaseTypeWithoutTheDeclarationIsRefused()
 
 	/**
@@ -144,8 +143,8 @@ class PortalReportCaseTest extends TestCase {
 		$first = $this->opener()->open(report: $report);
 		$second = $this->opener()->open(report: $report);
 
-		self::assertSame($first, $second);
-		self::assertCount(1, $this->register->all(schema: 'case'));
+		self::assertSame(expected: $first, actual: $second);
+		self::assertCount(expectedCount: 1, haystack: $this->register->all(schema: 'case'));
 	}//end testAReportHeardTwiceOpensOneCase()
 
 	/**
@@ -153,9 +152,9 @@ class PortalReportCaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportWithoutReferenceOrCaseTypeOpensNothing(): void {
-		self::assertSame('', $this->opener()->open(report: ['caseType' => 'type-report']));
-		self::assertSame('', $this->opener()->open(report: ['id' => 'report-4']));
-		self::assertSame([], $this->register->all(schema: 'case'));
+		self::assertSame(expected: '', actual: $this->opener()->open(report: ['caseType' => 'type-report']));
+		self::assertSame(expected: '', actual: $this->opener()->open(report: ['id' => 'report-4']));
+		self::assertSame(expected: [], actual: $this->register->all(schema: 'case'));
 	}//end testAReportWithoutReferenceOrCaseTypeOpensNothing()
 
 	/**
@@ -165,10 +164,10 @@ class PortalReportCaseTest extends TestCase {
 	public function testOnlyADeclarationNamingACustodianCounts(): void {
 		$opener = $this->opener();
 
-		self::assertTrue($opener->declares(caseType: self::DECLARING));
-		self::assertFalse($opener->declares(caseType: ['portalReportDeclaration' => ['handlerGroup' => 'integriteit']]));
-		self::assertFalse($opener->declares(caseType: ['portalReportDeclaration' => 'yes']));
-		self::assertFalse($opener->declares(caseType: []));
+		self::assertTrue(condition: $opener->declares(caseType: self::DECLARING));
+		self::assertFalse(condition: $opener->declares(caseType: ['portalReportDeclaration' => ['handlerGroup' => 'integriteit']]));
+		self::assertFalse(condition: $opener->declares(caseType: ['portalReportDeclaration' => 'yes']));
+		self::assertFalse(condition: $opener->declares(caseType: []));
 	}//end testOnlyADeclarationNamingACustodianCounts()
 
 	/**
@@ -176,10 +175,13 @@ class PortalReportCaseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableReceiptLeavesTheStartDateOut(): void {
-		$case = $this->opener()->caseFor(report: ['id' => 'report-5', 'receivedAt' => 'not a date'], caseType: ['id' => 'type-report', 'title' => 'Melding']);
+		$case = $this->opener()->caseFor(
+			report: ['id' => 'report-5', 'receivedAt' => 'not a date'],
+			caseType: ['id' => 'type-report', 'title' => 'Melding']
+		);
 
-		self::assertArrayNotHasKey('startDate', $case);
-		self::assertArrayNotHasKey('assignedGroup', $case);
-		self::assertSame(['caseType' => 'type-report', 'title' => 'Melding', 'portalReportRef' => 'report-5'], $case);
+		self::assertArrayNotHasKey(key: 'startDate', array: $case);
+		self::assertArrayNotHasKey(key: 'assignedGroup', array: $case);
+		self::assertSame(expected: ['caseType' => 'type-report', 'title' => 'Melding', 'portalReportRef' => 'report-5'], actual: $case);
 	}//end testAnUnreadableReceiptLeavesTheStartDateOut()
 }//end class
