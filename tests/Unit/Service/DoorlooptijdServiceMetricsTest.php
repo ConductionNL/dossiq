@@ -186,8 +186,8 @@ class DoorlooptijdServiceMetricsTest extends TestCase {
 
 		$this->assertSame(expected: '2026-11-02', actual: $service->closedOnOrAfter(within: '1m', today: $today));
 		$this->assertSame(expected: '2026-11-02', actual: $service->closedOnOrAfter(within: '30d', today: $today));
-		$this->assertNull($service->closedOnOrAfter(within: null, today: $today));
-		$this->assertNull($service->closedOnOrAfter(within: 'last month', today: $today));
+		$this->assertNull(actual: $service->closedOnOrAfter(within: null, today: $today));
+		$this->assertNull(actual: $service->closedOnOrAfter(within: 'last month', today: $today));
 	}//end testBreakdownWindowCountsBackFromToday()
 
 	/**
