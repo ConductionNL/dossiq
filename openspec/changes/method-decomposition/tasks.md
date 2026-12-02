@@ -3613,3 +3613,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `startsWith()`, `check()` for the direct calls), so each test asserts what it asserted before. New:
         `tests/Unit/Service/ZgwWriteCheckTest` (2: the constructor, and `validate()` taking the check whole on
         contract and class).
+  - [x] 8bo1 The bulk actions build their outcome through an instance (6 class-level StaticAccess suppressions, one
+        left). OpenRegister's `BulkActionResult` has a private constructor and four static named constructors
+        (`applied()`, `skipped()`, `refused()`, `failed()`), so `ReadsCaseObject` and the five actions that use it
+        (`LifecycleCasesAction`, `MoveCaseTypeVersionAction`, `ReassignCasesAction`, `SetCaseAttributeAction`,
+        `TransitionCasesAction`) each carried a StaticAccess suppression. The new `BulkAction/BulkOutcome` is the one
+        place that calls them, each method handing its argument through unchanged; the trait's `outcome()` builds it
+        and every action writes `$this->outcome()->skipped(...)`. No behaviour change, no constructor or coupling
+        change. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 73 (development stood at 78 against a baseline of 77),
+        `.debt-baseline.json` with it. phpmd and phpcs: no finding on `lib/BulkAction`. Characterisation, green on
+        development first and unchanged after: `tests/Unit/BulkAction` (71 tests). Own test: `BulkOutcomeTest` (3: each
+        outcome equals the named constructor's, no static method, and no other `lib/BulkAction` file calls
+        `BulkActionResult::` or carries a StaticAccess suppression).
