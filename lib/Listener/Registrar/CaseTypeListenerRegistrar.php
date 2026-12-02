@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
+use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
@@ -138,6 +139,9 @@ class CaseTypeListenerRegistrar {
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
 			$context->registerEventListener(event: $event, listener: MilestoneDependencyCycleListener::class);
+			// A case carries its case type's portal theme, the field the
+			// portal's theme page reads it by.
+			$context->registerEventListener(event: $event, listener: CasePortalThemeListener::class);
 			$context->registerEventListener(
 				event: $event,
 				listener: CaseInheritedDeadlineListener::class,

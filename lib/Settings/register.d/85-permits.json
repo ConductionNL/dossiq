@@ -493,6 +493,153 @@
         "description": "Het kenteken van uw andere auto.",
         "propertyType": "string",
         "isRequired": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "caseType",
+          "slug": "bezoekersuren-kopen",
+          "version": "1.1.1"
+        },
+        "id": "5e7a1000-0000-4000-a000-000000000003",
+        "uuid": "5e7a1000-0000-4000-a000-000000000003",
+        "identifier": "bezoekersuren-kopen",
+        "title": {
+          "nl": "Bezoekersuren kopen",
+          "en": "Buy visitor hours"
+        },
+        "colour": "blue",
+        "icon": "CardAccountDetailsOutline",
+        "description": "Extra uren voor uw bezoek bij een bezoekersvergunning die u al hebt.",
+        "processingDeadline": "P2W",
+        "confidentiality": "intern",
+        "isDraft": false,
+        "internalOrExternal": "extern",
+        "origin": "indienen",
+        "category": "Vergunningen",
+        "initialStatus": "5e7a1000-0000-4000-a000-000000000301",
+        "portalTheme": "parkeren"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "bezoekersuren-kopen-ontvangen"
+        },
+        "id": "5e7a1000-0000-4000-a000-000000000301",
+        "uuid": "5e7a1000-0000-4000-a000-000000000301",
+        "phase": {
+          "nl": "Ontvangst",
+          "en": "Receipt"
+        },
+        "name": {
+          "nl": "Ontvangen",
+          "en": "Received"
+        },
+        "description": "Uw aanvraag is binnen.",
+        "caseType": "5e7a1000-0000-4000-a000-000000000003",
+        "order": 1,
+        "isFinal": false,
+        "role": "intake",
+        "publicLabel": {
+          "nl": "Ontvangen",
+          "en": "Received"
+        },
+        "publicDescription": "Uw aanvraag is binnen.",
+        "colour": "blue"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "bezoekersuren-kopen-in-behandeling"
+        },
+        "id": "5e7a1000-0000-4000-a000-000000000302",
+        "uuid": "5e7a1000-0000-4000-a000-000000000302",
+        "phase": {
+          "nl": "Beoordeling",
+          "en": "Assessment"
+        },
+        "name": {
+          "nl": "In behandeling",
+          "en": "In progress"
+        },
+        "description": "Wij beoordelen uw aanvraag.",
+        "caseType": "5e7a1000-0000-4000-a000-000000000003",
+        "order": 2,
+        "isFinal": false,
+        "role": "in-progress",
+        "publicLabel": {
+          "nl": "In behandeling",
+          "en": "In progress"
+        },
+        "publicDescription": "Wij beoordelen uw aanvraag.",
+        "colour": "purple"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "bezoekersuren-kopen-afgehandeld"
+        },
+        "id": "5e7a1000-0000-4000-a000-000000000303",
+        "uuid": "5e7a1000-0000-4000-a000-000000000303",
+        "name": {
+          "nl": "Afgehandeld",
+          "en": "Completed"
+        },
+        "description": "Wij hebben op uw aanvraag besloten.",
+        "caseType": "5e7a1000-0000-4000-a000-000000000003",
+        "order": 3,
+        "isFinal": true,
+        "role": "closed",
+        "publicLabel": {
+          "nl": "Afgehandeld",
+          "en": "Completed"
+        },
+        "publicDescription": "Wij hebben op uw aanvraag besloten.",
+        "colour": "green"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "resultType",
+          "slug": "bezoekersuren-kopen-verleend"
+        },
+        "id": "5e7a1000-0000-4000-a000-000000000311",
+        "uuid": "5e7a1000-0000-4000-a000-000000000311",
+        "name": "Verleend",
+        "description": "De uren zijn bij uw bezoekersvergunning gezet.",
+        "caseType": "5e7a1000-0000-4000-a000-000000000003",
+        "archivalAction": "vernietigen",
+        "archivalPeriod": "P1Y"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "resultType",
+          "slug": "bezoekersuren-kopen-geweigerd"
+        },
+        "id": "5e7a1000-0000-4000-a000-000000000312",
+        "uuid": "5e7a1000-0000-4000-a000-000000000312",
+        "name": "Geweigerd",
+        "description": "De uren zijn niet toegekend.",
+        "caseType": "5e7a1000-0000-4000-a000-000000000003",
+        "archivalAction": "vernietigen",
+        "archivalPeriod": "P1Y"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "bezoekersuren-kopen-uren"
+        },
+        "caseType": "5e7a1000-0000-4000-a000-000000000003",
+        "name": "uren",
+        "definition": "Aantal uren",
+        "description": "Hoeveel bezoekersuren u erbij wilt.",
+        "propertyType": "number",
+        "isRequired": true
       }
     ]
   }

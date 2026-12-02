@@ -76,7 +76,8 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 *
 	 * @var string
 	 */
-	public const SHIPPED = '{"createBezwaar": "bezwaar", "createKlacht": "klacht-behandeling", "startWooVerzoekAlgemeen": "woo-verzoek"}';
+	public const SHIPPED = '{"createBezwaar": "bezwaar", "createKlacht": "klacht-behandeling", "startWooVerzoekAlgemeen": "woo-verzoek", '
+		.'"applyParkingPermit": "parkeervergunning-bewoners", "buyVisitorHours": "bezoekersuren-kopen"}';
 
 	/**
 	 * What this request already resolved, by reference.

@@ -119,7 +119,10 @@ class IntakeCaseTypesTest extends TestCase {
 		}
 
 		$shipped = json_decode(IntakeCaseTypes::SHIPPED, true);
-		$this->assertSame(expected: ['createBezwaar', 'createKlacht', 'startWooVerzoekAlgemeen'], actual: array_keys($shipped));
+		$this->assertSame(
+			expected: ['createBezwaar', 'createKlacht', 'startWooVerzoekAlgemeen', 'applyParkingPermit', 'buyVisitorHours'],
+			actual: array_keys(array: $shipped)
+		);
 		foreach ($shipped as $path => $identifier) {
 			$this->assertContains($identifier, $seeded, 'The case type ' . $path . ' opens is seeded.');
 		}

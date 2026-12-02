@@ -680,9 +680,6 @@
                     "kenteken": {
                         "label": "Kenteken"
                     },
-                    "adres": {
-                        "label": "Adres"
-                    },
                     "validFrom": {
                         "label": "Ingegaan op"
                     },
@@ -826,6 +823,227 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     }
+                }
+            },
+            {
+                "id": "parkerenZaken",
+                "register": "dossiq",
+                "schema": "case",
+                "scopeField": "portalSubject",
+                "label": "Mijn zaken over parkeren",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "identifier",
+                    "title",
+                    "caseType",
+                    "status",
+                    "statusPublicLabel",
+                    "statusPublicDescription",
+                    "resultPublicLabel",
+                    "resultPublicDescription",
+                    "startDate",
+                    "endDate",
+                    "deadline",
+                    "portalTurn",
+                    "waitingOnApplicant",
+                    "waitingOn",
+                    "assignedGroupPublicName",
+                    "isFinalStatus",
+                    "receivedAt",
+                    "termStartsAt",
+                    "receivedOutsideWorkingHours",
+                    "wooPublicationUrl",
+                    "termNote",
+                    "legalDecisionDate",
+                    "resultLink",
+                    "plannedDecisionDate",
+                    "portalBranch",
+                    "portalParty"
+                ],
+                "columns": [
+                    {
+                        "field": "identifier",
+                        "label": "Zaaknummer",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Onderwerp",
+                        "render": "text"
+                    },
+                    {
+                        "field": "statusPublicLabel",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "resultPublicLabel",
+                        "label": "Uitkomst",
+                        "render": "text"
+                    },
+                    {
+                        "field": "startDate",
+                        "label": "Gestart op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "deadline",
+                        "label": "Uiterlijk klaar op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "termStartsAt",
+                        "label": "Termijn loopt vanaf",
+                        "render": "date"
+                    },
+                    {
+                        "field": "receivedOutsideWorkingHours",
+                        "label": "Ontvangen buiten kantoortijd",
+                        "render": "boolean"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "identifier",
+                        "assignedGroupPublicName",
+                        "title",
+                        "statusPublicLabel",
+                        "statusPublicDescription",
+                        "resultPublicLabel",
+                        "resultPublicDescription",
+                        "startDate",
+                        "endDate",
+                        "deadline",
+                        "receivedAt",
+                        "termStartsAt",
+                        "receivedOutsideWorkingHours",
+                        "wooPublicationUrl"
+                    ],
+                    "actions": [
+                        "askAboutCase"
+                    ]
+                },
+                "fieldConfigs": {
+                    "assignedGroupPublicName": {
+                        "label": "Behandeld door"
+                    },
+                    "statusPublicDescription": {
+                        "label": "Toelichting op de status"
+                    },
+                    "resultPublicDescription": {
+                        "label": "Toelichting op de uitkomst"
+                    },
+                    "endDate": {
+                        "label": "Einddatum"
+                    },
+                    "receivedAt": {
+                        "label": "Ontvangen op"
+                    },
+                    "wooPublicationUrl": {
+                        "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
+                    }
+                },
+                "timeline": {
+                    "label": "Wat er is gebeurd",
+                    "provider": "caseTimeline"
+                },
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "caseDocuments"
+                },
+                "messages": {
+                    "label": "Berichten",
+                    "provider": "caseMessages"
+                },
+                "steps": {
+                    "label": "Waar staat uw aanvraag?",
+                    "provider": "caseSteps"
+                },
+                "turnField": "portalTurn",
+                "dueField": "deadline",
+                "valueLabels": {
+                    "portalTurn": {
+                        "applicant": "Wacht op u",
+                        "thirdParty": "In behandeling",
+                        "us": "In behandeling"
+                    }
+                },
+                "kind": "cases",
+                "closedField": "isFinalStatus",
+                "rowActions": [
+                    "proposeCaseChange"
+                ],
+                "branchField": "portalBranch",
+                "mandateField": "portalParty",
+                "referenceField": "identifier",
+                "statusLabelField": "statusPublicLabel",
+                "outcome": {
+                    "labelField": "resultPublicLabel",
+                    "descriptionField": "resultPublicDescription"
+                },
+                "caseTypeField": "caseType",
+                "caseTypeSource": {
+                    "register": "dossiq",
+                    "schema": "caseType",
+                    "labelField": "title"
+                },
+                "theme": "parkeren",
+                "filter": {
+                    "portalTheme": "parkeren"
+                }
+            },
+            {
+                "id": "parkerenTaken",
+                "register": "dossiq",
+                "schema": "aanvullingsverzoek",
+                "scopeField": "portalSubject",
+                "label": "Wat moet ik regelen",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "case",
+                    "summary",
+                    "missingItems",
+                    "hersteltermijn",
+                    "state",
+                    "requestedAt"
+                ],
+                "defaultFilters": {
+                    "state": "open"
+                },
+                "caseField": "case",
+                "rowActions": [
+                    "beantwoordVraag"
+                ],
+                "columns": [
+                    {
+                        "field": "summary",
+                        "label": "Wat wij nodig hebben",
+                        "render": "text"
+                    },
+                    {
+                        "field": "hersteltermijn",
+                        "label": "Graag voor",
+                        "render": "date"
+                    },
+                    {
+                        "field": "requestedAt",
+                        "label": "Gevraagd op",
+                        "render": "date"
+                    }
+                ],
+                "theme": "parkeren",
+                "filter": {
+                    "portalTheme": "parkeren"
                 }
             }
         ],
@@ -1916,9 +2134,6 @@
                     "kenteken": {
                         "label": "Kenteken"
                     },
-                    "adres": {
-                        "label": "Adres"
-                    },
                     "validFrom": {
                         "label": "Ingegaan op"
                     },
@@ -2062,6 +2277,227 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     }
+                }
+            },
+            {
+                "id": "parkerenZaken",
+                "register": "dossiq",
+                "schema": "case",
+                "scopeField": "portalSubject",
+                "label": "Mijn zaken over parkeren",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "identifier",
+                    "title",
+                    "caseType",
+                    "status",
+                    "statusPublicLabel",
+                    "statusPublicDescription",
+                    "resultPublicLabel",
+                    "resultPublicDescription",
+                    "startDate",
+                    "endDate",
+                    "deadline",
+                    "portalTurn",
+                    "waitingOnApplicant",
+                    "waitingOn",
+                    "assignedGroupPublicName",
+                    "isFinalStatus",
+                    "receivedAt",
+                    "termStartsAt",
+                    "receivedOutsideWorkingHours",
+                    "wooPublicationUrl",
+                    "termNote",
+                    "legalDecisionDate",
+                    "resultLink",
+                    "plannedDecisionDate",
+                    "portalBranch",
+                    "portalParty"
+                ],
+                "columns": [
+                    {
+                        "field": "identifier",
+                        "label": "Zaaknummer",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Onderwerp",
+                        "render": "text"
+                    },
+                    {
+                        "field": "statusPublicLabel",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "resultPublicLabel",
+                        "label": "Uitkomst",
+                        "render": "text"
+                    },
+                    {
+                        "field": "startDate",
+                        "label": "Gestart op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "deadline",
+                        "label": "Uiterlijk klaar op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "termStartsAt",
+                        "label": "Termijn loopt vanaf",
+                        "render": "date"
+                    },
+                    {
+                        "field": "receivedOutsideWorkingHours",
+                        "label": "Ontvangen buiten kantoortijd",
+                        "render": "boolean"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "identifier",
+                        "assignedGroupPublicName",
+                        "title",
+                        "statusPublicLabel",
+                        "statusPublicDescription",
+                        "resultPublicLabel",
+                        "resultPublicDescription",
+                        "startDate",
+                        "endDate",
+                        "deadline",
+                        "receivedAt",
+                        "termStartsAt",
+                        "receivedOutsideWorkingHours",
+                        "wooPublicationUrl"
+                    ],
+                    "actions": [
+                        "askAboutCase"
+                    ]
+                },
+                "fieldConfigs": {
+                    "assignedGroupPublicName": {
+                        "label": "Behandeld door"
+                    },
+                    "statusPublicDescription": {
+                        "label": "Toelichting op de status"
+                    },
+                    "resultPublicDescription": {
+                        "label": "Toelichting op de uitkomst"
+                    },
+                    "endDate": {
+                        "label": "Einddatum"
+                    },
+                    "receivedAt": {
+                        "label": "Ontvangen op"
+                    },
+                    "wooPublicationUrl": {
+                        "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
+                    }
+                },
+                "timeline": {
+                    "label": "Wat er is gebeurd",
+                    "provider": "caseTimeline"
+                },
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "caseDocuments"
+                },
+                "messages": {
+                    "label": "Berichten",
+                    "provider": "caseMessages"
+                },
+                "steps": {
+                    "label": "Waar staat uw aanvraag?",
+                    "provider": "caseSteps"
+                },
+                "turnField": "portalTurn",
+                "dueField": "deadline",
+                "valueLabels": {
+                    "portalTurn": {
+                        "applicant": "Wacht op u",
+                        "thirdParty": "In behandeling",
+                        "us": "In behandeling"
+                    }
+                },
+                "kind": "cases",
+                "closedField": "isFinalStatus",
+                "rowActions": [
+                    "proposeCaseChange"
+                ],
+                "branchField": "portalBranch",
+                "mandateField": "portalParty",
+                "referenceField": "identifier",
+                "statusLabelField": "statusPublicLabel",
+                "outcome": {
+                    "labelField": "resultPublicLabel",
+                    "descriptionField": "resultPublicDescription"
+                },
+                "caseTypeField": "caseType",
+                "caseTypeSource": {
+                    "register": "dossiq",
+                    "schema": "caseType",
+                    "labelField": "title"
+                },
+                "theme": "parkeren",
+                "filter": {
+                    "portalTheme": "parkeren"
+                }
+            },
+            {
+                "id": "parkerenTaken",
+                "register": "dossiq",
+                "schema": "aanvullingsverzoek",
+                "scopeField": "portalSubject",
+                "label": "Wat moet ik regelen",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "case",
+                    "summary",
+                    "missingItems",
+                    "hersteltermijn",
+                    "state",
+                    "requestedAt"
+                ],
+                "defaultFilters": {
+                    "state": "open"
+                },
+                "caseField": "case",
+                "rowActions": [
+                    "beantwoordVraag"
+                ],
+                "columns": [
+                    {
+                        "field": "summary",
+                        "label": "Wat wij nodig hebben",
+                        "render": "text"
+                    },
+                    {
+                        "field": "hersteltermijn",
+                        "label": "Graag voor",
+                        "render": "date"
+                    },
+                    {
+                        "field": "requestedAt",
+                        "label": "Gevraagd op",
+                        "render": "date"
+                    }
+                ],
+                "theme": "parkeren",
+                "filter": {
+                    "portalTheme": "parkeren"
                 }
             }
         ],
@@ -3152,9 +3588,6 @@
                     "kenteken": {
                         "label": "Kenteken"
                     },
-                    "adres": {
-                        "label": "Adres"
-                    },
                     "validFrom": {
                         "label": "Ingegaan op"
                     },
@@ -3298,6 +3731,227 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     }
+                }
+            },
+            {
+                "id": "parkerenZaken",
+                "register": "dossiq",
+                "schema": "case",
+                "scopeField": "portalSubject",
+                "label": "Mijn zaken over parkeren",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "identifier",
+                    "title",
+                    "caseType",
+                    "status",
+                    "statusPublicLabel",
+                    "statusPublicDescription",
+                    "resultPublicLabel",
+                    "resultPublicDescription",
+                    "startDate",
+                    "endDate",
+                    "deadline",
+                    "portalTurn",
+                    "waitingOnApplicant",
+                    "waitingOn",
+                    "assignedGroupPublicName",
+                    "isFinalStatus",
+                    "receivedAt",
+                    "termStartsAt",
+                    "receivedOutsideWorkingHours",
+                    "wooPublicationUrl",
+                    "termNote",
+                    "legalDecisionDate",
+                    "resultLink",
+                    "plannedDecisionDate",
+                    "portalBranch",
+                    "portalParty"
+                ],
+                "columns": [
+                    {
+                        "field": "identifier",
+                        "label": "Zaaknummer",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Onderwerp",
+                        "render": "text"
+                    },
+                    {
+                        "field": "statusPublicLabel",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "resultPublicLabel",
+                        "label": "Uitkomst",
+                        "render": "text"
+                    },
+                    {
+                        "field": "startDate",
+                        "label": "Gestart op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "deadline",
+                        "label": "Uiterlijk klaar op",
+                        "render": "date"
+                    },
+                    {
+                        "field": "termStartsAt",
+                        "label": "Termijn loopt vanaf",
+                        "render": "date"
+                    },
+                    {
+                        "field": "receivedOutsideWorkingHours",
+                        "label": "Ontvangen buiten kantoortijd",
+                        "render": "boolean"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "identifier",
+                        "assignedGroupPublicName",
+                        "title",
+                        "statusPublicLabel",
+                        "statusPublicDescription",
+                        "resultPublicLabel",
+                        "resultPublicDescription",
+                        "startDate",
+                        "endDate",
+                        "deadline",
+                        "receivedAt",
+                        "termStartsAt",
+                        "receivedOutsideWorkingHours",
+                        "wooPublicationUrl"
+                    ],
+                    "actions": [
+                        "askAboutCase"
+                    ]
+                },
+                "fieldConfigs": {
+                    "assignedGroupPublicName": {
+                        "label": "Behandeld door"
+                    },
+                    "statusPublicDescription": {
+                        "label": "Toelichting op de status"
+                    },
+                    "resultPublicDescription": {
+                        "label": "Toelichting op de uitkomst"
+                    },
+                    "endDate": {
+                        "label": "Einddatum"
+                    },
+                    "receivedAt": {
+                        "label": "Ontvangen op"
+                    },
+                    "wooPublicationUrl": {
+                        "label": "Gepubliceerd besluit"
+                    },
+                    "portalTurn": {
+                        "valueLabels": {
+                            "applicant": "Wacht op u",
+                            "thirdParty": "In behandeling",
+                            "us": "In behandeling"
+                        }
+                    }
+                },
+                "timeline": {
+                    "label": "Wat er is gebeurd",
+                    "provider": "caseTimeline"
+                },
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "caseDocuments"
+                },
+                "messages": {
+                    "label": "Berichten",
+                    "provider": "caseMessages"
+                },
+                "steps": {
+                    "label": "Waar staat uw aanvraag?",
+                    "provider": "caseSteps"
+                },
+                "turnField": "portalTurn",
+                "dueField": "deadline",
+                "valueLabels": {
+                    "portalTurn": {
+                        "applicant": "Wacht op u",
+                        "thirdParty": "In behandeling",
+                        "us": "In behandeling"
+                    }
+                },
+                "kind": "cases",
+                "closedField": "isFinalStatus",
+                "rowActions": [
+                    "proposeCaseChange"
+                ],
+                "branchField": "portalBranch",
+                "mandateField": "portalParty",
+                "referenceField": "identifier",
+                "statusLabelField": "statusPublicLabel",
+                "outcome": {
+                    "labelField": "resultPublicLabel",
+                    "descriptionField": "resultPublicDescription"
+                },
+                "caseTypeField": "caseType",
+                "caseTypeSource": {
+                    "register": "dossiq",
+                    "schema": "caseType",
+                    "labelField": "title"
+                },
+                "theme": "parkeren",
+                "filter": {
+                    "portalTheme": "parkeren"
+                }
+            },
+            {
+                "id": "parkerenTaken",
+                "register": "dossiq",
+                "schema": "aanvullingsverzoek",
+                "scopeField": "portalSubject",
+                "label": "Wat moet ik regelen",
+                "listable": true,
+                "minTrust": "low",
+                "fields": [
+                    "case",
+                    "summary",
+                    "missingItems",
+                    "hersteltermijn",
+                    "state",
+                    "requestedAt"
+                ],
+                "defaultFilters": {
+                    "state": "open"
+                },
+                "caseField": "case",
+                "rowActions": [
+                    "beantwoordVraag"
+                ],
+                "columns": [
+                    {
+                        "field": "summary",
+                        "label": "Wat wij nodig hebben",
+                        "render": "text"
+                    },
+                    {
+                        "field": "hersteltermijn",
+                        "label": "Graag voor",
+                        "render": "date"
+                    },
+                    {
+                        "field": "requestedAt",
+                        "label": "Gevraagd op",
+                        "render": "date"
+                    }
+                ],
+                "theme": "parkeren",
+                "filter": {
+                    "portalTheme": "parkeren"
                 }
             }
         ],

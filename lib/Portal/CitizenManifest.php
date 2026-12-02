@@ -277,6 +277,8 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->requestsCollection(),
 			$this->permitCollection(),
 			(new SharedCaseCollection())->declaration(),
+			// The cases and requests per theme page (portal-parking-theme-collections).
+			...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
 		];
 	}//end collections()
 
@@ -363,7 +365,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'listable' => true,
 			'minTrust' => 'low',
 			'kind' => 'products',
-			'theme' => 'parkeren',
+			'theme' => PortalThemes::PARKING,
 			'fields' => ['title', 'kind', 'theme', 'validFrom', 'validUntil', 'status', 'kenteken', 'adres'],
 			'titleField' => 'title',
 			'validFromField' => 'validFrom',
@@ -371,7 +373,8 @@ class CitizenManifest implements CitizenManifestInterface {
 			'metaFields' => ['kenteken', 'adres', 'validFrom'],
 			'fieldConfigs' => [
 				'kenteken' => ['label' => 'Kenteken'],
-				'adres' => ['label' => 'Adres'],
+				// The address stands in the meta line without a label, as
+				// board ThemeOverview writes it.
 				'validFrom' => ['label' => 'Ingegaan op'],
 				'validUntil' => ['label' => 'Geldig tot en met'],
 			],
@@ -398,7 +401,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'endpoint' => '/index.php/apps/dossiq/api/portal/vergunning/kenteken',
 			'method' => 'POST',
 			'rowField' => 'permitId',
-			'theme' => 'parkeren',
+			'theme' => PortalThemes::PARKING,
 			'when' => ['field' => 'kind', 'op' => 'eq', 'value' => 'parkeren-bewoner'],
 			'minTrust' => 'low',
 			'fields' => ['permitId', 'nieuwKenteken'],
@@ -500,6 +503,8 @@ class CitizenManifest implements CitizenManifestInterface {
 			$this->answerQuestionAction(),
 			$this->payFeeAction(),
 			$this->feeStatusAction(),
+			// What a resident can start from a theme page (portal-parking-theme-collections).
+			...(new PortalThemes())->actions(caseTypes: $this->caseTypes, filing: $this->residentCaseFiling()),
 		];
 
 		// A filing whose case type is unknown on this instance is not offered:

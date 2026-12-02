@@ -1,0 +1,41 @@
+{
+  "_note": "portal-parking-theme-collections. The portal groups a resident's cases and requests by life domain on a theme page (portaliq life-domain-theme-pages). A case type names its theme; dossiq copies it onto every case of that type on each save, and onto each request for completion from its case, because the portal reads a collection by one field on the row it reads and cannot follow caseType or case to find it. A case type that issues a permit already names the theme in issuesPermit.theme, which counts when portalTheme is empty.",
+  "components": {
+    "schemas": {
+      "caseType": {
+        "properties": {
+          "portalTheme": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Portal theme",
+            "description": "The life domain the cases of this type belong to on the portal, as the slug of one of the portal's themes, for example parkeren. Empty: the cases show on no theme page, unless the type issues a permit that names a theme."
+          }
+        }
+      },
+      "case": {
+        "properties": {
+          "portalTheme": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Portal theme",
+            "description": "The life domain of the case on the portal: its case type's portal theme. Set by dossiq on every save of the case, not by hand.",
+            "visible": false,
+            "facetable": true
+          }
+        }
+      },
+      "aanvullingsverzoek": {
+        "properties": {
+          "portalTheme": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Portal theme",
+            "description": "The life domain of the case this request belongs to, copied from the case when the request is written, so the portal lists it on that theme page. Nobody fills this in by hand.",
+            "visible": false,
+            "facetable": true
+          }
+        }
+      }
+    }
+  }
+}
