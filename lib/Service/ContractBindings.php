@@ -89,6 +89,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseCollaborationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCompletenessInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseConversationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCopyServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\RelatedCaseStarterInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyQueryInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
@@ -910,6 +911,7 @@ final class ContractBindings {
 		CaseCompletenessInterface::class => CaseCompleteness::class,
 		CaseConversationServiceInterface::class => CaseConversationService::class,
 		CaseCopyServiceInterface::class => CaseCopyService::class,
+		RelatedCaseStarterInterface::class => RelatedCaseStarter::class,
 		CaseCustodyChainInterface::class => CaseCustodyChain::class,
 		CaseCustodyQueryInterface::class => CaseCustodyQuery::class,
 		CaseDateNormaliserInterface::class => CaseDateNormaliser::class,

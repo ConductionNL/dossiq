@@ -96,3 +96,33 @@ and mark the case (`sessionMinutesAt`, REQ-CMP-CT-05).
 - **GIVEN** a complaint in Hoorgesprek with its hearing planned
 - **WHEN** the handler records the minutes from the case
 - **THEN** the session is held, and "Leg het verslag van het hoorgesprek vast" ticks on the case's card
+
+### Requirement: A case escalates to a case of another type and goes on (REQ-CMP-CT-07)
+
+A case whose type lists `side-related-cases` in `sideCards` (the complaint type; board DqComplaints
+"Gerelateerd") MUST list its related cases with number, case type and status, and offer "Escalate to a case".
+`POST /api/cases/{caseId}/related-case` MUST start a case of the chosen type at its initial status, carrying
+only the source's description, link it on both cases as `vervolg`, and leave the source's status alone.
+
+#### Scenario: A complaint is escalated to an internal investigation
+@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php and tests/Unit/Service/CaseCopyServiceTest.php; checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek
+- **WHEN** the handler escalates it to a case of the type "Intern onderzoek"
+- **THEN** a new Intern onderzoek case is open, linked to the complaint
+- **AND** the complaint's Gerelateerd card lists it, and the complaint is still in Hoorgesprek
+
+#### Scenario: Only a handler who may change the case escalates it
+@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
+- **GIVEN** a user who may read the complaint but not change it
+- **WHEN** they post an escalation
+- **THEN** the answer is 403 and no case is written
+
+#### Scenario: An unknown case type is refused
+@e2e exclude PHPUnit tests/Unit/Service/CaseCopyServiceTest.php
+- **WHEN** the escalation names a case type that does not resolve
+- **THEN** the answer is 404 with code `case_type_not_found` and no case is written
+
+#### Scenario: A refused link leaves the new case standing
+@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
+- **WHEN** the new case is written but the link is refused
+- **THEN** the answer carries the new case with `linked: false`

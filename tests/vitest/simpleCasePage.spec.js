@@ -822,8 +822,11 @@ describe('the header and the side column', () => {
 		// the register does not hold.
 		// The special-category warnings are gated on the case type itself
 		// (caseSpecialDataNotice.spec.js), not on records linked to the case,
-		// and so is the case history card those case types show.
-		const gated = simple.sideColumn.filter((card) => typeof card === 'object' && card.visibleWhen && card.type !== 'banner' && card.type !== 'audit-trail')
+		// and so is the case history card those case types show. A card a case
+		// type names in its own sideCards (Related, complaintSideColumnBoard.spec.js)
+		// is gated on that list, not on a category.
+		const listedByType = (card) => card.visibleWhen.field === '@context.caseType.sideCards'
+		const gated = simple.sideColumn.filter((card) => typeof card === 'object' && card.visibleWhen && card.type !== 'banner' && card.type !== 'audit-trail' && !listedByType(card))
 		expect(gated.map((card) => card.id)).toEqual([
 			'side-enforcement',
 			'side-objection-appeal',

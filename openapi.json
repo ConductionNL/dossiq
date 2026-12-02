@@ -11557,6 +11557,54 @@
                 }
             }
         },
+        "/cases/{caseId}/related-case": {
+            "post": {
+                "operationId": "case-relation-start",
+                "summary": "Start a case of another case type from this one, linked as its follow-up",
+                "description": "Escalate a case: start a case of the chosen case type at its initial status, carrying only this case's description, and link the two on both cases as `vervolg`. This case keeps its status. Expects JSON body `{ caseType, title? }`. Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()` on this case, before anything is written. When the link is refused the new case stands and `linked` is false. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-relation"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case it starts from.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new case, with `linked`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/relations/{targetId}/{natureRelationship}": {
             "delete": {
                 "operationId": "case-relation-destroy",

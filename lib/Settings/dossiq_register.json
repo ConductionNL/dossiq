@@ -13132,7 +13132,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.7.0",
+                    "version": "1.8.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13310,7 +13310,7 @@
                     }
                   }
                 },
-                "sideCards": ["case-tile-deadline", "side-social-people"],
+                "sideCards": ["case-tile-deadline", "side-social-people", "side-related-cases"],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
                 "findingVerdicts": [
