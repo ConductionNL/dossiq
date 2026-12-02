@@ -182,7 +182,7 @@ final class MailMessageCalls {
 	 *
 	 * @throws Throwable When Mail cannot find or read the message.
 	 *
-	 * @spec openspec/changes/file-a-mail-on-an-existing-case/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function connected(ThreadingLookup $call, Closure $clientFactory, array $wanted): ?array {
 		return (new ConnectedMessageReader())->read(call: $call, clientFactory: $clientFactory, wanted: $wanted);
