@@ -108,7 +108,7 @@ class DisclosureSearchPlans implements DisclosureSearchPlansInterface {
 	 *
 	 * @return array<string, mixed>|null The plan row.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function planOfCase(string $caseId): ?array {
 		return ($this->access->recordsOf(schemaKey: self::PLAN_SCHEMA, caseField: 'case', caseId: $caseId)[0] ?? null);

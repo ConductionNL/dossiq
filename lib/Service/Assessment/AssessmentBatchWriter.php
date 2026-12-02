@@ -101,7 +101,7 @@ final class AssessmentBatchWriter {
 	 * @throws RuntimeException If OpenRegister is unavailable or the schema is not configured.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function write(string $caseId, array $assessments, string $userId): array {

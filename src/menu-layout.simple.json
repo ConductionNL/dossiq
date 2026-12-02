@@ -176,6 +176,7 @@
 				"register": "dossiq",
 				"schema": "case",
 				"createOverride": "caseCreateWithDuplicateCheck",
+				"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
@@ -3186,6 +3187,14 @@
 								"url": "/apps/dossiq/api/cases/@objectId/email-templates/{templateId}/draft",
 								"blankTemplateId": "blank",
 								"blankButton": true
+							},
+							"attachments": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/files",
+								"responsePath": "results",
+								"labelField": "title",
+								"idField": "id",
+								"label": "Attach case documents",
+								"emptyText": "This case has no documents yet"
 							},
 							"closedWhen": {
 								"field": "endDate",
@@ -9133,6 +9142,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {

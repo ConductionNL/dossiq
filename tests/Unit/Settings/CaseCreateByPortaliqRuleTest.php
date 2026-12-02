@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+ * @spec openspec/specs/woo-request-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @coversNothing
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+ * @spec openspec/specs/woo-request-intake/spec.md
  */
 class CaseCreateByPortaliqRuleTest extends TestCase {
 
