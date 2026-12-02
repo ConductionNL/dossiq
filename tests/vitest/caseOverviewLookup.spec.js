@@ -5,7 +5,7 @@
  * An overview card that looks the case up in another register: the query it
  * sends, and what it shows for found, not found, unknown and still reading.
  *
- * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  */
 import fs from 'fs'
 import path from 'path'

@@ -133,7 +133,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
 		 */
 		lookupKey() {
 			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
@@ -163,7 +163,7 @@ export default {
 			 *
 			 * @return {void}
 			 *
-			 * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+			 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
 			 */
 			handler() {
 				this.loadLookups()
@@ -255,7 +255,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when every lookup is read.
 		 *
-		 * @spec openspec/changes/case-overview-register-lookup/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
 		 */
 		async loadLookups() {
 			const key = this.lookupKey
