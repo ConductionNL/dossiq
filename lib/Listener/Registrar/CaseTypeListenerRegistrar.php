@@ -35,6 +35,7 @@ use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
+use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -134,6 +135,9 @@ class CaseTypeListenerRegistrar {
 			// A withdrawal the portal offers must be one the workflow can
 			// write, so the save that declares it is the one refused.
 			$context->registerEventListener(event: $event, listener: CaseTypePortalWithdrawalListener::class);
+			// A status action named by role or name gets its status uuid key,
+			// the key the portal reads.
+			$context->registerEventListener(event: $event, listener: CaseTypeStatusActionKeysListener::class);
 			// The same shape one level down: a milestone whose `dependsOn`
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
