@@ -151,7 +151,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../styles/_editorForm.scss' as editor;
+@use '../styles/editorForm.scss' as editor;
 
 .add-assignment {
 	min-width: 420px;
