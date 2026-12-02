@@ -5,7 +5,7 @@
 The organisation page SHALL offer "Create account" when portaliq answers `available` on
 `GET /apps/portaliq/api/accounts/for-object`, and SHALL NOT draw it otherwise. The action SHALL
 post the organisation (`register` `dossiq`, `schema` `kvkCompany`, its id), the typed e-mail
-address and contact name, audience `supplier` and `claimFields {kvkNumber: kvkNumber}` to
+address and contact name and `claimFields {kvkNumber: kvkNumber}`, naming no audience (the portal's business audience applies), to
 `POST /apps/portaliq/api/accounts/for-object`, and SHALL show portaliq's `message`.
 
 #### Scenario: A deployment that names a portal

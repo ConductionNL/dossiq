@@ -3655,6 +3655,44 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
         `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
         file no UnusedFormalParameter suppression).
+  - [x] 8sr1 The case search builds its result through an instance (the class-level StaticAccess suppression on
+        `Search/CaseSearchProvider` moves to a funnel). Nextcloud's `SearchResult` has a private constructor and static
+        named constructors (`complete()`, `paginated()`), so the provider carried a class-level StaticAccess
+        suppression. The new `Search/SearchOutcome` is the one place that calls them, each method handing its arguments
+        through unchanged, as 8so1's `SetupOutcome` does for the setup checks; `search()` builds it inline, so no
+        constructor or container change. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/` stays at 46 (one
+        moved, the provider is free of it). phpmd and phpcs: no finding on `lib/Search`. Characterisation:
+        `CaseSearchProviderTest`, green before and unchanged after. Own test: `tests/Unit/Search/SearchOutcomeTest` (3:
+        each result serialises as the named constructor's, no static method, and no other `lib/` file calls
+        `SearchResult::complete/paginated`); putting `SearchResult::complete()` back in the provider turns it red
+        (checked).
+  - [x] 8so1 The setup checks build their result through an instance (2 StaticAccess suppressions, 1 left on the funnel).
+        Nextcloud's `SetupResult` has a private constructor and static named constructors, so
+        `SetupCheck/BackgroundServiceAccountCheck::run()` and `SetupCheck/DsoIntakeCheck::run()` each carried a
+        StaticAccess suppression. The new `SetupCheck/SetupOutcome` (`success()`, `warning()`, the two the checks use)
+        is the one place that calls them, each handing its sentence through unchanged, as 8bo1's `BulkOutcome` does
+        for the bulk actions. Each check builds it inline at the top of `run()`, so no constructor or container
+        changes; severities and sentences are unchanged. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/`
+        78 to 77 (development had drifted one above the baseline of 77, so this brings it back to the baseline;
+        `.debt-baseline.json` unchanged). phpmd (both rulesets), phpcs and phpstan: no finding on the three files.
+        Characterisation: `BackgroundServiceAccountCheckTest` and `DsoIntakeCheckTest` (20: every severity with its
+        exact sentence), green before and unchanged after but for one `@uses` line each. Own test:
+        `tests/Unit/SetupCheck/SetupOutcomeTest` (3: each result is Nextcloud's own, no static method, and no other
+        file in `lib/SetupCheck` calls `SetupResult::` or carries StaticAccess); putting one `SetupResult::warning()`
+        back in the DSO check turns it red (checked).
+  - [x] 8rd1 The recycle window and the retention clocks read a day through the function form (2 StaticAccess
+        suppressions). `Recycle/DeletionWindowReader::endsOn()` and `Recycle/RetentionClocks::date()` called
+        `DateTimeImmutable::createFromFormat('!Y-m-d', ...)` statically for its false-instead-of-throw answer; both now
+        call `date_create_immutable_from_format()`, its function form with the same answers, as
+        `Email/MessageThreadReader::date()` already does. No new class, no constructor change, no behaviour change; the
+        unreadable-date warning and the null answers stay. `@SuppressWarnings(PHPMD.*)` in `lib/` 78 to 76
+        (development had drifted one above the baseline of 77), `.debt-baseline.json` phpmd 76. phpmd (both
+        rulesets), phpcs and phpstan: no finding on the two files. Characterisation, green on the old code first (own
+        commit): `RetentionClocksTest::testTheEndDateIsReadAsTheDayItStartsWith` (a full timestamp counts from its
+        own day, blanks around the date are trimmed, `gisteren`, `31-01-2023`, blank and absent read no date), beside
+        `DeletionWindowFromMarkerTest` (the unreadable `soon` warned about) and the rest of `tests/Unit/Service/Recycle`
+        (68 tests in all), unchanged and green after. Reading the whole value instead of its first ten characters
+        turns the new test red (checked).
   - [x] 8lg1 The bezwaar lifecycle guards build their verdict through an instance (3 StaticAccess suppressions, 1 left
         on the funnel). OpenRegister's `GuardResult` has a private constructor and two static named constructors
         (`allow()`, `deny()`), so `Lifecycle/BezwaarDeadlineGuard` (`check()` and `beforeDeadline()`) and

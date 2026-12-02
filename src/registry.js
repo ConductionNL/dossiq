@@ -139,6 +139,7 @@ const GrantRecoverDialog = lazyComponent(() => import('./dialogs/GrantRecoverDia
 const GrantPayAdvanceDialog = lazyComponent(() => import('./dialogs/GrantPayAdvanceDialog.vue'), 'GrantPayAdvanceDialog')
 const RecordFindingDialog = lazyComponent(() => import('./dialogs/RecordFindingDialog.vue'), 'RecordFindingDialog')
 const SessionScheduleDialog = lazyComponent(() => import('./dialogs/SessionScheduleDialog.vue'), 'SessionScheduleDialog')
+const SessionMinutesDialog = lazyComponent(() => import('./dialogs/SessionMinutesDialog.vue'), 'SessionMinutesDialog')
 const AwardProposeDialog = lazyComponent(() => import('./dialogs/AwardProposeDialog.vue'), 'AwardProposeDialog')
 const AssessmentDecisionDialog = lazyComponent(() => import('./dialogs/AssessmentDecisionDialog.vue'), 'AssessmentDecisionDialog')
 const BerichtenboxComposeDialog = lazyComponent(() => import('./dialogs/BerichtenboxComposeDialog.vue'), 'BerichtenboxComposeDialog')
@@ -517,6 +518,13 @@ const registry = {
 		component: SessionScheduleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.",
+	},
+	// @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	SessionMinutesDialog: {
+		kind: 'modal',
+		component: SessionMinutesDialog,
+		propsSchema: {},
+		_note: "CaseDetail `session-minutes` header action (complaints-are-a-case-type 4.2, board DqComplaints 'Verslag vastleggen'). Reads the case's sessions (GET /api/cases/{caseId}/sessions), offers those without minutes, and posts the minutes to POST /api/cases/{caseId}/sessions/{sessionId}/minutes; the server closes the session as held and marks the case (sessionMinutesAt) so its checklist ticks the step.",
 	},
 	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
 	AwardProposeDialog: {

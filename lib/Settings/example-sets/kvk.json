@@ -767,6 +767,34 @@
 						"name": "bezoekadresAfschermen"
 					}
 				},
+				"veld-bezoekadresStraat": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresStraat"
+					}
+				},
+				"veld-bezoekadresHuisnummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresHuisnummer"
+					}
+				},
+				"veld-bezoekadresPostcode": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresPostcode"
+					}
+				},
+				"veld-bezoekadresPlaats": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresPlaats"
+					}
+				},
 				"veld-inschrijfvergoeding": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -885,6 +913,26 @@
 						"propertyDefinition": "{{lookup:veld-bezoekadresAfschermen}}",
 						"name": "bezoekadresAfschermen",
 						"value": "nee"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresStraat}}",
+						"name": "bezoekadresStraat",
+						"value": "{{cast:goudenkorst.address.street}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresHuisnummer}}",
+						"name": "bezoekadresHuisnummer",
+						"value": "{{cast:goudenkorst.address.number}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresPostcode}}",
+						"name": "bezoekadresPostcode",
+						"value": "{{cast:goudenkorst.address.postcode}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresPlaats}}",
+						"name": "bezoekadresPlaats",
+						"value": "{{cast:goudenkorst.address.city}}"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",

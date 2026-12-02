@@ -53,6 +53,7 @@ final class SessionDefinition {
 	 */
 	public const DEFAULT_STATUSES = [
 		'planned'   => 'planned',
+		'invited'   => 'uitgenodigd',
 		'waived'    => 'afgezien',
 		'executed'  => 'executed',
 		'cancelled' => 'cancelled',
@@ -176,6 +177,29 @@ final class SessionDefinition {
 	public function status(string $step): string {
 		return ($this->statuses[$step] ?? self::DEFAULT_STATUSES[$step] ?? $step);
 	}//end status()
+
+	/**
+	 * The status a stored session must pass through before it is held, or null when none.
+	 *
+	 * The session lifecycle moves a session to held only once it was invited,
+	 * so a session still at its planned status is invited first. A case type
+	 * that names its planned and invited steps the same needs no extra move.
+	 *
+	 * @param array<string, mixed> $session The stored session.
+	 *
+	 * @return string|null The invited status, or null.
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	public function statusBeforeHeld(array $session): ?string {
+		$planned = $this->status(step: 'planned');
+		$invited = $this->status(step: 'invited');
+		if (($session['status'] ?? null) !== $planned || $invited === $planned) {
+			return null;
+		}
+
+		return $invited;
+	}//end statusBeforeHeld()
 
 	/**
 	 * The rules a session of this definition is held to.

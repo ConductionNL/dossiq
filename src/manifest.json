@@ -7044,6 +7044,28 @@
 						}
 					},
 					{
+						"id": "session-minutes",
+						"type": "open-modal",
+						"label": "Record minutes",
+						"icon": "FileDocumentEditOutline",
+						"target": "SessionMinutesDialog",
+						"props": {
+							"caseId": "@objectId"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "sessionPlannedFor",
+									"op": "notEmpty"
+								},
+								{
+									"field": "@self.archived",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
 						"id": "log-contact",
 						"type": "open-modal",
 						"label": "Record contact",
@@ -17311,7 +17333,7 @@
 					},
 					{
 						"id": "create-portal-account",
-						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new.",
+						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads.",
 						"type": "open-modal",
 						"target": "CnActionDialog",
 						"label": "Create account",
@@ -17343,7 +17365,6 @@
 											"register": "dossiq",
 											"schema": "kvkCompany",
 											"objectId": "{objectId}",
-											"audience": "supplier",
 											"claimFields": { "kvkNumber": "kvkNumber" }
 										},
 										"answerPath": "message",
