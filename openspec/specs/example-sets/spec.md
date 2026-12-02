@@ -1,6 +1,6 @@
 # example-sets Specification
 
-**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_
+**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_, [kvk-lead-time-closed-cases](../../changes/archive/2026-12-02-kvk-lead-time-closed-cases/) _(archived 2026-12-02)_
 
 ## Purpose
 
@@ -127,3 +127,17 @@ Inschrijvingen vandaag and Termijn deze week, and MUST put both, in that order, 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne Verhoeven opens Termijn deze week
 - THEN the list holds her open cases whose deadline falls from today up to seven days ahead
+
+### Requirement: The kvk team closed cases in the past month across the board's case types
+
+The kvk example set MUST hold closed cases of team registratie Utrecht that ended within 30 days before install,
+for at least these case types: Inschrijving eenmanszaak, Wijziging ondernemingsgegevens, Uitschrijving, Functionaris,
+Inschrijving bv of nv, UBO-opgave and Inschrijving buitenlandse rechtspersoon. Those cases MUST NOT change the 42
+open cases or how they are spread over the team.
+
+#### Scenario: the team lead reads the lead time per case type
+
+- GIVEN the kvk example set is installed
+- WHEN ruud.hofstede opens Mijn team
+- THEN "Doorlooptijd per zaaktype" shows a bar for each of those case types, at about 1 to 7 working days
+- AND no bar for Deponering jaarrekening
