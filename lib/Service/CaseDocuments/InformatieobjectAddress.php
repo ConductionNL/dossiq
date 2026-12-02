@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IURLGenerator;
 /**
  * An informatieobject's OpenRegister address, ending in its id.
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class InformatieobjectAddress {
 
@@ -56,7 +56,7 @@ class InformatieobjectAddress {
 	 *
 	 * @return string The address, or '' for an empty id.
 	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function forId(string $id): string {
 		if ($id === '') {

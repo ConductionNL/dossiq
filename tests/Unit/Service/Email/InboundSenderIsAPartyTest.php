@@ -192,7 +192,7 @@ class InboundSenderIsAPartyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function testTheJoinLinksTheFiledMessage(): void {
 		$result = $this->archival->archiveLinkedEmail(
@@ -212,7 +212,7 @@ class InboundSenderIsAPartyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function testAMessageWithNothingToFileWritesNoJoin(): void {
 		$this->filedId = '';

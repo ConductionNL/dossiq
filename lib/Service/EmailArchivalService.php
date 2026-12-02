@@ -84,7 +84,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 	 * }
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T05
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function archiveLinkedEmail(string $caseId, array $metadata): array {
 		if ($caseId === '') {
