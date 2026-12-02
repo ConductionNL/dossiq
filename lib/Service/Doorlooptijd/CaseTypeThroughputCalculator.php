@@ -83,15 +83,20 @@ class CaseTypeThroughputCalculator {
 	/**
 	 * Average closed-case throughput by case-type.
 	 *
-	 * @param array<int, array<string, mixed>> $cases Enriched cases.
-	 * @param array<int, array<string, mixed>> $caseTypes Indexed case-type metadata.
+	 * With `$closedOnOrAfter` only the cases closed on or after that date
+	 * count, so a chart can read "closed in the past month"; without it every
+	 * closed case counts, as it always has.
+	 *
+	 * @param array<int, array<string, mixed>> $cases           Enriched cases.
+	 * @param array<int, array<string, mixed>> $caseTypes       Indexed case-type metadata.
+	 * @param string|null                      $closedOnOrAfter Earliest end date (`Y-m-d`) that counts, or null for all.
 	 *
 	 * @return array<int, array{id: string, title: string, avgDays: int, avgWorkingHours: float, count: int}>
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
-	public function computeCaseTypeBreakdown(array $cases, array $caseTypes): array {
-		$accum = $this->accumulateThroughputByCaseType(cases: $cases);
+	public function computeCaseTypeBreakdown(array $cases, array $caseTypes, ?string $closedOnOrAfter = null): array {
+		$accum = $this->accumulateThroughputByCaseType(cases: $cases, closedOnOrAfter: $closedOnOrAfter);
 
 		$caseTypeIndex = $this->caseTypeIndex(caseTypes: $caseTypes);
 
@@ -376,16 +381,21 @@ class CaseTypeThroughputCalculator {
 	/**
 	 * Sum and count closed-case throughput days per case-type id.
 	 *
-	 * @param array<int, array<string, mixed>> $cases Enriched cases.
+	 * @param array<int, array<string, mixed>> $cases           Enriched cases.
+	 * @param string|null                      $closedOnOrAfter Earliest end date (`Y-m-d`) that counts, or null for all.
 	 *
 	 * @return array<string, array{sum: int, count: int, workingHours: float}>
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
-	private function accumulateThroughputByCaseType(array $cases): array {
+	private function accumulateThroughputByCaseType(array $cases, ?string $closedOnOrAfter = null): array {
 		$accum = [];
 		foreach ($cases as $caseData) {
 			if ($caseData['_isOpen'] === true || $caseData['_throughputDays'] === null) {
+				continue;
+			}
+
+			if ($closedOnOrAfter !== null && (string)($caseData['_endDate'] ?? '') < $closedOnOrAfter) {
 				continue;
 			}
 
