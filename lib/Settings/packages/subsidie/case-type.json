@@ -136,19 +136,165 @@
         "rows": [
           {
             "label": "Tussenrapportage",
-            "field": "tussenrapportage"
+            "source": "grant-accountability",
+            "template": [
+              {
+                "nl": "Periode tot {interimReports.0.periodEnd|date}, beoordeeld als {interimReports.0.opinion} op {interimReports.0.assessedOn|date}",
+                "en": "Period to {interimReports.0.periodEnd|date}, assessed as {interimReports.0.opinion} on {interimReports.0.assessedOn|date}"
+              },
+              {
+                "nl": "Periode tot {interimReports.0.periodEnd|date}, {interimReports.0.status}",
+                "en": "Period to {interimReports.0.periodEnd|date}, {interimReports.0.status}"
+              },
+              {
+                "nl": "Nog geen tussenrapportage",
+                "en": "No interim report yet"
+              }
+            ],
+            "maps": {
+              "interimReports.0.status": {
+                "expected": {
+                  "nl": "verwacht",
+                  "en": "expected"
+                },
+                "submitted": {
+                  "nl": "ingediend",
+                  "en": "submitted"
+                },
+                "in_assessment": {
+                  "nl": "in beoordeling",
+                  "en": "being assessed"
+                },
+                "approved": {
+                  "nl": "goedgekeurd",
+                  "en": "approved"
+                },
+                "rejected": {
+                  "nl": "afgekeurd",
+                  "en": "rejected"
+                },
+                "gedeeltelijk_approved": {
+                  "nl": "gedeeltelijk goedgekeurd",
+                  "en": "partly approved"
+                }
+              }
+            }
           },
           {
             "label": "Eindverantwoording",
-            "field": "eindverantwoording"
+            "source": "grant-chain",
+            "template": [
+              "{executions.0.status}",
+              {
+                "nl": "Nog niet ingediend",
+                "en": "Not submitted yet"
+              }
+            ],
+            "maps": {
+              "executions.0.status": {
+                "granted": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "in_execution": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "interim_report_received": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "interim_report_assessed": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "determination_requested": {
+                  "nl": "Ingediend, vaststelling gevraagd",
+                  "en": "Submitted, settlement requested"
+                },
+                "determined": {
+                  "nl": "Ingediend en vastgesteld",
+                  "en": "Submitted and settled"
+                },
+                "recovery_gestart": {
+                  "nl": "Ingediend en vastgesteld",
+                  "en": "Submitted and settled"
+                },
+                "completed": {
+                  "nl": "Ingediend en vastgesteld",
+                  "en": "Submitted and settled"
+                }
+              }
+            }
           },
           {
             "label": "Vaststelling",
-            "field": "vaststelling"
+            "source": "settlements",
+            "template": [
+              {
+                "nl": "{settlements.0.determinedAmount|currency}, vastgesteld op {settlements.0.determinationDate|date}",
+                "en": "{settlements.0.determinedAmount|currency}, settled on {settlements.0.determinationDate|date}"
+              },
+              "{settlements.0.status}",
+              {
+                "nl": "Nog niet",
+                "en": "Not yet"
+              }
+            ],
+            "maps": {
+              "settlements.0.status": {
+                "draft": {
+                  "nl": "In voorbereiding",
+                  "en": "Being prepared"
+                },
+                "determined": {
+                  "nl": "Vastgesteld",
+                  "en": "Settled"
+                }
+              }
+            }
           },
           {
             "label": "Terugvordering",
-            "field": "terugvordering"
+            "source": "grant-accountability",
+            "template": [
+              {
+                "nl": "{recoveries.0.amount|currency}, {recoveries.0.status}",
+                "en": "{recoveries.0.amount|currency}, {recoveries.0.status}"
+              },
+              {
+                "nl": "Nog geen voorstel",
+                "en": "No proposal yet"
+              }
+            ],
+            "maps": {
+              "recoveries.0.status": {
+                "draft": {
+                  "nl": "voorstel, wacht op de manager",
+                  "en": "proposal, awaiting the manager"
+                },
+                "opgelegd": {
+                  "nl": "opgelegd",
+                  "en": "imposed"
+                },
+                "gedeeltelijk_paid": {
+                  "nl": "deels terugbetaald",
+                  "en": "partly paid back"
+                },
+                "paid": {
+                  "nl": "terugbetaald",
+                  "en": "paid back"
+                },
+                "in_invorderingsprocedure": {
+                  "nl": "in invordering",
+                  "en": "in collection"
+                },
+                "recovery_completed": {
+                  "nl": "afgerond",
+                  "en": "completed"
+                }
+              }
+            }
           }
         ]
       }
