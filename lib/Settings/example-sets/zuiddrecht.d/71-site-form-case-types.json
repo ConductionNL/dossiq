@@ -1,0 +1,328 @@
+{
+	"$comment": "The two dossiq case types the Zuiddrecht portal's whole-page forms file into (Ruben 2 Dec 2026, answer to the Zuiddrecht form boards question, option a): 'Buurtfeest aanvragen' (board FormMap, buildiq form typeValue buurtfeest) and 'Woo-verzoek indienen' (board FormSignIn, typeValue woo-verzoek-site). Each derives from a shipped case type (parentCaseType), so it keeps that type's statuses, results and term, and adds what the form asks as property definitions. Its portalIntake reads the answers at case.intakeAnswers, writes origin 'portal', names the resident's party when one signed in, and turns each answer that is a property definition into a property entry. The procedure is configuration: no code names either type.",
+	"objects": [
+		{
+			"key": "zaaktype-buurtfeest",
+			"register": "dossiq",
+			"schema": "caseType",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "evenementenvergunning"
+					}
+				}
+			},
+			"data": {
+				"title": "Buurtfeest",
+				"identifier": "buurtfeest",
+				"description": "Een buurtfeest op straat of een plein, aangevraagd door een bewoner via de website. Afgeleid van Evenementenvergunning: dezelfde statussen en resultaten, met de vragen van het formulier als eigen velden.",
+				"parentCaseType": "{{lookup:parent}}",
+				"isDraft": false,
+				"version": 1,
+				"versionDate": "{{date:-30}}",
+				"colour": "blue",
+				"icon": "PartyPopper",
+				"category": "Vergunningen",
+				"processingDeadline": "P4W",
+				"confidentiality": "openbaar",
+				"internalOrExternal": "extern",
+				"origin": "indienen",
+				"handling": {
+					"defaultGroup": "zuiddrecht-vergunningen"
+				},
+				"portalIntake": {
+					"answersAt": "intakeAnswers",
+					"origin": "portal",
+					"copy": {
+						"omschrijving": "description"
+					},
+					"party": true,
+					"properties": true
+				},
+				"requestFields": [
+					{
+						"path": "intakeAnswers.datum",
+						"label": "Datum",
+						"format": "date"
+					},
+					{
+						"path": "intakeAnswers.tijden",
+						"label": "Tijden"
+					},
+					{
+						"path": "intakeAnswers.omschrijving",
+						"label": "Wat er gebeurt"
+					}
+				]
+			}
+		},
+		{
+			"key": "veld-buurtfeest-datum",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "buurtfeest"
+					}
+				}
+			},
+			"data": {
+				"name": "datum",
+				"title": {
+					"nl": "Datum van het feest",
+					"en": "Date of the party"
+				},
+				"definition": "Datum van het feest",
+				"description": "De dag waarop het buurtfeest is.",
+				"propertyType": "date",
+				"isRequired": true,
+				"order": 1,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "veld-buurtfeest-tijden",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "buurtfeest"
+					}
+				}
+			},
+			"data": {
+				"name": "tijden",
+				"title": {
+					"nl": "Tijden",
+					"en": "Times"
+				},
+				"definition": "Tijden",
+				"description": "Van hoe laat tot hoe laat het feest duurt, zoals de bewoner het schreef.",
+				"propertyType": "string",
+				"isRequired": true,
+				"order": 2,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "veld-buurtfeest-omschrijving",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "buurtfeest"
+					}
+				}
+			},
+			"data": {
+				"name": "omschrijving",
+				"title": {
+					"nl": "Wat er gebeurt",
+					"en": "What happens"
+				},
+				"definition": "Wat er gebeurt",
+				"description": "Wat er op het feest gebeurt.",
+				"propertyType": "string",
+				"isRequired": true,
+				"order": 3,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "veld-buurtfeest-plek",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "buurtfeest"
+					}
+				}
+			},
+			"data": {
+				"name": "plek",
+				"title": {
+					"nl": "Plek",
+					"en": "Place"
+				},
+				"definition": "Plek",
+				"description": "Waar het buurtfeest is: het adres of de plek op de kaart.",
+				"propertyType": "geo",
+				"isRequired": true,
+				"order": 4,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "veld-buurtfeest-bewoners",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "buurtfeest"
+					}
+				}
+			},
+			"data": {
+				"name": "bewoners",
+				"title": {
+					"nl": "Bewoners die instemmen",
+					"en": "Residents who agree"
+				},
+				"definition": "Bewoners die instemmen",
+				"description": "De buren in de straat die het eens zijn met het feest, met naam en adres; minstens twee.",
+				"propertyType": "array",
+				"isRequired": true,
+				"order": 5,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "zaaktype-woo-verzoek-site",
+			"register": "dossiq",
+			"schema": "caseType",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				}
+			},
+			"data": {
+				"title": "Woo-verzoek via de website",
+				"identifier": "woo-verzoek-site",
+				"description": "Een Woo-verzoek dat iemand op de website indient, met of zonder in te loggen. Afgeleid van Woo-verzoek: dezelfde vijf stappen, resultaten en beslistermijn.",
+				"parentCaseType": "{{lookup:parent}}",
+				"isDraft": false,
+				"version": 1,
+				"versionDate": "{{date:-30}}",
+				"colour": "red",
+				"icon": "FileDocumentOutline",
+				"category": "Transparantie",
+				"processingDeadline": "P4W",
+				"extensionAllowed": true,
+				"extensionPeriod": "P2W",
+				"maxExtensions": 1,
+				"confidentiality": "openbaar",
+				"internalOrExternal": "extern",
+				"origin": "indienen",
+				"handling": {
+					"defaultGroup": "zuiddrecht-woo-en-informatie"
+				},
+				"portalIntake": {
+					"answersAt": "intakeAnswers",
+					"origin": "portal",
+					"copy": {
+						"onderwerp": "title"
+					},
+					"party": true,
+					"properties": true
+				},
+				"requestFields": [
+					{
+						"path": "intakeAnswers.onderwerp",
+						"label": "Onderwerp"
+					},
+					{
+						"path": "intakeAnswers.periode",
+						"label": "Periode"
+					},
+					{
+						"path": "intakeAnswers.email",
+						"label": "E-mailadres"
+					}
+				]
+			}
+		},
+		{
+			"key": "veld-woo-verzoek-site-onderwerp",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek-site"
+					}
+				}
+			},
+			"data": {
+				"name": "onderwerp",
+				"title": {
+					"nl": "Onderwerp",
+					"en": "Subject"
+				},
+				"definition": "Onderwerp",
+				"description": "Over welk onderwerp de verzoeker informatie wil.",
+				"propertyType": "string",
+				"isRequired": true,
+				"order": 1,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "veld-woo-verzoek-site-periode",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek-site"
+					}
+				}
+			},
+			"data": {
+				"name": "periode",
+				"title": {
+					"nl": "Periode",
+					"en": "Period"
+				},
+				"definition": "Periode",
+				"description": "Over welke periode, zoals de verzoeker het schreef.",
+				"propertyType": "string",
+				"isRequired": false,
+				"order": 2,
+				"caseType": "{{lookup:parent}}"
+			}
+		},
+		{
+			"key": "veld-woo-verzoek-site-email",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"lookups": {
+				"parent": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek-site"
+					}
+				}
+			},
+			"data": {
+				"name": "email",
+				"title": {
+					"nl": "E-mailadres",
+					"en": "Email address"
+				},
+				"definition": "E-mailadres",
+				"description": "Waar wij de verzoeker antwoorden; ook voor wie niet inlogde.",
+				"propertyType": "email",
+				"isRequired": true,
+				"order": 3,
+				"caseType": "{{lookup:parent}}"
+			}
+		}
+	]
+}
