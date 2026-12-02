@@ -55,6 +55,78 @@
           }
         ]
       },
+      "overviewSections": [
+        {
+          "id": "adres-bag",
+          "title": {
+            "nl": "Adres in de BAG",
+            "en": "Address in the BAG"
+          },
+          "intro": {
+            "nl": "Het bezoekadres van de opgave, opgezocht in de Basisregistratie Adressen en Gebouwen.",
+            "en": "The visiting address of the filing, looked up in the Basisregistratie Adressen en Gebouwen."
+          },
+          "lookup": {
+            "register": "bag",
+            "schema": "nummeraanduiding",
+            "match": {
+              "postcode": "bezoekadresPostcode",
+              "huisnummer": "bezoekadresHuisnummer"
+            },
+            "limit": 5,
+            "label": {
+              "nl": "Adres",
+              "en": "Address"
+            },
+            "value": "{openbareRuimteNaam} {huisnummer}{huisletter}, {postcode} {woonplaatsNaam}",
+            "found": {
+              "nl": "Bestaat",
+              "en": "Exists"
+            },
+            "notFoundPill": {
+              "nl": "Niet gevonden",
+              "en": "Not found"
+            },
+            "notFound": {
+              "nl": "Dit adres staat niet in de BAG. Vraag de ondernemer om het adres te controleren.",
+              "en": "This address is not in the BAG. Ask the entrepreneur to check the address."
+            },
+            "unknown": {
+              "nl": "Vul postcode en huisnummer van het bezoekadres in om het adres te controleren.",
+              "en": "Fill in the postcode and house number of the visiting address to check it."
+            }
+          }
+        },
+        {
+          "id": "adres-andere-inschrijvingen",
+          "title": {
+            "nl": "Andere inschrijvingen op dit adres",
+            "en": "Other registrations at this address"
+          },
+          "lookup": {
+            "register": "kvk",
+            "schema": "vestiging",
+            "match": {
+              "_element[adressen][postcode]": "bezoekadresPostcode",
+              "_element[adressen][huisnummer]": "bezoekadresHuisnummer"
+            },
+            "limit": 10,
+            "label": "{eersteHandelsnaam}",
+            "value": {
+              "nl": "KVK {kvkNummer}, vestiging {vestigingsnummer}",
+              "en": "KVK {kvkNummer}, branch {vestigingsnummer}"
+            },
+            "notFound": {
+              "nl": "Op dit adres staat geen andere vestiging ingeschreven.",
+              "en": "No other branch is registered at this address."
+            },
+            "unknown": {
+              "nl": "Vul postcode en huisnummer van het bezoekadres in.",
+              "en": "Fill in the postcode and house number of the visiting address."
+            }
+          }
+        }
+      ],
       "transitionActions": [
         {
           "id": "ask-supplement",
@@ -566,13 +638,55 @@
       "group": "Onderneming"
     },
     {
+      "id": "10159114-c60c-5a8c-8fc3-540e95022a46",
+      "name": "bezoekadresStraat",
+      "definition": "Straat bezoekadres",
+      "description": "De straat van het bezoekadres van de onderneming.",
+      "propertyType": "string",
+      "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
+      "order": 12,
+      "group": "Bezoekadres"
+    },
+    {
+      "id": "694b9f1f-196c-598a-84a3-5c9d846363af",
+      "name": "bezoekadresHuisnummer",
+      "definition": "Huisnummer bezoekadres",
+      "description": "Het huisnummer van het bezoekadres, zonder letter of toevoeging.",
+      "propertyType": "string",
+      "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
+      "order": 13,
+      "pattern": "^[0-9]{1,5}$",
+      "group": "Bezoekadres"
+    },
+    {
+      "id": "927cf8da-cc49-5d00-9795-6f74c14f569a",
+      "name": "bezoekadresPostcode",
+      "definition": "Postcode bezoekadres",
+      "description": "De postcode van het bezoekadres, vier cijfers en twee hoofdletters zonder spatie.",
+      "propertyType": "string",
+      "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
+      "order": 14,
+      "pattern": "^[1-9][0-9]{3}[A-Z]{2}$",
+      "group": "Bezoekadres"
+    },
+    {
+      "id": "57644adf-84f7-55ef-8b64-ad70308dea98",
+      "name": "bezoekadresPlaats",
+      "definition": "Plaats bezoekadres",
+      "description": "De woonplaats van het bezoekadres.",
+      "propertyType": "string",
+      "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
+      "order": 15,
+      "group": "Bezoekadres"
+    },
+    {
       "id": "01e5ff90-abd9-54d6-9d51-59b65e6062ae",
       "name": "inschrijfvergoeding",
       "definition": "Inschrijfvergoeding",
       "description": "De vergoeding in euro voor een nieuwe inschrijving. De factuur volgt na de inschrijving.",
       "propertyType": "number",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 12,
+      "order": 16,
       "defaultValue": "85.15",
       "group": "Kosten",
       "minimum": 0
@@ -584,7 +698,7 @@
       "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 13,
+      "order": 17,
       "enumValues": [
         "indiener niet bevoegd",
         "in strijd met de wet of openbare orde",
