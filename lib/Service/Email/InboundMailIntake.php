@@ -450,7 +450,7 @@ class InboundMailIntake implements InboundMailIntakeInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function archiveOnCase(InboundMessage $message, string $onCase): void {
 		try {

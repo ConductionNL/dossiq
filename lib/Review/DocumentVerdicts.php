@@ -135,7 +135,7 @@ class DocumentVerdicts implements DocumentVerdictsInterface {
 	 * @return array<string, string> The verdict per document id.
 	 *
 	 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-each-document-row-carries-its-verdict
-	 * @spec openspec/changes/woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
+	 * @spec openspec/changes/archive/2026-12-02-woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
 	 */
 	public function byDocument(string $caseId): array {
 		$verdictField = $this->settingsService->getConfigValue('document_verdict_field', 'classification');

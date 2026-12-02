@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\CaseDocumentsService;
 /**
  * The message an intake accepted, as a document on its case.
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class InboundMessageDocument {
 
@@ -68,7 +68,7 @@ class InboundMessageDocument {
 	 *
 	 * @return string The informatieobject's address (a URI ending in its id), or '' when the message has no source to file.
 	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function file(string $caseId, array $metadata, string $sender): string {
 		$source = (string)($metadata['source'] ?? '');
@@ -106,7 +106,7 @@ class InboundMessageDocument {
 	 *
 	 * @return string The type.
 	 *
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function type(): string {
 		$type = $this->types->resolve(name: self::MESSAGE_TYPE);

@@ -3187,6 +3187,14 @@
 								"blankTemplateId": "blank",
 								"blankButton": true
 							},
+							"attachments": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/files",
+								"responsePath": "results",
+								"labelField": "title",
+								"idField": "id",
+								"label": "Attach case documents",
+								"emptyText": "This case has no documents yet"
+							},
 							"closedWhen": {
 								"field": "endDate",
 								"op": "notEmpty"
@@ -10276,7 +10284,8 @@
 										"case-type-core",
 										"case-type-terms",
 										"case-type-collection",
-										"case-type-list-layout"
+										"case-type-list-layout",
+										"case-type-decisions"
 									]
 								},
 								{
@@ -11326,6 +11335,9 @@
 					},
 					"case-type-party-kinds": {
 						"type": "CaseTypePartyKindsWidget"
+					},
+					"case-type-decisions": {
+						"type": "CaseTypeDecisionsWidget"
 					},
 					"case-type-workflow-editor": {
 						"type": "CaseTypeWorkflowEditorWidget"

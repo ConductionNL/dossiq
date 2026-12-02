@@ -136,6 +136,28 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	private const TYPE_OUTGOING = 0;
 
 	/**
+	 * Mail's drafts service: saves a draft and moves it to the Drafts folder.
+	 */
+	private const DRAFTS_SERVICE = 'OCA\\Mail\\Service\\DraftsService';
+
+	/**
+	 * Mail's attachment service: keeps an attachment a draft references.
+	 */
+	private const ATTACHMENT_SERVICE = 'OCA\\Mail\\Service\\Attachment\\AttachmentService';
+
+	/**
+	 * `LocalMessage::TYPE_DRAFT`.
+	 */
+	private const TYPE_DRAFT = 1;
+
+	/**
+	 * One draft into a person's account.
+	 *
+	 * @var MailDraftHandoff
+	 */
+	private readonly MailDraftHandoff $drafts;
+
+	/**
 	 * Mail's services and accounts, resolved by the names above.
 	 *
 	 * @var MailServices
@@ -195,6 +217,13 @@ class NextcloudMailGateway implements MailGatewayInterface {
 		$this->values   = new MailEntityValues(logger: $logger);
 		$this->calls    = new MailMessageCalls(values: $this->values, logger: $logger);
 		$this->senders  = new MailSenderChecks(mailTables: $mailTables, logger: $logger);
+		$this->drafts   = new MailDraftHandoff(
+			draftRow: fn (int $accountId, array $message): object => $this->draftRow(
+				accountId: $accountId,
+				message: $message
+			),
+			logger: $logger
+		);
 		$this->delivery = new MailOutboxDelivery(
 			values: $this->values,
 			localMessage: fn (int $accountId, array $message): object => $this->localMessage(
@@ -491,7 +520,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 		$account = $this->services->account(accountId: $accountId);
 		$outbox  = $this->outbox();
 		if ($account === null || $outbox === null) {
-			return ['state' => OutboundState::UNAVAILABLE, 'outboxId' => null];
+			return $this->delivery->unavailable();
 		}
 
 		return $this->delivery->deliver(
@@ -499,6 +528,35 @@ class NextcloudMailGateway implements MailGatewayInterface {
 			message: $message
 		);
 	}//end sendMessage()
+
+	/**
+	 * Put one draft in a person's own Mail account, in its Drafts folder.
+	 *
+	 * The person opens it in Mail and sends it from there; dossiq sends
+	 * nothing. Attachments are handed over as content and become the
+	 * person's own Mail attachments, so a case document reaches the draft
+	 * without being in that person's files.
+	 *
+	 * @param string               $userId  The person drafting.
+	 * @param array<string, mixed> $message `to`, `subject`, `html`, `plain`, `account`, `attachments`.
+	 *
+	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 */
+	public function saveDraft(string $userId, array $message): array {
+		$unavailable = ['state' => MailDraftHandoff::STATE_UNAVAILABLE, 'accountId' => null, 'draftsMailboxId' => null];
+		$accounts    = $this->services->serviceWith(name: self::ACCOUNT_SERVICE, method: 'findByUserId');
+		$drafts      = $this->services->serviceWith(name: self::DRAFTS_SERVICE, method: 'saveMessage');
+		$attachments = $this->services->serviceWith(name: self::ATTACHMENT_SERVICE, method: 'addFileFromString');
+		if ($accounts === null || $drafts === null || $attachments === null
+			|| method_exists($drafts, 'sendMessage') === false || class_exists(self::LOCAL_MESSAGE) === false
+		) {
+			return $unavailable;
+		}
+
+		return $this->drafts->save(userId: $userId, message: $message, services: [$accounts, $drafts, $attachments]);
+	}//end saveDraft()
 
 	/**
 	 * Mail's outbox service, or null when Mail is absent or moved it.
@@ -548,4 +606,39 @@ class NextcloudMailGateway implements MailGatewayInterface {
 
 		return $local;
 	}//end localMessage()
+
+	/**
+	 * Build Mail's draft row for one message.
+	 *
+	 * @param integer              $accountId The account.
+	 * @param array<string, mixed> $message   subject, html, plain.
+	 *
+	 * @return object The unsaved LocalMessage, typed as a draft.
+	 *
+	 * @throws RuntimeException When Mail moved its draft row class; saveDraft() checked it first.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 */
+	private function draftRow(int $accountId, array $message): object {
+		$class = self::LOCAL_MESSAGE;
+		if (class_exists($class) === false) {
+			throw new RuntimeException('Nextcloud Mail has no draft row class');
+		}
+
+		$draft = new $class();
+		$draft->setType(self::TYPE_DRAFT);
+		$draft->setAccountId($accountId);
+		$draft->setSubject((string)($message['subject'] ?? ''));
+		$draft->setBodyHtml((string)($message['html'] ?? ''));
+		$draft->setBodyPlain((string)($message['plain'] ?? ''));
+		$draft->setHtml(true);
+		// An Entity's setters go through __call; the property says whether this Mail has it.
+		if (property_exists($draft, 'editorBody') === true) {
+			$draft->setEditorBody((string)($message['html'] ?? ''));
+		}
+
+		$draft->setUpdatedAt(time());
+
+		return $draft;
+	}//end draftRow()
 }//end class

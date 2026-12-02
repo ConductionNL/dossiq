@@ -221,7 +221,7 @@ class DocumentVerdictsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
+	 * @spec openspec/changes/archive/2026-12-02-woo-request-scoped-access/tasks.md#4-hiding-another-reviewers-verdict
 	 */
 	public function testAHiddenVerdictShowsAsAssessedByAnotherReviewer(): void {
 		$register = $this->lindelaan();
