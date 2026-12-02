@@ -93,7 +93,7 @@ class ResidentStartPointsTest extends TestCase {
 
 		$cta = $overview['blocks'][array_search('cta', $types, true)];
 		$this->assertSame(['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'], $cta);
-		$this->assertSame(['greeting', 'tasks', 'cta', 'cases', 'inbox'], $types);
+		$this->assertSame(['greeting', 'tasks', 'cta', 'cases', 'inbox', 'inbox'], $types);
 	}//end testTheOverviewHasATileToTheStartPage()
 
 	/**

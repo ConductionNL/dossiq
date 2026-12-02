@@ -2112,12 +2112,32 @@
 					"count": false
 				},
 				"showTypeEyebrow": false,
+				"_breadcrumbNote": "A complaint's trail names its list, as board DqComplaints draws 'Klachten / <number>': the Complaints view of the case list (case-type-views.json, savedView default:complaints) instead of All cases. Keyed on the case's materialised caseTypeIdentifier, so every version of the complaint type matches.",
 				"breadcrumb": [
 					{
 						"label": "All cases",
 						"route": "Cases",
 						"currentField": "identifier",
-						"separator": "/"
+						"separator": "/",
+						"visibleWhen": {
+							"field": "caseTypeIdentifier",
+							"op": "neq",
+							"value": "klacht-behandeling"
+						}
+					},
+					{
+						"label": "Complaints",
+						"route": "Cases",
+						"query": {
+							"savedView": "default:complaints"
+						},
+						"currentField": "identifier",
+						"separator": "/",
+						"visibleWhen": {
+							"field": "caseTypeIdentifier",
+							"op": "eq",
+							"value": "klacht-behandeling"
+						}
 					},
 					{
 						"parent": "parentCase",

@@ -2,10 +2,11 @@
 
 Run: python3 scripts/packages/handelsregister/inschrijving.py
 """
-from kvklib import (DATUM_INGANG, DATUM_INSCHRIJVING, DOC_CONFIRMATION, DOC_ID, DOC_REFUSAL, DOC_SUPPLEMENT, HANDELSNAAM,
+from kvklib import (BEZOEKADRES, DATUM_INGANG, DATUM_INSCHRIJVING, DOC_CONFIRMATION, DOC_ID, DOC_REFUSAL, DOC_SUPPLEMENT, HANDELSNAAM,
                     HANDELSNAMEN, ID_CHECK, KANAAL, KVK_NUMBER, R_CONTACT, R_DIRECTOR, R_ENTREPRENEUR, R_HANDLER, R_LEAD,
                     R_LEGAL, R_NOTARY, RECHTSVORM, REFUSAL_GROUND, REMEDY_BEZWAAR, RESULT_REFUSED, RESULT_WITHDRAWN,
-                    SBI_ACTIVITEITEN, UBO_DATE, VESTIGINGSNUMMER, WRITE_ORGANISATION, date_property, fee_property, manifest,
+                    SBI_ACTIVITEITEN, UBO_DATE, VESTIGINGSNUMMER, WRITE_ORGANISATION, address_lookup_sections, date_property,
+                    fee_property, manifest,
                     registration_buttons, registration_statuses, registration_steps, registration_transitions,
                     write_package)
 
@@ -43,6 +44,8 @@ EENMANSZAAK = {
             'opensAt': {'anchor': 'datumIngang', 'offset': '-P7D', 'label': 'Een week voor de start (Hrw 20)'},
             'terms': [{'anchor': 'datumIngang', 'offset': 'P7D', 'label': 'Uiterlijk een week na de start (Hrw 20)'}],
         },
+        # The address check of the counter (board DqCaseSoleProprietorship): the BAG, and who else is registered there.
+        'overviewSections': address_lookup_sections(),
     },
     'properties': common_properties(
         {'name': 'activiteiten', 'definition': 'Activiteiten', 'group': 'Onderneming',
@@ -51,6 +54,7 @@ EENMANSZAAK = {
         ID_CHECK,
         {'name': 'bezoekadresAfschermen', 'definition': 'Bezoekadres afschermen', 'group': 'Onderneming',
          'enumValues': ['ja', 'nee'], 'description': 'De ondernemer vraagt bij de inschrijving om het bezoekadres af te schermen.'},
+        *BEZOEKADRES,
     ),
     'roles': [R_ENTREPRENEUR, R_HANDLER, R_LEGAL, R_LEAD],
     'documents': [('Inschrijfformulier', 'Het online inschrijfformulier dat de ondernemer vooraf invult.', True),

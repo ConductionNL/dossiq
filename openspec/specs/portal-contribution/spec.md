@@ -348,6 +348,18 @@ block MUST carry the label "Wat u nog moet doen", its `cases` block "Lopende zak
 - **WHEN** the pages are built
 - **THEN** the case page's blocks are as before, in the same order
 
+### Requirement: The overview ends with Recent (REQ-ROD-002)
+After the "Nieuwe berichten" list the citizen contribution's `overzicht` page MUST end with an
+`inbox` block on `berichten` with `display: "recent"`, the label "Recent" and a limit of 5, which
+portaliq fills with the messages about the resident's records (board MyOverview, portaliq#3325).
+Those are the messages that carry a case (REQ-PORTAL-035).
+
+#### Scenario: Sanne's overview ends with what changed on her cases
+@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php and ResidentStartPointsTest read the declaration; portaliq renders it (tests/zuiddrecht-resident-boards.spec.mjs)
+- **GIVEN** the citizen contribution
+- **WHEN** the overview's blocks are built
+- **THEN** the last block is the "Recent" inbox on `berichten` with `display: recent`, after "Nieuwe berichten"
+
 ### Requirement: A resident's writes on their own case are declared (REQ-PORTAL-013)
 The contribution MUST declare exactly one `type: update` action on `case`
 carrying `citizenWrite` with `typeField: caseType`, `typeRegister: dossiq` and
