@@ -16,3 +16,9 @@ carries a masterEntityRef, and SHALL read it wherever it reads the registry part
 - GIVEN a case whose requester is an `unregisteredOrganisation` row named Stadt Freiburg
 - WHEN the requester projection runs
 - THEN initiatorType is company, initiatorSourceId is empty and initiatorDisplayName is Stadt Freiburg
+
+#### Scenario: the requester picker finds a foreign organisation
+- GIVEN an `unregisteredOrganisation` row named Stadt Freiburg with country Duitsland
+- WHEN a case handler types "Freiburg" in the initiator picker of the case create flow
+- THEN Stadt Freiburg is offered as an organisation with Duitsland as its second line
+- AND choosing it writes requester (the row's uuid), initiatorType company, an empty initiatorSourceId and initiatorDisplayName Stadt Freiburg

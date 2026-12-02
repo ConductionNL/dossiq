@@ -16,6 +16,7 @@ import {
 	contactResult,
 	initiatorChoice,
 	initiatorProjection,
+	organisationResult,
 	personDisplayName,
 	personResult,
 	requesterPayload,
@@ -194,8 +195,30 @@ describe('initiatorChoice: no second party for an address somebody holds', () =>
 		expect(payload).toEqual({ requester: 'uuid-person-1', initiatorType: 'person', initiatorSourceId: '999990627', initiatorDisplayName: 'Stephan Janssen' })
 	})
 
+	it('records an organisation without a registry entry as a company with no number', async () => {
+		const payload = await initiatorChoice('organisation', { id: 'uuid-org-1', name: 'Stadt Freiburg', country: 'Duitsland' })
+		expect(resolveParty).not.toHaveBeenCalled()
+		expect(payload).toEqual({ requester: 'uuid-org-1', initiatorType: 'company', initiatorSourceId: '', initiatorDisplayName: 'Stadt Freiburg' })
+	})
+
 	it('answers nothing for a kind it does not know', async () => {
 		expect(await initiatorChoice('robot', { id: 'x' })).toEqual({})
 	})
 })
 
+
+describe('organisationResult: a party without a registry entry', () => {
+	it('is a company told apart by its country, with no source number', () => {
+		expect(organisationResult({ '@self': { id: 'uuid-org-2' }, name: 'Ville de Montclair', address: { country: 'België' } })).toEqual({
+			type: 'company',
+			sourceId: '',
+			displayName: 'Ville de Montclair',
+			detail: 'België',
+			objectId: 'uuid-org-2',
+		})
+	})
+
+	it('reads an empty row as empty fields', () => {
+		expect(organisationResult({})).toEqual({ type: 'company', sourceId: '', displayName: '', detail: '', objectId: null })
+	})
+})

@@ -70,8 +70,14 @@ describe('InitiatorPickerModal', () => {
 		expect(picker.props('sources').map((s) => s.id)).toEqual([
 			'person',
 			'company',
+			'organisation',
 			'contact',
 		])
+		expect(picker.props('sources')[2]).toMatchObject({
+			register: 'dossiq',
+			schema: 'unregisteredOrganisation',
+			title: '{name}',
+		})
 		expect(picker.props('modelValue')).toBe(null)
 		expect(picker.props('selectedLabel')).toBe('')
 		expect(
@@ -122,6 +128,26 @@ describe('InitiatorPickerModal', () => {
 		await flushPromises()
 		expect(wrapper.vm.selection).toBe(null)
 		expect(mockChoice).toHaveBeenCalledTimes(1)
+	})
+
+	it('shows an organisation without a registry number without empty brackets', async () => {
+		mockChoice.mockResolvedValue({
+			requester: 'uuid-org-1',
+			initiatorType: 'company',
+			initiatorSourceId: '',
+			initiatorDisplayName: 'Stadt Freiburg',
+		})
+		const wrapper = mount(InitiatorPickerModal)
+
+		await wrapper.vm.onSelect({ source: 'organisation', row: { id: 'uuid-org-1' } })
+		await flushPromises()
+
+		const text = wrapper.find('[data-testid="initiator-picker-selection"]').text()
+		expect(text).toContain('Stadt Freiburg')
+		expect(text).not.toContain('(')
+		expect(
+			wrapper.findComponent({ name: 'CnPartyPicker' }).props('modelValue'),
+		).toBe('uuid-org-1')
 	})
 
 	it('skips and closes', () => {
