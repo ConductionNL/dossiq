@@ -156,21 +156,28 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$open = [];
 		$recorded = [];
 		$untouched = [];
+		$touched = [];
 		foreach ($candidates as $item) {
-			$row = $this->rowOf(item: $item);
 			$note = $this->noteOfToday(item: $item, day: $day);
+			if ($note !== null || $this->openedToday(item: $item, day: $day) === true) {
+				$touched[] = [$item, $note];
+				continue;
+			}
+
+			$untouched[] = $this->rowOf(item: $item);
+		}
+
+		// The rows that show a meta line read their cases and statuses together.
+		$this->rowMeta->prime(items: array_column($touched, 0));
+		foreach ($touched as [$item, $note]) {
+			$row = $this->rowOf(item: $item);
+			$facts = $this->rowMeta->factsOf(item: $item);
 			if ($note !== null) {
-				$facts = $this->rowMeta->factsOf(item: $item);
 				$recorded[] = $row + $note + ['recordedMeta' => $this->rowMeta->recordedLine(facts: $facts, time: $note['recordedTime'])];
 				continue;
 			}
 
-			if ($this->openedToday(item: $item, day: $day) === true) {
-				$open[] = $row + ['meta' => $this->rowMeta->openLine(facts: $this->rowMeta->factsOf(item: $item))];
-				continue;
-			}
-
-			$untouched[] = $row;
+			$open[] = $row + ['meta' => $this->rowMeta->openLine(facts: $facts)];
 		}
 
 		usort($recorded, static fn (array $left, array $right): int => strcmp((string)$right['recordedAt'], (string)$left['recordedAt']));
