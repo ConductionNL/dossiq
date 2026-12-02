@@ -354,6 +354,39 @@ class DoorlooptijdControllerContractTest extends TestCase {
 	}//end testMetricsForwardsTheGranularity()
 
 	/**
+	 * A breakdown window is forwarded as given; a malformed one is rejected with its own message.
+	 *
+	 * @return void
+	 */
+	public function testMetricsForwardsTheBreakdownWindow(): void {
+		$this->signIn();
+		$this->withQuery(overrides: ['breakdownClosedWithin' => '1m']);
+
+		$this->leadTimeService->expects($this->once())
+			->method('getMetrics')
+			->with(['period' => '12m', 'granularity' => 'month', 'atRiskDays' => 5, 'breakdownClosedWithin' => '1m'])
+			->willReturn([]);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->metrics()->getStatus());
+	}//end testMetricsForwardsTheBreakdownWindow()
+
+	/**
+	 * A breakdown window that does not read as months or days is rejected.
+	 *
+	 * @return void
+	 */
+	public function testMetricsRejectsAMalformedBreakdownWindow(): void {
+		$this->signIn();
+		$this->withQuery(overrides: ['breakdownClosedWithin' => 'last month']);
+		$this->leadTimeService->expects($this->never())->method('getMetrics');
+
+		$response = $this->controller->metrics();
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'breakdownClosedWithin must look like 1m or 30d'], actual: $response->getData());
+	}//end testMetricsRejectsAMalformedBreakdownWindow()
+
+	/**
 	 * A grouping other than week, month, quarter or year is rejected with its own message.
 	 *
 	 * @return void

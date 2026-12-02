@@ -46,15 +46,17 @@ function deadlineOf(o) {
 }
 
 const FINAL = ['Ingeschreven', 'Afgehandeld']
-const cases = read('lib/Settings/example-sets/kvk.json').objects
+const objects = read('lib/Settings/example-sets/kvk.json').objects
+const cases = objects
 	.filter((o) => /^HR-/.test(o.data?.identifier ?? ''))
 	.map((o) => ({
 		id: o.data.identifier,
+		data: o.data,
 		assignee: o.data.assignee ?? '',
 		status: o.lookups[o.data.status.slice(9, -2)].where.name,
 		deadline: deadlineOf(o),
 	}))
-	.filter((c) => !FINAL.includes(c.status))
+	.filter((c) => !c.data.endDate && !FINAL.includes(c.status))
 	.sort((a, b) => a.deadline - b.deadline || a.id.localeCompare(b.id))
 
 describe('kvk deadlines at risk', () => {
@@ -74,5 +76,16 @@ describe('kvk deadlines at risk', () => {
 	it('gives Sanne two deadlines this week', () => {
 		expect(cases.filter((c) => c.deadline >= 0 && c.deadline <= 7 && c.assignee.includes('sanneverhoeven')).map((c) => c.id))
 			.toEqual(['HR-2026-0412', 'HR-2026-0380'])
+	})
+
+	it('names a company and its KVK number on every case at risk (board column Onderneming, KVK-nummer)', () => {
+		const companies = Object.fromEntries(objects.filter((o) => o.schema === 'kvkCompany').map((o) => [`{{object:${o.key}.id}}`, o.data]))
+		for (const c of cases.filter((c) => c.deadline <= 7)) {
+			const company = companies[c.data.requester]
+			expect(company, c.id).toBeDefined()
+			expect(c.data.initiatorType, c.id).toBe('company')
+			expect(c.data.initiatorDisplayName, c.id).toBe(company.tradeName)
+			expect(c.data.initiatorSourceId, c.id).toBe(company.kvkNumber)
+		}
 	})
 })
