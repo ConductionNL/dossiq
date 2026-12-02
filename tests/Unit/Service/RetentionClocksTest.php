@@ -226,4 +226,25 @@ class RetentionClocksTest extends TestCase {
 		$this->assertTrue($disagreeing['disagree']);
 		$this->assertFalse($agreeing['disagree']);
 	}//end testADisagreementIsReported()
+
+	/**
+	 * How the end date is read: its first ten characters as a day, so a full
+	 * timestamp counts from its own day; a value that is no date, or nothing,
+	 * reads no lawful-purpose date at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testTheEndDateIsReadAsTheDayItStartsWith(): void {
+		$this->caseTypes->method('effectiveCaseType')->willReturn(['lawfulPurposeRetention' => 12]);
+		$clocks = $this->clocks();
+
+		$this->assertSame('2024-01-31', $clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => '2023-01-31T23:30:00+01:00']));
+		$this->assertSame('2024-01-31', $clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => ' 2023-01-31 ']));
+		$this->assertNull($clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => 'gisteren']));
+		$this->assertNull($clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => '31-01-2023']));
+		$this->assertNull($clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct', 'endDate' => '   ']));
+		$this->assertNull($clocks->lawfulPurposeEndDate(case: ['caseType' => 'ct']));
+	}//end testTheEndDateIsReadAsTheDayItStartsWith()
 }//end class
