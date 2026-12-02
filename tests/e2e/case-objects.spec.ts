@@ -302,11 +302,27 @@ test.describe('Case objects', () => {
 		// A widget whose query fails renders an empty state too, so the
 		// REQUEST is asserted beside the text. Without it this test passes on
 		// a 404 and the tab looks correct while showing nothing it should.
+		//
+		// The query arrives either as its own GET or, since the case page
+		// batches its tab lists, as one entry of `POST /objects/reads`, whose
+		// answer carries a status per read. Both are counted, each with the
+		// status of the caseObject read itself.
 		const statuses: number[] = []
-		page.on('response', (r) => {
+		page.on('response', async (r) => {
 			if (r.url().includes('/objects/dossiq/caseObject')) {
 				statuses.push(r.status())
+				return
 			}
+			if (!r.url().includes('/objects/reads')) {
+				return
+			}
+			const reads = (r.request().postDataJSON()?.reads ?? []) as Array<{ schema?: string }>
+			const answers = ((await r.json().catch(() => null))?.results ?? []) as Array<{ status?: number }>
+			reads.forEach((read, index) => {
+				if (read.schema === 'caseObject') {
+					statuses.push(answers[index]?.status ?? r.status())
+				}
+			})
 		})
 
 		const widget = await openObjectsTab(page, emptyCaseId)
