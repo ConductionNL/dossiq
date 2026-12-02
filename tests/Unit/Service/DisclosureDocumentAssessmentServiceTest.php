@@ -621,7 +621,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function testASecondReviewerCannotOverwrite(): void {
 		$register = new InMemoryRegister();
@@ -688,7 +688,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testACreatedAssessmentReconcilesTheCase(): void {
 		$register = new InMemoryRegister();
@@ -710,7 +710,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function testAnotherReviewersProposalCannotBeChanged(): void {
 		$register = new InMemoryRegister();
@@ -749,7 +749,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/woo-request-scoped-access/spec.md
+	 * @spec openspec/specs/woo-request-scoped-access/spec.md
 	 */
 	public function testAnUnreadableAssessmentStillCountsAsAssessed(): void {
 		$register = new class extends InMemoryRegister {

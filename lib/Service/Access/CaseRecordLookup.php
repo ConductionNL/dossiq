@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * Reads a case, its case type and its rows, unscoped.
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
  */
 class CaseRecordLookup {
 
@@ -85,7 +85,7 @@ class CaseRecordLookup {
 	 *
 	 * @throws RuntimeException When the value holds more rows than this reads; nothing is answered then.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function rowsOf(string $schema, string $field, string $caseId): array {
 		return $this->everyPage(query: ['schema' => $schema, 'field' => $field, 'value' => $caseId]);
@@ -130,7 +130,7 @@ class CaseRecordLookup {
 	 *                                                            many rows the store answered: fewer than the
 	 *                                                            limit means this was the last page.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
 	public function page(string $schema, string $field, string $value, int $offset, int $limit): array {
 		$rows = $this->unscopedPage(schema: $schema, filters: [$field => $value, '_limit' => $limit, '_offset' => $offset]);
@@ -179,7 +179,7 @@ class CaseRecordLookup {
 	 *
 	 * @throws RuntimeException When the schema holds more rows than this reads.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
 	public function everyRowOf(string $schema): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -214,7 +214,7 @@ class CaseRecordLookup {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function caseRow(string $caseId): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -234,7 +234,7 @@ class CaseRecordLookup {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function caseTypeOf(array $case): array {
 		$reference = $this->caseTypes->referenceId(value: ($case['caseType'] ?? ''));
