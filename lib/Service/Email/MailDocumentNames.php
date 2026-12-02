@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Email;
 /**
  * How a filed mail and its attachments are named and dated.
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class MailDocumentNames {
 
@@ -49,7 +49,6 @@ class MailDocumentNames {
 	 * @return string The file name.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public function fileName(string $name, string $fallback, string $extension): string {
 		$clean = trim((string)preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $name), " .\t");
@@ -74,7 +73,6 @@ class MailDocumentNames {
 	 * @return string The day, `Y-m-d`.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public function day(string $sentAt): string {
 		$time = strtotime($sentAt);

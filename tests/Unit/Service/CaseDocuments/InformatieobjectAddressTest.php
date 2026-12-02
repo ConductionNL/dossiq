@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The address names OpenRegister's object route with the register, the informatieobject schema and the id.
  *
- * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class InformatieobjectAddressTest extends TestCase {
 
