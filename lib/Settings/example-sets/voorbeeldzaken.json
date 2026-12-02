@@ -350,7 +350,7 @@
 					"omschrijving": "De Voorbode vraagt de contracten, facturen en interne notities over externe inhuur bij de ICT-projecten van het ministerie, 2024 tot en met 2026.",
 					"periodeVan": "{{date:-1060}}",
 					"periodeTot": "{{date:-26}}",
-					"origin": "email",
+					"origin": "pipelinq",
 					"verzoekerNaam": "{{cast:rik.displayName}}",
 					"verzoekerEmail": "{{cast:rik.email}}"
 				}
@@ -448,7 +448,7 @@
 					"omschrijving": "De Voorbode vraagt de adviezen die het ministerie in 2026 kreeg over actieve openbaarmaking van documenten.",
 					"periodeVan": "{{date:-335}}",
 					"periodeTot": "{{date:-1}}",
-					"origin": "email",
+					"origin": "pipelinq",
 					"verzoekerNaam": "{{cast:rik.displayName}}",
 					"verzoekerEmail": "{{cast:rik.email}}"
 				}
@@ -592,7 +592,7 @@
 					"omschrijving": "De Voorbode vroeg de declaraties en reisschema's van de bewindspersonen over 2025.",
 					"periodeVan": "{{date:-400}}",
 					"periodeTot": "{{date:-70}}",
-					"origin": "email",
+					"origin": "pipelinq",
 					"verzoekerNaam": "{{cast:rik.displayName}}",
 					"verzoekerEmail": "{{cast:rik.email}}"
 				}
@@ -724,12 +724,12 @@
 					{
 						"propertyDefinition": "{{lookup:veld-aantalVragen}}",
 						"name": "aantalVragen",
-						"value": 6
+						"value": "6"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-uitstelbericht}}",
 						"name": "uitstelbericht",
-						"value": false
+						"value": "false"
 					}
 				],
 				"tags": [
@@ -847,22 +847,19 @@
 					{
 						"propertyDefinition": "{{lookup:veld-aantalVragen}}",
 						"name": "aantalVragen",
-						"value": 9
+						"value": "9"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-uitstelbericht}}",
 						"name": "uitstelbericht",
-						"value": true
+						"value": "true"
 					}
 				],
 				"tags": [
 					"subsidies",
 					"kamervragen"
 				],
-				"extensionCount": 1,
-				"extensionApproved": true,
-				"extensionRequestedAt": "{{datetime:-10 16:00}}",
-				"extensionJustification": "Uitstelbericht aan de Kamer: de beantwoording vraagt afstemming met Uitvoering Subsidies en de gemeenten."
+				"extensionCount": 1
 			}
 		},
 		{
@@ -997,12 +994,12 @@
 					{
 						"propertyDefinition": "{{lookup:veld-aantalVragen}}",
 						"name": "aantalVragen",
-						"value": 4
+						"value": "4"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-uitstelbericht}}",
 						"name": "uitstelbericht",
-						"value": false
+						"value": "false"
 					}
 				],
 				"tags": [
@@ -1260,7 +1257,7 @@
 					{
 						"propertyDefinition": "{{lookup:veld-beschiktBedrag}}",
 						"name": "beschiktBedrag",
-						"value": 185000
+						"value": "185000"
 					}
 				],
 				"tags": [
@@ -1607,6 +1604,15 @@
 				"objectUuid": "{{object:mvz-woo-servicepunt.id}}",
 				"message": "Directie Dienstverlening levert de verslagen uiterlijk vrijdag. De mail met de gemeente Zuiddrecht zit in de map van Wouter; die vraag ik op.",
 				"createdAt": "{{datetime:-2 11:20}}"
+			}
+		},
+		{
+			"key": "yasmin-noteert-uitstel-groene-leefomgeving",
+			"data": {
+				"user": "{{cast:yasmin.uid}}",
+				"objectUuid": "{{object:mvz-kv-groene-leefomgeving.id}}",
+				"message": "Uitstelbericht aan de Kamer verstuurd: de beantwoording vraagt afstemming met Uitvoering Subsidies en de gemeenten. De termijn loopt drie weken langer.",
+				"createdAt": "{{datetime:-10 16:00}}"
 			}
 		}
 	]
