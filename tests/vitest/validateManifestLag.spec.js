@@ -226,7 +226,10 @@ describe('check:manifest tells a lag from a defect', () => {
 		// A bulk action under More (`menu`, schema 2.191.0) is derived the same way.
 		const declaresBulkMenu = Object.hasOwn(installed.$defs.actionFields?.properties || {}, 'menu')
 
-		if (declaresAll && declaresStartOn && declaresCardResolve && declaresRedaction && declaresGeneratedFilters && declaresOptionMonths && declaresControlNone && declaresDottedSelf && declaresParentCrumb && declaresSummaryRows && declaresBulkMenu) {
+		// A create form's served layout (`layoutFrom`, schema 2.217.0) is derived the same way.
+		const declaresLayoutFrom = Object.hasOwn(installed.$defs.actionFields?.properties || {}, 'layoutFrom')
+
+		if (declaresAll && declaresStartOn && declaresCardResolve && declaresRedaction && declaresGeneratedFilters && declaresOptionMonths && declaresControlNone && declaresDottedSelf && declaresParentCrumb && declaresSummaryRows && declaresBulkMenu && declaresLayoutFrom) {
 			expect(out).not.toContain('pending a library release')
 			return
 		}
@@ -261,6 +264,9 @@ describe('check:manifest tells a lag from a defect', () => {
 		}
 		if (!declaresBulkMenu) {
 			expect(out).toMatch(/\/config\/bulkActions\/\d+ uses "unevaluatedProperties", which schema [\d.]+ accepts/)
+		}
+		if (!declaresLayoutFrom) {
+			expect(out).toMatch(/\/config\/headerActions\/\d+ uses "unevaluatedProperties", which schema [\d.]+ accepts/)
 		}
 	}, 30000)
 

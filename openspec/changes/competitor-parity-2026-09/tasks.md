@@ -148,6 +148,20 @@ named change is archived.
     > in the served order grouped by `sections`, and offer `drafts`; the create
     > dialog is nextcloud-vue's CnAdvancedFormDialog, so that needs a library prop
     > that takes a served field list first.
+    > 2 Dec 2026: the served order and sections are drawn. The create dialog is
+    > CnFormDialog (CnActionButtons' plain form); nextcloud-vue#2683 gives it
+    > `layoutFrom` (`served-form-layout`), and every `new-case` action names
+    > `layoutFrom: {key: caseType, handler: caseTypeServedLayout}`: when the handler
+    > picks a case type, `servedFormLayout` (src/services/servedRegistrationForm.js)
+    > turns `items[0].fields` into per-field overrides, the served fields first in the
+    > served order under their section labels, the rest after in the manifest order.
+    > Inert until dossiq's nextcloud-vue carries #2683 (the vendored schema
+    > tests/schemas/app-manifest-v2.schema.json is 2.217.0, so check:manifest reads
+    > `layoutFrom` as the library's lag). Tests: tests/vitest/servedRegistrationForm.spec.js,
+    > tests/vitest/validateManifestLag.spec.js. Left: offer `drafts` (the leaf answers
+    > only `{form, id, updated}`; resuming one needs buildiq's draft read and
+    > CnFormDialog's draft support), and the nextcloud-vue bump. Not run live (no
+    > buildiq in the sandbox).
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the

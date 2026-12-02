@@ -91,6 +91,7 @@
 import { lazyComponent } from '@conduction/nextcloud-vue'
 import { leafTab } from './integrations/leafTabs.js'
 import { createCaseWithDuplicateCheck } from './services/createCaseWithDuplicateCheck.js'
+import { caseTypeServedLayout } from './services/servedRegistrationForm.js'
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
@@ -801,6 +802,14 @@ const registry = {
 		kind: 'create-override',
 		handler: createCaseWithDuplicateCheck,
 		_note: "Named by `createOverride` on every `new-case` open-form action. It owns the persist, so it can ask OpenRegister whether a case like this one already exists BEFORE the case is written, and show the matches with a link to each. It is not the enforcement: DuplicatePolicy refuses a blocked create on the pre-persist event, so the mail intake, an import and any integration are refused the same way. A createOverride runs on the press rather than on the keystroke, which is the one part of REQ-FCF-10 this seam cannot give: disabling the library dialog's own Create button needs a `beforeConfirm` hook in @conduction/nextcloud-vue.",
+	},
+
+	// --- The served registration form's layout on the create dialog (competitor-parity-2026-09 15.4). ---
+	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	caseTypeServedLayout: {
+		kind: 'handler',
+		handler: caseTypeServedLayout,
+		_note: "Named by `layoutFrom` on every `new-case` open-form action: when the handler picks a case type, the create dialog asks buildiq's `buildiq-registration-form` leaf on it (desk audience and channel) and draws the served fields first, in the administrator's order, under their section labels; fields the form does not serve keep their manifest place after them. Without buildiq, without a form for the type or with a failed read the dialog stays as the manifest built it. The hidden presets and the channel are written on save by caseCreateWithDuplicateCheck, not here.",
 	},
 
 	// --- Send digital post, the CaseDetail header action (digital-post-consumes-integriq). ---
