@@ -110,7 +110,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind'],
+			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind'],
 			$collection['fields']
 		);
 		// The banner on the case page names the day the request asks the answer by.
@@ -866,7 +866,7 @@ class PortalContributionProviderTest extends TestCase {
 		// What the resident can arrange comes next: a tile to the page of the
 		// one start point, not its form (resident-start-points-have-a-page).
 		$this->assertSame(
-			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)'],
+			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'],
 			$pages[0]['blocks'][2]
 		);
 		$this->assertSame(
@@ -1277,6 +1277,29 @@ class PortalContributionProviderTest extends TestCase {
 		$supplier = array_column($this->provider->getContribution(['audience' => 'supplier'])['collections'], null, 'id')['messages'];
 		$this->assertSame(['receivedAt' => 'sentAt', 'readAt' => 'readByRecipientAt', 'attachments' => 'attachmentRefs'], $supplier['messageFields']);
 	}
+
+	/**
+	 * The citizen inbox names which fields hold the sender and the case number,
+	 * and the case a message is about, so portaliq's message page draws the
+	 * sender line and the case card (portaliq a-resident-opens-one-message T11).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-message-names-its-sender-its-case-number-and-its-case-req-portal-035
+	 */
+	public function testTheInboxNamesItsSenderCaseNumberAndCase(): void {
+		$collections = array_column($this->provider->getContribution(['audience' => 'citizen'])['collections'], null, 'id');
+		$berichten = $collections['berichten'];
+
+		$this->assertSame(expected: 'senderName', actual: $berichten['senderRoleField']);
+		$this->assertSame(expected: 'caseReference', actual: $berichten['aboutField']);
+		$this->assertSame(expected: 'caseId', actual: $berichten['recordField']);
+		$this->assertSame(expected: 'mijnZaken', actual: $berichten['recordCollection']);
+		$this->assertArrayHasKey(key: $berichten['recordCollection'], array: $collections);
+		foreach (['senderRoleField', 'aboutField', 'recordField'] as $key) {
+			$this->assertContains(needle: $berichten[$key], haystack: $berichten['fields'], message: "{$key} is projected");
+		}
+	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
 
 	/**
 	 * Every inbox names its fields, each name is a property of its schema, and

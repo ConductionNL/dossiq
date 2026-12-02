@@ -146,6 +146,102 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	}//end testTheRequestNamesWhoMayReadItInThePortal()
 
 	/**
+	 * The request carries its case's title, so the portal's task line can
+	 * name the case (board MyOverview, "Voor uw aanvraag ...").
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 *
+	 * @return void
+	 */
+	public function testTheRequestCarriesItsCaseTitle(): void {
+		$this->act->method('ask')->willReturn($this->sent());
+
+		$request = $this->serviceForCaseRow(row: ['id' => 'case-1', 'title' => ' Aanvraag parkeervergunning '])->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: '',
+			durationDays: 14,
+			userId: 'handler1',
+		);
+
+		self::assertSame(expected: 'Aanvraag parkeervergunning', actual: $request['caseTitle']);
+	}//end testTheRequestCarriesItsCaseTitle()
+
+	/**
+	 * A case without a title writes no empty case line.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutTitleWritesNoCaseTitle(): void {
+		$this->act->method('ask')->willReturn($this->sent());
+
+		$request = $this->serviceForCaseRow(row: ['id' => 'case-1'])->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: '',
+			durationDays: 14,
+			userId: 'handler1',
+		);
+
+		self::assertArrayNotHasKey(key: 'caseTitle', array: $request);
+	}//end testACaseWithoutTitleWritesNoCaseTitle()
+
+	/**
+	 * A case that cannot be read writes the request without a case title.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCaseWritesNoCaseTitle(): void {
+		$this->act->method('ask')->willReturn($this->sent());
+
+		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf', 'portalThemeOf'])
+			->getMock();
+		$service->method('openFor')->willReturn(null);
+		$service->method('write')->willReturnArgument(0);
+		$service->method('portalSubjectOf')->willReturn('');
+		$service->method('portalThemeOf')->willReturn('');
+		$service->method('caseRowOf')->willReturnCallback(
+			function (string $caseId): array {
+				static $calls = 0;
+				$calls++;
+				// The act's own read succeeds; the title read fails.
+				if ($calls > 1) {
+					throw new \RuntimeException('store down');
+				}
+
+				return ['id' => $caseId];
+			}
+		);
+
+		$request = $service->ask(caseId: 'case-1', items: ['Bankafschrift'], recipient: '', durationDays: 14, userId: 'handler1');
+
+		self::assertArrayNotHasKey(key: 'caseTitle', array: $request);
+	}//end testAnUnreadableCaseWritesNoCaseTitle()
+
+	/**
+	 * The same service, reading the given case row.
+	 *
+	 * @param array<string, mixed> $row The case row.
+	 *
+	 * @return AanvullingsverzoekService&MockObject The service.
+	 */
+	private function serviceForCaseRow(array $row): AanvullingsverzoekService {
+		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
+			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf', 'portalThemeOf'])
+			->getMock();
+		$service->method('openFor')->willReturn(null);
+		$service->method('write')->willReturnArgument(0);
+		$service->method('portalSubjectOf')->willReturn('');
+		$service->method('portalThemeOf')->willReturn('');
+		$service->method('caseRowOf')->willReturn($row);
+
+		return $service;
+	}//end serviceForCaseRow()
+
+	/**
 	 * The request carries its case's portal theme, so the portal lists it on
 	 * that theme page; a case without one writes none.
 	 *
@@ -158,12 +254,13 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		foreach (['parkeren', ''] as $theme) {
 			$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
 				->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
-				->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'portalThemeOf'])
+				->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'portalThemeOf', 'caseRowOf'])
 				->getMock();
 			$service->method('openFor')->willReturn(null);
 			$service->method('write')->willReturnArgument(0);
 			$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
 			$service->method('portalThemeOf')->willReturn($theme);
+			$service->method('caseRowOf')->willReturn([]);
 
 			$requests[] = $service->ask(
 				caseId: 'case-1',
@@ -200,11 +297,12 @@ class AanvullingsverzoekServiceTest extends TestCase {
 
 		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
 			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
-			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseRowOf'])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseTitleOf', 'caseRowOf'])
 			->getMock();
 		$service->method('openFor')->willReturn(null);
 		$service->method('write')->willReturnArgument(0);
 		$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
+		$service->method('caseTitleOf')->willReturn('');
 		$service->expects($this->once())->method('caseRowOf')->with('case-1')->willReturn($row);
 
 		$service->ask(

@@ -558,6 +558,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -622,6 +623,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -1013,6 +1018,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -1669,6 +1675,9 @@
                         "titleFields": [
                             "summary"
                         ],
+                        "subtitleFields": [
+                            "caseTitle"
+                        ],
                         "label": "Wat u nog moet doen",
                         "display": "highlight",
                         "tone": "warning",
@@ -1678,7 +1687,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -2017,6 +2028,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2081,6 +2093,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -2472,6 +2488,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -3128,6 +3145,9 @@
                         "titleFields": [
                             "summary"
                         ],
+                        "subtitleFields": [
+                            "caseTitle"
+                        ],
                         "label": "Wat u nog moet doen",
                         "display": "highlight",
                         "tone": "warning",
@@ -3137,7 +3157,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",
@@ -3476,6 +3498,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -3540,6 +3563,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -3931,6 +3958,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -4587,6 +4615,9 @@
                         "titleFields": [
                             "summary"
                         ],
+                        "subtitleFields": [
+                            "caseTitle"
+                        ],
                         "label": "Wat u nog moet doen",
                         "display": "highlight",
                         "tone": "warning",
@@ -4596,7 +4627,9 @@
                     {
                         "type": "cta",
                         "page": "startWooVerzoekAlgemeen",
-                        "label": "Informatie opvragen (Woo-verzoek)"
+                        "label": "Informatie opvragen (Woo-verzoek)",
+                        "groupHeading": "Wat kan ik regelen",
+                        "groupLead": "Dit kunt u meteen online regelen."
                     },
                     {
                         "type": "cases",

@@ -40,7 +40,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
 /**
  * Dispatches the created event OpenRegister withheld for a system write.
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
  */
 class CaseCreationAnnouncer {
 
@@ -93,7 +93,7 @@ class CaseCreationAnnouncer {
 	 *
 	 * @return bool True when the event went out.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	public function announce(object $objectService, mixed $saved): bool {
 		$event = $this->createdEvent(saved: $saved);
@@ -115,7 +115,7 @@ class CaseCreationAnnouncer {
 	 *
 	 * @return string The case uuid.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	private function caseIdOf(mixed $saved): string {
 		$caseId = '';
@@ -135,7 +135,7 @@ class CaseCreationAnnouncer {
 	 *
 	 * @return bool True when the event went out.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	private function dispatchAsSystem(Event $event, array $written): bool {
 		[$objectService, $caseId] = [$written['objectService'], $written['caseId']];
@@ -164,7 +164,7 @@ class CaseCreationAnnouncer {
 	 *
 	 * @return callable(): bool The dispatch.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	private function dispatcherOf(Event $event): callable {
 		return function () use ($event): bool {

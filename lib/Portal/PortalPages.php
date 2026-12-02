@@ -346,8 +346,17 @@ class PortalPages {
 		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
 		// their running cases, as the overview board orders it: a tile to the
 		// page of each start point (portaliq REQ-SMO-024), not the form itself.
-		foreach ($startPages as $page) {
-			$blocks[] = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+		// The first tile carries the heading and line the run stands under
+		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
+		// regelen."); portaliq groups the tiles after it under them.
+		foreach (array_values($startPages) as $index => $page) {
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+			if ($index === 0) {
+				$tile['groupHeading'] = 'Wat kan ik regelen';
+				$tile['groupLead']    = 'Dit kunt u meteen online regelen.';
+			}
+
+			$blocks[] = $tile;
 		}
 
 		$blocks[] = $this->casesBlock(labels: $labels);
@@ -376,6 +385,9 @@ class PortalPages {
 			'collection' => 'vragenAanU',
 			'dueField' => 'hersteltermijn',
 			'titleFields' => ['summary'],
+			// THE CASE LINE under the question ("Voor uw aanvraag ..." on
+			// the board): the title of the case the request was sent on.
+			'subtitleFields' => ['caseTitle'],
 			'label' => 'Wat u nog moet doen',
 			// THE BOARD'S CARD (portaliq#1253 board keys): one highlighted
 			// question in the warning tone, the due day in its sub line

@@ -782,6 +782,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -846,6 +847,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -1237,6 +1242,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2351,6 +2357,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2415,6 +2422,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -2806,6 +2817,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -3855,6 +3867,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -3919,6 +3932,10 @@
                     "attachments": "attachments"
                 },
                 "filesDownload": true,
+                "senderRoleField": "senderName",
+                "aboutField": "caseReference",
+                "recordField": "caseId",
+                "recordCollection": "mijnZaken",
                 "reply": {
                     "action": "replyToMessage",
                     "carry": {
@@ -4310,6 +4327,7 @@
                 "minTrust": "low",
                 "fields": [
                     "case",
+                    "caseTitle",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
