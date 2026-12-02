@@ -938,14 +938,15 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 	/**
 	 * Substituted work reaches the waarnemer through the personal work queue
 	 * (`/my-queue`), the one place it is listed (Ruben, 20 Oct): its covered-work
-	 * source puts the absentee's in-scope case there, marked "Covering for"
-	 * with whose it is. The SubstitutedWork card and the My work toggle are
-	 * gone. The signed-in account is the waarnemer of the scope-limited
+	 * source puts the absentee's in-scope case there, marked "For <absentee>,
+	 * until <last day>" (the spec's "Voor Jan, tot" and the cover's last day;
+	 * dossiq#7653 sends `coveredForName` and `coveredUntil`, nextcloud-vue#2613
+	 * draws them). The SubstitutedWork card and the My work toggle are gone. The signed-in account is the waarnemer of the scope-limited
 	 * substitution seeded in `beforeAll` (`PLAIN_USER` covered by
 	 * `ADMIN_USER`), so nothing here needs its own fixture.
 	 */
 	// @e2e openspec/specs/handler-vervanging-waarneming/spec.md#waarnemer-sees-substituted-work-in-my-work
-	test('the absentee in-scope case is in the waarnemer queue, marked with whose it is', async ({
+	test('the absentee in-scope case is in the waarnemer queue, marked with whose it is and until when', async ({
 		page,
 	}) => {
 		await page.goto('/index.php/apps/dossiq/my-queue')
@@ -959,11 +960,15 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			'an active substitution routes the absentee open work into the queue',
 		).toBeVisible({ timeout: 30_000 })
 
-		// The marker NAMES the absentee, not just any colleague.
+		// The marker NAMES the absentee, not just any colleague, and the last day
+		// of the cover: the seeded substitution ends isoDay(14), so the mark's
+		// date carries that day of the month (the month name follows the
+		// reader's locale; the year only outside the current one).
+		const lastDay = String(Number(isoDay(14).slice(8, 10)))
 		await expect(
 			row,
-			`the row must say whose work it is (${PLAIN_USER})`,
-		).toContainText(`Covering for ${PLAIN_USER}`)
+			`the row must say whose work it is (${PLAIN_USER}) and until when (day ${lastDay})`,
+		).toContainText(new RegExp(`For ${PLAIN_USER}, until \\D*\\b${lastDay}\\b`))
 
 		// And a case OUTSIDE the substitution scope must not have come with it.
 		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
