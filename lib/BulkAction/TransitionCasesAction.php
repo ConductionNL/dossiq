@@ -45,12 +45,6 @@ use Throwable;
  * evaluates every guard without writing.
  *
  * @spec openspec/specs/case-management/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `BulkActionResult` is a value object
- * whose constructor is PRIVATE: `applied()`, `skipped()`, `refused()` and
- * `failed()` are its only constructors, and they are static by OpenRegister's
- * design so the four outcomes read as four named things rather than as four
- * flags. There is no instance to call, so the rule cannot be satisfied here.
  */
 class TransitionCasesAction implements StepBulkActionInterface {
 
@@ -223,14 +217,14 @@ class TransitionCasesAction implements StepBulkActionInterface {
 			// to it.
 			$missed = $this->missedActions(outcome: $outcome);
 			if ($missed !== '') {
-				return BulkActionResult::applied(reason: $missed);
+				return $this->outcome()->applied(reason: $missed);
 			}
 
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		} catch (GuardFailedException $e) {
-			return BulkActionResult::refused(rule: $this->firstGuardMessage(guards: $e->getFailedGuards()));
+			return $this->outcome()->refused(rule: $this->firstGuardMessage(guards: $e->getFailedGuards()));
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}//end try
 	}//end commitMove()
 
@@ -283,7 +277,7 @@ class TransitionCasesAction implements StepBulkActionInterface {
 		try {
 			$available = $this->engine->getAvailableTransitions(caseId: $caseId);
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}
 
 		foreach (($available['transitions'] ?? []) as $transition) {
@@ -292,13 +286,13 @@ class TransitionCasesAction implements StepBulkActionInterface {
 			}
 
 			if (($transition['guardsPassed'] ?? false) === true) {
-				return BulkActionResult::applied();
+				return $this->outcome()->applied();
 			}
 
-			return BulkActionResult::refused(rule: $this->firstGuardMessage(guards: ($transition['failedGuards'] ?? [])));
+			return $this->outcome()->refused(rule: $this->firstGuardMessage(guards: ($transition['failedGuards'] ?? [])));
 		}
 
-		return BulkActionResult::skipped(reason: 'transition_not_available');
+		return $this->outcome()->skipped(reason: 'transition_not_available');
 	}//end rehearse()
 
 	/**
