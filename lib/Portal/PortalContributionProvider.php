@@ -281,6 +281,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'resultPublicDescription',
 		'startDate',
 		'endDate',
+		// The day the handler plans to decide, above the day it is due, as
+		// board Case draws both in Gegevens (portaliq
+		// case-page-tasks-decision-dates-and-next-step T08).
+		'plannedDecisionDate',
 		'deadline',
 		'receivedAt',
 		'termStartsAt',
@@ -305,6 +309,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		StatusPublicLabels::CASE_DESCRIPTION_FIELD => ['label' => 'Toelichting op de status'],
 		'resultPublicDescription' => ['label' => 'Toelichting op de uitkomst'],
 		'endDate' => ['label' => 'Einddatum'],
+		'plannedDecisionDate' => ['label' => 'Verwacht besluit op'],
 		'receivedAt' => ['label' => 'Ontvangen op'],
 		'wooPublicationUrl' => ['label' => 'Gepubliceerd besluit'],
 	];
