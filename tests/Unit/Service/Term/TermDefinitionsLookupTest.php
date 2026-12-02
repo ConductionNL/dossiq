@@ -102,7 +102,7 @@ class TermDefinitionsLookupTest extends TestCase {
 			 * @param array<string, mixed> $query The query.
 			 * @return array<int, array<string, mixed>>
 			 */
-			public function searchObjects(array $query): array {
+			public function searchObjects(array $query, bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->queries[] = $query;
 				return $this->rows;
 			}
@@ -145,7 +145,7 @@ class TermDefinitionsLookupTest extends TestCase {
 			/**
 			 * @return never
 			 */
-			public function searchObjects(): never {
+			public function searchObjects(array $query = [], bool $_rbac = true, bool $_multitenancy = true): never {
 				throw new RuntimeException('index down');
 			}
 		};

@@ -38,6 +38,8 @@ namespace OCA\Dossiq\Service\People;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -126,6 +128,32 @@ class CoApplicantSeat {
 	}//end seat()
 
 	/**
+	 * The co-applicant role type a case of this case type would be seated on, '' when it has none.
+	 *
+	 * The case type's own role type of generic role `co_initiator`, else the
+	 * instance-wide one, read as the system: the same choice {@see self::seat()}
+	 * makes, so a guard that asks this answers what the seat will do.
+	 *
+	 * @param string $caseTypeId The case type.
+	 *
+	 * @return string The role type id.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
+	 */
+	public function roleTypeOf(string $caseTypeId): string {
+		$objects  = $this->settingsService->getObjectService();
+		$register = (string)$this->settingsService->getConfigValue('register');
+		if (trim($caseTypeId) === '' || $objects === null || $register === '') {
+			return '';
+		}
+
+		return (string)$this->runAsSystemIfAvailable(
+			objectService: $objects,
+			operation: fn (): string => $this->roleTypeFor(objects: $objects, register: $register, caseTypeId: $caseTypeId)
+		);
+	}//end roleTypeOf()
+
+	/**
 	 * The seat's role row id: the existing one, else a new row; '' without a co-applicant role type.
 	 *
 	 * @param object                                                         $objects  The object service.
@@ -157,17 +185,20 @@ class CoApplicantSeat {
 			return '';
 		}
 
-		$saved = $this->saveObjectAsArray(
-			objectService: $objects,
-			register: $register,
-			schema: $roleSchema,
-			object: [
-				'name' => $seat['name'],
-				'roleType' => $roleType,
-				'case' => $seat['case'],
-				'participant' => 'subject:' . $seat['subject'],
-				'portalSubject' => $seat['subject'],
-			]
+		// Without a bypass the portal's anonymous evaluation scope outranks
+		// runAsSystem(), and the role schema refuses an anonymous create.
+		$saved = $this->objectToArrayOrNull(
+			value: $objects->saveObject(
+				object: [
+					'name' => $seat['name'],
+					'roleType' => $roleType,
+					'case' => $seat['case'],
+					'participant' => 'subject:' . $seat['subject'],
+					'portalSubject' => $seat['subject'],
+				],
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $roleSchema)),
+				_rbac: false
+			)
 		);
 
 		return $this->ids->idOf(value: ($saved ?? []));

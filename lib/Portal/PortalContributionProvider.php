@@ -152,6 +152,16 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			'attachments' => 'attachments',
 		],
 		'filesDownload' => true,
+		// Which fields hold who wrote it and the case number it is about, so
+		// the message page writes "Van {sender}, over zaak {nummer}" instead
+		// of falling back to the menu group's label (portaliq
+		// a-resident-opens-one-message T11).
+		'senderRoleField' => 'senderName',
+		'aboutField' => 'caseReference',
+		// The case a message is about, so its case card and "Naar uw zaak"
+		// open the case page in Mijn zaken.
+		'recordField' => 'caseId',
+		'recordCollection' => 'mijnZaken',
 	];
 
 	/**
@@ -478,7 +488,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @param PortalCaseSteps|null           $steps      Where a case stands in its type's public steps, or null.
 	 * @param PortalCaseMessages|null        $messages   The resident's messages on a case, or null.
 	 * @param DisclosureRequestIntakeInterface|null          $wooRequests Opens the case for a Woo request a portal form sent, or null.
-	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens, or
+	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens and the joint filings, or
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
 	 */
@@ -930,6 +940,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$manifest = new CitizenManifest(
 			caseTypes: $this->filingCaseTypes(),
 			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
+			startCaseTypes: ($this->caseTypes?->startable() ?? []),
+			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
 		$collections = $manifest->collections();
 		$actions = $manifest->actions();

@@ -152,7 +152,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 *
 	 * @return mixed What OpenRegister found.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-read-or-write-with-nobody-signed-in-runs-as-the-system-req-cm-83
 	 */
 	private function findAsReader(object $objectService, string $id, ObjectFindOptions $options): mixed {

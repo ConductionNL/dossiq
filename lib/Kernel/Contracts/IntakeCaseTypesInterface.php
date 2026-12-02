@@ -43,4 +43,22 @@ interface IntakeCaseTypesInterface {
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	public function caseTypes(): array;
+
+	/**
+	 * The current version of every case type a resident may start from the portal.
+	 *
+	 * @return array<int, array<string, mixed>> The case type rows that declare a `portalStart` with a label.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function startable(): array;
+
+	/**
+	 * The joint filings the current case types declare (`portalJointFiling`), one per identifier.
+	 *
+	 * @return array<int, array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 */
+	public function jointFilings(): array;
 }//end interface

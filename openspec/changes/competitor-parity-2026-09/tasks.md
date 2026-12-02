@@ -99,11 +99,26 @@ named change is archived.
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
   its manifest shape.
-  - [ ] 15.1 Case page: ask `buildiq-page-layout` for the case being opened,
+  - [x] 15.1 Case page: ask `buildiq-page-layout` for the case being opened,
     as the signed-in handler with no audience filter (the desk channel); merge
     the one answered layout over the manifest config, render the manifest
     unchanged when `items` is empty (buildiq `case-page-layout-per-case-type`,
     `screen-overrides-as-a-patch-with-fall-through` 5.1).
+    > Done 2 Dec 2026: `applyServedLayout` in `src/services/servedPageLayout.js`,
+    > read by `ServedLayoutDetailPage.js`, lays the one served layout over the
+    > CaseDetail config as a patch with fall-through: the task panel (15.2),
+    > then the served `tabs` first in the served order under the served labels
+    > (matched on a tab's id, widget id or label) with every tab it does not name
+    > after them in the manifest's order, then the served `header.fields` first
+    > (a key the manifest already shows keeps its entry, the subtitle key is not
+    > repeated) with the manifest's own after. A tab or key dossiq lacks is left
+    > out; no layout, `items: []` or a failed read renders the manifest as is.
+    > Tests: tests/vitest/servedPageLayout.spec.js (applyServedTabs,
+    > applyServedHeader, applyServedLayout and the page wrapper), mutation-checked.
+  - [ ] 15.1b Served `widgets[]` (`{id, component, tab}`) are not placed: they
+    name a buildiq component (for example `CnMapWidget`) that dossiq's page has
+    no registry entry for. Place one once buildiq and dossiq agree on how a
+    served component is resolved.
   - [x] 15.2 Task panel: place the case's task list where the answered
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
@@ -170,11 +185,22 @@ named change is archived.
     > only `{form, id, updated}`; resuming one needs buildiq's draft read and
     > CnFormDialog's draft support), and the nextcloud-vue bump. Not run live (no
     > buildiq in the sandbox).
+    > 2 Dec 2026: nextcloud-vue bumped to 2.292.0 (carries #2683, `layoutFrom`),
+    > and the desk now asks `audience=internal`, the value buildiq's forms carry
+    > (REQ-OBRF-006); `employee` matched no form. Live (NC 34 + PostgreSQL 16,
+    > buildiq development aa2e1e0) the form is still not served: OpenRegister's
+    > integration route needs an existing host object, so dossiq asks on the case
+    > type (`dossiq/caseType/<id>`), and buildiq's leaf keeps only forms whose
+    > `register`/`schema` equal the host's, so a form targeting `dossiq/case` is
+    > dropped (buildiq's own contract test asks `dossiq/Zaak/<type value>`, a host
+    > the route 404s). Waits on buildiq matching a form on `typeValue` when the
+    > host is the type object (BLOCKED line in the coordinator queue).
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the
     > `new-case` create-override beside the requester; the desk asks with
-    > `audience=employee`, `channel=balie` (dossiq's own desk value, since buildiq
+    > `audience=internal` (corrected 2 Dec from `employee`, which no buildiq form
+    > carries), `channel=balie` (dossiq's own desk value, since buildiq
     > checks a channel against the case's `intakeChannel` enum). The channel is
     > written only when it is in that enum and the handler left the field empty
     > or at its default `manual`. Test: tests/vitest/servedRegistrationForm.spec.js.

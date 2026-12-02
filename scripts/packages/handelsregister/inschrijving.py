@@ -2,12 +2,12 @@
 
 Run: python3 scripts/packages/handelsregister/inschrijving.py
 """
-from kvklib import (BEZOEKADRES, DATUM_INGANG, DATUM_INSCHRIJVING, DOC_CONFIRMATION, DOC_ID, DOC_REFUSAL, DOC_SUPPLEMENT, HANDELSNAAM, ID_CHECK,
-                    KANAAL, KVK_NUMBER, R_CONTACT, R_DIRECTOR, R_ENTREPRENEUR, R_HANDLER, R_LEAD, R_LEGAL, R_NOTARY, RECHTSVORM,
-                    REFUSAL_GROUND, REMEDY_BEZWAAR, RESULT_REFUSED, RESULT_WITHDRAWN, UBO_DATE, VESTIGINGSNUMMER, address_lookup_sections,
-                    date_property,
-                    fee_property, manifest, registration_buttons, registration_statuses, registration_steps,
-                    registration_transitions, write_package)
+from kvklib import (BEZOEKADRES, DATUM_INGANG, DATUM_INSCHRIJVING, DOC_CONFIRMATION, DOC_ID, DOC_REFUSAL, DOC_SUPPLEMENT, HANDELSNAAM,
+                    HANDELSNAMEN, ID_CHECK, KANAAL, KVK_NUMBER, R_CONTACT, R_DIRECTOR, R_ENTREPRENEUR, R_HANDLER, R_LEAD,
+                    R_LEGAL, R_NOTARY, RECHTSVORM, REFUSAL_GROUND, REMEDY_BEZWAAR, RESULT_REFUSED, RESULT_WITHDRAWN,
+                    SBI_ACTIVITEITEN, UBO_DATE, VESTIGINGSNUMMER, address_lookup_sections, date_property, fee_property, manifest,
+                    registration_buttons, registration_statuses, registration_steps, registration_transitions,
+                    write_package)
 
 CATEGORY = 'Inschrijven'
 GROUP = 'kvk-registratie'
@@ -17,8 +17,8 @@ RESULT_REGISTERED = ('Ingeschreven', 'De onderneming is ingeschreven en heeft ee
 
 
 def common_properties(*extra):
-    return [KVK_NUMBER, VESTIGINGSNUMMER, HANDELSNAAM, RECHTSVORM, KANAAL, DATUM_INGANG, DATUM_INSCHRIJVING, *extra,
-            fee_property(), REFUSAL_GROUND]
+    return [KVK_NUMBER, VESTIGINGSNUMMER, HANDELSNAAM, HANDELSNAMEN, RECHTSVORM, SBI_ACTIVITEITEN, KANAAL, DATUM_INGANG,
+            DATUM_INSCHRIJVING, *extra, fee_property(), REFUSAL_GROUND]
 
 
 EENMANSZAAK = {

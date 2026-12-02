@@ -532,13 +532,26 @@
       "filterable": true
     },
     {
+      "id": "ecb653b7-58ce-5bb6-bb6c-4cfd81f448da",
+      "name": "handelsnamen",
+      "definition": "Handelsnamen",
+      "description": "Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.",
+      "propertyType": "array",
+      "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
+      "order": 4,
+      "items": {
+        "type": "string"
+      },
+      "group": "Onderneming"
+    },
+    {
       "id": "77493756-e950-54f1-914a-a4f2ff24f37d",
       "name": "rechtsvorm",
       "definition": "Rechtsvorm",
       "description": "De rechtsvorm zoals die in het Handelsregister komt.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 4,
+      "order": 5,
       "enumValues": [
         "eenmanszaak",
         "vennootschap onder firma",
@@ -556,13 +569,40 @@
       "filterable": true
     },
     {
+      "id": "6fa186dd-aff0-57c6-970e-b1c16a112a71",
+      "name": "sbiActiviteiten",
+      "definition": "Activiteiten (SBI)",
+      "description": "De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.",
+      "propertyType": "array",
+      "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
+      "order": 6,
+      "items": {
+        "type": "string",
+        "enum": [
+          "10711 Brood- en banketbakkerijen",
+          "47241 Winkels in brood en banketbakkerswerk",
+          "47819 Markthandel in overige voedings- en genotmiddelen",
+          "56101 Restaurants",
+          "56102 Fastfoodrestaurants",
+          "43999 Gespecialiseerde bouw",
+          "46900 Niet-gespecialiseerde groothandel",
+          "69102 Notariaat",
+          "70221 Organisatieadviesbureaus",
+          "81301 Hoveniers",
+          "94991 Ideële organisaties"
+        ]
+      },
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
       "id": "7b8ad9cf-6493-58da-ad8b-f07641fc0602",
       "name": "indieningswijze",
       "definition": "Ingediend via",
       "description": "Hoe de opgave of melding binnenkwam.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 5,
+      "order": 7,
       "enumValues": [
         "online",
         "afspraak op kantoor",
@@ -580,7 +620,7 @@
       "description": "De datum waarop het feit ingaat. Die kan in de toekomst liggen.",
       "propertyType": "date",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 6,
+      "order": 8,
       "group": "Registratie"
     },
     {
@@ -590,7 +630,7 @@
       "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
       "propertyType": "date",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 7,
+      "order": 9,
       "group": "Registratie"
     },
     {
@@ -600,7 +640,7 @@
       "description": "Wat de onderneming doet, in de woorden van de ondernemer.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 8,
+      "order": 10,
       "group": "Onderneming"
     },
     {
@@ -610,7 +650,7 @@
       "description": "De dag van de afspraak op het KVK-kantoor.",
       "propertyType": "date",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 9,
+      "order": 11,
       "group": "Registratie"
     },
     {
@@ -620,7 +660,7 @@
       "description": "De dag waarop de medewerker het identiteitsbewijs heeft gecontroleerd.",
       "propertyType": "date",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 10,
+      "order": 12,
       "group": "Registratie"
     },
     {
@@ -630,7 +670,7 @@
       "description": "De ondernemer vraagt bij de inschrijving om het bezoekadres af te schermen.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 11,
+      "order": 13,
       "enumValues": [
         "ja",
         "nee"
@@ -644,7 +684,7 @@
       "description": "De straat van het bezoekadres van de onderneming.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 12,
+      "order": 14,
       "group": "Bezoekadres"
     },
     {
@@ -654,7 +694,7 @@
       "description": "Het huisnummer van het bezoekadres, zonder letter of toevoeging.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 13,
+      "order": 15,
       "pattern": "^[0-9]{1,5}$",
       "group": "Bezoekadres"
     },
@@ -665,7 +705,7 @@
       "description": "De postcode van het bezoekadres, vier cijfers en twee hoofdletters zonder spatie.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 14,
+      "order": 16,
       "pattern": "^[1-9][0-9]{3}[A-Z]{2}$",
       "group": "Bezoekadres"
     },
@@ -676,7 +716,7 @@
       "description": "De woonplaats van het bezoekadres.",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 15,
+      "order": 17,
       "group": "Bezoekadres"
     },
     {
@@ -686,7 +726,7 @@
       "description": "De vergoeding in euro voor een nieuwe inschrijving. De factuur volgt na de inschrijving.",
       "propertyType": "number",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 16,
+      "order": 18,
       "defaultValue": "85.15",
       "group": "Kosten",
       "minimum": 0
@@ -698,7 +738,7 @@
       "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
       "propertyType": "string",
       "caseType": "e024955d-0123-58f9-a34b-c5cfca7bf2fe",
-      "order": 17,
+      "order": 19,
       "enumValues": [
         "indiener niet bevoegd",
         "in strijd met de wet of openbare orde",
@@ -743,13 +783,26 @@
       "filterable": true
     },
     {
+      "id": "f226bb06-b5a8-51b5-b432-de2e294511c7",
+      "name": "handelsnamen",
+      "definition": "Handelsnamen",
+      "description": "Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.",
+      "propertyType": "array",
+      "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
+      "order": 4,
+      "items": {
+        "type": "string"
+      },
+      "group": "Onderneming"
+    },
+    {
       "id": "7ebaea45-b501-556e-981c-b24c567fd8da",
       "name": "rechtsvorm",
       "definition": "Rechtsvorm",
       "description": "De rechtsvorm zoals die in het Handelsregister komt.",
       "propertyType": "string",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 4,
+      "order": 5,
       "enumValues": [
         "eenmanszaak",
         "vennootschap onder firma",
@@ -767,13 +820,40 @@
       "filterable": true
     },
     {
+      "id": "b011dd4e-cf40-5505-b4ed-fa285c48839e",
+      "name": "sbiActiviteiten",
+      "definition": "Activiteiten (SBI)",
+      "description": "De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.",
+      "propertyType": "array",
+      "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
+      "order": 6,
+      "items": {
+        "type": "string",
+        "enum": [
+          "10711 Brood- en banketbakkerijen",
+          "47241 Winkels in brood en banketbakkerswerk",
+          "47819 Markthandel in overige voedings- en genotmiddelen",
+          "56101 Restaurants",
+          "56102 Fastfoodrestaurants",
+          "43999 Gespecialiseerde bouw",
+          "46900 Niet-gespecialiseerde groothandel",
+          "69102 Notariaat",
+          "70221 Organisatieadviesbureaus",
+          "81301 Hoveniers",
+          "94991 Ideële organisaties"
+        ]
+      },
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
       "id": "852d9397-4cc5-5c18-baae-fc896151c5a4",
       "name": "indieningswijze",
       "definition": "Ingediend via",
       "description": "Hoe de opgave of melding binnenkwam.",
       "propertyType": "string",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 5,
+      "order": 7,
       "enumValues": [
         "online",
         "afspraak op kantoor",
@@ -791,7 +871,7 @@
       "description": "De datum waarop het feit ingaat. Die kan in de toekomst liggen.",
       "propertyType": "date",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 6,
+      "order": 8,
       "group": "Registratie"
     },
     {
@@ -801,7 +881,7 @@
       "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
       "propertyType": "date",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 7,
+      "order": 9,
       "group": "Registratie"
     },
     {
@@ -811,7 +891,7 @@
       "description": "Hoeveel vennoten, maten of beherend vennoten het samenwerkingsverband heeft.",
       "propertyType": "integer",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 8,
+      "order": 10,
       "group": "Onderneming",
       "minimum": 2
     },
@@ -822,7 +902,7 @@
       "description": "De dag van de afspraak op het KVK-kantoor.",
       "propertyType": "date",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 9,
+      "order": 11,
       "group": "Registratie"
     },
     {
@@ -832,7 +912,7 @@
       "description": "De dag waarop de medewerker het identiteitsbewijs heeft gecontroleerd.",
       "propertyType": "date",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 10,
+      "order": 12,
       "group": "Registratie"
     },
     {
@@ -842,7 +922,7 @@
       "description": "De dag waarop de uiteindelijk belanghebbenden zijn vastgelegd.",
       "propertyType": "date",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 11,
+      "order": 13,
       "group": "Registratie"
     },
     {
@@ -852,7 +932,7 @@
       "description": "De vergoeding in euro voor een nieuwe inschrijving. De factuur volgt na de inschrijving.",
       "propertyType": "number",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 12,
+      "order": 14,
       "defaultValue": "85.15",
       "group": "Kosten",
       "minimum": 0
@@ -864,7 +944,7 @@
       "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
       "propertyType": "string",
       "caseType": "40f60d8d-39b2-51f5-bcd2-35c640cb75ea",
-      "order": 13,
+      "order": 15,
       "enumValues": [
         "indiener niet bevoegd",
         "in strijd met de wet of openbare orde",
@@ -909,13 +989,26 @@
       "filterable": true
     },
     {
+      "id": "56d64029-5efe-5bb4-b303-ac67091722ad",
+      "name": "handelsnamen",
+      "definition": "Handelsnamen",
+      "description": "Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.",
+      "propertyType": "array",
+      "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
+      "order": 4,
+      "items": {
+        "type": "string"
+      },
+      "group": "Onderneming"
+    },
+    {
       "id": "34d243ef-6722-5d33-a649-3dcd3a3dfe10",
       "name": "rechtsvorm",
       "definition": "Rechtsvorm",
       "description": "De rechtsvorm zoals die in het Handelsregister komt.",
       "propertyType": "string",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 4,
+      "order": 5,
       "enumValues": [
         "eenmanszaak",
         "vennootschap onder firma",
@@ -933,13 +1026,40 @@
       "filterable": true
     },
     {
+      "id": "50342d98-2628-52c7-a781-d7d664617f7e",
+      "name": "sbiActiviteiten",
+      "definition": "Activiteiten (SBI)",
+      "description": "De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.",
+      "propertyType": "array",
+      "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
+      "order": 6,
+      "items": {
+        "type": "string",
+        "enum": [
+          "10711 Brood- en banketbakkerijen",
+          "47241 Winkels in brood en banketbakkerswerk",
+          "47819 Markthandel in overige voedings- en genotmiddelen",
+          "56101 Restaurants",
+          "56102 Fastfoodrestaurants",
+          "43999 Gespecialiseerde bouw",
+          "46900 Niet-gespecialiseerde groothandel",
+          "69102 Notariaat",
+          "70221 Organisatieadviesbureaus",
+          "81301 Hoveniers",
+          "94991 Ideële organisaties"
+        ]
+      },
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
       "id": "067383be-e7b7-5478-aa11-9921a3d13c79",
       "name": "indieningswijze",
       "definition": "Ingediend via",
       "description": "Hoe de opgave of melding binnenkwam.",
       "propertyType": "string",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 5,
+      "order": 7,
       "enumValues": [
         "online",
         "afspraak op kantoor",
@@ -957,7 +1077,7 @@
       "description": "De datum waarop het feit ingaat. Die kan in de toekomst liggen.",
       "propertyType": "date",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 6,
+      "order": 8,
       "group": "Registratie"
     },
     {
@@ -967,7 +1087,7 @@
       "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
       "propertyType": "date",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 7,
+      "order": 9,
       "group": "Registratie"
     },
     {
@@ -977,7 +1097,7 @@
       "description": "De dag waarop de oprichtingsakte is gepasseerd.",
       "propertyType": "date",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 8,
+      "order": 10,
       "group": "Onderneming"
     },
     {
@@ -987,7 +1107,7 @@
       "description": "De vennootschap wordt ingeschreven voordat de akte is gepasseerd.",
       "propertyType": "string",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 9,
+      "order": 11,
       "enumValues": [
         "ja",
         "nee"
@@ -1001,7 +1121,7 @@
       "description": "Het nummer waarmee de rechtspersoon gegevens uitwisselt met andere overheden.",
       "propertyType": "string",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 10,
+      "order": 12,
       "pattern": "^[0-9]{9}$",
       "group": "Onderneming"
     },
@@ -1012,7 +1132,7 @@
       "description": "De dag waarop de uiteindelijk belanghebbenden zijn vastgelegd.",
       "propertyType": "date",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 11,
+      "order": 13,
       "group": "Registratie"
     },
     {
@@ -1022,7 +1142,7 @@
       "description": "De vergoeding in euro voor een nieuwe inschrijving. De factuur volgt na de inschrijving.",
       "propertyType": "number",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 12,
+      "order": 14,
       "defaultValue": "85.15",
       "group": "Kosten",
       "minimum": 0
@@ -1034,7 +1154,7 @@
       "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
       "propertyType": "string",
       "caseType": "d027c073-1347-5897-8656-eaf3ba9df07f",
-      "order": 13,
+      "order": 15,
       "enumValues": [
         "indiener niet bevoegd",
         "in strijd met de wet of openbare orde",
@@ -1079,13 +1199,26 @@
       "filterable": true
     },
     {
+      "id": "ce7f22ff-d673-50bd-9296-b7863ca5c1fe",
+      "name": "handelsnamen",
+      "definition": "Handelsnamen",
+      "description": "Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.",
+      "propertyType": "array",
+      "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
+      "order": 4,
+      "items": {
+        "type": "string"
+      },
+      "group": "Onderneming"
+    },
+    {
       "id": "71cf97c0-14dd-53b2-904f-238aab656ff2",
       "name": "rechtsvorm",
       "definition": "Rechtsvorm",
       "description": "De rechtsvorm zoals die in het Handelsregister komt.",
       "propertyType": "string",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 4,
+      "order": 5,
       "enumValues": [
         "eenmanszaak",
         "vennootschap onder firma",
@@ -1103,13 +1236,40 @@
       "filterable": true
     },
     {
+      "id": "300b1ba2-ec3a-5fc9-a723-551bd60bc7d9",
+      "name": "sbiActiviteiten",
+      "definition": "Activiteiten (SBI)",
+      "description": "De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.",
+      "propertyType": "array",
+      "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
+      "order": 6,
+      "items": {
+        "type": "string",
+        "enum": [
+          "10711 Brood- en banketbakkerijen",
+          "47241 Winkels in brood en banketbakkerswerk",
+          "47819 Markthandel in overige voedings- en genotmiddelen",
+          "56101 Restaurants",
+          "56102 Fastfoodrestaurants",
+          "43999 Gespecialiseerde bouw",
+          "46900 Niet-gespecialiseerde groothandel",
+          "69102 Notariaat",
+          "70221 Organisatieadviesbureaus",
+          "81301 Hoveniers",
+          "94991 Ideële organisaties"
+        ]
+      },
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
       "id": "3ae444e9-c67c-5e0f-b755-57020bad3f38",
       "name": "indieningswijze",
       "definition": "Ingediend via",
       "description": "Hoe de opgave of melding binnenkwam.",
       "propertyType": "string",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 5,
+      "order": 7,
       "enumValues": [
         "online",
         "afspraak op kantoor",
@@ -1127,7 +1287,7 @@
       "description": "De datum waarop het feit ingaat. Die kan in de toekomst liggen.",
       "propertyType": "date",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 6,
+      "order": 8,
       "group": "Registratie"
     },
     {
@@ -1137,7 +1297,7 @@
       "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
       "propertyType": "date",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 7,
+      "order": 9,
       "group": "Registratie"
     },
     {
@@ -1147,7 +1307,7 @@
       "description": "De dag waarop de rechtspersoon is opgericht.",
       "propertyType": "date",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 8,
+      "order": 10,
       "group": "Onderneming"
     },
     {
@@ -1157,7 +1317,7 @@
       "description": "De rechtspersoon drijft een onderneming. Dan krijgt hij ook een vestigingsnummer.",
       "propertyType": "string",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 9,
+      "order": 11,
       "enumValues": [
         "ja",
         "nee"
@@ -1171,7 +1331,7 @@
       "description": "De rechtspersoon moet uiteindelijk belanghebbenden registreren. Een vereniging van eigenaars hoeft dat niet.",
       "propertyType": "string",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 10,
+      "order": 12,
       "enumValues": [
         "ja",
         "nee"
@@ -1185,7 +1345,7 @@
       "description": "De dag waarop de uiteindelijk belanghebbenden zijn vastgelegd.",
       "propertyType": "date",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 11,
+      "order": 13,
       "group": "Registratie"
     },
     {
@@ -1195,7 +1355,7 @@
       "description": "De vergoeding in euro voor een nieuwe inschrijving. De factuur volgt na de inschrijving.",
       "propertyType": "number",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 12,
+      "order": 14,
       "defaultValue": "85.15",
       "group": "Kosten",
       "minimum": 0
@@ -1207,7 +1367,7 @@
       "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
       "propertyType": "string",
       "caseType": "7a6fbb5b-b41b-5656-8021-d794a212efc6",
-      "order": 13,
+      "order": 15,
       "enumValues": [
         "indiener niet bevoegd",
         "in strijd met de wet of openbare orde",
@@ -1252,13 +1412,26 @@
       "filterable": true
     },
     {
+      "id": "4ea2f220-194d-506d-9566-752b9c9ce99f",
+      "name": "handelsnamen",
+      "definition": "Handelsnamen",
+      "description": "Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.",
+      "propertyType": "array",
+      "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
+      "order": 4,
+      "items": {
+        "type": "string"
+      },
+      "group": "Onderneming"
+    },
+    {
       "id": "10d84390-ff67-592a-83ba-79e7fa18d034",
       "name": "rechtsvorm",
       "definition": "Rechtsvorm",
       "description": "De rechtsvorm zoals die in het Handelsregister komt.",
       "propertyType": "string",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 4,
+      "order": 5,
       "enumValues": [
         "eenmanszaak",
         "vennootschap onder firma",
@@ -1276,13 +1449,40 @@
       "filterable": true
     },
     {
+      "id": "d40f1b2d-7aea-5bf9-a39c-1d863a85c592",
+      "name": "sbiActiviteiten",
+      "definition": "Activiteiten (SBI)",
+      "description": "De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.",
+      "propertyType": "array",
+      "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
+      "order": 6,
+      "items": {
+        "type": "string",
+        "enum": [
+          "10711 Brood- en banketbakkerijen",
+          "47241 Winkels in brood en banketbakkerswerk",
+          "47819 Markthandel in overige voedings- en genotmiddelen",
+          "56101 Restaurants",
+          "56102 Fastfoodrestaurants",
+          "43999 Gespecialiseerde bouw",
+          "46900 Niet-gespecialiseerde groothandel",
+          "69102 Notariaat",
+          "70221 Organisatieadviesbureaus",
+          "81301 Hoveniers",
+          "94991 Ideële organisaties"
+        ]
+      },
+      "group": "Onderneming",
+      "filterable": true
+    },
+    {
       "id": "59a0e4c7-30f9-5f66-8af2-4a08713cf0dd",
       "name": "indieningswijze",
       "definition": "Ingediend via",
       "description": "Hoe de opgave of melding binnenkwam.",
       "propertyType": "string",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 5,
+      "order": 7,
       "enumValues": [
         "online",
         "afspraak op kantoor",
@@ -1300,7 +1500,7 @@
       "description": "De datum waarop het feit ingaat. Die kan in de toekomst liggen.",
       "propertyType": "date",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 6,
+      "order": 8,
       "group": "Registratie"
     },
     {
@@ -1310,7 +1510,7 @@
       "description": "De datum waarop het feit in het Handelsregister staat. Vanaf die datum kan iedereen zich erop beroepen.",
       "propertyType": "date",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 7,
+      "order": 9,
       "group": "Registratie"
     },
     {
@@ -1320,7 +1520,7 @@
       "description": "Het land waar de rechtspersoon is opgericht en ingeschreven.",
       "propertyType": "string",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 8,
+      "order": 10,
       "group": "Onderneming"
     },
     {
@@ -1330,7 +1530,7 @@
       "description": "Het nummer in het buitenlandse handelsregister.",
       "propertyType": "string",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 9,
+      "order": 11,
       "group": "Onderneming"
     },
     {
@@ -1340,7 +1540,7 @@
       "description": "De datum van het gewaarmerkte buitenlandse uittreksel. Het mag niet ouder zijn dan een maand.",
       "propertyType": "date",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 10,
+      "order": 12,
       "group": "Registratie"
     },
     {
@@ -1350,7 +1550,7 @@
       "description": "De vergoeding in euro voor een nieuwe inschrijving. De factuur volgt na de inschrijving.",
       "propertyType": "number",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 11,
+      "order": 13,
       "defaultValue": "85.15",
       "group": "Kosten",
       "minimum": 0
@@ -1362,7 +1562,7 @@
       "description": "Waarom de opgave is geweigerd (Handelsregisterbesluit 2008, artikel 5).",
       "propertyType": "string",
       "caseType": "93186781-fef0-5c69-b5f6-1ea3dccb7168",
-      "order": 12,
+      "order": 14,
       "enumValues": [
         "indiener niet bevoegd",
         "in strijd met de wet of openbare orde",

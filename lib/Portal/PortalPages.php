@@ -327,6 +327,7 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-greets-and-names-its-lists-req-rod-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-ends-with-recent-req-rod-002
 	 */
 	private function residentOverviewBlocks(ResidentPortal $portal, array $startPages = []): array {
 		$collections = $portal->collections;
@@ -346,13 +347,24 @@ class PortalPages {
 		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
 		// their running cases, as the overview board orders it: a tile to the
 		// page of each start point (portaliq REQ-SMO-024), not the form itself.
-		foreach ($startPages as $page) {
-			$blocks[] = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+		// The first tile carries the heading and line the run stands under
+		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
+		// regelen."); portaliq groups the tiles after it under them.
+		foreach (array_values($startPages) as $index => $page) {
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+			if ($index === 0) {
+				$tile['groupHeading'] = 'Wat kan ik regelen';
+				$tile['groupLead']    = 'Dit kunt u meteen online regelen.';
+			}
+
+			$blocks[] = $tile;
 		}
 
 		$blocks[] = $this->casesBlock(labels: $labels);
 		// The messages as a plain list: a title and the day, no badge.
 		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 3, 'label' => 'Nieuwe berichten', 'display' => 'list'];
+		// The changes to her cases, as the board's last section (portaliq#3325).
+		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'];
 		// "Bezwaar maken" and "Klacht indienen" act on one case, so portaliq
 		// lists them on the case page through their `onCase`, not here.
 
@@ -376,6 +388,9 @@ class PortalPages {
 			'collection' => 'vragenAanU',
 			'dueField' => 'hersteltermijn',
 			'titleFields' => ['summary'],
+			// THE CASE LINE under the question ("Voor uw aanvraag ..." on
+			// the board): the title of the case the request was sent on.
+			'subtitleFields' => ['caseTitle'],
 			'label' => 'Wat u nog moet doen',
 			// THE BOARD'S CARD (portaliq#1253 board keys): one highlighted
 			// question in the warning tone, the due day in its sub line
@@ -429,7 +444,7 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
-	 * @spec openspec/changes/portal-case-page-status-button/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function residentCaseBlocks(array $collections, array $actions): array {
 		$blocks = [];

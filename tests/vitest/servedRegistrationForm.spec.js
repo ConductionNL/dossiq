@@ -56,9 +56,9 @@ describe('fetchServedRegistrationForm', () => {
 		expect(await fetchServedRegistrationForm('ct-1')).toEqual(served)
 		expect(get).toHaveBeenCalledWith(
 			'/apps/openregister/api/objects/dossiq/caseType/ct-1/integrations/buildiq-registration-form',
-			{ params: { audience: 'employee', channel: 'balie' } },
+			{ params: { audience: 'internal', channel: 'balie' } },
 		)
-		expect(DESK_ASK).toEqual({ audience: 'employee', channel: 'balie' })
+		expect(DESK_ASK).toEqual({ audience: 'internal', channel: 'balie' })
 	})
 
 	it('answers null when nothing is served, the leaf is absent, or no case type is chosen', async () => {
@@ -174,7 +174,7 @@ describe('servedFormLayout (15.4)', () => {
 		expect((await caseTypeServedLayout('ct-1')).requester).toEqual({ order: SERVED_ORDER_FROM, section: 'Aanvrager' })
 		expect(get).toHaveBeenCalledWith(
 			'/apps/openregister/api/objects/dossiq/caseType/ct-1/integrations/buildiq-registration-form',
-			{ params: { audience: 'employee', channel: 'balie' } },
+			{ params: { audience: 'internal', channel: 'balie' } },
 		)
 
 		get.mockRejectedValueOnce(new Error('Integration not found'))

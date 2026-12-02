@@ -65,6 +65,13 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 			public int $systemRuns = 0;
 
 			/**
+			 * The RBAC flag of every save.
+			 *
+			 * @var list<bool>
+			 */
+			public array $rbac = [];
+
+			/**
 			 * Run an operation as the system.
 			 *
 			 * @param callable $operation The operation.
@@ -95,6 +102,7 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
+				$this->rbac[] = $_rbac;
 				if ($this->inSystem === false) {
 					throw new RuntimeException("User 'Anonymous' does not have permission to 'create' objects in schema 'Term instance'");
 				}
@@ -136,6 +144,9 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 
 		self::assertSame('term-1', $saved['id'] ?? null);
 		self::assertSame(1, $objectService->systemRuns);
+		// Without RBAC as well: inside OpenRegister's anonymous evaluation scope,
+		// where a portal filing is saved, runAsSystem() alone does not elevate.
+		self::assertSame([false], $objectService->rbac);
 	}//end testATermWrittenByNobodyIsWrittenAsTheSystem()
 
 	/**
@@ -150,5 +161,6 @@ class TermInstanceStoreSystemWriteTest extends TestCase {
 
 		self::assertNull($saved);
 		self::assertSame(0, $objectService->systemRuns);
+		self::assertSame([true], $objectService->rbac);
 	}//end testASignedInUsersTermIsWrittenAsThatUser()
 }//end class
