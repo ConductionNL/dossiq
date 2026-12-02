@@ -40,7 +40,7 @@ const verlening = (sources) => resolveOverviewSections(declared, caseObject, {},
 
 describe('overview rows that read a case endpoint', () => {
 	it('names each endpoint the rows read once, and its path', () => {
-		expect(rowSourcesOf(declared)).toEqual(['grant-chain'])
+		expect(rowSourcesOf(declared)).toContain('grant-chain')
 		expect(rowSourcesOf([{ rows: [{ source: '../x' }, { source: 'Grant' }, { field: 'a' }] }])).toEqual([])
 		expect(rowSourcePathOf('grant-chain', 'case 1')).toBe('/apps/dossiq/api/cases/case%201/grant-chain')
 	})
@@ -77,5 +77,50 @@ describe('overview rows that read a case endpoint', () => {
 			const values = verlening(sources).rows.map((row) => row.value)
 			expect(values).toEqual(['Buurtvereniging Oost', '—', '—', '—', '—', '—'])
 		}
+	})
+})
+
+describe('the Verantwoording en vaststelling rows', () => {
+	const verantwoording = (sources) => Object.fromEntries(
+		resolveOverviewSections(declared, caseObject, {}, {}, sources)
+			.find((section) => section.id === 'verantwoording').rows.map((row) => [row.label, row.value]),
+	)
+
+	it('read the chain, the settlements and the accountability, as board DqGrant draws them', () => {
+		const rows = verantwoording({
+			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
+			settlements: { settlements: [{ status: 'determined', determinedAmount: 35000, determinationDate: '2027-05-10' }] },
+			'grant-accountability': {
+				interimReports: [{ periodEnd: '2026-06-30', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
+				recoveries: [{ amount: 5000, status: 'draft' }],
+			},
+		})
+
+		expect(rows).toEqual({
+			Tussenrapportage: 'Periode tot ' + formatDate('2026-06-30') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'),
+			Eindverantwoording: 'Nog niet ingediend',
+			Vaststelling: euro(35000) + ', vastgesteld op ' + formatDate('2027-05-10'),
+			Terugvordering: euro(5000) + ', voorstel, wacht op de manager',
+		})
+	})
+
+	it('say what has not happened yet once the answers hold nothing', () => {
+		const rows = verantwoording({
+			'grant-chain': { executions: [] },
+			settlements: { settlements: [{ status: 'draft', determinedAmount: null, determinationDate: '' }] },
+			'grant-accountability': { interimReports: [{ periodEnd: '2026-12-31', status: 'expected', opinion: '', assessedOn: '' }], recoveries: [] },
+		})
+
+		expect(rows).toEqual({
+			Tussenrapportage: 'Periode tot ' + formatDate('2026-12-31') + ', verwacht',
+			Eindverantwoording: 'Nog niet ingediend',
+			Vaststelling: 'In voorbereiding',
+			Terugvordering: 'Nog geen voorstel',
+		})
+		expect(verantwoording({}).Vaststelling).toBe('—')
+	})
+
+	it('reads each endpoint once', () => {
+		expect(rowSourcesOf(declared).sort()).toEqual(['grant-accountability', 'grant-chain', 'settlements'])
 	})
 })
