@@ -272,7 +272,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../styles/_dialogBanners.scss' as banner;
+@use '../styles/dialogBanners.scss' as banner;
 
 .decision-advice {
 	@include banner.dialog-column;

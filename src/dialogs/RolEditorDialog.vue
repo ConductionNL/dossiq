@@ -162,7 +162,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../styles/_editorForm.scss' as editor;
+@use '../styles/editorForm.scss' as editor;
 
 .role-editor {
 	padding: 8px 4px;

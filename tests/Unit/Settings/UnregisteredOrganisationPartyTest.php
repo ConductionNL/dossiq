@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/organisation-without-registry-entry/specs/case-leaf/spec.md
+ * @spec openspec/specs/case-leaf/spec.md
  */
 
 declare(strict_types=1);

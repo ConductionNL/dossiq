@@ -228,7 +228,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../../styles/_substitutionList.scss' as list;
+@use '../../styles/substitutionList.scss' as list;
 
 .substitution-admin {
 	padding: 20px;

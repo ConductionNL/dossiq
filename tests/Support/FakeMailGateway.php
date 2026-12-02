@@ -340,6 +340,28 @@ class FakeMailGateway implements MailGatewayInterface {
 	}//end attachments()
 
 	/**
+	 * The messages people may read, by "userId|accountId|messageId".
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public array $connected = [];
+
+	/**
+	 * A message a person connected to a case, when this fake holds it for them.
+	 *
+	 * @param string  $userId    The person.
+	 * @param integer $accountId The account.
+	 * @param integer $messageId The message id.
+	 *
+	 * @return array<string, mixed>|null The message.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
+		return ($this->connected[$userId . '|' . $accountId . '|' . $messageId] ?? null);
+	}//end connectedMessage()
+
+	/**
 	 * Unpack a synchronisation event.
 	 *
 	 * @param object $event The event.

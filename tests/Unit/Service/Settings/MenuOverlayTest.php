@@ -24,16 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
-use OCA\Dossiq\Controller\DashboardController;
-use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Service\Settings\ConfigKeys;
+use OCA\Dossiq\Service\Settings\MenuLayout;
 use OCA\Dossiq\Service\Settings\MenuOverlay;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * Tests for the overlay setting.
@@ -87,23 +83,24 @@ final class MenuOverlayTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use (&$asked): string {
-				$asked = [$app, $key];
+				$asked[] = [$app, $key];
 
 				return '{"removals":["CaseObjectsMenu"]}';
 			}
 		);
 
-		$controller = new DashboardController(
-			$this->createMock(IRequest::class),
-			$this->createMock(IInitialState::class),
-			$appConfig,
-			new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+		$provided = [];
+		$state    = $this->createMock(originalClassName: IInitialState::class);
+		$state->method('provideInitialState')->willReturnCallback(
+			static function (string $key, mixed $data) use (&$provided): void {
+				$provided[$key] = $data;
+			}
 		);
-		$method     = new ReflectionMethod(DashboardController::class, 'menuOverlay');
-		$method->setAccessible(true);
 
-		$this->assertSame(['removals' => ['CaseObjectsMenu']], $method->invoke($controller));
-		$this->assertSame(['dossiq', MenuOverlay::KEY], $asked);
+		(new MenuLayout(appConfig: $appConfig))->provideTo(state: $state);
+
+		$this->assertSame(expected: ['removals' => ['CaseObjectsMenu']], actual: $provided[MenuOverlay::KEY]);
+		$this->assertContains(needle: ['dossiq', MenuOverlay::KEY], haystack: $asked);
 	}//end testThePageReceivesTheStoredOverlay()
 
 	/**

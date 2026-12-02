@@ -285,7 +285,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../styles/_editorForm.scss' as editor;
+@use '../styles/editorForm.scss' as editor;
 
 .deadline-definition-editor {
 	padding: 24px;

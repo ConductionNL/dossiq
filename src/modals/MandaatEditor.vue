@@ -260,7 +260,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use '../styles/_editorForm.scss' as editor;
+@use '../styles/editorForm.scss' as editor;
 
 .mandaat-editor {
 	padding: 24px;

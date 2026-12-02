@@ -648,7 +648,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@use './_modalForm.scss' as form;
+@use './modalForm.scss' as form;
 
 .sub-case-create {
 	@include form.form-stack;

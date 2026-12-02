@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -138,11 +139,10 @@ class ZgwAuthMiddleware extends Middleware {
 	 *
 	 * @throws \OCA\Dossiq\Middleware\ZgwAuthException If authentication or authorization fails.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $methodName required by Middleware interface
-	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-every-credential-is-scoped-by-the-consumers-applicatie-req-paa-03
 	 */
+	#[Override]
 	public function beforeController($controller, $methodName): void {
 		if (($controller instanceof ZgwController) === false) {
 			return;
@@ -229,10 +229,9 @@ class ZgwAuthMiddleware extends Middleware {
 	 *
 	 * @throws \Exception Re-throws any non-ZGW-auth exception for the next middleware.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $controller/$methodName required by Middleware interface
-	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
+	#[Override]
 	public function afterException($controller, $methodName, \Exception $exception): JSONResponse {
 		if ($exception instanceof ZgwAuthException) {
 			return $this->authErrorResponse(exception: $exception);
