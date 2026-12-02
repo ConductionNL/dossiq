@@ -17308,6 +17308,50 @@
 						"props": {
 							"contact": "@objectId"
 						}
+					},
+					{
+						"id": "create-portal-account",
+						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new.",
+						"type": "open-modal",
+						"target": "CnActionDialog",
+						"label": "Create account",
+						"icon": "AccountPlusOutline",
+						"visibleWhen": {
+							"appInstalled": "portaliq",
+							"endpoint": "/apps/portaliq/api/accounts/for-object",
+							"field": "available",
+							"op": "eq",
+							"value": true
+						},
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Create a portal account",
+								"subtitle": "The organisation signs in to the portal with this account.",
+								"fields": [
+									{ "field": "displayName", "type": "text", "label": "Name of the contact person", "required": false },
+									{ "field": "email", "type": "text", "label": "E-mail address", "hint": "Becomes the login name." }
+								],
+								"requireOneOf": ["email"],
+								"confirm": {
+									"label": "Create account",
+									"icon": "AccountPlusOutline",
+									"request": {
+										"method": "POST",
+										"url": "/apps/portaliq/api/accounts/for-object",
+										"body": {
+											"register": "dossiq",
+											"schema": "kvkCompany",
+											"objectId": "{objectId}",
+											"audience": "supplier",
+											"claimFields": { "kvkNumber": "kvkNumber" }
+										},
+										"answerPath": "message",
+										"errorText": "The account could not be created."
+									}
+								}
+							}
+						}
 					}
 				],
 				"quickActions": [
