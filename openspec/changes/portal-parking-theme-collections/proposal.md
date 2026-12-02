@@ -20,11 +20,14 @@ label "Adres", which the board does not draw.
 - Per theme dossiq declares `<theme>Zaken` ("Mijn zaken" narrowed on the
   theme by a server-side `filter`, tagged with the theme) and `<theme>Taken`
   (the open requests narrowed the same way).
-- Per theme dossiq declares the filings that start a case of that domain:
-  "Parkeervergunning aanvragen" opens the shipped `parkeervergunning-bewoners`
-  type and "Bezoekersuren kopen" a new shipped type `bezoekersuren-kopen`.
-  Which type each opens is the existing setting `portal_filing_case_types`;
-  a filing whose type the instance does not have is not offered.
+- A case type may declare `portalStart` (label, the line under it, and what
+  the form asks). Every current case type that does becomes a create action
+  `start<Identifier>` that opens a case of that type, tagged with the type's
+  theme. It is a start point, so it also gets its page and a tile under
+  "Wat kan ik regelen" on the overview. The shipped `parkeervergunning-bewoners`
+  ("Parkeervergunning aanvragen") and the new shipped type
+  `bezoekersuren-kopen` ("Bezoekersuren kopen") declare one. Which procedures
+  a resident starts online is configuration; the code names none.
 - The permit's address stands in the meta line without a label.
 
 ## Out of scope
