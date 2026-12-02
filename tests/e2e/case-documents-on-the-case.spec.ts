@@ -290,7 +290,7 @@ test.describe('Documents live on the case', () => {
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(Files|Bestanden)$/ }).click()
+		await strip.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
 
 		const row = page.locator(
 			`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`,
@@ -363,7 +363,7 @@ test.describe('Documents live on the case', () => {
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(Files|Bestanden)$/ }).click()
+		await strip.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
 
 		const browser = page.getByTestId('cn-files-browser')
 		await expect(browser).toBeVisible({ timeout: 30_000 })
@@ -426,7 +426,7 @@ test.describe('Documents live on the case', () => {
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip.getByRole('tab', { name: /^(Files|Bestanden)$/ }).click()
+		await strip.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
 
 		const linked = page.locator(
 			`[data-testid="cn-files-browser-linked-row"][data-name="${FILE_NAME}"]`,
