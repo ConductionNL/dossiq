@@ -47,13 +47,6 @@ use Throwable;
 class ConnectedMailFiling {
 
 	/**
-	 * The longest file name written, without its extension.
-	 *
-	 * @var integer
-	 */
-	private const NAME_LENGTH = 120;
-
-	/**
 	 * The document type of the message itself, by name: the catalogue row of that name, or the name.
 	 *
 	 * @var string
@@ -268,14 +261,10 @@ class ConnectedMailFiling {
 	 * @return string The day, `Y-m-d`.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
+	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	private static function day(string $sentAt): string {
-		$time = strtotime($sentAt);
-		if ($sentAt === '' || $time === false) {
-			return date('Y-m-d');
-		}
-
-		return gmdate('Y-m-d', $time);
+		return (new MailDocumentNames())->day(sentAt: $sentAt);
 	}//end day()
 
 	/**
@@ -305,19 +294,9 @@ class ConnectedMailFiling {
 	 * @return string The file name.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
+	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public static function fileName(string $name, string $fallback, string $extension): string {
-		$clean = trim((string)preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $name), " .\t");
-		$clean = trim((string)preg_replace('/\s+/u', ' ', $clean));
-		if ($clean === '') {
-			$clean = $fallback;
-		}
-
-		$clean = mb_substr($clean, 0, self::NAME_LENGTH);
-		if ($extension === '') {
-			return $clean;
-		}
-
-		return $clean . '.' . $extension;
+		return (new MailDocumentNames())->fileName(name: $name, fallback: $fallback, extension: $extension);
 	}//end fileName()
 }//end class

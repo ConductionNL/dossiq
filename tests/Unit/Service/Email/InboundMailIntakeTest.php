@@ -342,6 +342,32 @@ final class InboundMailIntakeTest extends TestCase {
 	}//end testAGenuineReplyReachesTheCaseItsSubjectNames()
 
 	/**
+	 * The archive receives the message's raw source, so the message itself
+	 * can be filed on the case as its document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
+	 */
+	public function testTheArchiveReceivesTheMessageSource(): void {
+		$this->cases = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$this->cases->method('findCaseIdByIdentifier')->willReturn('case-142');
+		$this->cases->method('loadCaseRecord')->willReturn(['caseType' => ['id' => 'bezwaar']]);
+
+		$source = "Subject: Re: [ZAAK-2026-000142] bezwaar\r\n\r\nHier is mijn aanvulling.";
+		$this->archival->expects(self::once())
+			->method('archiveLinkedEmail')
+			->with(
+				'case-142',
+				self::callback(callback: static fn (array $metadata): bool => ($metadata['source'] ?? null) === $source
+					&& ($metadata['subject'] ?? null) === 'Re: [ZAAK-2026-000142] bezwaar')
+			);
+
+		$message = $this->message(subject: 'Re: [ZAAK-2026-000142] bezwaar')->withSource(source: $source);
+		$this->intake()->process(message: $message);
+	}//end testTheArchiveReceivesTheMessageSource()
+
+	/**
 	 * A forged reference never even looks the case up.
 	 *
 	 * @return void

@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\EmailArchivalServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
+use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
@@ -58,11 +59,13 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 	 * @param SettingsService $settingsService Shared OR/settings resolver.
 	 * @param LoggerInterface $logger Logger.
 	 * @param CorrespondentWriter $correspondents The party an inbound address belongs to.
+	 * @param InboundMessageDocument $message The message's source as a document on its case.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly CorrespondentWriter $correspondents,
+		private readonly InboundMessageDocument $message,
 	) {
 	}//end __construct()
 
@@ -72,7 +75,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 	 * @param string $caseId Owning case UUID.
 	 * @param array<string, mixed> $metadata Email metadata (mailMessageId,
 	 *                                       from, to, subject, sentAt,
-	 *                                       sizeBytes).
+	 *                                       sizeBytes, source).
 	 *
 	 * @return array{
 	 *     archivalId: string,
@@ -81,6 +84,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 	 * }
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T05
+	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
 	public function archiveLinkedEmail(string $caseId, array $metadata): array {
 		if ($caseId === '') {
@@ -92,6 +96,25 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 
 		$documentRecord = $this->documentRecord(caseId: $caseId, metadata: $metadata);
 
+		// The `caseDocument` join requires the document it links. The
+		// message's own source is that document: filed first, as an incoming
+		// `E-mail` on the case, so the handler finds it in the dossier. A
+		// message without a source has nothing to link, and a row without a
+		// document is refused by the schema, so nothing is written.
+		$document = $this->message->file(caseId: $caseId, metadata: $metadata, sender: $documentRecord['sender']);
+		if ($document === '') {
+			$this->logger->warning(
+				'Dossiq: an accepted message has no source to file, so it is not archived on its case',
+				['case' => $caseId, 'mailMessageId' => $documentRecord['mailMessageId']]
+			);
+			return [
+				'archivalId' => $documentRecord['archivalId'],
+				'mode' => $mode,
+				'pdfStatus' => 'skipped',
+			];
+		}
+
+		$documentRecord['document'] = $document;
 		$this->persistDocument(payload: $documentRecord);
 		$this->appendLinkedAudit(
 			caseId: $caseId,
