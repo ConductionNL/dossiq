@@ -37,6 +37,9 @@
 					"copy": {
 						"omschrijving": "description"
 					},
+					"fieldsFrom": {
+						"description": "omschrijving"
+					},
 					"party": true,
 					"properties": true
 				},
@@ -226,6 +229,9 @@
 					"origin": "portal",
 					"copy": {
 						"onderwerp": "title"
+					},
+					"fieldsFrom": {
+						"title": "onderwerp"
 					},
 					"party": true,
 					"properties": true

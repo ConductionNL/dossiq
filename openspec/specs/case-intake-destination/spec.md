@@ -12,6 +12,7 @@ A case type MAY declare `portalIntake`, with these fields:
 - `answersAt`: a case field name.
 - `origin`: a string.
 - `copy`: a map from answer name to case field.
+- `fieldsFrom`: a map from case field to answer name.
 - `party`: a boolean.
 - `properties`: a boolean.
 - `dossierAnswer`: an answer name.
@@ -20,6 +21,7 @@ When a case of that type is received, which means created as not a draft or sent
 
 - write `origin` into the answers object at `answersAt` when the answers name no origin;
 - for each `copy` entry the answers lack, copy the value of its case field into the answers;
+- for each `fieldsFrom` entry whose answer is a non-empty scalar, write that answer into its case field, replacing the value as sent;
 - set `portalParty` to `subject:<portalSubject>` when `party` is true and the case has a `portalSubject` but no `portalParty`;
 - when `properties` is true, add one entry to the case's `properties` for every answer whose name is a property definition of the case type, keeping the entries the case already has.
 
@@ -32,6 +34,14 @@ A draft SHALL get none of this. A case type without `portalIntake` SHALL be left
 - GIVEN the Woo request case type declares `portalIntake: {answersAt: wooRequest, origin: portal, party: true, properties: true, dossierAnswer: collectionId}`
 - WHEN Sanne's request is created through the portal with `wooRequest: {verzoekerNaam: "Sanne de Vries", collectionId: <her dossier>}`
 - THEN the stored case has `wooRequest.origin: portal`, `portalParty: subject:<her uid>` and a `verzoekerNaam` property entry, and it is linked to her dossier
+
+#### Scenario: The resident's subject becomes the title
+@e2e exclude PHPUnit CaseTypeIntakeTest
+- GIVEN the site's Woo case type declares `portalIntake: {answersAt: intakeAnswers, fieldsFrom: {title: onderwerp}}`
+- AND the form binding files the case with the fixed title `Woo-verzoek`
+- WHEN a visitor sends `intakeAnswers: {onderwerp: "Bomenkap Parkweg"}`
+- THEN the stored case is titled `Bomenkap Parkweg`
+- AND a case whose `onderwerp` is empty keeps `Woo-verzoek`
 
 #### Scenario: A saved draft
 @e2e exclude PHPUnit CaseTypeIntakeListenerTest
