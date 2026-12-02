@@ -6742,8 +6742,8 @@
       "type": "library",
       "name": "compat",
       "group": "@vue",
-      "version": "3.5.42",
-      "bom-ref": "dossiq@0.1.0|@vue/compat@3.5.42",
+      "version": "3.5.46",
+      "bom-ref": "dossiq@0.1.0|@vue/compat@3.5.46",
       "licenses": [
         {
           "license": {
@@ -6751,15 +6751,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compat@3.5.42",
+      "purl": "pkg:npm/%40vue/compat@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compat/-/compat-3.5.42.tgz",
+          "url": "https://registry.npmjs.org/@vue/compat/-/compat-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0f88c27e0f7410b8f8ec7103c26844b9d4298a019c3fa99a27cfa78e2da9f2e74cb616df7319fb17df2b877a5631f56e2839d2992b14530e63706fb7e1eecffd"
+              "content": "b02b0270b67dec8e39d9f532dae4e0e04c98de95e391d6f1eb55b2ec58d9e4948a3c6ebd1c8c404691845dfc92d55acc4099affae0926f918232c09a82d57b3a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
