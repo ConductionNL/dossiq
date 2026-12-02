@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\Support\ReferenceId;
 /**
  * Turns case type rows into the joint filings they declare.
  *
- * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
  */
 class JointFilingDeclarations {
 
@@ -61,7 +61,7 @@ class JointFilingDeclarations {
 	 *
 	 * @return array<int, array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}>
 	 *
-	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function filings(array $rows): array {
 		$byIdentifier = [];
@@ -89,7 +89,7 @@ class JointFilingDeclarations {
 	 *
 	 * @return array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}|null
 	 *
-	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function filingOf(array $row): ?array {
 		$declared = ($row[self::KEY] ?? null);
