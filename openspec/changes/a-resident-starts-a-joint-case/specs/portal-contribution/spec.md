@@ -53,7 +53,7 @@ The citizen contribution MUST offer one create action per current case type that
 - GIVEN the current regulier case type (identifier `omgevingsvergunning-regulier`) declares `portalJointFiling` label "Samen een vergunning aanvragen", and its superseded and draft versions declare it too
 - WHEN portaliq reads Dossiq's citizen contribution
 - THEN it carries one create action `startJointCaseOmgevingsvergunningRegulier` at trust `substantial`, with `defaults.caseType` the current version, and `namedResident` over `coApplicantBsn`, `coApplicantSubject` and `coApplicantName`
-- @e2e exclude covered by PHPUnit `JointFilingActionTest::testADeclaringCaseTypeOffersOneJointCreate` and `JointFilingCaseTypesTest::testTheCurrentDeclaringCaseTypeIsOffered`; the live filing is task T05
+- @e2e exclude covered by PHPUnit `JointFilingActionTest::testADeclaringCaseTypeOffersOneJointCreate` and `JointFilingDeclarationsTest::testTheCurrentDeclaringCaseTypeIsOfferedOnce`; the live filing is task T05
 
 #### Scenario: the co-applicant's subject is never a client field
 

@@ -73,9 +73,9 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 	public function testAJointFilingWithoutACoApplicantRoleTypeIsRefused(): void {
 		$event = $this->update(payload: ['title' => 'Regulier', 'portalJointFiling' => self::FILING]);
 
-		self::assertTrue($event->isPropagationStopped());
-		self::assertSame([CaseTypePortalJointFilingListener::ERROR_CODE], $event->getErrors()['codes']);
-		self::assertStringContainsString('co_initiator', (string)$event->getErrors()['message']);
+		self::assertTrue(condition: $event->isPropagationStopped());
+		self::assertSame(expected: [CaseTypePortalJointFilingListener::ERROR_CODE], actual: $event->getErrors()['codes']);
+		self::assertStringContainsString(needle: 'co_initiator', haystack: (string)$event->getErrors()['message']);
 	}//end testAJointFilingWithoutACoApplicantRoleTypeIsRefused()
 
 	/**
@@ -92,7 +92,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 
 		$event = $this->update(payload: ['title' => 'Regulier', 'portalJointFiling' => self::FILING]);
 
-		self::assertFalse($event->isPropagationStopped());
+		self::assertFalse(condition: $event->isPropagationStopped());
 	}//end testTheCaseTypesOwnCoApplicantRoleTypeLetsItThrough()
 
 	/**
@@ -105,7 +105,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 
 		$event = $this->update(payload: ['title' => 'Regulier', 'portalJointFiling' => self::FILING]);
 
-		self::assertFalse($event->isPropagationStopped());
+		self::assertFalse(condition: $event->isPropagationStopped());
 	}//end testTheInstanceWideCoApplicantRoleTypeLetsItThrough()
 
 	/**
@@ -122,7 +122,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 
 		$event = $this->update(payload: ['title' => 'Regulier', 'portalJointFiling' => self::FILING]);
 
-		self::assertTrue($event->isPropagationStopped());
+		self::assertTrue(condition: $event->isPropagationStopped());
 	}//end testAnotherCaseTypesCoApplicantRoleTypeDoesNotCount()
 
 	/**
@@ -133,7 +133,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 	public function testACaseTypeWithoutAJointFilingIsNotJudged(): void {
 		$event = $this->update(payload: ['title' => 'Regulier']);
 
-		self::assertFalse($event->isPropagationStopped());
+		self::assertFalse(condition: $event->isPropagationStopped());
 	}//end testACaseTypeWithoutAJointFilingIsNotJudged()
 
 	/**
@@ -146,7 +146,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 
 		$this->listener()->handle($event);
 
-		self::assertFalse($event->isPropagationStopped());
+		self::assertFalse(condition: $event->isPropagationStopped());
 	}//end testANewCaseTypeIsNotJudged()
 
 	/**
@@ -157,7 +157,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 	public function testAnotherSchemaIsNotJudged(): void {
 		$event = $this->update(payload: ['portalJointFiling' => self::FILING], schema: 'case-schema-id');
 
-		self::assertFalse($event->isPropagationStopped());
+		self::assertFalse(condition: $event->isPropagationStopped());
 	}//end testAnotherSchemaIsNotJudged()
 
 	/**
@@ -169,7 +169,10 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 	 * @return ObjectUpdatingEvent The event, after the listener ran.
 	 */
 	private function update(array $payload, string $schema = 'case-type-schema-id'): ObjectUpdatingEvent {
-		$event = new ObjectUpdatingEvent($this->entity(payload: $payload, schema: $schema), $this->entity(payload: ['title' => 'Regulier'], schema: $schema));
+		$event = new ObjectUpdatingEvent(
+			$this->entity(payload: $payload, schema: $schema),
+			$this->entity(payload: ['title' => 'Regulier'], schema: $schema)
+		);
 		$this->listener()->handle($event);
 
 		return $event;
@@ -198,7 +201,7 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 	 * @return CaseTypePortalJointFilingListener
 	 */
 	private function listener(): CaseTypePortalJointFilingListener {
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => match ($key) {
@@ -210,15 +213,15 @@ class CaseTypePortalJointFilingListenerTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		return new CaseTypePortalJointFilingListener(
 			settingsService: $settings,
 			seat: new CoApplicantSeat(settingsService: $settings, logger: $logger),
-			l10n: $l10n,
 			logger: $logger,
+			l10n: $l10n,
 		);
 	}//end listener()
 }//end class

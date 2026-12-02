@@ -63,7 +63,6 @@ namespace OCA\Dossiq\Portal;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeCaseTypesInterface;
-use OCA\Dossiq\Service\Intake\JointFilingCaseTypes;
 use OCA\Dossiq\Kernel\Contracts\PortalContributionProviderInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
@@ -479,11 +478,9 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @param PortalCaseSteps|null           $steps      Where a case stands in its type's public steps, or null.
 	 * @param PortalCaseMessages|null        $messages   The resident's messages on a case, or null.
 	 * @param DisclosureRequestIntakeInterface|null          $wooRequests Opens the case for a Woo request a portal form sent, or null.
-	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens, or
+	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens and the joint filings, or
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
-	 * @param JointFilingCaseTypes|null               $jointFilings The case types a resident may file with a
-	 *                                                   co-applicant, or null, which offers none.
 	 */
 	public function __construct(
 		private readonly ?CaseTimelineInterface $timeline = null,
@@ -494,7 +491,6 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		private readonly ?DisclosureRequestIntakeInterface $wooRequests = null,
 		private readonly ?IntakeCaseTypesInterface $caseTypes = null,
 		private readonly ?SettingsServiceInterface $settings = null,
-		private readonly ?JointFilingCaseTypes $jointFilings = null,
 	) {
 		$this->pages = new PortalPages();
 	}//end __construct()
@@ -934,7 +930,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$manifest = new CitizenManifest(
 			caseTypes: $this->filingCaseTypes(),
 			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
-			jointFilings: ($this->jointFilings?->filings() ?? []),
+			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
 		$collections = $manifest->collections();
 		$actions = $manifest->actions();

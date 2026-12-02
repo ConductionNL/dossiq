@@ -116,9 +116,9 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *                                         whose case type is unknown is left out.
 	 * @param string                $caseListIntro The text an organisation shows above Mijn zaken
 	 *                                             (app setting `portal_intro_text`); empty shows none.
-	 * @param array<int, array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}> $jointFilings
-	 *        The joint filings the current case types declare
-	 *        ({@see \OCA\Dossiq\Service\Intake\JointFilingCaseTypes}), one create action each.
+	 * @param array<int, array<string, string>> $jointFilings The joint filings the current case types declare
+	 *                                                        ({@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes::jointFilings()}),
+	 *                                                        one create action each.
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034

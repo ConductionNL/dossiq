@@ -14,13 +14,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
-use OCA\Dossiq\Service\Intake\JointFilingCaseTypes;
-use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Intake\JointFilingDeclarations;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\Intake\JointFilingCaseTypes
+ * @covers \OCA\Dossiq\Service\Intake\JointFilingDeclarations
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 class ZuiddrechtJointFilingTest extends TestCase {
@@ -37,25 +35,25 @@ class ZuiddrechtJointFilingTest extends TestCase {
 	public function testTheCurrentRegulierTypeDeclaresItWithACoApplicantRoleType(): void {
 		$set  = json_decode((string)file_get_contents(self::SET), true);
 		$part = json_decode((string)file_get_contents(self::FRAGMENT), true);
-		$this->assertIsArray($set);
-		$this->assertIsArray($part);
+		$this->assertIsArray(actual: $set);
+		$this->assertIsArray(actual: $part);
 
 		$caseTypes = array_column(array_filter($set['objects'], static fn (array $o): bool => $o['schema'] === 'caseType'), null, 'key');
 		$change    = $part['changes'][0];
-		$this->assertSame('caseType', $change['schema']);
-		$this->assertArrayHasKey($change['object'], $caseTypes);
+		$this->assertSame(expected: 'caseType', actual: $change['schema']);
+		$this->assertArrayHasKey(key: $change['object'], array: $caseTypes);
 
 		$superseded = array_column(
 			array_filter($set['changes'], static fn (array $c): bool => isset($c['set']['supersededBy']) === true),
 			'object'
 		);
-		$this->assertNotContains($change['object'], $superseded, 'The joint filing sits on the current version.');
+		$this->assertNotContains(needle: $change['object'], haystack: $superseded, message: 'The joint filing sits on the current version.');
 
 		$role = $part['objects'][0];
-		$this->assertSame('roleType', $role['schema']);
-		$this->assertSame('co_initiator', $role['data']['genericRole']);
-		$this->assertSame('Mede-aanvrager', $role['data']['name']);
-		$this->assertSame('{{object:'.$change['object'].'.id}}', $role['data']['caseType']);
+		$this->assertSame(expected: 'roleType', actual: $role['schema']);
+		$this->assertSame(expected: 'co_initiator', actual: $role['data']['genericRole']);
+		$this->assertSame(expected: 'Mede-aanvrager', actual: $role['data']['name']);
+		$this->assertSame(expected: '{{object:'.$change['object'].'.id}}', actual: $role['data']['caseType']);
 	}//end testTheCurrentRegulierTypeDeclaresItWithACoApplicantRoleType()
 
 	/**
@@ -66,15 +64,10 @@ class ZuiddrechtJointFilingTest extends TestCase {
 	public function testTheDeclarationReadsAsAJointFiling(): void {
 		$part     = json_decode((string)file_get_contents(self::FRAGMENT), true);
 		$declared = $part['changes'][0]['set'];
-		$reader   = new JointFilingCaseTypes(
-			settingsService: $this->createMock(SettingsService::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$filing   = (new JointFilingDeclarations())->filingOf(row: ['id' => 'ct-regulier', 'identifier' => 'omgevingsvergunning-regulier'] + $declared);
 
-		$filing = $reader->filingOf(row: ['id' => 'ct-regulier', 'identifier' => 'omgevingsvergunning-regulier'] + $declared);
-
-		$this->assertNotNull($filing);
-		$this->assertSame('Samen een vergunning aanvragen', $filing['label']);
-		$this->assertSame('Naam van de mede-aanvrager', $filing['nameLabel']);
+		$this->assertNotNull(actual: $filing);
+		$this->assertSame(expected: 'Samen een vergunning aanvragen', actual: $filing['label']);
+		$this->assertSame(expected: 'Naam van de mede-aanvrager', actual: $filing['nameLabel']);
 	}//end testTheDeclarationReadsAsAJointFiling()
 }//end class

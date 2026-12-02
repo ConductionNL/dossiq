@@ -44,8 +44,8 @@ class JointFilingActionTest extends TestCase {
 	 */
 	public function testNoActionIsOfferedWhenNoCaseTypeDeclaresIt(): void {
 		foreach ((new CitizenManifest())->actions() as $action) {
-			self::assertArrayNotHasKey('namedResident', $action);
-			self::assertStringStartsNotWith(JointFilingAction::ID_PREFIX, (string)$action['id']);
+			self::assertArrayNotHasKey(key: 'namedResident', array: $action);
+			self::assertStringStartsNotWith(prefix: JointFilingAction::ID_PREFIX, string: (string)$action['id']);
 		}
 	}//end testNoActionIsOfferedWhenNoCaseTypeDeclaresIt()
 
@@ -57,22 +57,22 @@ class JointFilingActionTest extends TestCase {
 	public function testADeclaringCaseTypeOffersOneJointCreate(): void {
 		$joint = $this->jointActions(filings: [self::FILING]);
 
-		self::assertCount(1, $joint);
+		self::assertCount(expectedCount: 1, haystack: $joint);
 		$action = $joint[0];
-		self::assertSame('startJointCaseOmgevingsvergunningRegulier', $action['id']);
-		self::assertSame('create', $action['type']);
-		self::assertSame('Samen een vergunning aanvragen', $action['label']);
-		self::assertSame('Vraag de vergunning aan met uw partner.', $action['summary']);
-		self::assertSame('portalSubject', $action['scopeField']);
-		self::assertSame('substantial', $action['minTrust']);
-		self::assertSame(['citizen', 'client'], $action['audiences']);
-		self::assertSame(['caseType' => 'ct-regulier', 'intakeChannel' => 'website'], $action['defaults']);
+		self::assertSame(expected: 'startJointCaseOmgevingsvergunningRegulier', actual: $action['id']);
+		self::assertSame(expected: 'create', actual: $action['type']);
+		self::assertSame(expected: 'Samen een vergunning aanvragen', actual: $action['label']);
+		self::assertSame(expected: 'Vraag de vergunning aan met uw partner.', actual: $action['summary']);
+		self::assertSame(expected: 'portalSubject', actual: $action['scopeField']);
+		self::assertSame(expected: 'substantial', actual: $action['minTrust']);
+		self::assertSame(expected: ['citizen', 'client'], actual: $action['audiences']);
+		self::assertSame(expected: ['caseType' => 'ct-regulier', 'intakeChannel' => 'website'], actual: $action['defaults']);
 		self::assertSame(
-			['bsnField' => 'coApplicantBsn', 'subjectField' => 'coApplicantSubject', 'nameField' => 'coApplicantName'],
-			$action['namedResident']
+			expected: ['bsnField' => 'coApplicantBsn', 'subjectField' => 'coApplicantSubject', 'nameField' => 'coApplicantName'],
+			actual: $action['namedResident']
 		);
-		self::assertSame('Naam van uw partner', $action['fieldConfigs']['coApplicantName']['label']);
-		self::assertContains('coApplicantBsn', $action['requiredFields']);
+		self::assertSame(expected: 'Naam van uw partner', actual: $action['fieldConfigs']['coApplicantName']['label']);
+		self::assertContains(needle: 'coApplicantBsn', haystack: $action['requiredFields']);
 	}//end testADeclaringCaseTypeOffersOneJointCreate()
 
 	/**
@@ -83,10 +83,10 @@ class JointFilingActionTest extends TestCase {
 	public function testTheCoApplicantSubjectIsNeverAClientField(): void {
 		$action = $this->jointActions(filings: [self::FILING])[0];
 
-		self::assertNotContains(CoApplicantSeat::SUBJECT_FIELD, $action['fields']);
-		self::assertNotContains(CoApplicantSeat::SUBJECT_FIELD, $action['requiredFields']);
-		self::assertArrayNotHasKey(CoApplicantSeat::SUBJECT_FIELD, $action['fieldConfigs']);
-		self::assertSame(['title', 'description', 'attachments', 'coApplicantBsn', 'coApplicantName'], $action['fields']);
+		self::assertNotContains(needle: CoApplicantSeat::SUBJECT_FIELD, haystack: $action['fields']);
+		self::assertNotContains(needle: CoApplicantSeat::SUBJECT_FIELD, haystack: $action['requiredFields']);
+		self::assertArrayNotHasKey(key: CoApplicantSeat::SUBJECT_FIELD, array: $action['fieldConfigs']);
+		self::assertSame(expected: ['title', 'description', 'attachments', 'coApplicantBsn', 'coApplicantName'], actual: $action['fields']);
 	}//end testTheCoApplicantSubjectIsNeverAClientField()
 
 	/**
@@ -98,10 +98,10 @@ class JointFilingActionTest extends TestCase {
 		$filing = ['caseType' => 'ct-123', 'identifier' => '', 'label' => 'Samen aanvragen', 'summary' => '', 'nameLabel' => ''];
 		$action = $this->jointActions(filings: [$filing, self::FILING])[0];
 
-		self::assertSame('startJointCaseCt123', $action['id']);
-		self::assertArrayNotHasKey('summary', $action);
-		self::assertSame(JointFilingAction::DEFAULT_NAME_LABEL, $action['fieldConfigs']['coApplicantName']['label']);
-		self::assertCount(2, $this->jointActions(filings: [$filing, self::FILING]));
+		self::assertSame(expected: 'startJointCaseCt123', actual: $action['id']);
+		self::assertArrayNotHasKey(key: 'summary', array: $action);
+		self::assertSame(expected: JointFilingAction::DEFAULT_NAME_LABEL, actual: $action['fieldConfigs']['coApplicantName']['label']);
+		self::assertCount(expectedCount: 2, haystack: $this->jointActions(filings: [$filing, self::FILING]));
 	}//end testTheDefaultsFillWhatTheCaseTypeLeavesOut()
 
 	/**

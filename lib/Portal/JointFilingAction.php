@@ -72,7 +72,10 @@ class JointFilingAction {
 	 * @spec openspec/changes/a-resident-starts-a-joint-case/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function declaration(array $filing, array $base): array {
-		$nameLabel = ($filing['nameLabel'] !== '') ? $filing['nameLabel'] : self::DEFAULT_NAME_LABEL;
+		$nameLabel = $filing['nameLabel'];
+		if ($nameLabel === '') {
+			$nameLabel = self::DEFAULT_NAME_LABEL;
+		}
 
 		$action = [
 			'id' => $this->idOf(filing: $filing),
@@ -116,9 +119,17 @@ class JointFilingAction {
 	 * @return string
 	 */
 	private function idOf(array $filing): string {
-		$source = ($filing['identifier'] !== '') ? $filing['identifier'] : $filing['caseType'];
-		$words  = preg_split('/[^A-Za-z0-9]+/', $source, -1, PREG_SPLIT_NO_EMPTY);
+		$source = $filing['identifier'];
+		if ($source === '') {
+			$source = $filing['caseType'];
+		}
 
-		return self::ID_PREFIX . implode('', array_map(static fn (string $word): string => ucfirst(strtolower($word)), ($words === false ? [] : $words)));
+		$id    = self::ID_PREFIX;
+		$words = preg_split('/[^A-Za-z0-9]+/', $source, -1, PREG_SPLIT_NO_EMPTY);
+		foreach ((array)$words as $word) {
+			$id .= ucfirst(strtolower((string)$word));
+		}
+
+		return $id;
 	}//end idOf()
 }//end class

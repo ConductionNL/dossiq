@@ -34,8 +34,6 @@ use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
-use OCA\Dossiq\Listener\CaseTypePortalWithdrawalListener;
-use OCA\Dossiq\Listener\CaseTypePortalJointFilingListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -133,11 +131,10 @@ class CaseTypeListenerRegistrar {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener(event: $event, listener: CaseTypeParentCycleListener::class);
 			// A withdrawal the portal offers must be one the workflow can
-			// write, so the save that declares it is the one refused.
-			$context->registerEventListener(event: $event, listener: CaseTypePortalWithdrawalListener::class);
-			// A joint filing the portal offers must have a co-applicant role
-			// type to seat the partner on (REQ-PORTAL-033).
-			$context->registerEventListener(event: $event, listener: CaseTypePortalJointFilingListener::class);
+			// write, and a joint filing must have a co-applicant role type to
+			// seat the partner on, so the save that declares either is the
+			// one refused.
+			(new CaseTypePortalGuardRegistrar())->register(context: $context, event: $event);
 			// The same shape one level down: a milestone whose `dependsOn`
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
