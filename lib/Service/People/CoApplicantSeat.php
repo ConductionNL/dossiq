@@ -38,6 +38,8 @@ namespace OCA\Dossiq\Service\People;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -183,17 +185,20 @@ class CoApplicantSeat {
 			return '';
 		}
 
-		$saved = $this->saveObjectAsArray(
-			objectService: $objects,
-			register: $register,
-			schema: $roleSchema,
-			object: [
-				'name' => $seat['name'],
-				'roleType' => $roleType,
-				'case' => $seat['case'],
-				'participant' => 'subject:' . $seat['subject'],
-				'portalSubject' => $seat['subject'],
-			]
+		// Without a bypass the portal's anonymous evaluation scope outranks
+		// runAsSystem(), and the role schema refuses an anonymous create.
+		$saved = $this->objectToArrayOrNull(
+			value: $objects->saveObject(
+				object: [
+					'name' => $seat['name'],
+					'roleType' => $roleType,
+					'case' => $seat['case'],
+					'participant' => 'subject:' . $seat['subject'],
+					'portalSubject' => $seat['subject'],
+				],
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $roleSchema)),
+				_rbac: false
+			)
 		);
 
 		return $this->ids->idOf(value: ($saved ?? []));
