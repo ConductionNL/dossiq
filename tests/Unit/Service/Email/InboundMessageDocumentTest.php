@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectAddress;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\Dossiq\Service\Email\MailDocumentNames;
@@ -65,7 +66,12 @@ class InboundMessageDocumentTest extends TestCase {
 			}
 		);
 
-		return new InboundMessageDocument(documents: $documents, types: $types, names: new MailDocumentNames());
+		$addresses = $this->createMock(originalClassName: InformatieobjectAddress::class);
+		$addresses->method('of')->willReturnCallback(
+			static fn (string $id): string => 'https://nc.example/index.php/apps/openregister/api/objects/dossiq/io/' . $id
+		);
+
+		return new InboundMessageDocument(documents: $documents, types: $types, names: new MailDocumentNames(), addresses: $addresses);
 	}//end document()
 
 	/**
@@ -85,7 +91,7 @@ class InboundMessageDocumentTest extends TestCase {
 			sender: 'party-jan',
 		);
 
-		self::assertSame(expected: 'info-1', actual: $id);
+		self::assertSame(expected: 'https://nc.example/index.php/apps/openregister/api/objects/dossiq/io/info-1', actual: $id);
 		self::assertCount(expectedCount: 1, haystack: $this->uploads);
 		$upload = $this->uploads[0];
 		self::assertSame(expected: 'case-1', actual: $upload['caseId']);

@@ -101,8 +101,8 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 		// `E-mail` on the case, so the handler finds it in the dossier. A
 		// message without a source has nothing to link, and a row without a
 		// document is refused by the schema, so nothing is written.
-		$documentId = $this->message->file(caseId: $caseId, metadata: $metadata, sender: $documentRecord['sender']);
-		if ($documentId === '') {
+		$document = $this->message->file(caseId: $caseId, metadata: $metadata, sender: $documentRecord['sender']);
+		if ($document === '') {
 			$this->logger->warning(
 				'Dossiq: an accepted message has no source to file, so it is not archived on its case',
 				['case' => $caseId, 'mailMessageId' => $documentRecord['mailMessageId']]
@@ -114,7 +114,7 @@ class EmailArchivalService implements EmailArchivalServiceInterface {
 			];
 		}
 
-		$documentRecord['document'] = $documentId;
+		$documentRecord['document'] = $document;
 		$this->persistDocument(payload: $documentRecord);
 		$this->appendLinkedAudit(
 			caseId: $caseId,

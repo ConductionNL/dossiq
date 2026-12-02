@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Email;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectAddress;
 use OCA\Dossiq\Service\CaseDocumentsService;
 
 /**
@@ -48,11 +49,13 @@ class InboundMessageDocument {
 	 * @param CaseDocumentsService $documents The writer that makes the file, its informatieobject and the case join.
 	 * @param DocumentTypeResolver $types The document type catalogue lookup.
 	 * @param MailDocumentNames $names How a filed mail is named and dated.
+	 * @param InformatieobjectAddress $addresses The address a case document link names.
 	 */
 	public function __construct(
 		private readonly CaseDocumentsService $documents,
 		private readonly DocumentTypeResolver $types,
 		private readonly MailDocumentNames $names,
+		private readonly InformatieobjectAddress $addresses,
 	) {
 	}//end __construct()
 
@@ -63,7 +66,7 @@ class InboundMessageDocument {
 	 * @param array<string, mixed> $metadata The message: `source`, `subject`, `from`, `sentAt`.
 	 * @param string $sender The party the message came from, or ''.
 	 *
-	 * @return string The informatieobject id, or '' when the message has no source to file.
+	 * @return string The informatieobject's address (a URI ending in its id), or '' when the message has no source to file.
 	 *
 	 * @spec openspec/changes/inbound-mail-files-the-message-on-its-case/tasks.md
 	 */
@@ -95,7 +98,7 @@ class InboundMessageDocument {
 
 		$summary = $this->documents->uploadDocument(caseId: $caseId, fileName: $name, content: $source, metadata: $document);
 
-		return (string)($summary['id'] ?? '');
+		return $this->addresses->of(id: (string)($summary['id'] ?? ''));
 	}//end file()
 
 	/**
