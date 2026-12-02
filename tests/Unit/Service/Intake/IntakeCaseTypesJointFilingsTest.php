@@ -46,11 +46,11 @@ class IntakeCaseTypesJointFilingsTest extends TestCase {
 	}//end testTheDeclaringCaseTypesInTheStoreAreRead()
 
 	/**
-	 * Without a store nothing is offered; a failing read offers nothing and is logged.
+	 * Without a store nothing is offered; a failing read is not hidden as "none".
 	 *
 	 * @return void
 	 */
-	public function testNoStoreOrAFailingReadOffersNothing(): void {
+	public function testNoStoreOffersNothingAndAFailingReadIsNotHidden(): void {
 		self::assertSame(expected: [], actual: $this->caseTypes(objectService: null)->jointFilings());
 
 		$failing = new class {
@@ -62,28 +62,37 @@ class IntakeCaseTypesJointFilingsTest extends TestCase {
 			public function searchObjects(): array {
 				throw new RuntimeException('store down');
 			}
-		};
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())->method('warning');
 
-		self::assertSame(expected: [], actual: $this->caseTypes(objectService: $failing, logger: $logger)->jointFilings());
-	}//end testNoStoreOrAFailingReadOffersNothing()
+			/**
+			 * Fail every search by slug.
+			 *
+			 * @param mixed ...$arguments Whatever the bridge passes.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjectsBySlug(mixed ...$arguments): array {
+				throw new RuntimeException('store down');
+			}
+		};
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->caseTypes(objectService: $failing)->jointFilings();
+	}//end testNoStoreOffersNothingAndAFailingReadIsNotHidden()
 
 	/**
 	 * The service over a store.
 	 *
-	 * @param object|null          $objectService The object service, or null.
-	 * @param LoggerInterface|null $logger        The logger, or a silent one.
+	 * @param object|null $objectService The object service, or null.
 	 *
 	 * @return IntakeCaseTypes
 	 */
-	private function caseTypes(?object $objectService, ?LoggerInterface $logger = null): IntakeCaseTypes {
+	private function caseTypes(?object $objectService): IntakeCaseTypes {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_type_schema' => 'caseType'][$key] ?? $default)
 		);
 
-		return new IntakeCaseTypes(settingsService: $settings, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
+		return new IntakeCaseTypes(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end caseTypes()
 }//end class

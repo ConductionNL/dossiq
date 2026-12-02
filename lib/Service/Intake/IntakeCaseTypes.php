@@ -210,8 +210,13 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 * @return string The uuid, or the empty string.
 	 */
 	private function searchIdentifier(array $source, string $reference): string {
-		$rows = $this->caseTypeRows(source: $source, filters: ['identifier' => $reference, '_limit' => self::VERSIONS], reference: $reference);
-		if ($rows === null) {
+		try {
+			$rows = $this->caseTypeRows(source: $source, filters: ['identifier' => $reference, '_limit' => self::VERSIONS]);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq intake: the case type could not be looked up',
+				['reference' => $reference, 'exception' => $e->getMessage()]
+			);
 			return '';
 		}
 
@@ -224,9 +229,9 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 * The joint filings the current case types declare, one per identifier.
 	 *
 	 * Read as the system, like the lookup: the citizen manifest is built for
-	 * a resident who may read no case type. A failed read offers none and is
-	 * logged, so a broken read leaves the joint start points out instead of
-	 * breaking the portal.
+	 * a resident who may read no case type. A failed read is not hidden as
+	 * "no joint filings": a store that cannot list case types cannot serve
+	 * the resident's cases either, and the error says so where it happens.
 	 *
 	 * @return array<int, array{caseType: string, identifier: string, label: string, summary: string, nameLabel: string}>
 	 *
@@ -238,31 +243,23 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 			return [];
 		}
 
-		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE], reference: JointFilingDeclarations::KEY);
+		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
 
-		return (new JointFilingDeclarations())->filings(rows: ($rows ?? []));
+		return (new JointFilingDeclarations())->filings(rows: $rows);
 	}//end jointFilings()
 
 	/**
-	 * Case type rows matching the filters, or null when the store refused the read.
+	 * Case type rows matching the filters, read across the register.
 	 *
-	 * @param array{0: object, 1: string, 2: string} $source    The object service, register and case type schema.
-	 * @param array<string, mixed>                   $filters   The search.
-	 * @param string                                 $reference What was looked for, for the log.
+	 * @param array{0: object, 1: string, 2: string} $source  The object service, register and case type schema.
+	 * @param array<string, mixed>                   $filters The search.
 	 *
-	 * @return array<int, array<string, mixed>>|null
+	 * @return array<int, array<string, mixed>>
 	 */
-	private function caseTypeRows(array $source, array $filters, string $reference): ?array {
+	private function caseTypeRows(array $source, array $filters): array {
 		[$objectService, $register, $schema] = $source;
-		try {
-			return $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq intake: the case type could not be looked up',
-				['reference' => $reference, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
+
+		return $this->searchObjectsAsArraysUnscoped(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
 	}//end caseTypeRows()
 
 	/**
