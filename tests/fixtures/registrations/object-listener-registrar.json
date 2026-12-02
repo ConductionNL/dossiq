@@ -530,6 +530,12 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+        "OCA\\Dossiq\\Listener\\CaseMailConnectedListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
         "OCA\\Dossiq\\Listener\\ForfeitInvoiceListener",
         0
     ],
