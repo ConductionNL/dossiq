@@ -1,0 +1,13 @@
+{
+  "id": "organisatie-onboarding",
+  "title": "Onboarding organisatie",
+  "summary": "Case type for an organisation joining a shared workplace: request, intake, set-up, delivery and acceptance.",
+  "version": "1.0.0",
+  "requires": [],
+  "parts": [
+    "case-type",
+    "flows"
+  ],
+  "install": "on-request",
+  "description": "A generic onboarding case type for any service that brings an organisation onto a shared environment: statuses Aanvraag ontvangen, In behandeling (phase Intake, six intake checks), In uitvoering (phase Inrichten tenant), Ter goedkeuring (phase Oplevering), Afgerond, and Beëindigd when it is aborted. Step progress on; the header leads with Afbreken (abort-onboarding, asks for a reason) and Aanvulling vragen (request-information), and Intake afronden is the primary button. Waiting on the organisation is a pause reason. Installed on request: occ dossiq:package:install organisatie-onboarding."
+}
