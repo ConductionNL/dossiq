@@ -2413,6 +2413,33 @@
 							},
 							"caption": "Decide by {date}",
 							"startField": "startDate",
+							"_factsNote": "DqComplaints Termijn: under the countdown the complaint's statutory term in words with its end, whether the deferral was used, and the acknowledgement of receipt (nextcloud-vue facts text/cases/visibleWhen, #2693; on an older library the rows are left out). Only on a complaint, as only DqComplaints draws them.",
+							"facts": [
+								{
+									"label": "Statutory",
+									"text": "{statutoryTerm|termDuration}, until {statutoryDeadline|date}",
+									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								},
+								{
+									"label": "Deferral",
+									"cases": [
+										{ "when": { "field": "extensionCount", "op": "gt", "value": 0 }, "text": "Used, the term is deferred" }
+									],
+									"text": "Possible by {statutoryExtension|termDuration}, not used yet",
+									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								},
+								{
+									"label": "Acknowledgement of receipt",
+									"cases": [
+										{ "when": { "field": "acknowledgementDuty.status", "value": "unmet" }, "text": "Not sent: every attempt failed" }
+									],
+									"text": [
+										"Sent {acknowledgementDuty.sentAt|date}",
+										"Not sent yet"
+									],
+									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								}
+							],
 							"action": {
 								"label": "Suspend deadline",
 								"type": "open-modal",
