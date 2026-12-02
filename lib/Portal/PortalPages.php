@@ -401,6 +401,9 @@ class PortalPages {
 			'tone' => 'warning',
 			'dueInLine' => true,
 			'buttonLabel' => 'Document toevoegen',
+			// A request that says what its button reads (a fee: Betalen)
+			// says it from its own row; the label above is the fallback.
+			'buttonLabelField' => 'actionLabel',
 		];
 	}//end tasksBlock()
 

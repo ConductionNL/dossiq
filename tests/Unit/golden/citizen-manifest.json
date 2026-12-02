@@ -792,7 +792,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -1263,7 +1270,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -2386,7 +2400,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -2857,7 +2878,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -3915,7 +3943,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -4386,7 +4421,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {

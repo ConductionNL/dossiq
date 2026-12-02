@@ -572,7 +572,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -1043,7 +1050,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -1701,7 +1715,8 @@
                         "display": "highlight",
                         "tone": "warning",
                         "dueInLine": true,
-                        "buttonLabel": "Document toevoegen"
+                        "buttonLabel": "Document toevoegen",
+                        "buttonLabelField": "actionLabel"
                     },
                     {
                         "type": "cta",
@@ -2064,7 +2079,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -2535,7 +2557,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -3193,7 +3222,8 @@
                         "display": "highlight",
                         "tone": "warning",
                         "dueInLine": true,
-                        "buttonLabel": "Document toevoegen"
+                        "buttonLabel": "Document toevoegen",
+                        "buttonLabelField": "actionLabel"
                     },
                     {
                         "type": "cta",
@@ -3556,7 +3586,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -4027,7 +4064,14 @@
                     "hersteltermijn",
                     "state",
                     "requestedAt",
-                    "kind"
+                    "kind",
+                    "actionLabel"
+                ],
+                "titleFields": [
+                    "summary"
+                ],
+                "subtitleFields": [
+                    "caseTitle"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -4685,7 +4729,8 @@
                         "display": "highlight",
                         "tone": "warning",
                         "dueInLine": true,
-                        "buttonLabel": "Document toevoegen"
+                        "buttonLabel": "Document toevoegen",
+                        "buttonLabelField": "actionLabel"
                     },
                     {
                         "type": "cta",
