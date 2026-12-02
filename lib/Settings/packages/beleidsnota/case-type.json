@@ -1,0 +1,161 @@
+{
+  "caseType": [
+    {
+      "id": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "identifier": "beleidsnota",
+      "title": "Beleidsnota",
+      "shortName": "Nota",
+      "category": "Beleid",
+      "colour": "teal",
+      "icon": "FileDocumentOutline",
+      "description": "Een beleidsnota van eerste opzet tot vaststelling: schrijven, intern afstemmen, juridisch toetsen en ter besluitvorming voorleggen.",
+      "purpose": "De nota is vastgesteld door wie daarover besluit.",
+      "trigger": "Een opdracht van de directie of de bewindspersoon om beleid uit te werken.",
+      "subject": "Opstellen en vaststellen van beleid",
+      "processingDeadline": "P56D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P28D",
+      "suspensionAllowed": false,
+      "confidentiality": "intern",
+      "legalBasis": "public_task",
+      "processesPersonalData": false,
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ],
+      "initialStatus": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6"
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "df9cbd7e-fe2e-51c5-a1d0-369a695f3c94",
+      "name": "beleidsterrein",
+      "definition": "Beleidsterrein",
+      "description": "Het beleidsterrein waar de nota over gaat.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "6ada18cf-f1b3-58f9-801d-c8dd164143a3",
+      "name": "besluitnemer",
+      "definition": "Besluitnemer",
+      "description": "Wie de nota vaststelt.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
+      "phase": "Opstellen",
+      "name": "Opstellen",
+      "description": "De nota wordt geschreven.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "a3e126a9-c3dd-5f6d-bc70-efc008586ba7",
+      "phase": "Afstemmen",
+      "name": "Interne afstemming",
+      "description": "De nota ligt bij betrokken directies en partners voor commentaar.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "teal",
+      "role": "in-progress"
+    },
+    {
+      "id": "f9bb290a-286f-5faf-9604-c6c010318e79",
+      "phase": "Toetsen",
+      "name": "Juridische toets",
+      "description": "Juridische Zaken toetst de nota.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "purple",
+      "role": "review"
+    },
+    {
+      "id": "d972ec5e-aea1-5a72-bf04-d4c763aea1b6",
+      "phase": "Besluiten",
+      "name": "Ter besluitvorming",
+      "description": "De nota ligt ter besluitvorming voor.",
+      "order": 4,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "d53330e3-d5a8-5247-82fd-a04edb9b82cc",
+      "phase": "Vastgesteld",
+      "name": "Vastgesteld",
+      "description": "De nota is vastgesteld.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "green",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "14c24d6e-c536-54bb-87bd-7a7bc5e83a5e",
+      "name": "Opdrachtgever",
+      "description": "Wie de opdracht voor de nota gaf",
+      "genericRole": "initiator",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "a6601d97-c262-58b6-aea4-895be8d5550a",
+      "name": "Opsteller",
+      "description": "De beleidsmedewerker die de nota schrijft",
+      "genericRole": "handler",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "33c28523-23c9-5c19-b5d8-c2d47e25a75f",
+      "name": "Geconsulteerde partij",
+      "description": "Een partij die om commentaar is gevraagd",
+      "genericRole": "stakeholder",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "3736c5e9-e330-518e-858c-dd63ab9205ee",
+      "name": "Besluitnemer",
+      "description": "Wie de nota vaststelt",
+      "genericRole": "decision_maker",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "08c3e17e-7cd5-51a1-a9cd-bd60d254bd77",
+      "name": "Vastgesteld",
+      "description": "De nota is vastgesteld.",
+      "archivalPeriod": "P20Y",
+      "archivalAction": "blijvend_bewaren",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "f06ffeaf-2b93-5dee-a282-72ae9c90d135",
+      "name": "Ingetrokken",
+      "description": "De nota is niet doorgezet.",
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ]
+}
