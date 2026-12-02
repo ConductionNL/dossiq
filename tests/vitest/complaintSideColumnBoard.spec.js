@@ -57,4 +57,17 @@ describe('DqComplaints side column', () => {
 		expect(past.filter['deadline[lt]']).toBe('@today')
 		expect(past.filter).not.toHaveProperty('deadline[gte]')
 	})
+
+	it('writes the term rows of a complaint under the countdown, on a complaint only', () => {
+		const layout = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
+		const facts = layout.configPatch.widgets['case-tile-deadline'].content.facts
+		expect(facts.map((row) => row.label)).toEqual(['Statutory', 'Deferral', 'Acknowledgement of receipt'])
+		for (const row of facts) {
+			expect(row.visibleWhen).toEqual({ field: 'caseTypeIdentifier', value: 'klacht-behandeling' })
+			expect(row).not.toHaveProperty('field')
+		}
+		expect(facts[0].text).toBe('{statutoryTerm|termDuration}, until {statutoryDeadline|date}')
+		expect(facts[1].cases[0].when).toEqual({ field: 'extensionCount', op: 'gt', value: 0 })
+		expect(facts[2].text[facts[2].text.length - 1]).toBe('Not sent yet')
+	})
 })
