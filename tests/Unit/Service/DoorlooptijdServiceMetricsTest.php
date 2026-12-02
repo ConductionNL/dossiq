@@ -175,6 +175,36 @@ class DoorlooptijdServiceMetricsTest extends TestCase {
 	}//end testMetricsWithDefaults()
 
 	/**
+	 * A breakdown window turns into the earliest end date the breakdown counts;
+	 * without one, or with one that does not read, every closed case counts.
+	 *
+	 * @return void
+	 */
+	public function testBreakdownWindowCountsBackFromToday(): void {
+		$today = new \DateTimeImmutable('2026-12-02');
+		$service = $this->service();
+
+		$this->assertSame(expected: '2026-11-02', actual: $service->closedOnOrAfter(within: '1m', today: $today));
+		$this->assertSame(expected: '2026-11-02', actual: $service->closedOnOrAfter(within: '30d', today: $today));
+		$this->assertNull($service->closedOnOrAfter(within: null, today: $today));
+		$this->assertNull($service->closedOnOrAfter(within: 'last month', today: $today));
+	}//end testBreakdownWindowCountsBackFromToday()
+
+	/**
+	 * The metrics hand the breakdown window to the breakdown, and only to it.
+	 *
+	 * @return void
+	 */
+	public function testMetricsPassTheBreakdownWindow(): void {
+		$this->enricher->method('enrichCases')->willReturn([]);
+		$expected = (new \DateTimeImmutable('today'))->modify('-1 months')->format('Y-m-d');
+		$this->throughput->expects($this->once())->method('computeCaseTypeBreakdown')
+			->with([], $this->anything(), $expected)->willReturn([]);
+
+		$this->service()->getMetrics(params: ['breakdownClosedWithin' => '1m']);
+	}//end testMetricsPassTheBreakdownWindow()
+
+	/**
 	 * The case type, period, granularity and at-risk window are passed on; a negative window is zero.
 	 *
 	 * @return void
