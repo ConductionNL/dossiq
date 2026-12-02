@@ -791,9 +791,10 @@
 				"description": "Fenna Roelofs vulde het inschrijfformulier met DigiD in, twee dagen na haar startdatum, en kwam vandaag op afspraak naar het KVK-kantoor. Sanne controleerde haar paspoort aan de balie en reikt het KVK-nummer uit.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordeling}}",
-				"requester": "{{object:persoon-fenna.id}}",
-				"initiatorType": "person",
-				"initiatorDisplayName": "{{cast:fenna.displayName}}",
+				"requester": "{{object:bedrijf-goudenkorst.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:goudenkorst.name}}",
+				"initiatorSourceId": "{{cast:goudenkorst.kvk}}",
 				"intakeChannel": "website",
 				"communicationChannel": "email",
 				"confidentiality": "zaakvertrouwelijk",
@@ -1274,6 +1275,7 @@
 				"requester": "{{object:bedrijf-groenwerkbv.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:groenwerkbv.name}}",
+				"initiatorSourceId": "{{cast:groenwerkbv.kvk}}",
 				"intakeChannel": "forms",
 				"communicationChannel": "email",
 				"confidentiality": "zaakvertrouwelijk",
@@ -1642,6 +1644,7 @@
 				"requester": "{{object:bedrijf-groenwerkbv.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:groenwerkbv.name}}",
+				"initiatorSourceId": "{{cast:groenwerkbv.kvk}}",
 				"intakeChannel": "forms",
 				"communicationChannel": "email",
 				"confidentiality": "zaakvertrouwelijk",
@@ -1832,6 +1835,7 @@
 				"requester": "{{object:bedrijf-groenwerkbv.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:groenwerkbv.name}}",
+				"initiatorSourceId": "{{cast:groenwerkbv.kvk}}",
 				"intakeChannel": "website",
 				"communicationChannel": "email",
 				"confidentiality": "vertrouwelijk",
@@ -1986,6 +1990,7 @@
 				"requester": "{{object:bedrijf-groenwerkvof.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:groenwerkvof.name}}",
+				"initiatorSourceId": "{{cast:groenwerkvof.kvk}}",
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
@@ -2113,6 +2118,7 @@
 				"requester": "{{object:bedrijf-buurtkracht.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:buurtkracht.name}}",
+				"initiatorSourceId": "{{cast:buurtkracht.kvk}}",
 				"intakeChannel": "zgw-api",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -2284,6 +2290,7 @@
 				"requester": "{{object:bedrijf-buurtkracht.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:buurtkracht.name}}",
+				"initiatorSourceId": "{{cast:buurtkracht.kvk}}",
 				"intakeChannel": "manual",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -2476,9 +2483,10 @@
 				"description": "Oud-voorzitter Joris Meulenbelt geeft het nieuwe bestuur van de stichting op.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-ontvangen}}",
-				"requester": "{{object:persoon-joris.id}}",
-				"initiatorType": "person",
-				"initiatorDisplayName": "{{cast:joris.displayName}}",
+				"requester": "{{object:bedrijf-buurtkracht.id}}",
+				"initiatorType": "company",
+				"initiatorDisplayName": "{{cast:buurtkracht.name}}",
+				"initiatorSourceId": "{{cast:buurtkracht.kvk}}",
 				"intakeChannel": "post",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -2534,6 +2542,33 @@
 						"value": "{{cast:joris.displayName}}"
 					}
 				]
+			}
+		},
+		{
+			"key": "kvk-buurtkracht-bestuur-rol-bestuurder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "kvk-functionaris"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Bestuurder"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:joris.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:kvk-buurtkracht-bestuur.id}}",
+				"participant": "{{object:persoon-joris.id}}",
+				"description": "Oud-voorzitter, gaf het nieuwe bestuur op."
 			}
 		},
 		{
@@ -2630,6 +2665,7 @@
 				"requester": "{{object:bedrijf-kwakkel.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:kwakkel.name}}",
+				"initiatorSourceId": "{{cast:kwakkel.kvk}}",
 				"intakeChannel": "zgw-api",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -2818,6 +2854,7 @@
 				"requester": "{{object:bedrijf-kwakkel.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:kwakkel.name}}",
+				"initiatorSourceId": "{{cast:kwakkel.kvk}}",
 				"intakeChannel": "manual",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -3044,6 +3081,7 @@
 				"requester": "{{object:bedrijf-kwakkel.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:kwakkel.name}}",
+				"initiatorSourceId": "{{cast:kwakkel.kvk}}",
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
@@ -3257,6 +3295,7 @@
 				"requester": "{{object:bedrijf-nordlicht.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:nordlicht.name}}",
+				"initiatorSourceId": "{{cast:nordlicht.kvk}}",
 				"intakeChannel": "post",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -3531,6 +3570,7 @@
 				"requester": "{{object:bedrijf-nordlicht.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:nordlicht.name}}",
+				"initiatorSourceId": "{{cast:nordlicht.kvk}}",
 				"intakeChannel": "website",
 				"communicationChannel": "email",
 				"confidentiality": "vertrouwelijk",
@@ -3683,6 +3723,7 @@
 				"requester": "{{object:bedrijf-nordlicht.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:nordlicht.name}}",
+				"initiatorSourceId": "{{cast:nordlicht.kvk}}",
 				"intakeChannel": "email",
 				"communicationChannel": "email",
 				"confidentiality": "zeer_geheim",
@@ -3867,6 +3908,7 @@
 				"requester": "{{object:bedrijf-klusbedrijf.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:klusbedrijf.name}}",
+				"initiatorSourceId": "{{cast:klusbedrijf.kvk}}",
 				"intakeChannel": "manual",
 				"communicationChannel": "post",
 				"confidentiality": "zaakvertrouwelijk",
@@ -4066,6 +4108,7 @@
 				"requester": "{{object:bedrijf-klusbedrijf.id}}",
 				"initiatorType": "company",
 				"initiatorDisplayName": "{{cast:klusbedrijf.name}}",
+				"initiatorSourceId": "{{cast:klusbedrijf.kvk}}",
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
