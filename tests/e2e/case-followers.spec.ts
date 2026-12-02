@@ -39,8 +39,6 @@ import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
-	executeTransition,
-	getAvailableTransitions,
 	getRequestToken,
 	objectId,
 	REGISTER,
@@ -51,10 +49,15 @@ import {
 	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const OR = '/index.php/apps/openregister/api'
 const API_BASE = `${OR}/objects/${REGISTER}/case`
+/** OpenRegister's object routes by uuid alone: the lifecycle actions live there. */
+const OR_OBJECTS = `${OR}/objects`
+/** The job OpenRegister defers a notification rule's dispatch to. */
+const DISPATCH_JOB = 'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob'
 
 /** The subscription endpoint of one case, which OpenRegister owns. */
 function watchUrl(caseId: string): string {
@@ -363,35 +366,46 @@ test.describe('Following a case', () => {
 				status: machine.statusReceived,
 			})
 
-			const available = await getAvailableTransitions(api, token, caseId)
-			const transitions =
-				available.body?.transitions ?? available.body?.results ?? []
-			expect(
-				transitions.length,
-				`no transition is available on ${caseId}`,
-			).toBeGreaterThan(0)
-
-			const moved = await executeTransition(
-				api,
-				token,
-				caseId,
-				transitions[0].id ?? transitions[0].transitionId,
+			// Moved the way the case page moves it: OpenRegister's lifecycle
+			// action, which raises the transition event the follower rule
+			// listens to. dossiq's own /case/{id}/transition writes the move as
+			// a save, so a `transition` rule never hears it.
+			const available = await api.get(
+				`${OR_OBJECTS}/${caseId}/available-actions`,
+				{ headers: { requesttoken: token } },
 			)
+			expect(available.ok(), `available-actions answered ${available.status()}`).toBeTruthy()
+			const action = ((await available.json())?.actions ?? []).find(
+				(candidate: any) => candidate.blocked !== true,
+			)
+			expect(action, `no move is open on ${caseId}`).toBeTruthy()
+
+			const moved = await api.post(`${OR_OBJECTS}/${caseId}/transition`, {
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { action: action.action },
+			})
 			expect(
-				moved.status,
-				`moving ${caseId} answered ${moved.status}`,
+				moved.status(),
+				`moving ${caseId} answered ${moved.status()}`,
 			).toBeLessThan(400)
 		}
 
 		const watchedTitle = (await showObject(api, 'case', watched)).title
 		const ignoredTitle = (await showObject(api, 'case', ignored)).title
 
-		// Polled rather than read once: the dispatcher runs inline on this
-		// instance but may be deferred to `AnnotationNotificationDispatchJob`
-		// on another, and a single read would then be about the timing rather
-		// than about the fan-out.
+		// Polled rather than read once, and the deferred dispatch is run while
+		// polling: OpenRegister defers rule dispatch to
+		// `AnnotationNotificationDispatchJob`, which waits for cron. A throwaway
+		// instance's cron runs minutes behind, after this spec's cleanup has
+		// deleted the case, and the job then skips it as "no longer
+		// resolvable": the test measured the cron, not the fan-out.
 		await expect
-			.poll(async () => (await notificationSubjects()).join('\n'), {
+			.poll(async () => {
+				for (const caseId of [watched, ignored]) {
+					await occRunQueuedJobs(DISPATCH_JOB, caseId).catch(() => [])
+				}
+				return (await notificationSubjects()).join('\n')
+			}, {
 				timeout: 60_000,
 			})
 			.toContain(watchedTitle)
