@@ -1,0 +1,603 @@
+{
+  "caseType": [
+    {
+      "id": "3d054485-2c20-512f-8cee-c5e63ce9bd0e",
+      "identifier": "sla-wijziging",
+      "title": "SLA-wijziging",
+      "shortName": "SLA",
+      "category": "Werkplekbeheer",
+      "colour": "orange",
+      "icon": "FileDocumentEditOutline",
+      "description": "Een aangesloten organisatie vraagt een wijziging van haar dienstverleningsovereenkomst: beoordelen en vastleggen.",
+      "purpose": "De gewijzigde afspraken staan vast in de dienstverleningsovereenkomst.",
+      "trigger": "Een verzoek van een organisatie om haar dienstverleningsafspraken te wijzigen.",
+      "subject": "Wijziging van dienstverleningsafspraken",
+      "processingDeadline": "P30D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": false,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "f9240bba-6463-5824-938f-eff600700da5",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "f6676323-9302-5d3a-a655-9c91ab88c87d",
+      "identifier": "gedeelde-werkplek",
+      "title": "Gedeelde werkplek",
+      "shortName": "Werkplek",
+      "category": "Werkplekbeheer",
+      "colour": "blue",
+      "icon": "DesktopClassic",
+      "description": "Een organisatie vraagt extra of verlengde gedeelde werkplekken aan: offerte, inrichten en verlenging.",
+      "purpose": "De organisatie werkt op het afgesproken aantal werkplekken.",
+      "trigger": "Een aanvraag voor gedeelde werkplekken of een verlenging daarvan.",
+      "subject": "Gedeelde werkplekken van een organisatie",
+      "processingDeadline": "P42D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-organisatie",
+          "name": "Wacht op de organisatie",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "7e08e7cc-da6c-5497-aabc-bf113a765a47",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "16898249-0293-5f4a-8d93-22bea2b2420b",
+      "identifier": "toegangsaudit",
+      "title": "Toegangsaudit",
+      "shortName": "Audit",
+      "category": "Werkplekbeheer",
+      "colour": "purple",
+      "icon": "ShieldAccountOutline",
+      "description": "Een controle van wie toegang heeft tot de gedeelde werkplek van een organisatie, met een rapport en verbeterpunten.",
+      "purpose": "Alleen wie toegang hoort te hebben, heeft toegang.",
+      "trigger": "Een periodieke controle of een verzoek van de organisatie.",
+      "subject": "Toegang tot de gedeelde werkplek",
+      "processingDeadline": "P42D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": false,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "7291da9f-f0f5-5b44-bf66-f4fcd062c5c7",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6",
+      "identifier": "uitbreiding-licenties",
+      "title": "Uitbreiding licenties",
+      "shortName": "Licenties",
+      "category": "Werkplekbeheer",
+      "colour": "green",
+      "icon": "LicenseOutline",
+      "description": "Een organisatie breidt haar licenties uit, bijvoorbeeld voor kantoorsoftware: bestellen, toewijzen en factureren.",
+      "purpose": "De extra licenties zijn besteld en toegewezen.",
+      "trigger": "Een verzoek van een organisatie om meer licenties.",
+      "subject": "Licenties van een organisatie",
+      "processingDeadline": "P56D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-organisatie",
+          "name": "Wacht op de organisatie",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "874d5522-8f75-5cf0-8adc-c1c452544cea",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "8ff749c3-6612-5add-af84-3e99438d66e0",
+      "identifier": "beeindiging-werkplek",
+      "title": "Beëindiging werkplek",
+      "shortName": "Beëindiging",
+      "category": "Werkplekbeheer",
+      "colour": "grey",
+      "icon": "DesktopClassicOff",
+      "description": "Een organisatie stopt met de gedeelde werkplek: gegevens overdragen, accounts afsluiten en de overeenkomst beëindigen.",
+      "purpose": "De organisatie heeft haar gegevens en de werkplek is netjes afgesloten.",
+      "trigger": "Een opzegging door de organisatie of het einde van de overeenkomst.",
+      "subject": "Beëindiging van een gedeelde werkplek",
+      "processingDeadline": "P90D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": false,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "b2f7479f-786c-5067-b02c-d7ddff472a43",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "de8d12bc-4bd6-54be-9cea-a220b7b08a00",
+      "name": "organisatie",
+      "definition": "Organisatie",
+      "description": "De organisatie waarvoor de zaak loopt.",
+      "propertyType": "string",
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e"
+    },
+    {
+      "id": "66e65539-7605-5532-82fb-01501e241f7a",
+      "name": "organisatie",
+      "definition": "Organisatie",
+      "description": "De organisatie waarvoor de zaak loopt.",
+      "propertyType": "string",
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d"
+    },
+    {
+      "id": "22723d25-938e-55bb-a7f7-bef2c0ad6113",
+      "name": "organisatie",
+      "definition": "Organisatie",
+      "description": "De organisatie waarvoor de zaak loopt.",
+      "propertyType": "string",
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b"
+    },
+    {
+      "id": "7e79cf1c-bf66-5de5-baed-18290e6bbdb8",
+      "name": "organisatie",
+      "definition": "Organisatie",
+      "description": "De organisatie waarvoor de zaak loopt.",
+      "propertyType": "string",
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6"
+    },
+    {
+      "id": "885bdc79-71b9-51db-aeb4-6f477f46f5c4",
+      "name": "organisatie",
+      "definition": "Organisatie",
+      "description": "De organisatie waarvoor de zaak loopt.",
+      "propertyType": "string",
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "f9240bba-6463-5824-938f-eff600700da5",
+      "phase": "Aanvraag",
+      "name": "Aanvraag ontvangen",
+      "description": "Het verzoek van de organisatie is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "0f0e84ee-61e1-5c7e-a191-6402bc17d6d0",
+      "phase": "Beoordeling",
+      "name": "Beoordelen wijziging",
+      "description": "De gevraagde wijziging wordt beoordeeld op haalbaarheid en kosten.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "3248f12f-d6db-5f4a-a6dc-17cff229e82e",
+      "phase": "Vastleggen",
+      "name": "Vastleggen",
+      "description": "De nieuwe afspraken worden in de overeenkomst opgenomen.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "5c4d8783-f4bf-54ea-a6a0-b4c8711ce5c2",
+      "phase": "Afgerond",
+      "name": "Afgerond",
+      "description": "De zaak is afgerond.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e",
+      "colour": "green",
+      "role": "closed"
+    },
+    {
+      "id": "7e08e7cc-da6c-5497-aabc-bf113a765a47",
+      "phase": "Aanvraag",
+      "name": "Aanvraag ontvangen",
+      "description": "Het verzoek van de organisatie is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "f448ac2d-c277-5477-9e58-87aaed17464c",
+      "phase": "Offerte",
+      "name": "Offerte",
+      "description": "De organisatie ontvangt een offerte en geeft akkoord.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "eaff2a90-f3cb-5711-9b1f-fb7f64586e1d",
+      "phase": "Inrichten",
+      "name": "Inrichten",
+      "description": "De werkplekken worden ingericht of verlengd.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "c68ea74c-1420-54a6-b8a1-b4ceea538f62",
+      "phase": "Verlenging",
+      "name": "Verlenging",
+      "description": "De looptijd van de werkplekken wordt verlengd.",
+      "order": 4,
+      "isFinal": false,
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "ceb2ab24-1358-5168-8baa-a9908c9542fe",
+      "phase": "Afgerond",
+      "name": "Afgerond",
+      "description": "De zaak is afgerond.",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d",
+      "colour": "green",
+      "role": "closed"
+    },
+    {
+      "id": "7291da9f-f0f5-5b44-bf66-f4fcd062c5c7",
+      "phase": "Aanvraag",
+      "name": "Aanvraag ontvangen",
+      "description": "Het verzoek van de organisatie is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "d6b54418-96ea-5701-99e7-b722ccd3e5ee",
+      "phase": "Onderzoek",
+      "name": "Onderzoek",
+      "description": "Accounts, groepen en rechten worden nagelopen.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "1805e8a6-ae4d-56e2-9d67-ccb259a78e22",
+      "phase": "Rapport",
+      "name": "Rapport",
+      "description": "Het rapport met bevindingen wordt opgesteld en besproken.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "d8d64bc1-674a-572b-9771-494b405a97c2",
+      "phase": "Afgerond",
+      "name": "Afgerond",
+      "description": "De zaak is afgerond.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b",
+      "colour": "green",
+      "role": "closed"
+    },
+    {
+      "id": "874d5522-8f75-5cf0-8adc-c1c452544cea",
+      "phase": "Aanvraag",
+      "name": "Aanvraag ontvangen",
+      "description": "Het verzoek van de organisatie is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "58095a68-d39a-5884-9dea-a8284ca51d4e",
+      "phase": "Bestellen",
+      "name": "Bestellen",
+      "description": "De licenties worden besteld bij de leverancier.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "476fd51a-bed8-5533-9046-a4ea6d89dc26",
+      "phase": "Toewijzen",
+      "name": "Toewijzen",
+      "description": "De licenties worden aan de gebruikers toegewezen.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "4683289f-17e2-54a5-aaea-1b2b97bc90b4",
+      "phase": "Afgerond",
+      "name": "Afgerond",
+      "description": "De zaak is afgerond.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6",
+      "colour": "green",
+      "role": "closed"
+    },
+    {
+      "id": "b2f7479f-786c-5067-b02c-d7ddff472a43",
+      "phase": "Aanvraag",
+      "name": "Aanvraag ontvangen",
+      "description": "Het verzoek van de organisatie is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "0f3fde4b-65ff-50f3-a924-071dcbba6436",
+      "phase": "Overdracht",
+      "name": "Gegevens overdragen",
+      "description": "De gegevens van de organisatie worden overgedragen.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "74ec66e6-389d-5e75-9933-5a7df94ef9ee",
+      "phase": "Afsluiten",
+      "name": "Afsluiten",
+      "description": "Accounts en opslag worden afgesloten.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "b27020cb-7bf5-53bd-bdbe-4e0d6230afaa",
+      "phase": "Afgerond",
+      "name": "Afgerond",
+      "description": "De zaak is afgerond.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0",
+      "colour": "green",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "ae303520-6474-5cec-9f93-f41ecf2ddaff",
+      "name": "Aanvrager",
+      "description": "De contactpersoon van de organisatie",
+      "genericRole": "initiator",
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e"
+    },
+    {
+      "id": "db80b626-ad58-5fb3-afd3-3f52834d29f1",
+      "name": "Behandelaar",
+      "description": "De adviseur die de zaak behandelt",
+      "genericRole": "handler",
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e"
+    },
+    {
+      "id": "1f52021b-ac6b-520e-a1f3-3e9edab0da65",
+      "name": "Aanvrager",
+      "description": "De contactpersoon van de organisatie",
+      "genericRole": "initiator",
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d"
+    },
+    {
+      "id": "b500499a-1758-5d8f-b611-27681824b5d9",
+      "name": "Behandelaar",
+      "description": "De adviseur die de zaak behandelt",
+      "genericRole": "handler",
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d"
+    },
+    {
+      "id": "1d2ea367-9edd-5cb1-9285-d453281cc831",
+      "name": "Aanvrager",
+      "description": "De contactpersoon van de organisatie",
+      "genericRole": "initiator",
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b"
+    },
+    {
+      "id": "5797084c-899a-5b6f-81de-3b70a6e8b773",
+      "name": "Behandelaar",
+      "description": "De adviseur die de zaak behandelt",
+      "genericRole": "handler",
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b"
+    },
+    {
+      "id": "26f3eda0-f9a2-558d-a940-bdfee7c33eff",
+      "name": "Aanvrager",
+      "description": "De contactpersoon van de organisatie",
+      "genericRole": "initiator",
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6"
+    },
+    {
+      "id": "79965ef7-b8c7-58ec-a98a-16e53250b583",
+      "name": "Behandelaar",
+      "description": "De adviseur die de zaak behandelt",
+      "genericRole": "handler",
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6"
+    },
+    {
+      "id": "88781bea-662e-5c01-a038-4eea0d05179a",
+      "name": "Aanvrager",
+      "description": "De contactpersoon van de organisatie",
+      "genericRole": "initiator",
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0"
+    },
+    {
+      "id": "5dcf3c23-f801-5bcd-897b-4ce052dda696",
+      "name": "Behandelaar",
+      "description": "De adviseur die de zaak behandelt",
+      "genericRole": "handler",
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "58f35f8d-c750-533b-931e-50ad4df03608",
+      "name": "Gewijzigd",
+      "description": "De wijziging is vastgelegd.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e"
+    },
+    {
+      "id": "944f99b1-1720-5d9a-8007-0b8e89824f8c",
+      "name": "Afgewezen",
+      "description": "De wijziging is niet doorgevoerd.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "3d054485-2c20-512f-8cee-c5e63ce9bd0e"
+    },
+    {
+      "id": "ff9b80d9-2144-5f65-8223-8c6e093820ff",
+      "name": "Geleverd",
+      "description": "De werkplekken zijn geleverd of verlengd.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d"
+    },
+    {
+      "id": "93f0b885-7c04-5e1c-b9fa-f42c9f42e0b2",
+      "name": "Ingetrokken",
+      "description": "De organisatie ziet af van de aanvraag.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "f6676323-9302-5d3a-a655-9c91ab88c87d"
+    },
+    {
+      "id": "70ce7529-25f6-55c5-87d1-e345e7b021e4",
+      "name": "Rapport opgeleverd",
+      "description": "Het rapport is met de organisatie besproken.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "16898249-0293-5f4a-8d93-22bea2b2420b"
+    },
+    {
+      "id": "97dab424-2689-5fe2-9545-5e33a61d4097",
+      "name": "Toegewezen",
+      "description": "De licenties zijn toegewezen.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6"
+    },
+    {
+      "id": "7d6cf17b-e40b-58b5-85b1-e56874aefc00",
+      "name": "Ingetrokken",
+      "description": "De organisatie ziet af van de uitbreiding.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "23483b2d-7ae9-5fc4-bdd2-f1bce55df6b6"
+    },
+    {
+      "id": "3da25bcb-77c5-5b43-868f-95ee1b206575",
+      "name": "Beëindigd",
+      "description": "De werkplek is afgesloten.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "8ff749c3-6612-5add-af84-3e99438d66e0"
+    }
+  ]
+}

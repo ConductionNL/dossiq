@@ -7,7 +7,7 @@
  * Built with the library's REAL `buildManifest`, like structureProfile.spec.js,
  * because the overlay leans on its "first definition of a key wins" rule.
  *
- * @spec openspec/changes/menu-overlay-app-config/specs/nav-dedup-and-grouping/spec.md
+ * @spec openspec/specs/nav-dedup-and-grouping/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -125,6 +125,7 @@ describe('the kvk example set\'s overlay', () => {
 			'RelationsCaption', 'OrganisationsMenu', 'Contacts',
 		])
 		expect(byId(menu, 'CasesCaption').label).toBe('Handelsregister')
+		expect(byId(menu, 'CasesCaption').type).toBe('caption')
 		expect(byId(menu, 'OrganisationsMenu').label).toBe('Ondernemingen')
 		expect(byId(menu, 'Contacts').label).toBe('Personen')
 	})
@@ -152,9 +153,14 @@ describe('the kvk example set\'s overlay', () => {
 		const answers = view.overrides.columns.filter((col) => col.formatter === 'caseAnswer')
 		expect(answers.map((col) => col.formatterOptions.name)).toEqual(['handelsnaam', 'kvkNummer'])
 		expect(view.overrides.columns.find((col) => col.key === 'step').hidden).toBe(false)
+		// The handler reads as the person, as on the cases list, not as an account id.
+		expect(view.overrides.columns.find((col) => col.key === 'assignee')).toMatchObject({ widget: 'avatar', widgetProps: { user: true } })
 		expect(view.overrides.quickFilters.map((tab) => tab.label)).toEqual([
-			'Open', 'Termijn deze week', 'Wacht op ondernemer', 'Afgesloten',
+			'Open (state)', 'Termijn deze week', 'Wacht op ondernemer', 'Afgesloten',
 		])
+		// 'Open' alone is the verb (nl 'Openen'); the state key reads 'Open' in both.
+		expect(readJson('l10n', 'nl.json').translations['Open (state)']).toBe('Open')
+		expect(readJson('l10n', 'en.json').translations['Open (state)']).toBe('Open')
 		// The shipped views stay; the overlay only adds one.
 		expect(views.some((item) => item.slug === 'team-queue')).toBe(true)
 	})
@@ -193,5 +199,30 @@ describe('the kvk example set\'s overlay', () => {
 		const named = (object, name) => object.data.properties.some((answer) => answer.name === name)
 		expect(open.filter((object) => named(object, 'kvkNummer')).length).toBeGreaterThan(open.length / 2)
 		expect(open.filter((object) => named(object, 'handelsnaam')).length).toBeGreaterThan(open.length / 2)
+	})
+
+	it('gives every team queue case whose case type asks for them its company and KVK number', () => {
+		const fieldsByCaseType = {}
+		for (const pkg of ['handelsregister-inschrijving', 'handelsregister-mutaties', 'handelsregister-kwaliteit']) {
+			const file = readJson('lib', 'Settings', 'packages', pkg, 'case-type.json')
+			const caseTypes = Array.isArray(file.caseType) ? file.caseType : [file.caseType]
+			const identifierById = Object.fromEntries(caseTypes.map((caseType) => [caseType.id, caseType.identifier]))
+			for (const definition of file.propertyDefinitions) {
+				const identifier = identifierById[definition.caseType]
+				if (identifier) {
+					(fieldsByCaseType[identifier] ||= new Set()).add(definition.name)
+				}
+			}
+		}
+		const queue = set.objects.filter((object) => object.schema === 'case' && object.key.startsWith('kvk-werkvoorraad-'))
+		const asked = queue.filter((object) => fieldsByCaseType[object.lookups.caseType.where.identifier]?.has('handelsnaam'))
+		expect(asked.length).toBeGreaterThan(20)
+		for (const object of asked) {
+			const answers = Object.fromEntries((object.data.properties || []).map((answer) => [answer.name, answer.value]))
+			expect(answers.handelsnaam, object.key).toBeTruthy()
+			expect(answers.kvkNummer, object.key).toMatch(/^([0-9]{8}|\{\{cast:[a-z]+\.kvk\}\})$/)
+			expect(object.lookups['veld-handelsnaam'], object.key).toBeTruthy()
+			expect(object.lookups['veld-kvkNummer'], object.key).toBeTruthy()
+		}
 	})
 })

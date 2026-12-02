@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/kvk-parties-master-entity/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Every company and the three entrepreneurs who are Pipelinq clients share their master entity.
  *
- * @spec openspec/changes/kvk-parties-master-entity/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 class KvkExampleSetMasterEntityTest extends TestCase {
 

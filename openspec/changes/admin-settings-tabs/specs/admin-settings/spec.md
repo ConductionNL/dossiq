@@ -10,7 +10,9 @@ The admin settings page SHALL keep the open tab in the address fragment (`#<tab 
 - GIVEN an administrator opening `/settings/admin/dossiq#system`
 - THEN the System tab is open
 - WHEN they open the Mail tab
-- THEN the address reads `#mail`, without a new history entry
+- THEN the address reads `#mail`, as a new history entry
+- WHEN they go Back
+- THEN the address reads `#system` and the System tab is open again
 
 #### Scenario: An old address
 - GIVEN an administrator opening `/settings/admin/dossiq?tab=advanced#section-term-definitions-all`

@@ -830,8 +830,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.274.0",
-      "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.274.0",
+      "version": "2.285.0",
+      "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.285.0",
       "licenses": [
         {
           "license": {
@@ -839,15 +839,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.274.0",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.285.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.274.0.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.285.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "92e4c3ce31099d79711168d3ef2564e1ee38996cbb10a0d5c62c7d49064d79c75a1d33c9127c41a414b807404271f6433e12ebeac24ccd1ec3fd98507d964cb4"
+              "content": "7cda25bdf2d589baac4e7a4c3cb2387a873c862f63672576c93d27c16049d22f1d4b3ddf165cfb55023ccee01e917d53aa4883439b956950540450b0a765126e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -864,7 +864,7 @@
           "type": "library",
           "name": "commander",
           "version": "14.0.3",
-          "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.274.0|commander@14.0.3",
+          "bom-ref": "dossiq@0.1.0|@conduction/nextcloud-vue@2.285.0|commander@14.0.3",
           "licenses": [
             {
               "license": {
@@ -6742,8 +6742,8 @@
       "type": "library",
       "name": "compat",
       "group": "@vue",
-      "version": "3.5.42",
-      "bom-ref": "dossiq@0.1.0|@vue/compat@3.5.42",
+      "version": "3.5.46",
+      "bom-ref": "dossiq@0.1.0|@vue/compat@3.5.46",
       "licenses": [
         {
           "license": {
@@ -6751,15 +6751,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compat@3.5.42",
+      "purl": "pkg:npm/%40vue/compat@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compat/-/compat-3.5.42.tgz",
+          "url": "https://registry.npmjs.org/@vue/compat/-/compat-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0f88c27e0f7410b8f8ec7103c26844b9d4298a019c3fa99a27cfa78e2da9f2e74cb616df7319fb17df2b877a5631f56e2839d2992b14530e63706fb7e1eecffd"
+              "content": "b02b0270b67dec8e39d9f532dae4e0e04c98de95e391d6f1eb55b2ec58d9e4948a3c6ebd1c8c404691845dfc92d55acc4099affae0926f918232c09a82d57b3a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18018,8 +18018,8 @@
     {
       "type": "library",
       "name": "postcss-resolve-nested-selector",
-      "version": "0.1.6",
-      "bom-ref": "dossiq@0.1.0|postcss-resolve-nested-selector@0.1.6",
+      "version": "0.1.7",
+      "bom-ref": "dossiq@0.1.0|postcss-resolve-nested-selector@0.1.7",
       "licenses": [
         {
           "license": {
@@ -18027,15 +18027,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss-resolve-nested-selector@0.1.6",
+      "purl": "pkg:npm/postcss-resolve-nested-selector@0.1.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/postcss-resolve-nested-selector/-/postcss-resolve-nested-selector-0.1.6.tgz",
+          "url": "https://registry.npmjs.org/postcss-resolve-nested-selector/-/postcss-resolve-nested-selector-0.1.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d2c82522cf569a4cdbafc950c04c88ce50ce382f5b1a67d529c2536b1bf7bcc99ddeea38a380deac2dc49f46e79a071e7aa97d05f0bc851929edc8347e3755ab"
+              "content": "94572e8110905d631a9eaee7c99d1d0ed8abe76c1cee029825f5a94aecf81b1be719ceddb65a57719617e00d1ab1ab734eeaa94379e00ddc83f901bfb337975b"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20045,8 +20045,8 @@
     {
       "type": "library",
       "name": "stylelint-config-recommended-scss",
-      "version": "17.0.1",
-      "bom-ref": "dossiq@0.1.0|stylelint-config-recommended-scss@17.0.1",
+      "version": "18.0.0",
+      "bom-ref": "dossiq@0.1.0|stylelint-config-recommended-scss@18.0.0",
       "licenses": [
         {
           "license": {
@@ -20054,15 +20054,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-config-recommended-scss@17.0.1",
+      "purl": "pkg:npm/stylelint-config-recommended-scss@18.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-config-recommended-scss/-/stylelint-config-recommended-scss-17.0.1.tgz",
+          "url": "https://registry.npmjs.org/stylelint-config-recommended-scss/-/stylelint-config-recommended-scss-18.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c790d57a1cc9b9d730174a1ddec1a9824967d8f2cbada9c513bb70c1ba7b76a0c8342c99bf0cc590c73a4cb84d3af6b346254125801340ba2e258d313c607c58"
+              "content": "8668cf51a5c207386b9708d8ff83aee48e323de0541dd533c0d808b998129b759aa323da3082abbf3736a07e16895d28fd455c9463af906aa160ea733bc5b609"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20158,8 +20158,8 @@
     {
       "type": "library",
       "name": "stylelint-config-recommended",
-      "version": "18.0.0",
-      "bom-ref": "dossiq@0.1.0|stylelint-config-recommended@18.0.0",
+      "version": "19.1.0",
+      "bom-ref": "dossiq@0.1.0|stylelint-config-recommended@19.1.0",
       "licenses": [
         {
           "license": {
@@ -20167,15 +20167,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-config-recommended@18.0.0",
+      "purl": "pkg:npm/stylelint-config-recommended@19.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-config-recommended/-/stylelint-config-recommended-18.0.0.tgz",
+          "url": "https://registry.npmjs.org/stylelint-config-recommended/-/stylelint-config-recommended-19.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "9b1813d9763a619dc75967b70e2f2e986e9a0665a61d36e54e0bbf7f5d2ba855e7c96c63296c0d7634969209300adc482a7aa3489cef1663d3e7269b54847166"
+              "content": "0eead7073bf3d9c9955f6accd4930309b3c8abe3112a120f63be379459350e3528cb1ee088b7cdf8747c1e2970fa41369c4e5b95a5e155feba79dbd01a72ddc0"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20195,8 +20195,8 @@
     {
       "type": "library",
       "name": "stylelint-scss",
-      "version": "7.2.0",
-      "bom-ref": "dossiq@0.1.0|stylelint-scss@7.2.0",
+      "version": "7.5.0",
+      "bom-ref": "dossiq@0.1.0|stylelint-scss@7.5.0",
       "licenses": [
         {
           "license": {
@@ -20204,15 +20204,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-scss@7.2.0",
+      "purl": "pkg:npm/stylelint-scss@7.5.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-scss/-/stylelint-scss-7.2.0.tgz",
+          "url": "https://registry.npmjs.org/stylelint-scss/-/stylelint-scss-7.5.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e84efd05a721bf4233d20a9151981da9d5c2b22ab6e8358158804d1d8b634e6029df026ee9ca7f237ed57d6ec13e7b66876a6e1776d8d3d5d69781d91ab2e1cf"
+              "content": "a116e14c3bbca1cc966e045fa7b9d60af217d433f9d2a9c3f733ebb4ec6421ab094a219968c58a3f481c765d07ccd5353d17b96537e91edbc122eaed0e3be297"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21832,8 +21832,8 @@
     {
       "type": "library",
       "name": "vue-router",
-      "version": "4.6.4",
-      "bom-ref": "dossiq@0.1.0|vue-router@4.6.4",
+      "version": "4.6.5",
+      "bom-ref": "dossiq@0.1.0|vue-router@4.6.5",
       "licenses": [
         {
           "license": {
@@ -21841,15 +21841,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-router@4.6.4",
+      "purl": "pkg:npm/vue-router@4.6.5",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue-router/-/vue-router-4.6.4.tgz",
+          "url": "https://registry.npmjs.org/vue-router/-/vue-router-4.6.5.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1f3f6ae6c6b7dd885dba0970cfa83db244fc3813e28bee1b167f3cc3a27e27831f128e0a451a6688d1bf8471e475b44594b04eab137ccbc81fd856f431352056"
+              "content": "1c1a06aa2c690767a3d64235ecda2d74e6ad51d288b22df27ce439be1c0085ca0793dd3e26dc2d232ecc11e3aa74f8b5fa7a66415304bb917e1efc3edd3538f3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21867,7 +21867,7 @@
           "name": "devtools-api",
           "group": "@vue",
           "version": "6.6.4",
-          "bom-ref": "dossiq@0.1.0|vue-router@4.6.4|@vue/devtools-api@6.6.4",
+          "bom-ref": "dossiq@0.1.0|vue-router@4.6.5|@vue/devtools-api@6.6.4",
           "licenses": [
             {
               "license": {

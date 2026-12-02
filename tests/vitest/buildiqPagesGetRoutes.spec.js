@@ -7,7 +7,7 @@
  * edits, after the router was built from the bundled manifest. It gets a route
  * with the same permission meta as a bundled page, once the edits land.
  *
- * @spec openspec/changes/buildiq-pages-get-routes/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-12-01-buildiq-pages-get-routes/specs/case-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
