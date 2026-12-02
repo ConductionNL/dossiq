@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck
+ * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
  */
 class BackgroundServiceAccountCheckTest extends TestCase {
 

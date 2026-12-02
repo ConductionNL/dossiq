@@ -3655,6 +3655,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `Search`, `Lifecycle`, `Command` (428 tests) and the Berichtenbox and substitution suites (177). Own test:
         `tests/Unit/Architecture/InheritedSignaturesSayOverrideTest` (26: each method carries the attribute, and its
         file no UnusedFormalParameter suppression).
+  - [x] 8so1 The setup checks build their result through an instance (2 StaticAccess suppressions, 1 left on the funnel).
+        Nextcloud's `SetupResult` has a private constructor and static named constructors, so
+        `SetupCheck/BackgroundServiceAccountCheck::run()` and `SetupCheck/DsoIntakeCheck::run()` each carried a
+        StaticAccess suppression. The new `SetupCheck/SetupOutcome` (`success()`, `warning()`, the two the checks use)
+        is the one place that calls them, each handing its sentence through unchanged, as 8bo1's `BulkOutcome` does
+        for the bulk actions. Each check builds it inline at the top of `run()`, so no constructor or container
+        changes; severities and sentences are unchanged. No behaviour change. `@SuppressWarnings(PHPMD.*)` in `lib/`
+        78 to 77 (development had drifted one above the baseline of 77, so this brings it back to the baseline;
+        `.debt-baseline.json` unchanged). phpmd (both rulesets), phpcs and phpstan: no finding on the three files.
+        Characterisation: `BackgroundServiceAccountCheckTest` and `DsoIntakeCheckTest` (20: every severity with its
+        exact sentence), green before and unchanged after but for one `@uses` line each. Own test:
+        `tests/Unit/SetupCheck/SetupOutcomeTest` (3: each result is Nextcloud's own, no static method, and no other
+        file in `lib/SetupCheck` calls `SetupResult::` or carries StaticAccess); putting one `SetupResult::warning()`
+        back in the DSO check turns it red (checked).
   - [x] 8rd1 The recycle window and the retention clocks read a day through the function form (2 StaticAccess
         suppressions). `Recycle/DeletionWindowReader::endsOn()` and `Recycle/RetentionClocks::date()` called
         `DateTimeImmutable::createFromFormat('!Y-m-d', ...)` statically for its false-instead-of-throw answer; both now
