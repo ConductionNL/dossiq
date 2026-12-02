@@ -31,8 +31,8 @@ import {
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
-/** The archive dialog's title, in either locale. */
-const ARCHIVE_TITLE = /^(Archive this case|Zaak archiveren)$/
+/** The archive dialog's title, in either locale (the case-archive header action's config.title). */
+const ARCHIVE_TITLE = /^(Archive case|Archive this case|Zaak archiveren)$/
 
 let api: APIRequestContext
 let token = ''
@@ -91,7 +91,14 @@ test.describe('Archiveren opens its own dialog', () => {
 		await expect(archive, 'an ended case offers Archiveren').toBeEnabled({
 			timeout: 20_000,
 		})
-		await list.locator('label', { has: archive }).click()
+		// `has` is matched INSIDE the label, so it takes a locator rooted at
+		// the page, not one under the list (which would look for the list
+		// inside the label and match nothing).
+		await list
+			.locator('label', {
+				has: page.locator('input[value="ending:archive"]'),
+			})
+			.click()
 
 		// The menu has gone, and the act's form did not fold open in it.
 		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, {
@@ -109,7 +116,11 @@ test.describe('Archiveren opens its own dialog', () => {
 			{ timeout: 20_000 },
 		)
 		await expect(dialog.getByTestId('cn-action-dialog-checklist')).toBeVisible()
-		await expect(dialog.getByTestId('cn-action-dialog-check-ended')).toBeVisible()
+		// The case has ended, so its "Case ended" check is met and, being
+		// `hideWhenMet` in the case-archive checklist, not drawn; the checks
+		// still to look at are.
+		await expect(dialog.getByTestId('cn-action-dialog-check-result')).toBeVisible()
+		await expect(dialog.getByTestId('cn-action-dialog-check-ended')).toHaveCount(0)
 		await expect(dialog.getByTestId('cn-action-dialog-reason')).toBeVisible()
 
 		await dialog.getByTestId('cn-action-dialog-cancel').click()
