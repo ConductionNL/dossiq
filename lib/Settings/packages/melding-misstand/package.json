@@ -1,0 +1,12 @@
+{
+  "id": "melding-misstand",
+  "title": "Melding van een vermoeden van een misstand",
+  "summary": "Case type that receives reports filed without an account, with a custodian who may reveal the reporter.",
+  "version": "1.0.0",
+  "requires": [],
+  "parts": [
+    "case-type"
+  ],
+  "install": "on-request",
+  "description": "An example of a case type that declares portalReportDeclaration (a-report-without-an-account-is-a-case-type): a report filed without an account through portaliq's reporting channel opens a case of this type holding the report reference only. The group vertrouwenspersonen may reveal the reporter, the group integriteit reads and answers the thread, the reporter is shown an acknowledgement term of 7 days and a feedback term of 91 days (Wet bescherming klokkenluiders). Configuration a municipality or a company copies; installed on request: occ dossiq:package:install melding-misstand."
+}
