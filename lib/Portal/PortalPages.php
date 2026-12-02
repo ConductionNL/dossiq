@@ -327,6 +327,7 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-greets-and-names-its-lists-req-rod-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-ends-with-recent-req-rod-002
 	 */
 	private function residentOverviewBlocks(ResidentPortal $portal, array $startPages = []): array {
 		$collections = $portal->collections;
@@ -362,6 +363,8 @@ class PortalPages {
 		$blocks[] = $this->casesBlock(labels: $labels);
 		// The messages as a plain list: a title and the day, no badge.
 		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 3, 'label' => 'Nieuwe berichten', 'display' => 'list'];
+		// The changes to her cases, as the board's last section (portaliq#3325).
+		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'];
 		// "Bezwaar maken" and "Klacht indienen" act on one case, so portaliq
 		// lists them on the case page through their `onCase`, not here.
 

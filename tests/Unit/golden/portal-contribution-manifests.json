@@ -1709,6 +1709,13 @@
                         "limit": 3,
                         "label": "Nieuwe berichten",
                         "display": "list"
+                    },
+                    {
+                        "type": "inbox",
+                        "collection": "berichten",
+                        "limit": 5,
+                        "label": "Recent",
+                        "display": "recent"
                     }
                 ]
             },
@@ -3179,6 +3186,13 @@
                         "limit": 3,
                         "label": "Nieuwe berichten",
                         "display": "list"
+                    },
+                    {
+                        "type": "inbox",
+                        "collection": "berichten",
+                        "limit": 5,
+                        "label": "Recent",
+                        "display": "recent"
                     }
                 ]
             },
@@ -4649,6 +4663,13 @@
                         "limit": 3,
                         "label": "Nieuwe berichten",
                         "display": "list"
+                    },
+                    {
+                        "type": "inbox",
+                        "collection": "berichten",
+                        "limit": 5,
+                        "label": "Recent",
+                        "display": "recent"
                     }
                 ]
             },

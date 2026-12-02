@@ -877,7 +877,12 @@ class PortalContributionProviderTest extends TestCase {
 		// Bezwaar and klacht act on one case: they left the overview for the
 		// case page (case-actions-on-the-case-page). The only cta left there
 		// opens a page, never an action.
-		$this->assertCount(5, $pages[0]['blocks']);
+		// "Recent" closes the overview: the changes to her cases (portaliq#3325).
+		$this->assertSame(
+			['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'],
+			$pages[0]['blocks'][5]
+		);
+		$this->assertCount(6, $pages[0]['blocks']);
 		foreach ($pages[0]['blocks'] as $block) {
 			if ($block['type'] === 'cta') {
 				$this->assertArrayNotHasKey('action', $block);
