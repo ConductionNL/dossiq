@@ -33,4 +33,37 @@ describe('webpack.config.js lean bundles', () => {
 			expect(group.chunks).toBe('initial')
 		}
 	})
+
+	it('puts only the library modules both entries use into the shared chunk', () => {
+		const group = Object.values(config.optimization.splitChunks.cacheGroups)
+			.find((candidate) => candidate && candidate.name === 'dossiq-shared-nc-vue')
+		expect(group).toBeTruthy()
+		expect(group.minChunks).toBe(2)
+	})
+
+	describe('shared chunks guard', () => {
+		const guard = config.plugins.find((plugin) => plugin && plugin.constructor && plugin.constructor.name === 'SharedChunksEmitted')
+
+		const run = (emitted) => {
+			let after
+			guard.apply({ hooks: { afterEmit: { tap: (name, fn) => { after = fn } } } })
+			const compilation = { errors: [], getAsset: (file) => (emitted.includes(file) ? { name: file } : undefined) }
+			after(compilation)
+			return compilation.errors
+		}
+
+		it('is installed', () => {
+			expect(guard).toBeTruthy()
+		})
+
+		it('passes when both shared chunks are emitted', () => {
+			expect(run(['dossiq-shared-vendor.js', 'dossiq-shared-nc-vue.js'])).toEqual([])
+		})
+
+		it('fails the build when a shared chunk the templates load is missing', () => {
+			const errors = run(['dossiq-shared-vendor.js'])
+			expect(errors).toHaveLength(1)
+			expect(errors[0].message).toContain('dossiq-shared-nc-vue.js')
+		})
+	})
 })

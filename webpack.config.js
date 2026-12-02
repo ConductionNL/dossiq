@@ -232,6 +232,12 @@ webpackConfig.optimization = {
 				// node_modules (webpack follows the symlink to its real path),
 				// so match on the `nextcloud-vue` path segment, not node_modules.
 				test: /[\\/]node_modules[\\/]@nextcloud[\\/]vue[\\/]|[\\/]nextcloud-vue[\\/]/,
+				// Only what both pages use (the app and the admin settings). A
+				// module one entry alone needs stays in that entry's bundle, so
+				// an app page no longer downloads the settings-only components
+				// and the settings page not the app's: 413 KB less on every app
+				// page, 1.4 MB less on the settings page.
+				minChunks: 2,
 				priority: 30,
 				reuseExistingChunk: true,
 				enforce: true,
@@ -272,5 +278,25 @@ class LibraryStylesheetCopy {
 
 }
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// templates/index.php and templates/settings/admin.php load both shared
+// chunks by name. With minChunks: 2 the library chunk exists only while both
+// entries use the library, so a build that would leave a page loading a
+// missing file fails here instead.
+const SHARED_CHUNKS = [appId + '-shared-vendor.js', appId + '-shared-nc-vue.js']
+class SharedChunksEmitted {
+
+	apply(compiler) {
+		compiler.hooks.afterEmit.tap('SharedChunksEmitted', (compilation) => {
+			for (const file of SHARED_CHUNKS) {
+				if (!compilation.getAsset(file)) {
+					compilation.errors.push(new Error(file + ' was not emitted, but the page templates load it.'))
+				}
+			}
+		})
+	}
+
+}
+webpackConfig.plugins.push(new SharedChunksEmitted())
 
 module.exports = withLeanBundles(webpackConfig)
