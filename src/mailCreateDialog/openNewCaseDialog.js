@@ -8,10 +8,8 @@
  * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
  */
 
-import { useObjectStore } from '@conduction/nextcloud-vue'
+import { openActionForm, useObjectStore } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp, h } from 'vue'
-import MailNewCaseHost from './MailNewCaseHost.vue'
 import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
 import registry from '../registry.js'
@@ -50,28 +48,26 @@ export async function openNewCaseDialog(context) {
 	if (definitions) {
 		opened.preloadedDefinitions = { caseType: { value: caseType, records: definitions } }
 	}
-	return new Promise((resolve) => {
-		const host = document.createElement('div')
-		document.body.appendChild(host)
-		const app = createApp({
-			render: () => h(MailNewCaseHost, {
-				action: opened,
-				onDone: (created) => {
-					app.unmount()
-					host.remove()
-					resolve(created || null)
-				},
-			}),
-		})
-		app.use(pinia)
-		// What CnAppRoot provides on dossiq's own pages: the board look, the
-		// manifest the form's pickers read, the registry and the translations.
-		app.provide('cnLook', bundledManifest.look || 'nextcloud')
-		app.provide('cnManifest', bundledManifest)
-		app.provide('cnRegistry', registry)
-		app.provide('cnTranslate', (key) => t('dossiq', key))
-		app.config.globalProperties.t = t
-		app.config.globalProperties.n = n
-		app.mount(host)
-	})
+	// The library mounts the action's dialog without its button bar and
+	// resolves with the created case, or null when it closes without one.
+	return openActionForm(opened, { setup: installPageContext })
+}
+
+/**
+ * Give the dialog's Vue app what CnAppRoot provides on dossiq's own pages:
+ * the store, the board look, the manifest the form's pickers read, the
+ * registry and the translations.
+ *
+ * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
+ * @param {object} app The dialog's Vue app, before it mounts.
+ * @return {void}
+ */
+export function installPageContext(app) {
+	app.use(pinia)
+	app.provide('cnLook', bundledManifest.look || 'nextcloud')
+	app.provide('cnManifest', bundledManifest)
+	app.provide('cnRegistry', registry)
+	app.provide('cnTranslate', (key) => t('dossiq', key))
+	app.config.globalProperties.t = t
+	app.config.globalProperties.n = n
 }

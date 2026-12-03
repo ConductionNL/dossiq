@@ -80,7 +80,7 @@ describe('DqSocialDomain side column', () => {
 		expect(caseType.quickActions).toEqual(['plan-case-meeting'])
 		const page = layout.pages.find((entry) => entry.id === 'CaseDetail')
 		const action = page.configAppend.headerActions.find((entry) => entry.id === 'plan-case-meeting')
-		expect(action).toMatchObject({ type: 'open-form', schema: 'mdoOverleg', includeFields: ['consultationDate', 'agenda'], props: { caseIds: ['@objectId'] } })
+		expect(action).toMatchObject({ type: 'open-form', schema: 'mdoOverleg', includeFields: ['consultationDate', 'consultationTime', 'agenda'], props: { caseIds: ['@objectId'] } })
 		expect(JSON.stringify(action.visibleWhen)).toContain('Sociaal domein')
 		expect(nl['Plan a case meeting']).toBe('Overleg plannen')
 	})

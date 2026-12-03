@@ -20,25 +20,27 @@ named change is archived.
 - [x] 9 After `documents-on-the-case`: `document-correspondents`,
   `scan-verdict-on-the-row`
 - [x] 10 After `email-case-matching`: `case-merge`
-- [ ] 11 On termijnbewaking phase 1: `pause-reason-with-chasing`,
+- [x] 11 On termijnbewaking phase 1: `pause-reason-with-chasing`,
   `dependent-term-follows-predecessor`, `planned-case-series`
+  > Done (checked 3 Dec 2026): all three are archived (2026-10-07-pause-reason-with-chasing, 2026-10-10-dependent-term-follows-predecessor, 2026-10-07-planned-case-series).
 - [x] 12 Openregister specs exist: `sensitive-fields-declared`,
   `field-rules-declared`, `code-lists-from-concepts`,
   `duplicate-warning-at-intake`
 - [x] 13 After openregister lands them: `edit-lock-on-the-case-page`,
   `case-type-rebind`
 - [ ] 14 Re-run the re-read when the register's batch 7 and 9 rows land
-- [ ] 15 The regenerated register's five dossiq changes (2026-09-13):
+- [x] 15 The regenerated register's five dossiq changes (2026-09-13):
   `status-capacity-limit` and `intake-says-when-the-term-starts` have no
   dependency; `archived-cases-leave-the-lenses` and
   `deelzaken-inherit-the-parent-grants` wait on openregister;
   `cases-views-are-places` waits on nextcloud-vue
+  > Done (checked 3 Dec 2026): all five are archived (status-capacity-limit, archived-cases-leave-the-lenses and deelzaken-inherit-the-parent-grants on 2026-10-07, cases-views-are-places 2026-09-23, intake-says-when-the-term-starts 2026-11-24).
 - [x] 16 `one-date-write-path` (batch 11 row 8.22): no dependency, the
   structural test first
 - [x] 17 `every-term-on-the-engine-calendar` (batch 12 row 8.23): the
   audit first, which depends on nothing; the three fixes wait on
   `terms-on-the-engine-calendar` for the roll rule
-- [ ] 18 Discovery wave 1, the nine changes opened 2026-09-14:
+- [x] 18 Discovery wave 1, the nine changes opened 2026-09-14:
   `casetype-field-vocabulary` (CT-1, no dependency, the cheapest rows in
   the study); `inbound-mail-filters` (cluster 25, D12 as answered for
   Nextcloud Mail); `ontvangstbevestiging` (cluster 32, Awb 4:3a, after
@@ -47,16 +49,19 @@ named change is archived.
   `case-recycle-window`, `bulk-actions-report-progress` and
   `unread-state-on-the-case` (wait on openregister, wave 1);
   `case-grants-name-their-source` (openregister's halves already open)
-- [ ] 19 Record the openregister slug in each of the four proposals that
+  > Done (checked 3 Dec 2026): all nine are archived, the last two being inbound-mail-filters (2026-11-24) and case-page-and-list-as-a-place (2026-11-28).
+- [x] 19 Record the openregister slug in each of the four proposals that
   wait on one, as that lane opens it
-- [ ] 20 Follow the property source key integriq asked openregister for,
+  > Done (checked 3 Dec 2026): the four proposals are archived with their changes; nothing waits on an openregister slug any more.
+- [x] 20 Follow the property source key integriq asked openregister for,
   `x-openregister-property-source`, in `casetype-field-vocabulary`; if
   openregister picks another name, follow it rather than the reverse
+  > Done: casetype-field-vocabulary (archived 2026-10-07) forwards `x-openregister-property-source`, the name openregister kept (its task 2.2; the key is in lib/Settings/dossiq_register.json).
 - [ ] 21 Ask the corpus lane for the missing priority row, in D14's own
   words, and rate every driven column for it
 - [ ] 22 Carry the two rating corrections above back to the discovery
   lanes: C-intake-23 and C-search-6
-- [ ] 23 The pending proposals of 2026-09-14, thirty rows: ten changes,
+- [x] 23 The pending proposals of 2026-09-14, thirty rows: ten changes,
   none of which blocks another. `aanvullingsverzoek-as-a-record` waits on
   `pause-reason-with-chasing`; `term-configuration-beyond-the-case-type`
   waits on `termijnbewaking-op-engine-timers`;
@@ -68,21 +73,25 @@ named change is archived.
   `splitting-a-case-and-its-incidents` and
   `the-social-domain-plan-and-its-grounds` have no dossiq dependency and
   each names the openregister slug it consumes
-- [ ] 24 Rows 2.34, 7.8 and Q8.23 are carried by `case-priority-impact-urgency`,
+  > Done (checked 3 Dec 2026): all ten changes are archived (aanvullingsverzoek-as-a-record, term-configuration-beyond-the-case-type, what-a-status-declares, what-a-transition-declares, markers-and-assessments-on-the-case, splitting-a-case-and-its-incidents, the-social-domain-plan-and-its-grounds on 2026-10-07; routing-by-weight-position-and-area and custody-and-handover-of-a-case on 2026-10-10; task-dependencies-and-the-next-planned-action on 2026-11-20).
+- [x] 24 Rows 2.34, 7.8 and Q8.23 are carried by `case-priority-impact-urgency`,
   `frozen-beschikking-and-numbered-successor` and
   `every-term-on-the-engine-calendar`. Re-rate them from those changes
   when each is archived, not from a fresh reading of the tree
-- [ ] 25 `one-timeline-on-the-case` (row 6.4), the consumer of
+  > Done 3 Dec 2026: all three changes are archived (2026-10-10-case-priority-impact-urgency, 2026-10-10-frozen-beschikking-and-numbered-successor, 2026-10-07-every-term-on-the-engine-calendar, every task ticked). Our own column on the three proposals re-rated from them in `openspec/parity/capabilities.json`: 2.34 no -> yes, 7.8 partial -> yes, Q8.23 partial -> yes, each logged in `_rerated` (cause built) with the reason, 7.8 and Q8.23 given a `built` block; `reratedOn` 2026-12-03; tests/vitest/capabilityComparison.spec.js RERATED_IDS carries them (63/63).
+- [x] 25 `one-timeline-on-the-case` (row 6.4), the consumer of
   openregister `timeline-entries-are-records` (#3762, merged 2026-09-15).
   No dossiq dependency. Rows 6.2 and 6.15 read the same entries:
   `timeline-entries-default-internal` owns the visibility half, and the
   Communication tab stays the place a contact moment is logged
-- [ ] 26 `case-search-declares-its-fields` (rows 9.2, 9.1, 9.12), the
+  > Done: the change is archived as 2026-10-10-one-timeline-on-the-case (checked 3 Dec 2026).
+- [x] 26 `case-search-declares-its-fields` (rows 9.2, 9.1, 9.12), the
   consumer of openregister `search-quality-operators-and-facets` (#3768
   and #3806, both merged 2026-09-15). No dossiq dependency. The
   missing-value chip in the facet sidebar waits on
   ConductionNL/nextcloud-vue#1176 and is not built here; the change ships
   a not-set lens instead, which needs no facet payload
+  > Done: the change is archived as 2026-11-28-case-search-declares-its-fields (checked 3 Dec 2026).
 - [ ] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
   over 30 Nov 2026 by integriq; the facade is built, verified live and
   archived there): declare the `caseObject` types as objecttypes in
@@ -99,12 +108,27 @@ named change is archived.
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
   its manifest shape.
-  - [ ] 15.1 Case page: ask `buildiq-page-layout` for the case being opened,
+  - [x] 15.1 Case page: ask `buildiq-page-layout` for the case being opened,
     as the signed-in handler with no audience filter (the desk channel); merge
     the one answered layout over the manifest config, render the manifest
     unchanged when `items` is empty (buildiq `case-page-layout-per-case-type`,
     `screen-overrides-as-a-patch-with-fall-through` 5.1).
-  - [ ] 15.2 Task panel: place the case's task list where the answered
+    > Done 2 Dec 2026: `applyServedLayout` in `src/services/servedPageLayout.js`,
+    > read by `ServedLayoutDetailPage.js`, lays the one served layout over the
+    > CaseDetail config as a patch with fall-through: the task panel (15.2),
+    > then the served `tabs` first in the served order under the served labels
+    > (matched on a tab's id, widget id or label) with every tab it does not name
+    > after them in the manifest's order, then the served `header.fields` first
+    > (a key the manifest already shows keeps its entry, the subtitle key is not
+    > repeated) with the manifest's own after. A tab or key dossiq lacks is left
+    > out; no layout, `items: []` or a failed read renders the manifest as is.
+    > Tests: tests/vitest/servedPageLayout.spec.js (applyServedTabs,
+    > applyServedHeader, applyServedLayout and the page wrapper), mutation-checked.
+  - [ ] 15.1b Served `widgets[]` (`{id, component, tab}`) are not placed: they
+    name a buildiq component (for example `CnMapWidget`) that dossiq's page has
+    no registry entry for. Place one once buildiq and dossiq agree on how a
+    served component is resolved.
+  - [x] 15.2 Task panel: place the case's task list where the answered
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
     `pages-task-panel-beside-case-tabs`, REQ-BQTP-003).
@@ -122,6 +146,14 @@ named change is archived.
     > 1 Dec 2026: the library half is nextcloud-vue#2612 (`detail-card-folds`:
     > a card whose widget says `collapsible` folds, `collapsed` draws it folded
     > first). Left: raise nextcloud-vue to the release that carries it.
+    > Done 2 Dec 2026: development runs nextcloud-vue 2.288.0, which carries #2612.
+    > `tests/vitest/servedTaskPanelFolds.spec.js` mounts the library's real
+    > CnDetailPage through `servedLayoutDetailPage` on the manifest's CaseDetail,
+    > with the buildiq-page-layout leaf answering `side` + `collapsed`: the task
+    > list is drawn in the side column on CnWidgetWrapper's chrome folded to its
+    > header (content hidden, the button says "Expand Tasks"), and its button opens
+    > it; served not collapsed, it is drawn open with no collapse button.
+    > Mutation-checked: without dossiq's `collapsed` marking the first test is red.
   - [x] 15.3 Task list and upload dialog may read the same leaf answer
     (`taskList`, `uploadFields`) and keep their manifest shape when nothing
     answers (buildiq `case-page-layout-per-case-type` 8.5).
@@ -148,11 +180,39 @@ named change is archived.
     > in the served order grouped by `sections`, and offer `drafts`; the create
     > dialog is nextcloud-vue's CnAdvancedFormDialog, so that needs a library prop
     > that takes a served field list first.
+    > 2 Dec 2026: the served order and sections are drawn. The create dialog is
+    > CnFormDialog (CnActionButtons' plain form); nextcloud-vue#2683 gives it
+    > `layoutFrom` (`served-form-layout`), and every `new-case` action names
+    > `layoutFrom: {key: caseType, handler: caseTypeServedLayout}`: when the handler
+    > picks a case type, `servedFormLayout` (src/services/servedRegistrationForm.js)
+    > turns `items[0].fields` into per-field overrides, the served fields first in the
+    > served order under their section labels, the rest after in the manifest order.
+    > Inert until dossiq's nextcloud-vue carries #2683 (the vendored schema
+    > tests/schemas/app-manifest-v2.schema.json is 2.217.0, so check:manifest reads
+    > `layoutFrom` as the library's lag). Tests: tests/vitest/servedRegistrationForm.spec.js,
+    > tests/vitest/validateManifestLag.spec.js. Left: offer `drafts` (the leaf answers
+    > only `{form, id, updated}`; resuming one needs buildiq's draft read and
+    > CnFormDialog's draft support), and the nextcloud-vue bump. Not run live (no
+    > buildiq in the sandbox).
+    > 3 Dec 2026: the nextcloud-vue half is in: development runs 2.311.0, which carries #2683
+    > (`layoutFrom` is in CnFormDialog and in the vendored manifest schema), so the served order and
+    > sections are live wherever buildiq answers. Left: `drafts` only.
+    > 2 Dec 2026: nextcloud-vue bumped to 2.292.0 (carries #2683, `layoutFrom`),
+    > and the desk now asks `audience=internal`, the value buildiq's forms carry
+    > (REQ-OBRF-006); `employee` matched no form. Live (NC 34 + PostgreSQL 16,
+    > buildiq development aa2e1e0) the form is still not served: OpenRegister's
+    > integration route needs an existing host object, so dossiq asks on the case
+    > type (`dossiq/caseType/<id>`), and buildiq's leaf keeps only forms whose
+    > `register`/`schema` equal the host's, so a form targeting `dossiq/case` is
+    > dropped (buildiq's own contract test asks `dossiq/Zaak/<type value>`, a host
+    > the route 404s). Waits on buildiq matching a form on `typeValue` when the
+    > host is the type object (BLOCKED line in the coordinator queue).
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the
     > `new-case` create-override beside the requester; the desk asks with
-    > `audience=employee`, `channel=balie` (dossiq's own desk value, since buildiq
+    > `audience=internal` (corrected 2 Dec from `employee`, which no buildiq form
+    > carries), `channel=balie` (dossiq's own desk value, since buildiq
     > checks a channel against the case's `intakeChannel` enum). The channel is
     > written only when it is in that enum and the handler left the field empty
     > or at its default `manual`. Test: tests/vitest/servedRegistrationForm.spec.js.

@@ -18,7 +18,8 @@
         "duurzaamheid": "Duurzaamheidsplan, bijlage B",
         "socialReturn": "Social return, bijlage C"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     },
     {
       "id": "6957c48b-115b-50fc-b329-991f5e6fc7aa",
@@ -33,7 +34,8 @@
         "duurzaamheid": "Duurzaamheidsplan, bijlage B",
         "socialReturn": "Social return, bijlage C"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     },
     {
       "id": "02a09481-6510-5434-85db-4a63075d8a41",
@@ -48,7 +50,8 @@
         "duurzaamheid": "Duurzaamheidsplan, bijlage B",
         "socialReturn": "Social return, bijlage C"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     },
     {
       "id": "ea56c0e8-38b7-56aa-bec5-3665312660b7",
@@ -63,7 +66,8 @@
         "duurzaamheid": "Duurzaamheidsplan, bijlage B",
         "socialReturn": "Social return, bijlage C"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     },
     {
       "id": "556b6fc4-4066-5d93-8057-1cb4750b78e7",
@@ -78,7 +82,8 @@
         "duurzaamheid": "Duurzaamheidsplan, bijlage B",
         "socialReturn": "Social return, bijlage C"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     }
   ]
 }

@@ -9144,6 +9144,105 @@
                 }
             }
         },
+        "/cases/{caseId}/starting-documents": {
+            "get": {
+                "operationId": "case-starting-document-index",
+                "summary": "The document types this case can start a document from",
+                "description": "The document types of the case's case type that name a starting file (`documentType.startingFile`). Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-starting-document"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/starting-documents/{documentTypeId}": {
+            "post": {
+                "operationId": "case-starting-document-create",
+                "summary": "Make a document of this type on the case and answer with the link that opens it",
+                "description": "Copies the document type's starting file onto the case as a new document of that type, shares that file with the caller for editing and answers `{fileId, url}`. Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-starting-document"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentTypeId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document type to start from.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/files/{fileId}/versions": {
             "get": {
                 "operationId": "case-file-versions-index",
@@ -10735,6 +10834,85 @@
                 }
             }
         },
+        "/cases/{caseId}/sessions/{sessionId}/minutes": {
+            "post": {
+                "operationId": "case-session-minutes",
+                "summary": "Record the minutes of one of the case's sessions",
+                "description": "Record what was said at a session the case holds, which closes it as held and marks the case (`sessionMinutesAt`) so its \"What now?\" checklist ticks the step (board DqComplaints, Verslag vastleggen). Minutes the session's rules refuse answer 400 with the rule's sentence. A case the user may not change answers 403, and a session that is not this case's 404, before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-session"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sessionId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The session UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "minutesSummary"
+                                ],
+                                "properties": {
+                                    "minutesSummary": {
+                                        "type": "string",
+                                        "description": "What was said at the session."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The minutes were recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/scoring": {
             "get": {
                 "operationId": "scoring-sheet",
@@ -11474,6 +11652,104 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/related-case": {
+            "post": {
+                "operationId": "case-relation-start",
+                "summary": "Start a case of another case type from this one, linked as its follow-up",
+                "description": "Escalate a case: start a case of the chosen case type at its initial status, carrying only this case's description, and link the two on both cases as `vervolg`. This case keeps its status. Expects JSON body `{ caseType, title? }`. Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()` on this case, before anything is written. When the link is refused the new case stands and `linked` is false. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-relation"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case it starts from.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new case, with `linked`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/related-facts": {
+            "get": {
+                "operationId": "case-related-facts-index",
+                "summary": "The fact lines a case type declares above a case's related cases",
+                "description": "The lines the case's type declares in `relatedFacts`, read against this case, as `{ title, meta }` rows: a field of the case with its note (what a complaint is about), or how many other cases of the type started this calendar year hold the same value of a field (earlier complaints about the same department). A fact the case gives nothing to say writes no row; a type that declares none answers an empty list. The count reads the other cases as the caller. Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-relation"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`{ results: [{ title, meta }] }`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "description": "OpenRegister could not read the case, its type or the cases counted.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }
@@ -23534,6 +23810,72 @@
                 }
             }
         },
+        "/portal/obligations/open": {
+            "post": {
+                "operationId": "portal-obligation-open",
+                "summary": "Read what an obligation a form placed on a case asks its holder to answer",
+                "description": "The person a form named reads the request before they sign or refuse it, with the one-time code the portal mailed them. Writes nothing. Public: it needs no login; the portal forwards a signed subject assertion.",
+                "tags": [
+                    "portal-obligation"
+                ],
+                "security": [],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "case": {
+                                        "description": "The case id."
+                                    },
+                                    "kind": {
+                                        "description": "The obligation kind."
+                                    },
+                                    "code": {
+                                        "description": "The one-time code the portal mailed the holder, for an entry the form named by e-mail."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/obligations/settle": {
             "post": {
                 "operationId": "portal-obligation-settle",
@@ -23558,6 +23900,9 @@
                                     },
                                     "answer": {
                                         "description": "The answer: sign or refuse."
+                                    },
+                                    "code": {
+                                        "description": "The one-time code the portal mailed the holder; binds an entry the form named by e-mail to the signer."
                                     }
                                 },
                                 "additionalProperties": false
@@ -24359,6 +24704,48 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/saas/tenants/{tenantId}/billing-overview": {
+            "get": {
+                "operationId": "tenant-billing-overview",
+                "summary": "The figures at the head of a tenant's billing card",
+                "description": "The latest month with events and what it is made of, this year and its months, the year's expected total, the package standing against the organisation's own quota, and one invoice per invoice reference the billing run stamped. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "tenant-billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "tenantId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Tenant UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

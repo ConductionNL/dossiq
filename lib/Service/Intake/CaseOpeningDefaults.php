@@ -29,7 +29,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 /**
  * Fills a new case's opening fields from its case type.
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
  */
 final class CaseOpeningDefaults {
 
@@ -71,7 +71,7 @@ final class CaseOpeningDefaults {
 	 *
 	 * @return array<string, mixed> The case, gaps filled.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	public function apply(array $case, array $caseType, ?DateTimeImmutable $now = null): array {
 		return $this->withStatusEntered(case: $this->withTypeDefaults(case: $case, caseType: $caseType), now: $now);

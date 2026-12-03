@@ -300,14 +300,18 @@ class RetentionClocks implements RetentionClocksInterface {
 	/**
 	 * One date at midnight, or null when the string carries none.
 	 *
+	 * Parsed with `date_create_immutable_from_format()`, the function form of
+	 * `DateTimeImmutable::createFromFormat()`: it ANSWERS false on a value that
+	 * is not a date, where the constructor throws. A value to branch on is what
+	 * keeps this method from swallowing an exception, which is the pattern
+	 * `ServiceCatchReturnsNullTest` counts; the function form keeps the class
+	 * from being reached statically.
+	 *
 	 * @param string $value The raw value.
 	 *
 	 * @return DateTimeImmutable|null The date, or null.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `DateTimeImmutable::createFromFormat`
-	 * ANSWERS false on a value that is not a date, where the constructor
-	 * throws. A value to branch on is what keeps this method from swallowing
-	 * an exception, which is the pattern `ServiceCatchReturnsNullTest` counts.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function date(string $value): ?DateTimeImmutable {
 		$raw = trim($value);
@@ -315,10 +319,10 @@ class RetentionClocks implements RetentionClocksInterface {
 			return null;
 		}
 
-		// `createFromFormat` ANSWERS false rather than throwing, so the failure
+		// The function ANSWERS false rather than throwing, so the failure
 		// is a value this method can reason about instead of an exception it
 		// would have to swallow.
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', substr($raw, 0, 10));
+		$date = date_create_immutable_from_format('!Y-m-d', substr($raw, 0, 10));
 		if ($date === false) {
 			return null;
 		}

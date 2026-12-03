@@ -11,7 +11,7 @@
   the fact is never matched, which the hint under the text conditions says.
   The server checks the rule again and names what is missing.
 
-  @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+  @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 -->
 <template>
 	<NcDialog
@@ -221,7 +221,7 @@ export default {
 		 *
 		 * @return {string} The sentence.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		missing() {
 			if (this.name.trim() === '') {
@@ -251,7 +251,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async save() {
 			if (this.missing !== '' || this.saving) {

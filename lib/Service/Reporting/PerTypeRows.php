@@ -50,7 +50,7 @@ class PerTypeRows {
 				'caseType' => (string)$key,
 				'caseTypeTitle' => $title,
 				...$figures,
-				'penaltyTotalEuros' => round(((int)($figures['dwangsomTotalCents'] ?? 0)) / 100, 2),
+				'penaltyTotalEuros' => round(((int)($figures['penaltyTotalCents'] ?? 0)) / 100, 2),
 			];
 		}
 
@@ -158,13 +158,13 @@ class PerTypeRows {
 	private function csvLine(string $type, $row): string {
 		$line = [
 			$type,
-			(string)($row['totaal'] ?? 0),
-			(string)($row['binnenTermijnPct'] ?? ''),
-			(string)($row['gemiddeldeDoorlooptijdDagen'] ?? 0),
-			(string)($row['verlengingen'] ?? 0),
-			(string)($row['overschrijdingen'] ?? 0),
-			(string)($row['ingebrekestellingen'] ?? 0),
-			(string)($row['dwangsomTotalCents'] ?? 0),
+			(string)($row['total'] ?? 0),
+			(string)($row['withinTermPct'] ?? ''),
+			(string)($row['averageProcessingDays'] ?? 0),
+			(string)($row['extensions'] ?? 0),
+			(string)($row['overruns'] ?? 0),
+			(string)($row['noticesOfDefault'] ?? 0),
+			(string)($row['penaltyTotalCents'] ?? 0),
 		];
 
 		return implode(',', $line);

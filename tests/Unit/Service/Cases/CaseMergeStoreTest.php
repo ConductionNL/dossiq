@@ -146,6 +146,81 @@ class CaseMergeStoreTest extends TestCase {
 	}//end testAWriteOnACaseLandsAndKeepsTheRest()
 
 	/**
+	 * What a merge writes on a case is readOnly on the schema, which
+	 * OpenRegister refuses outside a system operation; the store writes it as
+	 * the system, so the merge lands.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
+	 */
+	public function testTheMergeFieldsAreWrittenAsTheSystem(): void {
+		$register = new class extends InMemoryRegister {
+			/**
+			 * Whether a callable is running through runAsSystem().
+			 *
+			 * @var boolean
+			 */
+			public bool $system = false;
+
+			/**
+			 * How many operations ran as the system.
+			 *
+			 * @var integer
+			 */
+			public int $systemRuns = 0;
+
+			/**
+			 * Run the operation as the system principal.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed What it returns.
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->system = true;
+				$this->systemRuns += 1;
+				try {
+					return $operation();
+				} finally {
+					$this->system = false;
+				}
+			}//end runAsSystem()
+
+			/**
+			 * Refuse readOnly fields outside a system operation, as OpenRegister does.
+			 *
+			 * @param array<string, mixed> $object   The object.
+			 * @param mixed                $options  The save options.
+			 * @param bool                 $_rbac    RBAC.
+			 * @param bool                 $_multitenancy Multitenancy.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(
+				array $object,
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): array {
+				if ($this->system === false && array_key_exists('mergedInto', $object) === true) {
+					throw new \RuntimeException('Cannot modify readOnly properties: mergeRelinked, mergedInto');
+				}
+
+				return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}//end saveObject()
+		};
+		$register->seed(schema: 'case', uuid: 'c-1', row: ['title' => 'Kerkstraat 12']);
+		$this->logger->expects($this->never())->method('error');
+
+		self::assertTrue(
+			condition: $this->store(service: $register)->patchCase(caseId: 'c-1', changes: ['mergedInto' => 'c-2', 'mergeRelinked' => 3])
+		);
+		self::assertSame(expected: 1, actual: $register->systemRuns);
+		self::assertSame(expected: 'c-2', actual: $register->row(schema: 'case', uuid: 'c-1')['mergedInto']);
+	}//end testTheMergeFieldsAreWrittenAsTheSystem()
+
+	/**
 	 * A search on a schema the register does not hold is logged and finds nothing.
 	 *
 	 * @return void

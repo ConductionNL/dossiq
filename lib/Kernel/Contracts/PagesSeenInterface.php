@@ -44,7 +44,7 @@ interface PagesSeenInterface {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function sentence(array $pages): string;
 
@@ -56,7 +56,7 @@ interface PagesSeenInterface {
 	 *
 	 * @return list<int> The unseen required pages.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenFor(string $caseId, string $documentRef): array;
 
@@ -69,7 +69,7 @@ interface PagesSeenInterface {
 	 *
 	 * @throws RefusedException With 409 while a required page is unseen.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function assertAllSeen(string $caseId): void;
 
@@ -80,7 +80,7 @@ interface PagesSeenInterface {
 	 *
 	 * @return array<string, list<int>> The unseen pages by document.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenInCase(string $caseId): array;
 	/**
@@ -91,7 +91,7 @@ interface PagesSeenInterface {
 	 *
 	 * @return array<string, string> `['pagesSeen' => sentence]`, or empty.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function refusalFor(string $caseId, array $assessment): array;
 }//end interface

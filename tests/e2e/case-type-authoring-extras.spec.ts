@@ -434,19 +434,18 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		await dismissSupportDialog(page)
 
 		// 🔴 THE COLOUR SURVIVES, THE TOKEN DOES NOT, and this assertion says
-		// which. CaseHeaderRow carried the authored palette NAME on a
-		// `data-colour` attribute, read only by this test; the visible variant
-		// came from `isFinal`. The identity row is a configured `stat` tile
-		// now, and its badge takes ONE axis: `objectField.resolve.variantField`
-		// is `colour`, so the authored hue is what paints the pill, mapped
-		// through `variantMap` onto the six variants CnStatusBadge accepts.
-		// Orange maps to `warning`. What is gone is the exact
-		// `var(--nl-color-orange)` token and the six `-light` tints, which fold
-		// onto their full hue. That loss is in the PR that made this change.
-		await expect(page.getByTestId('cn-stat-widget-badge')).toHaveClass(
-			/cn-status-badge--warning/,
-			{ timeout: 30_000 },
-		)
+		// which. The badge first sat in CaseHeaderRow, then in a `stat` tile in
+		// the top row; that tile left the row, and the badge is a header chip
+		// under the title now (`config.headerFields`, key `status`). The chip
+		// resolves the status to its statusType and nextcloud-vue maps the
+		// authored hue NAME onto the variants CnStatusBadge accepts: orange is
+		// `warning`. The exact `var(--nl-color-orange)` token and the six
+		// `-light` tints, which fold onto their full hue, are what is lost.
+		await expect(
+			page
+				.getByTestId('cn-detail-header-chip-status')
+				.locator('.cn-status-badge'),
+		).toHaveClass(/cn-status-badge--warning/, { timeout: 30_000 })
 	})
 
 	// ── REQ-CT-20: a type derives from a parent ────────────────────────────

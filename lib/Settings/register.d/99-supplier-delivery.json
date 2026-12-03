@@ -1,0 +1,131 @@
+{
+  "_note": "dossiq-procurement-supplier-management REQ-SUP-005; tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Prestaties: 'Op tijd geleverd 94% (47 van 50 leveringen, 12 maanden)', 'Afwijkingen 2% van de leveringen', 'Afgeleid uit de registers ... niet apart bijgehouden'; Leverancierslijst: 'Laatste levering'). A delivery under a supplier contract is its own record: when it was due, when it came, whether it deviated. onTimePoints and deviationPoints are calculations the register materialises (100 or 0), so OpenRegister's aggregation (avg over the supplier's deliveries) gives the on-time and deviation percentages without dossiq counting anything.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": ["supplierDelivery"]
+      }
+    },
+    "schemas": {
+      "supplierDelivery": {
+        "slug": "supplierDelivery",
+        "icon": "TruckDeliveryOutline",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Supplier delivery",
+        "description": "One delivery a supplier made under a contract: when it was due, when it came and whether it deviated (REQ-SUP-005).",
+        "x-schema-org": "schema:ParcelDelivery",
+        "type": "object",
+        "required": ["supplier", "deliveredAt"],
+        "authorization": {
+          "read": ["dossiq-medewerkers", "dossiq-background-service"],
+          "create": ["dossiq-medewerkers", "dossiq-background-service"],
+          "update": ["dossiq-medewerkers", "dossiq-background-service"],
+          "delete": ["dossiq-coordinators"]
+        },
+        "configuration": {
+          "objectNameField": "reference",
+          "x-openregister-calculations": {
+            "onTimePoints": {
+              "type": "integer",
+              "materialise": true,
+              "description": "100 when the delivery came on or before its due date, 0 when it came later; 100 without a due date. The average over a supplier's deliveries is its on-time percentage.",
+              "expression": {
+                "if": [
+                  {
+                    "lt": [
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "dueAt"
+                          },
+                          "9999-12-31"
+                        ]
+                      },
+                      {
+                        "prop": "deliveredAt"
+                      }
+                    ]
+                  },
+                  0,
+                  100
+                ]
+              }
+            },
+            "deviationPoints": {
+              "type": "integer",
+              "materialise": true,
+              "description": "100 when the delivery deviated from what was ordered, 0 otherwise. The average over a supplier's deliveries is its deviation percentage.",
+              "expression": {
+                "if": [
+                  {
+                    "prop": "deviation"
+                  },
+                  100,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "format": "uuid",
+            "$ref": "supplier",
+            "title": "Supplier",
+            "description": "The supplier that delivered.",
+            "facetable": true
+          },
+          "contract": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Contract",
+            "description": "The supplier contract the delivery falls under."
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference",
+            "description": "The order or delivery reference."
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Due",
+            "description": "The day the delivery was due."
+          },
+          "deliveredAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered",
+            "description": "The day it was delivered.",
+            "facetable": true
+          },
+          "deviation": {
+            "type": "boolean",
+            "title": "Deviation",
+            "description": "Whether the delivery deviated from what was ordered."
+          },
+          "onTimePoints": {
+            "type": "integer",
+            "readOnly": true,
+            "visible": false,
+            "title": "On time (points)",
+            "description": "100 or 0, written by the onTimePoints calculation; declared so the value gets a column OpenRegister can aggregate."
+          },
+          "deviationPoints": {
+            "type": "integer",
+            "readOnly": true,
+            "visible": false,
+            "title": "Deviation (points)",
+            "description": "100 or 0, written by the deviationPoints calculation; declared so the value gets a column OpenRegister can aggregate."
+          }
+        }
+      }
+    }
+  }
+}

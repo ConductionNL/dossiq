@@ -58,7 +58,11 @@ describe('overview cards per case type', () => {
 	})
 
 	it('keeps the domain cards on their own conditions', () => {
-		for (const id of overview.filter((candidate) => !GENERIC.includes(candidate) && candidate !== 'case-overview-sections')) {
+		// A card only a case type's own list brings in (case-type-terms-at-risk,
+		// complaints-are-a-case-type REQ-CMP-CT-08) shows on that list alone.
+		const listedOnly = overview.filter((candidate) => JSON.stringify(widget(candidate).visibleWhen) === JSON.stringify(optedIn(candidate)))
+		expect(listedOnly).toEqual(['case-type-terms-at-risk'])
+		for (const id of overview.filter((candidate) => !GENERIC.includes(candidate) && candidate !== 'case-overview-sections' && !listedOnly.includes(candidate))) {
 			expect(JSON.stringify(widget(id).visibleWhen), id).toMatch(/@context\.caseType\.(category|tenderChain)/)
 		}
 		expect(JSON.stringify(widget('case-overview-sections').visibleWhen)).toContain('@context.caseType.overviewSections')
@@ -89,7 +93,7 @@ describe('overview cards per case type', () => {
 			expect(caseType.overviewCards).toBeUndefined()
 		}
 		const grant = packageCaseTypes('subsidie')[0]
-		expect(grant.overviewCards).toEqual(['case-overview-sections', 'case-grant-decisions-card', 'case-payment-schedule', 'case-settlement', 'case-grant-interim-reports', 'case-grant-recovery', 'case-grant-evidence'])
+		expect(grant.overviewCards).toEqual(['case-overview-sections', 'case-payment-schedule'])
 		for (const id of grant.overviewCards) {
 			expect(overview).toContain(id)
 		}

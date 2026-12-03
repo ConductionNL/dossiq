@@ -11,6 +11,7 @@
 
 - [x] 2.1 `#[McpTool]` (with explicit `scope: read`, `reach: user`, `readOnlyHint: true`, agent-facing descriptions) on `DeadlineReportingService` (`getDeadlineDashboard`), `DoorlooptijdService` (`getDoorlooptijdMetrics`), `KpiAggregationService` (`getKpiOverview`), `WorkQueueService` (`getWorkload`), `StatusTransitionService` (`listAvailableTransitions`). Add thin typed wrapper methods only where an existing signature is not scanner-friendly; move no logic.
 - [x] 2.2 `ComplaintService`: new projected method for `dossiq.listOverdueComplaints` — redaction in the method body, `complainant` never in the return shape. PHPUnit: a complaint with a populated `complainant` yields a result item without it (the projection must be shown able to strip).
+  - 3 Dec 2026: retired with ComplaintService (complaints-are-a-case-type 3.2); an overdue complaint is an overdue `klacht-behandeling` case, read through the term tools.
 
 ## 3. Curated writes (REQ-MCP-204, REQ-MCP-205, REQ-MCP-206)
 
@@ -33,7 +34,10 @@ Built 2026-10-10 (lane L6 part 2, branch build/dq-l6-3):
 
 ## 5. Verify on a live instance
 
-- [ ] 5.1 `tools/list` for `dossiq`: 22 derived + 15 curated tools, every curated id two-segment and carrying an explicit valid `reach`; `scheduleAppointment`/`cancelAppointment` resolve `external`; no tool id ends in `.create`/`.update`/`.delete` beyond the (still absent) derived writes.
+- [x] 5.1 `tools/list` for `dossiq`: 22 derived + 15 curated tools, every curated id two-segment and carrying an explicit valid `reach`; `scheduleAppointment`/`cancelAppointment` resolve `external`; no tool id ends in `.create`/`.update`/`.delete` beyond the (still absent) derived writes.
+  - Live 2 Dec 2026 (own NC 34.0.6 + MariaDB + Redis as the distributed cache, which OpenRegister's MCP sessions need; php -S; OpenRegister main c7e43a03; dossiq development 9989f5fb): `initialize` then `tools/list` on `/apps/openregister/api/mcp` as admin answers 38 `dossiq.*` tools (and 7 `openregister.*`). The counts moved since this line was written, and the instance matches the code, not the old numbers: 20 derived (the twelve `x-openregister-mcp` blocks in `dossiq_register.json` and `register.d/60-termijnbewaking.json` declare exactly 20 tools: caseType, statusType, resultType, case, decision, document, objectionProceeding, deadlineInstance search+get; result, complaint get; statusRecord, caseDocument search) and 18 curated (the 15 plus `fileCase`, `requestCatalogue` and `createTask`, added by later changes; 18 `#[McpTool]` names across the eight `DossiqScannableServices::CLASSES`).
+    - Every curated id is two-segment (`dossiq.<name>`) with an explicit `reach` from `user`, `instance`, `external`; `dossiq.scheduleAppointment` and `dossiq.cancelAppointment` answer `reach: external`; every derived tool is read-only (`scope: read`, `readOnlyHint: true`) and no tool id ends in `.create`, `.update` or `.delete`.
+    - 5.2 to 5.4 need hermiq (agents, grants, approvals, chat facade), which is wound down and not on this instance.
 - [ ] 5.2 Default-deny proven: a fresh agent with no write grants is denied `dossiq.reassignCase` before the service runs; the same agent can still call `dossiq.getDeadlineDashboard`.
 - [ ] 5.3 End-to-end gated write: grant `reassignCase` to a test agent, run the "reassign Henk's open cases to Fatima" scenario — each call pends in Hermiq approvals, nothing moves pre-approval, approval executes through `CaseReassignmentService` with notifications, and the approval + invocation + object change are each retrievable from their audit surfaces (REQ-MCP-208).
 - [ ] 5.4 Chat scenarios from design D4 answered live via the Hermiq chat facade: deadline-breach question (read-only), reassignment (gated), beschikking draft (gated, draft-only) — confirming signing/sending remain unavailable to the agent (REQ-MCP-207).

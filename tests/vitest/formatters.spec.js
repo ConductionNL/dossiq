@@ -227,3 +227,25 @@ describe('the catalogue formatters', () => {
 		expect(formatters.objectViews(null)).toBe('')
 	})
 })
+
+describe('year (DqGrant Beschikkingen "Jaar")', () => {
+	it('names the year of a day or a date-time, and nothing for anything else', () => {
+		expect(formatters.year('2026-01-01')).toBe('2026')
+		expect(formatters.year('2027-03-31T00:00:00+00:00')).toBe('2027')
+		expect(formatters.year('')).toBe('')
+		expect(formatters.year(null)).toBe('')
+		expect(formatters.year('1 jan')).toBe('')
+	})
+})
+
+describe('specialCategory (DqSocialDomain, the special categories on the case)', () => {
+	it('names each GDPR special category as the side warning does, and nothing for an unknown code', () => {
+		expect(formatters.specialCategory('health')).toBe('health')
+		expect(formatters.specialCategory('ethnicity')).toBe('racial or ethnic origin')
+		expect(formatters.specialCategory('religion')).toBe('religion or belief')
+		expect(formatters.specialCategory('politicalOpinion')).toBe('political opinions')
+		expect(formatters.specialCategory('criminal')).toBe('criminal convictions and offences')
+		expect(formatters.specialCategory('other')).toBe('')
+		expect(formatters.specialCategory(['health'])).toBe('')
+	})
+})

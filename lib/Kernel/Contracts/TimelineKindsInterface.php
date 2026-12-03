@@ -135,7 +135,7 @@ interface TimelineKindsInterface {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	public const STOPPING_RULE_MET = 'stopregel-gehaald';
 
@@ -175,9 +175,19 @@ interface TimelineKindsInterface {
 	/**
 	 * A session the case type declares (a hearing, a committee sitting) planned, held or waived.
 	 * @var string
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public const SESSION = 'sessie';
+
+	/**
+	 * A custodian allowed the reveal of who made a report filed without an
+	 * account: who asked, why, which fields were shown, when. Never the
+	 * values. Written for the custodian group alone (a-report-without-an-account-is-a-case-type T04).
+	 *
+	 * @var string
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public const REPORTER_REVEALED = 'melder-onthuld';
 
 	/**
 	 * Every declaration, in the shape `TimelineKindService::declareKind()` takes.
@@ -451,6 +461,20 @@ interface TimelineKindsInterface {
 				'scheduledDate' => ['type' => 'string'],
 			],
 			'required' => ['act'],
+			'followUp' => false,
+		],
+		[
+			'slug' => self::REPORTER_REVEALED,
+			'title' => 'Melder onthuld',
+			'description' => 'A custodian allowed the reveal of who made a report filed without an account. Names who asked, why and which fields were shown, never their values; read by the custodian group alone.',
+			'properties' => [
+				'requestedBy' => ['type' => 'string'],
+				'custodian' => ['type' => 'string'],
+				'motivation' => ['type' => 'string'],
+				'revealedFields' => ['type' => 'array', 'items' => ['type' => 'string']],
+				'revealedAt' => ['type' => 'string'],
+			],
+			'required' => ['requestedBy', 'custodian'],
 			'followUp' => false,
 		],
 	];

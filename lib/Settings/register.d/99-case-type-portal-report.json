@@ -1,0 +1,58 @@
+{
+  "_note": "a-report-without-an-account-is-a-case-type task T01 (capability row 13.33). A case type declares that it receives reports filed without an account through portaliq: which group may reveal the reporter (custodianGroup), which group reads and answers the thread (handlerGroup), and the acknowledgement and feedback terms the reporter is shown. The key is the one portaliq reads (ReportTermsService::DECLARATION = portalReportDeclaration), so the declaration is one thing across both apps. A case opened from such a report holds the report reference only (portalReportRef): no requester, no portal subject, no party. caseType moves to 1.57.0 and case to 1.67.0 so an existing instance re-imports both schemas. A fragment per ADR-037.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.57.0",
+        "properties": {
+          "portalReportDeclaration": {
+            "type": "object",
+            "title": "Report without an account",
+            "description": "Fill this in when this case type receives reports that people file without an account, for instance an internal reporting channel for suspected wrongdoing. custodianGroup: the group whose members may reveal who made a report, on a motivated request. handlerGroup: the group that reads the reports and answers on their thread. acknowledgementDays and feedbackDays: the terms the reporter is shown, counted from receipt; leave a term empty and no term is shown. Leave the whole declaration empty when this case type takes no such reports.",
+            "properties": {
+              "custodianGroup": {
+                "type": "string",
+                "title": "Custodian group",
+                "description": "The Nextcloud group whose members may reveal the reporter's identity. Nobody else can.",
+                "maxLength": 255
+              },
+              "handlerGroup": {
+                "type": "string",
+                "title": "Handler group",
+                "description": "The Nextcloud group that reads the reports and answers on their thread, without seeing who made them.",
+                "maxLength": 255
+              },
+              "acknowledgementDays": {
+                "type": "integer",
+                "title": "Acknowledgement term (days)",
+                "description": "Within how many days the receipt of a report is confirmed to the reporter.",
+                "minimum": 1
+              },
+              "feedbackDays": {
+                "type": "integer",
+                "title": "Feedback term (days)",
+                "description": "Within how many days the reporter hears what was done with the report.",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      },
+      "case": {
+        "version": "1.67.0",
+        "properties": {
+          "portalReportRef": {
+            "type": "string",
+            "title": "Report",
+            "description": "The report filed without an account that this case handles. The case holds this reference only: who made the report stays with the portal, apart from the case.",
+            "maxLength": 255
+          }
+        }
+      }
+    }
+  }
+}

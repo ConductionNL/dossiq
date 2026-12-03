@@ -44,7 +44,7 @@ interface PaymentScheduleRaiserInterface {
 	 *
 	 * @return int How many instalments were raised.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	public function raiseDue(DateTimeImmutable $today): int;
 
@@ -59,7 +59,7 @@ interface PaymentScheduleRaiserInterface {
 	 *
 	 * @throws \RuntimeException When OpenRegister or the finance app is unavailable, or finance refuses the payout.
 	 *
-	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	 */
 	public function advanceNext(string $caseId, DateTimeImmutable $today): ?array;
 }//end interface

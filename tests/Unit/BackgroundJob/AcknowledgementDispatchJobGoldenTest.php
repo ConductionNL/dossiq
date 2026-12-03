@@ -26,10 +26,11 @@ namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 use OCA\Dossiq\BackgroundJob\AcknowledgementDispatchJob;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\AcknowledgementService;
-use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
+use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -131,7 +132,8 @@ class AcknowledgementDispatchJobGoldenTest extends TestCase {
 			acknowledgement: $service,
 			jobList: $jobs,
 			logger: $logger,
-			serviceAccount: $this->createMock(BackgroundServiceAccount::class),
+			settings: $this->createMock(originalClassName: SettingsService::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
 		);
 	}//end jobFor()
 }//end class

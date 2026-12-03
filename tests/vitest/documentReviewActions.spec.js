@@ -7,7 +7,7 @@
  * sampled document, applying, switching and deleting triage rules, the
  * dialogs, and the sentence a rule's conditions read as.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'

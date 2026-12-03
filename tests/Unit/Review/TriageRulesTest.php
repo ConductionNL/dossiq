@@ -48,7 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
@@ -234,7 +234,7 @@ class TriageRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function testApplyRunsRulesTheCallerCannotRead(): void {
 		$this->document(id: 'doc-1', provenance: ['source' => 'files', 'custodian' => 'A. de Wit']);
@@ -409,7 +409,7 @@ class TriageRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testACreatedRuleReconcilesTheCase(): void {
 		$this->access->expects($this->once())->method('reconcile')->with('case-x')->willThrowException(new \RuntimeException('sharing down'));
@@ -426,7 +426,7 @@ class TriageRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testApplySharesTheReviewsItCreates(): void {
 		$this->document(id: 'doc-new', provenance: ['custodian' => 'A. de Wit']);
@@ -454,7 +454,7 @@ class TriageRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function testApplyHonoursReviewsTheCallerCannotRead(): void {
 		$this->document(id: 'doc-in', provenance: ['custodian' => 'A. de Wit'], review: ['relevance' => 'in-scope', 'relevanceSource' => 'reviewer']);

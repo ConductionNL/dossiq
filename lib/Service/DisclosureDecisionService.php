@@ -137,8 +137,8 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 * @throws \InvalidArgumentException If any document has not been assessed
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function assembleDecision(string $caseId, array $decisionData = [], string $letter = ''): array {
@@ -178,7 +178,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 * @return array<string, mixed> Created decision with ID and assessment summary
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function assembledResult(DisclosureDecisionSubject $subject, string $decisionRef, string $decisionId, string $letter): array {
@@ -227,7 +227,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 *
 	 * @return array<string, list<int>> The unseen pages by document; empty without the review.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenPages(string $caseId): array {
 		return ($this->pagesSeen?->unseenInCase(caseId: $caseId) ?? []);

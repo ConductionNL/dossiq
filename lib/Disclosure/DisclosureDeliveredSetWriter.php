@@ -75,7 +75,7 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 	 * @param LoggerInterface|null $logger      Logger.
 	 * @param CaseReviewerAccessInterface|null $access Grants the people on the case read on a new set.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md
+	 * @spec openspec/specs/woo-review-triage/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settings,
@@ -170,7 +170,7 @@ class DisclosureDeliveredSetWriter implements DisclosureDeliveredSetWriterInterf
 	 * @throws RuntimeException When OpenRegister is unavailable or the set cannot be stored.
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-every-delivery-writes-a-set-with-its-own-identity-and-manifest-req-wds-001
-	 * @spec openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md
+	 * @spec openspec/specs/woo-review-triage/spec.md
 	 */
 	public function open(string $caseId, string $decisionId, array $delivered): array {
 		[$objectService, $register, $schema] = $this->store();

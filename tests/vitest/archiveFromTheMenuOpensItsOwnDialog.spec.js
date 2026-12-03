@@ -34,7 +34,7 @@ const headerAction = (id) => caseDetail.config.headerActions.find((action) => ac
  * @param {Function|null} dispatch What the page provides as cnDispatchAction.
  * @return {Promise<object>} The wrapper.
  */
-async function menu(props, dispatch) {
+async function menu(props, dispatch, appRoot = null) {
 	axios.get.mockImplementation((url) => Promise.resolve({
 		data: url.endsWith('/acts') ? { acts: [] } : url.endsWith('/lifecycle') ? {} : { transitions: [] },
 	}))
@@ -42,7 +42,7 @@ async function menu(props, dispatch) {
 		props: { caseId: 'case-1', ...props },
 		global: {
 			stubs: { CnDialog: { template: '<div><slot /><slot name="actions" /></div>' }, CnChoiceCards: true },
-			provide: dispatch ? { cnDispatchAction: dispatch } : {},
+			provide: { ...(dispatch ? { cnDispatchAction: dispatch } : {}), ...(appRoot ?? {}) },
 		},
 	})
 	await flushPromises()
@@ -70,6 +70,24 @@ describe('archiving from the lifecycle menu', () => {
 		expect(action).toEqual(headerAction('case-archive'))
 		expect(context).toEqual({ tokenCtx: { objectId: 'case-1' } })
 		expect(wrapper.emitted('close')).toHaveLength(1)
+		expect(wrapper.vm.chosen).toBeNull()
+	})
+
+	// The case page's header action mounts this dialog under CnAppRoot, above
+	// the CnPageRenderer that provides cnDispatchAction, so live the menu only
+	// reaches CnAppRoot's modal opener (archive-opens-its-own-dialog e2e).
+	it('opens the archive dialog through the app root when no page dispatcher reaches it', async () => {
+		const openModal = vi.fn()
+		const registry = { CnActionDialog: { kind: 'modal', component: {} } }
+		const wrapper = await menu({ actDialogs: { archive: 'case-archive' } }, null, { cnOpenModal: openModal, cnRegistry: registry })
+
+		wrapper.vm.choose({ kind: 'ending', id: 'archive' })
+
+		expect(wrapper.emitted('close')).toHaveLength(1)
+		expect(openModal).toHaveBeenCalledTimes(1)
+		const [target, props] = openModal.mock.calls[0]
+		expect(target).toBe('CnActionDialog')
+		expect(props.objectId).toBe('case-1')
 		expect(wrapper.vm.chosen).toBeNull()
 	})
 

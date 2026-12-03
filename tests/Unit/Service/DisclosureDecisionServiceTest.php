@@ -262,7 +262,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 */
 	public function testTheDecisionCarriesTheDraftStatus(): void {
 		$this->assessmentService->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);

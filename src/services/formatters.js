@@ -36,6 +36,9 @@ import { scanVerdictLabel } from './scanVerdict.js'
 // rather than 25. Each batch resolves into the deelzaak store's reactive
 // subCaseCounts map, re-rendering the badge cells once it lands.
 const pendingCountIds = new Set()
+// Asked and not answered yet: a re-render while the batch is on its way
+// must not ask for the same case again.
+const inFlightCountIds = new Set()
 let countFlushScheduled = false
 
 
@@ -175,7 +178,7 @@ function countedBadge(store, uuid) {
  * @return {void}
  */
 function queueSubCaseCount(store, uuid) {
-	if (uuid in store.subCaseCounts) {
+	if (uuid in store.subCaseCounts || inFlightCountIds.has(uuid)) {
 		return
 	}
 	pendingCountIds.add(uuid)
@@ -190,7 +193,10 @@ function queueSubCaseCount(store, uuid) {
 		if (ids.length === 0) {
 			return
 		}
-		store.fetchSubCaseCounts(ids).catch(() => {})
+		ids.forEach((id) => inFlightCountIds.add(id))
+		Promise.resolve(store.fetchSubCaseCounts(ids))
+			.catch(() => {})
+			.finally(() => ids.forEach((id) => inFlightCountIds.delete(id)))
 	})
 }
 
@@ -579,6 +585,39 @@ export default {
 	receivedOn: (value) => {
 		const day = shortDay(value)
 		return day === '' ? '' : t('dossiq', 'Received {date}', { date: day })
+	},
+
+	/**
+	 * A special category of personal data (GDPR articles 9 and 10) by its
+	 * code, as the side warning names it ("gezondheid"); '' for a code it
+	 * does not know. Used per entry: `{subject.gdprClassification|values:specialCategory}`.
+	 *
+	 * @param {unknown} value The code (`health`, `ethnicity`, `religion`, `politicalOpinion`, `criminal`).
+	 * @return {string}
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
+	 */
+	specialCategory: (value) => {
+		const labels = {
+			health: t('dossiq', 'health'),
+			ethnicity: t('dossiq', 'racial or ethnic origin'),
+			religion: t('dossiq', 'religion or belief'),
+			politicalOpinion: t('dossiq', 'political opinions'),
+			criminal: t('dossiq', 'criminal convictions and offences'),
+		}
+		return typeof value === 'string' ? (labels[value] ?? '') : ''
+	},
+
+	/**
+	 * The year of a day or date-time ("2026"), for a column that lists rows
+	 * per year (DqGrant Beschikkingen "Jaar"); '' when it is no date.
+	 *
+	 * @param {unknown} value The day (YYYY-MM-DD) or an ISO date-time.
+	 * @return {string}
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+	 */
+	year: (value) => {
+		const match = typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null
+		return match ? match[1] : ''
 	},
 
 	/**

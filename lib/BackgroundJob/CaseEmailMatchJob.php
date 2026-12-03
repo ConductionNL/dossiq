@@ -44,6 +44,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseEmailMatchPreferencesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseEmailMatchServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -89,10 +90,9 @@ class CaseEmailMatchJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
-	 *
 	 * @spec openspec/specs/email-case-matching/spec.md
 	 */
+	#[Override]
 	protected function run(mixed $argument): void {
 		if ($this->matcher->isInstanceEnabled() === false) {
 			return;

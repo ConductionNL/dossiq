@@ -42,7 +42,7 @@ interface DocumentTextInterface {
 	 *
 	 * @return string|null The text, null when there is no file, no extracted text or no extraction.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function extracted(array $document): ?string;
 }//end interface

@@ -10,7 +10,7 @@
  * through a long document does not send one request per page, and a page seen
  * twice in one viewing is reported once.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -22,7 +22,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {string} documentRef The document.
  * @return {string} The url.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function pagesSeenUrl(caseId, documentRef) {
 	return generateUrl(
@@ -41,7 +41,7 @@ export function pagesSeenUrl(caseId, documentRef) {
  * @param {(error: Error) => void} [options.onError]   Called with the error when a post fails.
  * @return {{displayed: (page: number, count?: number) => void, flush: () => Promise<object|null>, reported: () => Array<number>}} The reporter.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function createPagesSeenReporter({
 	caseId,

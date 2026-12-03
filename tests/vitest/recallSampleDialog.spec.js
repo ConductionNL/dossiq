@@ -6,7 +6,7 @@
  * The dialog that draws a recall sample: its defaults (at most 200, you as
  * the reviewer), the one post it makes, and a refusal kept in the dialog.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

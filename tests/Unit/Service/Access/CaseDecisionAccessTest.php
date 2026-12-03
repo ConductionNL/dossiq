@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-decision-on-a-cases-file-is-changed-by-its-decider-or-a-supervisor-of-that-case-req-cra-006
  */
 
 declare(strict_types=1);
@@ -151,7 +151,7 @@ class CaseDecisionAccessTest extends TestCase {
 	/**
 	 * A case-type supervisor sees a hidden decision on their case's document; nobody else is shown it.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-supervisor-of-the-case-sees-a-hidden-decision-on-its-file-req-cra-007
 	 */
 	public function testACaseTypeSupervisorSeesAHiddenDecision(): void {
 		self::assertFalse($this->access->maySee(objectUuid: self::DOCUMENT, userId: 'coordinator'), 'on no case');

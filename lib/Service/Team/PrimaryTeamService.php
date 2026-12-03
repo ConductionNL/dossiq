@@ -111,12 +111,18 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 * team of its own), ordered as the primary team is chosen: deepest first,
 	 * then by name. The admin group is never a team.
 	 *
+	 * A team whose role sets `queueIncludesSubTeams` (its queue holds the work
+	 * of the teams below it) also lists `groupIds`: its own group first, then
+	 * the group of every role below it. Other teams carry no `groupIds`; their
+	 * queue is their own group.
+	 *
 	 * @param array<int, array<string, mixed>> $roles        The organisatieRol rows.
 	 * @param array<int, string>               $userGroupIds The user's Nextcloud group ids.
 	 *
-	 * @return array<int, array{groupId: string, name: string}> The teams.
+	 * @return array<int, array{groupId: string, name: string, groupIds?: array<int, string>}> The teams.
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-the-team-queue-is-the-unassigned-open-cases-of-the-readers-teams
+	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public static function teams(array $roles, array $userGroupIds): array {
 		$byId = self::rolesById(roles: $roles);
@@ -133,19 +139,102 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 
 			$seen[$group] = true;
 			$teams[] = [
-				'groupId' => $group,
-				'name'    => trim((string)($role['roleName'] ?? '')),
-				'depth'   => self::depth(role: $role, byId: $byId),
+				'groupId'  => $group,
+				'name'     => trim((string)($role['roleName'] ?? '')),
+				'depth'    => self::depth(role: $role, byId: $byId),
+				'groupIds' => self::queueGroupIds(role: $role, roles: $roles, byId: $byId),
 			];
 		}
 
 		usort($teams, static fn (array $a, array $b): int => self::order(first: $a, second: $b));
 
 		return array_map(
-			static fn (array $team): array => ['groupId' => $team['groupId'], 'name' => $team['name']],
+			static fn (array $team): array => self::withoutDepth(team: $team),
 			$teams
 		);
 	}//end teams()
+
+	/**
+	 * A team as teams() answers it: group and name, plus `groupIds` only when
+	 * the team's queue holds more than its own group.
+	 *
+	 * @param array<string, mixed> $team The team with its depth and queue groups.
+	 *
+	 * @return array{groupId: string, name: string, groupIds?: array<int, string>} The team.
+	 *
+	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	private static function withoutDepth(array $team): array {
+		$answer = ['groupId' => $team['groupId'], 'name' => $team['name']];
+		if (count($team['groupIds']) > 1) {
+			$answer['groupIds'] = $team['groupIds'];
+		}
+
+		return $answer;
+	}//end withoutDepth()
+
+	/**
+	 * The groups a team's queue holds: the team's own group, and when its role
+	 * sets `queueIncludesSubTeams`, the group of every role below it (any depth).
+	 * Unbound roles, the admin group and repeats are left out.
+	 *
+	 * @param array<string, mixed>                  $role  The team's role.
+	 * @param array<int, array<string, mixed>>      $roles Every organisatieRol row.
+	 * @param array<string, array<string, mixed>>   $byId  The roles keyed by id.
+	 *
+	 * @return array<int, string> The group ids, the team's own first.
+	 *
+	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	private static function queueGroupIds(array $role, array $roles, array $byId): array {
+		$groups = [trim((string)$role['ncGroupId'])];
+		if (($role['queueIncludesSubTeams'] ?? false) !== true) {
+			return $groups;
+		}
+
+		$teamId = self::roleId(role: $role);
+		if ($teamId === '') {
+			return $groups;
+		}
+
+		foreach ($roles as $candidate) {
+			$group = trim((string)($candidate['ncGroupId'] ?? ''));
+			if ($group === '' || $group === 'admin' || in_array($group, $groups, true) === true) {
+				continue;
+			}
+
+			if (in_array($teamId, self::ancestorIds(role: $candidate, byId: $byId), true) === true) {
+				$groups[] = $group;
+			}
+		}
+
+		return $groups;
+	}//end queueGroupIds()
+
+	/**
+	 * Every group the user's team queue holds: each team's `groupIds`, without
+	 * repeats. A team entry without `groupIds` counts its own group.
+	 *
+	 * @param array<int, array<string, mixed>> $teams The teams, as teams() or teamsOf() answer them.
+	 *
+	 * @return array<int, string> The group ids, primary team first.
+	 *
+	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	public static function queueGroupIdsOfTeams(array $teams): array {
+		$groups = [];
+		foreach ($teams as $team) {
+			$own = (array)($team['groupIds'] ?? [($team['groupId'] ?? '')]);
+			foreach ($own as $group) {
+				$group = trim((string)$group);
+				if ($group !== '' && in_array($group, $groups, true) === false) {
+					$groups[] = $group;
+				}
+			}
+		}
+
+		return $groups;
+	}//end queueGroupIdsOfTeams()
 
 	/**
 	 * The roles by id; a role without one is left out.

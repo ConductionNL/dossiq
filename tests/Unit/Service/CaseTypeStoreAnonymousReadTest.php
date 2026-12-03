@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+ * @spec openspec/specs/woo-request-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -105,7 +105,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md
 	 */
 	public function testWithNobodySignedInTheCaseTypeIsReadAsTheSystem(): void {
 		$row = $this->store(session: $this->session(user: null))->readCaseType(caseTypeId: 'ct-woo');
@@ -135,7 +135,7 @@ class CaseTypeStoreAnonymousReadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md
+	 * @spec openspec/specs/woo-request-intake/spec.md
 	 */
 	public function testWithoutASessionTheStoreReadsAsTheCaller(): void {
 		$this->assertSame(expected: [], actual: $this->store(session: null)->readCaseType(caseTypeId: 'ct-woo'));
