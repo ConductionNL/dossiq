@@ -1939,7 +1939,8 @@
         "notifications": [
             "dossiq.wooRequest.published"
         ],
-        "reportCaseTypes": []
+        "reportCaseTypes": [],
+        "reportThreadFacts": "reportThreadFacts"
     },
     "client": {
         "label": "Mijn zaken en verzoeken",
@@ -3503,7 +3504,8 @@
         "notifications": [
             "dossiq.wooRequest.published"
         ],
-        "reportCaseTypes": []
+        "reportCaseTypes": [],
+        "reportThreadFacts": "reportThreadFacts"
     },
     "business": {
         "label": "Uw bedrijf",
@@ -5067,7 +5069,8 @@
         "notifications": [
             "dossiq.wooRequest.published"
         ],
-        "reportCaseTypes": []
+        "reportCaseTypes": [],
+        "reportThreadFacts": "reportThreadFacts"
     },
     "inspector": {
         "label": "Inspecties",

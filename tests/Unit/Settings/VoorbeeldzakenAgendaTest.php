@@ -57,7 +57,7 @@ class VoorbeeldzakenAgendaTest extends TestCase {
 	}//end today()
 
 	/**
-	 * Femke (start page Vandaag) and Hans (start page Mijn team) each have four appointments today, like LpToday and LpTeamLead.
+	 * Femke and Wouter (start page Vandaag) and Hans (start page Mijn team) each have four appointments today, like LpToday and LpTeamLead.
 	 *
 	 * @return void
 	 */
@@ -69,6 +69,10 @@ class VoorbeeldzakenAgendaTest extends TestCase {
 		$this->assertSame(
 			expected: ['{{datetime:0 09:00}}', '{{datetime:0 11:00}}', '{{datetime:0 14:00}}', '{{datetime:0 15:30}}'],
 			actual: $this->today(castKey: 'hans')
+		);
+		$this->assertSame(
+			expected: ['{{datetime:0 09:30}}', '{{datetime:0 11:00}}', '{{datetime:0 14:00}}', '{{datetime:0 16:00}}'],
+			actual: $this->today(castKey: 'wouter')
 		);
 	}//end testTheStartPageOwnersHaveAFullDay()
 

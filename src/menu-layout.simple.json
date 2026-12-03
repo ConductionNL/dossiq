@@ -5617,7 +5617,7 @@
 						"type": "object-list",
 						"title": "Bids",
 						"subtitle": "The bids received on this tender and on its lots",
-						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A late bid reads inadmissible: its lifecycle goes from received straight there. Registering a bid is a header action (task 3.2), so the list offers no create. It replaced the supplier portal's supplierTender list here: the portal keeps its own records, and the tender case reads the bids registered on it.",
+						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A bid received after the closing day is kept, marked late (timeliness, board DqTender 'laat ingediend'), and stays received until the buyer admits it with a reason or declares it inadmissible. Registering a bid is a header action (task 3.2), so the list offers no create. It replaced the supplier portal's supplierTender list here: the portal keeps its own records, and the tender case reads the bids registered on it.",
 						"content": {
 							"register": "dossiq",
 							"schema": "bid",
@@ -5657,6 +5657,25 @@
 									"format": "date-time"
 								},
 								{
+									"key": "timeliness",
+									"label": "In time",
+									"widget": "badge",
+									"enum": [
+										"on-time",
+										"late"
+									],
+									"enumLabels": {
+										"on-time": "On time",
+										"late": "Submitted late"
+									},
+									"widgetProps": {
+										"colorMap": {
+											"on-time": "success",
+											"late": "warning"
+										}
+									}
+								},
+								{
 									"key": "priceAmount",
 									"label": "Price",
 									"formatter": "currency"
@@ -5667,7 +5686,8 @@
 									"widget": "badge"
 								}
 							],
-							"emptyText": "No bids received yet"
+							"emptyText": "No bids received yet",
+							"footnote": "A late bid is kept, marked submitted late, and does not count in the evaluation unless the buyer decides otherwise with a reason."
 						}
 					},
 					{

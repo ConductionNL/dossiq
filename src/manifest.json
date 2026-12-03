@@ -6088,7 +6088,7 @@
 										"type": "object-list",
 										"title": "Bids",
 										"subtitle": "The bids received on this tender and on its lots",
-										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A late bid reads inadmissible: its lifecycle goes from received straight there. Registering a bid is a header action (task 3.2), so the list offers no create.",
+										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A bid received after the closing day is kept, marked late (timeliness, board DqTender 'laat ingediend'), and stays received until the buyer admits it with a reason or declares it inadmissible. Registering a bid is a header action (task 3.2), so the list offers no create.",
 										"content": {
 											"register": "dossiq",
 											"schema": "bid",
@@ -6128,6 +6128,22 @@
 													"format": "date-time"
 												},
 												{
+													"key": "timeliness",
+													"label": "In time",
+													"widget": "badge",
+													"enum": ["on-time", "late"],
+													"enumLabels": {
+														"on-time": "On time",
+														"late": "Submitted late"
+													},
+													"widgetProps": {
+														"colorMap": {
+															"on-time": "success",
+															"late": "warning"
+														}
+													}
+												},
+												{
 													"key": "priceAmount",
 													"label": "Price",
 													"formatter": "currency"
@@ -6138,6 +6154,7 @@
 													"widget": "badge"
 												}
 											],
+											"footnote": "A late bid is kept, marked submitted late, and does not count in the evaluation unless the buyer decides otherwise with a reason.",
 											"emptyText": "No bids received yet"
 										}
 									}
@@ -6560,7 +6577,7 @@
 						}
 					]
 				},
-				"_bidRegisterNote": "tenders-run-on-the-tender-case-type 3.2, REQ-TND-007 and REQ-TND-CASE-01: register a bid on this tender as a `bid` record (tender and case are this case, state received). A bid that came in after the case's closing date (sluiting) is refused by the server before it is written (SubmissionClosingDateGuard), with the closing date in the message, so the form needs no date check of its own. Only on a case type that sets tenderChain.",
+				"_bidRegisterNote": "tenders-run-on-the-tender-case-type 3.2, REQ-TND-007 and REQ-TND-CASE-01: register a bid on this tender as a `bid` record (tender and case are this case, state received). A bid that came in after the case's closing date (sluiting) is kept and marked late with that date by the server (SubmissionClosingDateMarker, timeliness and closedOn), so the form needs no date check of its own; admitting a late bid needs a reason (LateSubmissionAdmissionGuard). Only on a case type that sets tenderChain.",
 				"_linkObjectNote": "`case` is REQUIRED on the caseObject schema and is deliberately absent from `link-object`'s `includeFields`: an `open-form` action saves straight to the object API, so a required property the form does not ask has to arrive through `props` or the save is refused with a validation error the handler cannot act on. `@objectId` is the open case, the same shape `add-party` and `log-contact` use. Until nextcloud-vue passes `props` into the create form as initial data (triage #6) the field is not prefilled on screen; the value is still written, which is what the e2e asserts.",
 				"_inspectNote": "admin-inspect-entry row 2.22. TWO FLAT ACTIONS, NOT ONE WITH CHILDREN, which is what the design asked for. CnDetailPage runs CnActionButtons in `display: \"menu\"`, and that mode renders no buttons of its own: it emits `menuEntries`, which maps the visible actions into menu descriptors and drops `children` on the floor. A parent with two children would therefore have shown ONE menu item and neither entry, with no warning anywhere. The chevron the `children` key documents only ever renders in the inline `barActions` mode, which a detail page never uses. The design also named `adminOnly`; there is no such key. A manifest action is a CLOSED object in the nextcloud-vue schema and its vocabulary has no admin flag, and of visibleWhen's three modes only `endpoint` can ask about the READER: the local mode dot-paths into the case record and the source mode queries OpenRegister objects, and neither knows who is looking. So both actions carry the same gate, GET /api/inspect/availability, and evaluation is fail-safe, which means a broken predicate hides them rather than showing them to everyone. Hiding is an AFFORDANCE and not a control: both surfaces read through OpenRegister, which refuses a non-admin itself. Raw data opens `CaseRawDataDialog` and NOT `CnObjectMetadataModal`, which the design named: that component takes a required `objectData` object an open-modal action cannot hand it, and it renders the `@self` block rather than the record, so it would have opened on a case and shown no stored property at all.",
 				"_editLockNote": "edit-lock-on-the-case-page REQ-CM-39, row 2.27. Two caseworkers silently overwriting each other was, in the gap register's own words, a real failure mode we had no answer to. The answer is the PLATFORM lock, and the take, the release and both displays belong to CnDetailPage rather than to this manifest: opening the edit form acquires, closing it and a successful save release, leaving the page releases through the composable's scope, and Edit is withdrawn while another user holds it rather than offered and then refused by the write. Nothing here declares any of that, and nothing should: a key that turned the lock on per page would be a second answer to a question one detail page answers for every app in the fleet. \ud83d\udd34 WHAT THIS PAGE OWES THE LOCK IS TWO STRINGS. The lock url is built from `config.register` and `config.schema`, and a slug no register answers to comes back 404, at which point the acquire fails for a reason that is not a conflict, the form stays open on purpose and the edit proceeds with NO LOCK AT ALL, silently. That is not hypothetical: nextcloud-vue passed the object-cache key `<register>-<schema>` into that url until #1202, and the release sent a DELETE to a route OpenRegister does not declare and read its own 404 as success, so no lock was ever taken or handed back on any manifest-driven detail page. `tests/vitest/caseEditLock.spec.js` is what keeps the pair honest here. \u26a0\ufe0f A HELD LOCK DOES NOT YET REFUSE A SAVE: openregister `run-scoped-object-locking` is unshipped, so today the lock is what the second handler is SHOWN, and the write guard arrives with that change.",

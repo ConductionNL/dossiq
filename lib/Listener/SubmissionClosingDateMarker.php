@@ -1,18 +1,24 @@
 <?php
 
 /**
- * Dossiq submission closing date guard.
+ * Dossiq submission closing date marker.
  *
- * Refuses a submission that arrives after the closing date of the case it is
- * submitted to. Generic: a record of a submission schema names the case it is
- * for and the moment it came in, the case carries the day submissions close,
- * and a submission received on that day still counts. The table below says,
- * per submission schema, which field names the case, which case field holds
- * the closing day and which field holds the moment of receipt.
+ * Marks whether a submission came in on time for the case it is submitted
+ * to. Generic: a record of a submission schema names the case it is for and
+ * the moment it came in, the case carries the day submissions close, and a
+ * submission received on that day still counts as on time. The table below
+ * says, per submission schema, which field names the case, which case field
+ * holds the closing day and which field holds the moment of receipt.
  *
- * Only a create is checked: a submission that came in on time keeps moving
- * through its lifecycle after the closing date. OpenRegister's bulk save,
- * import and flow writes fire no ObjectCreatingEvent and are not covered.
+ * A late submission is kept, never refused (board DqTender: "Een late
+ * inschrijving wordt bewaard met de aantekening laat ingediend"; coordinator
+ * decision 3 Dec 2026): it is written with `timeliness: late` and the day
+ * submissions closed, and stays `received`, so it does not count in the
+ * evaluation until the buyer admits it with a reason
+ * ({@see LateSubmissionAdmissionGuard}) or declares it inadmissible.
+ *
+ * Only a create is marked: what came in on time stays on time. OpenRegister's
+ * bulk save, import and flow writes fire no ObjectCreatingEvent and are not covered.
  *
  * @category Listener
  * @package  OCA\Dossiq\Listener
@@ -43,23 +49,37 @@ use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Stops the create of a submission received after its case's closing date.
+ * Marks a submission on time or late against its case's closing date.
  *
  * @implements IEventListener<Event>
  *
  * @spec openspec/changes/tenders-run-on-the-tender-case-type
  */
-class SubmissionClosingDateGuard implements IEventListener {
+class SubmissionClosingDateMarker implements IEventListener {
 
 	/**
-	 * The refusal code a client can recognise the refusal by.
+	 * The field a submission's timeliness is written to.
 	 */
-	public const REFUSAL_CODE = 'submission-after-closing-date';
+	public const TIMELINESS = 'timeliness';
+
+	/**
+	 * The field the closing day is written to beside it.
+	 */
+	public const CLOSED_ON = 'closedOn';
+
+	/**
+	 * A submission received on or before the closing day.
+	 */
+	public const ON_TIME = 'on-time';
+
+	/**
+	 * A submission received after the closing day.
+	 */
+	public const LATE = 'late';
 
 	/**
 	 * Per submission schema (by its config key): the field naming the case,
@@ -78,20 +98,18 @@ class SubmissionClosingDateGuard implements IEventListener {
 	 * @param SettingsServiceInterface    $settingsService Schema slug bridge.
 	 * @param CaseObjectReaderInterface   $cases           Reads the case a submission names.
 	 * @param CaseDateNormaliserInterface $dates           Reads a stored date and today in the administrator's time zone.
-	 * @param IL10N                       $l10n            The app's translations.
 	 * @param LoggerInterface             $logger          Structured logger.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseObjectReaderInterface $cases,
 		private readonly CaseDateNormaliserInterface $dates,
-		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * Refuse the create of a submission that came in after its case closed.
+	 * Mark the submission on time or late, with the day submissions closed.
 	 *
 	 * @param Event $event The dispatched event.
 	 *
@@ -101,6 +119,7 @@ class SubmissionClosingDateGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;
@@ -124,19 +143,13 @@ class SubmissionClosingDateGuard implements IEventListener {
 		}
 
 		$receivedDay = ($this->dates->toCalendarDateOrNull(value: ($submission[$fields['receivedAt']] ?? null)) ?? $this->dates->todayAsCalendarDate());
-		if (strcmp($receivedDay, $closingDay) <= 0) {
-			return;
+		$timeliness  = self::ON_TIME;
+		if (strcmp($receivedDay, $closingDay) > 0) {
+			$timeliness = self::LATE;
 		}
 
-		$event->setErrors(
-			[
-				'message' => $this->l10n->t('Submissions closed on %s. This one came in after the closing date.', [$closingDay]),
-				'code' => self::REFUSAL_CODE,
-				'codes' => [self::REFUSAL_CODE],
-				'closingDate' => $closingDay,
-			]
-		);
-		$event->stopPropagation();
+		$entity = $event->getObject();
+		$entity->setObject(array_merge($entity->getObject(), [self::TIMELINESS => $timeliness, self::CLOSED_ON => $closingDay]));
 	}//end handle()
 
 	/**

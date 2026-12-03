@@ -496,6 +496,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens and the joint filings, or
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
+	 * @param PortalReportFacts|null                  $reportFacts What a reporter sees about the case of a report, or null.
 	 */
 	public function __construct(
 		private readonly ?CaseTimelineInterface $timeline = null,
@@ -506,6 +507,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		private readonly ?DisclosureRequestIntakeInterface $wooRequests = null,
 		private readonly ?IntakeCaseTypesInterface $caseTypes = null,
 		private readonly ?SettingsServiceInterface $settings = null,
+		private readonly ?PortalReportFacts $reportFacts = null,
 	) {
 		$this->pages = new PortalPages();
 	}//end __construct()
@@ -580,6 +582,26 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 
 		return $this->documents->forCase(caseId: $caseId);
 	}//end caseDocuments()
+
+	/**
+	 * What the reporter of a report filed without an account sees about its
+	 * case on the portal thread: the fields the case type declares in
+	 * portalReportDeclaration.reporterFields. Portaliq calls this with the id
+	 * of a report on one of this app's report case types.
+	 *
+	 * @param string $reportId The report.
+	 *
+	 * @return array<int, array{key: string, label: string, value: string, kind: string}>
+	 *
+	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function reportThreadFacts(string $reportId): array {
+		if ($this->reportFacts === null) {
+			return [];
+		}
+
+		return $this->reportFacts->forReport(reportId: $reportId);
+	}//end reportThreadFacts()
 
 	/**
 	 * The resident's messages about one case, both directions, newest first
@@ -977,6 +999,9 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// (REQ-RWA-CT-003). Configuration only; the intake checks the
 			// declaration again when a report arrives.
 			'reportCaseTypes' => ($this->caseTypes?->reportable() ?? []),
+			// What the reporter sees about the case on the thread, the
+			// fields its case type declares (reporterFields).
+			'reportThreadFacts' => 'reportThreadFacts',
 		];
 	}//end citizenContribution()
 
