@@ -2206,7 +2206,7 @@
 							"tileStyle": "figures",
 							"fields": [
 								{
-									"label": "Contracts ending within 90 days",
+									"label": "Ending within 90 days",
 									"countFrom": {
 										"register": "dossiq",
 										"schema": "supplierContract",
@@ -2244,7 +2244,7 @@
 									}
 								},
 								{
-									"label": "Contracts longer than 4 years",
+									"label": "Term longer than 4 years",
 									"countFrom": {
 										"register": "dossiq",
 										"schema": "supplierContract",
