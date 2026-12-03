@@ -14,17 +14,18 @@
  * (AssessmentDecisionDialog) header actions. `document-review.spec.ts` holds the
  * API-level scenarios; this spec is the page.
  *
- * WHAT IS NOT BUILT, AND HOW THE JOURNEY GETS PAST IT. dossiq has no paged
- * document viewer (woo-review-triage task 5.1, Q-dossiq-L8-1: Nextcloud's Viewer
- * exposes no page events and no pdf.js is installed). The viewer is what
- * reports pages seen and what a reviewer marks a single document from. So:
+ * WHAT THE JOURNEY DOES THROUGH THE API. The paged viewer (PagedDocumentViewer,
+ * pdf.js) reports pages seen and the review document dialog marks one
+ * document; the long journey keeps both acts on their routes, so it does not
+ * need a real file on every document:
  *
  *  - "open a document page by page" is the pages-seen route in the journey
  *    (src/services/pagesSeenReporter.js posts the same body); the viewer
  *    itself (DocumentAssessDialog's Read, PagedDocumentViewer) has a test of
  *    its own below;
- *  - "overturn one marking" is the relevance route the viewer will call, and
- *    marking from the page is a `test.fixme` below.
+ *  - "overturn one marking" is the relevance route in the journey; marking
+ *    from the page (a rule's documents, ReviewDocumentDialog) has a test of
+ *    its own below.
  *
  * The rules, the batches, the verdicts and the decision all go through the page.
  *
@@ -461,7 +462,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 
 		await openReview(page, caseId)
 		await expect(page.getByTestId('document-review-unseen')).toContainText('every required page is seen')
-		await expect(page.getByTestId('document-review-open-document').filter({ hasText: overturned })).toContainText('Pages still to see: 3')
+		await expect(page.locator(`[data-testid="document-review-open-document"][data-document="${overturned}"]`)).toContainText('Pages still to see: 3')
 
 		// A verdict without page 3 is refused, through OpenRegister's API as well as through the dialog.
 		const direct = await request.post(`${OBJECTS}/wooDocumentAssessment`, {
@@ -590,15 +591,29 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 	})
 
 	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
-	test.fixme('a reviewer marks a rule\'s document in scope from the page', async ({ page }) => {
-		// woo-review-triage task 5.1: marking one document is the review viewer's, and dossiq has no paged viewer yet.
-		const { caseId, titles } = await wooCaseWithMail('Omgedraaid', [`redactie@${NEWSLETTER_DOMAIN}`])
+	test('a reviewer marks a rule\'s document in scope from the page', async ({ page }) => {
+		test.setTimeout(journeyBudget(3))
+		const { caseId, documents, titles } = await wooCaseWithMail('Omgedraaid', [`redactie@${NEWSLETTER_DOMAIN}`])
+		await putPdfOnDocument(api, token, documents[0], 1)
 		await openReview(page, caseId)
 		await addRule(page, caseId, { name: NEWSLETTER_RULE, effect: 'out', senderDomain: NEWSLETTER_DOMAIN })
 		await page.getByTestId('document-review-apply-rules').click()
-		// Set aside, so not under "What is still open": the reviewer opens it by its title.
-		await page.getByText(titles[0], { exact: true }).first().click()
-		await page.getByRole('button', { name: 'Relevant' }).click()
-		await expect(page.getByTestId('document-review-rule-row')).toContainText('1 overturned by a reviewer', PAGE_LOAD)
+		await expect(page.getByTestId('document-review-applied')).toBeVisible(PAGE_LOAD)
+
+		// Set aside, so not under "What is still open": the reviewer finds it under the rule, by its title.
+		const row = page.getByTestId('document-review-rule-row').filter({ hasText: NEWSLETTER_RULE })
+		await row.getByRole('button', { name: `Actions for rule ${NEWSLETTER_RULE}` }).click()
+		await page.getByRole('menuitem', { name: 'Show its documents' }).click()
+		await row.getByTestId(`document-review-rule-document-${documents[0]}`).filter({ hasText: titles[0] }).click()
+
+		const dialog = page.getByTestId('review-document-dialog')
+		await expect(dialog.getByTestId('review-document-rule')).toContainText(NEWSLETTER_RULE, PAGE_LOAD)
+		await expect(dialog.getByTestId('paged-document-page-1').getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
+		await dialog.getByTestId('review-document-in').click()
+		await expect(dialog).toBeHidden(PAGE_LOAD)
+
+		await expect(page.getByTestId('document-review-rule-row').filter({ hasText: NEWSLETTER_RULE })).toContainText('1 overturned by a reviewer', PAGE_LOAD)
+		const reviews = await (await api.get(`${OBJECTS}/documentReview?case=${caseId}&documentRef=${documents[0]}`, { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })).json()
+		expect(reviews.results?.[0]).toMatchObject({ relevance: 'in-scope', relevanceSource: 'reviewer', overturnedRule: NEWSLETTER_RULE })
 	})
 })
