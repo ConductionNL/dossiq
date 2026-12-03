@@ -152,7 +152,21 @@
                 }
               },
               {
-                "label": "Uitsluitingsgronden en geschiktheid gecontroleerd"
+                "label": "Uitsluitingsgronden en geschiktheid gecontroleerd",
+                "doneWhen": {
+                  "all": [
+                    {
+                      "field": "@source.received",
+                      "op": "gt",
+                      "value": 0
+                    },
+                    {
+                      "field": "@source.unassessed",
+                      "op": "eq",
+                      "value": 0
+                    }
+                  ]
+                }
               },
               {
                 "label": [

@@ -94,7 +94,8 @@ class EvaluationMatrix {
 	 *                              holders of a role that scores submissions, null when none is declared),
 	 *                              `awaitingEvaluators` (how many of those have not scored yet, null likewise),
 	 *                              `received` (bids in on or before the closing day, withdrawn ones left
-	 *                              out), `late` (bids in after it), `closesAt` (the closing day as the
+	 *                              out), `late` (bids in after it), `unassessed` (bids still waiting for
+	 *                              the check on exclusion grounds and suitability), `closesAt` (the closing day as the
 	 *                              tender holds it, or null), `closesOn` (that day as Y-m-d, or null)
 	 *                              and `rows` (ranked). The counts serve the tender's "Wat nu?" checklist.
 	 *
@@ -112,6 +113,7 @@ class EvaluationMatrix {
 		);
 		$inTender    = array_values(array_filter($all, static fn (array $row): bool => (string)($row['state'] ?? '') !== 'withdrawn'));
 		$late        = count(array_filter($inTender, static fn (array $row): bool => (string)($row['timeliness'] ?? '') === 'late'));
+		$unassessed  = count(array_filter($inTender, static fn (array $row): bool => (string)($row['state'] ?? '') === 'received'));
 		$closesAt    = trim((string)$this->value->caseValue(case: $case, field: self::CLOSING_FIELD));
 		if ($closesAt === '') {
 			$closesAt = null;
@@ -146,6 +148,7 @@ class EvaluationMatrix {
 			'awaitingEvaluators' => $awaiting,
 			'received' => (count($inTender) - $late),
 			'late' => $late,
+			'unassessed' => $unassessed,
 			'closesAt' => $closesAt,
 			'closesOn' => $this->closingDay(text: (string)$closesAt),
 			'rows' => $this->ranked(rows: $rows),

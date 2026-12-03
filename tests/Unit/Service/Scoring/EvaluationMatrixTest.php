@@ -197,6 +197,7 @@ class EvaluationMatrixTest extends TestCase {
 
 		$this->assertSame(5, $matrix['received']);
 		$this->assertSame(1, $matrix['late']);
+		$this->assertSame(1, $matrix['unassessed']);
 		$this->assertSame('2026-10-13', $matrix['closesAt']);
 		$this->assertSame('2026-10-13', $matrix['closesOn']);
 		$this->assertCount(5, $matrix['rows']);
