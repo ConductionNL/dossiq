@@ -38,12 +38,20 @@
     "initialStatus": "b3c1a000-0000-4000-a000-00005ab50001",
     "overviewCards": [
       "case-overview-sections",
-      "case-grant-decisions-card",
-      "case-payment-schedule",
-      "case-settlement",
-      "case-grant-interim-reports",
-      "case-grant-recovery",
-      "case-grant-evidence"
+      "case-grant-evidence",
+      "case-payment-schedule"
+    ],
+    "tabs": [
+      "overview",
+      "case-files",
+      "case-grant-reports",
+      "case-grant-decisions",
+      "case-timeline-panel",
+      "case-grant-advances",
+      "case-parties-card",
+      "case-related-cases-card",
+      "case-notes-tab",
+      "case-archival-panel"
     ],
     "sideCards": [
       "side-payment-amounts",

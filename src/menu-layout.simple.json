@@ -2992,8 +2992,32 @@
 									}
 								},
 								{
+									"id": "case-grant-reports",
+									"label": "Reports",
+									"widgetIds": [
+										"case-grant-interim-reports",
+										"case-settlement",
+										"case-grant-recovery"
+									],
+									"visibleWhen": {
+										"field": "@context.caseType.category",
+										"op": "in",
+										"value": [
+											"Subsidies",
+											"Grants"
+										]
+									},
+									"countFrom": {
+										"endpoint": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+										"field": "interimReports"
+									},
+									"_note": "DqGrant \"Rapportages 1\": the grant's reporting as cards of one tab, the interim reports first (the count), then the settlement and the recovery it proposed. The subsidie case type lists this tab in its tabs and leaves the three cards off its overview, where the Verantwoording en vaststelling section already sums them up."
+								},
+								{
 									"widgetId": "case-grant-advances",
 									"label": "Advances",
+									"overflow": true,
+									"_overflowNote": "DqGrant draws Overzicht, Documenten, Rapportages, Besluiten, Historie and Meer; the advances stand on the overview as the payment schedule, so their list goes under More.",
 									"visibleWhen": {
 										"field": "@context.caseType.category",
 										"op": "in",
