@@ -17,7 +17,9 @@ use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -31,16 +33,21 @@ class SupervisionPlanControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $read The reader's answer.
 	 * @param string               $from The `from` parameter.
-	 * @param array<string, mixed> $year The reader's answer to the year lookup.
+	 * @param array<string, mixed> $year   The reader's answer to the year lookup.
+	 * @param string               $format The `format` parameter.
 	 *
 	 * @return SupervisionPlanController The controller.
 	 */
-	private function controller(array $read, string $from='', array $year=['status' => 404]): SupervisionPlanController {
+	private function controller(array $read, string $from='', array $year=['status' => 404], string $format='json'): SupervisionPlanController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
-			static function (string $key, mixed $default=null) use ($from): mixed {
+			static function (string $key, mixed $default=null) use ($from, $format): mixed {
 				if ($key === 'from') {
 					return $from;
+				}
+
+				if ($key === 'format') {
+					return $format;
 				}
 
 				return $default;
@@ -56,11 +63,15 @@ class SupervisionPlanControllerTest extends TestCase {
 
 		$progress = new SupervisionPlanProgress();
 
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => str_replace('%%', '%', $text));
+
 		return new SupervisionPlanController(
 			request: $request,
 			reader: $reader,
 			progress: $progress,
-			proposal: new SupervisionScheduleProposal(progress: $progress, time: $time)
+			proposal: new SupervisionScheduleProposal(progress: $progress, time: $time),
+			l10n: $l10n
 		);
 	}//end controller()
 
@@ -172,4 +183,77 @@ class SupervisionPlanControllerTest extends TestCase {
 		$word = $this->controller(read: $this->found(), year: ['status' => 200, 'id' => 'plan-2026'])->scheduleProposalForYear(year: 'next');
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $word->getStatus());
 	}//end testTheProposalOfAYear()
+
+	/**
+	 * Download: the year's figures as a CSV, a row per category and the total; a refusal stays a refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function testTheFiguresOfAYearDownloadAsCsv(): void {
+		$csv = $this->controller(read: $this->found(), year: ['status' => 200, 'id' => 'plan-2026'], format: 'csv')
+			->progressForYear(year: '2026');
+		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $csv);
+		$this->assertSame(expected: 'text/csv; charset=utf-8', actual: $csv->getHeaders()['Content-Type']);
+		$this->assertStringContainsString(needle: 'supervision-plan-2026.csv', haystack: $csv->getHeaders()['Content-Disposition']);
+
+		$rows = $this->rowsOf(csv: $csv);
+		$header = ['Category', 'Planned', 'Completed', 'Cancelled', 'Still to do', 'Completion (%)', 'Inspectors', 'Hours needed by risk'];
+		$this->assertSame(expected: $header, actual: $rows[0]);
+		$this->assertSame(expected: ['Hospitality', '40', '1', '0', '39', '3', '0'], actual: array_slice($rows[1], 0, 7));
+		$this->assertSame(expected: ['Construction', '60', '0', '0', '60', '0', '0'], actual: array_slice($rows[2], 0, 7));
+		$this->assertSame(expected: ['Total', '100', '1', '0', '99', '1', ''], actual: array_slice($rows[3], 0, 7));
+		$this->assertCount(expectedCount: 4, haystack: $rows);
+
+		$none = $this->controller(read: $this->found(), format: 'csv')->progressForYear(year: '2031');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $none->getStatus());
+		$this->assertNotInstanceOf(expected: DataDownloadResponse::class, actual: $none);
+	}//end testTheFiguresOfAYearDownloadAsCsv()
+
+	/**
+	 * Suggest a schedule: the proposal downloads as one row per proposed visit and still writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function testTheProposalOfAYearDownloadsAsCsv(): void {
+		$json = $this->controller(read: $this->found(), from: '2026-01-05', year: ['status' => 200, 'id' => 'plan-2026'])
+			->scheduleProposalForYear(year: '2026')->getData();
+		$visits = 0;
+		foreach ($json['categories'] as $category) {
+			$visits += count($category['visits']);
+		}
+
+		$csv = $this->controller(read: $this->found(), from: '2026-01-05', year: ['status' => 200, 'id' => 'plan-2026'], format: 'csv')
+			->scheduleProposalForYear(year: '2026');
+		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $csv);
+		$this->assertStringContainsString(needle: 'supervision-schedule-proposal-2026.csv', haystack: $csv->getHeaders()['Content-Disposition']);
+
+		$rows = $this->rowsOf(csv: $csv);
+		$this->assertSame(expected: ['Category', 'Proposed date', 'Risk profile'], actual: $rows[0]);
+		$this->assertGreaterThan(expected: 0, actual: $visits);
+		$this->assertCount(expectedCount: $visits + 1, haystack: $rows);
+		$this->assertSame(expected: [$json['categories'][0]['name'], $json['categories'][0]['firstDate']], actual: array_slice($rows[1], 0, 2));
+	}//end testTheProposalOfAYearDownloadsAsCsv()
+
+	/**
+	 * The rows of a CSV download, its byte order mark checked and dropped.
+	 *
+	 * @param DataDownloadResponse $csv The download.
+	 *
+	 * @return list<list<string>> The rows, the header first.
+	 */
+	private function rowsOf(DataDownloadResponse $csv): array {
+		$body = $csv->render();
+		$this->assertStringStartsWith(prefix: "\u{FEFF}", string: $body);
+
+		$rows = [];
+		foreach (explode("\n", trim(str_replace("\r", '', substr($body, 3)))) as $line) {
+			$rows[] = str_getcsv($line, ',', '"', '');
+		}
+
+		return $rows;
+	}//end rowsOf()
 }//end class

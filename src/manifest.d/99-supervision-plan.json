@@ -24,6 +24,21 @@
 					}
 				],
 				"allowEdit": false,
+				"_headerActionsNote": "As board DqSupervisionPlan: Download saves the year's figures as a CSV (a row per category and the total), Suggest a schedule saves the proposed visit dates per category as a CSV. Both read the year on the page and write nothing.",
+				"headerActions": [
+					{
+						"id": "supervision-plan-download",
+						"label": "Download",
+						"icon": "TrayArrowDown",
+						"href": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress?format=csv"
+					},
+					{
+						"id": "supervision-plan-suggest-schedule",
+						"label": "Suggest a schedule",
+						"icon": "CalendarClock",
+						"href": "/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv"
+					}
+				],
 				"showActionsMenu": false,
 				"showWidgetActions": false,
 				"appId": "dossiq",
