@@ -55,3 +55,74 @@ The fragment SHALL declare the service account `dossiq-background` in group `dos
 - **THEN** `dossiq background_service_account` SHALL name an enabled account in `dossiq-background-service`, and both finished cases SHALL point at their result
 
 @e2e exclude Accounts, app config and changes are written, recorded and proven by the loader (REQ-EXS-014, REQ-EXS-015, REQ-EXS-018 in openregister#4603); dossiq adds no code here.
+
+### Requirement: The kvk set pauses the terms of cases waiting on the entrepreneur
+
+The kvk example set SHALL declare, for each case that waits on the entrepreneur (HR-2026-0405, 0410, 0393, 0392 and
+0391), exactly one statutory `deadlineInstance` in status `paused`, starting with the case and ending at the case's
+start date plus its case type's processing period.
+
+#### Scenario: the team lead counts the stopped clocks
+- **GIVEN** the kvk set is installed
+- **WHEN** Ruud's team page counts `deadlineInstance` objects with status `paused`
+- **THEN** the figure "wacht op ondernemer" reads 5
+
+### Requirement: Team registratie handles the kvk set's appeals
+
+The `kvk` example set SHALL append team registratie's group to `handling.teams` of the beroep case type, so the team
+and its lead read the open appeals of its sub-team Juridische zaken, and removing the set SHALL take it off again.
+
+#### Scenario: The team lead counts the appeals in his team's open cases
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud Hofstede opens the werkvoorraad of team registratie
+- THEN it holds 42 open cases, BR-2026-0031 and BR-2026-0034 among them
+
+#### Scenario: Every open kvk case is handled by team registratie
+- GIVEN the `kvk` example set and the case type packages it needs
+- WHEN the case type of every open case is looked up
+- THEN its handling teams, after the set's changes, include team registratie
+
+### Requirement: HR-2026-0401 is Sanne Verhoeven's third case by deadline
+
+The `kvk` example set SHALL choose the start dates of HR-2026-0401 and HR-2026-0393 so that, by computed deadline,
+Sanne Verhoeven's open cases read HR-2026-0412, HR-2026-0380, HR-2026-0401, HR-2026-0393, and HR-2026-0401 falls due
+after today + 7.
+
+#### Scenario: Sanne's third case is the Groenwerk deregistration
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne Verhoeven's open cases are sorted by deadline
+- THEN the first four are HR-2026-0412, HR-2026-0380, HR-2026-0401 and HR-2026-0393
+- AND her deadlines this week are two
+
+### Requirement: The kvk set's waiting cases say they wait on the applicant
+
+The `kvk` example set SHALL give each case that waits on the entrepreneur (HR-2026-0405, HR-2026-0410, HR-2026-0393,
+HR-2026-0392, HR-2026-0391) `pauseWaitingOn` "applicant" and a `waitingSince` equal to the moment it entered its
+waiting status, and SHALL give each of their paused statutory terms `pauseWaitingOn` "applicant".
+
+#### Scenario: The team lead is offered a reminder on the paused UBO filing
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud Hofstede opens his start page with "Termijnen in gevaar"
+- THEN the row of HR-2026-0410 offers "Rappel sturen"
+
+#### Scenario: Only the waiting cases wait on the applicant
+- GIVEN the `kvk` example set
+- WHEN the cases with a filled `pauseWaitingOn` are listed
+- THEN they are exactly HR-2026-0405, HR-2026-0410, HR-2026-0393, HR-2026-0392 and HR-2026-0391
+
+### Requirement: Two of the kvk team's deadlines this week are already past
+
+The `kvk` example set SHALL date its cases so that, of the open cases with a deadline up to today + 7, exactly two
+are past their deadline: HR-2026-0349 (Lotte de Graaf) and HR-2026-0410 (Iris Brouwer, waiting on the entrepreneur
+for 12 days), and the number of such cases stays six.
+
+#### Scenario: The team lead sees two cases over time
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud Hofstede opens his team page
+- THEN six of the team's open cases fall due up to today + 7, two of them before today
+- AND Iris Brouwer's bar reads one case over time of her six
+
+#### Scenario: The paused UBO-opgave has waited twelve days
+- GIVEN the `kvk` example set is installed
+- WHEN HR-2026-0410 is opened
+- THEN it has waited on the entrepreneur since twelve days ago and its paused term ended two days ago

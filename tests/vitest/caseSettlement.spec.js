@@ -76,14 +76,15 @@ describe('the settlement on a grant case', () => {
 		expect(Object.keys(settlement.content.valueLabels.status)).toEqual(Object.keys(status.tone.map))
 	})
 
-	it('shows on a grant case, where the subsidie case type lists it after the advance schedule', () => {
+	it('shows on a grant case, on the Reports tab the subsidie case type lists', () => {
 		expect(settlement.visibleWhen).toEqual({
 			field: '@context.caseType.category',
 			op: 'in',
 			value: ['Subsidies', 'Grants'],
 		})
 		expect(overview.indexOf('case-settlement')).toBe(overview.indexOf('case-payment-schedule') + 1)
-		expect(grant.overviewCards).toContain('case-settlement')
+		expect(grant.overviewCards).not.toContain('case-settlement')
+		expect(grant.tabs).toContain('case-grant-reports')
 	})
 
 	it('has every string in English and Dutch', () => {

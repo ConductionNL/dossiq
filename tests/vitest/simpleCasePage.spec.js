@@ -409,10 +409,12 @@ describe('the tabs', () => {
 		expect(
 			strip.tabs.filter((tab) => !tab.overflow && !tab.visibleWhen).map((tab) => tab.label),
 		).toEqual(['Overview', 'Files', 'Contact', 'Tasks', 'Email', 'History', 'Assistant'])
-		// The order DqCaseMore lists them in under Acties.
+		// The order DqCaseMore lists them in under Acties; a grant case's
+		// Advances go there too (DqGrant: Overzicht, Documenten, Rapportages,
+		// Besluiten, Historie, Meer).
 		expect(
 			strip.tabs.filter((tab) => tab.overflow).map((tab) => tab.label),
-		).toEqual(['Notes', 'Parties', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
+		).toEqual(['Advances', 'Notes', 'Parties', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
 		// Proposals is not a fixed overflow tab: it shows while proposals wait
 		// (feat/case-proposals-tab), checked in caseProposalsTabInStrip.spec.js.
 		expect(strip.tabs.find((tab) => tab.label === 'Proposals').visibleWhen.appInstalled).toBe('portaliq')
@@ -601,8 +603,12 @@ describe('the tabs', () => {
 		added.push('case-grant-recovery')
 		added.push('case-grant-evidence')
 		added.push('case-overview-sections')
+		// social-domain-consent-and-safeguards 5.2: DqSocialDomain's meeting panel, a card of the Case meeting tab.
+		added.push('case-social-meeting-panel')
+		// complaints-are-a-case-type REQ-CMP-CT-08: a case type's other open cases about to expire and expired, a card of the Overview tab.
+		added.push('case-type-terms-at-risk')
 		// tenders-run-on-the-tender-case-type: the lots and questions tabs, and the evaluation and award cards of Overview.
-		added.push('case-tender-lots', 'case-tender-questions', 'case-tender-ranking', 'case-tender-award')
+		added.push('case-tender-lots', 'case-tender-questions', 'case-tender-ranking', 'case-tender-award', 'case-tender-notices')
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
 		expect(others(simple)).toEqual(others(original))
@@ -822,8 +828,11 @@ describe('the header and the side column', () => {
 		// the register does not hold.
 		// The special-category warnings are gated on the case type itself
 		// (caseSpecialDataNotice.spec.js), not on records linked to the case,
-		// and so is the case history card those case types show.
-		const gated = simple.sideColumn.filter((card) => typeof card === 'object' && card.visibleWhen && card.type !== 'banner' && card.type !== 'audit-trail')
+		// and so is the case history card those case types show. A card a case
+		// type names in its own sideCards (Related, complaintSideColumnBoard.spec.js)
+		// is gated on that list, not on a category.
+		const listedByType = (card) => card.visibleWhen.field === '@context.caseType.sideCards'
+		const gated = simple.sideColumn.filter((card) => typeof card === 'object' && card.visibleWhen && card.type !== 'banner' && card.type !== 'audit-trail' && !listedByType(card))
 		expect(gated.map((card) => card.id)).toEqual([
 			'side-enforcement',
 			'side-objection-appeal',
@@ -853,8 +862,12 @@ describe('the header and the side column', () => {
 		// Proposals is gated on waiting proposals and Synced from on integriq's
 		// provenance, not on a case type domain.
 		// Investigation lists the case's own answer (investigationStepsTab.spec.js), not linked records.
-		const gated = tabs.filter((tab) => tab.visibleWhen && !['case-change-proposals', 'case-synced-from-panel', 'case-investigation-steps'].includes(tab.widgetId))
-		expect(gated.map((tab) => tab.widgetId)).toEqual([
+		// A grant case's Reports tab is a stack of the grant's own cards
+		// (grantAccountability.spec.js), not one list of linked records.
+		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-investigation-steps'].includes(tab.widgetId))
+		// A tab that stacks a panel over its list names itself by its id
+		// (Case meeting: DqSocialDomain's meeting panel over every meeting).
+		expect(gated.map((tab) => tab.widgetId || tab.id)).toEqual([
 			'case-objection-hearings',
 			'case-objection-advice',
 			'case-objection-decision',
@@ -878,7 +891,7 @@ describe('the header and the side column', () => {
 		expect(JSON.stringify(advice.visibleWhen)).toContain('Bezwaar en beroep')
 		expect(advice.content.source.url).toContain('advisoryReport?case=@objectId')
 		for (const tab of gated) {
-			const list = find(simple, tab.widgetId)
+			const list = find(simple, tab.widgetId || tab.id)
 			expect(list.type).toBe('object-list')
 			expect(Object.values(list.content.filter)).toEqual(['@objectId'])
 		}

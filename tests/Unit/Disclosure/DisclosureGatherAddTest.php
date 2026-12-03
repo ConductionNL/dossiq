@@ -858,7 +858,7 @@ class DisclosureGatherAddTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function testEveryAddedDocumentGetsAnUnmarkedReview(): void {
 		$this->withReviews(enabled: true);

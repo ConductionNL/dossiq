@@ -1,6 +1,6 @@
 # example-sets Specification
 
-**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_, [kvk-lead-time-closed-cases](../../changes/archive/2026-12-02-kvk-lead-time-closed-cases/) _(archived 2026-12-02)_
+**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_, [kvk-lead-time-closed-cases](../../changes/archive/2026-12-02-kvk-lead-time-closed-cases/) _(archived 2026-12-02)_, [kvk-agenda-locations-as-boards](../../changes/archive/2026-12-03-kvk-agenda-locations-as-boards/) _(archived 2026-12-03)_
 
 ## Purpose
 
@@ -29,8 +29,9 @@ The KvK example set MUST hold at least three open cases in status "Ontvangen" wi
 
 - GIVEN the KvK set is installed
 - WHEN Sanne (registration group) opens the cases without a handler
-- THEN she sees HR-2026-0414 (Sem de Bruijn), HR-2026-0401 (Groenwerk Van Dijk vof) and HR-2026-0380 (Stichting Buurtkracht Oost)
-- AND each was received one or two days ago and is in status "Ontvangen"
+- THEN she sees HR-2026-0400, HR-2026-0407, HR-2026-0411 and HR-2026-0413 in group registratie
+- AND each is in status "Ontvangen"
+- AND HR-2026-0414, HR-2026-0401 and HR-2026-0380 are no longer there: they are Sanne's own (see the requirement below)
 
 ### Requirement: The kvk set's at-risk deadlines are the board's
 
@@ -111,6 +112,26 @@ agenda MUST hold the five meetings of board kvk/LpTeamLead at 09:30, 10:30, 13:0
 - THEN the agenda lists the weekstart, the bila with Lotte de Graaf, the KCC meeting, the UBO work instruction and the
   Saturday counter rota
 
+### Requirement: The kvk set's appointments carry the boards' place names
+
+The `kvk` example set SHALL give each appointment the place the KvK boards print under it, in lower case:
+"kamer 3.08", "balie 2", "telefonisch" or "online". Where the boards of the appointment's owner add a line after
+the place, or print another line instead, the location SHALL carry that line.
+
+#### Scenario: Sanne's agenda
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne's appointments for today are read
+- THEN their locations are "kamer 3.08 · Ruud Hofstede", "balie 2", "telefonisch" and "online", in that order
+
+#### Scenario: Ruud's agenda
+
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud's appointments for today are read
+- THEN their locations are "kamer 3.08 · verdeling december", "deponeringen en de signalen aan het OM",
+  "met Esmée Vos en Bas Wolters · terugbelverzoeken", "online · Iris Brouwer" and "met facilitair", in that order
+- AND the last one is titled "Rooster balie zaterdag 5 december"
+
 ### Requirement: The KvK set gives Sanne her saved views in the menu
 
 Dossiq's part of the `kvk` example set MUST declare two private saved views owned by Sanne Verhoeven, named
@@ -141,3 +162,50 @@ open cases or how they are spread over the team.
 - WHEN ruud.hofstede opens Mijn team
 - THEN "Doorlooptijd per zaaktype" shows a bar for each of those case types, at about 1 to 7 working days
 - AND no bar for Deponering jaarrekening
+
+### Requirement: The kvk set's closed cases give the board's processing times on any install day
+
+The `kvk` example set SHALL contain closed cases whose working days, counted from start to end, average per case type
+to board kvk/LpTeamLead's values, and whose calendar days, averaged over the past 12 months, give 3,4. The values SHALL
+NOT depend on the weekday of the install day.
+
+#### Scenario: the processing-time chart of the team page
+- GIVEN the `kvk` example set is installed on any day
+- WHEN the team lead's page asks Dossiq's processing-time metrics with `breakdownClosedWithin` 1m
+- THEN the breakdown holds seven case types with average working days 1,2 (Inschrijving eenmanszaak), 2,0 (Wijziging
+  gegevens), 2,3 (Uitschrijving), 3,1 (Functionaris), 3,8 (Inschrijving bv/nv), 4,1 (UBO-opgave) and 6,5
+  (Buitenlandse rechtspersoon)
+
+#### Scenario: the processing-time figure
+- GIVEN the `kvk` example set is installed
+- WHEN the summary's `avgDays` is read
+- THEN it is 3,4
+
+### Requirement: The kvk cases at risk name their company and KVK number
+Every case of the kvk example set that falls in "Termijnen in gevaar" (open, deadline within seven days) MUST have a
+kvkCompany row as requester, `initiatorType` company, `initiatorDisplayName` the company's trade name and
+`initiatorSourceId` its KVK number.
+
+#### Scenario: the teamleider reads the cases at risk
+- GIVEN the kvk example set is installed
+- WHEN ruud.hofstede opens Mijn team
+- THEN "Termijnen in gevaar" shows for HR-2026-0412 Bakkerij De Gouden Korst, 90412736
+- AND for HR-2026-0380 Stichting Buurtkracht Oost, 90266480
+
+### Requirement: Sanne's work queue reads as the start page board
+
+In the `kvk` example set, HR-2026-0412, HR-2026-0380, HR-2026-0401 and HR-2026-0414 MUST be assigned to Sanne Verhoeven,
+who MUST keep seven open cases, and the team queue MUST hold four unassigned cases in status Ontvangen.
+
+#### Scenario: Sanne opens her start page
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne Verhoeven opens her start page
+- THEN her work queue holds seven open cases, among them the uitschrijving of Groenwerk Van Dijk & Zn. VOF and the
+  inschrijving of Sem de Bruijn
+
+#### Scenario: the team queue keeps four cases
+
+- GIVEN the `kvk` example set is installed
+- WHEN the team lead reads the cases without a handler
+- THEN HR-2026-0400, HR-2026-0407, HR-2026-0411 and HR-2026-0413 wait in group registratie, status Ontvangen

@@ -7,8 +7,10 @@
  *
  * A page that declares `config.servedLayout` (`{ leaf, taskList: { tabsWidget,
  * host, widget, label? } }`) renders at once from its manifest config, asks
- * the leaf for the record it shows, and moves the task list where the served
- * panel puts it (`applyTaskPanel`). A missing or failed answer leaves the
+ * the leaf for the record it shows, and lays the served layout over it
+ * (`applyServedLayout`: the served tabs and header fields first, then the task
+ * list where the served panel puts it). The tabs widget is the declaration's
+ * `tabsWidget`, else its task list's. A missing or failed answer leaves the
  * manifest page as it is, so the page never waits on buildiq.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -18,7 +20,7 @@
  */
 
 import { defineComponent, h, ref, watch } from 'vue'
-import { applyTaskPanel, fetchServedPageLayout, PAGE_LAYOUT_LEAF, taskPanelOf } from '../../services/servedPageLayout.js'
+import { applyServedLayout, fetchServedPageLayout, PAGE_LAYOUT_LEAF } from '../../services/servedPageLayout.js'
 
 /**
  * The served-layout page around a detail page component.
@@ -41,14 +43,14 @@ export function servedLayoutDetailPage(base) {
 			objectId: { type: [String, Number], default: undefined },
 		},
 		setup(props, { attrs, slots }) {
-			const panel = ref(null)
+			const served = ref(null)
 			let asked = 0
 
 			watch(
 				() => [props.servedLayout?.leaf, props.register, props.schema, props.objectId],
 				async () => {
 					const ask = ++asked
-					panel.value = null
+					served.value = null
 					const declared = props.servedLayout
 					if (!declared || typeof declared !== 'object') {
 						return
@@ -60,7 +62,7 @@ export function servedLayoutDetailPage(base) {
 					}, declared.leaf || PAGE_LAYOUT_LEAF)
 					// A later record took the page while this one was asked.
 					if (ask === asked) {
-						panel.value = taskPanelOf(layout)
+						served.value = layout
 					}
 				},
 				{ immediate: true },
@@ -73,10 +75,10 @@ export function servedLayoutDetailPage(base) {
 						rest[key] = props[key]
 					}
 				}
-				if (!props.servedLayout || panel.value === null) {
+				if (!props.servedLayout || served.value === null) {
 					return h(base, rest, slots)
 				}
-				return h(base, applyTaskPanel(rest, panel.value, props.servedLayout.taskList), slots)
+				return h(base, applyServedLayout(rest, served.value, props.servedLayout), slots)
 			}
 		},
 	})

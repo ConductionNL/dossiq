@@ -12,7 +12,7 @@
  * three cards after the settlement; they show on a case of the Subsidies folder,
  * as the other grant cards do.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
@@ -46,8 +46,9 @@ const page = buildProfiledManifest(
 const reports = page.widgets.find((widget) => widget.id === 'case-grant-interim-reports')
 const recovery = page.widgets.find((widget) => widget.id === 'case-grant-recovery')
 const evidence = page.widgets.find((widget) => widget.id === 'case-grant-evidence')
-const overview = page.widgets.find((widget) => widget.id === 'case-panels').content
-	.tabs[0].widgetIds
+const panels = page.widgets.find((widget) => widget.id === 'case-panels').content.tabs
+const overview = panels[0].widgetIds
+const reportsTab = panels.find((tab) => tab.id === 'case-grant-reports')
 const grant = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
 const register = readJson('lib', 'Settings', 'register.d', '50-subsidie.json').components.schemas
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
@@ -129,7 +130,7 @@ describe('the accountability of a grant case', () => {
 		}
 	})
 
-	it('shows on a grant case, where the subsidie case type lists the three after the settlement', () => {
+	it('shows on a grant case: the reports and the recovery on the Reports tab, the evidence on the overview under the section', () => {
 		for (const card of [reports, recovery, evidence]) {
 			expect(card.visibleWhen).toEqual({
 				field: '@context.caseType.category',
@@ -141,7 +142,20 @@ describe('the accountability of a grant case', () => {
 		expect(overview.indexOf('case-grant-interim-reports')).toBe(settlement + 1)
 		expect(overview.indexOf('case-grant-recovery')).toBe(settlement + 2)
 		expect(overview.indexOf('case-grant-evidence')).toBe(settlement + 3)
-		expect(grant.overviewCards.slice(-4)).toEqual(['case-settlement', 'case-grant-interim-reports', 'case-grant-recovery', 'case-grant-evidence'])
+		// DqGrant: one Verantwoording en vaststelling card on the overview, the
+		// evidence table inside the section (caseOverviewSectionTable.spec.js),
+		// the reports themselves on "Rapportages".
+		expect(grant.overviewCards).not.toContain('case-grant-evidence')
+		expect(grant.overviewSections.find((section) => section.id === 'verantwoording').table.path).toBe('evidence')
+		expect(reportsTab.widgetIds).toEqual(['case-grant-interim-reports', 'case-settlement', 'case-grant-recovery'])
+		expect(reportsTab.label).toBe('Reports')
+		expect(reportsTab.countFrom).toEqual({ endpoint: '/apps/dossiq/api/cases/@objectId/grant-accountability', field: 'interimReports' })
+		// Board DqGrant names two of them: Documenten and Besluiten (nextcloud-vue tabsFrom { id, label }).
+		expect(grant.tabs.slice(0, 5).map((tab) => (typeof tab === 'string' ? tab : tab.id))).toEqual(['overview', 'case-files', 'case-grant-reports', 'case-grant-decisions', 'case-timeline-panel'])
+		expect(grant.tabs.filter((tab) => typeof tab === 'object')).toEqual([
+			{ id: 'case-files', label: { nl: 'Documenten', en: 'Documents' } },
+			{ id: 'case-grant-decisions', label: { nl: 'Besluiten', en: 'Decisions' } },
+		])
 	})
 
 	it('has every string in English and Dutch', () => {

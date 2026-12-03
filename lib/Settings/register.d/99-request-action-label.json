@@ -1,0 +1,18 @@
+{
+  "_note": "portal-task-rows (helper-portaliq-1's live note on Mijn overzicht, 2 Dec 2026). Every open request on the overview showed one button, 'Document toevoegen', also on a fee to pay or a statement to sign, because the overview's task card declares one label for all of them. A request may now say what its button reads (Betalen, Ondertekenen); empty keeps the card's own label. The portal reads it from the row as it reads the case title, so it is a plain field on the request.",
+  "components": {
+    "schemas": {
+      "aanvullingsverzoek": {
+        "version": "1.5.0",
+        "properties": {
+          "actionLabel": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Button label",
+            "description": "What the button that answers this request says on the resident's portal, as a short verb: Betalen, Ondertekenen, Document toevoegen. Empty: the portal's own label for the task card."
+          }
+        }
+      }
+    }
+  }
+}

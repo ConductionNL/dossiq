@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use RuntimeException;
 /**
  * Resolves the engine a decision template renders with.
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class DecisionTemplateEngine {
 
@@ -114,7 +114,7 @@ class DecisionTemplateEngine {
 	 *
 	 * @throws RuntimeException When the case type names an engine of another shape.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 */
 	public function engineFor(string $caseId, string $templateId): string {
 		$caseId = trim($caseId);
@@ -152,7 +152,7 @@ class DecisionTemplateEngine {
 	 *
 	 * @return string|null The source slug.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function vendorSlugOf(string $engine): ?string {
@@ -175,7 +175,7 @@ class DecisionTemplateEngine {
 	 *
 	 * @return string The display name; the slug itself for an unknown source.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function vendorName(string $slug): string {

@@ -116,6 +116,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'MigrateCaseTeamsToGroups' => 'moves existing cases from an organisation role to its group; a fresh install has none',
 		'BackfillCaseCustody' => 'opens the first holding of existing cases; a fresh install has none to date',
 		'BackfillCaseStatusRole' => 'fills statusRole on existing cases; a fresh install has none',
+		'BackfillCaseStatusStage' => 'fills statusStage on existing cases; a fresh install has none',
 		'BackfillCaseTypeIdentifier' => 'fills caseTypeIdentifier on existing cases; a fresh install has none',
 		'BackfillCaseLastActivity' => 'dates the last activity of existing cases; a fresh install has none',
 		'MigrateCmmnCasePlans' => 'drains existing casePlanState blobs into OpenRegister plan items; a fresh install has none',

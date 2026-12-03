@@ -1,0 +1,638 @@
+{
+  "_note": "dossiq-procurement-publication-platform REQ-PPP-004; tenders-run-on-the-tender-case-type 4.2 (board DqTender, Wezenlijke wijziging na publicatie; coordinator DECISION 3 Dec 2026 05:25Z, option a). What counts as a material change is data: the materialChangeRule register names the tender fields (answered case properties) that count, with the label they are named by; the aanbesteding package seeds four (CPV codes, procedure, threshold, award criterion). When a contract notice or corrigendum becomes confirmed, PublishedTenderFactsRecorder keeps the tender's values of those fields on the notice (`publishedValues`, {field: {label, value}}). Two materialised calculations on the notice compare them with the tender's live values through OpenRegister's pick operator (openregister#11619): `isMaterialChange` and `materialChangeSummary`. The `tender` reference (relatedObject) makes OpenRegister re-save the notice when the tender's properties change, so the flag follows an edit of the tender. The comparison is made on the notice, not on the generic case schema, so no procurement field lands on every case. A rule for a field none of the calculations compares is recorded but not compared: a new watched field needs a calculation here too. publicationNotice 1.1.0. After deploying, run occ openregister:rematerialise-calculations to fill the two values on existing notices.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": [
+          "materialChangeRule"
+        ]
+      }
+    },
+    "schemas": {
+      "materialChangeRule": {
+        "slug": "materialChangeRule",
+        "icon": "ScaleBalance",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Material change rule",
+        "description": "A tender field whose change after publication is material, so a corrigendum is recommended (REQ-PPP-004, Aw 2012 art. 2.163). What counts is data, not code.",
+        "type": "object",
+        "required": [
+          "field",
+          "label"
+        ],
+        "authorization": {
+          "read": [
+            "dossiq-medewerkers",
+            "dossiq-background-service"
+          ],
+          "create": [
+            "dossiq-coordinators"
+          ],
+          "update": [
+            "dossiq-coordinators"
+          ],
+          "delete": [
+            "dossiq-coordinators"
+          ]
+        },
+        "configuration": {
+          "objectNameField": "label"
+        },
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "The name of the tender's answered property the rule watches, such as cpvCodes.",
+            "facetable": true
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "How the field is named in the notice on the tender, such as CPV-code."
+          },
+          "description": {
+            "type": "string",
+            "title": "Why it is material",
+            "description": "Why a change of this field is material, for the person who weighs it."
+          },
+          "statute": {
+            "type": "string",
+            "title": "Statute",
+            "description": "The rule the change is weighed against, such as Aw 2012 art. 2.163."
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "An inactive rule is not recorded on a notice published after it was switched off.",
+            "default": true,
+            "facetable": true
+          }
+        }
+      },
+      "publicationNotice": {
+        "version": "1.1.0",
+        "configuration": {
+          "x-openregister-references": {
+            "tender": {
+              "mode": "relatedObject",
+              "schema": "case",
+              "field": "tender"
+            }
+          },
+          "x-openregister-calculations": {
+            "isMaterialChange": {
+              "type": "boolean",
+              "materialise": true,
+              "description": "True when a field the materialChangeRule register watches holds another value on the tender than the value this notice published (REQ-PPP-004). Only a confirmed contract notice or corrigendum carries published values; on any other notice it stays false. Recomputed when the notice is saved and when the tender's answered properties change.",
+              "expression": {
+                "or": [
+                  {
+                    "and": [
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.cpvCodes.label"
+                              },
+                              ""
+                            ]
+                          },
+                          ""
+                        ]
+                      },
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "cpvCodes",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.cpvCodes.value"
+                              },
+                              ""
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.procedureSoort.label"
+                              },
+                              ""
+                            ]
+                          },
+                          ""
+                        ]
+                      },
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "procedureSoort",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.procedureSoort.value"
+                              },
+                              ""
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.drempel.label"
+                              },
+                              ""
+                            ]
+                          },
+                          ""
+                        ]
+                      },
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "drempel",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.drempel.value"
+                              },
+                              ""
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.gunningscriterium.label"
+                              },
+                              ""
+                            ]
+                          },
+                          ""
+                        ]
+                      },
+                      {
+                        "ne": [
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "gunningscriterium",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.gunningscriterium.value"
+                              },
+                              ""
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "materialChangeSummary": {
+              "type": "string",
+              "materialise": true,
+              "description": "Each watched field that changed since publication, as 'label: published → now. ', for the case page's notice. Empty when nothing changed.",
+              "expression": {
+                "concat": [
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.cpvCodes.label"
+                                  },
+                                  ""
+                                ]
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "pick": {
+                                      "from": {
+                                        "prop": "@ref.tender.properties"
+                                      },
+                                      "where": "name",
+                                      "equals": "cpvCodes",
+                                      "take": "value"
+                                    }
+                                  },
+                                  ""
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.cpvCodes.value"
+                                  },
+                                  ""
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "concat": [
+                          {
+                            "prop": "publishedValues.cpvCodes.label"
+                          },
+                          ": ",
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.cpvCodes.value"
+                              },
+                              ""
+                            ]
+                          },
+                          " → ",
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "cpvCodes",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          ". "
+                        ]
+                      },
+                      ""
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.procedureSoort.label"
+                                  },
+                                  ""
+                                ]
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "pick": {
+                                      "from": {
+                                        "prop": "@ref.tender.properties"
+                                      },
+                                      "where": "name",
+                                      "equals": "procedureSoort",
+                                      "take": "value"
+                                    }
+                                  },
+                                  ""
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.procedureSoort.value"
+                                  },
+                                  ""
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "concat": [
+                          {
+                            "prop": "publishedValues.procedureSoort.label"
+                          },
+                          ": ",
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.procedureSoort.value"
+                              },
+                              ""
+                            ]
+                          },
+                          " → ",
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "procedureSoort",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          ". "
+                        ]
+                      },
+                      ""
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.drempel.label"
+                                  },
+                                  ""
+                                ]
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "pick": {
+                                      "from": {
+                                        "prop": "@ref.tender.properties"
+                                      },
+                                      "where": "name",
+                                      "equals": "drempel",
+                                      "take": "value"
+                                    }
+                                  },
+                                  ""
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.drempel.value"
+                                  },
+                                  ""
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "concat": [
+                          {
+                            "prop": "publishedValues.drempel.label"
+                          },
+                          ": ",
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.drempel.value"
+                              },
+                              ""
+                            ]
+                          },
+                          " → ",
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "drempel",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          ". "
+                        ]
+                      },
+                      ""
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.gunningscriterium.label"
+                                  },
+                                  ""
+                                ]
+                              },
+                              ""
+                            ]
+                          },
+                          {
+                            "ne": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "pick": {
+                                      "from": {
+                                        "prop": "@ref.tender.properties"
+                                      },
+                                      "where": "name",
+                                      "equals": "gunningscriterium",
+                                      "take": "value"
+                                    }
+                                  },
+                                  ""
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  {
+                                    "prop": "publishedValues.gunningscriterium.value"
+                                  },
+                                  ""
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "concat": [
+                          {
+                            "prop": "publishedValues.gunningscriterium.label"
+                          },
+                          ": ",
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "publishedValues.gunningscriterium.value"
+                              },
+                              ""
+                            ]
+                          },
+                          " → ",
+                          {
+                            "coalesce": [
+                              {
+                                "pick": {
+                                  "from": {
+                                    "prop": "@ref.tender.properties"
+                                  },
+                                  "where": "name",
+                                  "equals": "gunningscriterium",
+                                  "take": "value"
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          ". "
+                        ]
+                      },
+                      ""
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "properties": {
+          "publishedValues": {
+            "type": "object",
+            "title": "Published values",
+            "visible": false,
+            "description": "The tender's values of the fields the materialChangeRule register watches, as this notice published them: {field: {label, value}}. Written once, when a contract notice or corrigendum becomes confirmed."
+          },
+          "isMaterialChange": {
+            "type": "boolean",
+            "readOnly": true,
+            "visible": false,
+            "title": "Material change",
+            "facetable": true,
+            "description": "Written by the isMaterialChange calculation. Declared as a property so a list and the case page's notice can filter on it."
+          },
+          "materialChangeSummary": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "What changed",
+            "description": "Written by the materialChangeSummary calculation: each watched field that changed since publication."
+          }
+        }
+      }
+    }
+  }
+}

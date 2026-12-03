@@ -5,7 +5,7 @@
  * Board DqSocialDomain Toestemmingen: the case overview lists every consent
  * on a social domain case and can record one.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/proposal.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/proposal.md
  */
 
 import { describe, expect, it } from 'vitest'

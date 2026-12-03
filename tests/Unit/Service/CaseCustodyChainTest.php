@@ -42,7 +42,10 @@ use OCA\Dossiq\Service\Custody\CaseCustodyChain;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
+use OCP\IUser;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 
@@ -244,6 +247,62 @@ class CaseCustodyChainTest extends TestCase {
 		self::assertNull($second, 'A case that already has an open holding is left alone.');
 		self::assertCount(1, $chain->holdings(caseId: 'case-1'));
 	}//end testBeginningTwiceDoesNotDuplicateTheFirstHolding()
+
+	/**
+	 * With nobody signed in the opening holding is written without RBAC: a case a
+	 * resident files on the portal is saved inside OpenRegister's anonymous
+	 * evaluation scope, where runAsSystem() does not elevate. A signed-in caller
+	 * writes it with their own rights.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-a-portal-filed-case-opens-like-a-staff-created-one/tasks.md
+	 */
+	public function testTheOpeningHoldingSkipsRbacOnlyWithNobodySignedIn(): void {
+		foreach (['nobody' => null, 'jan' => $this->createMock(originalClassName: IUser::class)] as $who => $user) {
+			$store = new class extends InMemoryRegister {
+				/**
+				 * The RBAC flag of every save.
+				 *
+				 * @var list<bool>
+				 */
+				public array $rbac = [];
+
+				/**
+				 * Record the flag, then save.
+				 *
+				 * @param array<string, mixed> $object        The object.
+				 * @param ObjectSaveOptions    $options       The target.
+				 * @param bool                 $_rbac         Whether RBAC applies.
+				 * @param bool                 $_multitenancy Whether tenancy applies.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function saveObject(
+					array $object,
+					ObjectSaveOptions $options = new ObjectSaveOptions(),
+					bool $_rbac = true,
+					bool $_multitenancy = true
+				): array {
+					$this->rbac[] = $_rbac;
+					return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+				}//end saveObject()
+			};
+			$this->store = $store;
+			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+			$chain = new CaseCustodyChain(
+				settingsService: $this->settings(),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				dates: $this->caseDates(),
+				userSession: $session,
+			);
+
+			$chain->begin(caseId: 'case-1', organisationUnit: 'vergunningen', handler: 'jan', from: '2026-03-03T09:00:00+01:00', reason: 'Registered', movedBy: 'jan');
+
+			self::assertSame(expected: [$user !== null], actual: $store->rbac, message: $who);
+		}
+	}//end testTheOpeningHoldingSkipsRbacOnlyWithNobodySignedIn()
 
 	/**
 	 * A case with no holdings has no open one, and reads as an empty chain.

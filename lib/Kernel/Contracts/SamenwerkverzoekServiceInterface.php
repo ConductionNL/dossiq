@@ -43,7 +43,6 @@ interface SamenwerkverzoekServiceInterface {
 	 * Only administrators are permitted to modify samenwerkverzoek objects
 	 * per VTH inter-authority collaboration policy.
 	 *
-	 * @param array<string,mixed> $samenwerk The samenwerkverzoek object array
 	 * @param IUser $user The authenticated user
 	 *
 	 * @return void
@@ -53,7 +52,7 @@ interface SamenwerkverzoekServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	public function authorizeSamenwerkMutation(array $samenwerk, IUser $user): void;
+	public function authorizeSamenwerkMutation(IUser $user): void;
 
 	/**
 	 * Initiate a samenwerking request for a zaak.

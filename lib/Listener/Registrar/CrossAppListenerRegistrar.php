@@ -308,6 +308,13 @@ class CrossAppListenerRegistrar {
 			\OCA\Dossiq\Listener\PortalClientWithdrawalListener::class
 		);
 
+		// A custodian's reveal of a report's reporter goes on the case for the custodians alone
+		// (a-report-without-an-account-is-a-case-type T04). FQN strings, as above.
+		$context->registerEventListener(
+			'OCA\\Portaliq\\Event\\PortalReportRevealedEvent',
+			'OCA\\Dossiq\\Listener\\PortalReportRevealedListener'
+		);
+
 		// A case that just closed is handed to pipelinq's satisfaction loop
 		// (REQ-PLQ-07), after the save so it can never block the close. Here
 		// beside the other cross-app seams; FQN strings for the reason above.
@@ -327,6 +334,15 @@ class CrossAppListenerRegistrar {
 		$context->registerEventListener(
 			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
 			'OCA\\Dossiq\\Listener\\RequesterRegistrySubscriptionListener'
+		);
+
+		// A report filed without an account on a portal opens a case of the
+		// case type that declares it (a-report-without-an-account-is-a-case-type
+		// T03). Portaliq stores the report as an object and raises nothing of
+		// its own, so the created object is the seam. FQN strings as above.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
+			'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'
 		);
 	}//end registerPortalListeners()
 }//end class

@@ -34,7 +34,7 @@
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
- * @spec openspec/changes/woo-request-scoped-access/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-12-02-woo-request-scoped-access/tasks.md#task-4.2
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -229,7 +229,7 @@ test.describe('A blind second review of a Woo request', () => {
 		await Promise.all([admin?.dispose(), first?.dispose(), second?.dispose(), provisioning?.dispose()])
 	})
 
-	// @e2e openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#scenario-another-reviewer-s-assessment
+	// @e2e openspec/specs/document-assessment/spec.md#scenario-another-reviewers-assessment
 	test('the second reviewer gets all ten documents, four of them assessed and unreadable (REQ-WSA-004)', async () => {
 		const read = await second.get(caseRoute(caseId, '/document-assessments'))
 		expect(read.status(), 'the batch reviewer may read the case').toBe(200)
@@ -261,7 +261,7 @@ test.describe('A blind second review of a Woo request', () => {
 		}
 	})
 
-	// @e2e openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
+	// @e2e openspec/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
 	test('with hiding on the batch reviewer holds no grant on the first reviewer\'s assessments', async () => {
 		const listed = await second.get(`${OBJECTS}/wooDocumentAssessment?caseRef=${caseId}&_limit=200`)
 		expect(listed.status()).toBeLessThan(500)
@@ -289,7 +289,7 @@ test.describe('A blind second review of a Woo request', () => {
 		expect(batches.map((batch: any) => batch[HANDLER_FIELD])).toContain(SECOND_REVIEWER)
 	})
 
-	// @e2e openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
+	// @e2e openspec/specs/case-reviewer-access/spec.md#scenario-hidden-reviewers
 	test('the second reviewer sees ten documents on the case page, four "Assessed by another reviewer"', async ({
 		browser,
 		baseURL,

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md
+ * @spec openspec/specs/case-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\Term;
 /**
  * The deadline, extensions and suspension a source declares, with what an extension is recorded as.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+ * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
  */
 final class CarriedTerm {
 	/**
@@ -57,7 +57,7 @@ final class CarriedTerm {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
 	 */
 	public function status(): string {
 		if ($this->suspended === true) {
@@ -78,7 +78,7 @@ final class CarriedTerm {
 	 *
 	 * @return self The carried term.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
 	 */
 	public function withDefinitie(array $definitie): self {
 		return new self(

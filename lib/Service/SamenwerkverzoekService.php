@@ -358,7 +358,6 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * Only administrators are permitted to modify samenwerkverzoek objects
 	 * per VTH inter-authority collaboration policy.
 	 *
-	 * @param array<string,mixed> $samenwerk The samenwerkverzoek object array
 	 * @param IUser $user The authenticated user
 	 *
 	 * @return void
@@ -366,13 +365,12 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @throws \Exception When the user is not an administrator
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $samenwerk reserved for future ACL
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public function authorizeSamenwerkMutation(array $samenwerk, IUser $user): void {
+	public function authorizeSamenwerkMutation(IUser $user): void {
 		try {
 			$groupManager = $this->container->get('OCP\IGroupManager');
-			if ($groupManager->isAdmin(uid: $user->getUID()) === true) {
+			if ($groupManager->isAdmin(userId: $user->getUID()) === true) {
 				return;
 			}
 		} catch (\Throwable $e) {

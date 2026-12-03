@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Service\Money;
 use DateTimeImmutable;
 use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
 use OCA\Dossiq\Kernel\Contracts\PaymentScheduleOverviewInterface;
+use OCA\Dossiq\Kernel\Contracts\SettlementOverviewInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ReadsRegisterRows;
 
@@ -40,7 +41,7 @@ use OCA\Dossiq\Service\Support\ReadsRegisterRows;
  * met, or it has none and its day has come), `waiting` when its day has come
  * but its condition is not met, and `planned` otherwise.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	use ReadsRegisterRows;
@@ -53,27 +54,32 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService           $settings      Reaches OpenRegister's ObjectService.
-	 * @param OpenRegisterRowNormaliser $rowNormaliser Reads a findAll() row as an array.
+	 * @param SettingsService                  $settings      Reaches OpenRegister's ObjectService.
+	 * @param OpenRegisterRowNormaliser        $rowNormaliser Reads a findAll() row as an array.
+	 * @param SettlementOverviewInterface|null $grantChain    The case's grant executions, for the totals of a case without a schedule; built over the same register when not given.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly OpenRegisterRowNormaliser $rowNormaliser = new OpenRegisterRowNormaliser(),
+		private readonly ?SettlementOverviewInterface $grantChain = null,
 	) {
 	}//end __construct()
 
 	/**
 	 * The instalments of every decision on the case, in date order, and their totals.
 	 *
-	 * `empty` is true while the case has no instalment, so a card can say so
-	 * rather than show zeros.
+	 * `empty` is true while the case has no instalment and no grant amount, so
+	 * a card can say so rather than show zeros. A case whose decisions carry no
+	 * schedule still has totals when its grant is known: the granted amount of
+	 * its executions and the advances they record as paid (board DqGrant,
+	 * Bedragen), with nothing ready and the rest still to pay.
 	 *
 	 * @param string            $caseId The case UUID.
 	 * @param DateTimeImmutable $today  The day the states count from.
 	 *
 	 * @return array{empty: bool, instalments: list<array<string, mixed>>, totals: array<string, float>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
 	public function forCase(string $caseId, DateTimeImmutable $today): array {
 		$instalments = [];
@@ -85,12 +91,48 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 
 		usort($instalments, fn (array $left, array $right): int => $this->compareByDueDate(left: $left, right: $right));
 
+		if ($instalments === []) {
+			$totals = $this->grantTotalsOf(caseId: $caseId);
+			return [
+				'empty' => $totals['total'] === 0.0 && $totals['paid'] === 0.0,
+				'instalments' => [],
+				'totals' => $totals,
+			];
+		}
+
 		return [
-			'empty' => $instalments === [],
+			'empty' => false,
 			'instalments' => $instalments,
 			'totals' => $this->totalsOf(instalments: $instalments),
 		];
 	}//end forCase()
+
+	/**
+	 * The totals of a case without a schedule, from its grant executions: the
+	 * granted amount, the advances paid, nothing ready, and the rest to pay.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, float>
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+	 */
+	private function grantTotalsOf(string $caseId): array {
+		$chain   = ($this->grantChain ?? new SettlementOverview(settings: $this->settings, rowNormaliser: $this->rowNormaliser));
+		$granted = 0.0;
+		$paid    = 0.0;
+		foreach ($chain->chainForCase(caseId: $caseId)['executions'] as $execution) {
+			$granted += (float)($execution['grantedAmount'] ?? 0.0);
+			$paid    += (float)($execution['advancesPaid'] ?? 0.0);
+		}
+
+		return [
+			'total' => round($granted, 2),
+			'paid' => round($paid, 2),
+			'ready' => 0.0,
+			'toPay' => round(max($granted - $paid, 0.0), 2),
+		];
+	}//end grantTotalsOf()
 
 	/**
 	 * One instalment as the case page reads it.

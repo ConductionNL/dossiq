@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\TenantBillingServiceInterface;
+use OCA\Dossiq\Service\Tenant\TenantBillingOverview;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -49,10 +50,12 @@ class TenantBillingController extends Controller {
 	 *
 	 * @param IRequest             $request        HTTP request.
 	 * @param TenantBillingServiceInterface $billingService Tenant billing service.
+	 * @param TenantBillingOverview         $overview       The figures at the head of the billing card.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly TenantBillingServiceInterface $billingService,
+		private readonly TenantBillingOverview $overview,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -77,6 +80,22 @@ class TenantBillingController extends Controller {
 
 		return new JSONResponse(['success' => true, 'summary' => $summary]);
 	}//end summary()
+
+	/**
+	 * The figures board DqTenant draws at the head of the billing card: this
+	 * month, this year, the year's expected total, the package standing and
+	 * the invoices made so far.
+	 *
+	 * @param string $tenantId Tenant UUID.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+	 */
+	#[AuthorizedAdminSetting(AdminSettings::class)]
+	public function overview(string $tenantId): JSONResponse {
+		return new JSONResponse(['success' => true, 'overview' => $this->overview->overview(tenantId: $tenantId)]);
+	}//end overview()
 
 	/**
 	 * Run monthly invoicing for a tenant: aggregate unbilled usage, export a

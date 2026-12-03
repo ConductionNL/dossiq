@@ -67,14 +67,22 @@ test.describe('Merge two cases into one', () => {
 		await seed('decided', { besluitDocument: `${RUN_PREFIX}-besluit` })
 
 		// A party on each half, so the merge has something to move and the
-		// survivor's own rows can be shown to be left alone.
+		// survivor's own rows can be shown to be left alone. The role schema
+		// requires a participant and a role type, so the first role type this
+		// instance declares is borrowed.
+		const roleType = (await listObjects(api, 'roleType'))[0]
+		expect(roleType, 'the instance must declare at least one role type').toBeTruthy()
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager duplicaat`,
 			case: cases.duplicate,
+			roleType: objectId(roleType),
+			participant: `${RUN_PREFIX}-duplicaat`,
 		})
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager overlevende`,
 			case: cases.survivor,
+			roleType: objectId(roleType),
+			participant: `${RUN_PREFIX}-overlevende`,
 		})
 
 		await api.dispose()

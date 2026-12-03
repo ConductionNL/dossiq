@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Inspection;
 
+use DateTimeImmutable;
+
 /**
  * Count a plan's inspections per category and per quarter.
  *
@@ -44,12 +46,13 @@ final class SupervisionPlanProgress {
 	 * @param array<string, mixed>             $plan        The supervisionPlan record.
 	 * @param list<array<string, mixed>>       $categories  Its supervisionPlanCategory rows.
 	 * @param list<array<string, mixed>>       $inspections The field inspections naming one of those categories.
+	 * @param DateTimeImmutable|null           $today       The day the figures are read on; now when null.
 	 *
 	 * @return array<string, mixed> Totals, the completion share, capacity and demand, per category and per quarter.
 	 *
 	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
 	 */
-	public function measure(array $plan, array $categories, array $inspections): array {
+	public function measure(array $plan, array $categories, array $inspections, ?DateTimeImmutable $today=null): array {
 		$byCategory = $this->groupByCategory(inspections: $inspections);
 		$rows       = [];
 		foreach ($this->ordered(categories: $categories) as $category) {
@@ -60,20 +63,59 @@ final class SupervisionPlanProgress {
 		$completed = array_sum(array_column($rows, 'completed'));
 		$cancelled = array_sum(array_column($rows, 'cancelled'));
 
+		$quarters = $this->quarters(inspections: $this->planned(byCategory: $byCategory, rows: $rows));
+		$capacity = (float)($plan['capacityHours'] ?? 0);
+		$demand   = (float)array_sum(array_column($rows, 'demandHours'));
+
 		return [
 			'year'          => (int)($plan['year'] ?? 0),
 			'scheduled'     => $scheduled,
+			'breakdown'     => self::breakdown(rows: $rows),
 			'completed'     => $completed,
 			'cancelled'     => $cancelled,
 			'remaining'     => max(0, $scheduled - $completed - $cancelled),
 			'completion'    => self::percent(part: $completed, whole: $scheduled),
-			'capacityHours' => (float)($plan['capacityHours'] ?? 0),
-			'demandHours'   => array_sum(array_column($rows, 'demandHours')),
+			'capacityHours' => $capacity,
+			'demandHours'   => $demand,
+			'shortHours'    => max(0.0, $demand - $capacity),
 			'categories'    => $rows,
-			'quarters'      => $this->quarters(inspections: $this->planned(byCategory: $byCategory, rows: $rows)),
+			'quarters'      => $quarters,
+			'quarter'       => self::currentQuarter(quarters: $quarters, year: (int)($plan['year'] ?? 0), today: $today),
+			'forecast'      => self::forecast(
+				target: $scheduled,
+				completed: $completed,
+				year: (int)($plan['year'] ?? 0),
+				today: $today
+			),
 			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
+			'riskProfiles'  => (new SupervisionNextVisits())->addTo(
+				rows: $this->riskProfiles(categories: $categories),
+				today: ($today ?? new DateTimeImmutable())
+			),
+			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
+				categories: $categories,
+				capacity: $capacity,
+				demand: $demand,
+				year: (int)($plan['year'] ?? 0)
+			),
 		];
 	}//end measure()
+
+	/**
+	 * The plan per category in one line, as the board's Scheduled card reads it ("40 hospitality · 60 construction").
+	 *
+	 * @param list<array<string, mixed>> $rows The category rows.
+	 *
+	 * @return string The line, '' without categories.
+	 */
+	private static function breakdown(array $rows): string {
+		$parts = [];
+		foreach ($rows as $row) {
+			$parts[] = $row['planned'].' '.mb_strtolower((string)$row['name']);
+		}
+
+		return implode(' · ', $parts);
+	}//end breakdown()
 
 	/**
 	 * The frequency per risk profile: one row per category and profile, with the visits it demands.
@@ -111,6 +153,125 @@ final class SupervisionPlanProgress {
 
 		return $rows;
 	}//end riskRows()
+
+	/**
+	 * The frequency per risk profile across the categories, as board DqSupervisionPlan's
+	 * "Frequency by risk" draws it: one row per profile and visit rate, high first.
+	 *
+	 * The rate is also given in words' parts: `everyMonths` above one visit a year,
+	 * `everyYears` below it, `yearly` at exactly one, so the page can say "Every 6 months",
+	 * "Yearly" or "Every 2 years" in the reader's language.
+	 *
+	 * @param list<array<string, mixed>> $categories The categories.
+	 *
+	 * @return list<array<string, mixed>> Profile, objects, visits per year, its words' parts and the demand.
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function riskProfiles(array $categories): array {
+		$grouped = [];
+		foreach ($this->riskRows(categories: $categories) as $row) {
+			$key = $row['profile'].'|'.$row['visitsPerYear'];
+			if (isset($grouped[$key]) === false) {
+				$grouped[$key] = ['profile' => $row['profile'], 'objects' => 0, 'visitsPerYear' => $row['visitsPerYear'], 'demand' => 0];
+			}
+
+			$grouped[$key]['objects'] += $row['objects'];
+			$grouped[$key]['demand']  += $row['demand'];
+		}
+
+		$rank = ['high' => 0, 'medium' => 1, 'low' => 2];
+		$rows = array_values($grouped);
+		usort(
+			$rows,
+			static fn (array $left, array $right): int => [($rank[$left['profile']] ?? 3), $left['profile'], -$left['visitsPerYear']]
+				<=> [($rank[$right['profile']] ?? 3), $right['profile'], -$right['visitsPerYear']]
+		);
+
+		return array_map(static fn (array $row): array => array_merge($row, self::rateInWords(visitsPerYear: $row['visitsPerYear'])), $rows);
+	}//end riskProfiles()
+
+	/**
+	 * A visit rate's words' parts: every N months, every N years, or yearly.
+	 *
+	 * @param float $visitsPerYear The visits per year.
+	 *
+	 * @return array<string, int|bool> One of `everyMonths`, `everyYears` or `yearly`; none for no visits.
+	 */
+	private static function rateInWords(float $visitsPerYear): array {
+		if ($visitsPerYear <= 0.0) {
+			return [];
+		}
+
+		if (abs($visitsPerYear - 1.0) < 0.001) {
+			return ['yearly' => true];
+		}
+
+		if ($visitsPerYear > 1.0) {
+			return ['everyMonths' => max(1, (int)round(12 / $visitsPerYear))];
+		}
+
+		return ['everyYears' => max(2, (int)round(1 / $visitsPerYear))];
+	}//end rateInWords()
+
+	/**
+	 * Where the plan ends at the pace so far, for the board's forecast notice under the quarter tiles.
+	 *
+	 * Only a plan of the running year that falls short has a forecast, as the board draws the notice
+	 * only then. The pace is the inspections completed per month gone by; the projection is that pace
+	 * over the twelve months. The row carries `offTrack` and the inspections a month still needed
+	 * (`neededPerMonth`, from this month to December).
+	 *
+	 * @param int                    $target    The inspections in the plan.
+	 * @param int                    $completed The inspections completed.
+	 * @param int                    $year      The plan's year.
+	 * @param DateTimeImmutable|null $today     The day; now when null.
+	 *
+	 * @return list<array<string, mixed>> One row, or none on track, outside the plan's year or without a target.
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	private static function forecast(int $target, int $completed, int $year, ?DateTimeImmutable $today): array {
+		$today = ($today ?? new DateTimeImmutable());
+		if ($target <= 0 || $year !== (int)$today->format('Y')) {
+			return [];
+		}
+
+		$monthsGone = max(1, ((int)$today->format('n') - 1));
+		$pace       = round($completed / $monthsGone, 1);
+		$projected  = min($target, (int)round($completed / $monthsGone * 12));
+		if ($projected >= $target) {
+			return [];
+		}
+
+		$monthsLeft = (13 - (int)$today->format('n'));
+		$needed     = (int)ceil(max(0, $target - $completed) / $monthsLeft);
+
+		return [['pace' => $pace, 'projected' => $projected, 'target' => $target, 'offTrack' => true, 'neededPerMonth' => $needed]];
+	}//end forecast()
+
+	/**
+	 * The quarter the reader is in, for the board's four tiles: today's quarter in the
+	 * plan's own year, the last quarter of a past year and the first of a coming one.
+	 *
+	 * @param list<array<string, int>> $quarters The four quarters.
+	 * @param int                      $year     The plan's year.
+	 * @param DateTimeImmutable|null   $today    The day; now when null.
+	 *
+	 * @return array<string, int> The quarter's row with its `year`.
+	 */
+	private static function currentQuarter(array $quarters, int $year, ?DateTimeImmutable $today): array {
+		$today       = ($today ?? new DateTimeImmutable());
+		$currentYear = (int)$today->format('Y');
+		$quarter     = (intdiv((int)$today->format('n') - 1, 3) + 1);
+		if ($year < $currentYear) {
+			$quarter = 4;
+		} else if ($year > $currentYear) {
+			$quarter = 1;
+		}
+
+		return array_merge($quarters[$quarter - 1], ['year' => $year]);
+	}//end currentQuarter()
 
 	/**
 	 * The record's uuid, from its top level or its `@self` block.
@@ -213,11 +374,31 @@ final class SupervisionPlanProgress {
 			'cancelled'   => $cancelled,
 			'remaining'   => max(0, $planned - $completed - $cancelled),
 			'completion'  => self::percent(part: $completed, whole: $planned),
+			'inspectors'  => self::inspectorsOf(inspections: $inspections),
 			'label'       => $completed.' of '.$planned,
 			'demand'      => $demand,
 			'demandHours' => $demand * max(0.0, (float)($category['hoursPerInspection'] ?? 0)),
 		];
 	}//end categoryRow()
+
+	/**
+	 * How many people inspect a category: the distinct `inspectorRef` of its inspections.
+	 *
+	 * @param list<array<string, mixed>> $inspections The category's inspections.
+	 *
+	 * @return int The count.
+	 */
+	private static function inspectorsOf(array $inspections): int {
+		$inspectors = [];
+		foreach ($inspections as $inspection) {
+			$ref = trim((string)($inspection['inspectorRef'] ?? ''));
+			if ($ref !== '') {
+				$inspectors[$ref] = true;
+			}
+		}
+
+		return count($inspectors);
+	}//end inspectorsOf()
 
 	/**
 	 * The inspections of the plan's own categories, in one list.
