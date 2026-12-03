@@ -140,7 +140,7 @@ class WriteObjectHandler implements ActionHandlerInterface {
 
 			$name = trim((string)($answer['name'] ?? ''));
 			if ($name !== '') {
-				$answers[$name] = ($answer['value'] ?? null);
+				$answers[$name] = self::answerValue(value: ($answer['value'] ?? null));
 			}
 		}
 
@@ -148,6 +148,39 @@ class WriteObjectHandler implements ActionHandlerInterface {
 
 		return $case;
 	}//end withAnswers()
+
+	/**
+	 * One stored answer as the value it holds.
+	 *
+	 * A multi-value field (a list of trade names, a multi-select of codes)
+	 * stores its answer as JSON text: the case's answer entries are text, and
+	 * the edit form reads that text back for the field. Read here it is the
+	 * list or map again, so `{{answers.<name>}}` resolves to the list. Any
+	 * other text, including text that is not JSON, stays as it is.
+	 *
+	 * @param mixed $value The stored answer.
+	 *
+	 * @return mixed The answer: a list or map for JSON list or map text.
+	 *
+	 * @spec openspec/changes/multi-value-answers-read-as-lists/specs/automatic-actions/spec.md
+	 */
+	public static function answerValue(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$text = trim($value);
+		if ($text === '' || ($text[0] !== '[' && $text[0] !== '{')) {
+			return $value;
+		}
+
+		$decoded = json_decode($text, true);
+		if (is_array($decoded) === false) {
+			return $value;
+		}
+
+		return $decoded;
+	}//end answerValue()
 
 	/**
 	 * The run context: the acting user fills an empty run-as and triggered-by.
