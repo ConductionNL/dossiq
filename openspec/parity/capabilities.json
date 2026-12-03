@@ -22390,8 +22390,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Settings/register.d/50-sociaal-domein.json declares 13 schemas; pages for needs assessments, MDO, re-integration and the data breach register; the family-plan widget and CrossDomainLookupDialog",
+				"state": "built",
+				"evidence": "Consent: ConsentRecordDialog writes a toestemming on the case (widget consents, revoke as row action) and ConsentCheck/CaseTransferConsentGate refuse sharing without it (409). Classification: every case create form asks gdprClassification where the case type requires it, the intake refuses without, the case page shows it. Team-only: x-openregister-classification on case.caseType keeps administrators outside the handling team out (OpenRegister #11485/#11511). Anonymised export: POST /api/cases/anonymised-export, the Cases list's Export anonymised. Seeded jeugdwet, wmo-melding, bijstandsaanvraag and re-integratietraject packages; the jeugdwet case page draws DqSocialDomain's tabs and meeting panel (dossiq#7894). Live 29 Nov-3 Dec 2026 on NC 34: tests/e2e/social-domain-consent.spec.ts passed incl. team-only (2 Dec).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dossiq-sociaal-domein-wmo",
@@ -22403,8 +22403,8 @@
 					"canvas": "design-system",
 					"board": "DqSocialDomain"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "needs assessment, MDO, re-integration and data breach register pages; family-plan widget",
+				"readOn": "2026-12-03",
+				"reachedOn": "a Melding Jeugdwet case page; the case create forms; the Cases list bulk action",
 				"note": "Missing: the consent and classification UI, wijkteam-only access, seeded Wmo, Jeugdwet and Participatiewet case types, and the anonymised export.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -22420,7 +22420,8 @@
 					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: Consent is recorded and revoked on the case (REQ-SDC-CONSENT-01)",
 					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case type can require a special-category classification and keep cases to its team (REQ-SDC-SAFE-01)",
 					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case list can be exported anonymised (REQ-SDC-ANON-01)"
-				]
+				],
+				"change": "social-domain-consent-and-safeguards"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
