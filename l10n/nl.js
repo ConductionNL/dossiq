@@ -4025,6 +4025,7 @@ OC.L10N.register(
         "For {name}, until {date}": "Voor {name}, tot {date}",
         "for {name}, until {date}": "voor {name}, tot {date}",
         "Forecast": "Prognose",
+        "Forecast: at this pace you will not reach the annual target. At {pace|number} inspections a month you end at {projected} of {target}. For {target} you need {neededPerMonth} inspections a month until December, or adjust the plan.": "Prognose: het jaardoel haalt u in dit tempo niet. Bij {pace|number} inspecties per maand eindigt u op {projected} van {target}. Voor {target} moet u tot december {neededPerMonth} inspecties per maand doen, of het plan bijstellen.",
         "Forfeited": "Verbeurd",
         "Forfeited on": "Verbeurd op",
         "Forfeited penalty %s": "Verbeurde dwangsom %s",

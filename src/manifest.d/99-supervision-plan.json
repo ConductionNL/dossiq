@@ -207,6 +207,22 @@
 						}
 					},
 					{
+						"id": "supervision-plan-forecast",
+						"type": "record-list",
+						"title": "Forecast",
+						"_note": "Board DqSupervisionPlan: the error notice under the quarter tiles while the year's pace falls short of the plan: the pace a month so far, where it ends and what a month it takes from now to December. Read from `forecast` of the progress answer, which holds a row only for the running year and only while it falls short (the board draws no on-track notice); an empty list says nothing.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"responsePath": "forecast"
+							},
+							"presentation": "notice",
+							"variant": "error",
+							"title": "Forecast: at this pace you will not reach the annual target. At {pace|number} inspections a month you end at {projected} of {target}. For {target} you need {neededPerMonth} inspections a month until December, or adjust the plan.",
+							"emptyText": ""
+						}
+					},
+					{
 						"id": "supervision-plan-proposal",
 						"type": "object-table",
 						"title": "Suggested schedule",
@@ -370,6 +386,16 @@
 						"sizeToContent": true
 					},
 					{
+						"id": 11,
+						"widgetId": "supervision-plan-forecast",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
+					},
+					{
 						"id": 9,
 						"widgetId": "supervision-plan-risk",
 						"gridX": 6,
@@ -382,7 +408,7 @@
 						"id": 10,
 						"widgetId": "supervision-plan-proposal",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 10,
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true
