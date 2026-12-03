@@ -30,6 +30,8 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AcknowledgementDelivery;
 use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
+use OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling;
+use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
 use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
 use OCA\Dossiq\Service\AcknowledgementTerms;
 use OCA\Dossiq\Service\AcknowledgementDeclaration;
@@ -207,10 +209,15 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @param TermNoticeSender|null      $sender    The e-mail transport; a mock that always sends when null.
 	 * @param RequesterNoticeSender|null $requester The channel picker; the real one over the store when null.
+	 * @param AcknowledgementLetterFiling|null $filing Files the sent letter; none when null.
 	 *
 	 * @return AcknowledgementService The service under test.
 	 */
-	private function service(?TermNoticeSender $sender = null, ?RequesterNoticeSender $requester = null): AcknowledgementService {
+	private function service(
+		?TermNoticeSender $sender = null,
+		?RequesterNoticeSender $requester = null,
+		?AcknowledgementLetterFiling $filing = null,
+	): AcknowledgementService {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$settings = $this->createMock(originalClassName: SettingsService::class);
@@ -267,6 +274,7 @@ class AcknowledgementDutyTest extends TestCase {
 			delivery: new AcknowledgementDelivery(
 				contacts: new CaseContactDirectory(),
 				portal: new PortalContributionProvider(),
+				filing: $filing,
 			),
 			logger: $logger,
 			lines: new AcknowledgementTimelineLines(timeline: $this->timeline),
@@ -862,4 +870,56 @@ class AcknowledgementDutyTest extends TestCase {
 		self::assertDoesNotMatchRegularExpression(pattern: '/\b\d{4}-\d{2}-\d{2}\b/', string: $body);
 		self::assertSame(expected: 'sanne@example.org', actual: $this->store->cases['case-woo']['outboundCommunications'][0]['recipient']);
 	}//end testTheAcknowledgementNamesTheStartAndTheDueDate()
+	/**
+	 * REQ-CMP-CT-12: the acknowledgement that went out is filed on the case as
+	 * it went out, and the duty names the document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 */
+	public function testTheSentLetterIsFiledOnTheCase(): void {
+		$caseId = $this->seedCase();
+		$filed = [];
+		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector->expects($this->once())->method('collect')->willReturnCallback(
+			static function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = '') use (&$filed): string {
+				$filed = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance, 'mimeType' => $mimeType];
+				return 'doc-1';
+			}
+		);
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
+
+		self::assertSame(expected: 'doc-1', actual: $result['duty']['documentId']);
+		self::assertSame(expected: 'doc-1', actual: $this->store->cases[$caseId]['acknowledgementDuty']['documentId']);
+		self::assertSame(expected: $caseId, actual: $filed['caseId']);
+		self::assertSame(expected: 'Ontvangstbevestiging zaak 2026-0042.txt', actual: $filed['fileName']);
+		self::assertStringStartsWith(prefix: "Ontvangstbevestiging zaak 2026-0042\n\nBeste aanvrager,", string: $filed['content']);
+		self::assertSame(expected: 'text/plain', actual: $filed['mimeType']);
+		self::assertSame(expected: 'sent-notice', actual: $filed['provenance']['kind']);
+		self::assertSame(expected: 'email', actual: $filed['provenance']['channel']);
+	}//end testTheSentLetterIsFiledOnTheCase()
+
+	/**
+	 * A letter that cannot be filed leaves the duty met: it went out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 */
+	public function testALetterThatCannotBeFiledLeavesTheDutyMet(): void {
+		$caseId = $this->seedCase();
+		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector->method('collect')->willThrowException(new \RuntimeException('disk full'));
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
+
+		self::assertTrue(condition: $result['sent']);
+		self::assertSame(expected: AcknowledgementService::STATUS_MET, actual: $result['duty']['status']);
+		self::assertArrayNotHasKey(key: 'documentId', array: $this->store->cases[$caseId]['acknowledgementDuty']);
+	}//end testALetterThatCannotBeFiledLeavesTheDutyMet()
+
 }//end class

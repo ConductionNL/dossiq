@@ -2670,7 +2670,9 @@
 									"label": "Acknowledgement of receipt",
 									"cases": [
 										{ "when": { "field": "acknowledgementDuty.status", "value": "unmet" }, "text": "Not sent: every attempt failed" },
-										{ "when": { "field": "acknowledgementDuty.channel", "value": "email" }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail", "Sent {acknowledgementDuty.sentAt|date} by e-mail"] }
+										{ "when": { "all": [{ "field": "acknowledgementDuty.channel", "value": "email" }, { "field": "acknowledgementDuty.documentId", "op": "notEmpty" }] }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail; the letter is in Documents", "Sent {acknowledgementDuty.sentAt|date} by e-mail; the letter is in Documents"] },
+										{ "when": { "field": "acknowledgementDuty.channel", "value": "email" }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail", "Sent {acknowledgementDuty.sentAt|date} by e-mail"] },
+										{ "when": { "field": "acknowledgementDuty.documentId", "op": "notEmpty" }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date}; the letter is in Documents", "Sent {acknowledgementDuty.sentAt|date}; the letter is in Documents"] }
 									],
 									"text": [
 										"Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date}",
