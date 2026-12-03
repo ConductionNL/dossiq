@@ -157,4 +157,36 @@ class PortalPagesTest extends TestCase {
 		);
 		$this->assertContains(needle: 'Mijn zaken', haystack: array_column($own[0]['blocks'], 'label'));
 	}//end testTheOverviewReadsInTheLanguageOfTheCall()
+
+	/**
+	 * The page labels and the group dossiq writes in Dutch for a company
+	 * ("Lopende zaken van uw bedrijf", "Uw bedrijf") read in the language of
+	 * the call too; a label dossiq has no word for stays as written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
+	 */
+	public function testTheCompanysLabelsReadInTheLanguageOfTheCall(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $key): string => 'EN '.$key);
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('get')->with('dossiq')->willReturn($l10n);
+		$collections = [
+			['id' => 'mijnZaken', 'schema' => 'case'],
+			['id' => 'berichten', 'schema' => 'message'],
+		];
+		$labels = ['overzicht' => 'Overzicht', 'mijnZaken' => 'Uw zaak', 'lopendeZaken' => 'Lopende zaken van uw bedrijf', 'eigen' => 'Eigen woorden'];
+
+		$pages = (new PortalPages(l10n: $factory))->forResident(collections: $collections, actions: [], group: 'Uw bedrijf', labels: $labels);
+		$this->assertSame(expected: 'EN Overview', actual: $pages[0]['label']);
+		$this->assertSame(expected: 'EN Your company', actual: $pages[0]['group']);
+		$this->assertContains(needle: 'EN Open cases of your company', haystack: array_column($pages[0]['blocks'], 'label'));
+		$this->assertSame(expected: 'EN Your case', actual: $pages[1]['label']);
+		$this->assertSame(expected: 'Eigen woorden', actual: (new PortalPages(l10n: $factory))->words->sayWritten(written: 'Eigen woorden'));
+
+		$dutch = (new PortalPages())->forResident(collections: $collections, actions: [], group: 'Uw bedrijf', labels: $labels);
+		$this->assertSame(expected: 'Uw bedrijf', actual: $dutch[0]['group']);
+		$this->assertContains(needle: 'Lopende zaken van uw bedrijf', haystack: array_column($dutch[0]['blocks'], 'label'));
+	}//end testTheCompanysLabelsReadInTheLanguageOfTheCall()
 }//end class
