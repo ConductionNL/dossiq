@@ -2095,6 +2095,10 @@
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-publication-notice-material-change-waiver.json::publicationNotice": {
+        "version": "1.2.0",
+        "digest": "e0ced0d77335ec241cf699b68c9ce41ac0574aa514445f3735d8949e1ff3bf00"
+    },
     "lib/Settings/register.d/99-publication-notice-material-change.json::materialChangeRule": {
         "version": "1.0.0",
         "digest": "7a57cf3a600ec80b3b07ded9c7ecf765d490e4b50a5e3db3a7582cd80862efe1"
