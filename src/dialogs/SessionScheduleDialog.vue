@@ -13,7 +13,7 @@
   inspection floor and invitee roles, and a refusal stays in the dialog in
   the server's words. The handler chairs the session.
 
-  @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+  @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 -->
 <template>
 	<NcDialog
@@ -147,7 +147,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		sessionOptions() {
 			return this.definitions.map((def) => ({ id: def.key, label: def.label || def.key }))
@@ -158,7 +158,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		selected() {
 			return this.definitions.find((def) => def.key === this.sessionKey) ?? null
@@ -169,7 +169,7 @@ export default {
 		 *
 		 * @return {Array<string>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		roles() {
 			return Array.isArray(this.selected?.inviteeRoles) ? this.selected.inviteeRoles : []
@@ -180,7 +180,7 @@ export default {
 		 *
 		 * @return {Array<{role: string, name: string}>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		invitees() {
 			return this.roles
@@ -193,7 +193,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		canPlan() {
 			return this.selected !== null
@@ -216,7 +216,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		async load() {
 			this.loading = true
@@ -242,7 +242,7 @@ export default {
 		 * @param {string} value What the handler typed.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		setName(role, value) {
 			this.names = { ...this.names, [role]: value }
@@ -253,7 +253,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		async plan() {
 			if (this.canPlan === false || this.saving) {

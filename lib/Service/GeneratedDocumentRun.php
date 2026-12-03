@@ -82,6 +82,14 @@ final class GeneratedDocumentRun {
 	public array $metadata = [];
 
 	/**
+	 * A Filinq template's id, when the document comes from Filinq's own
+	 * template store rather than this app's library; empty otherwise.
+	 *
+	 * @var string
+	 */
+	public string $filinqTemplateId = '';
+
+	/**
 	 * Start a document for a case. A case read through a projection that
 	 * drops its id would otherwise file the document nowhere, so the id the
 	 * case was asked for stands in for a missing one.

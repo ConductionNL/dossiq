@@ -106,8 +106,6 @@ test.describe('a live conversation on the case', () => {
 			'case',
 			'document',
 			'caseDocument',
-			'complaint',
-			'hearing',
 		])
 	})
 
@@ -151,59 +149,66 @@ test.describe('a live conversation on the case', () => {
 	/**
 	 * @e2e Scenario: the hoorzitting still works as it did
 	 *
-	 * The hearing opens its room through the same broker now, so the assertion
-	 * is the one that would catch the lift going wrong: a videogesprek hearing
-	 * scheduled through dossiq's OWN endpoint, which is what runs
-	 * `HearingService::scheduleHearing`, still carries a room URL. Creating a
-	 * `hearing` row over the OpenRegister API instead would prove nothing:
-	 * no dossiq service runs on that path, so the row would carry an empty
-	 * `talkRoomUrl` whether the lift worked or not.
+	 * A hearing is the session `hoorgesprek` on a case of the shipped
+	 * `klacht-behandeling` case type (complaints-are-a-case-type); the
+	 * complaint-only hearing endpoint retired with ComplaintService. So the
+	 * hearing is planned through dossiq's own session endpoint, and its live
+	 * conversation is started from that case through the same broker an
+	 * ordinary case uses: a room linked to the case, or, without Talk, a 503
+	 * that says why and leaves no half-record.
 	 */
 	test('the hoorzitting still works as it did', async ({ request }) => {
-		const complaint = await createObject(request, token, 'complaint', {
-			subject: `${RUN_PREFIX} klacht met hoorgesprek`,
-			description: `${RUN_PREFIX} the complainant asked to be heard`,
-			receiptDate: new Date().toISOString().slice(0, 10),
+		const types = await listObjects(request, 'caseType', {
+			identifier: 'klacht-behandeling',
+			_limit: '5',
 		})
-		// A hearing is planned while the complaint is being handled:
-		// ComplaintService allows in_handling -> hoorgesprek_planned only, and
-		// a complaint is born `received`, so it is walked there first.
-		for (const status of ['receipt_confirmed', 'in_handling']) {
-			const moved = await request.post(
-				`${APP_BASE}/api/complaints/${objectId(complaint)}/transition`,
-				{
-					headers: { requesttoken: token, 'Content-Type': 'application/json' },
-					data: { status },
-				},
-			)
-			expect(moved.ok(), `complaint -> ${status}: ${await moved.text()}`).toBeTruthy()
-		}
-
-		const res = await request.post(
-			`${APP_BASE}/api/complaints/${objectId(complaint)}/hearings`,
-			{
-				headers: { requesttoken: token, 'Content-Type': 'application/json' },
-				data: {
-					// The hearing schema declares `date` as a date-time: a hearing
-					// is at a moment, and a bare date is refused by OpenRegister.
-					date: new Date(Date.now() + 86_400_000).toISOString(),
-					type: 'videogesprek',
-				},
-			},
+		const complaintType =
+			types.find((row: any) => row.identifier === 'klacht-behandeling') ?? null
+		test.skip(
+			complaintType === null,
+			'this instance carries no klacht-behandeling case type',
 		)
-		expect(res.ok(), await res.text()).toBeTruthy()
-		const hearing = await res.json()
+		const seeded = await seedCase(request, token, {
+			title: `${RUN_PREFIX} klacht met hoorgesprek`,
+			caseType: objectId(complaintType),
+		})
+		const id = objectId(seeded)
 
-		if (await talkAvailable(request)) {
-			expect(
-				hearing.talkRoomUrl ?? '',
-				'the hearing scheduled no room, so the lift to TalkConversationBroker broke it',
-			).toMatch(/^https?:\/\//)
-		} else {
-			// The hearing degraded to an empty URL before this change too, and
-			// still does. That is the behaviour being kept, not a skip.
-			expect(hearing.talkRoomUrl ?? '').toBe('')
+		const planned = await request.post(`${APP_BASE}/api/cases/${id}/sessions`, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: {
+				sessionKey: 'hoorgesprek',
+				scheduledDate: new Date(Date.now() + 86_400_000).toISOString(),
+				invitees: [
+					{ role: 'Klager', name: `${RUN_PREFIX} Klager` },
+					{ role: 'Betrokken medewerker', name: `${RUN_PREFIX} Medewerker` },
+				],
+				payload: { location: 'videogesprek' },
+			},
+		})
+		expect(planned.status(), await planned.text()).toBe(201)
+
+		const res = await request.post(`${APP_BASE}/api/cases/${id}/conversations`, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { subject: `${RUN_PREFIX} hoorgesprek` },
+		})
+		const body = await res.json()
+
+		if ((await talkAvailable(request)) === false) {
+			expect(res.status(), JSON.stringify(body)).toBe(503)
+			expect(body.reason).toBe('talk_not_available')
+			const stored = await showObject(request, 'case', id)
+			expect(stored.conversations ?? []).toHaveLength(0)
+			return
 		}
+
+		expect(res.ok(), JSON.stringify(body)).toBeTruthy()
+		expect(
+			body.conversation.roomUrl,
+			'the hearing case opened no room through the broker',
+		).toMatch(/^https?:\/\//)
+		const stored = await showObject(request, 'case', id)
+		expect(stored.conversations).toHaveLength(1)
 	})
 
 	/**

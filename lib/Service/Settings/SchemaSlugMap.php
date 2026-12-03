@@ -250,6 +250,8 @@ class SchemaSlugMap {
 		// A tender's notices and what counts as a material change after publication (REQ-PPP-004).
 		'publicationNotice' => 'publication_notice_schema',
 		'materialChangeRule' => 'material_change_rule_schema',
+		// A tender's award criteria and their weights, the columns of its evaluation matrix.
+		'awardCriterion' => 'award_criterion_schema',
 		'besluitinformatieobject' => 'dossier_besluitinformatieobject_schema',
 		'informatieobjecttype' => 'dossier_informatieobjecttype_schema',
 		// CMMN adaptive case-plan definitions (cmmn-adaptive-case spec).
