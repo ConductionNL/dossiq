@@ -1,0 +1,12 @@
+{
+  "id": "fdfabb1f-a25b-5b4d-820d-1455dc3d8654",
+  "title": "Bestuursverbod registreren",
+  "description": "Bericht van de griffier, controle van de uitspraak, verbod inschrijven en bestuurder uitschrijven.",
+  "version": 1,
+  "isActive": true,
+  "isDraft": false,
+  "steps": "[{\"id\": \"7965b4c1-9619-53f2-8a6d-916d06f3ee13\", \"title\": \"Uitspraak registreren\", \"order\": 1, \"isRequired\": true, \"description\": \"Leg de uitspraak en het zaaknummer vast.\", \"status\": \"4cdc0df4-3f87-597d-a150-a12c120c4333\"}, {\"id\": \"a0ff05f8-cddd-5702-8183-aa4f2a2d32e0\", \"title\": \"Verbod inschrijven\", \"order\": 2, \"isRequired\": true, \"description\": \"Schrijf het verbod in en schrijf de bestuurder uit bij de genoemde rechtspersonen.\", \"status\": \"235448ad-4eda-58e3-9079-449ae0eac7f2\"}]",
+  "transitions": "[{\"id\": \"c42ee413-4d47-5a44-9863-e1ffb57debf9\", \"label\": {\"nl\": \"In behandeling nemen\", \"en\": \"Start handling\"}, \"guards\": [{\"type\": \"requiredDocument\", \"documentType\": \"Uitspraak\"}], \"fromStatus\": \"4cdc0df4-3f87-597d-a150-a12c120c4333\", \"toStatus\": \"235448ad-4eda-58e3-9079-449ae0eac7f2\", \"automaticActions\": []}, {\"id\": \"04e8a5e9-c6aa-53c7-95e7-488e79d2fd4d\", \"label\": {\"nl\": \"Verbod inschrijven\", \"en\": \"Register the ban\"}, \"guards\": [{\"type\": \"requiredField\", \"field\": \"zaaknummerRechtbank\"}, {\"type\": \"requiredField\", \"field\": \"datumIngangVerbod\"}, {\"type\": \"requiredField\", \"field\": \"datumEindeVerbod\"}, {\"type\": \"requiredField\", \"field\": \"datumInschrijving\"}], \"fromStatus\": \"235448ad-4eda-58e3-9079-449ae0eac7f2\", \"toStatus\": \"f730adae-70bb-5703-b298-635fe876b901\", \"automaticActions\": []}]",
+  "caseType": "a2ff7803-8775-5c78-9050-3f4af45ec426",
+  "lifecycleStatus": "published"
+}

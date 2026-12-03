@@ -23,8 +23,8 @@
   Registered in src/registry.js as `CaseTermsTab` and wired as a `component:`
   sidebar tab on CaseDetail in src/manifest.json.
 
-  @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
-  @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
+  @spec openspec/specs/termijn-binding/spec.md
+  @spec openspec/specs/termijn-reporting/spec.md
 -->
 <template>
 	<div class="case-terms-tab" data-testid="case-terms-tab">
@@ -78,6 +78,35 @@
 						}}
 					</span>
 				</div>
+
+				<section
+					v-if="rule"
+					class="case-terms-tab__rule"
+					data-testid="case-terms-rule">
+					<h4>{{ t('dossiq', 'How the deadline is set') }}</h4>
+					<p
+						v-if="rule.window"
+						class="case-terms-tab__rule-window"
+						data-testid="case-terms-rule-window">
+						{{ rule.window }}
+					</p>
+					<ul class="case-terms-tab__rule-rows">
+						<li
+							v-for="row in rule.rows"
+							:key="row.key"
+							class="case-terms-tab__rule-row"
+							:class="{ 'case-terms-tab__rule-row--decides': row.decides }"
+							data-testid="case-terms-rule-row">
+							<span class="case-terms-tab__kind">{{ row.label }}</span>
+							<span
+								class="case-terms-tab__sentence"
+								:class="{ 'case-terms-tab__hint': row.waiting }">
+								{{ row.detail }}
+							</span>
+							<span v-if="row.note" class="case-terms-tab__hint">{{ row.note }}</span>
+						</li>
+					</ul>
+				</section>
 
 				<p
 					v-if="attention"
@@ -155,8 +184,12 @@
 </template>
 
 <script>
+import { getLanguage } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import { caseTab } from '../../../mixins/caseTab.js'
+import { loadOnMount } from '../../../mixins/loadOnMount.js'
 import { fetchCaseTerms } from '../../../services/caseTermsApi.js'
+import { deadlineRuleLines } from '../../../utils/caseDeadlineRule.js'
 import { needsAttention, termRows } from '../../../utils/caseTerms.js'
 
 export default {
@@ -165,13 +198,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	props: {
-		/** The case uuid, injected by CnObjectSidebar. */
-		objectId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [caseTab, loadOnMount],
 
 	data() {
 		return {
@@ -179,6 +206,7 @@ export default {
 			unreadable: false,
 			terms: [],
 			progress: {},
+			deadlineRule: null,
 		}
 	},
 
@@ -187,17 +215,27 @@ export default {
 		 * The clocks in reading order, each with a label, a hint and a tone.
 		 *
 		 * @return {Array} The rows to render.
-		 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+		 * @spec openspec/specs/termijn-binding/spec.md
 		 */
 		rows() {
 			return termRows(this.terms, t)
 		},
 
 		/**
+		 * The window and the rule rows, or null when the case type declares no rule.
+		 *
+		 * @return {object|null} The lines.
+		 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+		 */
+		rule() {
+			return deadlineRuleLines(this.deadlineRule, t, getLanguage())
+		},
+
+		/**
 		 * Whether any clock on this case has run out.
 		 *
 		 * @return {boolean} True when one has.
-		 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
+		 * @spec openspec/specs/termijn-reporting/spec.md
 		 */
 		attention() {
 			return needsAttention(this.progress)
@@ -207,15 +245,11 @@ export default {
 		 * A DOM id for the progress bar, so its label associates with it.
 		 *
 		 * @return {string} The id.
-		 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
+		 * @spec openspec/specs/termijn-reporting/spec.md
 		 */
 		progressId() {
 			return `case-terms-progress-${this.objectId || 'unknown'}`
 		},
-	},
-
-	async mounted() {
-		await this.load()
 	},
 
 	methods: {
@@ -223,7 +257,7 @@ export default {
 		 * Ask dossiq once, and render what came back.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
+		 * @spec openspec/specs/termijn-reporting/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -233,6 +267,7 @@ export default {
 				this.unreadable = true
 				this.terms = []
 				this.progress = {}
+				this.deadlineRule = null
 				this.loading = false
 				return
 			}
@@ -240,6 +275,7 @@ export default {
 			this.unreadable = false
 			this.terms = Array.isArray(body.terms) ? body.terms : []
 			this.progress = body.progress || {}
+			this.deadlineRule = body.rule || null
 			this.loading = false
 		},
 	},
@@ -295,6 +331,29 @@ export default {
 .case-terms-tab__progress-bar {
 	flex: 1 1 120px;
 	min-width: 120px;
+}
+
+.case-terms-tab__rule {
+	margin-bottom: 12px;
+}
+
+.case-terms-tab__rule-window {
+	font-weight: bold;
+}
+
+.case-terms-tab__rule-rows {
+	list-style: none;
+	padding: 0;
+	margin: 4px 0 0;
+}
+
+.case-terms-tab__rule-row {
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.case-terms-tab__rule-row--decides {
+	border-inline-start: 4px solid var(--color-primary-element);
 }
 
 .case-terms-tab__attention {

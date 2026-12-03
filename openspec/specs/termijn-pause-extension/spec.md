@@ -211,6 +211,24 @@ themselves.
 - **WHEN** its request is answered in full
 - **THEN** the case SHALL leave the filter
 
+### Requirement: The handler asks for missing information from the case page (REQ-AVR-05)
+
+The case page MUST offer a handler the act of asking the applicant for missing information while the case has a running term and no open aanvullingsverzoek. The form MUST collect the missing items (at least one), the recipient, the term the applicant gets within the case type's declared suspension limit, the pause reason and the rationale, and MUST send them to `POST /api/cases/{caseId}/information-request`. Before the handler sends, the form MUST say that the summary and the list of missing items go to the applicant and that the term is suspended once the letter has gone out. A refusal MUST be shown as the server's own sentence; the form MUST NOT report success on its own.
+
+#### Scenario: The handler sees what the applicant receives
+@e2e tests/e2e/handler-asks-for-missing-information.spec.ts
+
+- **GIVEN** a case with a running term and no open aanvullingsverzoek
+- **WHEN** the handler opens "Aanvulling vragen" on the case page
+- **THEN** the form says that the summary and the missing items go to the applicant, and that the term is suspended once the letter has gone out
+
+#### Scenario: A request that is already open is refused with the server's sentence
+@e2e tests/e2e/handler-asks-for-missing-information.spec.ts
+
+- **GIVEN** a case that already waits on the applicant
+- **WHEN** the handler sends the form
+- **THEN** the form shows the refusal sentence the server returned, and the case keeps its one open request
+
 ### Requirement: The declared suspension and extension lengths are enforced (REQ-TERM-066)
 
 `caseType` SHALL declare a maximum suspension length in days beside its
@@ -280,3 +298,128 @@ what was received.
 - **WHEN** the aanvulling is received
 - **THEN** the term SHALL resume
 - **AND** the record SHALL carry what was received and when
+
+### Requirement: Suspending from the case page MUST offer the case type's pause reasons
+
+When the case type declares pause reasons, the Opschorten form SHALL offer them in a picker with an Other entry, SHALL show the picked reason's legal basis under the days, and SHALL post the picked reason's key. The server SHALL store a declared key on the pause and SHALL refuse a key the case type does not declare. Without declared reasons, the form SHALL keep the free-text reason.
+
+#### Scenario: A handler picks a declared reason
+
+- **GIVEN** a case whose case type declares the pause reason "Wacht op machtiging van de verzoeker" with legal basis "Awb 4:5, hersteltermijn"
+- **WHEN** the handler opens Opschorten and picks that reason
+- **THEN** the days field shows "Awb 4:5, hersteltermijn" under it
+- **AND** Opschorten can be confirmed without free text
+- **AND** the pause is registered with that reason's key, and its name as the rationale
+
+#### Scenario: A handler writes their own reason
+
+- **GIVEN** the same case type
+- **WHEN** the handler picks Other
+- **THEN** the free-text reason shows and must be filled before Opschorten can be confirmed
+- **AND** the pause is registered with no reason key, as before
+
+#### Scenario: A case type without pause reasons
+
+- **GIVEN** a case whose case type declares no pause reasons
+- **WHEN** the handler opens Opschorten
+- **THEN** the form shows the free-text reason and the days, as before
+
+#### Scenario: An undeclared key is refused
+
+- **GIVEN** a case whose case type does not declare the key "made-up"
+- **WHEN** a client posts Opschorten with `pauseReason: "made-up"`
+- **THEN** the server answers 422 with code `pause_reason_not_declared`
+- **AND** no pause is registered
+
+### Requirement: A pause reason can carry its default days
+
+A pause reason MAY declare `defaultDays`, a positive whole number. The Opschorten form SHALL fill "Days the applicant
+is given" with it when the handler picks that reason; a reason without it, and Other, SHALL leave the days as they
+were. Zero, a negative or a non-number SHALL read as no default.
+
+#### Scenario: A reason with 28 days
+
+- **GIVEN** the case type's reason "Wacht op machtiging" declares 28 default days
+- **WHEN** the handler picks it in Opschorten
+- **THEN** the days read 28, and the handler can change them before confirming
+
+### Requirement: An expired pause SHALL resume the term by itself and tell the handler (REQ-TERM-080)
+
+When a paused term reaches the end of its pause days without an answer, the system SHALL set the
+term back to `lopend` by itself, record a `TermijnGebeurtenis` of type `hervat` that says it
+resumed because the pause ended, and send the case's handler a notification that names the case
+and the new end date. A handler who resumes the term earlier SHALL be handled as REQ-TERM-002
+describes, and no automatic resume SHALL follow.
+
+Rows: `8.10` (dossiq matrix).
+
+#### Scenario: The pause runs out
+@e2e exclude The resume runs on an engine timer fire from cron, which a browser run cannot bring forward; tests/Unit/Listener/TermTimerFiredListenerTest.php and tests/Unit/Service/TermResumedAfterExpiryTest.php drive the fire and assert the status, the hervat event and its notice.
+
+- **GIVEN** a term paused for 14 days on 1 July with no answer from the applicant
+- **WHEN** 15 July passes
+- **THEN** the term's `status` is `lopend` again and a `hervat` event says it resumed because the pause ended
+- **AND** the handler gets a notification naming the case and its new end date
+
+#### Scenario: A handler resumed earlier
+@e2e exclude The late helper fire comes from cron; tests/Unit/Listener/TermTimerFiredListenerTest.php fires it on a resumed term and asserts no second hervat event and no notice.
+
+- **GIVEN** a 14-day pause that the handler resumed after 8 days
+- **WHEN** the original pause end passes
+- **THEN** no second `hervat` event is recorded and no notification is sent
+
+### Requirement: An extension's end date is rolled and reaches the case (REQ-OTE-03)
+
+`DeadlineExtensionService` SHALL roll a requested end date with the
+Algemene termijnenwet roll (`rollTermEndFor()`, with the instance's
+definition) before it checks the declared extension period and before it
+stores `endDateCurrent`. It SHALL keep the requested date as
+`endDateBeforeRoll` on the instance. The days impact SHALL be counted to the
+rolled date. The rolled date SHALL reach the case's `deadline` (REQ-OTE-01), as
+the new end of a pause and of a resume does.
+
+#### Scenario: A Sunday sent to termijn#verleng lands on Monday
+@e2e exclude a date roll behind the verleng route; covered by tests/Unit/Service/DeadlineExtensionLimitTest.php
+
+- **GIVEN** a running term instance with `endDateCurrent` 2026-11-02
+- **WHEN** POST `/api/termijn/instances/{id}/verleng` is called with `newEinddatum` 2026-11-15, a Sunday, and a rationale
+- **THEN** the instance's `endDateCurrent` SHALL be 2026-11-16
+- **AND** `endDateBeforeRoll` SHALL be 2026-11-15
+- **AND** the case `deadline` SHALL be 2026-11-16
+
+### Requirement: An aanvullingsverzoek is a task in the resident's portal (REQ-AVR-06)
+
+When a handler asks the applicant for missing information on a case that has a `portalSubject`, dossiq MUST also raise an OpenRegister external task for that resident: performer type `external`, assignee `party:` followed by the case's `portalSubject`, the case as the task's subject, due at the end of the hersteltermijn day, with every missing item in its description. The request MUST remember the task in `portalTask`. When the request leaves `open` (answered, expired or withdrawn), dossiq MUST close the task and record why. A case without a `portalSubject` MUST raise no task. A task that cannot be raised or closed MUST NOT refuse the ask or the answer; it MUST be logged.
+
+#### Scenario: Asking puts a task on the resident's list
+
+- **GIVEN** a case with `portalSubject` `person:bsn-hash-1` and a running term
+- **WHEN** the handler asks for "Bankafschrift" and "Huurcontract" with a hersteltermijn ending 24 October 2026
+- **THEN** OpenRegister holds an active external task assigned to `party:person:bsn-hash-1` on that case, due 24 October 2026 23:59 Amsterdam time, naming both items
+- **AND** the request's `portalTask` names that task
+- @e2e exclude backend write, covered by PHPUnit `ResidentQuestionTaskTest` and `AanvullingsverzoekServiceTest::testAskingRaisesThePortalTaskAndRemembersIt`; the portal list is the live pass (task 3.1)
+
+#### Scenario: Answering closes the task
+
+- **GIVEN** an open request with a portal task
+- **WHEN** the handler records the answer
+- **THEN** the task is terminated with the reason that the request is answered, and leaves the resident's list
+- @e2e exclude backend write, covered by PHPUnit `AanvullingsverzoekServiceTest::testAWriteThatLeavesOpenClosesThePortalTask`
+
+#### Scenario: A failed task never refuses the ask
+
+- **GIVEN** OpenRegister refuses to create the task
+- **WHEN** the handler asks
+- **THEN** the letter is sent, the term is suspended, the request is written without `portalTask`, and the failure is logged
+- @e2e exclude failure path, covered by PHPUnit `ResidentQuestionTaskTest::testNoTaskIsRaisedWithoutAResidentAndAFailureNeverThrows`
+
+### Requirement: A question to a resident is a task in their portal (REQ-AVR-07)
+
+Any question dossiq puts to a resident on a case with a `portalSubject` MAY be raised as an OpenRegister external task through one generic capability: assignee `party:` followed by the portal subject, the case as subject, the caller's title, the asked items in the description, due at the end of the caller's due day. The capability MUST close the task as moot, with the caller's reason and source, when the caller says the question is settled, and MUST NOT throw: a task that cannot be raised or closed is logged. It MUST NOT carry procedure knowledge; the caller supplies the title, items, due date and source (decision 182). REQ-AVR-06 is its configuration for the aanvullingsverzoek.
+
+#### Scenario: Any caller's question becomes the resident's task
+
+- **GIVEN** a caller with a question titled "Vul uw aanvraag aan", two items and a due date, on a case with a portal subject
+- **WHEN** it raises the question
+- **THEN** OpenRegister holds one active external task for the resident with that title, both items and that due day
+- @e2e exclude backend write, covered by PHPUnit `ResidentQuestionTaskTest`

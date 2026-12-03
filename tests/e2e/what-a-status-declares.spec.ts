@@ -42,6 +42,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	seedStateMachine,
+	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 
@@ -171,9 +172,12 @@ test.describe('A status declares what it means', () => {
 			title: `${RUN_PREFIX} stuck inside a healthy term`,
 			caseType: machine.caseTypeId,
 			status: machine.statusReceived,
-			deadline: '2099-01-01',
 		})
 		const caseId = objectId(seeded)
+		// `deadline` is read-only: it mirrors the case's statutory term, so it
+		// cannot be seeded. What the term made of it before the breach is the
+		// value the breach must leave alone.
+		const before = await showObject(api, 'case', caseId)
 
 		// Backdate the entry moment rather than waiting a working day. The
 		// field is what the engine reads, so backdating it is the same input a
@@ -187,7 +191,7 @@ test.describe('A status declares what it means', () => {
 		expect(answer.body.current.dwell.maximum).toBe(1)
 		// The term is untouched: a status maximum and a beslistermijn are
 		// different clocks with different consequences.
-		expect(String(stuck.deadline ?? '')).toContain('2099-01-01')
+		expect(String(stuck.deadline ?? '')).toBe(String(before.deadline ?? ''))
 		expect(String(stuck.endDate ?? '')).toBe('')
 	})
 

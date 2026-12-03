@@ -2,6 +2,8 @@
     "components": {
         "schemas": {
             "bezwaaradviescommissie": {
+                "version": "1.0.1",
+                "searchable": false,
                 "properties": {
                     "governanceBodyId": {
                         "type": "string",

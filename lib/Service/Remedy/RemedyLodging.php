@@ -6,10 +6,10 @@
  * Registers a remedy (a bezwaar, a beroep, whatever the case type declares)
  * against the decision of a decided case, in one request: it opens a case of
  * the case type the remedy declaration names, linked to the decided case,
- * and records the objection on it through the one objection path
- * (`BezwaarCreationHook::onBezwaarCreated()`, the code
- * `bezwaarObjection#open` runs). When the record fails the new case is
- * deleted again, so no remedy case exists without its objection.
+ * and records the objection on it through the role its case type declares
+ * to contest a decision (`relations[]`, linked-case-with-a-role): the link
+ * relates the two cases and writes the role's record. When the record fails
+ * the new case is deleted again, so no remedy case exists without its objection.
  *
  * Generic (decision 182): what may be lodged, within how many days and which
  * case type it opens is the case type's `remedy` declaration. The Woo request
@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,14 +36,18 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Remedy;
 
 use DateTimeImmutable;
-use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\RemedyLodgingInterface;
+use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\CaseDateNormaliser;
-use OCA\Dossiq\Service\Bezwaar\BezwaarCreationHook;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermTimerService;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -51,10 +55,11 @@ use Throwable;
 /**
  * Opens the remedy case against a decided case and records its objection.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
  */
-class RemedyLodging {
+class RemedyLodging implements RemedyLodgingInterface {
 	use SearchesObjects;
+	use RequiresObjectService;
 
 	/**
 	 * The channels the objection schema accepts for `receivedChannel`.
@@ -64,20 +69,20 @@ class RemedyLodging {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService     $settingsService Register, schemas and OpenRegister.
-	 * @param CaseRemedy          $caseRemedy      What the decided case's case type declares.
-	 * @param BezwaarCreationHook $objections      The one path an objection is recorded through.
-	 * @param LoggerInterface     $logger          Logger.
-	 * @param CaseDateNormaliser  $dates           The one place a stored date is read.
-	 * @param TermijnTimerService|null $timerService The engine calendar bridge; without it the term ends on the counted day.
+	 * @param SettingsService          $settingsService Register, schemas and OpenRegister.
+	 * @param CaseRemedy               $caseRemedy      What the decided case's case type declares.
+	 * @param RoleLinkServiceInterface $links           Links the remedy case to the decision by its declared role.
+	 * @param LoggerInterface          $logger          Logger.
+	 * @param CaseDateNormaliser       $dates           The one place a stored date is read.
+	 * @param TermTimerService|null $timerService The engine calendar bridge; without it the term ends on the counted day.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly CaseRemedy $caseRemedy,
-		private readonly BezwaarCreationHook $objections,
+		private readonly RoleLinkServiceInterface $links,
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
-		private readonly ?TermijnTimerService $timerService = null,
+		private readonly ?TermTimerService $timerService = null,
 	) {
 	}//end __construct()
 
@@ -92,18 +97,104 @@ class RemedyLodging {
 	 * @throws RefusedException When the case has no decision or declares no remedy case type.
 	 * @throws RuntimeException When OpenRegister is unavailable or the objection cannot be recorded.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-lodged-remedy-is-judged-timely-against-the-declared-term-req-rml-002
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-lodged-remedy-is-judged-timely-against-the-declared-term-req-rml-002
 	 */
 	public function lodge(string $caseId, array $objection): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available');
-		}
+		$objectService = $this->requireObjectService();
+		[$register, $caseSchema] = $this->registerAndCaseSchema();
+		$store = ['objectService' => $objectService, 'register' => $register, 'caseSchema' => $caseSchema];
+		$decision = $this->requireDecision(store: $store, caseId: $caseId);
 
+		$this->assertComplete(objection: $objection);
+
+		$remedy = $this->requireRemedyCaseType(caseId: $caseId);
+
+		$received = ($this->dates->tryParse(value: ($objection['receivedDate'] ?? null)) ?? $this->dates->today());
+		$isTimely = $this->isTimely(decision: $decision, termDays: $remedy['termDays'], received: $received);
+		$opened = $this->openRemedyCase(store: $store, opening: ['caseId' => $caseId, 'remedy' => $remedy, 'received' => $received]);
+		$openedId = self::openedIdOf(opened: $opened);
+
+		$record = $this->recordObjection(
+			store: $store,
+			filing: [
+				'openedId' => $openedId,
+				'decision' => $decision,
+				'objection' => ['receivedDate' => $received->format('Y-m-d'), 'isTimely' => $isTimely] + $objection,
+			]
+		);
+
+		return self::lodged(record: $record, opened: $opened, isTimely: $isTimely);
+	}//end lodge()
+
+	/**
+	 * The configured register and case schema.
+	 *
+	 * @return array{0: string, 1: string} The register and the case schema.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 */
+	private function registerAndCaseSchema(): array {
 		$register = (string)$this->settingsService->getConfigValue(key: 'register');
 		$caseSchema = (string)$this->settingsService->getConfigValue(key: 'case_schema');
-		$decision = $this->latestDecision(objectService: $objectService, register: $register, caseId: $caseId);
+
+		return [$register, $caseSchema];
+	}//end registerAndCaseSchema()
+
+	/**
+	 * The id of the opened remedy case, or an exception when it has none.
+	 *
+	 * @param array<string, mixed> $opened The opened remedy case.
+	 *
+	 * @return string The id.
+	 *
+	 * @throws RuntimeException When the remedy case could not be opened.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 */
+	private static function openedIdOf(array $opened): string {
+		$openedId = (string)($opened['id'] ?? ($opened['uuid'] ?? ''));
+		if ($openedId === '') {
+			throw new RuntimeException('The remedy case could not be opened');
+		}
+
+		return $openedId;
+	}//end openedIdOf()
+
+	/**
+	 * What lodging a remedy answers.
+	 *
+	 * @param array<string, mixed> $record   The recorded objection.
+	 * @param array<string, mixed> $opened   The opened remedy case, for its id and deadline.
+	 * @param bool                 $isTimely Whether the remedy was lodged in time.
+	 *
+	 * @return array{caseId: string, objectionId: string, deadline: string, isTimely: bool}
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 */
+	private static function lodged(array $record, array $opened, bool $isTimely): array {
+		return [
+			'caseId' => self::openedIdOf(opened: $opened),
+			'objectionId' => (string)($record['id'] ?? ($record['uuid'] ?? '')),
+			'deadline' => (string)($opened['plannedEndDate'] ?? ($opened['deadline'] ?? '')),
+			'isTimely' => $isTimely,
+		];
+	}//end lodged()
+
+	/**
+	 * The latest decision of the case, refusing when there is none.
+	 *
+	 * @param array{objectService: object, register: string, caseSchema: string} $store  Where the cases and decisions live.
+	 * @param string                                                            $caseId The decided case.
+	 *
+	 * @return array<string, mixed> The decision.
+	 *
+	 * @throws RefusedException When the case has no decision.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 */
+	private function requireDecision(array $store, string $caseId): array {
+		$decision = $this->latestDecision(store: $store, caseId: $caseId);
 		if ($decision === null) {
 			throw new RefusedException(
 				rule: 'remedy-no-decision',
@@ -112,8 +203,22 @@ class RemedyLodging {
 			);
 		}
 
-		$this->assertComplete(objection: $objection);
+		return $decision;
+	}//end requireDecision()
 
+	/**
+	 * The remedy declaration of the case's type, refusing when it names no case type.
+	 *
+	 * @param string $caseId The decided case.
+	 *
+	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
+	 *         The remedy declaration.
+	 *
+	 * @throws RefusedException When the case type declares no remedy case type.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 */
+	private function requireRemedyCaseType(string $caseId): array {
 		$remedy = $this->caseRemedy->declarationOf(caseId: $caseId);
 		if ($remedy['enabled'] === false || $remedy['caseType'] === '') {
 			throw new RefusedException(
@@ -123,43 +228,80 @@ class RemedyLodging {
 			);
 		}
 
-		$received = ($this->dates->tryParse(value: ($objection['receivedDate'] ?? null)) ?? $this->dates->today());
-		$isTimely = $this->isTimely(decision: $decision, termDays: $remedy['termDays'], received: $received);
-		$decided = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $caseSchema, id: $caseId) ?? [];
+		return $remedy;
+	}//end requireRemedyCaseType()
 
-		$opened = $this->saveObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $caseSchema,
+	/**
+	 * Open the remedy case, titled after the decided case.
+	 *
+	 * @param array{objectService: object, register: string, caseSchema: string}              $store   Where the cases live.
+	 * @param array{caseId: string, remedy: array<string, mixed>, received: DateTimeImmutable} $opening The decided case, the remedy
+	 *                                                                                         declaration (its kind, for the title, and its
+	 *                                                                                         case type) and when the remedy came in.
+	 *
+	 * @return array<string, mixed> The opened case, or an empty array.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 */
+	private function openRemedyCase(array $store, array $opening): array {
+		['caseId' => $caseId, 'remedy' => $remedy, 'received' => $received] = $opening;
+		$decided = $this->findObjectAsArray(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['caseSchema'],
+			id: $caseId
+		) ?? [];
+
+		return $this->saveObjectAsArray(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['caseSchema'],
 			object: [
-				'title' => trim(ucfirst($remedy['kind']) . ': ' . (string)($decided['title'] ?? $caseId)),
-				'caseType' => $remedy['caseType'],
+				'title' => trim(ucfirst((string)$remedy['kind']) . ': ' . (string)($decided['title'] ?? $caseId)),
+				'caseType' => (string)$remedy['caseType'],
 				'startDate' => $received->format('Y-m-d'),
 			],
 		) ?? [];
-		$openedId = (string)($opened['id'] ?? ($opened['uuid'] ?? ''));
-		if ($openedId === '') {
-			throw new RuntimeException('The remedy case could not be opened');
-		}
+	}//end openRemedyCase()
 
+	/**
+	 * Record the objection on the opened case, withdrawing the case when that fails.
+	 *
+	 * @param array{objectService: object, register: string, caseSchema: string}                     $store  Where the cases live.
+	 * @param array{openedId: string, decision: array<string, mixed>, objection: array<string, mixed>} $filing The opened remedy case,
+	 *                                                                                                the contested decision and the objection payload.
+	 *
+	 * @return array<string, mixed> The recorded objection.
+	 *
+	 * @throws RuntimeException When the objection cannot be recorded, or the remedy case type
+	 *                          declares no role that contests a decision.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-against-a-decided-case-req-rml-001
+	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/tasks.md#2.2
+	 */
+	private function recordObjection(array $store, array $filing): array {
 		try {
-			$record = $this->objections->onBezwaarCreated(
-				objectionCaseId: $openedId,
-				contestedDecisionId: (string)($decision['id'] ?? ''),
-				objectionPayload: ['receivedDate' => $received->format('Y-m-d'), 'isTimely' => $isTimely] + $objection,
-			);
+			$role = $this->links->roleTo(caseId: $filing['openedId'], targetSchema: 'decision_schema');
+			if ($role === null) {
+				throw new RuntimeException('The remedy case type declares no role that contests a decision.');
+			}
+
+			$record = $this->links->link(
+				caseId: $filing['openedId'],
+				role: $role,
+				targetId: (string)($filing['decision']['id'] ?? ''),
+				payload: $filing['objection'],
+			)['record'];
+			if ($record === null) {
+				throw new RuntimeException('The role that contests a decision opens no objection record.');
+			}
 		} catch (Throwable $e) {
-			$this->withdrawOpened(objectService: $objectService, register: $register, schema: $caseSchema, caseId: $openedId);
+			$this->withdrawOpened(store: $store, caseId: $filing['openedId']);
 			throw new RuntimeException($e->getMessage(), 0, $e);
 		}
 
-		return [
-			'caseId' => $openedId,
-			'objectionId' => (string)($record['id'] ?? ($record['uuid'] ?? '')),
-			'deadline' => (string)($opened['plannedEndDate'] ?? ($opened['deadline'] ?? '')),
-			'isTimely' => $isTimely,
-		];
-	}//end lodge()
+		return $record;
+	}//end recordObjection()
 
 	/**
 	 * Whether the remedy came in within the declared term.
@@ -175,7 +317,7 @@ class RemedyLodging {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-lodged-remedy-is-judged-timely-against-the-declared-term-req-rml-002
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-lodged-remedy-is-judged-timely-against-the-declared-term-req-rml-002
 	 */
 	public function isTimely(array $decision, int $termDays, DateTimeImmutable $received): bool {
 		$madeKnown = null;
@@ -230,21 +372,20 @@ class RemedyLodging {
 	/**
 	 * The case's most recent decision, or null.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param string $register      The dossiq register.
-	 * @param string $caseId        The decided case.
+	 * @param array{objectService: object, register: string, caseSchema: string} $store  Where the decisions live.
+	 * @param string                                                            $caseId The decided case.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function latestDecision(object $objectService, string $register, string $caseId): ?array {
+	private function latestDecision(array $store, string $caseId): ?array {
 		$schema = (string)$this->settingsService->getConfigValue(key: 'decision_schema');
-		if ($schema === '' || $register === '') {
+		if ($schema === '' || $store['register'] === '') {
 			return null;
 		}
 
 		$decisions = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
+			objectService: $store['objectService'],
+			register: $store['register'],
 			schema: $schema,
 			filters: ['case' => $caseId, '_limit' => 50],
 		);
@@ -259,20 +400,20 @@ class RemedyLodging {
 	/**
 	 * Delete the remedy case again after its objection failed.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param string $register      The dossiq register.
-	 * @param string $schema        The case schema.
-	 * @param string $caseId        The case just opened.
+	 * @param array{objectService: object, register: string, caseSchema: string} $store  Where the cases live.
+	 * @param string                                                            $caseId The case just opened.
 	 *
 	 * @return void
 	 */
-	private function withdrawOpened(object $objectService, string $register, string $schema, string $caseId): void {
+	private function withdrawOpened(array $store, string $caseId): void {
 		try {
-			$objectService->deleteObject(uuid: $caseId, register: $register, schema: $schema);
+			$store['objectService']->deleteObject(
+				new ObjectDeletion(uuid: $caseId, target: new ObjectFindTarget(register: $store['register'], schema: $store['caseSchema']))
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'A remedy case whose objection failed could not be deleted again',
-				['app' => Application::APP_ID, 'caseId' => $caseId, 'error' => $e->getMessage()],
+				['app' => AppIdentity::APP_ID, 'caseId' => $caseId, 'error' => $e->getMessage()],
 			);
 		}
 	}//end withdrawOpened()

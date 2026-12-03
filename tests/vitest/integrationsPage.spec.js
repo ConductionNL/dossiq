@@ -132,6 +132,32 @@ describe('the Integrations page', () => {
 		expect(nl['Add integration']).toBeTruthy()
 		expect(nl['Add integration']).not.toBe('Add integration')
 	})
+
+	// public-api-access-with-keys-and-certificates 3.1: keys are issued on
+	// OpenRegister's screen, dossiq links there and issues none itself.
+	it("links Manage API keys to OpenRegister's Consumers screen through a registered handler", () => {
+		const keys = (page.config.headerActions ?? []).find(
+			(a) => a.id === 'manage-api-keys',
+		)
+		expect(keys).toBeDefined()
+		expect(keys.label).toBe('Manage API keys')
+		expect(keys.handler).toBe('openOpenRegisterConsumers')
+		expect(integriqSource).toContain('export function openOpenRegisterConsumers(')
+		// History mode in OpenRegister: a path, not a `#/` fragment.
+		expect(integriqSource).toContain("'/apps/openregister/consumers'")
+		expect(registrySource).toMatch(
+			/\n\topenOpenRegisterConsumers: \{\n\t\tkind: 'handler',\n\t\thandler: openOpenRegisterConsumers,\n/,
+		)
+		expect(iconsSource).toContain(`\n\t${keys.icon},`)
+		expect(en['Manage API keys']).toBe('Manage API keys')
+		expect(nl['Manage API keys']).toBe('API-sleutels beheren')
+	})
+
+	it('offers no second place to issue keys', () => {
+		const ids = (page.config.headerActions ?? []).map((a) => a.id)
+		expect(ids).toEqual(['add-integration', 'manage-api-keys'])
+		expect(page.config.showAdd).toBe(false)
+	})
 })
 
 describe('the Integrations menu entry', () => {
@@ -170,7 +196,7 @@ describe('the connection declaration', () => {
 		expect(declaration.app).toBe('dossiq')
 	})
 
-	it('keeps the twelve keys the page used, in placement order', () => {
+	it('keeps the keys the page used, Kadaster added after BRP, in placement order', () => {
 		expect(connections.map((c) => c.key)).toEqual([
 			'zgw',
 			'stuf',
@@ -180,10 +206,13 @@ describe('the connection declaration', () => {
 			'store',
 			'financial',
 			'brp',
+			'kadaster',
 			'kvk',
 			'pdok',
 			'berichtenbox',
 			'templates',
+			'smartdocuments',
+			'xential',
 		])
 		const orders = connections.map((c) => c.order)
 		expect([...orders].sort((a, b) => a - b)).toEqual(orders)
@@ -251,7 +280,7 @@ describe('the connection declaration', () => {
 		// so only the mock class itself reads Simulated; dossiq reports the
 		// rest (IntegrationStatusService::recordTemplates()).
 		expect(byKey.templates.adapter.simulatedValues).toEqual([
-			'OCA\\Dossiq\\Service\\Beschikking\\MockTemplateEngineAdapter',
+			'OCA\\Dossiq\\Service\\DecisionDocument\\MockTemplateEngineAdapter',
 		])
 		expect(connections.some((c) => 'reportedOnly' in c)).toBe(false)
 	})
@@ -273,11 +302,11 @@ describe('the connection declaration', () => {
 
 	it('links only to an anchor AdminRoot.vue actually carries', () => {
 		const linked = connections.filter((c) => c.settingsUrl !== undefined)
-		expect(linked).toHaveLength(7)
+		expect(linked).toHaveLength(8)
 		for (const connection of linked) {
 			const anchor = connection.settingsUrl.split('#')[1]
 			expect(
-				connection.settingsUrl.startsWith('/settings/admin/dossiq#'),
+				connection.settingsUrl.startsWith('/settings/admin/dossiq?tab='),
 			).toBe(true)
 			expect(adminRoot).toContain(`id="${anchor}"`)
 		}

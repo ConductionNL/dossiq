@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * A rule refused a write, or could not be evaluated (REQ-QG-CRN-2).
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 class RefusedException extends RuntimeException {
 	/**
@@ -128,31 +128,11 @@ class RefusedException extends RuntimeException {
 	}//end __construct()
 
 	/**
-	 * A rule that could not be evaluated, so the answer is neither yes nor no.
-	 *
-	 * @param string         $rule     Kebab-case rule slug.
-	 * @param string         $sentence Static, user-facing sentence.
-	 * @param Throwable|null $previous The failure underneath.
-	 *
-	 * @return self A 503-carrying refusal.
-	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
-	 */
-	public static function indeterminate(string $rule, string $sentence, ?Throwable $previous = null): self {
-		return new self(
-			rule: $rule,
-			sentence: $sentence,
-			status: self::STATUS_INDETERMINATE,
-			previous: $previous,
-		);
-	}//end indeterminate()
-
-	/**
 	 * The rule that refused, as a kebab-case slug.
 	 *
 	 * @return string The slug for the response's `error` field.
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function getRule(): string {
 		return $this->rule;
@@ -167,7 +147,7 @@ class RefusedException extends RuntimeException {
 	 *
 	 * @return string The static sentence.
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function getSentence(): string {
 		return $this->sentence;
@@ -178,7 +158,7 @@ class RefusedException extends RuntimeException {
 	 *
 	 * @return int The status code.
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function getStatus(): int {
 		return $this->status;

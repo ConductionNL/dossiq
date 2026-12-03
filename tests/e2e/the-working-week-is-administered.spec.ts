@@ -44,11 +44,15 @@ const APP_API = `/index.php/apps/${REGISTER}`
 /** Monday, and the Wednesday of that week is 5 May. */
 const RECEIVED = '2027-05-03'
 
-/** Five working days on, with 5 May worked. */
-const ADMINISTERED_DEADLINE = '2027-05-10'
+/**
+ * Five working days on, with 5 May worked: 4, 5, 7, 10 and 11 May. Thursday
+ * 6 May 2027 is Ascension Day (Easter is 28 March 2027), a closure on every
+ * Dutch calendar, so the fifth working day is Tuesday 11 May.
+ */
+const ADMINISTERED_DEADLINE = '2027-05-11'
 
-/** Five working days on, with 5 May treated as a closure. */
-const BUILT_IN_DEADLINE = '2027-05-11'
+/** Five working days on, with 5 May treated as a closure too: 4, 7, 10, 11 and 12 May. */
+const BUILT_IN_DEADLINE = '2027-05-12'
 
 test.describe('The working week is the administered one', () => {
 	test.setTimeout(180_000)
@@ -74,7 +78,7 @@ test.describe('The working week is the administered one', () => {
 				'Content-Type': 'application/json',
 			},
 			data: {
-				complainant: 'admin',
+				complainant: { name: 'admin' },
 				subject: `${RUN_PREFIX} werkweek`,
 				summary: `${RUN_PREFIX} werkweek`,
 				description:

@@ -194,6 +194,50 @@ class InspectionAnswers {
 	}//end evidence()
 
 	/**
+	 * The photos as the file references OpenRegister's completion takes.
+	 *
+	 * TaskAnswerPayload's evidence is a list of stored file references, one
+	 * array each, in the `{file}` shape the inspection panel already reads.
+	 *
+	 * @param array<int, array<string, mixed>> $answers The answers.
+	 *
+	 * @return array<int, array<string, mixed>> One `{file}` per photo.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function evidenceReferences(array $answers): array {
+		return array_map(static fn (string $id): array => ['file' => $id], $this->evidence(answers: $answers));
+	}//end evidenceReferences()
+
+	/**
+	 * The answers as the response map OpenRegister's completion takes, keyed by item id.
+	 *
+	 * Every answer names its item ({@see answer()} drops one that does not),
+	 * so the key is the item; a repeated item keeps both, the later one under
+	 * its position. The order stays the order of the run, which is how the
+	 * panel reads them back (array_values).
+	 *
+	 * @param array<int, array<string, mixed>> $answers The answers.
+	 *
+	 * @return array<string, mixed> The answers by item id.
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function responsesByItem(array $answers): array {
+		$byItem = [];
+		foreach ($answers as $position => $answer) {
+			$key = (string)($answer['itemId'] ?? '');
+			if ($key === '' || array_key_exists($key, $byItem) === true) {
+				$key = $key . '#' . $position;
+			}
+
+			$byItem[$key] = $answer;
+		}
+
+		return $byItem;
+	}//end responsesByItem()
+
+	/**
 	 * An answer in the panel's words (`result` pass, fail, nvt).
 	 *
 	 * @param array<string, mixed> $answer The stored answer.

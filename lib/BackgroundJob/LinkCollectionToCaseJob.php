@@ -25,17 +25,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\BackgroundJob;
 
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Intake\CollectionCaseLinks;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
-use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Links one dossier to one case, once.
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
  */
 class LinkCollectionToCaseJob extends QueuedJob {
 
@@ -53,7 +53,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory             $time            The time factory.
-	 * @param SettingsService          $settingsService Register, schemas and OpenRegister.
+	 * @param SettingsServiceInterface          $settingsService Register, schemas and OpenRegister.
 	 * @param IURLGenerator            $urlGenerator    Makes the publication links absolute.
 	 * @param IJobList                 $jobList         The job list, to queue the argument again.
 	 * @param LoggerInterface          $logger          The logger.
@@ -61,7 +61,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
@@ -77,7 +77,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
 	protected function run($argument): void {
 		try {
@@ -96,7 +96,7 @@ class LinkCollectionToCaseJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/woo-request-intake/spec.md#requirement-the-dossier-is-linked-to-the-case-after-the-case-is-answered-req-psm-002
 	 */
 	public function link(array $argument): void {
 		$register     = (string)($argument['register'] ?? '');

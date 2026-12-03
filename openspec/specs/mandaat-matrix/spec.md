@@ -6,7 +6,9 @@ status-note: Reverse-synced 2026-06-13 from an archived fully-implemented change
 
 ## Purpose
 Provides a mandate matrix that decides, in real time, whether a user is authorized to take a given case decision, resolving their current role, evaluating the applicable mandate's conditions (including spending plafonds, waarnemer substitution, subdelegation rules, and conflict of interest) via an ABAC policy engine. Insufficient authority is blocked and escalated to the next-higher mandaathouder for approval or rejection, every authorized decision is captured in an immutable write-once MandaatGebruik audit log against the effective-dated mandate version, and the capability includes decidesk import of mandate besluiten, an admin panel, and a user-facing bevoegdheden view.
+
 ## Requirements
+
 ### Requirement: Mandate-Matrix Schemas Are Registered
 
 The system SHALL register six OpenRegister schemas — `MandateringsBesluit`, `Mandaat`,
@@ -307,15 +309,47 @@ authorization SHALL use that version.
 ### Requirement: Conflict of Interest Detection
 
 The `ConflictOfInterestService` SHALL detect when a decision-maker is related to the applicant and
-SHALL block such decisions, supporting both automatic BRP detection and manual registration.
+SHALL block such decisions. It SHALL read the decision-maker's partner, parents and children from
+the population register through integriq, reached by class name at runtime, and SHALL hold no
+registry client of its own. The answer of the check SHALL say what the relation step did:
+
+- When the read answers and names the applicant, the check SHALL return a conflict whose reason is
+  the relation (`partner`, `parent` or `child`).
+- When the read answers and does not name the applicant, the check SHALL return no conflict with
+  `relationCheck: checked`.
+- When the read is not there to be asked (integriq is not installed, integriq has no relation read,
+  or integriq's BRP source does not allow relation fields), the check SHALL return no conflict with
+  `relationCheck: not-available` and the reason. It SHALL NOT return an answer that reads like a
+  relation step that ran.
+- When the read is allowed and gives no answer, the check SHALL return a conflict with the reason
+  `relatie_onbepaald`.
+
+`isAuthorized()` SHALL carry `relationCheck` and its reason on every verdict it gives after the
+check. No burgerservicenummer SHALL be logged, and numbers SHALL be compared as hashes.
 
 #### Scenario: Automatic BRP conflict blocks the decision
 
 - GIVEN a zaak whose applicant BSN is related (e.g. spouse) to the deciding user
+- AND integriq's BRP source allows relation fields
 - WHEN the user attempts a decision on this zaak
-- THEN `checkConflict(userId, zaakId)` SHALL return `{conflict: true}`
+- THEN `checkConflict(userId, zaakId)` SHALL return `{conflict: true}` with the relation as reason
 - AND `isAuthorized()` SHALL return `{authorized: false, reden: "belangenconflict"}`
 - AND an escalation to a different role holder SHALL be triggered
+
+#### Scenario: Without integriq the relation step says so
+
+- GIVEN an instance without integriq, or with a BRP source that does not allow relation fields
+- WHEN the user attempts a decision on a zaak with a natural-person applicant
+- THEN `checkConflict()` SHALL return `{conflict: false, relationCheck: "not-available"}` with the reason
+- AND `isAuthorized()` SHALL carry `relationCheck: "not-available"` on its verdict
+- AND no request SHALL be made to the population register
+
+#### Scenario: A registry that does not answer blocks
+
+- GIVEN integriq's BRP source allows relation fields
+- AND the registry refuses, fails or answers without the person
+- WHEN the user attempts a decision on this zaak
+- THEN `checkConflict()` SHALL return `{conflict: true, reason: "relatie_onbepaald"}`
 
 #### Scenario: Manual conflict registration blocks the decision
 
@@ -436,4 +470,3 @@ the mandate-matrix operations.
 - WHEN it is reviewed
 - THEN it SHALL describe the decidesk import workflow, role-hierarchy setup, waarnemer assignment,
   and troubleshooting for missing roles and validation errors
-

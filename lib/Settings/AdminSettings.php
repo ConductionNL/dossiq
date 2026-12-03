@@ -24,11 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Settings;
 
-use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\ProvisionAssignedGroupsInterface;
 use OCA\Dossiq\Prerequisites;
-use OCA\Dossiq\Service\Settings\MenuStructure;
-use OCA\Dossiq\Service\Queue\QueueUrgencySettings;
-use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Access\RoleActs;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -46,20 +45,44 @@ use OCP\Settings\IDelegatedSettings;
  */
 class AdminSettings implements IDelegatedSettings {
 	/**
+	 * The shared mailbox keys of the Mail tab a delegated admin may manage.
+	 *
+	 * @var string[]
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 */
+	private const MAIL_TAB_KEYS = [
+		'email_mail_account_id',
+		'email_imap_folder',
+		'email_intake_blocklist',
+		'email_intake_junk_rules',
+		'email_intake_role',
+		'email_transport',
+		'email_poll_interval',
+		'email_poll_batch_size',
+		'email_fallback_case_type',
+		'email_from_address',
+		'email_from_name',
+		'email_recipient_allowlist',
+		'email_case_matching_enabled',
+		'email_case_matching_pattern',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager The app manager.
-	 * @param IInitialState $initialState The initial state service.
-	 * @param SettingsService $settingsService Reads the stored config values.
-	 * @param QueueUrgencySettings $queueUrgency The queue thresholds and weights.
-	 * @param ServerVersion        $serverVersion The Nextcloud this instance runs.
+	 * @param IAppManager             $appManager    The app manager.
+	 * @param IInitialState           $initialState  The initial state service.
+	 * @param ServerVersion           $serverVersion The Nextcloud this instance runs.
+	 * @param AdminTabState           $tabState      The stored settings each tab reads.
+	 * @param AdminSettingsReads|null $reads         The page's settings reads, answered in this request.
 	 */
 	public function __construct(
 		private IAppManager $appManager,
 		private IInitialState $initialState,
-		private SettingsService $settingsService,
-		private QueueUrgencySettings $queueUrgency,
 		private ServerVersion $serverVersion,
+		private AdminTabState $tabState,
+		private ?AdminSettingsReads $reads=null,
 	) {
 	}//end __construct()
 
@@ -77,10 +100,48 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/changes/vth-cases-run-end-to-end
 	 */
 	public function getForm(): TemplateResponse {
-		$version = $this->appManager->getAppVersion(appId: Application::APP_ID);
+		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
 
+		$this->provideInstanceState(version: $version);
+		$this->tabState->provide(initialState: $this->initialState);
+		$this->provideSettingsReads();
+
+		return new TemplateResponse(
+			AppIdentity::APP_ID,
+			'settings/admin',
+			[]
+		);
+	}//end getForm()
+
+	/**
+	 * Provide the answers of the settings reads the page sends at load, so it
+	 * seeds its sections with them instead of starting a burst of GETs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 */
+	private function provideSettingsReads(): void {
+		if ($this->reads === null) {
+			return;
+		}
+
+		$this->initialState->provideInitialState('settingsReads', $this->reads->answers());
+	}//end provideSettingsReads()
+
+	/**
+	 * Provide the version, the prerequisites and the sibling apps this instance has.
+	 *
+	 * @param string $version The app version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function provideInstanceState(string $version): void {
 		$this->initialState->provideInitialState('version', $version);
 		// What this instance actually has, read at page load and never cached.
 		// A cached answer is exactly the wrong thing to show somebody who has
@@ -92,86 +153,27 @@ class AdminSettings implements IDelegatedSettings {
 				nextcloudMajor: $this->serverVersion->getMajorVersion()
 			)
 		);
+		// The apps whose records the admin tables list (integriq's connection
+		// registry and DSO mappings, shillinq's fee schedules), so a missing
+		// app reads as missing rather than as an empty table.
 		$this->initialState->provideInitialState(
-			'consultationSettings',
-			$this->consultationSettings()
+			'ownerApps',
+			[
+				'integriq' => $this->appManager->isInstalled(appId: 'integriq'),
+				'shillinq' => $this->appManager->isInstalled(appId: 'shillinq'),
+			]
 		);
+		// The siblings named by product name, with the app id each was found under.
 		$this->initialState->provideInitialState(
-			'mandaatSettings',
-			$this->mandateSettings()
+			'dependencyApps',
+			(new DependencyApps())->read(appManager: $this->appManager)
 		);
-		// What the queue scores with now, already normalised, so a stored
-		// value out of bounds shows as the number the queue actually uses.
+		// What each provisioned role allows (REQ-CRS-14), in provisioning order.
 		$this->initialState->provideInitialState(
-			'queueUrgencySettings',
-			$this->queueUrgency->profile()->toArray()
+			'roleActs',
+			(new RoleActs())->table(groups: ProvisionAssignedGroupsInterface::ASSIGNED_GROUPS)
 		);
-		// The structure tab reads what is stored now, already normalised, so a
-		// mistyped stored value shows as the simple structure it behaves as.
-		$this->initialState->provideInitialState(
-			MenuStructure::KEY,
-			(new MenuStructure())->normalise(stored: $this->settingsService->getConfigValue(MenuStructure::KEY, ''))
-		);
-
-		return new TemplateResponse(
-			Application::APP_ID,
-			'settings/admin',
-			[]
-		);
-	}//end getForm()
-
-	/**
-	 * Build the consultation tab's initial state.
-	 *
-	 * Unset keys fall back to the same defaults the Vue component declares, so
-	 * a fresh instance renders identically to before this was wired up.
-	 *
-	 * @return array<string, mixed> The consultation settings.
-	 */
-	private function consultationSettings(): array {
-		return [
-			'defaultDeadlineDays' => (int)$this->settingsService->getConfigValue(
-				'consultation_default_deadline_days',
-				'28'
-			),
-			'warningOffsetDays' => (int)$this->settingsService->getConfigValue(
-				'consultation_warning_offset_days',
-				'5'
-			),
-			'externalResponseUrl' => $this->settingsService->getConfigValue(
-				'consultation_external_response_url',
-				''
-			),
-			'bottleneckThreshold' => (float)$this->settingsService->getConfigValue(
-				'consultation_bottleneck_threshold',
-				'0.2'
-			),
-			'writable' => true,
-		];
-	}//end consultationSettings()
-
-	/**
-	 * Build the mandate-matrix tab's initial state.
-	 *
-	 * @return array<string, mixed> The mandate matrix settings.
-	 */
-	private function mandateSettings(): array {
-		return [
-			'decideskConnection' => $this->settingsService->getConfigValue(
-				'mandaat_decidesk_connection',
-				'decidesk-default'
-			),
-			'defaultExtensionDays' => (int)$this->settingsService->getConfigValue(
-				'mandaat_default_extension_days',
-				'14'
-			),
-			'autoFinalizeApproved' => $this->settingsService->getConfigValue(
-				'mandaat_auto_finalize_approved',
-				''
-			) === '1',
-			'writable' => true,
-		];
-	}//end mandaatSettings()
+	}//end provideInstanceState()
 
 	/**
 	 * Get the section ID this settings page belongs to.
@@ -209,15 +211,15 @@ class AdminSettings implements IDelegatedSettings {
 	/**
 	 * App config keys an authorized (delegated) admin may manage.
 	 *
-	 * Returned as a map of appId => list of allowed config keys. Dossiq
-	 * exposes no delegatable sub-keys yet, so this is intentionally empty;
-	 * the attribute still scopes the endpoint to full admins.
+	 * Returned as a map of appId => list of allowed config keys: the shared
+	 * mailbox keys of the Mail tab, which a separate, empty EmailSettings panel
+	 * used to delegate before the page became one delegated panel.
 	 *
 	 * @return array<string,string[]> Map of appId to allowed config keys.
 	 *
-	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
 	public function getAuthorizedAppConfig(): array {
-		return [];
+		return [AppIdentity::APP_ID => self::MAIL_TAB_KEYS];
 	}//end getAuthorizedAppConfig()
 }//end class

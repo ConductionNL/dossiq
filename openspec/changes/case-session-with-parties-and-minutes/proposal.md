@@ -2,7 +2,7 @@
 
 ## Why
 
-ADR-118 (decisions 182, 184, 185) says a procedure is configuration and code is generic. Eight dossiq classes run one kind of session for one procedure: `Bezwaar\HearingService`, `HearingSchedulePlanner`, `HearingMinutesRecorder`, `HearingService`, `HearingCalendarService`, `ComplaintHearingController`, `BezwaarHearingController` and `BezwaarHearingScheduledListener`. Each hard-codes who is invited, the seven-day inspection floor of Awb art. 7:4, the waiver of art. 7:3, the minutes of art. 7:7, a one-hour attendance window and the status names.
+ADR-118 (decisions 182, 184, 185) says a procedure is configuration and code is generic. Eight dossiq classes run one kind of session for one procedure: `Bezwaar\HearingService`, `HearingSchedulePlanner`, `HearingMinutesRecorder`, `HearingService`, `HearingCalendarService`, `ComplaintHearingController`, `BezwaarHearingController` and `ObjectionHearingScheduledListener`. Each hard-codes who is invited, the seven-day inspection floor of Awb art. 7:4, the waiver of art. 7:3, the minutes of art. 7:7, a one-hour attendance window and the status names.
 
 Decision 191 (Ruben, 11 Oct, refactor Q11) settles where the generic version lives: sessions with parties and minutes stay in dossiq, configured per case type through `caseType.sessions[]`. They show in Calendar through OpenRegister's schema calendar configuration, which retires `HearingCalendarService`. They open as decidiq meetings once decidiq's `meeting` carries subject fields (`subjectRegister`, `subjectSchema`, `subjectId`; separate decidiq PR).
 
@@ -18,7 +18,7 @@ The procedure classes do not move in this change. They move when the bezwaar pac
 
 ## Not in this change
 
-- The Awb-tagged audit entries the bezwaar classes write (`BezwaarAuditTrail`). OpenRegister's trail records every save of a session; whether the bezwaar package needs the tagged entries on top is decided with C14 (bezwaar audit onto the OpenRegister trail).
+- The Awb-tagged audit entries the bezwaar classes write (`ObjectionAuditTrail`). OpenRegister's trail records every save of a session; whether the bezwaar package needs the tagged entries on top is decided with C14 (bezwaar audit onto the OpenRegister trail).
 - A default session planned when a case opens (`seedDefaultHearing`). That becomes a flow event with C24.
 - An HTTP surface. The moves reuse the existing controllers' routes and guards.
 

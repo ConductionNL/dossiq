@@ -43,6 +43,7 @@ import {
 	STORAGE_STATE,
 	storageStatePath,
 } from './helpers/auth.ts'
+import { openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	getRequestToken,
@@ -52,6 +53,7 @@ import {
 	seedStateMachine,
 	updateObject,
 } from './helpers/fixtures.ts'
+import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /** The register cases live in. */
 const REGISTER = 'dossiq'
@@ -64,6 +66,9 @@ const RESTRICTED_GROUP = 'behandelaars'
 
 /** The group that keeps them. */
 const HOLDING_GROUP = 'dossiq-quality'
+
+/** The group every dossiq employee is in; the register reads only for it. */
+const STAFF_GROUP = 'dossiq-medewerkers'
 
 /** The account in the restricted group. */
 const HANDLER = 'e2e-fieldrules-handler'
@@ -202,6 +207,14 @@ test.describe('field rules per role', () => {
 		await ensureUser(provisioning, '', OFFICER, PASSWORD)
 		await ensureMembership(provisioning, RESTRICTED_GROUP, HANDLER)
 		await ensureMembership(provisioning, HOLDING_GROUP, OFFICER)
+		// Both are dossiq staff, as every handler and officer on a real instance
+		// is. The register grants read to `dossiq-medewerkers` only, and a schema
+		// without a block of its own (the case type) falls back to it, so
+		// without this the access tab cannot read the case type the rules are
+		// declared on and lists none of them. The case itself is still decided
+		// by its own block: this widens neither account's read of the case.
+		await ensureMembership(provisioning, STAFF_GROUP, HANDLER)
+		await ensureMembership(provisioning, STAFF_GROUP, OFFICER)
 		await provisioning.dispose()
 
 		// 🔴 A CASE TYPE OF ITS OWN, AND IT HAS TO BE PUBLISHED. `ensureCaseType`
@@ -214,6 +227,24 @@ test.describe('field rules per role', () => {
 		await updateObject(adminApi, adminToken, 'caseType', machine.caseTypeId, {
 			initialStatus: machine.statusReceived,
 			fieldRoleRules: FIELD_ROLE_RULES,
+			// 🔴 BOTH ACCOUNTS MUST REACH THE CASE BEFORE A FIELD RULE CAN BE
+			// SEEN. The case schema grants read and update per handling team
+			// (CaseTeamAccessRules: `{group, match: {caseType: {$in}}}`), and a
+			// fresh case type has no team, so without this block both accounts
+			// read the case as 404: the whole object refused by the case rule,
+			// which reads like a field rule hiding too much and is neither.
+			handling: { teams: [RESTRICTED_GROUP, HOLDING_GROUP] },
+			// What publishing asks of every case type
+			// (PublicationChecks::REQUIRED_FIELDS), as in
+			// case-types-declare-field-rules.spec.ts. The state machine seeds a
+			// lifecycle, not the catalogue fields.
+			purpose: 'Een vergunning beoordelen.',
+			trigger: 'Aanvraag van een inwoner.',
+			subject: 'Vergunning',
+			processingDeadline: 'P56D',
+			origin: 'aanvragen',
+			confidentiality: 'openbaar',
+			responsibleUnit: 'Team Vergunningen',
 		})
 
 		const published = await adminApi.post(
@@ -236,7 +267,7 @@ test.describe('field rules per role', () => {
 			title: `${RUN_PREFIX} Zaak met veldregels`,
 			caseType: machine.caseTypeId,
 			status: machine.statusReceived,
-			[HIDDEN_FIELD]: 7,
+			[HIDDEN_FIELD]: 0.7,
 			[READ_ONLY_FIELD]: 'intern',
 		})
 		caseId = objectId(seeded)
@@ -273,7 +304,10 @@ test.describe('field rules per role', () => {
 		const api = handlerApi as APIRequestContext
 		const token = await getRequestToken(api)
 
-		const refused = await api.put(
+		// PATCH, not PUT: a PUT is the whole object, so a body of one field is
+		// refused by schema validation (400, `caseType` and `title` missing)
+		// before any rule is asked, for both accounts alike.
+		const refused = await api.patch(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/${SCHEMA}/${caseId}`,
 			{
 				headers: { requesttoken: token },
@@ -281,7 +315,12 @@ test.describe('field rules per role', () => {
 			},
 		)
 
-		expect(refused.status()).toBe(422)
+		// The requirement asks for a refusal that names the field, not for a
+		// status. OpenRegister refuses a property the caller may not modify with
+		// 403 "You are not authorized to modify the following properties: ...";
+		// a lifecycle field rule may answer 422. Either is the refusal; a 2xx
+		// or a refusal for another reason is not.
+		expect([403, 422]).toContain(refused.status())
 		expect(await refused.text()).toContain(READ_ONLY_FIELD)
 	})
 
@@ -289,7 +328,7 @@ test.describe('field rules per role', () => {
 		const api = officerApi as APIRequestContext
 		const token = await getRequestToken(api)
 
-		const allowed = await api.put(
+		const allowed = await api.patch(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/${SCHEMA}/${caseId}`,
 			{
 				headers: { requesttoken: token },
@@ -314,8 +353,13 @@ test.describe('field rules per role', () => {
 		})
 		const page = await context.newPage()
 
-		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`)
-		await page.getByRole('tab', { name: /access|toegang/i }).click()
+		// Access is a SIDEBAR tab of the case page (manifest CaseDetail
+		// sidebar `access`), not one of the body tabs, so the sidebar opens
+		// first.
+		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		const sidebar = await openCaseSidebar(page)
+		await sidebar.getByRole('tab', { name: /^(Access|Toegang)$/ }).click()
 
 		const fields = page.locator('.case-access-tab__fields')
 		await expect(fields).toContainText(HIDDEN_FIELD)

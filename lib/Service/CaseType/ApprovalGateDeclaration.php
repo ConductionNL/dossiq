@@ -35,17 +35,19 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseType;
 
+use OCA\Dossiq\Service\Support\RowList;
+
 /**
  * Reads the approval gates a case type declares, and the references a case carries.
  *
- * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
 final class ApprovalGateDeclaration {
 
@@ -64,12 +66,6 @@ final class ApprovalGateDeclaration {
 	public const REFERENCES = 'approvalRefs';
 
 	/**
-	 * Private constructor: this is a reader over two arrays, not an object.
-	 */
-	private function __construct() {
-	}//end __construct()
-
-	/**
 	 * The gates a case type declares, normalised and in declared order.
 	 *
 	 * A gate naming no act gates nothing, and an act nobody can invoke is not a
@@ -82,14 +78,14 @@ final class ApprovalGateDeclaration {
 	 *
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 *
-	 * @return array<int, array{act: string, decisionType: string, label: string}> The active gates.
+	 * @return array<int, array{act: string, decisionType: string, label: string, governanceBody: string}> The active gates.
 	 *
-	 * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
-	public static function declaredOn(array $caseType): array {
+	public function declaredOn(array $caseType): array {
 		$gates = [];
 
-		foreach (self::rowsOf(value: ($caseType[self::DECLARATION] ?? [])) as $row) {
+		foreach ($this->rowsOf(value: ($caseType[self::DECLARATION] ?? [])) as $row) {
 			$act = trim((string)($row['act'] ?? ''));
 			if ($act === '' || ($row['enabled'] ?? true) === false) {
 				continue;
@@ -105,6 +101,7 @@ final class ApprovalGateDeclaration {
 				'act' => $act,
 				'decisionType' => $decisionType,
 				'label' => $label,
+				'governanceBody' => trim((string)($row['governanceBody'] ?? '')),
 			];
 		}//end foreach
 
@@ -121,17 +118,17 @@ final class ApprovalGateDeclaration {
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 * @param string               $act      The act being asked about.
 	 *
-	 * @return array{act: string, decisionType: string, label: string}|array{} The gate, or [].
+	 * @return array{act: string, decisionType: string, label: string, governanceBody: string}|array{} The gate, or [].
 	 *
-	 * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
-	public static function gateFor(array $caseType, string $act): array {
+	public function gateFor(array $caseType, string $act): array {
 		$act = trim($act);
 		if ($act === '') {
 			return [];
 		}
 
-		foreach (self::declaredOn(caseType: $caseType) as $gate) {
+		foreach ($this->declaredOn(caseType: $caseType) as $gate) {
 			if ($gate['act'] === $act) {
 				return $gate;
 			}
@@ -153,15 +150,15 @@ final class ApprovalGateDeclaration {
 	 *
 	 * @return string The decidiq decision id, or '' when none is recorded.
 	 *
-	 * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
-	public static function referenceFor(array $case, string $act): string {
+	public function referenceFor(array $case, string $act): string {
 		$act = trim($act);
 		if ($act === '') {
 			return '';
 		}
 
-		foreach (self::rowsOf(value: ($case[self::REFERENCES] ?? [])) as $row) {
+		foreach ($this->rowsOf(value: ($case[self::REFERENCES] ?? [])) as $row) {
 			if (trim((string)($row['act'] ?? '')) === $act) {
 				return trim((string)($row['decisionRef'] ?? ''));
 			}
@@ -183,24 +180,11 @@ final class ApprovalGateDeclaration {
 	 *
 	 * @return array<int, array{act: string, decisionRef: string, raisedAt: string}> The new list.
 	 *
-	 * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
-	public static function withReference(array $case, string $act, string $decisionRef, string $raisedAt): array {
+	public function withReference(array $case, string $act, string $decisionRef, string $raisedAt): array {
 		$act = trim($act);
-		$refs = [];
-
-		foreach (self::rowsOf(value: ($case[self::REFERENCES] ?? [])) as $row) {
-			$rowAct = trim((string)($row['act'] ?? ''));
-			if ($rowAct === '' || $rowAct === $act) {
-				continue;
-			}
-
-			$refs[] = [
-				'act' => $rowAct,
-				'decisionRef' => trim((string)($row['decisionRef'] ?? '')),
-				'raisedAt' => trim((string)($row['raisedAt'] ?? '')),
-			];
-		}//end foreach
+		$refs = $this->otherReferences(case: $case, act: $act);
 
 		if ($act !== '') {
 			$refs[] = [
@@ -214,6 +198,32 @@ final class ApprovalGateDeclaration {
 	}//end withReference()
 
 	/**
+	 * The references the case keeps for every other act.
+	 *
+	 * @param array<string, mixed> $case The stored case.
+	 * @param string               $act  The gated act, trimmed.
+	 *
+	 * @return array<int, array{act: string, decisionRef: string, raisedAt: string}> The references.
+	 */
+	private function otherReferences(array $case, string $act): array {
+		$refs = [];
+		foreach ($this->rowsOf(value: ($case[self::REFERENCES] ?? [])) as $row) {
+			$rowAct = trim((string)($row['act'] ?? ''));
+			if ($rowAct === '' || $rowAct === $act) {
+				continue;
+			}
+
+			$refs[] = [
+				'act' => $rowAct,
+				'decisionRef' => trim((string)($row['decisionRef'] ?? '')),
+				'raisedAt' => trim((string)($row['raisedAt'] ?? '')),
+			];
+		}//end foreach
+
+		return $refs;
+	}//end otherReferences()
+
+	/**
 	 * A stored list, whether it arrived as an array or as a JSON string.
 	 *
 	 * OpenRegister hands an array property back as an array, but a case type
@@ -224,27 +234,10 @@ final class ApprovalGateDeclaration {
 	 * @param mixed $value The stored property.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, non-arrays dropped.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function rowsOf(mixed $value): array {
-		if (is_string($value) === true) {
-			$decoded = json_decode($value, true);
-			$value = [];
-			if (is_array($decoded) === true) {
-				$value = $decoded;
-			}
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($value as $row) {
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
+	private function rowsOf(mixed $value): array {
+		return (new RowList())->from(value: $value);
 	}//end rowsOf()
 }//end class

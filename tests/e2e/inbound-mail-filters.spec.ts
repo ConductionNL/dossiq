@@ -39,10 +39,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { loadAllAdminSections, navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** The dossiq admin settings page, where the account is picked. */
-const ADMIN_SETTINGS_URL = '/settings/admin/dossiq'
+// With the front controller: an unprefixed deep link does not render the
+// admin page on every instance (pages.spec.ts, measured on CI).
+const ADMIN_SETTINGS_URL = '/index.php/settings/admin/dossiq'
 
 /** The in-app route the manifest gives the log. */
 const LOG_ROUTE = '/mail-intake-log'
@@ -125,34 +127,42 @@ test.describe('Inbound mail filters', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#an-administrator-picks-the-account-instead-of-typing-a-password
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#an-administrator-picks-the-account-instead-of-typing-a-password
 	test('the mail settings offer an account, not a password', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(ADMIN_SETTINGS_URL, PAGE_LOAD)
+		// The shared mailbox section sits on the admin page's System tab
+		// (AdminRoot.vue `section-mailbox`), a CnSettingsFieldsSection whose
+		// fields carry `cn-settings-field-<key>`.
+		await page.getByRole('tab', { name: /^System/ }).click()
+		await loadAllAdminSections(page)
+		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
+		const mailbox = page.locator('#section-mailbox')
 
-		const picker = page.locator('[data-testid="email-mail-account"]')
+		const picker = mailbox.getByTestId('cn-settings-field-email_mail_account_id')
 		await picker.scrollIntoViewIfNeeded()
 		await expect(picker).toBeVisible()
 
 		// The whole point of D12: the credential left dossiq. A password field
 		// anywhere on this page means it came back.
 		await expect(
-			page.locator('.email-settings input[type="password"]'),
+			mailbox.locator('input[type="password"]'),
 		).toHaveCount(0)
 		await expect(
-			page.locator('.email-settings #email_imap_password'),
+			mailbox.locator('#email_imap_password'),
 		).toHaveCount(0)
-		// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#nothing-in-dossiq-holds-a-sending-password
+		// @e2e openspec/specs/inbound-mail-filters/spec.md#nothing-in-dossiq-holds-a-sending-password
 		// Nor an outbound one: case mail leaves on the Mail account's own
 		// authentication (REQ-IMF-11).
 		await expect(
-			page.locator('.email-settings #email_smtp_password'),
+			mailbox.locator('#email_smtp_password'),
 		).toHaveCount(0)
 
 		expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([])
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#somebody-says-they-mailed-us
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#somebody-says-they-mailed-us
 	test('a message that became no case is found by its sender', async ({
 		page,
 	}) => {
@@ -170,7 +180,7 @@ test.describe('Inbound mail filters', () => {
 		await expect(row).not.toContainText('passed')
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#an-administrator-reads-why-a-message-was-junked
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#an-administrator-reads-why-a-message-was-junked
 	test('a junk verdict names the rule behind it', async ({ page }) => {
 		await navToRoute(page, LOG_ROUTE)
 		await page.locator('input[data-testid="intake-log-sender"]').fill(SENDER)
@@ -180,7 +190,7 @@ test.describe('Inbound mail filters', () => {
 		await expect(row).toContainText('spam-header')
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#a-person-corrects-a-wrong-junk-verdict
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#a-person-corrects-a-wrong-junk-verdict
 	test('a wrong junk verdict is corrected, and the correction is recorded', async ({
 		page,
 		playwright,
@@ -215,7 +225,7 @@ test.describe('Inbound mail filters', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#a-released-message-becomes-a-case
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#a-released-message-becomes-a-case
 	test('a held message is released by hand, and the release is recorded', async ({
 		page,
 		playwright,
@@ -250,9 +260,9 @@ test.describe('Inbound mail filters', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#a-case-mail-goes-out-on-the-accounts-own-authentication
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#sent-mail-is-filed-in-the-mailbox
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#a-case-type-with-no-declaration-uses-the-default-account
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#a-case-mail-goes-out-on-the-accounts-own-authentication
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#sent-mail-is-filed-in-the-mailbox
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#a-case-type-with-no-declaration-uses-the-default-account
 	test('a case mail leaves through the picked Mail account and is filed', async ({
 		playwright,
 		baseURL,
@@ -289,7 +299,7 @@ test.describe('Inbound mail filters', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#a-bezwaar-goes-out-from-juridische-zaken
+	// @e2e openspec/specs/inbound-mail-filters/spec.md#a-bezwaar-goes-out-from-juridische-zaken
 	test('a case type that names a team account sends from that account', async ({
 		playwright,
 		baseURL,

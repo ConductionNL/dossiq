@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/termijnbewaking-op-engine-timers/tasks.md
+ * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Milestone;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Service\Milestone\MilestoneSchedule;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use PHPUnit\Framework\TestCase;
 

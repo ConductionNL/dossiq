@@ -29,13 +29,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCA\Dossiq\Kernel\Contracts\PortalSubmissionLedgerInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
@@ -43,14 +44,9 @@ use OCP\IMemcache;
 /**
  * Claims, remembers and releases submission keys.
  *
- * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+ * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
  */
-class PortalSubmissionLedger {
-
-	/**
-	 * The header the key arrives in.
-	 */
-	public const HEADER = 'Idempotency-Key';
+class PortalSubmissionLedger implements PortalSubmissionLedgerInterface {
 
 	/**
 	 * What a key may look like; anything else is treated as no key.
@@ -95,7 +91,7 @@ class PortalSubmissionLedger {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
 	public function keyOf(string $header): string {
 		$key = trim($header);
@@ -117,10 +113,21 @@ class PortalSubmissionLedger {
 	 *                                                              `processing` while the first is busy,
 	 *                                                              `answered` with the first one's answer.
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
 	public function claim(string $scope, string $subjectRef, string $key): array {
 		$entry = $this->entry(scope: $scope, subjectRef: $subjectRef, key: $key);
+		return $this->claimEntryOrRead(entry: $entry);
+	}//end claim()
+
+	/**
+	 * Claim the ledger entry, or read the answer or the processing mark another send left on it.
+	 *
+	 * @param string $entry The ledger entry's cache key.
+	 *
+	 * @return array{state: string, answer?: array<string, mixed>} `claimed`, `answered` with the answer, or `processing`.
+	 */
+	private function claimEntryOrRead(string $entry): array {
 		if ($this->claimEntry(entry: $entry) === true) {
 			return ['state' => 'claimed'];
 		}
@@ -140,7 +147,7 @@ class PortalSubmissionLedger {
 		}
 
 		return ['state' => 'processing'];
-	}//end claim()
+	}//end claimEntryOrRead()
 
 	/**
 	 * Claim an entry: at once on an `IMemcache`, else read-then-write.
@@ -172,7 +179,7 @@ class PortalSubmissionLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
 	public function remember(string $scope, string $subjectRef, string $key, array $answer): void {
 		$this->cache->set(
@@ -191,7 +198,7 @@ class PortalSubmissionLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
+	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 */
 	public function release(string $scope, string $subjectRef, string $key): void {
 		$this->cache->remove($this->entry(scope: $scope, subjectRef: $subjectRef, key: $key));

@@ -1,0 +1,21 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Boards DqContact and DqOrganisation rule a line under the title of Zaken,
+ * Tickets and Laatste contactmomenten, above the first row.
+ *
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-partys-list-cards-rule-above-their-first-row
+ */
+
+import { describe, expect, it } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
+
+const pages = expandedManifest().pages
+
+describe.each(['ContactDetail', 'OrganisationDetail'])('%s list cards', (id) => {
+	it.each(['contact-open-cases', 'contact-open-tickets', 'contact-latest-moments'])('%s rules above its first row', (widgetId) => {
+		const widget = pages.find((page) => page.id === id).config.widgets.find((entry) => entry.id === widgetId)
+		expect(widget.content.ruleAbove).toBe(true)
+	})
+})

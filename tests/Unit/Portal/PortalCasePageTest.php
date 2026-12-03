@@ -63,28 +63,29 @@ class PortalCasePageTest extends TestCase {
 		$this->assertArrayHasKey('mijnZaken', $pages);
 		// Renamed so it does not repeat the site's own "Mijn zaken" (portal-pages-in-resident-groups).
 		// The case page of the Zaak board (site-resident-portal-design D4,
-		// case-actions-on-the-case-page): the question on this case first,
-		// then where it stands, the facts, its documents, what happened, a
-		// way to write, a bezwaar or a klacht about it, and the case screen.
+		// case-actions-placed-on-the-case-page, portal-case-page-status-button):
+		// the outcome or the banner, where it stands, then "Uw taken bij deze
+		// zaak" below the steps, the facts, its documents, what
+		// happened, a way to write, and the case screen, which lists the
+		// bezwaar and the klacht placed on the case through `onCase`.
 		$this->assertSame('Uw zaak', $pages['mijnZaken']['label']);
 		$this->assertSame(
 			[
-				'tasks',
+				'citizenCase',
 				'steps',
+				'tasks',
 				'detail',
 				'documents',
 				'timeline',
-				'cta',
-				'cta',
 				'cta',
 				'citizenCase',
 			],
 			array_column($pages['mijnZaken']['blocks'], 'type')
 		);
 		$ctas = array_values(array_filter($pages['mijnZaken']['blocks'], static fn (array $block): bool => $block['type'] === 'cta'));
-		$this->assertSame(['replyToMessage', 'createBezwaar', 'createKlacht'], array_column($ctas, 'action'));
-		// Each carries the open case into its action's recordField.
-		$this->assertSame([true, true, true], array_column($ctas, 'withRecord'));
+		$this->assertSame(['replyToMessage'], array_column($ctas, 'action'));
+		// It carries the open case into the reply's recordField.
+		$this->assertSame([true], array_column($ctas, 'withRecord'));
 		// It is a record page on its own collection, which is how portaliq
 		// finds it when a case is opened from a list, a card or a notice, and
 		// what lets steps, documents and timeline render at all.
@@ -93,6 +94,61 @@ class PortalCasePageTest extends TestCase {
 			$pages['mijnZaken']['record']
 		);
 		$this->assertFalse($pages['mijnZaken']['menu']);
+	}
+
+	/**
+	 * Bezwaar and klacht are placed on the case through `onCase`, not as page
+	 * blocks: the bezwaar first, open for 42 days after the decision was sent,
+	 * each with the sentence the receipt opens with.
+	 *
+	 * The window's date field is pinned here: renamed on the case, every
+	 * bezwaar would read closed.
+	 *
+	 * @dataProvider residentAudienceProvider
+	 *
+	 * @param string $audience The resident audience.
+	 *
+	 * @return void
+	 */
+	public function testBezwaarAndKlachtArePlacedOnTheCase(string $audience): void {
+		$contribution = $this->provider()->getContribution(['audience' => $audience]);
+		$actions = array_column($contribution['actions'], null, 'id');
+
+		$bezwaar = $actions['createBezwaar'];
+		$this->assertSame(
+			[
+				'crossRef' => 'contestedCase',
+				'order' => 10,
+				'window' => ['from' => 'decisionSentOn', 'days' => 42],
+				'closedText' => 'De termijn voor bezwaar is voorbij. Neem contact met ons op als u toch bezwaar wilt maken.',
+			],
+			$bezwaar['onCase']
+		);
+		$this->assertSame('Uw bezwaar is ontvangen.', $bezwaar['successMessage']);
+
+		$klacht = $actions['createKlacht'];
+		$this->assertSame(['crossRef' => 'contestedCase', 'order' => 20], $klacht['onCase']);
+		$this->assertSame('Uw klacht is ontvangen.', $klacht['successMessage']);
+
+		foreach ([$bezwaar, $klacht] as $action) {
+			// Portaliq keeps `onCase` only on a create whose crossRefs declare
+			// the field it names, and fills in the case over the body.
+			$this->assertSame('create', $action['type']);
+			$this->assertArrayHasKey($action['onCase']['crossRef'], $action['crossRefs']);
+			$this->assertSame('case', $action['crossRefs']['contestedCase']['schema']);
+			$this->assertFalse($action['fieldConfigs']['contestedCase']['visible']);
+		}
+
+		// Neither is a block on the overview or the case page any more.
+		foreach ($contribution['pages'] as $page) {
+			if (in_array($page['id'], ['overzicht', 'mijnZaken'], true) === false) {
+				continue;
+			}
+
+			foreach ($page['blocks'] as $block) {
+				$this->assertNotContains(($block['action'] ?? null), ['createBezwaar', 'createKlacht'], $page['id']);
+			}
+		}
 	}
 
 	/**
@@ -144,7 +200,10 @@ class PortalCasePageTest extends TestCase {
 	public function testEveryCollectionKeepsThePagePortaliqGaveIt(string $audience): void {
 		$pages = $this->pagesById(audience: $audience);
 
-		$this->assertSame(['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'startWooVerzoekAlgemeen'], array_keys($pages));
+		$this->assertSame(
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
+			actual: array_keys($pages)
+		);
 		$this->assertSame('Berichten', $pages['berichten']['label']);
 		$this->assertSame(
 			[
@@ -235,6 +294,64 @@ class PortalCasePageTest extends TestCase {
 		$this->assertSame('cases', $cases['kind']);
 		$this->assertSame('statusPublicLabel', $cases['statusLabelField']);
 		$this->assertContains($cases['statusLabelField'], $cases['fields']);
+	}
+
+	/**
+	 * An ended case shows what was decided and why, from fields the case list projects.
+	 *
+	 * Portaliq drops an `outcome` field that names a field outside the
+	 * collection's `fields`, and then shows no outcome.
+	 *
+	 * @param string $audience The resident audience.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider residentAudienceProvider
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-collection-must-name-its-outcome-fields
+	 */
+	public function testTheCaseNamesItsOutcomeFields(string $audience): void {
+		$cases = null;
+		foreach ($this->provider()->getContribution(['audience' => $audience])['collections'] as $collection) {
+			if ($collection['id'] === 'mijnZaken') {
+				$cases = $collection;
+			}
+		}
+
+		$this->assertNotNull(actual: $cases);
+		$this->assertSame(
+			expected: ['labelField' => 'resultPublicLabel', 'descriptionField' => 'resultPublicDescription'],
+			actual: $cases['outcome']
+		);
+		$this->assertContains(needle: $cases['outcome']['labelField'], haystack: $cases['fields']);
+		$this->assertContains(needle: $cases['outcome']['descriptionField'], haystack: $cases['fields']);
+	}
+
+	/**
+	 * The outcome sits above the steps, as board CaseCompleted draws it: the
+	 * case screen as the outcome only, while the screen at the bottom keeps
+	 * the actions, which show no outcome.
+	 *
+	 * @param string $audience The resident audience.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 *
+	 * @dataProvider residentAudienceProvider
+	 */
+	public function testTheOutcomeSitsAboveTheSteps(string $audience): void {
+		$blocks = $this->pagesById(audience: $audience)['mijnZaken']['blocks'];
+		$types  = array_column($blocks, 'type');
+		$steps  = array_search('steps', $types, true);
+
+		$this->assertIsInt(actual: $steps);
+		$this->assertSame(
+			expected: ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'],
+			actual: $blocks[$steps - 1]
+		);
+		$screens = array_values(array_filter($blocks, static fn (array $block): bool => $block['type'] === 'citizenCase'));
+		$this->assertSame(expected: ['outcome', 'actions'], actual: array_column($screens, 'display'));
 	}
 
 	/**

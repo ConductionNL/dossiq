@@ -127,6 +127,20 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 	})
 
 	/**
+	 * Bring the plan panel into view. Its grid cell sits below the fold, and
+	 * a grid cell mounts its widget only when it scrolls into view, so the
+	 * panel is not there to find until the cell has been scrolled to.
+	 *
+	 * @param page The page.
+	 */
+	const showPlan = async (page: any) => {
+		const cell = page.locator('[data-cn-widget-id="cmmn-case-plan"]')
+		await expect(cell).toBeAttached(PAGE_LOAD)
+		await cell.scrollIntoViewIfNeeded()
+		await expect(page.getByTestId('cn-plan')).toBeVisible(PAGE_LOAD)
+	}
+
+	/**
 	 * The row of one plan item inside the panel.
 	 *
 	 * @param page The page.
@@ -134,8 +148,8 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 	 */
 	const row = (page: any, key: string) =>
 		page
-			.getByTestId('case-plan')
-			.locator('.case-plan__row')
+			.getByTestId('cn-plan')
+			.locator('.cn-plan-row')
 			.filter({
 				hasText: PLAN_ITEMS.find((item) => item.id === key)?.name ?? key,
 			})
@@ -151,27 +165,31 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 			if (/\/apps\/dossiq\/api\/case\/[^/]+\/cmmn-plan/.test(r.url())) {
 				retiredCalls.push(r.url())
 			}
-			if (/\/apps\/openregister\/api\/cases\//.test(r.url())) {
+			// OpenRegister's case layer answers on the versioned /api/v1/cases
+			// route (the library reads it there); the bare /api/cases route is
+			// matched as well so the check holds on either.
+			if (/\/apps\/openregister\/api\/(v1\/)?cases\//.test(r.url())) {
 				planCalls.push(`${r.method()} ${r.url()}`)
 			}
 		})
 
 		await page.goto(`/apps/${REGISTER}/cases/${liveCase}`)
-		await expect(page.getByTestId('case-plan')).toBeVisible(PAGE_LOAD)
+		await showPlan(page)
 
 		for (const item of PLAN_ITEMS) {
 			await expect(row(page, item.id)).toBeVisible({ timeout: 30_000 })
 		}
-		await expect(page.getByTestId('case-plan-error')).toHaveCount(0)
+		await expect(page.getByTestId('cn-plan-error')).toHaveCount(0)
 		expect(
 			planCalls.some((call) => call.includes(liveCase)),
 			'the plan is read from OpenRegister',
 		).toBe(true)
 
-		// The panel offers the move; OpenRegister takes it.
-		await page.getByTestId('case-plan-completed-controle').click()
+		// The panel offers the move in the row's actions menu; OpenRegister takes it.
+		await page.getByTestId('cn-plan-menu-controle').getByRole('button').first().click()
+		await page.getByTestId('cn-plan-completed-controle').click()
 		await expect(
-			row(page, 'controle').locator('.case-plan__state'),
+			row(page, 'controle').locator('.cn-plan-row__state'),
 		).toHaveAttribute('data-state', 'completed', { timeout: 30_000 })
 		expect(
 			planCalls.some((call) => /^POST .*\/transition/.test(call)),
@@ -224,11 +242,11 @@ test.describe('The adaptive case plan after the local engine retired', () => {
 		await api.dispose()
 
 		await page.goto(`/apps/${REGISTER}/cases/${drainCase}`)
-		await expect(page.getByTestId('case-plan')).toBeVisible(PAGE_LOAD)
+		await showPlan(page)
 
 		for (const [key, state] of Object.entries(RECORDED)) {
 			await expect(
-				row(page, key).locator('.case-plan__state'),
+				row(page, key).locator('.cn-plan-row__state'),
 				`${key} is ${state}`,
 			).toHaveAttribute('data-state', state, { timeout: 30_000 })
 		}

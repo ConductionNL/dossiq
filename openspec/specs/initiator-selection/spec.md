@@ -126,3 +126,28 @@ SHALL declare `implements: ["https://openregister.app/ns#Requester"]`.
 - **GIVEN** the imported register configuration
 - **WHEN** a handler opens New case on `Dashboard`
 - **THEN** the Requester field SHALL NOT carry the disabled state or the no-provider tooltip
+
+### Requirement: Contact is a kind of requester on the new case form
+
+The new case form's requester switch SHALL offer Person, Organisation and Contact. A picked contact SHALL be stored as a contact reference (`initiatorType` contact, `initiatorSourceId`, `initiatorDisplayName`), with `requester` pointing at the party that holds its address when OpenRegister knows one, and left out otherwise; Ruben, 5 Nov.
+
+#### Scenario: A contact with no party
+
+- **WHEN** a handler picks a contact whose address no party holds
+- **THEN** the case SHALL be saved with the contact's projection and no `requester`
+
+### Requirement: A person is found by BSN through a guarded, recorded lookup
+
+The party picker SHALL find a person by a typed BSN only through dossiq's lookup. The lookup SHALL check the caller
+against the citizen-lookup guard before reading, SHALL record every refused and answered lookup, SHALL read the person
+under the caller's rights, and SHALL answer the person without their number.
+
+#### Scenario: A KCC employee types a BSN
+
+- **WHEN** Daan types "999990627" in the requester picker
+- **THEN** Sanne de Vries is listed and one answered lookup is recorded
+
+#### Scenario: A caller without the KCC rule
+
+- **WHEN** a Woo handler types a BSN
+- **THEN** the lookup answers 403 and records the refusal

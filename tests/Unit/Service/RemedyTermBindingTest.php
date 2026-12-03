@@ -32,16 +32,19 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
-use OCA\Dossiq\Service\Beschikking\RemedyClauseDeclaration;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
+use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
+use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -91,11 +94,128 @@ class RemedyTermBindingTest extends TestCase {
 		return new CaseRemedy(
 			store: $store,
 			caseTypes: $resolver,
-			declaration: new RemedyClauseDeclaration(),
+			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
 			terms: $terms,
 			logger: new NullLogger(),
 		);
 	}//end remedyOver()
+
+	/**
+	 * The besluit going out writes the day it was sent on its case (REQ-CAP-001).
+	 *
+	 * @return void
+	 */
+	public function testSendingStampsTheDaySentOnTheCase(): void {
+		$saved = [];
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->with('case-1')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
+		$store->expects($this->once())->method('saveCase')->willReturnCallback(
+			static function (array $case) use (&$saved): array {
+				$saved = $case;
+				return $case;
+			}
+		);
+
+		$this->remedyWithStore(store: $store)->recordSent(caseId: ' case-1 ', sentOn: new DateTimeImmutable('2026-09-01 16:30'));
+
+		self::assertSame(expected: '2026-09-01', actual: $saved[CaseRemedy::SENT_FIELD]);
+		self::assertSame(expected: 'decisionSentOn', actual: CaseRemedy::SENT_FIELD);
+		self::assertSame(expected: 'ct-omgeving', actual: $saved['caseType']);
+	}//end testSendingStampsTheDaySentOnTheCase()
+
+	/**
+	 * decisionSentOn is readOnly on the case schema, so the day is stamped as
+	 * the system, as a patch of that one field, and not through the ordinary
+	 * whole-case save OpenRegister refuses ('Cannot modify readOnly property:
+	 * decisionSentOn', every verzend 500 on 30 Nov 2026 live).
+	 *
+	 * @return void
+	 */
+	public function testTheDaySentIsStampedAsTheSystem(): void {
+		$objects = new class {
+			/** @var array<int, array<string, mixed>> */
+			public array $calls = [];
+
+			/** @var boolean */
+			public bool $asSystem = false;
+
+			/**
+			 * @param callable $operation The write.
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->asSystem = true;
+				try {
+					return $operation();
+				} finally {
+					$this->asSystem = false;
+				}
+			}
+
+			/**
+			 * @param mixed ...$args The patch.
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(...$args): array {
+				$this->calls[] = ['system' => $this->asSystem, 'args' => print_r($args, true)];
+				return ['id' => 'case-1'];
+			}
+		};
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnMap([['register', '', 'dossiq'], ['case_schema', '', 'case']]);
+
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->willReturn(['id' => 'case-1', 'caseType' => 'ct-omgeving']);
+		$store->expects($this->never())->method('saveCase');
+
+		(new CaseRemedy(
+			store: $store,
+			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
+			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			logger: new NullLogger(),
+			settings: $settings,
+		))->recordSent(caseId: 'case-1', sentOn: new DateTimeImmutable('2026-09-01 16:30'));
+
+		self::assertCount(expectedCount: 1, haystack: $objects->calls);
+		self::assertTrue(condition: $objects->calls[0]['system']);
+		self::assertStringContainsString(needle: '2026-09-01', haystack: $objects->calls[0]['args']);
+		self::assertStringContainsString(needle: CaseRemedy::SENT_FIELD, haystack: $objects->calls[0]['args']);
+		self::assertStringNotContainsString(needle: 'ct-omgeving', haystack: $objects->calls[0]['args']);
+	}//end testTheDaySentIsStampedAsTheSystem()
+
+	/**
+	 * A decision without a case, or with a case that is gone, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoCaseIsStampedWithoutOne(): void {
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->willReturn(null);
+		$store->expects($this->never())->method('saveCase');
+		$remedy = $this->remedyWithStore(store: $store);
+
+		$remedy->recordSent(caseId: '', sentOn: new DateTimeImmutable('2026-09-01'));
+		$remedy->recordSent(caseId: 'case-gone', sentOn: new DateTimeImmutable('2026-09-01'));
+	}//end testNoCaseIsStampedWithoutOne()
+
+	/**
+	 * A remedy over the given store and no case type reads.
+	 *
+	 * @param CaseStatusStore $store The store double.
+	 *
+	 * @return CaseRemedy The collaborator under test.
+	 */
+	private function remedyWithStore(CaseStatusStore $store): CaseRemedy {
+		return new CaseRemedy(
+			store: $store,
+			caseTypes: $this->createMock(originalClassName: CaseTypeResolver::class),
+			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
+			terms: $this->createMock(originalClassName: CaseTermsService::class),
+			logger: new NullLogger(),
+		);
+	}//end remedyWithStore()
 
 	/**
 	 * The besluit going out binds a remedy term of the declared length.
@@ -164,7 +284,7 @@ class RemedyTermBindingTest extends TestCase {
 		$remedy = new CaseRemedy(
 			store: $store,
 			caseTypes: $resolver,
-			declaration: new RemedyClauseDeclaration(),
+			declaration: new RemedyClauseDeclaration(l10n: new SourceL10n()),
 			terms: $this->createMock(originalClassName: CaseTermsService::class),
 			logger: new NullLogger(),
 		);
@@ -186,7 +306,7 @@ class RemedyTermBindingTest extends TestCase {
 		$today = new DateTimeImmutable('2026-10-21');
 		$sent = $today->modify('-50 days');
 
-		$termService = $this->createMock(originalClassName: TermijnService::class);
+		$termService = $this->createMock(originalClassName: TermService::class);
 		$termService->method('instancesForCase')->willReturn([
 			[
 				'id' => 'term-remedy',
@@ -198,9 +318,11 @@ class RemedyTermBindingTest extends TestCase {
 		]);
 
 		$terms = new CaseTermsService(
-			termService: $termService,
-			declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
-			timers: $this->createMock(originalClassName: TermijnTimerService::class),
+			sources: new CaseTermSources(
+				termService: $termService,
+				declarations: $this->createMock(originalClassName: TermDeclarationReader::class),
+				timers: $this->createMock(originalClassName: TermTimerService::class),
+			),
 			logger: new NullLogger(),
 		);
 
@@ -220,8 +342,8 @@ class RemedyTermBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRemedyKindIsKnownAndStaysOffTheCitizenSurface(): void {
-		self::assertTrue(condition: TermKind::isKnown(kind: TermKind::REMEDY));
-		self::assertSame(expected: TermKind::REMEDY, actual: TermKind::ofInstance(instance: ['kind' => 'remedy']));
-		self::assertFalse(condition: TermKind::isCitizenVisible(kind: TermKind::REMEDY));
+		self::assertTrue(condition: (new TermKind())->isKnown(kind: TermKind::REMEDY));
+		self::assertSame(expected: TermKind::REMEDY, actual: (new TermKind())->ofInstance(instance: ['kind' => 'remedy']));
+		self::assertFalse(condition: (new TermKind())->isCitizenVisible(kind: TermKind::REMEDY));
 	}//end testTheRemedyKindIsKnownAndStaysOffTheCitizenSurface()
 }//end class

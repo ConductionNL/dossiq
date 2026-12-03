@@ -20,8 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
-use OCA\Dossiq\Service\Registry\RequesterRegistrySubscription;
+use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Kernel\Contracts\RequesterRegistrySubscriptionInterface;
+use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -48,13 +49,13 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSchemaSlugResolver       $slugResolver  Tells a case from any other object.
-	 * @param RequesterRegistrySubscription  $subscriptions Requests the subscription.
+	 * @param ObjectSchemaSlugResolverInterface       $slugResolver  Tells a case from any other object.
+	 * @param RequesterRegistrySubscriptionInterface  $subscriptions Requests the subscription.
 	 * @param LoggerInterface                $logger        Logs a failure without failing the save.
 	 */
 	public function __construct(
-		private readonly ObjectSchemaSlugResolver $slugResolver,
-		private readonly RequesterRegistrySubscription $subscriptions,
+		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
+		private readonly RequesterRegistrySubscriptionInterface $subscriptions,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -124,16 +125,10 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return string The uuid, '' when none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private static function reference(mixed $value): string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
+		return (new ReferenceId())->idOf(value: $value);
 	}//end reference()
 }//end class

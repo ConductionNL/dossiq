@@ -16,10 +16,14 @@
  * duty somebody now has to perform by hand needs a case they can find, which is
  * what {@see AcknowledgementService::recordFailedAttempt()} writes.
  *
- * IT RUNS AS THE BACKGROUND SERVICE ACCOUNT, because cron has no user and
- * OpenRegister refuses a write from nobody. Without a usable account nothing
- * is sent or written, and the same argument is queued again, so the
- * acknowledgement goes out once an admin picks the account.
+ * IT RUNS WITH NO USER, IN OPENREGISTER'S SYSTEM SCOPE. Cron has no user and
+ * OpenRegister refuses a write from nobody, and it ran as the background service
+ * account for that. But a case filed from the portal belongs to the portal's
+ * organisation, and a named user outside it does not see the case, so every
+ * such acknowledgement failed with "We could not read the case" (seen live,
+ * 3 Dec 2026). OpenRegister lifts the organisation filter only for the system
+ * with no user, so the run clears the session for its duration, as
+ * IntakeObligationLapseJob does. It touches only the case named by id.
  *
  * @category BackgroundJob
  * @package  OCA\Dossiq\BackgroundJob
@@ -35,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  */
 
 declare(strict_types=1);
@@ -43,12 +47,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\BackgroundJob;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\AcknowledgementService;
-use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
-use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
+use OCA\Dossiq\Kernel\Contracts\AcknowledgementServiceInterface;
+use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,25 +61,27 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  */
 class AcknowledgementDispatchJob extends QueuedJob {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory             $time            The time factory.
-	 * @param AcknowledgementService   $acknowledgement The acknowledgement of receipt.
-	 * @param IJobList                 $jobList         The job list, for the next attempt.
-	 * @param LoggerInterface          $logger          The logger.
-	 * @param BackgroundServiceAccount $serviceAccount  The account the run writes as.
+	 * @param ITimeFactory                    $time            The time factory.
+	 * @param AcknowledgementServiceInterface $acknowledgement The acknowledgement of receipt.
+	 * @param IJobList                        $jobList         The job list, for the next attempt.
+	 * @param LoggerInterface                 $logger          The logger.
+	 * @param SettingsService                 $settings        Gives OpenRegister's object service, for the system scope.
+	 * @param IUserSession                    $userSession     Cleared for the run, so the system scope holds.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly AcknowledgementService $acknowledgement,
+		private readonly AcknowledgementServiceInterface $acknowledgement,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
-		private readonly BackgroundServiceAccount $serviceAccount,
+		private readonly SettingsService $settings,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -87,74 +93,115 @@ class AcknowledgementDispatchJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	protected function run($argument): void {
+		$previous = $this->userSession->getUser();
+		$this->userSession->setVolatileActiveUser(null);
 		try {
-			$this->serviceAccount->runAs(operation: fn () => $this->work(argument: $argument));
-		} catch (ServiceAccountUnavailableException $e) {
-			// Already logged as an error and told to the admins. Nothing was
-			// read, sent or written. A queued job is gone after this run, so
-			// the same argument goes back on the queue for the next one.
-			$this->jobList->add(self::class, $argument);
-			return;
+			$this->asSystem(operation: fn () => $this->work(argument: $argument));
+		} finally {
+			$this->userSession->setVolatileActiveUser($previous);
 		}
 	}//end run()
 
 	/**
-	 * Confirm receipt of one case, as the service account.
+	 * Run an operation in OpenRegister's system scope, or as it is when OpenRegister is not there.
+	 *
+	 * @param callable $operation The operation.
+	 *
+	 * @return void
+	 */
+	private function asSystem(callable $operation): void {
+		$objectService = $this->settings->getObjectService();
+		if ($objectService !== null && method_exists($objectService, 'runAsSystem') === true) {
+			$objectService->runAsSystem($operation);
+			return;
+		}
+
+		$operation();
+	}//end asSystem()
+
+	/**
+	 * Confirm receipt of one case, in the system scope.
 	 *
 	 * @param mixed $argument The job argument; expects `caseId` and `attempt`.
 	 *
 	 * @return void
 	 */
 	private function work(mixed $argument): void {
+		$job = $this->jobOf(argument: $argument);
+		if ($job === null) {
+			return;
+		}
+
+		$this->deliver(caseId: $job['caseId'], attempt: $job['attempt']);
+	}//end work()
+
+	/**
+	 * The case and attempt the job argument names, or null (with a warning) when it names none.
+	 *
+	 * @param mixed $argument The queued job argument.
+	 *
+	 * @return array{caseId: string, attempt: int}|null
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	private function jobOf(mixed $argument): ?array {
 		if (is_array($argument) === false) {
 			$this->logger->warning('Dossiq acknowledgement: the job was queued without an argument');
 
-			return;
+			return null;
 		}
 
 		$caseId = (string)($argument['caseId'] ?? '');
-		$attempt = max(1, (int)($argument['attempt'] ?? 1));
-
 		if ($caseId === '') {
 			$this->logger->warning('Dossiq acknowledgement: the job names no case');
 
-			return;
+			return null;
 		}
 
+		return ['caseId' => $caseId, 'attempt' => max(1, (int)($argument['attempt'] ?? 1))];
+	}//end jobOf()
+
+	/**
+	 * Deliver the acknowledgement, and record a failed attempt (retrying where that is still allowed).
+	 *
+	 * @param string $caseId  The case.
+	 * @param int    $attempt Which attempt this is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	private function deliver(string $caseId, int $attempt): void {
+		$job = ['caseId' => $caseId, 'attempt' => $attempt];
 		try {
 			$this->acknowledgement->acknowledge(caseId: $caseId, attempt: $attempt);
 		} catch (RefusedException $e) {
-			$this->fail(caseId: $caseId, attempt: $attempt, sentence: $e->getSentence());
+			$this->fail(job: $job, sentence: $e->getSentence());
 		} catch (Throwable $e) {
-			$this->fail(
-				caseId: $caseId,
-				attempt: $attempt,
-				sentence: 'The acknowledgement of receipt could not be delivered.',
-			);
+			$this->fail(job: $job, sentence: 'The acknowledgement of receipt could not be delivered.');
 			$this->logger->error(
 				'Dossiq acknowledgement: delivery for case {case} threw',
 				['case' => $caseId, 'attempt' => $attempt, 'reason' => $e->getMessage()],
 			);
 		}//end try
-	}//end work()
+	}//end deliver()
 
 	/**
 	 * Record the failed attempt, and queue the next one when one is due.
 	 *
-	 * @param string  $caseId   The case UUID.
-	 * @param integer $attempt  Which attempt failed.
-	 * @param string  $sentence What went wrong, as one sentence.
+	 * @param array{caseId: string, attempt: int} $job      The case UUID, and which attempt failed.
+	 * @param string                              $sentence What went wrong, as one sentence.
 	 *
 	 * @return void
 	 */
-	private function fail(string $caseId, int $attempt, string $sentence): void {
+	private function fail(array $job, string $sentence): void {
 		$again = $this->acknowledgement->recordFailedAttempt(
-			caseId: $caseId,
+			caseId: $job['caseId'],
 			sentence: $sentence,
-			attempt: $attempt,
+			attempt: $job['attempt'],
 		);
 
 		if ($again === false) {
@@ -163,7 +210,7 @@ class AcknowledgementDispatchJob extends QueuedJob {
 
 		$this->jobList->add(
 			self::class,
-			['caseId' => $caseId, 'attempt' => ($attempt + 1)]
+			['caseId' => $job['caseId'], 'attempt' => ($job['attempt'] + 1)]
 		);
 	}//end fail()
 }//end class

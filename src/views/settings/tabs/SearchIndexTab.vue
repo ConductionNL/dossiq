@@ -14,7 +14,7 @@
   and nothing stops one from a settings page, so the occ verbs are printed for
   somebody who has a shell and a reason.
 
-  @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+  @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 -->
 <template>
 	<div class="search-index" data-testid="search-index">
@@ -65,6 +65,7 @@
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import { loadOnMount } from '../../../mixins/loadOnMount.js'
 import {
 	SEARCH_INDEX_COMMAND,
 	searchIndexStatus,
@@ -77,6 +78,8 @@ export default {
 		NcLoadingIcon,
 		NcNoteCard,
 	},
+
+	mixins: [loadOnMount],
 
 	data() {
 		return {
@@ -97,7 +100,7 @@ export default {
 		 * The occ command that acts on the indexes.
 		 *
 		 * @return {string} The command.
-		 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 		 */
 		command() {
 			return SEARCH_INDEX_COMMAND
@@ -107,7 +110,7 @@ export default {
 		 * When maintenance last ran, as a date and time, or that it never has.
 		 *
 		 * @return {string} The answer, in words.
-		 * @spec openspec/changes/r5-admin-settings-and-tour-tell-the-truth/specs/admin-settings/spec.md
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		lastRun() {
 			if (this.status.lastRun === null || this.status.lastRun === '') {
@@ -129,7 +132,7 @@ export default {
 		 * Whether the platform rebuilds an index without locking the table.
 		 *
 		 * @return {string} The answer, in words.
-		 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 		 */
 		concurrent() {
 			return this.status.concurrentRebuildSupported === true
@@ -138,22 +141,12 @@ export default {
 		},
 	},
 
-	/**
-	 * Read openregister's index status once the section is on the page.
-	 *
-	 * @return {Promise<void>}
-	 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
-	 */
-	async mounted() {
-		await this.load()
-	},
-
 	methods: {
 		/**
 		 * Read what openregister says about its indexes.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -181,14 +174,20 @@ export default {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 	gap: 16px 24px;
-	margin-block: 0 12px;
+	margin-block: 0 16px;
+	padding: 0;
+	line-height: normal;
 }
 
+/* Label over value at the font's own leading: a 14px muted label, a 15px
+   value (DqAdminSettings "Zoekindex", 39px; Nextcloud's list padding
+   and 1.5 leading made it 95). */
 .search-index__figures > div {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
 	min-width: 0;
+	padding: 0;
 }
 
 .search-index__figures dt {
@@ -202,11 +201,16 @@ export default {
 	white-space: normal;
 	overflow-wrap: anywhere;
 	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+	line-height: normal;
 }
 
 .search-index__figures dd {
-	font-weight: bold;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: normal;
 	margin: 0;
+	padding: 0;
 	overflow-wrap: anywhere;
 }
 </style>

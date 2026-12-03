@@ -8,13 +8,14 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/portal-permits-as-held-products/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\TestCase;
@@ -72,4 +73,35 @@ class CitizenManifestPermitTest extends TestCase {
 		$routes = (string)file_get_contents(__DIR__ . '/../../../appinfo/routes.php');
 		$this->assertStringContainsString("'portalPermit#changePlate', 'url' => '/api/portal/vergunning/kenteken', 'verb' => 'POST'", $routes);
 	}//end testKentekenWijzigenGoesToDossiqWithThePermit()
+
+	/**
+	 * The permit card writes the plate with dashes and the visitor hours in
+	 * words, as board ThemeOverview ("Kenteken GZ-482-K", "Nog 26 bezoekersuren over").
+	 *
+	 * @return void
+	 */
+	public function testThePermitCardWritesThePlateAndTheHoursLeftAsTheBoard(): void {
+		$permits = [];
+		foreach ((new CitizenManifest())->collections() as $collection) {
+			if ($collection['id'] === CitizenManifest::PERMIT_COLLECTION) {
+				$permits = $collection;
+			}
+		}
+
+		$this->assertContains(needle: 'bezoekersurenOver', haystack: $permits['fields']);
+		$this->assertSame(expected: ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom'], actual: $permits['metaFields']);
+		$this->assertSame(expected: 'nl-licence-plate', actual: $permits['fieldConfigs']['kenteken']['format']);
+		$this->assertSame(
+			expected: 'Nog {value} bezoekersuren over',
+			actual: $permits['fieldConfigs']['bezoekersurenOver']['template']
+		);
+
+		$fragment = json_decode(
+			json: (string) file_get_contents(filename: __DIR__.'/../../../lib/Settings/register.d/85-permits.json'),
+			associative: true
+		);
+		$hours    = $fragment['components']['schemas']['permit']['properties']['bezoekersurenOver'];
+		$this->assertSame(expected: 'integer', actual: $hours['type']);
+		$this->assertSame(expected: 0, actual: $hours['minimum']);
+	}//end testThePermitCardWritesThePlateAndTheHoursLeftAsTheBoard()
 }//end class

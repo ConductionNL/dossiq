@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 
 declare(strict_types=1);
@@ -33,26 +33,39 @@ use OCA\Dossiq\Service\Queue\QueueItem;
 use OCA\Dossiq\Service\Queue\QueueSource;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IL10N;
+use OCP\IUserManager;
 
 /**
  * Cases and tasks routed to the reader by an active substitution.
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 class CoveredWorkSource implements QueueSource {
+	/**
+	 * Per subject type: the route name that opens it and the property holding its date.
+	 *
+	 * @var array<string, array{route: string, dateKey: string}>
+	 */
+	private const SUBJECTS = [
+		'case' => ['route' => 'CaseDetail', 'dateKey' => 'deadline'],
+		'task' => ['route' => 'TaskDetail', 'dateKey' => 'dueAt'],
+	];
+
 	/**
 	 * Constructor.
 	 *
 	 * @param SubstitutionService $substitutions Who is away and who covers them.
 	 * @param IL10N               $l10n          Translations.
+	 * @param IUserManager|null   $users         Display names of the absentees; their user id without it.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function __construct(
 		private readonly SubstitutionService $substitutions,
 		private readonly IL10N $l10n,
+		private readonly ?IUserManager $users = null,
 	) {
 	}//end __construct()
 
@@ -61,7 +74,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public function name(): string {
 		return 'covered-work';
@@ -72,7 +85,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public function label(): string {
 		return $this->l10n->t('Work you are covering');
@@ -83,7 +96,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @return string The closing condition.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function closesWhen(): string {
 		return $this->l10n->t('Covered work leaves when your colleague is back, or when the work is done.');
@@ -94,7 +107,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @return array<int, string> The mechanism ids.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/add-work-queue/spec.md
+	 * @spec openspec/specs/add-work-queue/spec.md
 	 */
 	public function mechanisms(): array {
 		return ['notification:substitutionRegisteredForSubstitute'];
@@ -107,21 +120,21 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function itemsFor(string $userId): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $userId);
 
 		$items = [];
 		foreach ($this->rowsOf(work: $work, key: 'cases') as $row) {
-			$item = $this->itemOf(row: $row, subjectType: 'case', route: 'CaseDetail', dateKey: 'deadline');
+			$item = $this->itemOf(row: $row, subjectType: 'case');
 			if ($item !== null) {
 				$items[] = $item;
 			}
 		}
 
 		foreach ($this->rowsOf(work: $work, key: 'tasks') as $row) {
-			$item = $this->itemOf(row: $row, subjectType: 'task', route: 'TaskDetail', dateKey: 'dueAt');
+			$item = $this->itemOf(row: $row, subjectType: 'task');
 			if ($item !== null) {
 				$items[] = $item;
 			}
@@ -138,7 +151,7 @@ class CoveredWorkSource implements QueueSource {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	private function rowsOf(array $work, string $key): array {
 		$rows = ($work[$key] ?? []);
@@ -158,32 +171,22 @@ class CoveredWorkSource implements QueueSource {
 	 * whole source exists to avoid.
 	 *
 	 * @param array<string, mixed> $row         The row.
-	 * @param string               $subjectType What the item points at.
-	 * @param string               $route       The route name that opens it.
-	 * @param string               $dateKey     The property holding its date.
+	 * @param string               $subjectType What the item points at, one of SUBJECTS' keys.
 	 *
 	 * @return QueueItem|null The item, or null when the row cannot be marked.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
-	private function itemOf(array $row, string $subjectType, string $route, string $dateKey): ?QueueItem {
+	private function itemOf(array $row, string $subjectType): ?QueueItem {
 		$id = trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
-		$context = ($row['_substituted'] ?? []);
-		$absentee = '';
-		if (is_array($context) === true) {
-			$absentee = trim((string)($context['absentee'] ?? ''));
-		}
-
+		$absentee = $this->absenteeOf(row: $row);
 		if ($id === '' || $absentee === '') {
 			return null;
 		}
 
-		$due = null;
-		if (is_string($row[$dateKey] ?? null) === true && trim((string)$row[$dateKey]) !== '') {
-			$due = trim((string)$row[$dateKey]);
-		}
+		$due = $this->dueOf(row: $row, dateKey: self::SUBJECTS[$subjectType]['dateKey']);
 
-		return new QueueItem(
+		$item = new QueueItem(
 			source: $this->name(),
 			subjectType: $subjectType,
 			subjectId: $id,
@@ -191,7 +194,84 @@ class CoveredWorkSource implements QueueSource {
 			priority: (string)($row['priority'] ?? ''),
 			dueAt: $due,
 			coveredFor: $absentee,
-			route: ['name' => $route, 'params' => ['id' => $id]]
+			route: ['name' => self::SUBJECTS[$subjectType]['route'], 'params' => ['id' => $id]]
 		);
+
+		return $item->withCover(name: $this->displayNameOf(userId: $absentee), until: $this->untilOf(row: $row));
 	}//end itemOf()
+
+	/**
+	 * The absentee's display name, or their user id when none is known.
+	 *
+	 * @param string $userId The absentee.
+	 *
+	 * @return string The name the queue shows.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
+	 */
+	private function displayNameOf(string $userId): string {
+		$name = $this->users?->getDisplayName($userId);
+		if ($name === null || trim($name) === '') {
+			return $userId;
+		}
+
+		return trim($name);
+	}//end displayNameOf()
+
+	/**
+	 * The last day the reader covers a row (`_substituted.until`), as `Y-m-d`.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The day, or null when the row carries none.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-active-substitution-must-route-the-absent-handlers-workload-to-the-waarnemer
+	 */
+	private function untilOf(array $row): ?string {
+		$context = ($row['_substituted'] ?? []);
+		$until   = '';
+		if (is_array($context) === true) {
+			$until = trim((string)($context['until'] ?? ''));
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2}/', $until) !== 1) {
+			return null;
+		}
+
+		return substr($until, 0, 10);
+	}//end untilOf()
+
+	/**
+	 * Whom a covered row is covered for.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string The absentee, or '' when the row carries no `_substituted` block.
+	 */
+	private function absenteeOf(array $row): string {
+		$context = ($row['_substituted'] ?? []);
+		$absentee = '';
+		if (is_array($context) === true) {
+			$absentee = trim((string)($context['absentee'] ?? ''));
+		}
+
+		return $absentee;
+	}//end absenteeOf()
+
+	/**
+	 * The row's date, trimmed.
+	 *
+	 * @param array<string, mixed> $row     The row.
+	 * @param string               $dateKey The property holding its date.
+	 *
+	 * @return string|null The date, or null when it is not set.
+	 */
+	private function dueOf(array $row, string $dateKey): string|null {
+		$due = null;
+		if (is_string($row[$dateKey] ?? null) === true && trim((string)$row[$dateKey]) !== '') {
+			$due = trim((string)$row[$dateKey]);
+		}
+
+		return $due;
+	}//end dueOf()
 }//end class

@@ -16,11 +16,15 @@
  * it instead. What is driven here is the case every instance in this fleet is
  * actually in: no scanner, and therefore no claim.
  *
- * ⚠️ NOT RUN LOCALLY. There is no Playwright run on this box and no instance
- * to run against, so this is written and tagged, not executed, and no mutation
- * check backs it yet. The testids it targets (`document-scan-verdict`,
- * `document-hash`) are introduced by this same change in
- * `DocumentMetadataDialog.vue`.
+ * WHERE THE VERDICT IS READ. A case file lives in OpenRegister's store, not in
+ * the caller's own folder, and GET /api/files/{id}/scan resolves the node in
+ * the caller's folder (a file they cannot reach reads 404, telling them
+ * nothing). So the case-authorised read of a case file's verdict is the
+ * dossier listing (`informatieobjecten[].scanVerdict`, InformatieobjectReader),
+ * which is also what the properties dialog shows; the per-file endpoint is
+ * asserted for its refusal only.
+ *
+ * Run live on Nextcloud 34 with OpenRegister main and ci-seed.sh: 2/2.
  */
 
 import { expect, test } from '@playwright/test'
@@ -30,11 +34,25 @@ import {
 	ensureCaseType,
 	getRequestToken,
 	objectId,
+	REGISTER,
 	RUN_PREFIX,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
 
 const CASE_TITLE = `${RUN_PREFIX} Scanverdict`
+const FILE_NAME = `${RUN_PREFIX}-scan.pdf`
+
+/**
+ * The case's own folder on OpenRegister's files API, which the Files tab
+ * reads and writes as the signed-in person (as document-acts.spec.ts).
+ *
+ * @param caseId The case uuid.
+ * @param suffix The endpoint under the object, such as `/folder/upload`.
+ * @return The url.
+ */
+function folderUrl(caseId: string, suffix: string): string {
+	return `/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}${suffix}`
+}
 
 test.describe('scan verdict on the row', () => {
 	test.setTimeout(300_000)
@@ -53,6 +71,24 @@ test.describe('scan verdict on the row', () => {
 		})
 		caseId = objectId(created)
 		trackCreatedObject('case', caseId)
+
+		// One file on the case, so there is a row to read the verdict of. The
+		// folder exists once something asks for the object's files.
+		const headers = { requesttoken: token, 'OCS-APIRequest': 'true' }
+		const folder = await request.get(folderUrl(caseId, '/files'), { headers })
+		expect(folder.ok(), `the case folder, got ${folder.status()}`).toBeTruthy()
+		const upload = await request.post(folderUrl(caseId, '/folder/upload'), {
+			headers,
+			multipart: {
+				path: '',
+				'files[]': {
+					name: FILE_NAME,
+					mimeType: 'application/pdf',
+					buffer: Buffer.from('%PDF-1.4\n% scan verdict\n%%EOF\n'),
+				},
+			},
+		})
+		expect(upload.ok(), `the file upload, got ${upload.status()}`).toBeTruthy()
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -62,33 +98,39 @@ test.describe('scan verdict on the row', () => {
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim
 	test('no scanner, no claim', async ({ page, request }) => {
 		await page.goto(`/apps/dossiq/cases/${caseId}`)
-		await page
-			.getByRole('tab', { name: /Documents|Files/ })
-			.first()
-			.click()
+		await page.getByRole('tab', { name: /Documents|Files/ }).first().click()
 
-		const row = page.locator('[data-testid="cn-files-row"]').first()
+		// Document properties is in the row's own actions menu (CnFilesBrowser
+		// rowActions), as in document-acts.spec.ts.
+		const row = page
+			.locator('[data-testid="cn-files-browser-row"]')
+			.filter({ hasText: FILE_NAME })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await row.click({ button: 'right' })
-		await page.getByText('Document properties').click()
+		await row.locator('.cn-files-browser__col-actions button').first().click()
+		await page
+			.locator('[data-testid="cn-files-browser-host-action-document-properties"]')
+			.click()
 
 		const verdict = page.locator('[data-testid="document-scan-verdict"]')
 		await expect(verdict).toBeVisible({ timeout: 30_000 })
 		await expect(verdict).toHaveText('Not scanned')
 		await expect(page.locator('[data-testid="document-hash"]')).toBeVisible()
 
-		// The endpoint says the same thing the dialog does, and says it about
+		// The listing says the same thing the dialog does, and says it about
 		// the scanner rather than about the file: an instance with no scanner
 		// reports one absent, so nobody can read the answer as a clean file.
 		const token = await getRequestToken(request)
-		const fileId = await row.getAttribute('data-file-id')
-		const response = await request.get(`/apps/dossiq/api/files/${fileId}/scan`, {
+		const listed = await request.get(`/index.php/apps/dossiq/api/cases/${caseId}/dossier`, {
 			headers: { requesttoken: token },
 		})
-		expect(response.status()).toBe(200)
-		const verdictBody = await response.json()
-		expect(verdictBody.state).toBe('not-scanned')
-		expect(verdictBody.scannerPresent).toBe(false)
+		expect(listed.ok(), await listed.text()).toBeTruthy()
+		const document = ((await listed.json()).informatieobjecten ?? []).find(
+			(entry: any) => String(entry.fileName ?? entry.title ?? '').includes(RUN_PREFIX),
+		)
+		expect(document, 'the dropped file is in the dossier').toBeTruthy()
+		expect(document.scanVerdict.state).toBe('not-scanned')
+		expect(document.scanVerdict.scannerPresent).toBe(false)
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim

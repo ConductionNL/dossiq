@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\FileSet;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -35,7 +35,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\FileSet\FileSetItemFiles
  *
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
 class FileSetItemFilesTest extends TestCase {
@@ -69,7 +69,11 @@ class FileSetItemFilesTest extends TestCase {
 		);
 
 		return new FileSetItemFiles(
-			documents: new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: new NullLogger()),
+			documents: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: new NullLogger()
+			),
 		);
 	}//end files()
 

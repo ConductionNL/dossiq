@@ -66,17 +66,44 @@ class ShippedSets {
 	];
 
 	/**
+	 * The version of every set installed here, made on first use when none was given.
+	 *
+	 * @var InstalledSetVersions|null
+	 */
+	private ?InstalledSetVersions $installed;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param PackageDirectory|null $packages The shipped packages, whose
-	 *                                        manifests carry their own
-	 *                                        version; null for the
-	 *                                        constants only.
+	 * @param PackageDirectory|null     $packages  The shipped packages, whose
+	 *                                             manifests carry their own
+	 *                                             version; null for the
+	 *                                             constants only.
+	 * @param InstalledSetVersions|null $installed The version of every set installed
+	 *                                             here, kept across requests; null
+	 *                                             keeps it for one request only.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
 	 */
 	public function __construct(
 		private readonly ?PackageDirectory $packages = null,
+		?InstalledSetVersions $installed = null,
 	) {
+		$this->installed = $installed;
 	}//end __construct()
+
+	/**
+	 * The version of every set installed here, as the ledger records it.
+	 *
+	 * @return InstalledSetVersions
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 */
+	public function installed(): InstalledSetVersions {
+		$this->installed ??= new InstalledSetVersions();
+
+		return $this->installed;
+	}//end installed()
 
 	/**
 	 * The version of one set.

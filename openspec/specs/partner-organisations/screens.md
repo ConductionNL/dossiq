@@ -1,6 +1,8 @@
 # Screens
 
-- DqContacten https://identity.conduction.nl/screens/board?id=dossiq/DqContacten
-- DqContact https://identity.conduction.nl/screens/board?id=dossiq/DqContact
-- DqOrganisaties https://identity.conduction.nl/screens/board?id=dossiq/DqOrganisaties
-- DqOrganisatie https://identity.conduction.nl/screens/board?id=dossiq/DqOrganisatie
+- dossiq/DqContacts contacten https://identity.conduction.nl/screens/board?id=dossiq/DqContacts
+- dossiq/DqContact contact https://identity.conduction.nl/screens/board?id=dossiq/DqContact
+- dossiq/DqOrganisations organisaties https://identity.conduction.nl/screens/board?id=dossiq/DqOrganisations
+- dossiq/DqOrganisation organisatie https://identity.conduction.nl/screens/board?id=dossiq/DqOrganisation
+
+Components: CnActionButtons, CnActionsBar, CnActionsMenu, CnAppNav, CnAuditTrailCard, CnBreadcrumbs, CnBuildiqEditButton, CnDataTable, CnDetailCard, CnDetailGrid, CnDetailPage, CnFilterBar, CnIndexPage, CnPagination, CnQuickFilterBar, CnRowActions, CnStatusBadge, CnTabs

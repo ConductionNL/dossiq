@@ -28,8 +28,7 @@
  * is acceptable: whatever happens to the write, the BSN is still there
  * afterwards when the member reads it.
  *
- * NOT RUN IN THIS LANE. No Playwright runs on the build host. The suite is
- * written and tagged so the nightly owns it.
+ * Run live on Nextcloud 34 with OpenRegister main and ci-seed.sh.
  */
 
 import type { APIRequestContext, Browser } from '@playwright/test'
@@ -62,6 +61,9 @@ const OPEN_FIELD = 'displayName'
 
 /** The group the rule names. */
 const HOLDING_GROUP = 'dossiq-sensitive'
+
+/** The register's staff group, which every reader of a dossiq object needs. */
+const STAFF_GROUP = 'dossiq-medewerkers'
 
 /** The group the probe account is in, which the rule does not name. */
 const RESTRICTED_GROUP = 'behandelaars'
@@ -158,8 +160,13 @@ async function signIn(
  * @param api The request context.
  */
 async function readPerson(api: APIRequestContext): Promise<any> {
+	// The rule says `reveal: explicit`: the BSN reads as its mask on every
+	// read until a single-object read names it in `_reveal`, and then only
+	// for a reader the rule lets through (OpenRegister ExplicitReveal). Both
+	// accounts ask, so the difference between them is the rule's alone.
 	const response = await api.get(
 		`/index.php/apps/openregister/api/objects/${REGISTER}/${SCHEMA}/${personId}`,
+		{ params: { _reveal: SENSITIVE_FIELD } },
 	)
 	expect(
 		response.ok(),
@@ -190,6 +197,11 @@ test.describe('sensitive fields behind an extra permission', () => {
 		await ensureUser(provisioning, '', OFFICER, PASSWORD)
 		await ensureMembership(provisioning, RESTRICTED_GROUP, HANDLER)
 		await ensureMembership(provisioning, HOLDING_GROUP, OFFICER)
+		// Both are staff: the dossiq register lets only its staff group read
+		// (register authorization.read), and an account outside it reads the
+		// person as 404 for that reason, before the BSN rule is reached.
+		await ensureMembership(provisioning, STAFF_GROUP, HANDLER)
+		await ensureMembership(provisioning, STAFF_GROUP, OFFICER)
 		await provisioning.dispose()
 
 		const person = await createObject(adminApi, adminToken, SCHEMA, {

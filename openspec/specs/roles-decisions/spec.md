@@ -285,7 +285,7 @@ The system SHOULD support controlling who can see and edit a case based on their
 
 ---
 
-### REQ-RESULT-001: Case Result Recording
+### Requirement: REQ-RESULT-001: Case Result Recording
 
 The system MUST support case result recording.
 
@@ -357,7 +357,7 @@ The system MUST support recording a result when a case is being completed. Each 
 
 ---
 
-### REQ-RESULT-002: Result Type Configuration
+### Requirement: REQ-RESULT-002: Result Type Configuration
 
 Admin users MUST be able to configure result types.
 
@@ -401,7 +401,7 @@ Admin users MUST be able to configure result types per case type, including arch
 
 ---
 
-### REQ-DECISION-001: Decision CRUD
+### Requirement: REQ-DECISION-001: Decision CRUD
 
 The system SHALL support decision create, read, update, and delete operations.
 
@@ -694,7 +694,7 @@ The system MUST validate role assignments to ensure data integrity.
 
 ---
 
-### REQ-DECISION-005: Decisions Section on Case Detail
+### Requirement: REQ-DECISION-005: Decisions Section on Case Detail
 
 The case detail view MUST display all decisions linked to the case.
 
@@ -739,10 +739,11 @@ the grouped ParticipantsSection is replaced by the declarative list.
 #### Scenario: Parties visible on the case
 @e2e tests/e2e/case-parties.spec.ts
 
-- **GIVEN** a case with a handler role and an advisor role
+- **GIVEN** a case with two linked parties, an applicant and a representative (Gemachtigde) who acts for the applicant until a date
 - **WHEN** you open the case page and pick the Parties tab
-- **THEN** the list SHALL show both rows with role type, participant, delegate and delegation end date
-- **AND** the tab SHALL be reachable by its id `case-roles` without scrolling past Data
+- **THEN** the Roles card SHALL show both parties by name under their role, the representative ending its row with when the authorisation ends (board DqCaseParties "Rollen")
+- **AND** a party linked to another case SHALL NOT appear
+- **AND** the tab SHALL be reachable as its own tab, its section the strip's `case-party-roles` (the id `case-roles` carried before the tab was renamed), without scrolling past Data
 
 #### Scenario: A case without parties says so
 @e2e tests/e2e/case-parties.spec.ts

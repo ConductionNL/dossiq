@@ -35,11 +35,10 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
-	executeTransition,
-	getAvailableTransitions,
 	getRequestToken,
 	objectId,
 	REGISTER,
@@ -50,10 +49,15 @@ import {
 	updateObject,
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const OR = '/index.php/apps/openregister/api'
 const API_BASE = `${OR}/objects/${REGISTER}/case`
+/** OpenRegister's object routes by uuid alone: the lifecycle actions live there. */
+const OR_OBJECTS = `${OR}/objects`
+/** The job OpenRegister defers a notification rule's dispatch to. */
+const DISPATCH_JOB = 'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob'
 
 /** The subscription endpoint of one case, which OpenRegister owns. */
 function watchUrl(caseId: string): string {
@@ -183,7 +187,7 @@ test.describe('Following a case', () => {
 	// BREAKS IF: the header toggle stops reading `@self.watching`, or the PUT stops
 	// landing. The reload is the point: an optimistic flip that never reached
 	// OpenRegister looks identical to one that did until the page is read back.
-	// @e2e openspec/changes/one-follow-control-in-the-header/specs/case-management/spec.md#the-case-page-shows-one-follow-control
+	// @e2e openspec/specs/case-management/spec.md#requirement-the-case-page-shows-one-follow-control-req-cm-40a
 	// @e2e case-access-control::follow-survives-a-reload
 	test('the Follow button on the case page takes the subscription, and it survives a reload', async ({
 		page,
@@ -234,12 +238,12 @@ test.describe('Following a case', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#follow-a-colleagues-case
 	//
-	// BREAKS IF: the Followers section stops rendering, or the panel starts
-	// drawing a refusal as an empty list. The admin driving this run may update
-	// the case, so a refusal here is a real failure and not a permission the
-	// fixture forgot.
+	// BREAKS IF: the header's Follow popover stops listing who follows the case.
+	// Followers show there only (Ruben, 20 Oct 2026): the People tab carries no
+	// Followers section any more. The admin driving this run may update the
+	// case, so a refusal here is a real failure and not a missing permission.
 	// @e2e case-access-control::the-people-tab-names-who-follows-the-case
-	test('the People tab names who follows the case', async ({ page }) => {
+	test('the header popover names who follows the case', async ({ page }) => {
 		await follow(cases.listed)
 
 		const errors = trackDossiqErrors(page)
@@ -250,18 +254,19 @@ test.describe('Following a case', () => {
 			timeout: 30_000,
 		})
 
-		const strip = page.locator('.cn-tabs-widget')
-		await strip.getByRole('tab', { name: 'People', exact: true }).click()
+		await page.getByTestId('cn-follow-toggle-count').click()
+		const popover = page.getByTestId('cn-follow-toggle-popover')
+		await expect(popover).toBeVisible({ timeout: 20_000 })
+		await expect(popover.locator('.cn-follow-toggle__row')).not.toHaveCount(0)
 
-		const panel = page.locator('[data-testid="case-followers"]')
-		await expect(panel).toBeVisible({ timeout: 20_000 })
+		// The People tab lists the parties and the seats, not the followers.
+		// The panel is labelled Parties in the full structure (the suite's
+		// baseline) and People in the simple one, and it sits in the strip's
+		// overflow (Actions) menu; the helper opens a tab wherever it sits.
+		await openCaseTab(page, /^(Parties|People)\b/)
 		await expect(
-			panel.locator('[data-testid="case-followers-person"]'),
-		).not.toHaveCount(0)
-
-		// Nobody's subscription is removable from here: taking one off needs
-		// `manage`, and a button that 403s on press teaches nobody anything.
-		await expect(panel.locator('button')).toHaveCount(0)
+			page.locator('[data-testid="cn-section-case-followers"]'),
+		).toHaveCount(0)
 
 		expect(errors).toEqual([])
 	})
@@ -317,10 +322,16 @@ test.describe('Following a case', () => {
 		const rule = rules.caseMovedForItsFollowers
 
 		expect(rule, 'the live case schema addresses no followers').toBeTruthy()
-		// `transition` and not `updated`: the status engine's own event, where
-		// `updated` fires on every save and a follower would hear about every
-		// field edit until they stopped reading.
-		expect(rule.trigger?.type).toBe('transition')
+		// `updated` on a changed `status`, not a bare `updated`, which fires on
+		// every save: a follower would hear about every field edit until they
+		// stopped reading. Not `transition` either: OpenRegister raises that
+		// only from its own lifecycle engine, and dossiq moves a case with a
+		// save, so a `transition` rule addressed its followers and never fired.
+		expect(rule.trigger?.type).toBe('updated')
+		expect(rule.trigger?.condition).toEqual({
+			field: 'status',
+			operator: 'changed',
+		})
 		expect(rule.enabled).toBe(true)
 		// `{"watchers": true}` carries no `kind`, and the validator refuses
 		// anything but boolean true: `"yes"` is how a rule quietly addresses
@@ -363,35 +374,46 @@ test.describe('Following a case', () => {
 				status: machine.statusReceived,
 			})
 
-			const available = await getAvailableTransitions(api, token, caseId)
-			const transitions =
-				available.body?.transitions ?? available.body?.results ?? []
-			expect(
-				transitions.length,
-				`no transition is available on ${caseId}`,
-			).toBeGreaterThan(0)
-
-			const moved = await executeTransition(
-				api,
-				token,
-				caseId,
-				transitions[0].id ?? transitions[0].transitionId,
+			// Moved the way the case page moves it: OpenRegister's lifecycle
+			// action, which raises the transition event the follower rule
+			// listens to. dossiq's own /case/{id}/transition writes the move as
+			// a save, so a `transition` rule never hears it.
+			const available = await api.get(
+				`${OR_OBJECTS}/${caseId}/available-actions`,
+				{ headers: { requesttoken: token } },
 			)
+			expect(available.ok(), `available-actions answered ${available.status()}`).toBeTruthy()
+			const action = ((await available.json())?.actions ?? []).find(
+				(candidate: any) => candidate.blocked !== true,
+			)
+			expect(action, `no move is open on ${caseId}`).toBeTruthy()
+
+			const moved = await api.post(`${OR_OBJECTS}/${caseId}/transition`, {
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { action: action.action },
+			})
 			expect(
-				moved.status,
-				`moving ${caseId} answered ${moved.status}`,
+				moved.status(),
+				`moving ${caseId} answered ${moved.status()}`,
 			).toBeLessThan(400)
 		}
 
 		const watchedTitle = (await showObject(api, 'case', watched)).title
 		const ignoredTitle = (await showObject(api, 'case', ignored)).title
 
-		// Polled rather than read once: the dispatcher runs inline on this
-		// instance but may be deferred to `AnnotationNotificationDispatchJob`
-		// on another, and a single read would then be about the timing rather
-		// than about the fan-out.
+		// Polled rather than read once, and the deferred dispatch is run while
+		// polling: OpenRegister defers rule dispatch to
+		// `AnnotationNotificationDispatchJob`, which waits for cron. A throwaway
+		// instance's cron runs minutes behind, after this spec's cleanup has
+		// deleted the case, and the job then skips it as "no longer
+		// resolvable": the test measured the cron, not the fan-out.
 		await expect
-			.poll(async () => (await notificationSubjects()).join('\n'), {
+			.poll(async () => {
+				for (const caseId of [watched, ignored]) {
+					await occRunQueuedJobs(DISPATCH_JOB, caseId).catch(() => [])
+				}
+				return (await notificationSubjects()).join('\n')
+			}, {
 				timeout: 60_000,
 			})
 			.toContain(watchedTitle)

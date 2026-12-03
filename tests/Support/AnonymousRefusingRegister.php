@@ -33,6 +33,10 @@ namespace OCA\Dossiq\Tests\Support;
 
 use Closure;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * An object store that knows who is writing.
@@ -66,6 +70,13 @@ class AnonymousRefusingRegister {
 	 * @var array<int, string>
 	 */
 	public array $bypasses = [];
+
+	/**
+	 * Whether a call runs inside ObjectService::runAsSystem() right now.
+	 *
+	 * @var boolean
+	 */
+	private bool $system = false;
 
 	/**
 	 * Constructor.
@@ -135,13 +146,14 @@ class AnonymousRefusingRegister {
 	 */
 	public function find(
 		int|string $id,
-		?array $_extend = [],
-		bool $files = false,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		?ObjectFindOptions $options = null,
 		bool $_rbac = true,
-		bool $_multitenancy = true,
+		bool $_multitenancy = true
 	): ?array {
+		$_extend = $options?->extend ?? [];
+		$files = $options?->files ?? false;
+		$register = $options?->register;
+		$schema = $options?->schema;
 		if ($schema === null || $schema === '') {
 			foreach ($this->rows as $rows) {
 				if (isset($rows[(string)$id]) === true) {
@@ -222,13 +234,14 @@ class AnonymousRefusingRegister {
 	 */
 	public function saveObject(
 		array $object,
-		?array $extend = [],
-		string|int|null $register = null,
-		string|int|null $schema = null,
-		?string $uuid = null,
+		ObjectSaveOptions $options = new ObjectSaveOptions(),
 		bool $_rbac = true,
-		bool $_multitenancy = true,
+		bool $_multitenancy = true
 	): array {
+		$extend = $options->extend ?? [];
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
 		$schema = (string)$schema;
 		$id = (string)($uuid ?? ($object['id'] ?? ($object['uuid'] ?? '')));
 		$action = 'update';
@@ -245,7 +258,7 @@ class AnonymousRefusingRegister {
 		$object['id'] = $id;
 		$object['uuid'] = $id;
 		$this->rows[$schema][$id] = $object;
-		$this->writes[] = [(string)($this->actor)(), $schema, $id, $object];
+		$this->writes[] = [$this->writer(), $schema, $id, $object];
 
 		return $object;
 	}//end saveObject()
@@ -263,13 +276,14 @@ class AnonymousRefusingRegister {
 	 * @return array<string, mixed> The stored row.
 	 */
 	public function patchObject(
-		string $objectId,
-		array $data,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		ObjectPatch $patch,
 		bool $_rbac = true,
-		bool $_multitenancy = true,
+		bool $_multitenancy = true
 	): array {
+		$objectId = $patch->objectId;
+		$data = $patch->data;
+		$register = $patch->target->register;
+		$schema = $patch->target->schema;
 		$schema = (string)$schema;
 		$this->admit(action: 'update', schema: $schema, rbac: $_rbac);
 		if (isset($this->rows[$schema][$objectId]) === false) {
@@ -278,7 +292,7 @@ class AnonymousRefusingRegister {
 
 		$merged = array_merge($this->rows[$schema][$objectId], $data);
 		$this->rows[$schema][$objectId] = $merged;
-		$this->writes[] = [(string)($this->actor)(), $schema, $objectId, $merged];
+		$this->writes[] = [$this->writer(), $schema, $objectId, $merged];
 
 		return $merged;
 	}//end patchObject()
@@ -295,17 +309,19 @@ class AnonymousRefusingRegister {
 	 * @return bool True when it existed.
 	 */
 	public function deleteObject(
-		string $uuid,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		ObjectDeletion $deletion,
 		bool $_rbac = true,
 		bool $_multitenancy = true,
+		bool $_retentionSweep = false
 	): bool {
+		$uuid = $deletion->uuid;
+		$register = $deletion->target->register;
+		$schema = $deletion->target->schema;
 		$schema = (string)$schema;
 		$this->admit(action: 'delete', schema: $schema, rbac: $_rbac);
 		$found = isset($this->rows[$schema][$uuid]);
 		unset($this->rows[$schema][$uuid]);
-		$this->writes[] = [(string)($this->actor)(), $schema, $uuid, []];
+		$this->writes[] = [$this->writer(), $schema, $uuid, []];
 
 		return $found;
 	}//end deleteObject()
@@ -326,12 +342,44 @@ class AnonymousRefusingRegister {
 			$this->bypasses[] = $action.' '.$schema;
 		}
 
-		if (($this->actor)() === null) {
+		if (($this->actor)() === null && $this->system === false) {
 			$message = "User 'Anonymous' does not have permission to '".$action."' objects in schema '".$schema."'";
 			$this->refusals[] = $message;
 			throw new RuntimeException($message);
 		}
 	}//end admit()
+
+	/**
+	 * Run an operation as the system, as ObjectService::runAsSystem() does: nobody
+	 * signed in is then no refusal, and the write is recorded as the system's.
+	 *
+	 * @param callable $operation The operation.
+	 *
+	 * @return mixed What it returns.
+	 */
+	public function runAsSystem(callable $operation): mixed {
+		$was = $this->system;
+		$this->system = true;
+		try {
+			return $operation();
+		} finally {
+			$this->system = $was;
+		}
+	}//end runAsSystem()
+
+	/**
+	 * Who a write is recorded as: the signed-in uid, `system` inside runAsSystem() with nobody signed in.
+	 *
+	 * @return string The writer.
+	 */
+	private function writer(): string {
+		$uid = ($this->actor)();
+		if ($uid === null && $this->system === true) {
+			return 'system';
+		}
+
+		return (string)$uid;
+	}//end writer()
 
 	/**
 	 * The rows of one schema that satisfy the equality filters.

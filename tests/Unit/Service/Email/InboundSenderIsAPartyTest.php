@@ -14,19 +14,25 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
 use OCA\Dossiq\Service\EmailArchivalService;
+use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter;
-use OCA\Dossiq\Service\Zaakdossier\DocumentCorrespondents;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
+use OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\EmailArchivalService
- * @uses \OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentCorrespondents
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class InboundSenderIsAPartyTest extends TestCase {
 	private const PARTIES = [
@@ -38,6 +44,12 @@ class InboundSenderIsAPartyTest extends TestCase {
 
 	/** @var EmailArchivalService The service under test. */
 	private EmailArchivalService $archival;
+
+	/** @var string The informatieobject id the message document answers. */
+	private string $filedId = 'info-1';
+
+	/** @var array<int, array{caseId: string, sender: string}> Every filing of a message source. */
+	private array $filings = [];
 
 	/**
 	 * @return void
@@ -55,7 +67,10 @@ class InboundSenderIsAPartyTest extends TestCase {
 			 *
 			 * @return array<string, mixed> The saved object.
 			 */
-			public function saveObject(array $object, string|int|null $register = null, string|int|null $schema = null, ?string $uuid = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saves[] = $object;
 				return ['id' => 'archival-' . count($this->saves)] + $object;
 			}
@@ -92,6 +107,14 @@ class InboundSenderIsAPartyTest extends TestCase {
 			}
 		);
 
+		$message = $this->createMock(originalClassName: InboundMessageDocument::class);
+		$message->method('file')->willReturnCallback(
+			function (string $caseId, array $metadata, string $sender): string {
+				$this->filings[] = ['caseId' => $caseId, 'sender' => $sender];
+				return $this->filedId;
+			}
+		);
+
 		$this->archival = new EmailArchivalService(
 			settingsService: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
@@ -100,7 +123,9 @@ class InboundSenderIsAPartyTest extends TestCase {
 				people: $people,
 				settingsService: $settings,
 				store: new DocumentRecordStore(settingsService: $settings),
+				labels: new DocumentListingLabels(settingsService: $settings),
 			),
+			message: $message,
 		);
 	}//end setUp()
 
@@ -160,4 +185,44 @@ class InboundSenderIsAPartyTest extends TestCase {
 
 		$this->assertSame(expected: '', actual: $this->objects->saves[0]['sender']);
 	}//end testThePartiesOfAnotherCaseDoNotAnswer()
+
+	/**
+	 * The join links the message the intake filed as its document, which the
+	 * `caseDocument` schema requires, and the message is filed as its sender.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function testTheJoinLinksTheFiledMessage(): void {
+		$result = $this->archival->archiveLinkedEmail(
+			caseId: 'case-1',
+			metadata: ['from' => 'jan@example.org', 'subject' => 'Aanvulling', 'source' => 'Subject: Aanvulling'],
+		);
+
+		$this->assertSame(expected: [['caseId' => 'case-1', 'sender' => 'party-jan']], actual: $this->filings);
+		$this->assertSame(expected: 'info-1', actual: $this->objects->saves[0]['document']);
+		$this->assertSame(expected: 'case-1', actual: $this->objects->saves[0]['case']);
+		$this->assertSame(expected: 'pending', actual: $result['pdfStatus']);
+	}//end testTheJoinLinksTheFiledMessage()
+
+	/**
+	 * 🔴 A message with nothing to file writes no join: a row without its
+	 * document is what the schema refused, every time, for every message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function testAMessageWithNothingToFileWritesNoJoin(): void {
+		$this->filedId = '';
+
+		$result = $this->archival->archiveLinkedEmail(
+			caseId: 'case-1',
+			metadata: ['from' => 'jan@example.org', 'subject' => 'Aanvulling'],
+		);
+
+		$this->assertSame(expected: [], actual: $this->objects->saves);
+		$this->assertSame(expected: 'skipped', actual: $result['pdfStatus']);
+	}//end testAMessageWithNothingToFileWritesNoJoin()
 }//end class

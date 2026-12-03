@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Review\TriageConditions
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class TriageConditionsTest extends TestCase {
@@ -95,6 +95,14 @@ class TriageConditionsTest extends TestCase {
 		$this->assertFalse($conditions->matches(conditions: ['senderDomain' => 'example.org'], facts: self::facts()));
 		$this->assertFalse($conditions->matches(conditions: ['dateTo' => '2024-12-31'], facts: self::facts()));
 		$this->assertFalse($conditions->matches(conditions: [], facts: self::facts()), 'no condition matches nothing');
+		$this->assertTrue(
+			condition: $conditions->matches(conditions: ['mimeType' => 'Message/RFC822'], facts: self::facts()),
+			message: 'a full mime type matches exactly, regardless of case'
+		);
+		$this->assertFalse(
+			condition: $conditions->matches(conditions: ['mimeType' => 'message/rfc'], facts: self::facts()),
+			message: 'a full mime type is no prefix'
+		);
 	}//end testEveryConditionMustHold()
 
 	/**

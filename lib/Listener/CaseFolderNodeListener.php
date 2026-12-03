@@ -13,8 +13,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\AppInfo\Application;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\DocumentProjectionServiceInterface;
+use OCA\Dossiq\Service\CaseDocuments\DeferredRecordHoming;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Events\Node\NodeCreatedEvent;
@@ -46,21 +47,23 @@ use Throwable;
  * folder.
  *
  * @spec openspec/specs/document-projection/spec.md
- * @spec openspec/changes/a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+ * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
  *
  * @template-implements IEventListener<Event>
  */
 class CaseFolderNodeListener implements IEventListener {
 
 	/**
-	 * @param DocumentProjectionService $projection The service that owns the record.
+	 * @param DocumentProjectionServiceInterface $projection The service that owns the record.
 	 * @param LoggerInterface $logger Where a failed projection is reported.
 	 * @param IUserSession|null $userSession Who wrote the file; nobody means the system.
+	 * @param DeferredRecordHoming|null $deferredHoming Homes a file written into a record's own folder at the end of the process.
 	 */
 	public function __construct(
-		private readonly DocumentProjectionService $projection,
+		private readonly DocumentProjectionServiceInterface $projection,
 		private readonly LoggerInterface $logger,
 		private readonly ?IUserSession $userSession = null,
+		private readonly ?DeferredRecordHoming $deferredHoming = null,
 	) {
 	}//end __construct()
 
@@ -71,7 +74,7 @@ class CaseFolderNodeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
 	private function asWriter(callable $operation): void {
 		if ($this->userSession === null || $this->userSession->getUser() !== null) {
@@ -97,7 +100,7 @@ class CaseFolderNodeListener implements IEventListener {
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq documents: the projection of a file event failed: ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'exception' => $e],
+				['app' => AppIdentity::APP_ID, 'exception' => $e],
 			);
 		}
 	}//end handle()
@@ -127,10 +130,26 @@ class CaseFolderNodeListener implements IEventListener {
 		if ($event instanceof NodeCreatedEvent || $event instanceof NodeWrittenEvent) {
 			$node = $this->fileInTree(node: $event->getNode());
 			if ($node !== null) {
-				$this->asWriter(operation: fn () => $this->projection->projectNode(node: $node));
+				$this->asWriter(operation: fn () => $this->projectOrHomeLater(node: $node));
 			}
 		}
 	}//end dispatch()
+
+	/**
+	 * Project a file written into a case's folder; a file in another object's folder is homed when the process ends.
+	 *
+	 * @param File $node The written file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-document-is-homed-when-it-gains-its-file/specs/document-projection/spec.md
+	 */
+	private function projectOrHomeLater(File $node): void {
+		if ($this->projection->projectNode(node: $node) === null) {
+			// Not in a case folder: a set writes a record's file before its join, see DeferredRecordHoming.
+			$this->deferredHoming?->homeAtEnd(node: $node);
+		}
+	}//end projectOrHomeLater()
 
 	/**
 	 * A rename in place updates the record; a move between folders re-homes it.

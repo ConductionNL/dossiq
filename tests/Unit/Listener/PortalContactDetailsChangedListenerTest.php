@@ -8,7 +8,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -20,10 +20,14 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCP\EventDispatcher\Event;
+use OCA\Dossiq\Service\OrganisationLookup;
+use OCP\App\IAppManager;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * REQ-PORTAL-016: the channel a resident picks in the portal reaches their running cases.
@@ -92,7 +96,11 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 			 *
 			 * @return array<string, mixed> The case.
 			 */
-			public function patchObject(string $objectId, array $data, string $register, string $schema): array {
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+				$objectId = $patch->objectId;
+				$data = $patch->data;
+				$register = $patch->target->register;
+				$schema = $patch->target->schema;
 				if ($this->asSystem === false) {
 					$this->wroteAsCaller = true;
 				}
@@ -145,16 +153,18 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 	 *
 	 * @param string $channel The channel.
 	 * @param string $subject The subject.
+	 * @param string $organisation The organisation, as the portal names it.
 	 *
 	 * @return Event The event.
 	 */
-	private function event(string $channel, string $subject = 'subj-anna'): Event {
-		return new class($subject, $channel) extends Event {
+	private function event(string $channel, string $subject = 'subj-anna', string $organisation = 'org-1'): Event {
+		return new class($subject, $channel, $organisation) extends Event {
 			/**
 			 * @param string $subject The subject.
 			 * @param string $channel The channel.
+			 * @param string $organisation The organisation.
 			 */
-			public function __construct(private string $subject, private string $channel) {
+			public function __construct(private string $subject, private string $channel, private string $organisation) {
 				parent::__construct();
 			}
 
@@ -165,7 +175,7 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 
 			/** @return string The organisation. */
 			public function getOrganisation(): string {
-				return 'org-1';
+				return $this->organisation;
 			}
 
 			/** @return string The channel. */
@@ -245,4 +255,85 @@ class PortalContactDetailsChangedListenerTest extends TestCase {
 			);
 		}
 	}//end testTheCaseSchemaTakesEverySlugTheListenerWrites()
+	/**
+	 * The listener over an organisation lookup in which the slug `zuiddrecht` is organisation `org-1`.
+	 *
+	 * @return PortalContactDetailsChangedListener The listener.
+	 */
+	private function listenerWithSlugs(): PortalContactDetailsChangedListener {
+		$mapper = new class {
+			/**
+			 * @param string $slug The slug.
+			 *
+			 * @return object The organisation.
+			 */
+			public function findBySlug(string $slug): object {
+				if ($slug !== 'zuiddrecht') {
+					throw new RuntimeException('no organisation with that slug');
+				}
+
+				// A getter through __call, as a Nextcloud Entity answers it.
+				return new class {
+					/**
+					 * @param string            $name      The method.
+					 * @param array<int, mixed> $arguments Its arguments.
+					 *
+					 * @return mixed The field.
+					 */
+					public function __call(string $name, array $arguments): mixed {
+						return ['getUuid' => 'org-1'][$name] ?? null;
+					}
+				};
+			}
+		};
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['openregister', 'dossiq']);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
+		);
+
+		return new PortalContactDetailsChangedListener(
+			settingsService: $settings,
+			timeline: $this->timeline,
+			logger: $this->logger,
+			organisations: new OrganisationLookup(appManager: $apps, container: $container)
+		);
+	}//end listenerWithSlugs()
+
+	/**
+	 * The portal names its organisation by slug and the case carries the uuid: the running case still follows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 */
+	public function testAPortalNamingItsOrganisationBySlugReachesTheCase(): void {
+		$this->listenerWithSlugs()->handle(event: $this->event(channel: 'post', organisation: 'zuiddrecht'));
+
+		$this->assertSame(expected: 'post', actual: $this->objects->cases['case-run']['communicationChannel']);
+		$this->assertSame(expected: 'email', actual: $this->objects->cases['case-ended']['communicationChannel'], message: 'an ended case is left alone');
+		$this->assertSame(
+			expected: 'email',
+			actual: $this->objects->cases['case-other-org']['communicationChannel'],
+			message: 'another organisation is left alone'
+		);
+	}//end testAPortalNamingItsOrganisationBySlugReachesTheCase()
+
+	/**
+	 * A slug no organisation has adds no name, so no case of another organisation follows it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+	 */
+	public function testAnUnknownSlugReachesNoCase(): void {
+		$this->listenerWithSlugs()->handle(event: $this->event(channel: 'post', organisation: 'elders'));
+
+		$this->assertSame(expected: 'email', actual: $this->objects->cases['case-run']['communicationChannel']);
+		$this->assertSame(expected: [], actual: $this->entries);
+	}//end testAnUnknownSlugReachesNoCase()
 }//end class

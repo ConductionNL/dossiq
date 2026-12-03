@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
+use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -51,6 +52,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 
 /**
  * Minimal OpenRegister ObjectService stub for the DRC contract tests.
@@ -80,7 +83,7 @@ interface DrcContractObjectServiceStub {
 	 *
 	 * @return mixed The saved object row.
 	 */
-	public function saveObject(string $register, string $schema, array $object, ?string $uuid = null): mixed;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed;
 
 	/**
 	 * Release OpenRegister's own lock on an object.
@@ -89,13 +92,19 @@ interface DrcContractObjectServiceStub {
 	 *
 	 * @return mixed The unlocked object row.
 	 */
-	public function unlockObject(string $identifier): mixed;
+	public function unlockObject(UnlockRequest $request): mixed;
 }//end interface
 
 /**
  * Wire-contract tests for DrcController::patch/unlock/uploadChunk.
  *
  * @covers \OCA\Dossiq\Controller\DrcController
+ * @covers \OCA\Dossiq\Controller\DrcFileController
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
  *
  * DrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
@@ -136,6 +145,13 @@ class DrcControllerContractTest extends TestCase {
 	private DrcController $controller;
 
 	/**
+	 * The file routes over the same collaborators (method-decomposition 8dr1).
+	 *
+	 * @var DrcFileController
+	 */
+	private DrcFileController $files;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -149,6 +165,12 @@ class DrcControllerContractTest extends TestCase {
 		$this->l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new DrcController(
+			appName: 'dossiq',
+			request: $this->request,
+			zgwService: $this->zgwService,
+			l10n: $this->l10n,
+		);
+		$this->files = new DrcFileController(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
@@ -209,8 +231,8 @@ class DrcControllerContractTest extends TestCase {
 
 		$responses = [
 			'patch' => $this->controller->patch(resource: 'gebruiksrechten', uuid: 'doc-1'),
-			'unlock' => $this->controller->unlock(uuid: 'doc-1'),
-			'uploadChunk' => $this->controller->uploadChunk(uuid: 'doc-1'),
+			'unlock' => $this->files->unlock(uuid: 'doc-1'),
+			'uploadChunk' => $this->files->uploadChunk(uuid: 'doc-1'),
 		];
 
 		foreach ($responses as $endpoint => $response) {
@@ -307,7 +329,7 @@ class DrcControllerContractTest extends TestCase {
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
 
-		$response = $this->controller->unlock(uuid: 'doc-1');
+		$response = $this->files->unlock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['detail' => 'Document is not locked.'], $response->getData());
@@ -338,7 +360,7 @@ class DrcControllerContractTest extends TestCase {
 			->with($this->request, 'documenten', 'geforceerd-bijwerken')
 			->willReturn(false);
 
-		$response = $this->controller->unlock(uuid: 'doc-1');
+		$response = $this->files->unlock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(
@@ -363,15 +385,13 @@ class DrcControllerContractTest extends TestCase {
 		$objectService->method('find')->willReturn(['lockId' => 'the-real-lock', 'locked' => true]);
 		$objectService->expects($this->once())
 			->method('unlockObject')
-			->with('doc-1')
+			->with($this->callback(static fn (UnlockRequest $request): bool => $request->identifier === 'doc-1'))
 			->willReturn(['id' => 'doc-1']);
 		$objectService->method('saveObject')->willReturnCallback(
-			static function (
-				string $register,
-				string $schema,
-				array $object,
-				?string $uuid = null,
-			) use (&$saved): array {
+			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$saved = $object;
 				return $object;
 			}
@@ -384,7 +404,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('getRequestBody')->willReturn(['lock' => 'the-real-lock']);
 		$this->zgwService->expects($this->never())->method('consumerHasScope');
 
-		$response = $this->controller->unlock(uuid: 'doc-1');
+		$response = $this->files->unlock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 		$this->assertSame('', $saved['lockId'], 'the stored lockId must be cleared');
@@ -406,7 +426,7 @@ class DrcControllerContractTest extends TestCase {
 			)
 		);
 
-		$response = $this->controller->unlock(uuid: 'doc-1');
+		$response = $this->files->unlock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['detail' => 'OpenRegister is not available'], $response->getData());
@@ -434,7 +454,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		$this->zgwService->expects($this->never())->method('getDocumentService');
 
-		$response = $this->controller->uploadChunk(uuid: 'doc-1');
+		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testUploadChunkResolvesTheEioMappingAndAnswers404WhenAbsent()
@@ -456,7 +476,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		$this->zgwService->expects($this->never())->method('getDocumentService');
 
-		$response = $this->controller->uploadChunk(uuid: 'doc-1');
+		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['detail' => 'This document has no pending chunked upload.'], $response->getData());
@@ -482,7 +502,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		$this->zgwService->expects($this->never())->method('getDocumentService');
 
-		$response = $this->controller->uploadChunk(uuid: 'doc-1');
+		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['detail' => 'Invalid sequence number. Expected 1-%s.'], $response->getData());
@@ -511,7 +531,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->expects($this->never())->method('getDocumentService');
 		$objectService->expects($this->never())->method('saveObject');
 
-		$response = $this->controller->uploadChunk(uuid: 'doc-1');
+		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['detail' => 'No file content received.'], $response->getData());

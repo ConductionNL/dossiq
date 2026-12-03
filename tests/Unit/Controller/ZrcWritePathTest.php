@@ -22,11 +22,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentJoinHoming;
+use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -34,12 +35,16 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 final class ZrcWriteStore {
 	/** @var array<int, array<string, mixed>> */
 	public array $saved = [];
 
-	public function saveObject(mixed $register=null, mixed $schema=null, array $object=[], ?string $uuid=null): array {
+	public function saveObject(array $object=[], ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
 		$object['id'] = 'new-' . (count($this->saved) + 1);
 		$this->saved[] = $object;
 		return $object;
@@ -93,9 +98,9 @@ final class ZrcWritePathTest extends TestCase {
 
 	private function controller(): ZrcController {
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			fn (...$args): array => $this->rule + ['enrichedBody' => $args['body'] ?? $args[3], 'status' => 400]
-		);
+		));
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('validateJwtAuth')->willReturn(null);
@@ -150,7 +155,6 @@ final class ZrcWritePathTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ZrcController(
-			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,
@@ -184,7 +188,11 @@ final class ZrcWritePathTest extends TestCase {
 		$response = $this->controller()->create(resource: 'zaken');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['out' => 'new-1'], $response->getData());
+		$this->assertSame(
+			expected: ['out' => 'new-1', 'relevanteAndereZaken' => []],
+			actual: $response->getData(),
+			message: 'a created zaak answers its relevanteAndereZaken, empty here'
+		);
 		$this->assertSame(['create https://nc/zaken/api/v1/x/new-1'], $this->calls);
 	}
 
@@ -253,7 +261,7 @@ final class ZrcWritePathTest extends TestCase {
 		$response = $this->controller()->create(resource: 'zaakinformatieobjecten');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame('Hoort bij, omgekeerd: kent', $response->getData()['natureRelationshipDisplay']);
+		$this->assertSame(expected: 'Hoort bij, omgekeerd: kent', actual: $response->getData()['aardRelatieWeergave']);
 		$this->assertContains('home ' . self::CASE_URL . ' https://nc/documenten/io-1', $this->calls);
 	}
 
@@ -291,7 +299,7 @@ final class ZrcWritePathTest extends TestCase {
 		$this->assertSame(['u1', false, null, true, false], [$this->updates[0][3], $this->updates[0][4], $this->updates[0][5], $this->updates[0][6], $this->updates[0][7]]);
 		$this->assertSame(['u2', true], [$this->updates[1][3], $this->updates[1][4]]);
 		$this->assertSame([], $update->getData()['relevanteAndereZaken']);
-		$this->assertSame('Hoort bij, omgekeerd: kent', $patch->getData()['natureRelationshipDisplay']);
+		$this->assertSame(expected: 'Hoort bij, omgekeerd: kent', actual: $patch->getData()['aardRelatieWeergave']);
 	}
 
 	public function testAnUpdateNamingAnUnknownRelatedZaakIsRefused(): void {

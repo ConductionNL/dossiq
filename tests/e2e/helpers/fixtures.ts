@@ -213,6 +213,9 @@ export const FIXTURE_SCHEMAS = [
 	// run that leaves one behind is worse than an orphan row: it is a standing
 	// authorisation nobody granted.
 	'toestemming',
+	// A running statutory term holds its case: CaseDeleteGuardListener refuses
+	// the delete, the CLI purge included, while a term instance is open.
+	'deadlineInstance',
 	'case',
 	'roleType',
 	// The team a case names. After `case` for the same reason `caseType` is:
@@ -221,6 +224,8 @@ export const FIXTURE_SCHEMAS = [
 	'workflowTemplate',
 	'statusType',
 	'resultType',
+	// Names its case type by identifier, so it goes before it.
+	'deadlineDefinition',
 	'caseType',
 	'propertyDefinition',
 ] as const
@@ -461,11 +466,48 @@ export async function purgeObject(
 ): Promise<boolean> {
 	if (!id) return true
 
+	// A case holds while its statutory term runs (CaseDeleteGuardListener), and
+	// that guard refuses the CLI purge too, `--force` or not. `cleanupRunObjects`
+	// sweeps the terms first (`withTermsBeforeCases`); a spec that purges its
+	// own case by id gets the same order here.
+	if (schema === 'case') await purgeTermsOf(api, token, id)
+
 	if ((await httpPurge(api, token, schema, id)) === true) return true
 
 	await occPurge([id])
 
 	return (await stillResolves(api, schema, id)) === false
+}
+
+/**
+ * Purge the statutory terms (`deadlineInstance` rows) of one case.
+ *
+ * Seeding a case starts its term on the server, and the case cannot be
+ * removed while that term runs. The terms are the case's own residue, found by
+ * their `case` foreign key, not by content.
+ *
+ * @param api    Authenticated request context.
+ * @param token  CSRF request-token.
+ * @param caseId The case uuid.
+ */
+async function purgeTermsOf(
+	api: APIRequestContext,
+	token: string,
+	caseId: string,
+): Promise<void> {
+	const qs = new URLSearchParams({ case: caseId, _limit: '100' }).toString()
+	const res = await api
+		.get(`${API_BASE}/${REGISTER}/deadlineInstance?${qs}`)
+		.catch(() => null)
+	if (res === null || res.ok() === false) return
+
+	for (const row of unwrapList(await res.json())) {
+		// The filter is re-checked here: a grammar that drops the key answers
+		// with every term on the instance, and those are not ours to remove.
+		if (String(row?.case ?? '') !== caseId) continue
+		const termId = objectId(row)
+		if (termId !== '') await purgeObject(api, token, 'deadlineInstance', termId)
+	}
 }
 
 /**
@@ -488,6 +530,26 @@ async function stillResolves(
 		if (check !== null) return check.status() !== 404
 	}
 	return true
+}
+
+/**
+ * Whether OpenRegister refused purging the trash because the recovery window
+ * is open. Once it has, every later purge in this worker is refused the same
+ * way (the window is a register setting, not a per-row one), so the sweep
+ * stops asking: on a sixty-document teardown (woo-recall) the doomed call was
+ * a third of the requests, at about 1.7 s each on a php -S stack (live,
+ * 30 Nov 2026). The object delete and the read-back still run per row.
+ */
+let trashPurgeRefused = false
+
+/**
+ * @param res A trash purge response.
+ * @return True on 409 DESTRUCTION_REFUSED / recovery-window-open.
+ */
+async function refusesForRecoveryWindow(res: { status(): number, json(): Promise<any> }): Promise<boolean> {
+	if (res.status() !== 409) return false
+	const body = await res.json().catch(() => ({}))
+	return body?.rule === 'recovery-window-open'
 }
 
 /**
@@ -514,16 +576,34 @@ async function httpPurge(
 	schema: string,
 	id: string,
 ): Promise<boolean> {
-	const deleted = await api
-		.delete(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
-			headers: writeHeaders(token),
-		})
-		.catch(() => null)
+	const remove = () =>
+		api
+			.delete(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
+				headers: writeHeaders(token),
+			})
+			.catch(() => null)
+	const deleted = await remove()
 	if (deleted !== null && deleted.status() === 403) return false
 
-	await api
-		.delete(`${TRASH_BASE}/${id}`, { headers: writeHeaders(token) })
-		.catch(() => undefined)
+	// CaseTypeDeleteGuard refuses a published case type on every delete path,
+	// the CLI purge included, and seeded types are published so cases can point
+	// at them. Back to draft first, which is the only state the guard deletes.
+	if (schema === 'caseType' && deleted !== null && deleted.status() === 422) {
+		await api
+			.patch(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
+				headers: writeHeaders(token),
+				data: { isDraft: true },
+			})
+			.catch(() => undefined)
+		await remove()
+	}
+
+	if (trashPurgeRefused === false) {
+		const purged = await api
+			.delete(`${TRASH_BASE}/${id}`, { headers: writeHeaders(token) })
+			.catch(() => null)
+		trashPurgeRefused = purged !== null && await refusesForRecoveryWindow(purged)
+	}
 
 	return (await stillResolves(api, schema, id)) === false
 }
@@ -550,6 +630,43 @@ export async function tryDeleteObject(
 		headers: writeHeaders(token),
 	})
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
+}
+
+/**
+ * Remove the rows the server made for a run's Woo cases: the document
+ * assessments and the decisions a `woo/assessment` or `woo/decision` call
+ * writes. The run never created them, so `cleanupRunObjects` leaves them; an
+ * assessment that outlives its case is still counted by the period throughput
+ * report, whose read is then refused because it cannot be recorded on a case
+ * that is gone (woo-review-reports, 30 Nov 2026 live). Call it in `afterAll`
+ * before `cleanupRunObjects`.
+ *
+ * @param api     Authenticated request context.
+ * @param token   CSRF request-token.
+ * @param caseIds The run's cases.
+ * @return The number of rows removed.
+ */
+export async function removeServerMadeWooRows(
+	api: APIRequestContext,
+	token: string,
+	caseIds: string[],
+): Promise<number> {
+	let removed = 0
+	for (const caseId of caseIds.filter((id) => id !== '')) {
+		for (const [schema, field] of [['wooDocumentAssessment', 'caseRef'], ['decision', 'case']]) {
+			const res = await api.get(`${API_BASE}/${REGISTER}/${schema}?${field}=${encodeURIComponent(caseId)}&_limit=200`)
+			if (!res.ok()) {
+				continue
+			}
+			for (const row of ((await res.json())?.results ?? []) as unknown[]) {
+				const id = objectId(row)
+				if (id !== '' && (await tryDeleteObject(api, token, schema, id)).status < 300) {
+					removed++
+				}
+			}
+		}
+	}
+	return removed
 }
 
 /**
@@ -698,6 +815,39 @@ export async function removeTeams(api: APIRequestContext): Promise<void> {
 let documentTypeForRun = ''
 
 /**
+ * Put a small PDF in a user's Files root and answer its file id, so a document
+ * fixture carries real bytes (a document whose file cannot be read refuses a
+ * Woo publish with `documents_unreadable`).
+ *
+ * @param api   The request context, signed in as that user.
+ * @param token The request token of that session.
+ * @param name  The file name.
+ * @param user  The user whose Files root holds it.
+ * @return The Nextcloud file id.
+ */
+export async function uploadFixtureFile(
+	api: APIRequestContext,
+	token: string,
+	name: string,
+	user = process.env.NC_USER ?? 'admin',
+): Promise<number> {
+	const put = await api.put(
+		`/remote.php/dav/files/${encodeURIComponent(user)}/${encodeURIComponent(name)}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/pdf' },
+			data: Buffer.from(`%PDF-1.4\n% ${name} fixture\n%%EOF\n`),
+		},
+	)
+	expect(put.ok(), `upload ${name} -> ${put.status()}`).toBeTruthy()
+	// Nextcloud answers the file id of a PUT in OC-FileId: the id, zero-padded, then the instance id.
+	const id = Number(
+		put.headers()['oc-fileid']?.replace(/^0+/, '').replace(/oc.*$/, '') ?? 0,
+	)
+	expect(id, `the fixture file ${name} has an id`).toBeGreaterThan(0)
+	return id
+}
+
+/**
  * File an informatieobject that satisfies its schema.
  *
  * `informatieobject` requires title, fileName, vertrouwelijkheidaanduiding
@@ -835,6 +985,46 @@ export async function seedCase(
 	api: APIRequestContext,
 	token: string,
 	fields: Record<string, unknown> & { title: string; caseType: string },
+): Promise<any> {
+	// A case is BORN IN ITS LIFECYCLE'S INITIAL STATUS. OpenRegister refuses a
+	// create that names any other status (422 lifecycle-invalid-initial), so a
+	// fixture that wants a case further along creates it in the initial status
+	// and then moves it with a PATCH of the status alone. A PATCH, not
+	// updateObject's whole-object PUT: the stored case carries its JSON-encoded
+	// properties decoded, and a PUT of them back is refused by validation.
+	const { status, ...atCreate } = fields
+	const created = await createCase(api, token, atCreate)
+	if (
+		status === undefined
+		|| status === null
+		|| status === ''
+		|| created.status === status
+	) {
+		return created
+	}
+	const id = objectId(created)
+	const moved = await api.patch(`${API_BASE}/${REGISTER}/case/${id}`, {
+		headers: writeHeaders(token),
+		data: { status },
+	})
+	expect(
+		moved.ok(),
+		`move seeded case ${id} to status ${String(status)} -> ${moved.status()} ${await moved.text()}`,
+	).toBeTruthy()
+	return unwrapObject(await moved.json())
+}
+
+/**
+ * Create a case with the fixture's defaults beside the given fields.
+ *
+ * @param api    Authenticated request context.
+ * @param token  CSRF request-token.
+ * @param fields Case fields, without a status the lifecycle would refuse at create.
+ */
+async function createCase(
+	api: APIRequestContext,
+	token: string,
+	fields: Record<string, unknown>,
 ): Promise<any> {
 	return createObject(api, token, 'case', {
 		identifier: `${RUN_PREFIX}-${randomInt(1e4)}`,
@@ -1261,6 +1451,25 @@ export async function cleanupFlowTasks(
  * @param token   CSRF request-token.
  * @param schemas Schema slugs to sweep (order matters: children before parents).
  */
+/**
+ * The sweep order with `deadlineInstance` just before `case`.
+ *
+ * Seeding a case starts its statutory term on the server, and
+ * CaseDeleteGuardListener refuses to delete or purge a case while that term
+ * runs. A caller naming only `case` would leave every case behind.
+ *
+ * @param schemas The schemas a caller asked to sweep, child-first.
+ * @return The same order, with the term rows swept before the cases.
+ */
+export function withTermsBeforeCases(schemas: string[]): string[] {
+	const at = schemas.indexOf('case')
+	if (at === -1 || schemas.includes('deadlineInstance') === true) {
+		return schemas
+	}
+
+	return [...schemas.slice(0, at), 'deadlineInstance', ...schemas.slice(at)]
+}
+
 export async function cleanupRunObjects(
 	api: APIRequestContext,
 	token: string,
@@ -1284,8 +1493,12 @@ export async function cleanupRunObjects(
 	// case, which `sweepPrefix` now spends once per schema. Each phase is a
 	// named `teardown:` step, so a teardown that still runs out says which
 	// schema it was on.
+	//
+	// RAISE ONLY. A hook that already holds a longer budget keeps it: woo-recall
+	// gives its sixty-document teardown ten minutes, and resetting that to 120 s
+	// here cut the sweep off mid-way (live, 30 Nov 2026).
 	try {
-		test.setTimeout(120_000)
+		test.setTimeout(Math.max(test.info().timeout, 120_000))
 	} catch {
 		// Called outside a running test/hook. Nothing to extend; carry on.
 	}
@@ -1296,12 +1509,13 @@ export async function cleanupRunObjects(
 	// whose `case` or `parentCase` points at one of our cases still go, because
 	// that is a foreign key and not a content match: the transition engine writes
 	// `statusRecord` rows itself, carrying the case uuid and none of our text.
+	const swept = withTermsBeforeCases(schemas)
 	const ledger = (schema: string): Set<string> => new Set(trackedObjects(schema))
-	const ourIds = new Set(schemas.flatMap((schema) => trackedObjects(schema)))
+	const ourIds = new Set(swept.flatMap((schema) => trackedObjects(schema)))
 
 	const noticed: string[] = []
 	const survivors = [
-		...(await sweepPrefix(api, token, RUN_PREFIX, schemas, 0, ledger, noticed)),
+		...(await sweepPrefix(api, token, RUN_PREFIX, swept, 0, ledger, noticed)),
 		...(await sweepTrashIds(api, token, ourIds)),
 	]
 
@@ -1672,6 +1886,7 @@ async function sweepPrefix(
 			matched.push(id)
 		}
 		if (matched.length === 0) continue
+		if (schema === 'case') childCasesFirst(matched, rows)
 
 		// 🔴 ONE `occ` PER SCHEMA, NOT ONE PER ROW. Every archival row used to
 		// cost its own `occ openregister:objects:purge` process, and each one
@@ -1711,6 +1926,42 @@ async function sweepPrefix(
 	}
 
 	return survivors
+}
+
+/**
+ * Order case ids so a sub-case is removed before the case it belongs to.
+ *
+ * A parent case with a live sub-case is refused by the purge, so a parent
+ * listed before its child survived the sweep while the child went, and the
+ * afterAll failed on "plaats 00" in case-page-and-list-as-a-place (live, 29
+ * Nov). Sorted by depth below the root, deepest first; ties keep their order.
+ *
+ * @param ids  The case ids to remove, sorted in place.
+ * @param rows The case rows they came from.
+ */
+function childCasesFirst(ids: string[], rows: any[]): void {
+	const parentOf = new Map<string, string>()
+	for (const row of rows) {
+		const parent = String(row.parentCase ?? '')
+		if (parent !== '') parentOf.set(objectId(row), parent)
+	}
+	const depth = (id: string): number => {
+		let level = 0
+		const seen = new Set<string>()
+		for (
+			let at = parentOf.get(id);
+			at !== undefined && seen.has(at) === false;
+			at = parentOf.get(at)
+		) {
+			seen.add(at)
+			level++
+		}
+		return level
+	}
+	const order = new Map(ids.map((id, index) => [id, index]))
+	ids.sort(
+		(a, b) => depth(b) - depth(a) || (order.get(a) ?? 0) - (order.get(b) ?? 0),
+	)
 }
 
 /**

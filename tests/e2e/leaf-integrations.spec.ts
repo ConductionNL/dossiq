@@ -61,10 +61,22 @@ async function storedSchemas(api: APIRequestContext): Promise<Record<string, any
 		'the schema list came back empty, which is a failed read and not a failed declaration',
 	).toBeTruthy()
 
+	// The schema list is the whole instance's: a sibling app that offers its
+	// own schema in the Mail sidebar (decidiq's `decision`) is not dossiq's
+	// declaration, so only the schemas the dossiq register carries are kept.
+	const registers = await api.get('/index.php/apps/openregister/api/registers?_limit=1000')
+	expect(registers.ok(), `the registers must be readable; got ${registers.status()}`).toBeTruthy()
+	const registerRows = ((await registers.json())?.results ?? []) as any[]
+	const own = registerRows.find((row) => row?.slug === REGISTER)
+	expect(own, `the ${REGISTER} register must exist`).toBeTruthy()
+	const ownIds = new Set(
+		((own?.schemas ?? []) as any[]).map((entry) => String(entry?.id ?? entry)),
+	)
+
 	const bySlug: Record<string, any> = {}
 	for (const row of rows) {
 		const slug = String(row?.slug ?? row?.title ?? '')
-		if (slug !== '') {
+		if (slug !== '' && ownIds.has(String(row?.id))) {
 			bySlug[slug] = row
 		}
 	}
@@ -91,12 +103,14 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 	test.setTimeout(120_000)
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-import-accepts-the-templates
-	test('the two create-from-email templates survived the import', async ({
+	test('the create-from-email template survived the import', async ({
 		request,
 	}) => {
 		const schemas = await storedSchemas(request)
 
-		for (const slug of ['case', 'complaint']) {
+		// The work queue is a block on the case, not a schema of its own: the
+		// intake log (mailIntakeEntry) is no longer offered (Ruben, 24 Nov).
+		for (const slug of ['case']) {
 			const template = schemas[slug]?.configuration?.mailObjectTemplate
 			expect(
 				template,
@@ -117,7 +131,7 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-case-button-appears-in-the-mail-sidebar
-	test('only case and complaint are offered as create targets', async ({
+	test('only the case is offered as a create target', async ({
 		request,
 	}) => {
 		const schemas = await storedSchemas(request)
@@ -136,7 +150,7 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 			.map(([slug]) => slug)
 			.sort()
 
-		expect(offered).toEqual(['case', 'complaint'])
+		expect(offered).toEqual(['case'])
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-a-conversation-can-be-linked-to-a-case

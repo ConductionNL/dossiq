@@ -1,5 +1,5 @@
 {
-    "_note": "ai-features-on-the-case-consume-hermiq REQ-AIC-06: the INITIAL prompt library dossiq ships into hermiq on upgrade (lib/Repair/ShipAssistantPrompts.php). hermiq holds the prompts from then on: a prompt an administrator edited, reordered, scoped or disabled is never restored from this file. dossiq reads the offered prompts back from hermiq (GET /api/assistant/prompts), never from here. Labels from board DqZaakAssistent.",
+    "_note": "ai-features-on-the-case-consume-hermiq REQ-AIC-06: the INITIAL prompt library dossiq ships into hermiq on upgrade (lib/Repair/ShipAssistantPrompts.php). hermiq holds the prompts from then on: a prompt an administrator edited, reordered, scoped or disabled is never restored from this file. dossiq reads the offered prompts back from hermiq (GET /api/assistant/prompts), never from here. Labels from board DqCaseAssistant.",
     "usageScope": "dossiq-case",
     "prompts": [
         {

@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\Zgw\ZgwRulesDispatcher;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,7 +42,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Zgw\LookupNotCompleted
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
- * @spec openspec/changes/guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+ * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
  */
 final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	/**
@@ -92,12 +93,12 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testARuleWhoseReadFailedRefusesTheWrite(): void {
-		$result = $this->rules(dispatch: static fn (): array => self::down())->validate(
+		$result = $this->rules(dispatch: static fn (): array => self::down())->validate(write: ZgwWriteCheckArguments::check(
 			zgwApi: 'catalogi',
 			resource: 'zaaktype-informatieobjecttypen',
 			action: 'create',
 			body: ['informatieobjecttype' => 'Brief']
-		);
+		));
 
 		$this->assertFalse($result['valid']);
 		$this->assertSame(ZgwRuleResults::NOT_VERIFIED_STATUS, $result['status']);
@@ -124,7 +125,7 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 				return ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => []];
 			},
 			conceptGuard: static fn (): ?array => self::down()
-		)->validate(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'create', body: []);
+		)->validate(write: ZgwWriteCheckArguments::check(zgwApi: 'catalogi', resource: 'zaaktypen', action: 'create', body: []));
 
 		$this->assertSame(503, $result['status']);
 		$this->assertFalse($dispatched, 'no rule runs after a refusal');
@@ -137,9 +138,9 @@ final class ZgwBusinessRulesServiceLookupFailureTest extends TestCase {
 	 */
 	public function testRulesThatCouldReadDecideAsBefore(): void {
 		$passed  = $this->rules(dispatch: static fn (string $zgwApi, string $resource, string $action, array $body): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body])
-			->validate(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']);
+			->validate(write: ZgwWriteCheckArguments::check(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']));
 		$refused = $this->rules(dispatch: static fn (): array => ['valid' => false, 'status' => 400, 'detail' => 'De combinatie is niet uniek.', 'invalidParams' => [], 'enrichedBody' => []])
-			->validate(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']);
+			->validate(write: ZgwWriteCheckArguments::check(zgwApi: 'zaken', resource: 'zaken', action: 'create', body: ['identificatie' => 'Z-1']));
 
 		$this->assertTrue($passed['valid']);
 		$this->assertSame(['identificatie' => 'Z-1'], $passed['enrichedBody']);

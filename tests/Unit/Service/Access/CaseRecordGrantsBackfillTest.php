@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -195,8 +196,8 @@ class CaseRecordGrantsBackfillTest extends TestCase {
 			public function __construct(private readonly CaseRecordGrantsBackfillTest $test) {
 			}
 
-			public function giveInEveryOrganisation(string $right, string $group, ?string $register = null, ?array $schemas = null): array {
-				return $this->test->recordGive(['right' => $right, 'group' => $group, 'register' => $register, 'schemas' => $schemas]);
+			public function giveInEveryOrganisation(SpecialRightGrant $grant): array {
+				return $this->test->recordGive(['right' => $grant->right, 'group' => $grant->group, 'register' => $grant->register, 'schemas' => $grant->schemas]);
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);

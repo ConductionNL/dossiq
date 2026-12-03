@@ -46,7 +46,7 @@ tree shows unwired.
 | 3.10 | partial | yes | `#CaseDetail/headerActions.start-flow` over `caseType.startableFlows` and `case.hasStartableFlows`; case-actions-menu task 2.3 waits on an openregister `userStartable` flag as a refinement | gap closed |
 | 3.18 | partial | partial | `case-tasks` is a `case-task-pane` inside `case-work-panel`, a tab of `case-panels` (manifest line 1668); the pane shows the first open task with lifecycle buttons, inside the tab strip and not beside it | gap stays. Deliberate no for a dossiq change: a pane beside the tabs is a page layout per case type, row 11.6, owner buildiq |
 | 4.16 | partial | partial | `#CaseDetail/case-files` is the `files` integration leaf; the register cites `documents-live-on-the-case`, which the tree names `openspec/changes/documents-on-the-case` (2 of 13 tasks done) | gap stays (owner nextcloud; dossiq's half is that change) |
-| 4.20 | partial | partial | `lib/Service/Beschikking/OpenRegisterArchivalAdapter.php:87-121` computes retention and destruction date for the beschikking only; nothing runs a transfer on closed cases | gap stays (openregister) |
+| 4.20 | partial | partial | `lib/Service/DecisionDocument/OpenRegisterArchivalAdapter.php:87-121` computes retention and destruction date for the beschikking only; nothing runs a transfer on closed cases | gap stays (openregister) |
 | 5.1 | partial | yes | `case-people-panel` section Parties: widget `case-roles`, an object-list over `role` filtered `case: @objectId`; `#CaseDetail/headerActions.add-party`; `tests/e2e/case-parties.spec.ts` | gap closed |
 | 6.7 | partial | partial | `register.d/50-zaakportaal.json#portaalBericht` still declared (lines 4, 280, 307); move-portals-to-portaliq T7 is deferred on portaliq#16 | gap stays (portaliq) |
 | 7.7 | partial | partial | `dossiq_register.json#resultType.archivalPeriod` (line 503) and `.archivalAction` (line 508) are declared; `OpenRegisterArchivalAdapter.php:87` reads `bewaartermijn` from TMLO metadata, not from the result type; `grep -rn archivalPeriod lib/Service` hits only the adapter's default | gap stays (openregister; the wiring is dossiq's and is listed in the umbrella) |
@@ -69,7 +69,7 @@ tree shows unwired.
 | Q4.25 | no | partial | openregister `openspec/specs/text-extraction/spec.md` is `status: done`; nothing in dossiq enables content search on its register | gap stays; the dossiq half is one configuration task, listed in the umbrella |
 | Q2.27 | partial | partial | openregister `openspec/changes/generated-identifier` is still an open change | gap stays |
 | Q2.30 | no | no | as Q2.27 | gap stays |
-| Q8.19 | partial | partial | `lib/Service/TermijnService.php:109` runs `modify('+N days')` on a date string with no zone; `grep -rn -i "timezone\|DateTimeZone\|Europe/Amsterdam" lib/Service/Termijn*.php lib/Service/WorkingDayCalculator.php` returns nothing | gap stays; the zone statement is a requirement of `working-calendar-on-every-term` |
+| Q8.19 | partial | partial | `lib/Service/TermService.php:109` runs `modify('+N days')` on a date string with no zone; `grep -rn -i "timezone\|DateTimeZone\|Europe/Amsterdam" lib/Service/Termijn*.php lib/Service/WorkingDayCalculator.php` returns nothing | gap stays; the zone statement is a requirement of `working-calendar-on-every-term` |
 
 ## Addendum: rows read on the way
 

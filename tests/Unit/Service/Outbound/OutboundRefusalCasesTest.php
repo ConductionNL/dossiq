@@ -156,74 +156,70 @@ class OutboundRefusalCasesTest extends TestCase {
 	/**
 	 * URLs that are refused whatever a resolver answers, and by which guard.
 	 *
-	 * Columns: refused by the ZGW fetch, by a notification callback, as a cloud
-	 * model, as a local model.
+	 * Columns: refused by the ZGW fetch, as a cloud model, as a local model.
+	 * A notification callback is no longer judged here: Integriq judges its
+	 * host where it makes the abonnement's Source (dossiq-delivers-nothing).
 	 *
-	 * @return array<string, array{0: string, 1: bool, 2: bool, 3: bool, 4: bool}>
+	 * @return array<string, array{0: string, 1: bool, 2: bool, 3: bool}>
 	 */
 	public static function urls(): array {
 		return [
 			// Schemes.
-			'ftp' => ['ftp://example.com/file', true, true, true, true],
-			'file' => ['file:///etc/passwd', true, true, true, true],
-			'gopher' => ['gopher://127.0.0.1/', true, true, true, true],
-			'dict' => ['dict://127.0.0.1:11211/stats', true, true, true, true],
-			'javascript' => ['javascript:alert(1)', true, true, true, true],
-			'no scheme' => ['//93.184.216.34/', true, true, true, true],
-			'plain http to a callback or cloud model' => ['http://93.184.216.34/', false, true, true, true],
+			'ftp' => ['ftp://example.com/file', true, true, true],
+			'file' => ['file:///etc/passwd', true, true, true],
+			'gopher' => ['gopher://127.0.0.1/', true, true, true],
+			'dict' => ['dict://127.0.0.1:11211/stats', true, true, true],
+			'javascript' => ['javascript:alert(1)', true, true, true],
+			'no scheme' => ['//93.184.216.34/', true, true, true],
+			'plain http to a callback or cloud model' => ['http://93.184.216.34/', false, true, true],
 			// No host.
-			'empty' => ['', true, true, true, true],
-			'a path' => ['/api/generate', true, true, true, true],
-			'not a url' => ['not a url', true, true, true, true],
-			'scheme only' => ['https://', true, true, true, true],
-			'no host before the path' => ['https:///latest/meta-data/', true, true, true, true],
+			'empty' => ['', true, true, true],
+			'a path' => ['/api/generate', true, true, true],
+			'not a url' => ['not a url', true, true, true],
+			'scheme only' => ['https://', true, true, true],
+			'no host before the path' => ['https:///latest/meta-data/', true, true, true],
 			// A name nothing answers for: refused, not waved through.
-			'unresolvable' => ['https://nothing.dossiq-test.invalid/', true, true, true, true],
+			'unresolvable' => ['https://nothing.dossiq-test.invalid/', true, true, true],
 			// Private, loopback and link-local literals over https.
-			'10/8' => ['https://10.0.0.1/admin', true, true, true, false],
-			'172.16/12' => ['https://172.16.0.5/secret', true, true, true, false],
-			'192.168/16' => ['https://192.168.1.1/login', true, true, true, false],
-			'loopback' => ['https://127.0.0.1/internal', true, true, true, false],
-			'loopback with a port' => ['https://127.0.0.1:8080/', true, true, true, false],
-			'cloud metadata' => ['https://169.254.169.254/latest/meta-data/', true, true, true, true],
-			'v6 loopback' => ['https://[::1]/', true, true, true, false],
-			'v6 unique local' => ['https://[fd12:3456::1]/', true, true, true, false],
-			'v6 link-local' => ['https://[fe80::1]/', true, true, true, true],
+			'10/8' => ['https://10.0.0.1/admin', true, true, false],
+			'172.16/12' => ['https://172.16.0.5/secret', true, true, false],
+			'192.168/16' => ['https://192.168.1.1/login', true, true, false],
+			'loopback' => ['https://127.0.0.1/internal', true, true, false],
+			'loopback with a port' => ['https://127.0.0.1:8080/', true, true, false],
+			'cloud metadata' => ['https://169.254.169.254/latest/meta-data/', true, true, true],
+			'v6 loopback' => ['https://[::1]/', true, true, false],
+			'v6 unique local' => ['https://[fd12:3456::1]/', true, true, false],
+			'v6 link-local' => ['https://[fe80::1]/', true, true, true],
 			// The same over http, which only the ZGW fetch and a local model accept as a scheme.
-			'metadata over http' => ['http://169.254.169.254/latest/meta-data/', true, true, true, true],
-			'10/8 over http' => ['http://10.0.0.1/admin', true, true, true, false],
-			'loopback over http' => ['http://127.0.0.1/internal', true, true, true, false],
+			'metadata over http' => ['http://169.254.169.254/latest/meta-data/', true, true, true],
+			'10/8 over http' => ['http://10.0.0.1/admin', true, true, false],
+			'loopback over http' => ['http://127.0.0.1/internal', true, true, false],
 			// A private address behind credentials, and loopback written as one number.
-			'credentials in front' => ['https://public.example@10.0.0.1/', true, true, true, false],
-			'loopback as a decimal' => ['https://2130706433/', true, true, true, false],
+			'credentials in front' => ['https://public.example@10.0.0.1/', true, true, false],
+			'loopback as a decimal' => ['https://2130706433/', true, true, false],
 			// A public address is no local model.
-			'public as local' => ['https://8.8.8.8/', false, false, false, true],
+			'public as local' => ['https://8.8.8.8/', false, false, true],
 		];
 	}//end urls()
 
 	/**
 	 * Each guard refuses the URLs the table says it refuses.
 	 *
-	 * A false in the table is not asserted for the ZGW fetch and the callback:
+	 * A false in the table is not asserted for the ZGW fetch:
 	 * whether they accept depends on what the resolver answers for the host. A
 	 * model endpoint resolves a literal to itself, so both of its answers are.
 	 *
 	 * @param string $url The URL.
 	 * @param bool $zgw Refused by the ZGW fetch.
-	 * @param bool $notification Refused by a notification callback.
 	 * @param bool $cloud Refused as a cloud model.
 	 * @param bool $local Refused as a local model.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('urls')]
-	public function testEachGuardRefusesWhatTheTableSays(string $url, bool $zgw, bool $notification, bool $cloud, bool $local): void {
+	public function testEachGuardRefusesWhatTheTableSays(string $url, bool $zgw, bool $cloud, bool $local): void {
 		if ($zgw === true) {
 			$this->assertTrue($this->zgwRefuses(url: $url), 'ZGW fetch');
-		}
-
-		if ($notification === true) {
-			$this->assertTrue($this->notificationRefuses(url: $url), 'notification callback');
 		}
 
 		$this->assertSame($cloud, $this->cloudModelRefuses(url: $url), 'cloud model');
@@ -278,19 +274,6 @@ class OutboundRefusalCasesTest extends TestCase {
 
 		return $answer === null && count($this->sent) === 0;
 	}//end zgwRefuses()
-
-	/**
-	 * Whether a notification callback refuses a URL: nothing is delivered to it.
-	 *
-	 * @param string $url The URL.
-	 *
-	 * @return bool
-	 */
-	private function notificationRefuses(string $url): bool {
-		$this->notify(subscription: ['kanalen' => [['name' => 'zaken']], 'callbackUrl' => $url], guard: $this->guard(names: null));
-
-		return count($this->sent) === 0;
-	}//end notificationRefuses()
 
 	/**
 	 * Whether a URL is refused as a cloud model.

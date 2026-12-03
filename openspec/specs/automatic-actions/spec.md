@@ -123,7 +123,7 @@ This requirement named `NotificatieService::sendEmail()` until 2026-09-09. That 
 
 ### REQ-004: Content-family handlers SHALL render templates against the case
 
-`CreateDocumentHandler` (type `createDocument`) and `MergeTemplateHandler` (type `mergeTemplate`) SHALL render template content against the case payload using the shared `HandlesTemplates` trait. `CreateDocumentHandler` SHALL file the rendered content in the case dossier through `ZaakdossierService::uploadDocument()`, which writes an `informatieobject` and the `zaakinformatieobject` that links it to the case: the two writes an interactive upload makes, so a generated document lands on the Documents tab beside the files people dropped there. `MergeTemplateHandler` SHALL return the rendered content as the `ActionResult.output` payload so a subsequent action can consume it.
+`CreateDocumentHandler` (type `createDocument`) and `MergeTemplateHandler` (type `mergeTemplate`) SHALL render template content against the case payload using the shared `HandlesTemplates` trait. `CreateDocumentHandler` SHALL file the rendered content in the case dossier through `CaseDocumentsService::uploadDocument()`, which writes an `informatieobject` and the `zaakinformatieobject` that links it to the case: the two writes an interactive upload makes, so a generated document lands on the Documents tab beside the files people dropped there. `MergeTemplateHandler` SHALL return the rendered content as the `ActionResult.output` payload so a subsequent action can consume it.
 
 `templateSlug` carries the template BODY on both handlers. It is passed straight to the renderer, and a document template register does not exist. A `createDocument` action SHALL also carry a `documentType`, because the dossier schema requires an `informatieobjecttype` and guessing one for a letter that goes out under the council's name is worse than refusing.
 
@@ -156,3 +156,50 @@ Notes
 - `lib/Service/Transitions/SendEmailHandler.php` (separate file) is a parallel implementation for the status-transition-engine framework and is NOT part of this cluster.
 
 <!-- END retrofit-2026-05-24-automatic-actions -->
+
+### Requirement: A transition writes an object in a register
+
+A transition's `automaticActions` SHALL accept the action type `writeObject`, whose config is OpenRegister's
+object-write config (`register`, `schema`, `operation`, `match`, `fields` and its other keys). The action SHALL run
+OpenRegister's `openregister.object-write` node on the case, with the case's answers available as `answers.<name>`,
+as the user who made the move. An answer stored as JSON list or map text SHALL be available as that list or map.
+
+#### Scenario: Finishing a registration upserts the organisation
+
+- **GIVEN** a case type whose transition "Inschrijven" declares `{"type": "writeObject", "register": "dossiq", "schema": "kvkCompany", "operation": "upsert", "match": {"kvkNumber": "{{answers.kvkNummer}}"}, "fields": {"kvkNumber": "{{answers.kvkNummer}}", "tradeName": "{{answers.handelsnaam}}"}}`
+- **AND** a case whose answers are kvkNummer `99000123` and handelsnaam `Bakkerij De Gouden Korst`
+- **WHEN** the clerk moves the case through "Inschrijven"
+- **THEN** the kvkCompany object with kvkNumber `99000123` SHALL exist with tradeName `Bakkerij De Gouden Korst`
+- **AND** it SHALL be created when none matched, and updated when one did
+
+#### Scenario: Answers are addressed by name
+
+- **WHEN** the case's `properties` list holds `{"name": "handelsnamen", "value": ["A", "B"]}`
+- **THEN** `{{answers.handelsnamen}}` SHALL resolve to the list `["A", "B"]`
+
+#### Scenario: A multi-value answer stored as JSON text is a list
+
+- **GIVEN** the edit form stored the trade names as `{"name": "handelsnamen", "value": "[\"Bakkerij De Gouden Korst\",\"De Gouden Korst Banket\"]"}`
+- **WHEN** the transition's `writeObject` action runs
+- **THEN** `{{answers.handelsnamen}}` SHALL resolve to the list `["Bakkerij De Gouden Korst", "De Gouden Korst Banket"]`
+
+#### Scenario: Other text stays text
+
+- **WHEN** an answer's value is `12`, `true`, `"x"` or `[let op] geen JSON`
+- **THEN** `{{answers.<name>}}` SHALL resolve to that text unchanged
+
+#### Scenario: The write runs as the actor
+
+- **WHEN** user `sanne` makes the move
+- **THEN** the object-write node SHALL run with `runAs` `sanne`
+
+#### Scenario: A failed write does not undo the move
+
+- **WHEN** the object-write node refuses (for example the match resolves to two objects)
+- **THEN** the action row SHALL be `ok: false` with the node's message
+- **AND** the status move and the other actions SHALL stand
+
+#### Scenario: Without OpenRegister
+
+- **WHEN** OpenRegister's node catalogue is not available
+- **THEN** the action SHALL fail with `write_object_needs_openregister`

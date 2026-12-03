@@ -233,10 +233,13 @@ test.describe('REQ-PC-10 an outsider sees the public entries and no others', () 
 	})
 
 	test('a signed-in handler still reads both, which is what makes the filter a filter', async () => {
+		// OpenRegister's timeline route is CSRF-guarded: a session-cookie GET
+		// without this header answers 412 before it reads anything.
 		const response = await api.get(
 			`${OR}/objects/${REGISTER}/${SCHEMA}/${caseId}/timeline`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
 		)
-		expect(response.ok()).toBeTruthy()
+		expect(response.ok(), `${response.status()} ${await response.text()}`).toBeTruthy()
 
 		const messages = ((await response.json()).results ?? []).map((row: any) =>
 			String(row?.message ?? ''),

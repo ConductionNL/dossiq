@@ -12,7 +12,7 @@
       "aanvullingsverzoek": {
         "slug": "aanvullingsverzoek",
         "icon": "FileQuestionOutline",
-        "version": "1.3.0",
+        "version": "1.4.0",
         "x-schema-org": "schema:Action",
         "title": "Aanvullingsverzoek",
         "description": "A request to an applicant to complete their submission, under Awb 4:5. It names the party asked, what is missing, who asked, when, and the date the hersteltermijn ends. It stays readable after it is answered, and after it expires unanswered.",
@@ -73,11 +73,17 @@
             "visible": false,
             "facetable": true
           },
+          "caseTitle": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Case title",
+            "description": "The title of the case this request was sent on, copied from the case when the request is written, so the resident's portal can name the case on the task line without following `case` (it cannot). Nobody fills this in by hand; empty when the case has no title.",
+            "visible": false
+          },
           "portalTask": {
             "type": "string",
             "title": "Portal task",
-            "description": "The task this request raised in the resident's portal, so it counts under Taken on their overview (decision 169). Written by dossiq when it asks; the task is closed when the request is answered, expires or is withdrawn. Empty when the case has no portal subject.",
-            "readOnly": true
+            "description": "The task this request raised in the resident's portal, so it counts under Taken on their overview (decision 169). Written by dossiq right after it stores the request, which is why it is not readOnly: OpenRegister refuses every update of a readOnly property, the app's own included. The task is closed when the request is answered, expires or is withdrawn. Empty when the case has no portal subject."
           },
           "summary": {
             "type": "string",

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Review;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 
 /**
  * Records the pages a reviewer displayed on a document's review, and answers which required pages are still unseen.
@@ -33,9 +34,9 @@ use OCA\Dossiq\Exception\RefusedException;
  * the bulk assessment, the OpenRegister write guard, the decision and the
  * publication all ask this class.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
-class PagesSeen {
+class PagesSeen implements PagesSeenInterface {
 
 	/**
 	 * Constructor.
@@ -68,9 +69,26 @@ class PagesSeen {
 	 *
 	 * @throws RefusedException When no page is given or the review cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function record(string $caseId, string $documentRef, array $pages, ?int $pageCount, string $userId): array {
+		$pages  = $this->displayedPages(pages: $pages);
+		$review = $this->withPageCount(review: $this->review(caseId: $caseId, documentRef: $documentRef), pageCount: $pageCount);
+		$review['pagesSeen'] = $this->seenWith(review: $review, viewed: ['pages' => $pages, 'by' => $userId]);
+
+		return $this->reviews->save(review: $review);
+	}//end record()
+
+	/**
+	 * The displayed pages, positive and distinct.
+	 *
+	 * @param list<int> $pages The pages displayed.
+	 *
+	 * @return list<int> The pages to record.
+	 *
+	 * @throws RefusedException When no page is given.
+	 */
+	private function displayedPages(array $pages): array {
 		$pages = array_values(array_unique(array_filter($pages, static fn (int $page): bool => $page >= 1)));
 		if ($pages === []) {
 			throw new RefusedException(
@@ -80,13 +98,50 @@ class PagesSeen {
 			);
 		}
 
+		return $pages;
+	}//end displayedPages()
+
+	/**
+	 * The document's review, or a fresh unmarked one.
+	 *
+	 * @param string $caseId      The case UUID.
+	 * @param string $documentRef The document.
+	 *
+	 * @return array<string, mixed> The review.
+	 */
+	private function review(string $caseId, string $documentRef): array {
 		$fresh = ['case' => $caseId, 'documentRef' => $documentRef, 'relevance' => DocumentRelevance::UNMARKED];
-		$review = ($this->reviews->forCase(caseId: $caseId)[$documentRef] ?? $fresh);
+
+		return ($this->reviews->forCase(caseId: $caseId)[$documentRef] ?? $fresh);
+	}//end review()
+
+	/**
+	 * The review, with the page count set by the first count heard.
+	 *
+	 * @param array<string, mixed> $review    The review.
+	 * @param int|null             $pageCount The document's page count, when the viewer knows it.
+	 *
+	 * @return array<string, mixed> The review.
+	 */
+	private function withPageCount(array $review, ?int $pageCount): array {
 		if ($pageCount !== null && $pageCount >= 1 && isset($review['pageCount']) === false) {
 			$review['pageCount'] = $pageCount;
 			$review['pagesRequired'] = $this->depth->pagesRequired(depth: (array)($review['depth'] ?? []), pageCount: $pageCount);
 		}
 
+		return $review;
+	}//end withPageCount()
+
+	/**
+	 * The review's seen pages, with each page not yet recorded for this reviewer appended.
+	 *
+	 * @param array<string, mixed>              $review The review.
+	 * @param array{pages: list<int>, by: string} $viewed The pages displayed, and the reviewer.
+	 *
+	 * @return list<array<string, mixed>> The seen pages.
+	 */
+	private function seenWith(array $review, array $viewed): array {
+		$userId = $viewed['by'];
 		$seen = array_values((array)($review['pagesSeen'] ?? []));
 		$known = [];
 		foreach ($seen as $entry) {
@@ -94,16 +149,14 @@ class PagesSeen {
 		}
 
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		foreach ($pages as $page) {
+		foreach ($viewed['pages'] as $page) {
 			if (isset($known[$userId.':'.$page]) === false) {
 				$seen[] = ['page' => $page, 'by' => $userId, 'at' => $now];
 			}
 		}
 
-		$review['pagesSeen'] = $seen;
-
-		return $this->reviews->save(review: $review);
-	}//end record()
+		return $seen;
+	}//end seenWith()
 
 	/**
 	 * The required pages of a review that nobody has seen yet.
@@ -112,7 +165,7 @@ class PagesSeen {
 	 *
 	 * @return list<int> The unseen required pages, ascending.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenPages(array $review): array {
 		$seen = [];
@@ -135,7 +188,7 @@ class PagesSeen {
 	 *
 	 * @return list<int> The unseen required pages.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenFor(string $caseId, string $documentRef): array {
 		$review = ($this->reviews->forCase(caseId: $caseId)[$documentRef] ?? []);
@@ -153,7 +206,7 @@ class PagesSeen {
 	 *
 	 * @return array<string, list<int>> The unseen pages by document.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenInCase(string $caseId): array {
 		if ($this->reviews->isAvailable() === false) {
@@ -182,7 +235,7 @@ class PagesSeen {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function sentence(array $pages): string {
 		return 'Open these pages before giving a verdict: ' . implode(', ', $pages) . '.';
@@ -197,7 +250,7 @@ class PagesSeen {
 	 *
 	 * @throws RefusedException With 409 while a required page is unseen.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function assertAllSeen(string $caseId): void {
 		if ($this->unseenInCase(caseId: $caseId) !== []) {
@@ -217,7 +270,7 @@ class PagesSeen {
 	 *
 	 * @return array<string, string> `['pagesSeen' => sentence]`, or empty.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function refusalFor(string $caseId, array $assessment): array {
 		if (empty($assessment['classification']) === true || empty($assessment['documentRef']) === true) {

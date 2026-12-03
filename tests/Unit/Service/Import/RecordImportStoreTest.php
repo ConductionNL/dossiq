@@ -14,7 +14,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+ * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
  */
 
 declare(strict_types=1);
@@ -31,10 +31,12 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * @covers \OCA\Dossiq\Service\Import\RecordImportStore
  * @uses   \OCA\Dossiq\Service\Import\RecordCaseMapping
+ * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
 class RecordImportStoreTest extends TestCase {
@@ -93,6 +95,7 @@ class RecordImportStoreTest extends TestCase {
 			 * @return array<string, mixed>
 			 */
 			public function saveObject(...$args): array {
+				$args = LegacyObjectArgs::flatten(args: $args);
 				throw new RuntimeException('down');
 			}
 
@@ -104,6 +107,7 @@ class RecordImportStoreTest extends TestCase {
 			 * @return array<string, mixed>|null
 			 */
 			public function find(...$args): ?array {
+				$args = LegacyObjectArgs::flatten(args: $args);
 				throw new RuntimeException('down');
 			}
 		};

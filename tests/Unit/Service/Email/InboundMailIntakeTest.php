@@ -30,17 +30,20 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
+use OCA\Dossiq\Service\Email\InboundMailFiling;
+use OCA\Dossiq\Service\Email\InboundMailChecks;
 use OCA\Dossiq\Service\Email\AuthenticationResult;
 use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
 use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
 use OCA\Dossiq\Service\Email\InboundMailIntake;
 use OCA\Dossiq\Service\Email\InboundMessage;
@@ -58,11 +61,13 @@ use Psr\Log\LoggerInterface;
  * Covers the six outcomes, the policy branches and the threading guard.
  *
  * @covers \OCA\Dossiq\Service\Email\InboundMailIntake
+ * @covers \OCA\Dossiq\Service\Email\InboundMailChecks
+ * @covers \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 final class InboundMailIntakeTest extends TestCase {
 
@@ -148,7 +153,7 @@ final class InboundMailIntakeTest extends TestCase {
 		$this->gateway->method('source')->willReturn('');
 
 		$this->pipeline = $this->createMock(FilterPipeline::class);
-		$this->pipeline->method('run')->willReturn(FilterVerdict::accept());
+		$this->pipeline->method('run')->willReturn(new FilterVerdict(outcome: FilterOutcome::ACCEPT));
 
 		$this->verdicts = $this->createMock(AuthenticationVerdict::class);
 		$this->verdicts->method('forMessage')->willReturn(
@@ -202,14 +207,18 @@ final class InboundMailIntakeTest extends TestCase {
 	private function intake(): InboundMailIntake {
 		return new InboundMailIntake(
 			gateway: $this->gateway,
-			pipeline: $this->pipeline,
-			verdicts: $this->verdicts,
-			threading: $this->threading,
+			checks: new InboundMailChecks(
+				pipeline: $this->pipeline,
+				verdicts: $this->verdicts,
+				threading: $this->threading,
+			),
 			policy: $this->policy,
 			log: $this->log,
-			cases: $this->cases,
-			unmatched: $this->unmatched,
-			archival: $this->archival,
+			filing: new InboundMailFiling(
+				cases: $this->cases,
+				unmatched: $this->unmatched,
+				archival: $this->archival,
+			),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end intake()
@@ -242,7 +251,7 @@ final class InboundMailIntakeTest extends TestCase {
 	public function testARejectedMessageIsRecordedAsRefused(): void {
 		$this->pipeline = $this->createMock(FilterPipeline::class);
 		$this->pipeline->method('run')->willReturn(
-			FilterVerdict::reject('auto-reply', 'The message carries auto-submitted: auto-replied.')
+			new FilterVerdict(outcome: FilterOutcome::REJECT, filterName: 'auto-reply', reason: 'The message carries auto-submitted: auto-replied.')
 		);
 
 		$outcome = $this->intake()->process(message: $this->message());
@@ -259,7 +268,7 @@ final class InboundMailIntakeTest extends TestCase {
 	public function testAForwardRequestWaitsInTheInboxUntilSomebodyPerformsIt(): void {
 		$this->pipeline = $this->createMock(FilterPipeline::class);
 		$this->pipeline->method('run')->willReturn(
-			FilterVerdict::forward('misdirected', 'Not ours', 'info@anderegemeente.nl')
+			new FilterVerdict(outcome: FilterOutcome::FORWARD, filterName: 'misdirected', reason: 'Not ours', forwardTo: 'info@anderegemeente.nl')
 		);
 
 		$outcome = $this->intake()->process(message: $this->message());
@@ -331,6 +340,32 @@ final class InboundMailIntakeTest extends TestCase {
 
 		self::assertSame(IntakeLog::OUTCOME_CASE, $outcome);
 	}//end testAGenuineReplyReachesTheCaseItsSubjectNames()
+
+	/**
+	 * The archive receives the message's raw source, so the message itself
+	 * can be filed on the case as its document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function testTheArchiveReceivesTheMessageSource(): void {
+		$this->cases = $this->createMock(originalClassName: CaseEmailRepository::class);
+		$this->cases->method('findCaseIdByIdentifier')->willReturn('case-142');
+		$this->cases->method('loadCaseRecord')->willReturn(['caseType' => ['id' => 'bezwaar']]);
+
+		$source = "Subject: Re: [ZAAK-2026-000142] bezwaar\r\n\r\nHier is mijn aanvulling.";
+		$this->archival->expects(self::once())
+			->method('archiveLinkedEmail')
+			->with(
+				'case-142',
+				self::callback(callback: static fn (array $metadata): bool => ($metadata['source'] ?? null) === $source
+					&& ($metadata['subject'] ?? null) === 'Re: [ZAAK-2026-000142] bezwaar')
+			);
+
+		$message = $this->message(subject: 'Re: [ZAAK-2026-000142] bezwaar')->withSource(source: $source);
+		$this->intake()->process(message: $message);
+	}//end testTheArchiveReceivesTheMessageSource()
 
 	/**
 	 * A forged reference never even looks the case up.
@@ -415,6 +450,28 @@ final class InboundMailIntakeTest extends TestCase {
 			IntakeLog::OUTCOME_MOVED,
 		]), 'There is no seventh outcome meaning dropped.');
 	}//end testEveryMessageInABatchIsAccountedFor()
+
+	/**
+	 * A message an earlier sweep already logged is not taken through the path again, so it is logged once.
+	 *
+	 * @return void
+	 */
+	public function testAMessageAlreadyLoggedIsNotLoggedAgain(): void {
+		$this->log->method('findMailEntry')->willReturnMap([
+			[7, 'INBOX', 1, null],
+			[7, 'INBOX', 2, ['id' => 'entry-earlier']],
+			[7, 'INBOX', 3, null],
+		]);
+		$rows = [];
+		foreach ([1, 2, 3] as $uid) {
+			$rows[] = ['uid' => $uid, 'messageId' => '<' . $uid . '@voorbeeld.nl>', 'subject' => 'Bericht ' . $uid, 'from' => 'aanvrager@voorbeeld.nl'];
+		}
+
+		$counts = $this->intake()->processBatch(rows: $rows, accountId: 7, mailbox: 'INBOX');
+
+		self::assertSame(expected: 2, actual: array_sum($counts), message: 'Only the two new messages are processed.');
+		self::assertCount(expectedCount: 2, haystack: $this->recorded, message: 'The already logged message gets no second line.');
+	}//end testAMessageAlreadyLoggedIsNotLoggedAgain()
 
 	/**
 	 * Intake reports unavailable rather than throwing when Mail is gone.

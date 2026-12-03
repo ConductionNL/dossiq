@@ -35,7 +35,7 @@ retired ground SHALL stay readable for the assessments and decisions that cite i
 - **THEN** its `parent` SHALL be the entry with code 5.1.2, whose `parent` is the entry with code 5.1
 
 #### Scenario: A cited ground cannot be deleted
-@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `WooRefusalGroundDeleteGuardTest::testACitedGroundCannotBeDeleted`.
+@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `DisclosureRefusalGroundDeleteGuardTest::testACitedGroundCannotBeDeleted`.
 - **GIVEN** a ground cited on a stored `wooDocumentAssessment`
 - **WHEN** an administrator tries to delete it
 - **THEN** the delete SHALL be refused with the sentence that the ground can only be retired
@@ -55,7 +55,7 @@ retire.
 - **THEN** it SHALL appear under 5.1.2.e in the tree
 
 #### Scenario: A handler cannot change the list
-@e2e exclude The 403 is OpenRegister's authorization engine reading the schema block. Covered against the real register JSON by `WooRefusalGroundsSeedTest::testAHandlerCannotWriteAGround`.
+@e2e exclude The 403 is OpenRegister's authorization engine reading the schema block. Covered against the real register JSON by `DisclosureRefusalGroundsSeedTest::testAHandlerCannotWriteAGround`.
 - **GIVEN** a case handler who is not an administrator
 - **WHEN** they try to edit a ground through the OpenRegister API
 - **THEN** OpenRegister SHALL refuse the write with 403
@@ -74,26 +74,26 @@ history per ground.
 
 ### Requirement: dossiq validates assessments against the list (REQ-WRG-005)
 
-`WOODocumentAssessmentService::validate()` SHALL accept a ground only when its code matches an
+`DisclosureDocumentAssessmentService::validate()` SHALL accept a ground only when its code matches an
 active, citable `wooRefusalGround`. The constant `VALID_WEIGERINGSGRONDEN` and the `weigeringsgronden`
 array in `lib/Settings/templates/woo-verzoek.json` SHALL be removed. When the list cannot be read,
 validation SHALL refuse the assessment with a 503 sentence. It SHALL NOT accept any value, and it
 SHALL NOT fall back to a constant.
 
 #### Scenario: A settled ground is accepted
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `WOODocumentAssessmentServiceTest::testValidatePassesForNietOpenbaarWithGrond` and through the controller.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DisclosureDocumentAssessmentServiceTest::testValidatePassesForNietOpenbaarWithGrond` and through the controller.
 - **GIVEN** an active ground with code 5.1.2.e
 - **WHEN** a handler assesses a document as deels_openbaar with ground 5.1.2.e
 - **THEN** the assessment SHALL be stored
 
 #### Scenario: An old code that no longer exists is refused
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `WOODocumentAssessmentServiceTest::testAnOldCodeThatNoLongerExistsIsRefused` and `WOOAssessmentControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DisclosureDocumentAssessmentServiceTest::testAnOldCodeThatNoLongerExistsIsRefused` and `WOOAssessmentControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
 - **GIVEN** the settled list does not contain the code 5.2.5
 - **WHEN** a handler assesses a document with ground 5.2.5
 - **THEN** the assessment SHALL be refused, naming the unknown ground
 
 #### Scenario: A retired ground cannot be cited on a new assessment
-@e2e exclude Retiring a seeded ground on the shared instance changes it for every suite. Covered by `WOODocumentAssessmentServiceTest::testARetiredGroundIsRefused`.
+@e2e exclude Retiring a seeded ground on the shared instance changes it for every suite. Covered by `DisclosureDocumentAssessmentServiceTest::testARetiredGroundIsRefused`.
 - **GIVEN** a retired ground
 - **WHEN** a handler cites it on a new assessment
 - **THEN** the assessment SHALL be refused, naming the ground as retired
@@ -106,14 +106,14 @@ SHALL be left as it is, flagged, and listed in the repair output and on the admi
 SHALL be idempotent.
 
 #### Scenario: An old dossiq code is mapped once
-@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapWooRefusalGroundCodesTest::testASecondRunChangesNothing`.
+@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapDisclosureRefusalGroundCodesTest::testASecondRunChangesNothing`.
 - **GIVEN** an assessment that stores the old dossiq code 5.2.1 and no `groundsListVersion`
 - **WHEN** the repair step runs twice
 - **THEN** the assessment SHALL carry 5.1.2.b and the marker after the first run
 - **AND** the second run SHALL change nothing, although 5.2.1 is also a settled code
 
 #### Scenario: An ambiguous code is reported
-@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapWooRefusalGroundCodesTest::testAnAmbiguousCodeIsFlaggedAndKept`.
+@e2e exclude A repair step runs at upgrade, with no browser surface. Covered by `MapDisclosureRefusalGroundCodesTest::testAnAmbiguousCodeIsFlaggedAndKept`.
 - **GIVEN** an assessment that stores the code 10.2.g, which is neither an old dossiq code nor a settled one
 - **WHEN** the repair step runs
 - **THEN** the assessment SHALL keep 10.2.g, flagged as unmapped
@@ -121,24 +121,24 @@ SHALL be idempotent.
 
 ### Requirement: Other apps read the list through one named method (REQ-WRG-007)
 
-dossiq SHALL expose `OCA\Dossiq\Woo\WooRefusalGrounds::list()` (active grounds), `listWithRetired()` and
+dossiq SHALL expose `OCA\Dossiq\Disclosure\DisclosureRefusalGrounds::list()` (active grounds), `listWithRetired()` and
 `byCode(string $code)`, returning the keys `id, code, article, paragraph, letter, label,
 description, parent, status, legalSource, kind, citable`. The read SHALL run as the system. When the register
-cannot be read, the method SHALL throw `WooRefusalGroundsUnavailable` and SHALL NOT answer an
+cannot be read, the method SHALL throw `DisclosureRefusalGroundsUnavailable` and SHALL NOT answer an
 empty list.
 
 #### Scenario: A consumer reads the active list
-@e2e exclude A PHP method other apps call, with no browser surface. Covered by `WooRefusalGroundsTest::testItAnswersActiveGroundsWithAllTenKeys` and `testRetiredGroundsOnlyOnRequest`.
+@e2e exclude A PHP method other apps call, with no browser surface. Covered by `DisclosureRefusalGroundsTest::testItAnswersActiveGroundsWithAllTenKeys` and `testRetiredGroundsOnlyOnRequest`.
 - **GIVEN** the seeded list and one retired ground
 - **WHEN** `list()` is called from a background job with no user
 - **THEN** it SHALL answer every active ground, in code order, with all twelve keys
 - **AND** the retired ground SHALL be absent from `list()` and present in `listWithRetired()`
 
 #### Scenario: An unreadable register is not an empty list
-@e2e exclude Needs OpenRegister to fail on demand. Covered by `WooRefusalGroundsTest::testAFailedReadThrowsAndNeverAnswersEmpty`.
+@e2e exclude Needs OpenRegister to fail on demand. Covered by `DisclosureRefusalGroundsTest::testAFailedReadThrowsAndNeverAnswersEmpty`.
 - **GIVEN** OpenRegister answers an error for the grounds search
 - **WHEN** `list()` is called
-- **THEN** it SHALL throw `WooRefusalGroundsUnavailable`
+- **THEN** it SHALL throw `DisclosureRefusalGroundsUnavailable`
 
 ### Requirement: A release-time snapshot ships for the redaction fallback (REQ-WRG-008)
 
@@ -152,3 +152,14 @@ SHALL be used only for citing a ground on a redacted passage when dossiq is abse
 - **GIVEN** a change that edits a ground's label in the seed
 - **WHEN** `composer check:refusal-grounds-snapshot` runs without the snapshot regenerated
 - **THEN** it SHALL exit non-zero and name the ground that differs
+
+### Requirement: The refusal grounds list has a title and labelled columns
+
+The Woo refusal grounds page SHALL show its title, and every column SHALL
+carry a label: Code, Ground, Broader ground, Kind, Citable, Status.
+
+#### Scenario: An admin opens the list
+<!-- @e2e exclude Manifest contract; proven by tests/vitest/tourTellsTheTruth.spec.js (manifest block) and live on :8099. -->
+- **WHEN** the admin opens Settings, Woo refusal grounds
+- **THEN** the page reads "Woo refusal grounds" at the top
+- **AND** no column header is empty

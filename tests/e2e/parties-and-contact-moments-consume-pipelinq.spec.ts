@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * pipelinq on the case: the boards DqZaakContactmomenten, DqZaakPartijen and
- * DqZaaktype as they run on an instance that HAS pipelinq.
+ * DqCaseType as they run on an instance that HAS pipelinq.
  *
  * Every assertion reads the outcome back over the API that owns it (dossiq's
  * PipelinqCaseController, which answers through pipelinq), because the thing
@@ -74,7 +74,7 @@ test.describe('pipelinq on the case', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#a-logged-call-reaches-both-records
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#a-logged-call-reaches-both-records
 	test('a call logged from the case page reaches dossiq and pipelinq', async ({
 		page,
 	}) => {
@@ -87,10 +87,7 @@ test.describe('pipelinq on the case', () => {
 		})
 		await clickHeaderAction(page, 'cn-action-log-contact')
 		const dialog = page.locator('[data-testid="log-contact-dialog"]')
-		await dialog
-			.locator('[data-testid="log-contact-summary"]')
-			.getByRole('textbox')
-			.fill(summary)
+		await dialog.locator('textarea[data-testid="log-contact-summary"]').fill(summary)
 		await dialog.locator('[data-testid="log-contact-confirm"]').click()
 		await expect(
 			dialog.locator('[data-testid="log-contact-saved"]'),
@@ -113,7 +110,7 @@ test.describe('pipelinq on the case', () => {
 		}).toPass({ timeout: 30_000 })
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#one-call-on-three-cases-appears-on-each
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#one-call-on-three-cases-appears-on-each
 	test('a moment filed on a second case shows on both, with the shared line', async ({
 		page,
 	}) => {
@@ -144,15 +141,15 @@ test.describe('pipelinq on the case', () => {
 		})
 		const panel = await openCasePanel(page, 'customerRecord')
 		const row = panel
-			.locator('[data-testid="case-pipelinq-moment"]')
+			.locator('[data-testid="cn-record-list-item"]')
 			.filter({ hasText: moment.summary })
 		await expect(row).toHaveCount(1, { timeout: 20_000 })
 		await expect(
-			row.locator('[data-testid="case-pipelinq-moment-shared"]'),
+			row.locator('[data-testid="cn-record-list-badge-count"]'),
 		).toBeVisible()
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#a-subsidy-case-type-declares-two-kinds
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#a-subsidy-case-type-declares-two-kinds
 	test('a case type declares its kinds in order and pipelinq holds them', async () => {
 		test.skip(!pipelinqHere, 'pipelinq is not installed on this instance')
 
@@ -187,7 +184,7 @@ test.describe('pipelinq on the case', () => {
 		expect(after.accepted, 'read back in the declared order').toEqual(declared)
 	})
 
-	// @e2e openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#a-case-already-in-a-programme-is-refused-with-the-holder-named
+	// @e2e openspec/specs/pipelinq-consumption/spec.md#a-case-already-in-a-programme-is-refused-with-the-holder-named
 	test('a case already under a programme is refused with the holder named', async () => {
 		test.skip(!pipelinqHere, 'pipelinq is not installed on this instance')
 

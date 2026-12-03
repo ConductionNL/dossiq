@@ -231,10 +231,10 @@ class NoLocalCalendarTest extends TestCase {
 	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testAFileThatOnlyNamesHolidaysIsNotAHolder(): void {
-		$source = (string)file_get_contents(self::ROOT.'/lib/Service/Termijn/WorkingDayRoll.php');
+		$source = (string)file_get_contents(self::ROOT.'/lib/Service/Term/WorkingDayRoll.php');
 		$this->assertStringContainsString('Koningsdag', $source, 'the control file still names a holiday');
 
-		$this->assertNotContains('lib/Service/Termijn/WorkingDayRoll.php', $this->holders());
+		$this->assertNotContains(needle: 'lib/Service/Term/WorkingDayRoll.php', haystack: $this->holders());
 	}
 
 	/**

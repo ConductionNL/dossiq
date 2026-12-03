@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/termijnbewaking-op-engine-timers/tasks.md
+ * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,8 +31,8 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ArmTermijnEngineTimers;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\Dossiq\Tests\Unit\Service\FlowTimerEngineFake;
 use OCP\Migration\IOutput;
@@ -44,13 +44,16 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\TermTimerFields
+ * @uses \OCA\Dossiq\Service\TimerArmRun
  */
 class ArmTermijnEngineTimersTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -66,7 +69,7 @@ class ArmTermijnEngineTimersTest extends TestCase {
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getObjectService')->willReturn($this->objects);
 		$settings->method('getOpenRegisterClass')
-			->with(TermijnTimerService::ENGINE_CLASS)
+			->with(TermTimerService::ENGINE_CLASS)
 			->willReturn($this->engine);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key): string {
@@ -81,11 +84,11 @@ class ArmTermijnEngineTimersTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$termService = new TermijnService($settings, $logger);
+		$termService = new TermService(settingsService: $settings, logger: $logger);
 		$this->step = new ArmTermijnEngineTimers(
 			$settings,
 			$termService,
-			new TermijnTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates()),
+			new TermTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates()),
 			$logger
 		);
 

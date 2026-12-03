@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
+ * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Review;
 
-use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 
 /**
@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
  * switches it on and configures it here: the review depth per document type
  * today. A case whose type says nothing gets the defaults, every page.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
+ * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
  */
 class ReviewConfiguration {
 
@@ -41,12 +41,12 @@ class ReviewConfiguration {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The settings and OpenRegister access.
+	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 	) {
 	}//end __construct()
 
@@ -57,7 +57,7 @@ class ReviewConfiguration {
 	 *
 	 * @return array<string, mixed> The block.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
+	 * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
 	 */
 	public function forCase(string $caseId): array {
 		$case = $this->row(schemaKey: 'case_schema', id: $caseId);
@@ -81,7 +81,7 @@ class ReviewConfiguration {
 	 *
 	 * @return array<string, mixed> The depth by document type.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
+	 * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
 	 */
 	public function reviewDepth(string $caseId): array {
 		$depth = ($this->forCase(caseId: $caseId)['reviewDepth'] ?? []);
@@ -101,7 +101,7 @@ class ReviewConfiguration {
 	 *
 	 * @return array{depth: array<string, mixed>, pagesRequired: list<int>}
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
+	 * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
 	 */
 	public function depthOfDocument(array $reviewDepth, array $document, ?int $pageCount): array {
 		$depth = new ReviewDepth();

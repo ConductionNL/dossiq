@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-page-dutch-labels-one-history-tour-first/specs/first-load-onboarding/spec.md
+ * @spec openspec/specs/first-load-onboarding/spec.md
  */
 
 declare(strict_types=1);
@@ -85,6 +85,39 @@ final class WalkthroughCompletionTest extends TestCase {
 	public function testNoUserHoldsNothingBack(): void {
 		$this->assertTrue(condition: $this->completion(stored: null)->seen());
 	}//end testNoUserHoldsNothingBack()
+
+	/**
+	 * The page carries both walkthrough preferences as the endpoint answers them: unset is null.
+	 *
+	 * @return void
+	 */
+	public function testPreferencesCarryBothStoredValues(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('nieuw');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['nieuw', 'dossiq', 'pref_walkthrough_completed_version', '', '0.4.52'],
+				['nieuw', 'dossiq', 'pref_walkthrough_completed_version-progress', '', ''],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['seen' => '0.4.52', 'progress' => null],
+			actual: (new WalkthroughCompletion(config: $config, userSession: $session))->preferences()
+		);
+	}//end testPreferencesCarryBothStoredValues()
+
+	/**
+	 * With nobody signed in the page carries nothing, so the shell asks as before.
+	 *
+	 * @return void
+	 */
+	public function testNoUserCarriesNoPreferences(): void {
+		$this->assertNull(actual: $this->completion(stored: null)->preferences());
+	}//end testNoUserCarriesNoPreferences()
 
 	/**
 	 * The key read here is the one the manifest tells nextcloud-vue to write.

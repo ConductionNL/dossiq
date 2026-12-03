@@ -39,6 +39,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\IntakeTriageController;
+use OCA\Dossiq\Controller\Support\CaseHandlerGate;
+use OCA\Dossiq\Controller\Support\CaseIntakeActs;
+use OCA\Dossiq\Controller\Support\IntakeDeclarationView;
+use OCA\Dossiq\Controller\Support\IntakeFormDeclarations;
+use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations;
+use OCA\Dossiq\Controller\Support\TriageItemActs;
+use OCA\Dossiq\Controller\Support\TriageQueueView;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -46,11 +54,13 @@ use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Email\IntakePolicy;
 use OCA\Dossiq\Service\Intake\AdmissibilityJudgement;
 use OCA\Dossiq\Service\Intake\AssigneeNarrowing;
+use OCA\Dossiq\Service\Intake\CaseMatchSuggestion;
 use OCA\Dossiq\Service\Intake\CaseClassification;
 use OCA\Dossiq\Service\Intake\ClassificationSchemes;
 use OCA\Dossiq\Service\Intake\DuplicatePolicy;
 use OCA\Dossiq\Service\Intake\IntakeFanOut;
 use OCA\Dossiq\Service\Intake\IntakeRequirements;
+use OCA\Dossiq\Service\Intake\TriageChannel;
 use OCA\Dossiq\Service\Intake\TriageSleep;
 use OCA\Dossiq\Service\Routing\RefusalOutcome;
 use OCP\AppFramework\Http;
@@ -76,6 +86,15 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Intake\IntakeRequirements
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Intake\DuplicatePolicy
+ * @uses \OCA\Dossiq\Service\Intake\TriageChannel
+ * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
+ * @uses \OCA\Dossiq\Controller\Support\CaseHandlerGate
+ * @uses \OCA\Dossiq\Controller\Support\IntakeDeclarationView
+ * @uses \OCA\Dossiq\Controller\Support\CaseIntakeActs
+ * @uses \OCA\Dossiq\Controller\Support\IntakeFormDeclarations
+ * @uses \OCA\Dossiq\Controller\Support\IntakeRoutingDeclarations
+ * @uses \OCA\Dossiq\Controller\Support\TriageItemActs
+ * @uses \OCA\Dossiq\Controller\Support\TriageQueueView
  */
 final class IntakeTriageControllerTest extends TestCase {
 
@@ -136,6 +155,11 @@ final class IntakeTriageControllerTest extends TestCase {
 	private AdmissibilityJudgement $admissibility;
 
 	/**
+	 * @var CaseMatchSuggestion&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private CaseMatchSuggestion $suggestions;
+
+	/**
 	 * Build collaborators for a caller who holds the intake role.
 	 *
 	 * @return void
@@ -159,6 +183,11 @@ final class IntakeTriageControllerTest extends TestCase {
 		$this->fanOut = $this->createMock(IntakeFanOut::class);
 		$this->log = $this->createMock(IntakeLog::class);
 		$this->admissibility = $this->createMock(AdmissibilityJudgement::class);
+		$this->suggestions = $this->createMock(CaseMatchSuggestion::class);
+		$this->suggestions->method('annotate')->willReturnCallback(
+			static fn (array $items): array => array_map(static fn (array $item): array => $item + ['suggestion' => null], $items)
+		);
+		$this->suggestions->method('narrow')->willReturnArgument(0);
 	}//end setUp()
 
 	/**
@@ -198,29 +227,38 @@ final class IntakeTriageControllerTest extends TestCase {
 		// of the requirements endpoint is that the picker is told what the write
 		// enforces, and a double would let the two drift apart while this test
 		// stayed green.
+		$schemes = new ClassificationSchemes(appConfig: $appConfig);
+
 		return new IntakeTriageController(
-			request: $this->createMock(IRequest::class),
-			caseTypeResolver: $resolver,
-			requirements: new IntakeRequirements(),
-			classification: new CaseClassification(
-				schemes: new ClassificationSchemes(appConfig: $appConfig)
-			),
-			schemes: new ClassificationSchemes(appConfig: $appConfig),
-			narrowing: new AssigneeNarrowing(),
-			duplicates: new DuplicatePolicy(
-				container: $this->createMock(originalClassName: ContainerInterface::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				logger: new NullLogger()
-			),
-			refusal: $this->refusal,
-			admissibility: $this->admissibility,
-			sleep: $this->sleep,
-			fanOut: $this->fanOut,
-			log: $this->log,
-			policy: $policy,
-			caseAccessGuard: $guard,
+			request: $this->createMock(originalClassName: IRequest::class),
 			userSession: $session,
-			logger: new NullLogger(),
+			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
+			handlerGate: new CaseHandlerGate(userSession: $session, caseAccessGuard: $guard),
+			declarations: new IntakeDeclarationView(
+				caseTypeResolver: $resolver,
+				form: new IntakeFormDeclarations(
+					requirements: new IntakeRequirements(),
+					classification: new CaseClassification(schemes: $schemes),
+					schemes: $schemes,
+				),
+				routing: new IntakeRoutingDeclarations(
+					narrowing: new AssigneeNarrowing(),
+					duplicates: new DuplicatePolicy(
+						container: $this->createMock(originalClassName: ContainerInterface::class),
+						groupManager: $this->createMock(originalClassName: IGroupManager::class),
+						logger: new NullLogger()
+					),
+					refusal: $this->refusal,
+				),
+			),
+			queueView: new TriageQueueView(
+				log: $this->log,
+				sleep: $this->sleep,
+				suggestions: $this->suggestions,
+				channels: new TriageChannel(),
+			),
+			caseActs: new CaseIntakeActs(refusal: $this->refusal, admissibility: $this->admissibility, logger: new NullLogger()),
+			itemActs: new TriageItemActs(sleep: $this->sleep, fanOut: $this->fanOut, logger: new NullLogger()),
 		);
 	}//end controller()
 
@@ -398,9 +436,67 @@ final class IntakeTriageControllerTest extends TestCase {
 
 		$body = $this->controller()->queue()->getData();
 
-		$this->assertSame(expected: [['id' => 'e-quarantined']], actual: $body['results']);
+		$this->assertSame(
+			expected: [['id' => 'e-quarantined', 'senderName' => '', 'preview' => '', 'attachments' => [], 'suggestion' => null, 'channel' => 'email']],
+			actual: $body['results']
+		);
 		$this->assertSame(expected: 1, actual: $body['sleeping']);
+		$this->assertSame(expected: 1, actual: $body['total']);
 	}//end testTheQueueLeavesOutTheSleepingItems()
+
+	/**
+	 * The queue narrows to one channel and counts every channel of the lens.
+	 *
+	 * The facet is counted before the channel narrows, so the menu still offers
+	 * the other channels while one is chosen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 */
+	public function testTheQueueNarrowsToAChannelAndCountsEveryChannel(): void {
+		$this->log->method('search')->willReturnCallback(
+			static function (array $filters = []): array {
+				if (($filters['outcome'] ?? '') !== 'inbox') {
+					return [];
+				}
+
+				return [
+					['id' => 'm1', 'mailMessageId' => '<m1@x>'],
+					['id' => 'p1', 'channel' => 'portal'],
+					['id' => 'm2', 'mailMessageId' => '<m2@x>'],
+				];
+			}
+		);
+		$this->sleep->method('awake')->willReturnArgument(0);
+
+		$body = $this->controller()->queue(channel: 'portal')->getData();
+
+		$this->assertSame(expected: ['p1'], actual: array_column($body['results'], 'id'));
+		$this->assertSame(expected: 1, actual: $body['total']);
+		$this->assertSame(
+			expected: [['value' => 'email', 'count' => 2], ['value' => 'portal', 'count' => 1]],
+			actual: $body['channels']
+		);
+	}//end testTheQueueNarrowsToAChannelAndCountsEveryChannel()
+
+	/**
+	 * Every channel, the default lens, keeps the whole queue.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 */
+	public function testAllChannelsKeepsTheWholeQueue(): void {
+		$this->log->method('search')->willReturnCallback(
+			static fn (array $filters = []): array => (($filters['outcome'] ?? '') === 'inbox') ? [['id' => 'm1'], ['id' => 'p1', 'channel' => 'portal']] : []
+		);
+		$this->sleep->method('awake')->willReturnArgument(0);
+
+		$body = $this->controller()->queue(channel: 'all')->getData();
+
+		$this->assertSame(expected: ['m1', 'p1'], actual: array_column($body['results'], 'id'));
+	}//end testAllChannelsKeepsTheWholeQueue()
 
 	/**
 	 * Sleeping an item answers the record the sleep produced.

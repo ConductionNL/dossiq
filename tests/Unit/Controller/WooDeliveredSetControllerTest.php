@@ -22,15 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Command\VerifyWooDeliveredSetCommand;
+use OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand;
 use OCA\Dossiq\Controller\WooDeliveredSetController;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
-use OCA\Dossiq\Woo\WooDeliveredSetVerifier;
-use OCA\Dossiq\Woo\WooDeliveredSetWriter;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\Files\IRootFolder;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
@@ -44,11 +44,11 @@ use Symfony\Component\Console\Tester\CommandTester;
  * REQ-WDS-003 through the route and the command.
  *
  * @covers \OCA\Dossiq\Controller\WooDeliveredSetController
- * @covers \OCA\Dossiq\Command\VerifyWooDeliveredSetCommand
+ * @covers \OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand
  *
- * @uses \OCA\Dossiq\Woo\WooDeliveredSetVerifier
- * @uses \OCA\Dossiq\Woo\WooDeliveredSetWriter
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetVerifier
+ * @uses \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses \OCA\Dossiq\Service\FileSet\FileSetItemFiles
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  */
@@ -57,9 +57,9 @@ class WooDeliveredSetControllerTest extends TestCase {
 	/**
 	 * The verifier over one frozen set of case-1.
 	 *
-	 * @var WooDeliveredSetVerifier
+	 * @var DisclosureDeliveredSetVerifier
 	 */
-	private WooDeliveredSetVerifier $verifier;
+	private DisclosureDeliveredSetVerifier $verifier;
 
 	/**
 	 * Reads both files of an item.
@@ -88,12 +88,16 @@ class WooDeliveredSetControllerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'document_schema' => 'document'][$key] ?? $default)
 		);
-		$writer = new WooDeliveredSetWriter(settings: $settings);
+		$writer = new DisclosureDeliveredSetWriter(settings: $settings);
 		$this->setId = $writer->idOf(row: $writer->open(caseId: 'case-1', decisionId: 'dec-1', delivered: [
 			['assessment' => 'as-1', 'classification' => 'openbaar', 'deliveredRef' => 'doc-1', 'originalRef' => 'doc-1', 'content' => base64_encode('brief')],
 		]));
-		$documents = new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: new NullLogger());
-		$this->verifier = new WooDeliveredSetVerifier(
+		$documents = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: new NullLogger()
+		);
+		$this->verifier = new DisclosureDeliveredSetVerifier(
 			settings: $settings,
 			sets: $writer,
 			documents: $documents,
@@ -169,10 +173,14 @@ class WooDeliveredSetControllerTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($broken);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default));
-		$this->verifier = new WooDeliveredSetVerifier(
+		$this->verifier = new DisclosureDeliveredSetVerifier(
 			settings: $settings,
-			sets: new WooDeliveredSetWriter(settings: $settings),
-			documents: new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: new NullLogger()),
+			sets: new DisclosureDeliveredSetWriter(settings: $settings),
+			documents: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: new NullLogger()
+			),
 		);
 
 		$this->assertSame(503, $this->controller(mayRead: true)->verify(id: 'case-1', setId: 'set-1')->getStatus());
@@ -184,7 +192,7 @@ class WooDeliveredSetControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandVerifiesTheSameSet(): void {
-		$tester = new CommandTester(new VerifyWooDeliveredSetCommand(verifier: $this->verifier));
+		$tester = new CommandTester(new VerifyDisclosureDeliveredSetCommand(verifier: $this->verifier));
 
 		$this->assertSame(0, $tester->execute(['setId' => $this->setId]));
 		$this->assertStringContainsString('match  doc-1', $tester->getDisplay());

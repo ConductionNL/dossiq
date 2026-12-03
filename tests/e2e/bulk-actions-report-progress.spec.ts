@@ -290,31 +290,59 @@ test.describe('A bulk act on cases is a job that reports what it skipped', () =>
 	})
 
 	test('no simulation runs when the selection is refused for its versions', async () => {
-		const before = await api.get(`${JOBS}?limit=100`, {
-			headers: { 'OCS-APIRequest': 'true' },
+		// The selection REQ-BLK-03 names: cases on two versions of one case
+		// type. A selection of ids that do not exist is not refused at
+		// selection time; it becomes a job whose rows each report refused
+		// (REQ-BLK-01), so it cannot stand in for this scenario.
+		const first = await createObject(api, token, 'caseType', {
+			title: `${RUN_PREFIX} Unrehearsed`,
+			identifier: `${RUN_PREFIX.toLowerCase()}-unrehearsed`,
+			isDraft: false,
+			version: 1,
 		})
-		const countBefore = ((await before.json()).results ?? []).length
+		const second = await createObject(api, token, 'caseType', {
+			title: `${RUN_PREFIX} Unrehearsed`,
+			identifier: `${RUN_PREFIX.toLowerCase()}-unrehearsed-2`,
+			isDraft: false,
+			version: 2,
+			previousVersion: objectId(first),
+		})
+		const selected = [
+			objectId(await seedCase(api, token, {
+				title: `${RUN_PREFIX} unrehearsed on v1`,
+				caseType: objectId(first),
+			})),
+			objectId(await seedCase(api, token, {
+				title: `${RUN_PREFIX} unrehearsed on v2`,
+				caseType: objectId(second),
+			})),
+		]
 
-		await api.post(HANDOFF, {
+		const response = await api.post(HANDOFF, {
 			headers: writeHeaders(token),
 			data: {
 				action: 'dossiq:set-case-attribute',
 				parameters: { property: 'confidentiality', value: 'openbaar' },
-				selection: {
-					ids: [`${RUN_PREFIX}-missing-a`, `${RUN_PREFIX}-missing-b`],
-				},
+				selection: { ids: selected },
 			},
 		})
+		expect(response.status()).toBe(REFUSED)
 
 		const after = await api.get(`${JOBS}?limit=100`, {
 			headers: { 'OCS-APIRequest': 'true' },
 		})
-		const countAfter = ((await after.json()).results ?? []).length
+		expect(after.status()).toBe(200)
+		const jobs: any[] = (await after.json()).results ?? []
 
-		// The refusal comes at selection time. A job that exists has already
-		// rehearsed, which is the dry run of a question that should never have
-		// been asked.
-		expect(countAfter).toBe(countBefore)
+		// The refusal comes at selection time. A job over this selection would
+		// already have rehearsed, which is the dry run of a question that
+		// should never have been asked. Read by the selection rather than by a
+		// count, so a job another test or user starts meanwhile does not count.
+		const rehearsed = jobs.filter((job) => {
+			const ids: string[] = job?.selection?.ids ?? []
+			return selected.some((id) => ids.includes(id))
+		})
+		expect(rehearsed).toEqual([])
 	})
 
 	test('a field with its own write path is not set in bulk', async () => {

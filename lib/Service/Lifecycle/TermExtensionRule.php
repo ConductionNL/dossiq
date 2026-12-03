@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Service\Lifecycle;
 /**
  * The extension limit of a case type and the notice answer of an extension.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md
  */
 trait TermExtensionRule {
 	/**
@@ -49,7 +49,7 @@ trait TermExtensionRule {
 	 *
 	 * @return bool False when the case type states no limit.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	private function extensionsUsedUp(array $case, array $caseType): bool {
 		$limit = ($caseType['maxExtensions'] ?? null);
@@ -71,7 +71,7 @@ trait TermExtensionRule {
 	 *
 	 * @return array{noticeStatus: string, noticeChannel: string, noticeReasonCode: string, noticeReason: string}
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
 	 */
 	private function extensionNoticeOf(?array $extended): array {
 		if ($extended === null) {

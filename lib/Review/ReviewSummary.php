@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,36 +22,34 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Review;
 
-use OCA\Dossiq\Woo\WooCaseDocuments;
-use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Kernel\Contracts\ReviewSummaryInterface;
+use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
+use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 
 /**
  * Reports a case's documents by relevance and by verdict, and what is still outstanding.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  */
-class ReviewSummary {
-
-	use SearchesObjects;
+class ReviewSummary implements ReviewSummaryInterface {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The settings and OpenRegister access.
+	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 * @param DocumentRelevance $reviews The relevance store.
-	 * @param WOODocumentAssessmentService $assessments The verdicts and the outstanding list.
-	 * @param WooCaseDocuments $caseDocuments Where a case's documents are.
+	 * @param DocumentAssessmentServiceInterface $assessments The verdicts and the outstanding list.
+	 * @param DisclosureCaseDocumentsInterface $caseDocuments Where a case's documents are.
 	 * @param ReviewConfiguration $configuration Whether the case type switches document review on.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		private readonly SettingsServiceInterface $settingsService,
 		private readonly DocumentRelevance $reviews,
-		private readonly WOODocumentAssessmentService $assessments,
-		private readonly WooCaseDocuments $caseDocuments,
+		private readonly DocumentAssessmentServiceInterface $assessments,
+		private readonly DisclosureCaseDocumentsInterface $caseDocuments,
 		private readonly ReviewConfiguration $configuration,
 	) {
 	}//end __construct()
@@ -63,7 +61,7 @@ class ReviewSummary {
 	 *
 	 * @return array<string, mixed> `documents`, `relevance` (unmarked, inScope, outOfScope), `verdicts` and `outstanding`.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function forCase(string $caseId): array {
 		$documents = $this->caseDocuments->idsFor(caseId: $caseId);
@@ -94,7 +92,7 @@ class ReviewSummary {
 	 *
 	 * @return array<string, bool> The assessed documents.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function assessed(string $caseId): array {
 		$assessed = [];
@@ -116,18 +114,6 @@ class ReviewSummary {
 	 * @return array<int, array<string, mixed>> The assessments.
 	 */
 	private function assessmentRows(string $caseId): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue('register');
-		$schema = $this->settingsService->getConfigValue('woo_assessment_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return [];
-		}
-
-		return $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			filters: ['caseRef' => $caseId, '_limit' => 1000],
-		);
+		return (new CaseAssessmentRows(settingsService: $this->settingsService))->forCase(caseId: $caseId);
 	}//end assessmentRows()
 }//end class

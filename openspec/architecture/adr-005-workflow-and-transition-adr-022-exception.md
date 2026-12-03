@@ -87,7 +87,7 @@ with no plan behind it is a permanent one.
 
 The other local transition tables are not exempted, and the gate does not see
 them either, which is worse. `ComplaintService`, `ConsultationService`,
-`AdviceService`, `SubsidieService`, `AdvisoryCommitteeService` and
+`AdviceService`, `GrantService`, `AdvisoryCommitteeService` and
 `InformatieobjectStatusLifecycle` each carry their own map by constant. They are
 tracked in the `LocalStatusMachineryTest` allowlist, and that allowlist is the
 census to shrink.

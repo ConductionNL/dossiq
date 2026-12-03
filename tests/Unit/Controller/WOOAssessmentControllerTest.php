@@ -23,18 +23,27 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
+use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
+use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\WooPublicationService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Review\DocumentRelevance;
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -48,10 +57,19 @@ use Psr\Log\LoggerInterface;
  * Unit tests for WOOAssessmentController.
  *
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  *
  * @uses \OCA\Dossiq\Service\CaseAccessGuard
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
+ * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
@@ -62,29 +80,29 @@ use Psr\Log\LoggerInterface;
 class WOOAssessmentControllerTest extends TestCase {
 
 	/**
-	 * @var WOODocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODocumentAssessmentService $assessmentService;
+	private DisclosureDocumentAssessmentService $assessmentService;
 
 	/**
-	 * @var WOODeadlineService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDeadlineService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODeadlineService $deadlineService;
+	private DisclosureDeadlineService $deadlineService;
 
 	/**
-	 * @var WOODecisionService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDecisionService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOODecisionService $decisionService;
+	private DisclosureDecisionService $decisionService;
 
 	/**
-	 * @var WooPublicationService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var OutcomePublisher|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WooPublicationService $publicationService;
+	private OutcomePublisher $publicationService;
 
 	/**
-	 * @var WOOAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private WOOAnonymisationAssistService $anonymisationAssist;
+	private DisclosureAnonymisationAssistService $anonymisationAssist;
 
 	/**
 	 * @var IUserSession|\PHPUnit\Framework\MockObject\MockObject
@@ -122,11 +140,11 @@ class WOOAssessmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(WOODeadlineService::class);
-		$this->decisionService = $this->createMock(WOODecisionService::class);
-		$this->publicationService = $this->createMock(WooPublicationService::class);
-		$this->anonymisationAssist = $this->createMock(WOOAnonymisationAssistService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->deadlineService = $this->createMock(originalClassName: DisclosureDeadlineService::class);
+		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
+		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
+		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);
@@ -143,20 +161,41 @@ class WOOAssessmentControllerTest extends TestCase {
 			logger: $this->logger,
 		);
 
-		$this->controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$this->assessmentService,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
+		$this->controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 	}//end setUp()
+
+	/**
+	 * The handler gate over this test's guard, on a case whose decision is published.
+	 *
+	 * @param array<string, mixed> $case The case the store answers.
+	 *
+	 * @return HandlerActsAsSystem The gate.
+	 */
+	private function handlerActs(array $case = ['wooPublicationStatus' => 'published']): HandlerActsAsSystem {
+		$store = $this->createMock(CaseStatusStore::class);
+		$store->method('loadCase')->willReturn($case);
+
+		return new HandlerActsAsSystem(
+			guard: $this->caseAccessGuard,
+			store: $store,
+			settings: $this->createMock(SettingsService::class),
+		);
+	}//end handlerActs()
 
 	/**
 	 * Translations that hand every source sentence back unchanged.
@@ -233,26 +272,29 @@ class WOOAssessmentControllerTest extends TestCase {
 			static fn (string $key): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'][$key] ?? '')
 		);
 
-		$service = new WOODocumentAssessmentService(
-			$settings,
-			$this->userSession,
-			$this->logger,
-			null,
-			new WooRefusalGrounds(settingsService: $settings, logger: $this->logger),
+		$service = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: new DisclosureRefusalGrounds(settingsService: $settings, logger: $this->logger),
 		);
 
-		return new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$service,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $service,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 	}//end controllerOverTheRealList()
 
@@ -300,19 +342,29 @@ class WOOAssessmentControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $this->logger);
-		$service = new WOODocumentAssessmentService($settings, $this->userSession, $this->logger, null, null, reviews: $reviews);
-		$controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$service,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$this->untranslated(),
+		$service = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			caseDocuments: null,
+			refusalGrounds: null,
+			reviews: $reviews
+		);
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $service,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 
 		$response = $controller->bulkAssess('case-uuid-001');
@@ -446,6 +498,96 @@ class WOOAssessmentControllerTest extends TestCase {
 	}//end testCreateDecisionReturns422WhenDocumentsOutstanding()
 
 	/**
+	 * A letter from another case is refused with 422 before the decision is written, and nothing is linked.
+	 *
+	 * @return void
+	 */
+	public function testALetterOfAnotherCaseIsRefusedBeforeTheDecisionIsWritten(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('j.dejong');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->request->method('getParam')->willReturnMap([
+			['decision', [], []],
+			['letter', '', 'io-of-case-b'],
+		]);
+
+		$letters = $this->createMock(DecisionLetter::class);
+		$letters->expects($this->once())->method('assertOnCase')->with('case-a', 'io-of-case-b')
+			->willThrowException(new \InvalidArgumentException('The letter is not a document of this case.'));
+		$letters->expects($this->never())->method('linkDecision');
+		$this->decisionService->expects($this->never())->method('assembleDecision');
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+				'extensionNotice' => null,
+				'letters' => $letters,
+			]
+		);
+
+		$response = $controller->createDecision('case-a');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('The letter is not a document of this case.', $response->getData()['error']);
+	}//end testALetterOfAnotherCaseIsRefusedBeforeTheDecisionIsWritten()
+
+	/**
+	 * A letter of the case is passed on, so no second letter is drafted, and the decision is linked to it.
+	 *
+	 * @return void
+	 */
+	public function testALetterOfTheCaseIsLinkedToTheDecision(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('j.dejong');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->request->method('getParam')->willReturnMap([
+			['decision', [], []],
+			['letter', '', 'io-9'],
+		]);
+
+		$letters = $this->createMock(DecisionLetter::class);
+		$letters->expects($this->once())->method('assertOnCase')->with('case-a', 'io-9');
+		$letters->expects($this->once())->method('linkDecision')
+			->with(['decisionId' => 'dec-1', 'draft' => null], 'io-9')->willReturn('io-9');
+		$this->decisionService->expects($this->once())->method('assembleDecision')
+			->with('case-a', [], 'io-9')->willReturn(['decisionId' => 'dec-1', 'draft' => null]);
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $this->untranslated(),
+				'handlerActs' => $this->handlerActs(),
+				'extensionNotice' => null,
+				'letters' => $letters,
+			]
+		);
+
+		$response = $controller->createDecision('case-a');
+
+		$this->assertSame('io-9', $response->getData()['letter']);
+	}//end testALetterOfTheCaseIsLinkedToTheDecision()
+
+	/**
 	 * A decision that waits for unseen pages answers 409 naming the documents and pages; publish does the same.
 	 *
 	 * @return void
@@ -538,18 +680,21 @@ class WOOAssessmentControllerTest extends TestCase {
 			->with('Nothing can be published yet: no document is assessed as public.')
 			->willReturn('Er kan nog niets gepubliceerd worden: geen enkel document is als openbaar beoordeeld.');
 
-		$controller = new WOOAssessmentController(
-			'dossiq',
-			$this->request,
-			$this->assessmentService,
-			$this->deadlineService,
-			$this->decisionService,
-			$this->publicationService,
-			$this->anonymisationAssist,
-			$this->userSession,
-			$this->caseAccessGuard,
-			$this->logger,
-			$dutch,
+		$controller = $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->request,
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $this->caseAccessGuard,
+				'logger' => $this->logger,
+				'l10n' => $dutch,
+				'handlerActs' => $this->handlerActs(),
+			]
 		);
 
 		$response = $controller->publishDecision('case-uuid-001');
@@ -641,7 +786,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-decision-records-what-was-withheld/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-published-woo-decision-records-its-withheld-documents-in-opencatalogi-req-wrw-001
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-published-woo-decision-records-its-withheld-documents-in-opencatalogi-req-wrw-001
 	 */
 	public function testPublishDecisionAnswersTheWithheldRecord(): void {
 		$user = $this->createMock(IUser::class);
@@ -676,6 +821,27 @@ class WOOAssessmentControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertStringContainsString('recorded', $response->getData()['message']);
 	}//end testAnUnrecordedSetRefusesThePublish()
+
+	/**
+	 * A disclosable document whose file cannot be read refuses the publish with 409, naming it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 */
+	public function testAnUnreadableDocumentRefusesThePublish(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('j.dejong');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->publicationService->method('publish')->willReturn(['available' => false, 'reason' => 'documents_unreadable', 'documents' => ['nota.pdf']]);
+
+		$response = $this->controller->publishDecision('case-uuid-001');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertStringContainsString('could not be read', $response->getData()['message']);
+		$this->assertSame(['nota.pdf'], $response->getData()['documents']);
+	}//end testAnUnreadableDocumentRefusesThePublish()
 
 	/**
 	 * WithdrawPublication returns 401 when user is not authenticated.
@@ -753,9 +919,11 @@ class WOOAssessmentControllerTest extends TestCase {
 
 		$this->anonymisationAssist->expects($this->never())->method('proposeSpans');
 
-		$this->expectException(\OCP\AppFramework\OCS\OCSForbiddenException::class);
+		// Answered as a 403: an OCSForbiddenException escaping this plain controller rendered a 500 page.
+		$response = $this->controller->proposeRedaction('case-uuid-001', 'doc-uuid-001');
 
-		$this->controller->proposeRedaction('case-uuid-001', 'doc-uuid-001');
+		$this->assertSame(expected: 403, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $response->getData());
 	}//end testProposeRedactionEnforcesCaseMutationAuthorization()
 
 	/**
@@ -899,7 +1067,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function testReviewRedactionProposalRefusesAnotherReviewersProposal(): void {
 		$user = $this->createMock(IUser::class);
@@ -930,7 +1098,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function testProposeRedactionRefusesAnotherReviewersAssessment(): void {
 		$user = $this->createMock(IUser::class);
@@ -952,4 +1120,93 @@ class WOOAssessmentControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame('owned-by-another-reviewer', $response->getData()['error']);
 	}//end testProposeRedactionRefusesAnotherReviewersAssessment()
+	/**
+	 * A JSON-text body is decoded the same way for bulk assessments and decisions; unreadable text reads as nothing.
+	 *
+	 * @return void
+	 */
+	public function testJsonTextParametersAreDecodedAndUnreadableTextIsEmpty(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('j.dejong');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'assessments' => '[{"documentRef":"doc-001"}]',
+				'decision' => '{not json',
+				'letter' => '  ',
+				default => $default,
+			}
+		);
+
+		$this->assessmentService->expects($this->once())->method('bulkUpsert')
+			->with('case-uuid-001', [['documentRef' => 'doc-001']])
+			->willReturn(['saved' => [], 'errors' => []]);
+		$this->decisionService->expects($this->once())->method('assembleDecision')
+			->with('case-uuid-001', [], '')
+			->willThrowException(new \RuntimeException('store down'));
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->bulkAssess('case-uuid-001')->getStatus());
+
+		$decision = $this->controller->createDecision('case-uuid-001');
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $decision->getStatus());
+		$this->assertSame(['error' => 'store down'], $decision->getData());
+	}//end testJsonTextParametersAreDecodedAndUnreadableTextIsEmpty()
+
+	/**
+	 * Edited spans that are not a list reach the review as none; an invalid argument answers 400.
+	 *
+	 * @return void
+	 */
+	public function testReviewRedactionProposalReadsSpansOnlyAsAList(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('j.dejong');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$this->request->method('getParam')->willReturnMap([
+			['decision', '', 'edit'],
+			['spans', null, 'not a list'],
+		]);
+
+		$this->anonymisationAssist->expects($this->once())->method('reviewProposal')
+			->with('case-uuid-001', 'doc-uuid-001', 'edit', 'j.dejong', null)
+			->willThrowException(new \InvalidArgumentException('bad decision'));
+
+		$response = $this->controller->reviewRedactionProposal('case-uuid-001', 'doc-uuid-001');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'bad decision'], $response->getData());
+	}//end testReviewRedactionProposalReadsSpansOnlyAsAList()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

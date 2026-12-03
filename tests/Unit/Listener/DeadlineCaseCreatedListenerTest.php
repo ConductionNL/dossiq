@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-term-engine/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -19,14 +19,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\Intake\IntakeTermStart;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectActivatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -37,6 +38,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
  * @uses   \OCA\Dossiq\Service\Intake\IntakeTermStart
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
+ * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class DeadlineCaseCreatedListenerTest extends TestCase {
 
@@ -68,12 +72,12 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 		bool $definition = true,
 		?LoggerInterface $logger = null,
 	): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null) use ($definition): array {
 				$this->starts[] = $start;
 				if ($definition === false) {
-					throw new NoTermijnDefinitieException(message: 'none');
+					throw new NoTermDefinitionException(message: 'none');
 				}
 
 				return ['id' => 't1'];
@@ -146,6 +150,41 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 	}//end testARequestReceivedOnSundayStartsOnMonday()
 
 	/**
+	 * The term is resolved with the case's own case type, so a pick the case
+	 * type makes (REQ-CMP-CT-03) can apply on creation.
+	 *
+	 * @return void
+	 */
+	public function testTheResolutionContextNamesTheCaseType(): void {
+		$contexts   = [];
+		$resolution = $this->createMock(TermResolutionInterface::class);
+		$resolution->method('resolve')->willReturnCallback(
+			static function (string $caseType, array $context) use (&$contexts): ?array {
+				$contexts[] = $context;
+				return null;
+			}
+		);
+		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms->method('createTermijnInstance')->willReturn(['id' => 't1']);
+		$schemaSlugs = $this->createMock(ObjectSchemaSlugResolver::class);
+		$schemaSlugs->method('resolveFromPayload')->willReturn('case');
+		$caseTypeSlugs = $this->createMock(CaseTypeSlugResolver::class);
+		$caseTypeSlugs->method('toSlug')->willReturn('omgevingsvergunning-regulier');
+
+		$listener = new DeadlineCaseCreatedListener(
+			termService: $terms,
+			slugResolver: $schemaSlugs,
+			caseTypeSlugs: $caseTypeSlugs,
+			logger: $this->createMock(LoggerInterface::class),
+			resolution: $resolution,
+		);
+		$listener->handle(self::created(['caseType' => 'ct-uuid']));
+
+		self::assertCount(1, $contexts);
+		self::assertSame('ct-uuid', $contexts[0]['caseTypeId']);
+	}//end testTheResolutionContextNamesTheCaseType()
+
+	/**
 	 * A stamp already on the case is used as it stands.
 	 *
 	 * @return void
@@ -179,7 +218,7 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receipt-and-start-dates-are-set-at-creation/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-dossiq-sets-the-receipt-and-start-dates-when-a-case-is-created-req-term-042
 	 */
 	public function testAnImportedReceiptDateStartsTheTerm(): void {
 		$this->listener(answer: null)->handle(

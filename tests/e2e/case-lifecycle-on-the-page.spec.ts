@@ -75,7 +75,7 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { clickHeaderAction, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import { caseActOption, clickHeaderAction, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** A day in milliseconds, for the extension arithmetic. */
 const DAY = 24 * 60 * 60 * 1000
@@ -88,7 +88,7 @@ const DAY = 24 * 60 * 60 * 1000
  * The four header actions that used to be here are folded into it.
  *
  * @param page The page under test.
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 async function openLifecycleMenu(page: Page) {
 	await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
@@ -107,11 +107,11 @@ async function openLifecycleMenu(page: Page) {
  *
  * @param page The page under test.
  * @param act  The act id, as the menu renders it.
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 async function pickAct(page: Page, act: string) {
 	await openLifecycleMenu(page)
-	const entry = page.getByTestId(`case-act-button-${act}`)
+	const entry = caseActOption(page, act)
 	await expect(entry).toBeVisible({ timeout: 25_000 })
 	await expect(entry).toBeEnabled()
 	await entry.click()
@@ -254,16 +254,22 @@ test.describe('Case lifecycle on the case page', () => {
 		})
 
 		const seed = async (key: string, status: string) => {
+			// Created in its lifecycle's initial state, THEN moved to this run's
+			// status: OpenRegister refuses a create that sets any other state
+			// ("A new object starts in <initial>; <status> cannot be set when it
+			// is created", 422).
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} ${key}`,
 				caseType: caseTypeId,
-				status,
 				startDate: new Date().toISOString().slice(0, 10),
 				plannedEndDate: new Date(Date.now() + 30 * DAY)
 					.toISOString()
 					.slice(0, 10),
 			})
 			cases[key] = objectId(row)
+			if (status !== statusReceived) {
+				await updateObject(api, token, 'case', cases[key], { status })
+			}
 		}
 		await seed('advance', statusReceived)
 		await seed('guard', statusReceived)
@@ -327,17 +333,57 @@ test.describe('Case lifecycle on the case page', () => {
 		page.getByTestId(`cn-stages-widget-reason-${statusId}`)
 
 	/**
-	 * The clickable element of one stage, which is the list item, not the
-	 * label. CnTimelineStages puts the role and the click handler on the
-	 * `<li>`; the testid above is on the label inside it.
+	 * The library's transition dialog. CnTransitionInputDialog marks its
+	 * modal with `data-testid-modal`, the content with `cn-modal`.
+	 *
+	 * @param page The Playwright page.
+	 */
+	const transitionDialog = (page: any) =>
+		page.locator('[data-testid-modal="cn-transition-input-dialog"]')
+
+	/**
+	 * Pick a result type in the transition dialog. The result is picked from
+	 * the case type's result types (a select), not typed as an id.
+	 *
+	 * @param page   The Playwright page.
+	 * @param dialog The open dialog.
+	 * @param name   The end of the result type's name.
+	 */
+	const pickResult = async (page: any, dialog: any, name: string) => {
+		await dialog.getByTestId('cn-transition-input-resultTypeId').locator('input, .vs__dropdown-toggle').first().click()
+		await page.locator('[role="option"]').filter({ hasText: name }).first().click()
+	}
+
+	/**
+	 * The stage row of the timeline, by the status it leads to.
+	 *
+	 * The suite's baseline is menu_structure=full (ci-seed.sh sets it), and
+	 * there the case page draws `case-stages` from manifest.json: the vertical
+	 * timeline (CnStagesWidget without a `variant`, so CnTimelineStages). Each
+	 * stage is a `.cn-timeline-stages__stage` row carrying the state class
+	 * (`--completed`, `--current`, `--upcoming`), `aria-current="step"` on the
+	 * current one and `aria-disabled="true"` on a move that is refused, and it
+	 * is the row that takes the click. The stage testid sits on the label
+	 * inside it. The `bars` variant (with `cn-stages-widget-bar-<id>`) is only
+	 * the simple structure's layout (menu-layout.simple.json), which this
+	 * suite does not run on.
 	 *
 	 * @param page The Playwright page.
 	 * @param statusId The statusType uuid.
 	 */
 	const stageControl = (page: any, statusId: string) =>
-		page.locator('.cn-timeline-stages__stage').filter({
-			has: page.getByTestId(`cn-stages-widget-stage-${statusId}`),
-		})
+		page
+			.getByTestId('cn-stages-widget')
+			.locator('.cn-timeline-stages__stage')
+			.filter({ has: page.getByTestId(`cn-stages-widget-stage-${statusId}`) })
+
+	/**
+	 * One stage's row, which carries the state class and `aria-current`.
+	 *
+	 * @param page The Playwright page.
+	 * @param statusId The statusType uuid.
+	 */
+	const stageStep = stageControl
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#display-available-transitions-on-case-detail
 	test('the timeline offers only the moves this user may make', async ({
@@ -407,8 +453,13 @@ test.describe('Case lifecycle on the case page', () => {
 		// The record moved.
 		const token = await getRequestToken(request)
 		expect(token).not.toBe('')
-		const moved = await showObject(request, 'case', cases.advance)
-		expect(moved.status).toBe(statusProgress)
+		// The click posts the move; read the record once it has landed.
+		await expect
+			.poll(async () => (await showObject(request, 'case', cases.advance)).status, {
+				timeout: 20_000,
+				message: 'the record moved',
+			})
+			.toBe(statusProgress)
 
 		// The transition history holds the move, with the signed-in user as actor.
 		// `StatusTransitionController::history()` carries `@NoAdminRequired` and
@@ -429,7 +480,7 @@ test.describe('Case lifecycle on the case page', () => {
 		// And the timeline shows the NEW stage as current without a reload: the
 		// widget moves its own marker and fires cn:page:refresh, then re-reads
 		// which stages the case can reach from where it now is.
-		await expect(stageControl(page, statusProgress)).toHaveAttribute(
+		await expect(stageStep(page, statusProgress)).toHaveAttribute(
 			'aria-current',
 			'step',
 			{ timeout: 20_000 },
@@ -486,7 +537,9 @@ test.describe('Case lifecycle on the case page', () => {
 		// disabled control that answers silence reads as broken, which is why
 		// CnTimelineStages emits `stageBlocked` for a disabled stage instead of
 		// swallowing the click.
-		await stageControl(page, statusHeld).click()
+		// Forced: Playwright never clicks an `aria-disabled` control by itself,
+		// and clicking the disabled stage is the point here.
+		await stageControl(page, statusHeld).click({ force: true })
 		const blocked = page.getByTestId('cn-stages-widget-blocked')
 		await expect(blocked).toBeVisible({ timeout: 20_000 })
 		await expect(blocked).toContainText(REQUIRED_DOC)
@@ -519,12 +572,9 @@ test.describe('Case lifecycle on the case page', () => {
 		// type's result types in a select. That is the sharpest thing this
 		// change gives up, and it is written into the PR body rather than left
 		// for the next reader to find.
-		const dialog = page.getByTestId('cn-transition-input-dialog')
+		const dialog = transitionDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await dialog
-			.getByTestId('cn-transition-input-resultTypeId')
-			.getByRole('textbox')
-			.fill(resultGranted)
+		await pickResult(page, dialog, 'Verleend')
 		await page.getByTestId('cn-transition-input-confirm').click()
 		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
 
@@ -544,7 +594,7 @@ test.describe('Case lifecycle on the case page', () => {
 		await openCase(page, 'noresult')
 		await stageControl(page, statusDone).click()
 
-		await expect(page.getByTestId('cn-transition-input-dialog')).toBeVisible({
+		await expect(transitionDialog(page)).toBeVisible({
 			timeout: 15_000,
 		})
 		await expect(
@@ -702,7 +752,7 @@ test.describe('Case lifecycle on the case page', () => {
 		// with its reason, so presence no longer proves the gate let it
 		// through and the enabled state is the assertion that does.
 		await openLifecycleMenu(page)
-		const reopen = page.getByTestId('case-act-button-reopen')
+		const reopen = caseActOption(page, 'reopen')
 		await expect(reopen).toBeVisible({ timeout: 25_000 })
 		await expect(reopen).toBeEnabled()
 		await reopen.click()
@@ -764,12 +814,9 @@ test.describe('Case lifecycle on the case page', () => {
 		)
 
 		await stageControl(page, statusDone).click()
-		const dialog = page.getByTestId('cn-transition-input-dialog')
+		const dialog = transitionDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await dialog
-			.getByTestId('cn-transition-input-resultTypeId')
-			.getByRole('textbox')
-			.fill(resultGranted)
+		await pickResult(page, dialog, 'Verleend')
 		await page.getByTestId('cn-transition-input-confirm').click()
 		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
 

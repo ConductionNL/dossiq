@@ -38,6 +38,7 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Lifecycle\CaseActionList;
 use OCA\Dossiq\Lifecycle\CaseActionProvider;
+use OCA\Dossiq\Lifecycle\CaseClaimRule;
 use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
 use OCA\Dossiq\Service\Cases\ExternalHome;
 use OCA\Dossiq\Service\StatusTransitionService;
@@ -104,7 +105,7 @@ class CaseActionProviderExecuteTest extends TestCase {
 		return new CaseActionProvider(
 			transitionEngine: $engine,
 			grants: $this->createMock(OpenRegisterGrantsGateway::class),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.

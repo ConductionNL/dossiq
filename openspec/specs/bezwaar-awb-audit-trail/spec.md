@@ -16,7 +16,7 @@ SHALL write the `auditTrail` property of either schema.
 
 #### Scenario: A scheduled hearing is recorded under Awb art. 7:2
 - **GIVEN** a bezwaar that moves to "hearing planned", and a signed-in handler
-- **WHEN** `BezwaarHearingScheduledListener` seeds the default hearing
+- **WHEN** `ObjectionHearingScheduledListener` seeds the default hearing
 - **THEN** OpenRegister's trail of the new `hearingSession` SHALL hold one row with action `dossiq.bezwaar.hearing-scheduled`
 - **AND** its context SHALL carry `tag` `awb-art-7:2`, the handler's uid as `actor`, `at`, and the case, scheduled date and inspection deadline as `payload`
 - **AND** the saved `hearingSession` SHALL carry no new `auditTrail` entry

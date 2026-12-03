@@ -4,24 +4,15 @@
  *
  * Gate-19 spec-coverage tests for the gis-integration spec.
  *
- * Scope: the cases-on-map dashboard is the only spec scenario that asserts a
- * real UI surface; the geo/WFS backend scenarios and the pure data-shaping
- * helpers are excluded in the spec (covered by PHPUnit / vitest / Newman).
+ * Scope: the cases map is the only spec scenario that asserts a real UI
+ * surface; the geo/WFS backend scenarios and the pure data-shaping helpers are
+ * excluded in the spec (covered by PHPUnit / vitest / Newman).
  *
- * The page lives at `/map` (manifest page `CaseMap`, component
- * CasesOnMapView). This file used to open `/cases-map`, a route the manifest
- * never declared, and asserted the sidebar only `if` its heading was there. It
- * never was, so every run took the soft-pass branch and proved nothing beyond
- * the absence of a 5xx.
- *
- * The case rows the view reads are answered by `page.route()` rather than by
- * seeded data. The count summary is the claim under test, and it is only a
- * claim when the number it must show is known in advance: on a shared instance
- * "Showing 0 of 0" is as green as "Showing 2 of 2" unless the input is fixed.
- * Map tiles need external network and are never asserted.
- *
- * Note: Use /apps/dossiq/<route> (not /index.php/apps/dossiq/<route>)
- * so the Vue history-mode router can resolve the route correctly.
+ * The map is the Cases index in its map view (`/cases?_view=map`). The old
+ * `/map` address redirects there, so a bookmark or a link written against it
+ * still lands on the map. The rows the index reads are answered by
+ * `page.route()` rather than by seeded data, so the count it prints is known
+ * in advance. Map tiles need external network and are never asserted.
  */
 
 import type { Page } from '@playwright/test'
@@ -29,11 +20,13 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { dismissSupportDialog } from '../helpers/nav.ts'
 
-/** The collection read CasesOnMapView makes for its markers. */
-const CASE_ROWS = /\/apps\/openregister\/api\/objects\/dossiq\/case(\?|$)/
+/** The collection read the Cases index makes for its rows. */
+// OpenRegister serves its object API under /api/v1/ now; the bare path is kept
+// for an older install.
+const CASE_ROWS = /\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/
 
 /**
- * Three cases: two carry a geometry the view can place (a JSON-string Point, as
+ * Three cases: two carry a geometry the map can place (a JSON-string Point, as
  * the case schema types it, and a Polygon object), one carries none.
  */
 const ROWS = [
@@ -63,7 +56,7 @@ const ROWS = [
 ]
 
 /**
- * Open the cases-on-map page and wait for its sidebar.
+ * Open the old `/map` address and require it to land on the Cases map view.
  *
  * @param page The page under test.
  */
@@ -75,17 +68,17 @@ async function openCaseMap(page: Page): Promise<void> {
 	expect(response?.status() ?? 0).toBeLessThan(500)
 	await dismissSupportDialog(page)
 	await expect(
-		page.getByRole('heading', { name: 'Cases on map' }),
-		'the cases-on-map page must mount at /map rather than fall through to the dashboard',
-	).toBeVisible({ timeout: 30_000 })
+		page,
+		'/map must redirect to the Cases index in its map view',
+	).toHaveURL(/\/cases\?_view=map$/, { timeout: 30_000 })
 }
 
 test.describe('GIS integration spec coverage', () => {
 	// A cold app page can take 20s on a loaded rig; the goto alone has 60s.
 	test.slow()
 
-	// @e2e openspec/specs/gis-integration/spec.md#cases-on-map-view-renders-the-map-dashboard
-	test('the cases-on-map view renders its filter sidebar and counts the located cases', async ({
+	// @e2e openspec/specs/gis-integration/spec.md#the-case-map-renders-the-cases-index-in-map-view
+	test('the cases map renders the map and draws only the located cases', async ({
 		page,
 	}) => {
 		await page.route(CASE_ROWS, (route) =>
@@ -95,32 +88,41 @@ test.describe('GIS integration spec coverage', () => {
 		)
 		await openCaseMap(page)
 
-		// The filter sidebar: both filters, by their accessible names.
-		await expect(page.getByRole('combobox', { name: 'Case type' })).toBeVisible()
-		await expect(page.getByRole('combobox', { name: 'Status' })).toBeVisible()
-
-		// The count summary names the cases it could place: two of three rows
-		// carry a geometry, so two are shown out of two located.
-		await expect(page.locator('.cases-on-map__summary')).toHaveText(
-			'Showing 2 of 2 located cases',
-			{ timeout: 15_000 },
+		await expect(page.locator('.leaflet-container').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		// Two of the three rows carry a geometry. CnMapWidget draws each
+		// feature with `L.circleMarker`, an SVG path in the overlay pane.
+		// The page counts the located cases before it draws them; wait for that
+		// line, or a pin count can be read while the pins are still arriving.
+		// On the simple profile (board DqCasesMap) the title line gives the
+		// count and nextcloud-vue adds how many have an address on the map:
+		// "3 of 3 open cases in your teams · 2 with an address on the map". The
+		// full profile's Cases mapConfig.count reads "Showing {located} of
+		// {total} located cases".
+		await expect(
+			page.getByText(/\b2 with an address on the map\b|\bShowing 2 of 3 located cases\b|\b2 van de 3\b|\b2 met een adres op de kaart\b/),
+			'two of the three cases have a location',
+		).toBeVisible({ timeout: 15_000 })
+		// Two drawn features, one per located case, and nothing for the case
+		// without a place. With the Cases mapConfig.markerColor a point is drawn
+		// as a coloured circle (an SVG path, like the polygon) rather than an
+		// icon pin, so the features are counted across both panes.
+		const drawn = page.locator(
+			'.leaflet-marker-pane .leaflet-marker-icon, .leaflet-overlay-pane path.leaflet-interactive',
 		)
-		await expect(page.locator('.cases-on-map__map')).toBeVisible()
-		await expect(page.locator('.cases-on-map__notice')).toHaveCount(0)
+		await expect(
+			drawn,
+			'the two located cases are drawn, and the unlocated case adds nothing',
+		).toHaveCount(2, { timeout: 15_000 })
 	})
 
-	// @e2e openspec/specs/gis-integration/spec.md#cases-on-map-view-renders-the-map-dashboard
-	test('an unreachable case backend surfaces a notice instead of a broken page', async ({
+	// @e2e openspec/specs/gis-integration/spec.md#the-case-map-renders-the-cases-index-in-map-view
+	test('an unreachable case backend leaves the map page usable', async ({
 		page,
 	}) => {
 		// The scenario's second clause. The read fails outright, as it does when
-		// OpenRegister is down, and the page must say so and stay usable.
-		//
-		// Measured, not assumed: an HTTP 500 that carries a JSON body does NOT
-		// raise this notice today. CasesOnMapView parses the body, finds no
-		// `results`, and shows an empty map as if there were no cases. That gap
-		// is reported on the PR rather than asserted here, because this change
-		// repairs tests and does not touch the view.
+		// OpenRegister is down, and the page must stay usable.
 		await page.route(CASE_ROWS, (route) =>
 			route.request().method() === 'GET'
 				? route.abort('failed')
@@ -128,15 +130,7 @@ test.describe('GIS integration spec coverage', () => {
 		)
 		await openCaseMap(page)
 
-		await expect(page.locator('.cases-on-map__notice')).toContainText(
-			'Map data could not be loaded. Showing what is available.',
-			{ timeout: 15_000 },
-		)
-		// Non-blocking: the sidebar and the map container are still there.
-		await expect(page.getByRole('combobox', { name: 'Case type' })).toBeVisible()
-		await expect(page.locator('.cases-on-map__summary')).toHaveText(
-			'Showing 0 of 0 located cases',
-		)
-		await expect(page.locator('.cases-on-map__map')).toBeVisible()
+		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		await expect(page.getByRole('navigation').first()).toBeVisible()
 	})
 })

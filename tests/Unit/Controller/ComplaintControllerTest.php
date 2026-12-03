@@ -27,6 +27,7 @@ use OCA\Dossiq\Controller\ComplaintCategoryController;
 use OCA\Dossiq\Controller\ComplaintController;
 use OCA\Dossiq\Controller\ComplaintDispositionController;
 use OCA\Dossiq\Service\Complaint\ComplaintAccessGuard;
+use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
 use OCA\Dossiq\Service\ComplaintAnalyticsService;
 use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\DispositionService;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Controller\ComplaintDispositionController
  *
  * @uses \OCA\Dossiq\Service\Complaint\ComplaintAccessGuard
+ * @uses \OCA\Dossiq\Controller\Support\ComplaintMutationGate
  */
 class ComplaintControllerTest extends TestCase {
 
@@ -156,6 +158,7 @@ class ComplaintControllerTest extends TestCase {
 			request: $this->request,
 			analyticsService: $this->analyticsService,
 			accessGuard: $accessGuard,
+			alertAudience: $this->createMock(EmployeeAlertAudience::class),
 		);
 
 		$this->categoryController = new ComplaintCategoryController(
@@ -262,6 +265,27 @@ class ComplaintControllerTest extends TestCase {
 		$response = $this->controller->create();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testCreateReturns400WhenServiceThrows()
+
+	/**
+	 * create: OpenRegister's schema refusal is a 400 naming the field, not a 500 page.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-06
+	 *
+	 * @return void
+	 */
+	public function testCreateReturns400WhenOpenRegisterRefusesTheSchema(): void {
+		$this->complaintService
+			->method('createComplaint')
+			->willThrowException(
+				new \OCA\OpenRegister\Exception\ValidationException(
+					message: "Property 'complainant' should be type 'object or null' but is 'string'."
+				)
+			);
+
+		$response = $this->controller->create();
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'complainant', haystack: (string)$response->getData()['error']);
+	}//end testCreateReturns400WhenOpenRegisterRefusesTheSchema()
 
 	/**
 	 * transition: returns 400 for invalid status transition.

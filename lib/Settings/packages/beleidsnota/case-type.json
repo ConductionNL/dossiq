@@ -1,0 +1,242 @@
+{
+  "caseType": [
+    {
+      "id": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "identifier": "beleidsnota",
+      "title": {
+        "nl": "Beleidsnota",
+        "en": "Policy note"
+      },
+      "shortName": "Nota",
+      "category": "Beleid",
+      "colour": "teal",
+      "icon": "FileDocumentOutline",
+      "description": {
+        "nl": "Een beleidsnota van eerste opzet tot vaststelling: schrijven, intern afstemmen, juridisch toetsen en ter besluitvorming voorleggen.",
+        "en": "A policy note from first draft to adoption: write, align internally, review legally and submit for decision."
+      },
+      "purpose": {
+        "nl": "De nota is vastgesteld door wie daarover besluit.",
+        "en": "The note has been adopted by whoever decides on it."
+      },
+      "trigger": {
+        "nl": "Een opdracht van de directie of de bewindspersoon om beleid uit te werken.",
+        "en": "An assignment from the directorate or the minister to work out policy."
+      },
+      "subject": {
+        "nl": "Opstellen en vaststellen van beleid",
+        "en": "Drafting and adopting policy"
+      },
+      "processingDeadline": "P56D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P28D",
+      "suspensionAllowed": false,
+      "confidentiality": "intern",
+      "legalBasis": "public_task",
+      "processesPersonalData": false,
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ],
+      "initialStatus": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6"
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "df9cbd7e-fe2e-51c5-a1d0-369a695f3c94",
+      "name": "beleidsterrein",
+      "definition": "Beleidsterrein",
+      "description": "Het beleidsterrein waar de nota over gaat.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "6ada18cf-f1b3-58f9-801d-c8dd164143a3",
+      "name": "besluitnemer",
+      "definition": "Besluitnemer",
+      "description": "Wie de nota vaststelt.",
+      "propertyType": "string",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
+      "phase": "Opstellen",
+      "name": {
+        "nl": "Opstellen",
+        "en": "Drafting"
+      },
+      "description": {
+        "nl": "De nota wordt geschreven.",
+        "en": "The note is being written."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "a3e126a9-c3dd-5f6d-bc70-efc008586ba7",
+      "phase": "Afstemmen",
+      "name": {
+        "nl": "Interne afstemming",
+        "en": "Internal alignment"
+      },
+      "description": {
+        "nl": "De nota ligt bij betrokken directies en partners voor commentaar.",
+        "en": "The note is with the directorates and partners involved for comment."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "teal",
+      "role": "in-progress"
+    },
+    {
+      "id": "f9bb290a-286f-5faf-9604-c6c010318e79",
+      "phase": "Toetsen",
+      "name": {
+        "nl": "Juridische toets",
+        "en": "Legal review"
+      },
+      "description": {
+        "nl": "Juridische Zaken toetst de nota.",
+        "en": "Legal Affairs reviews the note."
+      },
+      "order": 3,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "purple",
+      "role": "review"
+    },
+    {
+      "id": "d972ec5e-aea1-5a72-bf04-d4c763aea1b6",
+      "phase": "Besluiten",
+      "name": {
+        "nl": "Ter besluitvorming",
+        "en": "For decision"
+      },
+      "description": {
+        "nl": "De nota ligt ter besluitvorming voor.",
+        "en": "The note has been submitted for decision."
+      },
+      "order": 4,
+      "isFinal": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "d53330e3-d5a8-5247-82fd-a04edb9b82cc",
+      "phase": "Vastgesteld",
+      "name": {
+        "nl": "Vastgesteld",
+        "en": "Adopted"
+      },
+      "description": {
+        "nl": "De nota is vastgesteld.",
+        "en": "The note has been adopted."
+      },
+      "order": 5,
+      "isFinal": true,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "colour": "green",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "14c24d6e-c536-54bb-87bd-7a7bc5e83a5e",
+      "name": {
+        "nl": "Opdrachtgever",
+        "en": "Commissioner"
+      },
+      "description": {
+        "nl": "Wie de opdracht voor de nota gaf",
+        "en": "Whoever commissioned the note"
+      },
+      "genericRole": "initiator",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "a6601d97-c262-58b6-aea4-895be8d5550a",
+      "name": {
+        "nl": "Opsteller",
+        "en": "Writer"
+      },
+      "description": {
+        "nl": "De beleidsmedewerker die de nota schrijft",
+        "en": "The policy officer who writes the note"
+      },
+      "genericRole": "handler",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "33c28523-23c9-5c19-b5d8-c2d47e25a75f",
+      "name": {
+        "nl": "Geconsulteerde partij",
+        "en": "Consulted party"
+      },
+      "description": {
+        "nl": "Een partij die om commentaar is gevraagd",
+        "en": "A party asked for comment"
+      },
+      "genericRole": "stakeholder",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "3736c5e9-e330-518e-858c-dd63ab9205ee",
+      "name": {
+        "nl": "Besluitnemer",
+        "en": "Decision maker"
+      },
+      "description": {
+        "nl": "Wie de nota vaststelt",
+        "en": "Whoever adopts the note"
+      },
+      "genericRole": "decision_maker",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "08c3e17e-7cd5-51a1-a9cd-bd60d254bd77",
+      "name": {
+        "nl": "Vastgesteld",
+        "en": "Adopted"
+      },
+      "description": {
+        "nl": "De nota is vastgesteld.",
+        "en": "The note has been adopted."
+      },
+      "archivalPeriod": "P20Y",
+      "archivalAction": "blijvend_bewaren",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    },
+    {
+      "id": "f06ffeaf-2b93-5dee-a282-72ae9c90d135",
+      "name": {
+        "nl": "Ingetrokken",
+        "en": "Withdrawn"
+      },
+      "description": {
+        "nl": "De nota is niet doorgezet.",
+        "en": "The note was not taken forward."
+      },
+      "archivalPeriod": "P10Y",
+      "archivalAction": "vernietigen",
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
+    }
+  ]
+}

@@ -43,7 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
-use OCA\Dossiq\Service\FormsIntakeService;
+use OCA\Dossiq\Kernel\Contracts\FormsIntakeServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -68,10 +68,10 @@ class FormSubmittedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param FormsIntakeService $intake Decides whether a submission opens a case.
+	 * @param FormsIntakeServiceInterface $intake Decides whether a submission opens a case.
 	 */
 	public function __construct(
-		private readonly FormsIntakeService $intake,
+		private readonly FormsIntakeServiceInterface $intake,
 	) {
 	}//end __construct()
 
@@ -167,15 +167,19 @@ class FormSubmittedListener implements IEventListener {
 			return null;
 		}
 
+		// Forms' entities serve their getters through Entity::__call, so
+		// method_exists() is false for them, and their columns are PROTECTED,
+		// so reading the property from here threw. Ask whether the getter can
+		// be called; Entity::__call throws for a column the entity lacks.
 		$getter = 'get' . ucfirst($key);
-		if (method_exists($subject, $getter) === true) {
-			return $subject->$getter();
+		if (is_callable([$subject, $getter]) === true) {
+			try {
+				return $subject->$getter();
+			} catch (\BadFunctionCallException $e) {
+				return null;
+			}
 		}
 
-		if (property_exists($subject, $key) === true) {
-			return $subject->$key;
-		}
-
-		return null;
+		return (get_object_vars($subject)[$key] ?? null);
 	}//end read()
 }//end class

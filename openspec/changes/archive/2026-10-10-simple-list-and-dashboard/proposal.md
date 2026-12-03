@@ -9,7 +9,7 @@ depends_on: [simple-structure-profile, simple-case-page]
 
 The cases list shows 16 columns and 19 quick filters. The dashboard answers how
 the team is doing, and a handler who opens it wants to know what to do first.
-The Zuiddrecht design (`DqZaken`, `DqDashboard`, `DqWerkbord`, 4 October 2026)
+The Zuiddrecht design (`DqCases`, `DqDashboard`, `DqWorkBoard`, 4 October 2026)
 gives the list five views with counts and six columns, marks late cards on the
 board, and opens the dashboard with the handler's own day.
 

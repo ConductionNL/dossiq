@@ -118,6 +118,25 @@ async function openCaseType(page: Page, id: string): Promise<void> {
 	await expect(page.getByTestId('case-type-blueprint')).toBeVisible({
 		timeout: 30_000,
 	})
+	await unfoldBlueprint(page)
+}
+
+/**
+ * Open the blueprint's "Every status, result and attribute" fold.
+ *
+ * The card shows a three-line summary and keeps the per-section lists
+ * (`case-type-statuses`, `case-type-properties`, ...) inside a closed
+ * `<details>`, as a reader opens it.
+ *
+ * @param page The Playwright page.
+ */
+async function unfoldBlueprint(page: Page): Promise<void> {
+	const all = page.locator('details.case-type-blueprint__all')
+	await expect(all).toBeAttached({ timeout: 30_000 })
+	if ((await all.getAttribute('open')) === null) {
+		await all.locator('summary').click()
+	}
+	await expect(all).toHaveAttribute('open', '')
 }
 
 /**
@@ -269,6 +288,16 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 				title: `${RUN_PREFIX} Publiceerbaar concept`,
 				identifier: `${RUN_PREFIX.toLowerCase()}-cta-publishable`,
 				description: 'Throwaway draft that validates.',
+				// What publishing asks of every case type
+				// (PublicationChecks::REQUIRED_FIELDS), so "a draft that
+				// validates" does.
+				purpose: 'Een vergunning beoordelen.',
+				trigger: 'Aanvraag van een inwoner.',
+				subject: 'Vergunning',
+				processingDeadline: 'P56D',
+				origin: 'aanvragen',
+				confidentiality: 'openbaar',
+				responsibleUnit: 'Team Vergunningen',
 				isDraft: true,
 			}),
 		)
@@ -327,27 +356,30 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 	test('a coloured status draws its board column in that colour', async ({
 		page,
 	}) => {
-		await page.goto(`/apps/${REGISTER}/workflow-board`)
+		await page.goto(`/apps/${REGISTER}/cases?_view=board`)
 		await dismissSupportDialog(page)
 
 		// The board merges every non-final status sharing a NAME into one
 		// column. RUN_PREFIX keeps another RUN out of this column, but not
-		// another SPEC: it is per process, and a Playwright worker runs several
-		// spec files in one process, so `seedStateMachine` in fixtures.ts seeds
-		// its own `<prefix> In behandeling` under the same prefix. That status
-		// names no colour and the schema stores the default grey for it, which
-		// is why `mergeColumnColour` has to take a chosen hue over grey rather
-		// than the first row the API answers with: before it did, this column
-		// came out grey whenever the fixture machine happened to be created
-		// first, and green on the retry that reseeded from an empty worker.
-		const column = page
-			.locator('.board-column')
-			.filter({ hasText: `${RUN_PREFIX} In behandeling` })
+		// another SPEC: a Playwright worker runs several spec files in one
+		// process, so `seedStateMachine` in fixtures.ts seeds its own
+		// `<prefix> In behandeling` under the same prefix. That status names
+		// no colour and the schema stores the default grey for it, which is
+		// why the column source declares grey as its `neutralColor`: a chosen
+		// hue wins the merge over a stored grey, whichever row the API
+		// answers with first. The dot is drawn in the status palette token
+		// (`colorMap`), the same one the status badge uses.
+		const column = page.locator('[data-testid="cn-board-column"]').filter({
+			has: page.locator('.cn-board-view__column-title', {
+				hasText: `${RUN_PREFIX} In behandeling`,
+			}),
+		})
 		await expect(column).toBeVisible({ timeout: 30_000 })
 
-		await expect(
-			column.locator('[data-testid="board-column-colour"]'),
-		).toHaveAttribute('data-colour', 'orange')
+		await expect(column.locator('[data-testid="cn-board-dot"]')).toHaveAttribute(
+			'style',
+			/var\(--nl-color-orange, #e17000\)/,
+		)
 	})
 
 	// @e2e case-types::a-hidden-status-keeps-its-cases-out-of-the-list
@@ -402,19 +434,18 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		await dismissSupportDialog(page)
 
 		// 🔴 THE COLOUR SURVIVES, THE TOKEN DOES NOT, and this assertion says
-		// which. CaseHeaderRow carried the authored palette NAME on a
-		// `data-colour` attribute, read only by this test; the visible variant
-		// came from `isFinal`. The identity row is a configured `stat` tile
-		// now, and its badge takes ONE axis: `objectField.resolve.variantField`
-		// is `colour`, so the authored hue is what paints the pill, mapped
-		// through `variantMap` onto the six variants CnStatusBadge accepts.
-		// Orange maps to `warning`. What is gone is the exact
-		// `var(--nl-color-orange)` token and the six `-light` tints, which fold
-		// onto their full hue. That loss is in the PR that made this change.
-		await expect(page.getByTestId('cn-stat-widget-badge')).toHaveClass(
-			/cn-status-badge--warning/,
-			{ timeout: 30_000 },
-		)
+		// which. The badge first sat in CaseHeaderRow, then in a `stat` tile in
+		// the top row; that tile left the row, and the badge is a header chip
+		// under the title now (`config.headerFields`, key `status`). The chip
+		// resolves the status to its statusType and nextcloud-vue maps the
+		// authored hue NAME onto the variants CnStatusBadge accepts: orange is
+		// `warning`. The exact `var(--nl-color-orange)` token and the six
+		// `-light` tints, which fold onto their full hue, are what is lost.
+		await expect(
+			page
+				.getByTestId('cn-detail-header-chip-status')
+				.locator('.cn-status-badge'),
+		).toHaveClass(/cn-status-badge--warning/, { timeout: 30_000 })
 	})
 
 	// ── REQ-CT-20: a type derives from a parent ────────────────────────────
@@ -642,8 +673,7 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		).toHaveCount(0)
 	})
 
-	// @e2e openspec/specs/property-definition-management/spec.md
-	// Scenario: A shared attribute appears on every type
+	// @e2e openspec/specs/property-definition-management/spec.md#a-shared-attribute-appears-on-every-type
 	test('an attribute saved without a case type is listed on every type, marked Shared', async ({
 		page,
 	}) => {
@@ -838,6 +868,16 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 
 		// And the page says so: the Versions list is where a reader looks for
 		// what changed, and the change note is the only thing it is ever asked.
+		// The page's cards mount as they near the viewport, and Versions sits
+		// below the fold: scroll down in steps until the note is on the page.
+		const note = `${RUN_PREFIX} Eerste versie`
+		for (let i = 0; i < 15; i++) {
+			if ((await page.locator('.cn-detail-page').innerText()).includes(note)) {
+				break
+			}
+			await page.mouse.wheel(0, 800)
+			await page.waitForTimeout(500)
+		}
 		await expect(page.locator('.cn-detail-page')).toContainText(
 			`${RUN_PREFIX} Eerste versie`,
 			{ timeout: 30_000 },

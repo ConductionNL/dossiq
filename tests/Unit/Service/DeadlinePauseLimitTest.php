@@ -20,7 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\PauseRegistrationRun
  */
 class DeadlinePauseLimitTest extends TestCase {
 	use BindsTermFixtures;
@@ -36,9 +37,9 @@ class DeadlinePauseLimitTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The declarations.
@@ -60,7 +61,7 @@ class DeadlinePauseLimitTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
 
 		$this->termService->method('getTermijnInstance')->willReturn(

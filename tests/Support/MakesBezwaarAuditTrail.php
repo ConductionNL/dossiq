@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Builds the real BezwaarAuditTrail over one shared in-memory store.
+ * Builds the real ObjectionAuditTrail over one shared in-memory store.
  *
  * The bezwaar services save through SettingsService's ObjectService, and the
  * audit writer resolves OpenRegister's ObjectService and AuditTrailMapper from
@@ -28,13 +28,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Support;
 
+use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Service\AdviceDelegationService;
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarAuditTrail;
-use OCA\Dossiq\Service\Bezwaar\PanelIndependenceChecker;
-use OCA\Dossiq\Service\Bezwaar\HearingMinutesRecorder;
-use OCA\Dossiq\Service\Bezwaar\HearingSchedulePlanner;
-use OCA\Dossiq\Service\Bezwaar\HearingService;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
+use OCA\Dossiq\Service\Objection\HearingMinutesRecorder;
+use OCA\Dossiq\Service\Objection\HearingSchedulePlanner;
+use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -68,6 +69,20 @@ trait MakesBezwaarAuditTrail {
 	private array $auditErrors = [];
 
 	/**
+	 * The independence verdict the doubled check answers, when a test sets one.
+	 *
+	 * @var array{ok: bool, member: ?string, reason: ?string}|null
+	 */
+	private ?array $independenceVerdict = null;
+
+	/**
+	 * The one in-process write marker the service and the guard share, as the app's shared instance does.
+	 *
+	 * @var InternalWriteMarker
+	 */
+	private InternalWriteMarker $internalWrites;
+
+	/**
 	 * Start an empty store and trail.
 	 *
 	 * @return void
@@ -76,6 +91,7 @@ trait MakesBezwaarAuditTrail {
 		$this->store = new RefusableRegister();
 		$this->trail = new RecordingAuditTrailMapper();
 		$this->auditErrors = [];
+		$this->internalWrites = new InternalWriteMarker();
 	}//end startBezwaarStore()
 
 	/**
@@ -84,9 +100,9 @@ trait MakesBezwaarAuditTrail {
 	 * @param string|null $uid          The signed-in uid, or null for no session.
 	 * @param bool        $openRegister Whether OpenRegister is installed.
 	 *
-	 * @return BezwaarAuditTrail The writer.
+	 * @return ObjectionAuditTrail The writer.
 	 */
-	private function bezwaarAuditTrail(?string $uid = 'handler-1', bool $openRegister = true): BezwaarAuditTrail {
+	private function bezwaarAuditTrail(?string $uid = 'handler-1', bool $openRegister = true): ObjectionAuditTrail {
 		$users = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$users->method('getUser')->willReturn(null);
@@ -124,7 +140,7 @@ trait MakesBezwaarAuditTrail {
 			}
 		);
 
-		return new BezwaarAuditTrail(userSession: $users, appManager: $apps, container: $container, logger: $logger);
+		return new ObjectionAuditTrail(userSession: $users, appManager: $apps, container: $container, logger: $logger);
 	}//end bezwaarAuditTrail()
 
 	/**
@@ -154,12 +170,12 @@ trait MakesBezwaarAuditTrail {
 	/**
 	 * The real HearingService over the shared store and the given audit writer.
 	 *
-	 * @param BezwaarAuditTrail       $trail      The audit writer.
+	 * @param ObjectionAuditTrail       $trail      The audit writer.
 	 * @param OwningCaseResolver|null $owningCase Resolves a session's case, or null for a double that resolves none.
 	 *
 	 * @return HearingService The service.
 	 */
-	private function realHearingService(BezwaarAuditTrail $trail, ?OwningCaseResolver $owningCase = null): HearingService {
+	private function realHearingService(ObjectionAuditTrail $trail, ?OwningCaseResolver $owningCase = null): HearingService {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return new HearingService(
@@ -177,24 +193,29 @@ trait MakesBezwaarAuditTrail {
 	 *
 	 * The decidesk delegation and the independence check are not what these
 	 * tests are about, so they are doubled: the decision is raised as `dec-1`,
-	 * and the panel is independent unless a conflict is given.
+	 * and the panel is independent unless a conflict or `independenceVerdict` is given.
 	 *
-	 * @param BezwaarAuditTrail $trail    The audit writer.
+	 * @param ObjectionAuditTrail $trail    The audit writer.
 	 * @param string|null       $conflict The conflicting panel member, or null for an independent panel.
 	 * @param GovernanceBodyReader|null $governanceBodies Reads the committee back from decidiq, when given.
 	 *
 	 * @return AdvisoryCommitteeService The service.
 	 */
-	private function realAdvisoryService(BezwaarAuditTrail $trail, ?string $conflict = null, ?GovernanceBodyReader $governanceBodies = null): AdvisoryCommitteeService {
+	private function realAdvisoryService(
+		ObjectionAuditTrail $trail,
+		?string $conflict = null,
+		?GovernanceBodyReader $governanceBodies = null
+	): AdvisoryCommitteeService {
 		$delegation = $this->createMock(AdviceDelegationService::class);
 		$delegation->method('raiseAdviceDecision')->willReturn('dec-1');
 
 		$independence = $this->createMock(PanelIndependenceChecker::class);
-		$independence->method('check')->willReturn(
-			$conflict === null
-				? ['ok' => true, 'member' => null, 'reason' => '']
-				: ['ok' => false, 'member' => $conflict, 'reason' => 'Lid was eerder betrokken bij het besluit']
-		);
+		$verdict = ['ok' => false, 'member' => $conflict, 'reason' => 'Lid was eerder betrokken bij het besluit'];
+		if ($conflict === null) {
+			$verdict = ['ok' => true, 'member' => null, 'reason' => ''];
+		}
+
+		$independence->method('check')->willReturn($this->independenceVerdict ?? $verdict);
 
 		return new AdvisoryCommitteeService(
 			settingsService: $this->bezwaarSettings(),
@@ -203,6 +224,7 @@ trait MakesBezwaarAuditTrail {
 			auditTrail: $trail,
 			independence: $independence,
 			governanceBodies: $governanceBodies,
+			internalWrites: $this->internalWrites,
 		);
 	}//end realAdvisoryService()
 

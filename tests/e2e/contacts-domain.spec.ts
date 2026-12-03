@@ -156,6 +156,49 @@ async function seedCompany(tradeName: string, kvkNumber: string): Promise<string
  * @param page The Playwright page.
  * @param id The brpPerson id.
  */
+/**
+ * A BSN as the pages show it: `brpPerson.bsn` is a sensitive property
+ * (`reveal: explicit`, every reveal audited), so a list cell and the Identity
+ * card show only its last four digits until someone presses Show.
+ *
+ * @param bsn The full number.
+ * @return The masked rendering, `*****0019`.
+ */
+function maskedBsn(bsn: string): string {
+	return `*****${bsn.slice(-4)}`
+}
+
+/**
+ * Press one of the contact page's header actions. The page shows its two
+ * actions as buttons beside More (their labels, no `data-testid` of their
+ * own); a narrower header folds them into the Actions menu, where the entry
+ * keeps its `cn-action-<id>` testid.
+ *
+ * @param page   The contact page.
+ * @param testId The menu entry's testid.
+ * @param name   The button's label.
+ */
+async function clickContactAction(page: Page, testId: string, name: string): Promise<void> {
+	const inline = page.locator('.cn-detail-page').getByRole('button', { name, exact: true }).first()
+	if (await inline.isVisible()) {
+		await inline.click()
+		return
+	}
+	await clickHeaderAction(page, testId)
+}
+
+/**
+ * Open the contact page's Files tab, where its letters and documents are
+ * listed (the board's tab strip: Overview, Cases, Contact moments, Files).
+ *
+ * @param page The contact page.
+ */
+async function openFilesTab(page: Page): Promise<void> {
+	const tab = page.getByRole('tab', { name: 'Files' })
+	await expect(tab).toBeVisible({ timeout: 30_000 })
+	await tab.click()
+}
+
 async function openContact(page: Page, id: string) {
 	await page.goto(`/apps/${REGISTER}/contacts/${id}`)
 	await dismissSupportDialog(page)
@@ -318,7 +361,7 @@ test.describe('Contacts', () => {
 
 		const row = page.getByRole('row', { name: new RegExp(PERSON_NAME, 'i') })
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await expect(row).toContainText(PERSON_BSN)
+		await expect(row).toContainText(maskedBsn(PERSON_BSN))
 	})
 
 	test('offers no folder sidebar, and reaches organisations another way', async ({
@@ -344,7 +387,7 @@ test.describe('Contacts', () => {
 		// And the way to an organisation is the child entry, visible here
 		// without expanding anything.
 		const nav = page.locator('[id^="app-navigation"]').first()
-		await expect(nav.locator('a[href$="/organisations"]')).toBeVisible({
+		await expect(nav.locator('a[href$="/dossiq/organisations"]')).toBeVisible({
 			timeout: 30_000,
 		})
 	})
@@ -359,7 +402,7 @@ test.describe('Contacts', () => {
 		})
 
 		const nav = page.locator('[id^="app-navigation"]').first()
-		const link = nav.locator('a[href$="/organisations"]')
+		const link = nav.locator('a[href$="/dossiq/organisations"]')
 		await expect(link).toHaveCount(1)
 		await link.click()
 
@@ -384,7 +427,7 @@ test.describe('Contacts', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.click()
 
-		await expect(page).toHaveURL(new RegExp(`/organisations/${companyId}$`))
+		await expect(page).toHaveURL(new RegExp(`/organisations/${companyId}(\\?|$)`))
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
 			timeout: 30_000,
 		})
@@ -392,30 +435,27 @@ test.describe('Contacts', () => {
 		await expect(page.getByText(COMPANY_KVK).first()).toBeVisible()
 	})
 
-	test("shows a person's cases, and the case links back", async ({ page }) => {
+	test("shows a person's cases, and a case opens", async ({ page }) => {
 		await openContact(page, personId)
 
 		await expect(page.getByText(PERSON_NAME).first()).toBeVisible({
 			timeout: 30_000,
 		})
-		await expect(page.getByText(PERSON_BSN).first()).toBeVisible()
+		await expect(page.getByText(maskedBsn(PERSON_BSN)).first()).toBeVisible()
 
-		const caseRow = page.getByRole('row', {
-			name: new RegExp(`${RUN_PREFIX} Dormer window`, 'i'),
-		})
-		await expect(caseRow).toBeVisible({ timeout: 30_000 })
+		// Overview lists the contact's cases as a record list (board DqContact),
+		// one entry per case, not as table rows.
+		const caseEntry = page.getByText(`${RUN_PREFIX} Dormer window`).first()
+		await expect(caseEntry).toBeVisible({ timeout: 30_000 })
 
-		await caseRow.click()
-		await expect(page).toHaveURL(new RegExp(`/cases/${seededCaseId}$`))
+		await caseEntry.click()
+		await expect(page).toHaveURL(new RegExp(`/cases/${seededCaseId}(\\?|$)`))
 
-		// And back again, through the number on the initiator card. This is the
-		// half that used to leave the app for OpenRegister's object viewer.
-		const link = page.locator('[data-testid="initiator-source-link"]')
-		await expect(link).toBeVisible({ timeout: 30_000 })
-		await expect(link).toHaveAttribute(
-			'href',
-			new RegExp(`/apps/dossiq/contacts/${personId}$`),
-		)
+		// The way back through the initiator card's number is gone with the card
+		// itself: it was removed from the case page on 2026-09-12 (Ruben, buildiq
+		// edit mode; openspec/specs/initiator-display/spec.md excludes its
+		// scenarios), and the requester now reads in the Data tab's Requester
+		// field. The way back is the Requester column, asserted below.
 	})
 
 	test('the Requester column sends a person and an organisation to different pages', async ({
@@ -468,7 +508,7 @@ test.describe('Contacts', () => {
 
 		// And it is a real in-app route, not an href that reads right and 404s.
 		await companyLink.click()
-		await expect(page).toHaveURL(new RegExp(`/organisations/${companyId}$`))
+		await expect(page).toHaveURL(new RegExp(`/organisations/${companyId}(\\?|$)`))
 		await expect(page.getByText(COMPANY_KVK).first()).toBeVisible({
 			timeout: 30_000,
 		})
@@ -498,7 +538,7 @@ test.describe('Contacts', () => {
 	test('files a case with the requester already filled in', async ({ page }) => {
 		await openContact(page, emptyPersonId)
 
-		await clickHeaderAction(page, 'cn-action-new-case-for-contact')
+		await clickContactAction(page, 'cn-action-new-case-for-contact', 'New case')
 
 		const dialog = page.locator('.modal-container, [role="dialog"]').first()
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
@@ -513,7 +553,7 @@ test.describe('Contacts', () => {
 	test('logs a contact moment against this contact', async ({ page }) => {
 		await openContact(page, emptyPersonId)
 
-		await clickHeaderAction(page, 'cn-action-log-contact')
+		await clickContactAction(page, 'cn-action-log-contact', 'Record contact')
 
 		const dialog = page.locator('.modal-container, [role="dialog"]').first()
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
@@ -550,7 +590,8 @@ test.describe('Contacts', () => {
 	test('a contact who received a letter sees it, with its direction', async ({
 		page,
 	}) => {
-		await page.goto(`/apps/dossiq/contacts/${personId}`)
+		await openContact(page, personId)
+		await openFilesTab(page)
 
 		// The row this spec seeded, not any row: a panel whose filter names a
 		// property the schema does not carry renders empty, and "no documents
@@ -567,7 +608,8 @@ test.describe('Contacts', () => {
 	test('a contact with no documents is told so in a sentence', async ({
 		page,
 	}) => {
-		await page.goto(`/apps/dossiq/contacts/${emptyPersonId}`)
+		await openContact(page, emptyPersonId)
+		await openFilesTab(page)
 
 		await expect(
 			page.getByText('No letters or documents on file for this contact yet'),

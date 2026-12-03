@@ -19,7 +19,7 @@
  * name does not resolve, without a warning. A typo in either half renders
  * nothing, which looks exactly like a page where no search was ever refused.
  *
- * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
 
 import fs from 'fs'
@@ -35,22 +35,13 @@ const registry = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 const casesPage = manifest.pages.find((page) => page.id === 'Cases')
 
 describe('the Cases page and a refused search', () => {
-	it('mounts the refusal above the list, where the search box is', () => {
-		// `after-search` joined it with #3001: the filters a case type's own
-		// fields offer sit under the search box, beside the refusal that says
-		// when one of them was turned down. Asserted as the whole map rather
-		// than as one entry, so a third slot has to be a deliberate edit here.
-		expect(casesPage.slots).toEqual({
-			'below-header': 'CaseSearchRefusal',
-			'after-search': 'CaseTypeFieldFilters',
-		})
-	})
-
-	it('names a component the registry actually resolves', () => {
-		expect(registry).toContain('CaseSearchRefusal: {')
-		expect(registry).toContain(
-			"from './components/search/CaseSearchRefusal.vue'",
-		)
+	it('leaves the refusal to the library index page, which draws it where the search box is', () => {
+		// CnIndexPage says where a refused search stopped by itself, and draws
+		// the case type's field filters from `relatedFieldFilters`, so the page
+		// mounts no slot component at all.
+		expect(casesPage.slots).toBeUndefined()
+		expect(casesPage.config.relatedFieldFilters.related.element).toBe('properties')
+		expect(registry).not.toContain('CaseSearchRefusal: {')
 	})
 })
 

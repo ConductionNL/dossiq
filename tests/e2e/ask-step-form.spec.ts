@@ -78,9 +78,12 @@ function askGraph(form: Record<string, unknown>) {
 				position: { x: 400, y: 0 },
 			},
 		],
+		// OpenRegister reads an edge as `from`/`to`; with `source`/`target`
+		// the graph had no edges at all, so publishing refused it (409, a
+		// node a token cannot leave).
 		edges: [
-			{ id: 'e1', source: 'start', target: 'ask' },
-			{ id: 'e2', source: 'ask', target: 'end' },
+			{ id: 'e1', from: 'start', to: 'ask' },
+			{ id: 'e2', from: 'ask', to: 'end' },
 		],
 	}
 }
@@ -96,18 +99,26 @@ async function saveAsk(
 ): Promise<{ ok: boolean; body: string }> {
 	const name = `${RUN_PREFIX}-ask-form-${Math.floor(Math.random() * 1e4)}`
 	try {
+		const graph = askGraph(form)
 		const id = await createFlow(
 			api,
 			token,
 			name,
 			'ask step form declaration',
-			askGraph(form),
+			graph,
 		)
 		created.push(id)
-		const res = await api.post(`${OR_API}/flows/${id}/validate`, {
+		// The preflight is `POST /api/flow/validate` with the graph as its
+		// body, checked against the live node registry; the old
+		// `/flows/{id}/validate` route is gone and answered the HTML page.
+		const res = await api.post(`${OR_API}/flow/validate`, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
-			data: {},
+			data: graph,
 		})
+		if (res.ok()) {
+			const verdict = await res.json()
+			return { ok: verdict.valid === true, body: JSON.stringify(verdict) }
+		}
 
 		return { ok: res.ok(), body: await res.text() }
 	} catch (e) {

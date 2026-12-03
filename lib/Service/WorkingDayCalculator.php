@@ -32,7 +32,7 @@
  *
  * The Algemene termijnenwet art. 1 end-date roll lives here as
  * nextWorkingDay(), and a statutory term reaches the engine's own businessDays
- * walk through {@see TermijnTimerService::rollTermEnd()} instead. See
+ * walk through {@see TermTimerService::rollTermEnd()} instead. See
  * docs/research/date-arithmetic-audit-2026-09-14.md for which files compute a
  * statutory term and which do not.
  *
@@ -59,8 +59,9 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Weekend, holiday and working-day arithmetic for the Dutch calendar.
@@ -123,6 +124,14 @@ class WorkingDayCalculator {
 	 * @var boolean
 	 */
 	private bool $degradationLogged = false;
+
+	/**
+	 * The longest run of non-working days a search crosses before it says the
+	 * calendar has no working day at all.
+	 *
+	 * @var int
+	 */
+	private const MAX_NON_WORKING_RUN = 366;
 
 	/**
 	 * Constructor.
@@ -234,7 +243,7 @@ class WorkingDayCalculator {
 	 * @return bool True when the organisation's administered calendar is
 	 *              answering, false when the built-in Dutch list is.
 	 *
-	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function readsAdministeredCalendar(): bool {
 		return ($this->administered?->isAvailable() === true);
@@ -270,17 +279,14 @@ class WorkingDayCalculator {
 	 *
 	 * @return DateTimeImmutable The resulting date-time.
 	 *
+	 * @throws RuntimeException When the calendar has no working day in a year.
+	 *
 	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function addWorkingDays(DateTimeImmutable $start, int $days): DateTimeImmutable {
 		$result = $start;
-		$remaining = max(0, $days);
-
-		while ($remaining > 0) {
-			$result = $result->modify('+1 day');
-			if ($this->isWorkingDay(date: $result) === true) {
-				$remaining--;
-			}
+		for ($remaining = max(0, $days); $remaining > 0; $remaining--) {
+			$result = $this->nextWorkingDay(date: $result->modify('+1 day'));
 		}
 
 		return $result;
@@ -291,7 +297,7 @@ class WorkingDayCalculator {
 	 *
 	 * This is the Algemene termijnenwet art. 1 roll computed on dossiq's own
 	 * holiday list, and it is a FALLBACK. The engine calendar is the authority
-	 * whenever OpenRegister is installed; {@see TermijnTimerService::rollTermEnd()}
+	 * whenever OpenRegister is installed; {@see TermTimerService::rollTermEnd()}
 	 * reaches this method only when the engine cannot answer, and logs that it
 	 * did. A date that already falls on a working day is returned unchanged, so
 	 * the roll never lengthens a term that does not need it.
@@ -300,11 +306,19 @@ class WorkingDayCalculator {
 	 *
 	 * @return DateTimeImmutable The first working day on or after the date.
 	 *
-	 * @spec openspec/changes/every-term-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @throws RuntimeException When the calendar has no working day in a year.
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function nextWorkingDay(DateTimeImmutable $date): DateTimeImmutable {
 		$cursor = $date;
-		while ($this->isWorkingDay(date: $cursor) === false) {
+		for ($step = 0; $this->isWorkingDay(date: $cursor) === false; $step++) {
+			if ($step >= self::MAX_NON_WORKING_RUN) {
+				throw new RuntimeException(
+					'The calendar has no working day in the '.self::MAX_NON_WORKING_RUN.' days from '.$date->format('Y-m-d').'.'
+				);
+			}
+
 			$cursor = $cursor->modify('+1 day');
 		}
 

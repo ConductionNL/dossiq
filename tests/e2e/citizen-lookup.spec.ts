@@ -20,8 +20,8 @@
  *   - `officer`, in both. The CONTROL. Without it an absent field proves only
  *     that the fixture never carried one, which is the same JSON.
  *
- * NOT RUN IN THIS LANE. No Playwright runs on the build host. The suite is
- * written and tagged so the nightly owns it.
+ * The handler and the officer are also in `dossiq-medewerkers`, the group the
+ * dossiq register admits; the outsider is in no group (live pass 30 Nov 2026).
  */
 
 import type { APIRequestContext, Browser } from '@playwright/test'
@@ -52,6 +52,9 @@ const SENSITIVE_FIELDS = [
 
 /** The group that may read them. */
 const SENSITIVE_GROUP = 'dossiq-sensitive'
+
+/** The group the dossiq register lets read and write at all. */
+const STAFF_GROUP = 'dossiq-medewerkers'
 
 /** The group that may make the lookup at all. */
 const LOOKUP_GROUP = 'kcc'
@@ -144,7 +147,7 @@ async function signIn(
  * @param api The request context.
  */
 async function lookup(api: APIRequestContext) {
-	return api.get('/index.php/apps/dossiq/api/kcc/contactmomenten', {
+	return api.get('/index.php/apps/dossiq/api/contactmomenten', {
 		headers: { 'OCS-APIRequest': 'true' },
 		params: { burgerId: SUBJECT },
 	})
@@ -182,6 +185,11 @@ test.describe('a citizen lookup is guarded and recorded', () => {
 		await ensureMembership(provisioning, LOOKUP_GROUP, HANDLER)
 		await ensureMembership(provisioning, LOOKUP_GROUP, OFFICER)
 		await ensureMembership(provisioning, SENSITIVE_GROUP, OFFICER)
+		// Both are staff: the dossiq register lets `dossiq-medewerkers` read
+		// and nobody else, so a kcc account outside it reads no contact moment
+		// at all and the redaction below would be tested on an empty list.
+		await ensureMembership(provisioning, STAFF_GROUP, HANDLER)
+		await ensureMembership(provisioning, STAFF_GROUP, OFFICER)
 		// OUTSIDER is deliberately put in NOTHING. Its refusal is the finding.
 		await provisioning.dispose()
 

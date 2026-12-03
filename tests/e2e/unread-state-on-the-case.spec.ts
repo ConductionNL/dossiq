@@ -32,7 +32,7 @@
  * make: PUT the read state to have seen something, DELETE it to have not.
  */
 
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -105,6 +105,23 @@ async function readState(caseId: string): Promise<any> {
 		`reading ${caseId}'s read state answered ${res.status()}`,
 	).toBeTruthy()
 	return res.json()
+}
+
+/**
+ * Search the case list for this run's cases.
+ *
+ * The list pages at 20 rows. On an instance that already holds other cases
+ * (any shared or much-used rig, and CI once the suite has seeded a few) the
+ * run's cases need not be on page 1, and a lens or row assertion then fails
+ * for position rather than for anything it is about. The search narrows the
+ * list without touching the lens being tested.
+ *
+ * @param page The page, on the Cases list.
+ */
+async function narrowToThisRun(page: Page): Promise<void> {
+	const search = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
+	await search.fill(`${RUN_PREFIX} unread`)
+	await search.press('Enter')
 }
 
 test.describe('Unread state on the case', () => {
@@ -187,7 +204,8 @@ test.describe('Unread state on the case', () => {
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		await page.getByRole('tab', { name: /^(Unread|Ongelezen)$/ }).click()
+		await page.getByRole('button', { name: /^(Unread|Ongelezen)$/ }).click()
+		await narrowToThisRun(page)
 
 		const moved = page.getByText(`${RUN_PREFIX} unread moved`)
 		await expect(moved).toBeVisible(PAGE_LOAD)
@@ -207,6 +225,7 @@ test.describe('Unread state on the case', () => {
 
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		await narrowToThisRun(page)
 
 		const row = page.getByRole('row', {
 			name: new RegExp(`${RUN_PREFIX} unread seen`),
@@ -244,7 +263,7 @@ test.describe('Unread state on the case', () => {
 	/**
 	 * @e2e REQ-URS-02 the case page says which panel holds something unseen
 	 */
-	test('the strip names a panel with something new, and goes when it is read', async ({
+	test('the Files tab says how much is new, and the count goes when it is opened', async ({
 		page,
 	}) => {
 		const state = await readState(cases.withDocument)
@@ -253,27 +272,26 @@ test.describe('Unread state on the case', () => {
 			'OpenRegister answers a counts map even when every panel is read',
 		).toBeDefined()
 
-		// The strip is only drawn when there IS something new, so a run on an
+		// The count is only drawn when there IS something new, so a run on an
 		// instance whose case has no unseen files asserts the silence instead:
-		// a strip that appeared on a case with nothing new would be the defect.
+		// a count on a case with nothing new would be the defect.
 		const counts = (state.unreadCounts ?? {}) as Record<string, number>
 		const somethingNew = Object.values(counts).some((count) => Number(count) > 0)
 
 		await page.goto(`${APP_URL}cases/${cases.withDocument}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const strip = page.getByTestId('case-unread')
-		if (somethingNew === false) {
-			await expect(strip).toHaveCount(0)
+		const filesTab = page.locator('.cn-tabs-widget').getByRole('tab', { name: /^Files/ })
+		const newOnFiles = filesTab.getByTestId('cn-tabs-count-label')
+		if (Number(counts.files ?? 0) === 0 || somethingNew === false) {
+			await expect(newOnFiles).toHaveCount(0)
 			return
 		}
 
-		await expect(strip).toBeVisible(PAGE_LOAD)
-		const panel = page.getByTestId('case-unread-files')
-		await expect(panel).toBeVisible()
+		await expect(newOnFiles).toContainText('new', PAGE_LOAD)
 
-		await panel.click()
-		await expect(panel).toHaveCount(0)
+		await filesTab.click()
+		await expect(newOnFiles).toHaveCount(0)
 
 		await expect
 			.poll(

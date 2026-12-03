@@ -40,120 +40,66 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+ * @spec openspec/specs/dossiq-store-surface/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\AppInfo\Application;
-use OCA\Dossiq\Service\Settings\SchemaSlugMap;
-use OCA\Dossiq\Service\Support\ConfiguredRegistryService;
+use OCA\Dossiq\Controller\Support\ReadsStringParams;
+use OCA\Dossiq\Controller\Support\StoreEngineCalls;
+use OCA\Dossiq\Controller\Support\StoreItemInstall;
+use OCA\Dossiq\Controller\Support\StoreRegistrySettings;
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Settings\AdminSettings;
-use OCA\OpenRegister\AppHost\Service\GenericStoreService;
-use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
- * Store search, dossiq's own install, and the registry connection settings.
+ * Store search, dossiq's own install, publish, and the registry connection settings.
  *
- * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+ * The engine calls are StoreEngineCalls, the install StoreItemInstall and the
+ * registry connection StoreRegistrySettings; this class answers the routes.
+ *
+ * @spec openspec/specs/dossiq-store-surface/spec.md
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
 class StoreController extends Controller {
+	use ReadsStringParams;
+
 	/**
 	 * Kebab-case slug pattern for a remote store item.
 	 */
 	private const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/';
 
 	/**
-	 * Schema slugs an installed store item is allowed to write.
-	 *
-	 * 🔴 THIS LIST IS A SECURITY BOUNDARY, not a convenience.
-	 *
-	 * Every entry is CONFIGURATION: the shape of the work, authored once by an
-	 * administrator and shared between municipalities. Absent from it, and
-	 * deliberately, is every RECORD schema — `case`, `task`, `decision`,
-	 * `objection` and the rest. Those hold a citizen's file.
-	 *
-	 * Without the allowlist, "Install" is a remote write primitive: a registry,
-	 * or anyone who can answer as one, could push objects straight into live
-	 * case records through a button an administrator was told was safe.
-	 *
-	 * Widening it is a decision about what a stranger's registry may write into
-	 * a municipality's data. Do not add a slug here to make an import work.
-	 *
-	 * @var array<int, string>
-	 */
-	private const INSTALLABLE_SLUGS = [
-		'caseType',
-		'statusType',
-		'resultType',
-		'roleType',
-		'propertyDefinition',
-		'documentType',
-		'decisionType',
-		'workflowTemplate',
-		'inspectionChecklistTemplate',
-		'automaticAction',
-		'lhsMatrix',
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The current HTTP request.
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param IUserSession $userSession Current Nextcloud user session.
-	 * @param IAppConfig $appConfig App config store holding the registry connection.
-	 * @param GenericStoreService $storeService Engine-owned store discovery client.
-	 * @param ConfiguredRegistryService $registry Dossiq's configured object-write seam.
+	 * @param IRequest              $request          The current HTTP request.
+	 * @param IUserSession          $userSession      Current Nextcloud user session.
+	 * @param StoreEngineCalls      $engine           Search, resolve and publish through the engine.
+	 * @param StoreItemInstall      $itemInstall      Writes an item's configuration components.
+	 * @param StoreRegistrySettings $registrySettings The registry connection.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly LoggerInterface $logger,
 		private readonly IUserSession $userSession,
-		private readonly IAppConfig $appConfig,
-		private readonly GenericStoreService $storeService,
-		private readonly ConfiguredRegistryService $registry,
+		private readonly StoreEngineCalls $engine,
+		private readonly StoreItemInstall $itemInstall,
+		private readonly StoreRegistrySettings $registrySettings,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * Dossiq's store parameters.
-	 *
-	 * @return StoreDescriptor
-	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
-	 */
-	private function descriptor(): StoreDescriptor {
-		return new StoreDescriptor(
-			appId: Application::APP_ID,
-			schema: 'case-type-template',
-			defaultRegister: 'dossiq',
-			cardFields: [
-				'slug' => 'slug',
-				'title' => 'title',
-				'description' => 'description',
-				'kind' => 'kind',
-				'category' => 'category',
-				'version' => 'version',
-				'publisher' => 'publisher',
-			]
-		);
-	}//end descriptor()
 
 	/**
 	 * Search the remote store.
@@ -168,7 +114,8 @@ class StoreController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{outcome, cards}`; 401 for anonymous.
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 *
 	 * @no-admin-idor-exempt Addresses no dossiq-owned object. The query and kind
 	 *   filter are forwarded to an EXTERNAL registry, so there is nothing of
@@ -183,36 +130,7 @@ class StoreController extends Controller {
 			);
 		}
 
-		$query = $this->request->getParam('q');
-		if (is_string($query) === false) {
-			$query = null;
-		}
-
-		$kind = $this->request->getParam('kind');
-		if (is_string($kind) === false) {
-			$kind = null;
-		}
-
-		try {
-			$result = $this->storeService->search(
-				descriptor: $this->descriptor(),
-				query: $query,
-				kind: $kind
-			);
-		} catch (Throwable $e) {
-			// Detail to the log, generic outcome to the browser: a registry's
-			// internals are not the caller's business.
-			$this->logger->error('Dossiq store: search failed: ' . $e->getMessage());
-			return new JSONResponse(
-				data: ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'cards' => []],
-				statusCode: Http::STATUS_OK
-			);
-		}
-
-		return new JSONResponse(
-			data: ['outcome' => $result['outcome'], 'cards' => $result['cards']],
-			statusCode: Http::STATUS_OK
-		);
+		return $this->engine->search(query: $this->stringParam(name: 'q'), kind: $this->stringParam(name: 'kind'));
 	}//end search()
 
 	/**
@@ -230,7 +148,8 @@ class StoreController extends Controller {
 	 *
 	 * @return JSONResponse 200 with a per-component report; 400 for a bad slug; 404 when unresolved.
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function install(string $slug): JSONResponse {
@@ -241,12 +160,7 @@ class StoreController extends Controller {
 			);
 		}
 
-		try {
-			$item = $this->storeService->resolve(descriptor: $this->descriptor(), slug: $slug);
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq store: resolve failed: ' . $e->getMessage());
-			$item = null;
-		}
+		$item = $this->engine->resolve(slug: $slug);
 
 		if ($item === null) {
 			return new JSONResponse(
@@ -256,205 +170,65 @@ class StoreController extends Controller {
 		}
 
 		return new JSONResponse(
-			data: $this->installComponents(components: $this->components(item: $item)),
+			data: $this->itemInstall->install(item: $item),
 			statusCode: Http::STATUS_OK
 		);
 	}//end install()
 
 	/**
-	 * Read the components a resolved store item declares.
+	 * Publish one store item through the engine.
 	 *
-	 * @param array<string, mixed> $item The resolved remote object.
+	 * OpenRegister's canonical routes include `POST /api/store/publish`, and
+	 * dossiq answers its own store routes here rather than through the
+	 * engine's GenericStoreController, so this action must exist or the route
+	 * fails at dispatch. The engine decides: dossiq's descriptor declares no
+	 * publish fields or groups, so it answers `not_publishable`.
 	 *
-	 * @return array<int, array<string, mixed>> The declared components, possibly empty.
+	 * @return JSONResponse `{outcome, slug}`; 401 anonymous, 403 not admitted, 400 without an item.
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	private function components(array $item): array {
-		$components = ($item['components'] ?? null);
-
-		// A registry may ship the component list as a JSON string, the same way
-		// dossiq's own workflowTemplate stores its steps.
-		if (is_string($components) === true) {
-			$components = json_decode($components, true);
+	#[NoAdminRequired]
+	public function publish(): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(
+				data: ['outcome' => 'unauthenticated', 'slug' => ''],
+				statusCode: Http::STATUS_UNAUTHORIZED
+			);
 		}
 
-		if (is_array($components) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($components, static fn ($c): bool => is_array($c) === true));
-	}//end components()
+		return $this->engine->publish(user: $user, item: $this->request->getParam('item'));
+	}//end publish()
 
 	/**
-	 * Write every allowed component, and report every refused one.
-	 *
-	 * A refusal does not abort the install: the remaining components still
-	 * arrive, and the report names what did not. An item that is half
-	 * configuration and half records is a registry's mistake, not a reason to
-	 * deny an administrator the half they may have.
-	 *
-	 * @param array<int, array<string, mixed>> $components The declared components.
-	 *
-	 * @return array{success: bool, components: array<int, array<string, string>>}
-	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
-	 */
-	private function installComponents(array $components): array {
-		$report = [];
-		$failed = false;
-
-		foreach ($components as $component) {
-			$slug = (string)($component['schema'] ?? '');
-			$object = ($component['object'] ?? null);
-
-			if (in_array($slug, self::INSTALLABLE_SLUGS, true) === false) {
-				$failed = true;
-				$report[] = [
-					'schema' => $slug,
-					'status' => 'refused',
-					'message' => 'Only case configuration installs from the store; '
-						. 'this component names a record schema.',
-				];
-				continue;
-			}
-
-			if (is_array($object) === false) {
-				$failed = true;
-				$report[] = [
-					'schema' => $slug,
-					'status' => 'refused',
-					'message' => 'The component declares no object to install.',
-				];
-				continue;
-			}
-
-			// No null guard on the lookup, and none is needed: every entry in
-			// INSTALLABLE_SLUGS is a key of SLUG_TO_CONFIG_KEY, and phpstan
-			// PROVES it — a slug added to the allowlist with no mapping turns
-			// this back into a nullable read and fails analysis. A defensive
-			// `?? null` here was dead code that hid that guarantee.
-			$configKey = SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug];
-
-			try {
-				$this->registry->save(
-					schemaConfigKey: $configKey,
-					data: $this->asNewObject(object: $object)
-				);
-				$report[] = ['schema' => $slug, 'status' => 'installed', 'message' => ''];
-			} catch (Throwable $e) {
-				$failed = true;
-				$this->logger->error(
-					'Dossiq store: installing {schema} failed: {error}',
-					['schema' => $slug, 'error' => $e->getMessage()]
-				);
-				$report[] = [
-					'schema' => $slug,
-					'status' => 'error',
-					'message' => 'The component could not be written.',
-				];
-			}
-		}
-
-		return ['success' => ($failed === false && $report !== []), 'components' => $report];
-	}//end installComponents()
-
-	/**
-	 * Strip every identity the remote payload carries, so an install CREATES.
-	 *
-	 * 🔴 WITHOUT THIS, "Install" IS AN OVERWRITE PRIMITIVE.
-	 *
-	 * OpenRegister's `saveObject()` resolves the object it is writing from the
-	 * payload itself: `extractUuidAndNormalizeObject()` reads
-	 * `$object['@self']['id'] ?? $object['id']` and treats a match as the uuid
-	 * to UPDATE. So a store item whose component carried the uuid of this
-	 * municipality's live case type would replace it rather than add one — and
-	 * the write is PUT-semantic, so keys the payload omits are nulled, not left
-	 * alone. The case type would not merely change, it would be gutted.
-	 *
-	 * The schema allowlist does not cover this. It governs WHICH schema a
-	 * component may write, never whether the write creates or replaces, so an
-	 * entirely legitimate `caseType` component is the attack.
-	 *
-	 * Identity is not the registry's to supply. An installed item is a NEW
-	 * local object, and if install ever needs to be idempotent it must key on
-	 * something dossiq controls rather than on a remote id.
-	 *
-	 * @param array<string, mixed> $object The component's object.
-	 *
-	 * @return array<string, mixed> The object with every identity key removed.
-	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
-	 */
-	private function asNewObject(array $object): array {
-		unset($object['id'], $object['uuid'], $object['@self']);
-
-		return $object;
-	}//end asNewObject()
-
-	/**
-	 * Read the registry connection.
-	 *
-	 * Reports WHETHER a token is set and never what it is. A settings form that
-	 * round-trips a credential through the browser has published it to every
-	 * extension the administrator happens to be running.
+	 * Read the registry connection, minus the token value.
 	 *
 	 * @return JSONResponse 200 with the connection, minus the token value.
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function getSettings(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'registryUrl' => $this->appConfig->getValueString(Application::APP_ID, 'registry_url', ''),
-				'registryRegister' => $this->appConfig->getValueString(
-					Application::APP_ID,
-					'registry_register',
-					'dossiq'
-				),
-				'registryTokenSet' => trim(
-					$this->appConfig->getValueString(Application::APP_ID, 'registry_token', '')
-				) !== '',
-			],
-			statusCode: Http::STATUS_OK
-		);
+		return new JSONResponse(data: $this->registrySettings->read(), statusCode: Http::STATUS_OK);
 	}//end getSettings()
 
 	/**
-	 * Save the registry connection.
-	 *
-	 * An EMPTY token leaves the stored one untouched. The form cannot show the
-	 * current token, so it posts an empty field whenever the administrator did
-	 * not retype it — treating that as "clear the credential" would silently
-	 * disconnect the store on every unrelated edit to the URL.
+	 * Save the registry connection; an empty token leaves the stored one untouched.
 	 *
 	 * @return JSONResponse 200 with the connection, minus the token value.
 	 *
-	 * @spec openspec/changes/dossiq-store-surface/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/specs/dossiq-store-surface/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function saveSettings(): JSONResponse {
-		$url = $this->request->getParam('registryUrl');
-		if (is_string($url) === true) {
-			$this->appConfig->setValueString(Application::APP_ID, 'registry_url', trim($url));
-		}
-
-		$register = $this->request->getParam('registryRegister');
-		if (is_string($register) === true && trim($register) !== '') {
-			$this->appConfig->setValueString(Application::APP_ID, 'registry_register', trim($register));
-		}
-
-		$token = $this->request->getParam('registryToken');
-		if (is_string($token) === true && trim($token) !== '') {
-			$this->appConfig->setValueString(Application::APP_ID, 'registry_token', trim($token));
-		}
-
-		// The Store card on the Integrations page reads what was just saved.
-		// The registry URL is the whole requirement: a registry with no address
-		// is a Store that resolves nothing, whatever else is filled in.
-		$this->registry->recordStoreStatus(
-			registryUrl: trim($this->appConfig->getValueString(Application::APP_ID, 'registry_url', ''))
+		$this->registrySettings->save(
+			url: $this->request->getParam('registryUrl'),
+			register: $this->request->getParam('registryRegister'),
+			token: $this->request->getParam('registryToken'),
 		);
 
 		return $this->getSettings();

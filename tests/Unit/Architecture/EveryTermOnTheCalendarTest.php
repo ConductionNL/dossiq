@@ -121,7 +121,7 @@ class EveryTermOnTheCalendarTest extends TestCase {
 			$unexplained,
 			"These statutory term paths compute a date without reaching a working calendar:\n"
 			. implode("\n", $unexplained)
-			. "\n\nRoute the date through TermijnTimerService::rollTermEndFor(), or add an "
+			. "\n\nRoute the date through TermTimerService::rollTermEndFor(), or add an "
 			. "allowlist entry naming the change that will."
 		);
 	}

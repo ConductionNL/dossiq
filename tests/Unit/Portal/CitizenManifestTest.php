@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-dossier-shared-with-the-requester/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
  */
 
 declare(strict_types=1);
@@ -24,12 +24,14 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
+use OCA\Dossiq\Woo\WooRequestIntake;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-WDS-001 and REQ-WDS-003 through the contribution portaliq reads.
  *
  * @covers \OCA\Dossiq\Portal\CitizenManifest
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
  *
  * @uses \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses \OCA\Dossiq\Portal\PortalPages
@@ -84,7 +86,7 @@ class CitizenManifestTest extends TestCase {
 		$routes = include __DIR__ . '/../../../appinfo/routes.php';
 		$answerRoute = array_values(array_filter(
 			$routes['routes'],
-			static fn (array $route): bool => ($route['name'] ?? '') === 'portalWooAnswer#answer'
+			static fn (array $route): bool => ($route['name'] ?? '') === 'portalWooAnswer#answer' && str_starts_with($route['url'], '/api/v1/') === false
 		));
 		$this->assertCount(1, $answerRoute);
 		$this->assertSame('POST', $answerRoute[0]['verb']);
@@ -103,4 +105,26 @@ class CitizenManifestTest extends TestCase {
 		$this->assertContains('termNote', $cases['fields']);
 		$this->assertContains('resultLink', $cases['fields']);
 	}//end testTheCaseCollectionCarriesTheTermNoteAndTheResultLink()
+
+	/**
+	 * A Woo request without a dossier opens the current version the provider resolved, else the seeded one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 */
+	public function testTheWooRequestOpensTheCurrentVersion(): void {
+		$caseTypeOf = static function (CitizenManifest $manifest): string {
+			foreach ($manifest->actions() as $action) {
+				if (($action['id'] ?? '') === 'startWooVerzoekAlgemeen') {
+					return (string)($action['defaults']['caseType'] ?? '');
+				}
+			}
+
+			return '';
+		};
+
+		$this->assertSame(expected: 'ct-woo-v2', actual: $caseTypeOf(new CitizenManifest(caseTypes: ['startWooVerzoekAlgemeen' => ' ct-woo-v2 '])));
+		$this->assertSame(expected: WooRequestIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
+	}//end testTheWooRequestOpensTheCurrentVersion()
 }//end class

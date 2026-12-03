@@ -24,12 +24,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
-use OCA\Dossiq\Service\WooPublication\WooCategoryMapper;
-use OCA\Dossiq\Service\WooPublicationService;
+use OCA\Dossiq\Service\Publication\PublicationCategory;
+use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
-use OCA\Dossiq\Woo\WooCaseLedger;
-use OCA\Dossiq\Woo\WooDeliveredSetWriter;
+use OCA\Dossiq\Service\Publication\CasePublicationState;
+use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,18 +37,21 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * REQ-WDS-001 and REQ-WDS-002 through WooPublicationService::publish() and withdraw(), over a real store.
+ * REQ-WDS-001 and REQ-WDS-002 through OutcomePublisher::publish() and withdraw(), over a real store.
  *
- * @covers \OCA\Dossiq\Service\WooPublicationService
- * @covers \OCA\Dossiq\Woo\WooDeliveredSetWriter
- * @covers \OCA\Dossiq\Woo\WooCaseLedger
+ * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
+ * @covers \OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter
+ * @covers \OCA\Dossiq\Service\Publication\CasePublicationState
  *
- * @uses \OCA\Dossiq\Woo\WooResultLink
- * @uses \OCA\Dossiq\Service\WooPublication\WooCategoryMapper
+ * @uses \OCA\Dossiq\Service\Publication\PublicationResultLink
+ * @uses \OCA\Dossiq\Service\Publication\PublicationCategory
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  * @uses \OCA\Dossiq\Service\Publication\PublicationSources
  * @uses \OCA\Dossiq\Service\Publication\CatalogTransport
+ * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
+ * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
 class WooPublicationDeliveredSetTest extends TestCase {
 
@@ -110,9 +113,9 @@ class WooPublicationDeliveredSetTest extends TestCase {
 	/**
 	 * The service over the store, with the real writer.
 	 *
-	 * @return WooPublicationService
+	 * @return OutcomePublisher
 	 */
-	private function service(): WooPublicationService {
+	private function service(): OutcomePublisher {
 		$config = [
 			'register' => 'dossiq',
 			'case_schema' => 'case',
@@ -130,13 +133,17 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$apps->method('isInstalled')->willReturn(true);
 		$apps->method('isEnabledForUser')->willReturn(true);
 
-		return new WooPublicationService(
+		return new OutcomePublisher(
 			settingsService: $settings,
 			apiClient: $this->api,
-			categoryMapper: new WooCategoryMapper(),
+			publicationCategory: new PublicationCategory(),
 			appManager: $apps,
 			logger: new NullLogger(),
-			caseLedger: new WooCaseLedger(settingsService: $settings, logger: new NullLogger(), deliveredSets: new WooDeliveredSetWriter(settings: $settings)),
+			caseLedger: new CasePublicationState(
+				settingsService: $settings,
+				logger: new NullLogger(),
+				deliveredSets: new DisclosureDeliveredSetWriter(settings: $settings)
+			),
 		);
 	}//end service()
 
@@ -170,7 +177,12 @@ class WooPublicationDeliveredSetTest extends TestCase {
 		$this->assertSame('doc-3-red', $set['items'][2]['deliveredRef']);
 		$this->assertSame('doc-3', $set['items'][2]['originalRef']);
 		$this->assertSame(hash('sha256', 'gelakte versie'), $set['items'][2]['sha256']);
-		$this->assertSame((new WooDeliveredSetWriter(settings: $this->createMock(SettingsService::class)))->setHash(items: $set['items']), $set['setHash']);
+		$this->assertSame(
+			expected: (
+				new DisclosureDeliveredSetWriter(settings: $this->createMock(originalClassName: SettingsService::class))
+			)->setHash(items: $set['items']),
+			actual: $set['setHash']
+		);
 	}//end testAPublishWritesAFrozenSet()
 
 	/**

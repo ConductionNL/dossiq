@@ -67,6 +67,19 @@ test.describe('A case type declares field rules per status', () => {
 	 * @param caseTypeId The case type to publish.
 	 */
 	async function publish(caseTypeId: string) {
+		// What publishing asks of every case type
+		// (PublicationChecks::REQUIRED_FIELDS), as in
+		// case-type-conditional-rules.spec.ts. The state machine seeds a
+		// lifecycle, not the catalogue fields.
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			purpose: 'Een vergunning beoordelen.',
+			trigger: 'Aanvraag van een inwoner.',
+			subject: 'Vergunning',
+			processingDeadline: 'P56D',
+			origin: 'aanvragen',
+			confidentiality: 'openbaar',
+			responsibleUnit: 'Team Vergunningen',
+		})
 		const res = await api.post(
 			`/index.php/apps/dossiq/api/case-types/${caseTypeId}/publish`,
 			{
@@ -252,16 +265,8 @@ test.describe('A case type declares field rules per status', () => {
 
 	test('trying a rule says what decided, and writes nothing', async () => {
 		const machine = await seedStateMachine(api, token)
-
-		await updateObject(api, token, 'statusType', machine.statusReceived, {
-			fieldRules: [{ rule: 'required', field: 'description' }],
-		})
 		await publish(machine.caseTypeId)
 
-		// The rule sits on the status a new case starts in, so a case filed
-		// without the field is refused at create, which is the rule working.
-		// The case is filed WITH it: what is under test is the trial, which
-		// must read the rule's verdict and write nothing.
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} rule trial`,
 			caseType: machine.caseTypeId,
@@ -270,24 +275,30 @@ test.describe('A case type declares field rules per status', () => {
 		})
 		const caseId = objectId(seeded)
 
+		// A CALCULATION rule, not a state field rule: OpenRegister tries only
+		// the kinds that are a verdict about one payload (calculation and
+		// lifecycle condition, RuleTrialService::run); a state field block
+		// decides what a render shows and is refused as
+		// `rule-trial-not-evaluable`. The trial names the field the rule
+		// would write; its value is not asserted, because the dry run does
+		// not follow `@ref.caseType` (it answers null on OpenRegister main).
 		const trial = await api.post(
-			`/index.php/apps/openregister/api/schemas/case/rules/${encodeURIComponent(`stateFieldRule:case:${machine.statusReceived}`)}/evaluate`,
+			`/index.php/apps/openregister/api/schemas/case/rules/${encodeURIComponent('calculation:case:statutoryTerm')}/evaluate`,
 			{
 				headers: { requesttoken: token, 'Content-Type': 'application/json' },
 				data: { register: 'dossiq', objectId: caseId },
 			},
 		)
 
-		expect(trial.ok()).toBeTruthy()
+		expect(trial.ok(), `evaluate -> ${trial.status()} ${await trial.text()}`).toBeTruthy()
 		const body = await trial.json()
 		expect(body.committed).toBe(false)
 		expect(body.trace?.verdict).toBeTruthy()
+		expect(Object.keys(body.writes ?? {})).toEqual(['statutoryTerm'])
 
 		// Nothing written: the case comes back exactly as it went in.
-		const after = await api.get(
-			`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`,
-			{ headers: { requesttoken: token } },
-		)
-		expect((await after.json()).title).toBe(`${RUN_PREFIX} rule trial`)
+		const after = await showObject(api, 'case', caseId)
+		expect(after.title).toBe(`${RUN_PREFIX} rule trial`)
+		expect(after.statutoryTerm ?? null).toBe(seeded.statutoryTerm ?? null)
 	})
 })

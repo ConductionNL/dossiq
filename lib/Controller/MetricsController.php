@@ -32,16 +32,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
+use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TextPlainResponse;
@@ -50,7 +51,7 @@ use OCP\IRequest;
 /**
  * Admin-only declarative Prometheus metrics endpoint backed by the AppHost engine.
  *
- * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
  */
 class MetricsController extends GenericMetricsController {
 
@@ -63,17 +64,23 @@ class MetricsController extends GenericMetricsController {
 	 * @param IRequest $request The HTTP request.
 	 * @param ManifestLoader $manifestLoader Loads dossiq's observability config.
 	 * @param MetricsEngine $engine Renders the declarative metrics.
+	 * @param MetricsAccessGuard $accessGuard Decides who is served: an admin session, the
+	 *        scraper token or an allowed address. Without it OpenRegister's generic
+	 *        controller refuses every request, an admin's included (found live
+	 *        29 Nov 2026: /api/metrics answered 403 Forbidden to the admin).
 	 */
 	public function __construct(
 		IRequest $request,
 		ManifestLoader $manifestLoader,
-		MetricsEngine $engine
+		MetricsEngine $engine,
+		MetricsAccessGuard $accessGuard
 	) {
 		parent::__construct(
-			appName: Application::APP_ID,
+			appName: AppIdentity::APP_ID,
 			request: $request,
 			manifestLoader: $manifestLoader,
-			engine: $engine
+			engine: $engine,
+			accessGuard: $accessGuard
 		);
 	}//end __construct()
 
@@ -84,7 +91,7 @@ class MetricsController extends GenericMetricsController {
 	 *
 	 * @return TextPlainResponse Prometheus text exposition 0.0.4.
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
 	 */
 	#[NoCSRFRequired]
 	public function index(): TextPlainResponse {

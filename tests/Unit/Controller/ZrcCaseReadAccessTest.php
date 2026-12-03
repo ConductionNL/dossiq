@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentJoinHoming;
+use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
@@ -32,12 +32,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 final class ZrcReadAccessStore {
 	/** @var mixed The find() answer, or a Throwable to throw. */
 	public mixed $found = ['confidentiality' => 'openbaar'];
 
 	public function find(int|string $id, mixed ...$args): mixed {
+		$args = LegacyObjectArgs::flatten(args: $args);
 		if ($this->found instanceof \Throwable) {
 			throw $this->found;
 		}
@@ -92,7 +94,6 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ZrcController(
-			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,

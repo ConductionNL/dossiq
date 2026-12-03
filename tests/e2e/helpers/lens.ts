@@ -29,7 +29,59 @@ import { expect } from '@playwright/test'
  * @param label The lens label, in either language.
  */
 function inlineTab(scope: Page | Locator, label: RegExp): Locator {
-	return scope.getByRole('tab', { name: label })
+	// The bar draws its lenses as a tablist, or, in the board look, as a
+	// "Quick filters" group of toggle buttons (aria-pressed, no tab role).
+	// Both are the same lens strip.
+	//
+	// Matched on the chip's own label element, not its accessible name: a chip
+	// with a count is named "My cases 7" since the view counts landed, which an
+	// anchored label never matched. The overflow chip is left out, since it
+	// names whichever hidden lens is active ("Unclaimed ⋯").
+	return quickFilterBar(scope)
+		.getByRole('tab')
+		.or(
+			boardChips(scope).locator(
+				'button:not([data-testid="cn-quick-filter-more"])',
+			),
+		)
+		.filter({
+			has: scope.locator('.cn-quick-filter-bar__label', { hasText: label }),
+		})
+}
+
+/**
+ * The board look's lens group: the bar's chips as toggle buttons.
+ *
+ * @param scope The page, or the element that holds the filter bar.
+ */
+/**
+ * The quick-filter bar, so a tab elsewhere on the page (the open index
+ * sidebar's Search/Columns/Views strip) is never read as a lens.
+ *
+ * @param scope The page, or the element that holds the filter bar.
+ */
+function quickFilterBar(scope: Page | Locator): Locator {
+	return scope.locator('.cn-quick-filter-bar')
+}
+
+function boardChips(scope: Page | Locator): Locator {
+	return scope.locator('.cn-quick-filter-bar__tabs[role="group"]')
+}
+
+/**
+ * Every lens in the strip that reads as active, in either look.
+ *
+ * @param scope The page, or the element that holds the filter bar.
+ */
+function activeInline(scope: Page | Locator): Locator {
+	return quickFilterBar(scope)
+		.getByRole('tab')
+		.and(scope.locator('[aria-selected="true"]'))
+		.or(
+			boardChips(scope).locator(
+				'button[aria-pressed="true"]:not([data-testid="cn-quick-filter-more"])',
+			),
+		)
 }
 
 /**
@@ -113,10 +165,14 @@ export async function expectLensActive(
 	scope: Page | Locator = page,
 ): Promise<void> {
 	if (await isInline(page, label, scope)) {
-		await expect(inlineTab(scope, label)).toHaveAttribute(
-			'aria-selected',
-			'true',
-		)
+		await expect(
+			activeInline(scope).filter({
+				has: scope.locator('.cn-quick-filter-bar__label', {
+					hasText: label,
+				}),
+			}),
+			`the lens ${label} is in the strip but not active`,
+		).toHaveCount(1)
 		return
 	}
 	await expect(
@@ -140,9 +196,7 @@ export async function expectOnlyLensActive(
 	label: RegExp,
 ): Promise<void> {
 	await expectLensActive(page, label)
-	const selected = page
-		.getByRole('tab')
-		.and(page.locator('[aria-selected="true"]'))
+	const selected = activeInline(page)
 	if (await isInline(page, label, page)) {
 		await expect(selected).toHaveCount(1)
 		await expect(

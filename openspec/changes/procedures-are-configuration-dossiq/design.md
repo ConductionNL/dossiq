@@ -24,4 +24,4 @@ The rule, the package format, the testing split and the capability catalogue are
 
 ## Screens
 
-dossiq has boards per procedure: DqBezwaar, DqSubsidie, DqHandhaving, DqVthInstellingen, DqInspectie, DqTermijnen. Under ADR-118 a procedure page becomes a case type view: the case page renders the sections its case type declares. Whether those boards are redrawn as case type views is question Q1 for Ruben.
+dossiq has boards per procedure: DqBezwaar, DqGrant, DqEnforcement, DqVthSettings, DqInspection, DqDeadlines. Under ADR-118 a procedure page becomes a case type view: the case page renders the sections its case type declares. Whether those boards are redrawn as case type views is question Q1 for Ruben.

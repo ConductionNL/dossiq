@@ -34,26 +34,26 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\DeadlinePauseService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Built-in handler for the `resumeTerm` task effect.
  *
- * @spec openspec/changes/task-as-a-first-class-record/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 class ResumeTermHandler implements ActionHandlerInterface {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param TermijnService       $terms  Finds the case's term instance.
+	 * @param TermService       $terms  Finds the case's term instance.
 	 * @param DeadlinePauseService $pauses Lifts the pause and re-projects the end date.
 	 * @param LoggerInterface      $logger The logger.
 	 */
 	public function __construct(
-		private readonly TermijnService $terms,
+		private readonly TermService $terms,
 		private readonly DeadlinePauseService $pauses,
 		private readonly LoggerInterface $logger,
 	) {
@@ -74,7 +74,7 @@ class ResumeTermHandler implements ActionHandlerInterface {
 	 *
 	 * @return ActionResult The outcome.
 	 *
-	 * @spec openspec/changes/task-as-a-first-class-record/specs/task-management/spec.md
+	 * @spec openspec/specs/task-management/spec.md
 	 */
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
@@ -83,30 +83,36 @@ class ResumeTermHandler implements ActionHandlerInterface {
 		}
 
 		try {
-			$instance = $this->terms->getTermijnInstanceForZaak($caseId);
-			if ($instance === null) {
-				return new ActionResult(succeeded: false, error: 'no_term_on_this_case');
-			}
-
-			if ((string)($instance['status'] ?? '') !== 'paused') {
-				return new ActionResult(succeeded: false, error: 'term_not_paused');
-			}
-
-			$resumed = $this->pauses->resumeAfterPauze(
-				termInstanceId: (string)($instance['id'] ?? ($instance['uuid'] ?? ''))
-			);
-
-			return new ActionResult(
-				succeeded: true,
-				data: ['endDate' => (string)($resumed['endDateCurrent'] ?? '')]
-			);
+			return $this->resume(caseId: $caseId);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'ResumeTermHandler: the term could not be resumed',
-				['exception' => $e->getMessage(), 'case' => $caseId]
-			);
+			$this->logger->error('ResumeTermHandler: the term could not be resumed', ['exception' => $e->getMessage(), 'case' => $caseId]);
 
 			return new ActionResult(succeeded: false, error: 'resume_term_failed');
 		}//end try
 	}//end handle()
+
+	/**
+	 * Resume the case's paused term.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return ActionResult The outcome.
+	 */
+	private function resume(string $caseId): ActionResult {
+		$instance = $this->terms->getTermijnInstanceForZaak($caseId);
+		if ($instance === null) {
+			return new ActionResult(succeeded: false, error: 'no_term_on_this_case');
+		}
+
+		if ((string)($instance['status'] ?? '') !== 'paused') {
+			return new ActionResult(succeeded: false, error: 'term_not_paused');
+		}
+
+		$resumed = $this->pauses->resumeAfterPauze(termInstanceId: (string)($instance['id'] ?? ($instance['uuid'] ?? '')));
+
+		return new ActionResult(
+			succeeded: true,
+			data: ['endDate' => (string)($resumed['endDateCurrent'] ?? '')]
+		);
+	}//end resume()
 }//end class

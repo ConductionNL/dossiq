@@ -63,13 +63,17 @@ This change SHALL NOT relocate that page under Settings (that is the sibling
 The system SHALL add a route-less `WorkGroup` container (label "Work") to `src/manifest.json#menu`
 and SHALL relocate the work-queue leaves `MyWork`, `Werkvoorraad`, `WorkflowBoard`, and `Transfers`
 under it via `src/menu-layout.json#relocations`, so these four surfaces render as children of one
-"Work" group rather than as flat top-level entries. The relocations SHALL be applied by the
+"Work" group rather than as flat top-level entries. This grouping is the full structure
+(`menu_structure` = `full`). The default simple structure (REQ-PNDG-007) is the one board
+DqSidebar draws: My work and Team queue stay top-level entries and Board stands under Cases.
+The relocations SHALL be applied by the
 existing `applyMenuRelocations` engine; no engine code SHALL be added. Each relocated leaf's route
 and page SHALL be unchanged.
 
 #### Scenario: Work-queue surfaces render under the Work group
 
-- **GIVEN** the merged navigation after `applyMenuRelocations` runs
+- **GIVEN** the full structure (`menu_structure` = `full`)
+- **AND** the merged navigation after `applyMenuRelocations` runs
 - **WHEN** the left nav is rendered
 - **THEN** a top-level "Work" group SHALL contain `MyWork`, `Werkvoorraad`, `WorkflowBoard`, and `Transfers` as children
 - **AND** none of those four SHALL appear as a flat top-level entry
@@ -193,3 +197,66 @@ menu opens.
 - **THEN** the cases list MUST open filtered on the Woo request case type that
   `register.d/81-woo-verzoek.json` seeds
 - **AND** the entry MUST come from the user's menu choice (case-types-in-my-menu), not from a fixed entry in the profile
+
+### Requirement: An instance can overlay the structure profile through app config (REQ-PNDG-010)
+
+The app config key `menu_overlay` SHALL hold a JSON object shaped like a structure profile file, and the frontend SHALL apply it over the profile the instance picked before it builds a route. A value that is not a JSON object SHALL read as no overlay.
+
+#### Scenario: no overlay
+- GIVEN `menu_overlay` is unset, empty or not a JSON object
+- WHEN a user opens dossiq
+- THEN the navigation is exactly the profile's
+
+#### Scenario: an overlay renames a caption and lifts an entry into the main list
+- GIVEN `menu_overlay` holds `{"menu":[{"id":"CasesCaption","label":"Handelsregister"},{"id":"CaseTypesMenu","section":"main","order":29}]}`
+- WHEN a user opens dossiq on the simple profile
+- THEN the cases caption reads "Handelsregister"
+- AND "Case types" is listed under it in the main navigation, not in the settings foldout
+- AND its route, icon and every entry the overlay does not name are unchanged
+
+#### Scenario: an overlay removes an entry and narrows a page
+- GIVEN `menu_overlay` holds `{"removals":["CaseObjectsMenu"],"pages":[{"id":"CaseTypes","title":"Zaaktypen Handelsregister"}]}`
+- WHEN a user opens dossiq
+- THEN Objects is not in the navigation and its page stays routable
+- AND the case types page is titled "Zaaktypen Handelsregister", after the profile's own overlay on that page
+
+#### Scenario: an example set configures it
+- GIVEN the `kvk` example set is installed
+- THEN the main navigation reads Dashboard, Mijn werk, Werkvoorraad; Handelsregister with Alle zaken, Werkbord, Taken, Zaaktypen; Relaties with Ondernemingen, Personen
+
+### Requirement: An instance overlay can add a team work queue view to the cases list (REQ-PNDG-011)
+
+An instance overlay (`menu_overlay`) SHALL be able to append a seeded saved view to the Cases page through `configAppend.defaultSavedViews`, with its own title, columns and quick filters, and point a menu entry at it through the entry's `query.savedView`. The shipped views and the shipped Queue entry SHALL stay unchanged on an instance without the overlay.
+
+#### Scenario: the KvK werkvoorraad
+- GIVEN the `kvk` example set is installed
+- WHEN a member of the registration team opens Werkvoorraad in the navigation
+- THEN the cases list opens on the view `werkvoorraad`, titled "Werkvoorraad Handelsregister"
+- AND it lists every case of the reader's team, claimed or not
+- AND its columns are Zaak, Onderneming, KVK-nummer, Stap, Status, Termijn and Behandelaar
+- AND Onderneming and KVK-nummer show the case's own answers `handelsnaam` and `kvkNummer`
+- AND its tabs are Open, Termijn deze week, Wacht op ondernemer and Afgesloten, each with its count
+
+#### Scenario: no overlay
+- GIVEN `menu_overlay` is unset
+- WHEN a user opens Queue
+- THEN it opens the unclaimed pool of the user's team, as before
+
+### Requirement: An instance overlay can name and head the organisation pages of a story (REQ-PNDG-012)
+
+An instance overlay (`menu_overlay`) SHALL be able to retitle the Organisations list, remove its default filters,
+and replace the OrganisationDetail header keys (`breadcrumb`, `statusPill`, `headerFields`, `headerMeta`) after the
+page template is expanded, keeping the template's cards. Without the overlay both pages SHALL stay as shipped.
+
+#### Scenario: the KvK company page
+- GIVEN the `kvk` example set is installed
+- WHEN a user opens Ondernemingen and then Groenwerk Van Dijk B.V.
+- THEN the list is titled Ondernemingen and lists companies from every place
+- AND the company's breadcrumb reads Ondernemingen
+- AND its header shows the pill Actief, the KVK number 90733105 and the line "ingeschreven" with the registration date
+- AND the cards Kerngegevens, Vestigingen, Functionarissen and UBO's are drawn as the template draws them
+
+#### Scenario: no overlay
+- GIVEN `menu_overlay` is unset
+- WHEN a user opens an organisation
+- THEN the breadcrumb reads Organisations and the header is the shipped one

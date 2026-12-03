@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\TenantBillingController;
+use OCA\Dossiq\Service\Tenant\TenantBillingOverview;
 use OCA\Dossiq\Service\TenantBillingService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -36,12 +37,17 @@ class TenantBillingControllerTest extends TestCase {
 	/**
 	 * The controller over a billing double.
 	 *
-	 * @param TenantBillingService $billing The billing service.
+	 * @param TenantBillingService       $billing  The billing service.
+	 * @param TenantBillingOverview|null $overview The overview, a double when null.
 	 *
 	 * @return TenantBillingController The controller.
 	 */
-	private function controller(TenantBillingService $billing): TenantBillingController {
-		return new TenantBillingController(request: $this->createMock(IRequest::class), billingService: $billing);
+	private function controller(TenantBillingService $billing, ?TenantBillingOverview $overview = null): TenantBillingController {
+		return new TenantBillingController(
+			request: $this->createMock(IRequest::class),
+			billingService: $billing,
+			overview: ($overview ?? $this->createMock(TenantBillingOverview::class))
+		);
 	}//end controller()
 
 	/**
@@ -60,6 +66,21 @@ class TenantBillingControllerTest extends TestCase {
 	}//end testTheSummaryIsTheServicesAnswer()
 
 	/**
+	 * The overview is the overview service's answer for that tenant.
+	 *
+	 * @return void
+	 */
+	public function testTheOverviewIsTheOverviewsAnswer(): void {
+		$overview = $this->createMock(TenantBillingOverview::class);
+		$overview->expects($this->once())->method('overview')->with('t-1')->willReturn(['month' => ['amount' => 450.0]]);
+
+		$response = $this->controller(billing: $this->createMock(TenantBillingService::class), overview: $overview)->overview('t-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['success' => true, 'overview' => ['month' => ['amount' => 450.0]]], $response->getData());
+	}//end testTheOverviewIsTheOverviewsAnswer()
+
+	/**
 	 * The run answers with the invoice.
 	 *
 	 * @return void
@@ -72,6 +93,21 @@ class TenantBillingControllerTest extends TestCase {
 
 		$this->assertSame(['success' => true, 'invoice' => ['invoiceRef' => 'INV-9']], $response->getData());
 	}//end testTheRunAnswersWithTheInvoice()
+
+	/**
+	 * A run that hands nothing to the finance app is a 409 with the reason.
+	 *
+	 * @return void
+	 */
+	public function testARunThatExportsNothingSaysWhy(): void {
+		$billing = $this->createMock(TenantBillingService::class);
+		$billing->method('runInvoicing')->willReturn(['exported' => false, 'error' => 'no unbilled events']);
+
+		$response = $this->controller(billing: $billing)->run('t-1', 'previous');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('no unbilled events', $response->getData()['error']);
+	}//end testARunThatExportsNothingSaysWhy()
 
 	/**
 	 * A month the service refuses is a 400 on both endpoints.

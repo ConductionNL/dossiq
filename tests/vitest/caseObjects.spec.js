@@ -79,7 +79,10 @@ describe('the caseObject schema', () => {
 		// OpenRegister compares the incoming schema's `version` with the stored
 		// one and skips the whole schema when they are equal. A property added
 		// at the old version is inert on every existing instance.
-		expect(caseObject().version).toBe('1.2.0')
+		// At least the version that added the facet; later fixes (#7326, 1.2.1)
+		// bump it again, and a lower one would be fast-skipped.
+		const [major, minor] = caseObject().version.split('.').map(Number)
+		expect(major > 1 || (major === 1 && minor >= 2)).toBe(true)
 	})
 
 	it('still requires the case and the object type', () => {
@@ -153,9 +156,9 @@ describe('the Objects tab on the case page', () => {
 		}
 	})
 
-	it('sorts on the object type and carries an empty state', () => {
+	it('sorts on the identification, as board DqCaseRelated lists the objects, and carries an empty state', () => {
 		const w = caseWidget('case-objects')
-		expect(w.content.sort).toEqual({ field: 'objectType', dir: 'asc' })
+		expect(w.content.sort).toEqual({ field: 'objectIdentification', dir: 'asc' })
 		expect(w.content.limit).toBe(25)
 		expect(w.content.emptyText).toBe('No objects linked to this case yet')
 	})
@@ -207,8 +210,9 @@ describe('the Objects tab on the case page', () => {
 
 		const map = panels.caseWidget('case-location-map')
 		expect(map, 'the locations map is not on the page').toBeTruthy()
-		expect(map.type).toBe('case-location-map')
-		expect(panels.caseTabOf('case-location-map').tab).toBe('Data')
+		expect(map.type).toBe('map')
+		expect(map.content.markers.dataSource.filter).toEqual({ case: '@objectId' })
+		expect(panels.caseTabOf('case-location-map').tab).toBe('Overview')
 	})
 
 	it('stays out of layout, or the strip would render it twice', () => {
@@ -285,7 +289,7 @@ describe('the Objects index', () => {
 	it('reads the caseObject schema of the dossiq register', () => {
 		expect(page()).toBeDefined()
 		expect(page().type).toBe('index')
-		expect(page().route).toBe('/case-objects')
+		expect(page().route).toBe('/objects')
 		expect(page().config.register).toBe('dossiq')
 		expect(page().config.schema).toBe('caseObject')
 	})

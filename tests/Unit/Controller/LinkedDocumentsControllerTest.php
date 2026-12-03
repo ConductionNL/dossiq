@@ -15,8 +15,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\LinkedDocumentsController;
-use OCA\Dossiq\Service\Zaakdossier\InformatieobjectReader;
-use OCA\Dossiq\Service\Zaakdossier\LinkedDocumentsReader;
+use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
+use OCA\Dossiq\Service\CaseDocuments\LinkedDocumentsReader;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

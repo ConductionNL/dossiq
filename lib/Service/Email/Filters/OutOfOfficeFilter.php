@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -41,12 +41,7 @@ use OCA\Dossiq\Service\Email\InboundMessage;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 class OutOfOfficeFilter implements InboundMailFilter {
 
@@ -80,7 +75,7 @@ class OutOfOfficeFilter implements InboundMailFilter {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function name(): string {
 		return self::NAME;
@@ -91,7 +86,7 @@ class OutOfOfficeFilter implements InboundMailFilter {
 	 *
 	 * @return integer The order.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function order(): int {
 		return 40;
@@ -104,11 +99,12 @@ class OutOfOfficeFilter implements InboundMailFilter {
 	 *
 	 * @return FilterVerdict Reject when it is, pass otherwise.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function decide(InboundMessage $message): FilterVerdict {
 		if ($message->hasHeader(name: 'x-ms-exchange-inbox-rules-loop') === true) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The message carries the Exchange out-of-office loop header.'
 			);
@@ -117,18 +113,19 @@ class OutOfOfficeFilter implements InboundMailFilter {
 		$subject = strtolower(trim($message->subject));
 		$subject = preg_replace('/^((re|fw|fwd|aw|antw)\s*:\s*)+/i', '', $subject);
 		if (is_string($subject) === false) {
-			return FilterVerdict::pass(filterName: self::NAME);
+			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
 
 		foreach (self::SUBJECT_OPENINGS as $opening) {
 			if (str_starts_with($subject, $opening) === true) {
-				return FilterVerdict::reject(
+				return new FilterVerdict(
+					outcome: FilterOutcome::REJECT,
 					filterName: self::NAME,
 					reason: 'The subject opens with "' . $opening . '", which is an absence notice.'
 				);
 			}
 		}
 
-		return FilterVerdict::pass(filterName: self::NAME);
+		return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 	}//end decide()
 }//end class

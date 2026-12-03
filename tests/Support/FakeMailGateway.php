@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -41,13 +41,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Support;
 
 use OCA\Dossiq\Service\Email\AuthenticationResult;
+use OCA\Dossiq\Service\Email\MailDraftHandoff;
 use OCA\Dossiq\Service\Email\MailGatewayInterface;
 use OCA\Dossiq\Service\Email\OutboundState;
 
 /**
  * An in-memory mail account the intake tests read.
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 class FakeMailGateway implements MailGatewayInterface {
 
@@ -142,7 +143,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return boolean True when it is.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function isAvailable(): bool {
 		return $this->available;
@@ -153,7 +154,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<int, array{id: int, name: string, email: string}> The accounts.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function accounts(): array {
 		if ($this->available === false) {
@@ -170,7 +171,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<int, string> The folder names.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function mailboxes(int $accountId): array {
 		if ($this->available === false) {
@@ -189,7 +190,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function messages(int $accountId, string $mailbox, int $limit): array {
 		if ($this->available === false) {
@@ -208,7 +209,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return string The source, or ''.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function source(int $accountId, string $mailbox, int $uid): string {
 		if ($this->available === false) {
@@ -226,7 +227,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return boolean True only when it really does.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function holdsMessageId(int $accountId, string $messageId): bool {
 		if ($this->available === false) {
@@ -248,7 +249,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return boolean True when the folder exists.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function moveMessage(int $accountId, string $mailbox, int $uid, string $target): bool {
 		if ($this->available === false) {
@@ -291,7 +292,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return string One of the {@see AuthenticationResult} values.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function dkimResult(string $source): string {
 		if ($this->available === false) {
@@ -312,7 +313,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return boolean True when it does.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function isTrustedSender(string $email): bool {
 		if ($this->available === false) {
@@ -331,7 +332,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<int, array{name: string, mimeType: string, size: int}> The attachments.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function attachments(int $accountId, string $mailbox, int $uid): array {
 		unset($accountId, $mailbox, $uid);
@@ -340,13 +341,35 @@ class FakeMailGateway implements MailGatewayInterface {
 	}//end attachments()
 
 	/**
+	 * The messages people may read, by "userId|accountId|messageId".
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public array $connected = [];
+
+	/**
+	 * A message a person connected to a case, when this fake holds it for them.
+	 *
+	 * @param string  $userId    The person.
+	 * @param integer $accountId The account.
+	 * @param integer $messageId The message id.
+	 *
+	 * @return array<string, mixed>|null The message.
+	 *
+	 * @spec openspec/specs/case-email-integration/spec.md
+	 */
+	public function connectedMessage(string $userId, int $accountId, int $messageId): ?array {
+		return ($this->connected[$userId . '|' . $accountId . '|' . $messageId] ?? null);
+	}//end connectedMessage()
+
+	/**
 	 * Unpack a synchronisation event.
 	 *
 	 * @param object $event The event.
 	 *
 	 * @return array{accountId: int, mailbox: string, messages: array<int, array<string, mixed>>}|null The unpacked event.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function unpackSynchronisation(object $event): ?array {
 		unset($event);
@@ -368,7 +391,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array{state: string, outboxId: int|null} The configured answer.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
+	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
 	 */
 	public function sendMessage(int $accountId, array $message): array {
 		if ($this->available === false || $this->sendState === OutboundState::UNAVAILABLE) {
@@ -381,6 +404,41 @@ class FakeMailGateway implements MailGatewayInterface {
 	}//end sendMessage()
 
 	/**
+	 * The drafts saved, each `userId` and `message`.
+	 *
+	 * @var array<int, array{userId: string, message: array<string, mixed>}>
+	 */
+	public array $drafts = [];
+
+	/**
+	 * What saveDraft answers as `state`.
+	 *
+	 * @var string
+	 */
+	public string $draftState = MailDraftHandoff::STATE_DRAFTED;
+
+	/**
+	 * Save a draft in memory.
+	 *
+	 * @param string               $userId  The person drafting.
+	 * @param array<string, mixed> $message The draft.
+	 *
+	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 */
+	public function saveDraft(string $userId, array $message): array {
+		if ($this->available === false || $this->draftState !== MailDraftHandoff::STATE_DRAFTED) {
+			$state = ($this->available === false ? MailDraftHandoff::STATE_UNAVAILABLE : $this->draftState);
+			return ['state' => $state, 'accountId' => null, 'draftsMailboxId' => null];
+		}
+
+		$this->drafts[] = ['userId' => $userId, 'message' => $message];
+
+		return ['state' => MailDraftHandoff::STATE_DRAFTED, 'accountId' => 7, 'draftsMailboxId' => 31];
+	}//end saveDraft()
+
+	/**
 	 * Put one message in a folder, with its raw source.
 	 *
 	 * @param integer $accountId The account.
@@ -390,7 +448,7 @@ class FakeMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array<string, mixed> The row, as the gateway would answer it.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function deliver(int $accountId, string $mailbox, int $uid, string $source): array {
 		$row = [

@@ -27,13 +27,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\AppInfo\Application;
-use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -48,32 +50,53 @@ class PackageController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest         $request     The request.
-	 * @param PackageInstaller $installer   Installs and lists the packages.
+	 * @param PackageInstallerInterface $installer   Installs and lists the packages.
 	 * @param IUserSession     $userSession The session, for the body-side guard.
+	 * @param IGroupManager    $groupManager Tells an administrator from another user.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PackageInstaller $installer,
+		private readonly PackageInstallerInterface $installer,
 		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
-	 * Every shipped package, with its version, install mode and the version installed here.
+	 * Every shipped package. An administrator gets its version, install mode
+	 * and the version installed here; any other user gets only what names it
+	 * (id, title, summary, version), so an overview can head its sections.
+	 *
+	 * Who the caller is is decided before the catalogue is read.
 	 *
 	 * @return JSONResponse `{ results: [...] }`.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/changes/archive/2026-12-01-case-types-by-package/specs/case-types/spec.md#requirement-every-user-can-read-the-names-of-the-shipped-packages
 	 */
-	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[NoAdminRequired]
 	public function index(): JSONResponse {
 		$refusal = $this->requireUser();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return new JSONResponse(['results' => $this->installer->catalogue()]);
+		$user = $this->userSession->getUser();
+		if ($this->groupManager->isAdmin($user->getUID()) === true) {
+			return new JSONResponse(['results' => $this->installer->catalogue()]);
+		}
+
+		$names = [];
+		foreach ($this->installer->catalogue() as $package) {
+			$names[] = [
+				'id'      => (string) ($package['id'] ?? ''),
+				'title'   => (string) ($package['title'] ?? ''),
+				'summary' => (string) ($package['summary'] ?? ''),
+				'version' => (string) ($package['version'] ?? ''),
+			];
+		}
+
+		return new JSONResponse(['results' => $names]);
 	}//end index()
 
 	/**
@@ -98,13 +121,41 @@ class PackageController extends Controller {
 
 		$outcome = $this->installer->install(id: $id);
 		$status = match ($outcome['status']) {
-			PackageInstaller::INSTALLED, PackageInstaller::CURRENT => Http::STATUS_OK,
-			PackageInstaller::REFUSED => Http::STATUS_UNPROCESSABLE_ENTITY,
+			PackageInstallerInterface::INSTALLED, PackageInstallerInterface::CURRENT => Http::STATUS_OK,
+			PackageInstallerInterface::REFUSED => Http::STATUS_UNPROCESSABLE_ENTITY,
 			default => Http::STATUS_INTERNAL_SERVER_ERROR,
 		};
 
 		return new JSONResponse($outcome, $status);
 	}//end install()
+
+	/**
+	 * Reload the shipped templates: install every package that is installed
+	 * here or installs automatically.
+	 *
+	 * AuthorizedAdminSetting refuses a non-admin in the middleware, before
+	 * this runs; a request without a user is refused before the installer
+	 * reads or writes anything.
+	 *
+	 * @return JSONResponse `{ results: [...] }`, one outcome per package; 500 when one failed.
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-an-administrator-reloads-the-shipped-templates
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	public function reload(): JSONResponse {
+		$refusal = $this->requireUser();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$outcomes = $this->installer->reloadInstalled();
+		$status = Http::STATUS_OK;
+		if (in_array(PackageInstallerInterface::FAILED, array_column($outcomes, 'status'), true) === true) {
+			$status = Http::STATUS_INTERNAL_SERVER_ERROR;
+		}
+
+		return new JSONResponse(['results' => $outcomes], $status);
+	}//end reload()
 
 	/**
 	 * Refuse a request without a user. AuthorizedAdminSetting decides

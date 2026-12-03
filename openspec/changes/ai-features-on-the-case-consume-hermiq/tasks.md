@@ -46,7 +46,7 @@ under `tests/Unit/`, and its Vue specs under `tests/vitest/`.
     feature and the reason).
 - [x] 3.2 A refusal is rendered with the feature and the reason named, carrying
   hermiq's own gate name rather than a generic failure.
-  - `src/components/case/CaseAiFeaturesPanel.vue` (board DqZaakAssistent), the
+  - `src/components/case/CaseAiFeaturesPanel.vue` (board DqCaseAssistant), the
     `assistant` sidebar tab on CaseDetail (`src/manifest.json`,
     `src/registry.js`). Each feature the case type places on the case shows
     where it runs (`whereItRuns`, unavailable never local); a run picks a case
@@ -82,7 +82,7 @@ under `tests/Unit/`, and its Vue specs under `tests/vitest/`.
     count of its group" added to the spec for what the case shows.
 - [ ] 4.3 Collapse a group into one item in the queue (scenario "Two hundred
   reports read as one item with a count"). Not built: the case list has no
-  grouped-row rendering, and board DqZaakAssistent covers the case only. Needs
+  grouped-row rendering, and board DqCaseAssistant covers the case only. Needs
   a queue board, or a nextcloud-vue index grouping by `reportGroupId`.
 - [x] 4.2 A group changes no confirmation of receipt: the count owed is read
   from the reports, never from the group.
@@ -132,7 +132,7 @@ under `tests/Unit/`, and its Vue specs under `tests/vitest/`.
 - [x] 6.1 Ship the initial prompt library into hermiq and stop owning it
   (REQ-AIC-06).
   - Data, not code: `lib/Settings/assistant-prompts.json` (usage scope
-    `dossiq-case`, four prompts labelled after board DqZaakAssistent).
+    `dossiq-case`, four prompts labelled after board DqCaseAssistant).
   - `lib/Repair/ShipAssistantPrompts.php` (post-migration and install) hands
     them to hermiq's `AssistantPromptLibrary::seed('dossiq', ...)` under the
     system identity. hermiq skips every prompt an administrator touched, so a
@@ -165,9 +165,10 @@ under `tests/Unit/`, and its Vue specs under `tests/vitest/`.
     `AssistantControllerTest`, `caseAiFeatureGateway.spec.js`,
     `caseAiFeaturesPanel.spec.js`, `caseAiFeaturesApi.spec.js`,
     `ReportGroupingConsumerTest`, `IntakeToolsTest`, `CaseIntakeFilingTest`.
-- [ ] 8.2 e2e coverage or a reason-bearing exclusion per scenario, per gate 19.
+- [x] 8.2 e2e coverage or a reason-bearing exclusion per scenario, per gate 19.
   - `tests/e2e/ai-features-on-the-case.spec.ts` written (hermiq's answers
     routed in the browser, dossiq's page real). Run it: (live pass, decision 139).
+  - Live pass 2026-11-20 (throwaway rig, NC 34.0.6 with dossiq development 5b6450ef77 and openregister main ce0543d6): tests/e2e/ai-features-on-the-case.spec.ts passed 4/4 after opening the case sidebar from the More menu, where the Assistant tab now lives.
 
 ## Rescue, 2026-09-18: the client has its caller
 

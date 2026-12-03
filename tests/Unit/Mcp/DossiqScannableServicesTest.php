@@ -78,6 +78,7 @@ class DossiqScannableServicesTest extends TestCase {
 		'transitionCase' => 'instance',
 		'reassignCase' => 'instance',
 		'completeTask' => 'instance',
+		'createTask' => 'instance',
 		'extendDeadline' => 'instance',
 		'pauseDeadline' => 'instance',
 		'resumeDeadline' => 'instance',
@@ -104,6 +105,27 @@ class DossiqScannableServicesTest extends TestCase {
 		$this->assertNotEmpty($attributed, 'The scan found no #[McpTool] at all, so it cannot mean anything.');
 		$this->assertSame($attributed, $listed);
 	}//end testTheListIsExactlyTheAttributedClasses()
+
+	/**
+	 * The list sits in the bound class itself as `Foo::class` constants.
+	 *
+	 * The orphaned-write-capability gate finds the reflected tool classes by
+	 * reading the class the alias binds; a list kept in another class made every
+	 * attributed write without a PHP caller look dead (AppointmentTools::scheduleAppointment).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-201-first-imcpscannableservices-opt-in-exact-enumeration
+	 */
+	public function testTheListSitsInTheBoundClass(): void {
+		$this->assertSame(expected: DossiqScannableServices::CLASSES, actual: (new DossiqScannableServices())->getScannableServiceClasses());
+
+		$source = (string) file_get_contents(filename: dirname(path: __DIR__, levels: 3).'/lib/Mcp/DossiqScannableServices.php');
+		foreach (DossiqScannableServices::CLASSES as $class) {
+			$short = substr(string: $class, offset: (int) strrpos(haystack: $class, needle: '\\') + 1);
+			$this->assertMatchesRegularExpression(pattern: '/\\b'.$short.'::class\\b/', string: $source, message: $short.' is not listed in the bound class.');
+		}
+	}//end testTheListSitsInTheBoundClass()
 
 	/**
 	 * Every tool declares a description, a valid scope, a subject and an action,
@@ -180,7 +202,7 @@ class DossiqScannableServicesTest extends TestCase {
 			$checked++;
 		}
 
-		$this->assertSame(6, $checked, 'Expected the six tool classes under Service\\Mcp.');
+		$this->assertSame(7, $checked, 'Expected the seven tool classes under Service\\Mcp.');
 	}//end testNoToolClassReachesPastItsOwningService()
 
 	/**

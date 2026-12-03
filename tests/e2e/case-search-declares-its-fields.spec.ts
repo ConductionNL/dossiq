@@ -7,7 +7,7 @@
  *
  * WHY THIS NEEDS A REAL STORE. The declarations are pinned to the byte by
  * `tests/vitest/caseSearchDeclarations.spec.js`, and the refusal reader by
- * `tests/vitest/searchRefusal.spec.js`. What neither can show is that the
+ * the library CnIndexPage refusal spec. What neither can show is that the
  * declaration REACHES the query: `matchType` is read by openregister's
  * `PropertySearchProfile` out of the imported schema, and an import that never
  * ran leaves every property silent while the register JSON on disk reads
@@ -216,9 +216,9 @@ test.describe('The case declares how each of its fields is searched', () => {
 			PAGE_LOAD,
 		)
 
-		const hint = page.getByTestId('case-search-refusal')
+		const hint = page.getByTestId('cn-index-page-search-refusal')
 		await expect(hint).toBeVisible(PAGE_LOAD)
-		await expect(page.getByTestId('case-search-refusal-term')).toContainText(
+		await expect(page.getByTestId('cn-index-page-search-refusal-term')).toContainText(
 			'dakkapel',
 		)
 	})
@@ -232,7 +232,7 @@ test.describe('The case declares how each of its fields is searched', () => {
 			PAGE_LOAD,
 		)
 
-		await expect(page.getByTestId('case-search-refusal')).toHaveCount(0)
+		await expect(page.getByTestId('cn-index-page-search-refusal')).toHaveCount(0)
 	})
 
 	test('the closed cases with no result are one lens away', async ({
@@ -249,8 +249,11 @@ test.describe('The case declares how each of its fields is searched', () => {
 		// fixture cannot seed it without a whole state machine, and it is an
 		// ordinary boolean filter that nothing in this change touches. The
 		// half that depends on this change is the null grammar.
+		// Narrowed to this run's cases: on a shared instance every earlier
+		// case without a result also answers, and past the page size the
+		// seeded one fell off the page (229 cases, 200 rows, live 30 Nov).
 		const missing = await api.get(
-			`${OBJECTS}/${REGISTER}/case?result_isnull=true&_limit=200`,
+			`${OBJECTS}/${REGISTER}/case?result_isnull=true&_search=${encodeURIComponent(`${RUN_PREFIX} afgehandeld`)}&_limit=200`,
 		)
 		expect(missing.ok(), `result_isnull -> ${missing.status()}`).toBeTruthy()
 		const ids = (await missing.json()).results.map((row: any) =>

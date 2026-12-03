@@ -26,7 +26,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
  */
 
 declare(strict_types=1);
@@ -36,6 +36,12 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 use DateTimeImmutable;
 use OCA\Dossiq\Controller\DeadlineReportingController;
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseTermsService;
@@ -45,18 +51,18 @@ use OCA\Dossiq\Service\DeadlineReportingService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\WooPublicationService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\AppFramework\Http;
@@ -74,8 +80,8 @@ use Psr\Log\NullLogger;
  * REQ-WTO-003: the term behaves as opencatalogi's did.
  *
  * @covers \OCA\Dossiq\Service\DeadlineReportingService
- * @uses \OCA\Dossiq\Service\Termijn\TermCaseTypeResolver
- * @uses \OCA\Dossiq\Service\Termijn\TermOutcome
+ * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
+ * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Controller\DeadlineReportingController
  * @uses \OCA\Dossiq\Controller\WOOAssessmentController
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -84,10 +90,19 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Service\InformationRequestService
  * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
- * @uses \OCA\Dossiq\Service\WOODeadlineService
+ * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\DisclosureDeadlineService
+ * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
+ * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
+ * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
+ * @uses \OCA\Dossiq\Service\InformationRequestRun
+ * @uses \OCA\Dossiq\Service\PauseRegistrationRun
+ * @uses \OCA\Dossiq\Service\Term\TermLookups
+ * @uses \OCA\Dossiq\Service\ExtensionRun
+ * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -114,16 +129,16 @@ class StatutoryTermParityTest extends TestCase {
 	/**
 	 * The term store, stateful over {@see $terms}.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The engine timers, with a roll that leaves a weekday where it is.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * Seed one running statutory term received 5 October 2026, ending 2 November.
@@ -146,7 +161,7 @@ class StatutoryTermParityTest extends TestCase {
 		];
 		$this->events = [];
 
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->termService->method('instancesForCase')->willReturnCallback(
 			fn (string $caseId): array => array_values(
 				array_filter($this->terms, static fn (array $term): bool => $term['case'] === $caseId)
@@ -175,7 +190,7 @@ class StatutoryTermParityTest extends TestCase {
 			}
 		);
 
-		$this->timers = $this->createMock(TermijnTimerService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 		$this->timers->method('rollTermEndFor')->willReturnCallback(
 			static fn (DateTimeImmutable $date): DateTimeImmutable => $date
 		);
@@ -374,7 +389,7 @@ class StatutoryTermParityTest extends TestCase {
 				logger: new NullLogger(),
 			),
 		);
-		$deadlines = new WOODeadlineService(
+		$deadlines = new DisclosureDeadlineService(
 			settingsService: $settings,
 			notificationManager: $this->createMock(INotificationManager::class),
 			logger: new NullLogger(),
@@ -388,18 +403,21 @@ class StatutoryTermParityTest extends TestCase {
 			static fn (string $key, mixed $default = null): mixed => $key === 'reason' ? 'Zienswijzen van derden' : $default
 		);
 
-		return new WOOAssessmentController(
-			appName: 'dossiq',
-			request: $request,
-			assessmentService: $this->createMock(WOODocumentAssessmentService::class),
-			deadlineService: $deadlines,
-			decisionService: $this->createMock(WOODecisionService::class),
-			publicationService: $this->createMock(WooPublicationService::class),
-			anonymisationAssist: $this->createMock(WOOAnonymisationAssistService::class),
-			userSession: $this->signedIn(),
-			caseAccessGuard: $this->createMock(CaseAccessGuard::class),
-			logger: $this->createMock(LoggerInterface::class),
-			l10n: $this->createMock(IL10N::class),
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $request,
+				'assessmentService' => $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
+				'deadlineService' => $deadlines,
+				'decisionService' => $this->createMock(originalClassName: DisclosureDecisionService::class),
+				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
+				'userSession' => $this->signedIn(),
+				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
+				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),
+			]
 		);
 	}//end extendController()
 
@@ -415,7 +433,7 @@ class StatutoryTermParityTest extends TestCase {
 		return new InformationRequestService(
 			termService: $this->termService,
 			pause: new DeadlinePauseService(termService: $this->termService, timerService: $this->timers),
-			notifications: $this->createMock(TermijnNotificationService::class),
+			notifications: $this->createMock(originalClassName: TermNotificationService::class),
 			terms: $terms,
 			logger: new NullLogger(),
 		);
@@ -499,4 +517,34 @@ class StatutoryTermParityTest extends TestCase {
 
 		return $session;
 	}//end signedIn()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

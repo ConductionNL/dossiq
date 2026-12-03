@@ -39,8 +39,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Timeline;
 
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCP\IUserSession;
-use Throwable;
 
 /**
  * Writes one `statuswijziging` entry per recorded status move.
@@ -48,6 +48,13 @@ use Throwable;
  * @spec openspec/specs/case-history-surface/spec.md
  */
 class StatusMoveEntry {
+
+	/**
+	 * The name a status is shown under.
+	 *
+	 * @var StatusDisplayName
+	 */
+	private readonly StatusDisplayName $statusNames;
 
 	/**
 	 * Constructor.
@@ -61,6 +68,7 @@ class StatusMoveEntry {
 		private readonly StatusTypeLookup $statuses,
 		private readonly IUserSession $userSession,
 	) {
+		$this->statusNames = new StatusDisplayName(statuses: $statuses);
 	}//end __construct()
 
 	/**
@@ -97,23 +105,51 @@ class StatusMoveEntry {
 			return;
 		}
 
-		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $toStatus);
+		$this->recordMove(
+			caseId: $caseId,
+			move: ['to' => $toStatus, 'from' => $fromStatus, 'label' => $label, 'comment' => $comment, 'record' => $record, 'actor' => $actor]
+		);
+	}//end record()
+
+	/**
+	 * Write the timeline entry for one status move.
+	 *
+	 * @param string               $caseId The case that moved.
+	 * @param array<string, mixed> $move   The `to` and `from` statusTypes, the transition's `label`, the mover's `comment`,
+	 *                                     the statusRecord just written as `record` and the `actor` the caller named.
+	 *
+	 * @return void
+	 *
+	 * The record says how the actor made the move (`via`, REQ-CRS-24): the
+	 * entry carries it in its fields, and the handler's sentence names it.
+	 *
+	 * @spec openspec/specs/case-history-surface/spec.md
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	private function recordMove(string $caseId, array $move): void {
+		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $move['to']);
+		$record = $move['record'];
+		$via = (string)($record['via'] ?? '');
+		$fields = [
+			'from' => $move['from'],
+			'to' => $move['to'],
+			'actor' => $this->actor(named: $move['actor']),
+			'explanation' => (string)($move['comment'] ?? ''),
+			'label' => $move['label'],
+			'statusRecordId' => (string)($record['id'] ?? ($record['@self']['id'] ?? '')),
+		];
+		if ($via !== '') {
+			$fields['via'] = $via;
+		}
 
 		$this->timeline->record(
 			caseId: $caseId,
 			kind: TimelineKinds::STATUS_CHANGE,
-			message: $this->sentence(toStatus: $toStatus, fromStatus: $fromStatus, publicLabel: $publicLabel),
-			fields: [
-				'from' => $fromStatus,
-				'to' => $toStatus,
-				'actor' => $this->actor(named: $actor),
-				'explanation' => (string)($comment ?? ''),
-				'label' => $label,
-				'statusRecordId' => (string)($record['id'] ?? ($record['@self']['id'] ?? '')),
-			],
+			message: $this->sentence(move: ($move + ['via' => $via]), publicLabel: $publicLabel),
+			fields: $fields,
 			visibility: $this->visibility(publicLabel: $publicLabel),
 		);
-	}//end record()
+	}//end recordMove()
 
 	/**
 	 * Which side of the counter a status move belongs on.
@@ -126,7 +162,7 @@ class StatusMoveEntry {
 	 *
 	 * @return string `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entries-default-internal/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function visibility(string $publicLabel): string {
 		if ($publicLabel === '') {
@@ -146,25 +182,37 @@ class StatusMoveEntry {
 	 * public words is announced in them: "Status: In behandeling". Every other
 	 * move keeps the handler's sentence, because nobody outside reads it.
 	 *
-	 * @param string $toStatus    The statusType entered.
-	 * @param string $fromStatus  The statusType left, '' on a first status.
-	 * @param string $publicLabel The status's public label, '' when it has none.
+	 * A MOVE MADE THROUGH THE ASSISTANT SAYS SO on the handler's sentence:
+	 * the handler confirmed it and it ran with their rights, and the history
+	 * names them and that it went through the assistant (REQ-CRS-24). The
+	 * public words stay as they are; how a handler works is internal.
+	 *
+	 * @param array<string, mixed> $move        The statusType entered as `to`, the one left as `from` ('' on a first status),
+	 *                                          and `via`.
+	 * @param string               $publicLabel The status's public label, '' when it has none.
 	 *
 	 * @return string The sentence.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
-	private function sentence(string $toStatus, string $fromStatus, string $publicLabel = ''): string {
+	private function sentence(array $move, string $publicLabel): string {
 		if ($publicLabel !== '') {
 			return 'Status: ' . $publicLabel;
 		}
 
-		$to = $this->statusName(statusTypeId: $toStatus);
-		$from = $this->statusName(statusTypeId: $fromStatus);
-
-		if ($from === '') {
-			return 'Status gezet op ' . $to;
+		$suffix = '';
+		if ((string)($move['via'] ?? '') === TransitionAsk::VIA_ASSISTANT) {
+			$suffix = ' (via de assistent)';
 		}
 
-		return 'Status gewijzigd van ' . $from . ' naar ' . $to;
+		$to = $this->statusName(statusTypeId: (string)$move['to']);
+		$from = $this->statusName(statusTypeId: (string)$move['from']);
+
+		if ($from === '') {
+			return 'Status gezet op ' . $to . $suffix;
+		}
+
+		return 'Status gewijzigd van ' . $from . ' naar ' . $to . $suffix;
 	}//end sentence()
 
 	/**
@@ -177,23 +225,11 @@ class StatusMoveEntry {
 	 * @param string $statusTypeId The statusType uuid, or ''.
 	 *
 	 * @return string The name, the id, or '' when nothing was asked for.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function statusName(string $statusTypeId): string {
-		if ($statusTypeId === '') {
-			return '';
-		}
-
-		try {
-			$name = trim($this->statuses->nameFor(statusTypeId: $statusTypeId));
-		} catch (Throwable $e) {
-			$name = '';
-		}
-
-		if ($name === '') {
-			return $statusTypeId;
-		}
-
-		return $name;
+		return $this->statusNames->nameOf(statusTypeId: $statusTypeId);
 	}//end statusName()
 
 	/**

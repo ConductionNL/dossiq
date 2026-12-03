@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Timeline;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Timeline\StatusMoveEntry;
@@ -51,6 +51,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Typed stub for the OpenRegister ObjectService as CaseStatusStore calls it.
@@ -68,7 +70,7 @@ interface StatusStoreObjectServiceStub {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function saveObject(array $object, string $register, string $schema): array;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 
 	/**
 	 * Read one object.
@@ -79,7 +81,7 @@ interface StatusStoreObjectServiceStub {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function find(string $id, mixed $register = null, mixed $schema = null): array;
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
 /**
@@ -89,16 +91,18 @@ interface StatusStoreObjectServiceStub {
  * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
  *
  * @uses \OCA\Dossiq\Service\Transitions\CaseStatusStore
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Timeline\TimelineKinds
  * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
  * @uses \OCA\Dossiq\Service\CaseTypeResolver
  * @uses \OCA\Dossiq\Service\CaseTypeStore
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitStore
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
  */
 class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 
@@ -172,13 +176,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: 'Stukken compleet',
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => 'Stukken compleet',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame(1, $this->writes);
@@ -209,13 +214,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler', publicLabel: 'In behandeling');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: 'Stukken compleet',
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => 'Stukken compleet',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('public', $this->seen['visibility']);
@@ -238,13 +244,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: '',
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => '',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('internal', $this->seen['visibility']);
@@ -267,14 +274,15 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'session-user');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: null,
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
-			actor: 'named-mover',
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => null,
+				'actor' => 'named-mover',
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('named-mover', $this->seen['fields']['actor']);
@@ -295,13 +303,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: null,
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => null,
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame('Status gewijzigd van Intake naar Behandeling', $this->seen['message']);
@@ -324,13 +333,14 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 		$store = $this->statusStore(actor: 'handler');
 
 		$record = $store->writeStatusRecord(
-			caseId: 'case-1',
-			toStatus: 'st-behandeling',
-			fromStatus: 'st-intake',
-			label: 'Start behandeling',
-			comment: null,
-			evaluatedGuards: [],
-			noWorkflowTemplate: false,
+			move: [
+				'caseId' => 'case-1',
+				'toStatus' => 'st-behandeling',
+				'fromStatus' => 'st-intake',
+				'label' => 'Start behandeling',
+				'comment' => null,
+			],
+			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => false],
 		);
 
 		self::assertSame(1, $this->writes);
@@ -492,12 +502,16 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 	private function statusStore(string $actor, string $publicLabel = ''): CaseStatusStore {
 		$objectService = $this->createMock(StatusStoreObjectServiceStub::class);
 		$objectService->method('saveObject')->willReturnCallback(
-			static function (array $object, string $register, string $schema): array {
+			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				return array_merge($object, ['id' => 'record-1']);
 			}
 		);
 		$objectService->method('find')->willReturnCallback(
-			static function (string $id, mixed $register = null, mixed $schema = null) use ($publicLabel): array {
+			static function (string $id, ?ObjectFindOptions $options = null) use ($publicLabel): array {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$behandeling = ['id' => 'st-behandeling', 'name' => 'Behandeling'];
 				if ($publicLabel !== '') {
 					$behandeling['publicLabel'] = $publicLabel;
@@ -539,11 +553,11 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 	}//end statusStore()
 
 	/**
-	 * A TermijnService over one seeded, running statutory term.
+	 * A TermService over one seeded, running statutory term.
 	 *
-	 * @return TermijnService The service under test.
+	 * @return TermService The service under test.
 	 */
-	private function termService(): TermijnService {
+	private function termService(): TermService {
 		$objects = new FakeTermijnStore();
 		$objects->seed(
 			'deadlineInstance',
@@ -568,6 +582,11 @@ class StatusAndTermEventsOnTheTimelineTest extends TestCase {
 			][$key] ?? '')
 		);
 
-		return new TermijnService($settings, new NullLogger(), null, new TermEventEntry($this->timeline));
+		return new TermService(
+			settingsService: $settings,
+			logger: new NullLogger(),
+			timerService: null,
+			termEntry: new TermEventEntry(timeline: $this->timeline)
+		);
 	}//end termService()
 }//end class

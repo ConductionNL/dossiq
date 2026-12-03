@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -51,12 +51,7 @@ namespace OCA\Dossiq\Service\Email;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 class AuthenticationVerdict {
 
@@ -64,6 +59,21 @@ class AuthenticationVerdict {
 	 * The header the receiving server writes its verdicts into.
 	 */
 	public const HEADER = 'authentication-results';
+
+	/**
+	 * The results with nothing known about them, for a message we cannot read.
+	 *
+	 * Published rather than assembled at each call site, because the one thing
+	 * every caller must not do is invent a `pass`.
+	 *
+	 * @var array{spf: string, dkim: string, dmarc: string, threading: string}
+	 */
+	public const UNKNOWN = [
+		'spf' => AuthenticationResult::UNAVAILABLE,
+		'dkim' => AuthenticationResult::UNAVAILABLE,
+		'dmarc' => AuthenticationResult::UNAVAILABLE,
+		'threading' => AuthenticationResult::UNAVAILABLE,
+	];
 
 	/**
 	 * Constructor.
@@ -84,7 +94,7 @@ class AuthenticationVerdict {
 	 *
 	 * @return array{spf: string, dkim: string, dmarc: string, threading: string} The results.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function forMessage(InboundMessage $message): array {
 		$header = $this->receivingServerHeader(message: $message);
@@ -106,11 +116,11 @@ class AuthenticationVerdict {
 	 *
 	 * @return boolean True when at least one is `fail`.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function hasFailure(array $results): bool {
 		foreach ($results as $result) {
-			if (AuthenticationResult::isFailure(value: $result) === true) {
+			if ((new AuthenticationResult())->isFailure(value: $result) === true) {
 				return true;
 			}
 		}
@@ -119,32 +129,13 @@ class AuthenticationVerdict {
 	}//end hasFailure()
 
 	/**
-	 * The results with nothing known about them, for a message we cannot read.
-	 *
-	 * Published rather than assembled at each call site, because the one thing
-	 * every caller must not do is invent a `pass`.
-	 *
-	 * @return array{spf: string, dkim: string, dmarc: string, threading: string} The results.
-	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
-	 */
-	public static function unknown(): array {
-		return [
-			'spf' => AuthenticationResult::UNAVAILABLE,
-			'dkim' => AuthenticationResult::UNAVAILABLE,
-			'dmarc' => AuthenticationResult::UNAVAILABLE,
-			'threading' => AuthenticationResult::UNAVAILABLE,
-		];
-	}//end unknown()
-
-	/**
 	 * The topmost `Authentication-Results` value, which is the receiving one.
 	 *
 	 * @param InboundMessage $message The message.
 	 *
 	 * @return string The header value, or '' when there is none.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function receivingServerHeader(InboundMessage $message): string {
 		$value = $message->header(name: self::HEADER);
@@ -167,7 +158,7 @@ class AuthenticationVerdict {
 	 *
 	 * @return string One of the {@see AuthenticationResult} values.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private function methodResult(string $header, string $method): string {
 		if (trim($header) === '') {
@@ -181,6 +172,6 @@ class AuthenticationVerdict {
 			return AuthenticationResult::UNAVAILABLE;
 		}
 
-		return AuthenticationResult::fromToken(raw: $matches[1]);
+		return (new AuthenticationResult())->fromToken(raw: $matches[1]);
 	}//end methodResult()
 }//end class

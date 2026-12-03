@@ -24,6 +24,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import {
 	captureStorageState,
+	provisioningContext,
 	STORAGE_STATE,
 	storageStatePath,
 } from '../helpers/auth.ts'
@@ -36,6 +37,7 @@ import {
 	showObject,
 } from '../helpers/fixtures.ts'
 import { dismissSupportDialog } from '../helpers/nav.ts'
+import { occRunQueuedJobs } from '../helpers/occ.ts'
 import {
 	// WHY THESE TESTS USED TO SKIP ON EVERY RUN, diagnosed by #2480 and kept here
 	// because the reason was not what the skip said. The old guards waited for a
@@ -73,6 +75,68 @@ const PLAIN_USER = process.env.E2E_USER_NAME || 'e2euser'
 /** Its password. */
 const PLAIN_PASS = process.env.E2E_USER_PASS || 'e2e-user-pass'
 
+/**
+ * Its display name, as `ci-seed.sh` creates the account. The work queue names
+ * whose work a covered case is by the account's name, so a row reads
+ * "For E2E Ordinary User, until Dec 17"; the uid is accepted too.
+ */
+const PLAIN_USER_DISPLAY = process.env.E2E_USER_DISPLAY_NAME || 'E2E Ordinary User'
+
+/** The absentee as a covered row may name them: display name or uid. */
+const PLAIN_USER_SHOWN = `(?:${[PLAIN_USER_DISPLAY, PLAIN_USER].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
+
+/**
+ * The staff group. The substitution schema lets a member of it register a
+ * substitution (register.d/62-handler-vervanging.json, decision 25 Nov 2026),
+ * so the ordinary account is made a handler for this file and taken out again
+ * in afterAll. It stays out of every admin group: the coordinator refusals
+ * below still hold for it.
+ */
+const STAFF_GROUP = 'dossiq-medewerkers'
+
+/** Basic-auth admin context for the group membership; provisioning wants no session. */
+let provisioning: APIRequestContext | undefined
+/** Whether this file added the ordinary account to the staff group. */
+let addedStaffMembership = false
+
+/**
+ * The groups an account holds, over OCS provisioning.
+ *
+ * @param admin An administrator context.
+ * @param uid   The account.
+ */
+async function groupsOf(admin: APIRequestContext, uid: string): Promise<string[]> {
+	const res = await admin.get(
+		`/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`,
+		{ headers: { 'OCS-APIRequest': 'true' } },
+	)
+	const body: any = await res.json().catch(() => ({}))
+	const groups = body?.ocs?.data?.groups
+	return Array.isArray(groups) ? groups.map(String) : []
+}
+
+/**
+ * Add or remove an account's membership of a group, over OCS provisioning.
+ *
+ * @param admin  An administrator context.
+ * @param uid    The account.
+ * @param gid    The group.
+ * @param member True to add, false to remove.
+ */
+async function setMembership(admin: APIRequestContext, uid: string, gid: string, member: boolean): Promise<void> {
+	const url = `/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`
+	const headers = { 'OCS-APIRequest': 'true' }
+	// A DELETE carries its group in the query: not every stack parses a body on it.
+	const res = member
+		? await admin.post(url, { headers, form: { groupid: gid } })
+		: await admin.delete(`${url}&groupid=${encodeURIComponent(gid)}`, { headers })
+	const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+	expect(
+		[100, 200],
+		`${member ? 'adding' : 'removing'} ${uid} ${member ? 'to' : 'from'} ${gid} answered OCS ${status}`,
+	).toContain(status)
+}
+
 /** Admin request context, for seeding and for the coordinator probes. */
 let api: APIRequestContext
 /** Its CSRF request-token. Every dossiq POST below is CSRF-protected. */
@@ -102,6 +166,8 @@ const seededObjects: Array<[string, string]> = []
 
 const IN_SCOPE_CASE = `${RUN_PREFIX} in-scope bezwaar`
 const OUT_OF_SCOPE_CASE = `${RUN_PREFIX} out-of-scope vergunning`
+/** A case of the waarnemer's own, beside the work they cover. */
+const OWN_CASE = `${RUN_PREFIX} waarnemer own case`
 
 /** The two capacity-stamped actions seeded onto the in-scope case. */
 const STAMPED_EARLIER = 'case-updated'
@@ -115,6 +181,27 @@ const STAMPED_LATER = 'task-completed'
  */
 function isoDay(days: number): string {
 	return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
+}
+
+/**
+ * The in-app notifications standing for the context's user about one object,
+ * by subject.
+ *
+ * @param ctx The signed-in request context of the recipient.
+ * @param objectId The object the notification is about.
+ * @return The subjects, in the order Nextcloud lists them.
+ */
+async function notificationSubjectsAbout(ctx: APIRequestContext, objectId: string): Promise<string[]> {
+	const res = await ctx.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	if (!res.ok()) {
+		return []
+	}
+	const rows = (await res.json().catch(() => ({})))?.ocs?.data ?? []
+	return rows
+		.filter((row: { object_id?: string }) => String(row?.object_id ?? '') === objectId)
+		.map((row: { subject?: string }) => String(row?.subject ?? ''))
 }
 
 /**
@@ -246,9 +333,19 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			'the seeding session must be the coordinator, or nothing below is seeded as one',
 		).toBe(ADMIN_USER)
 
+		// The ordinary account is a handler here: a member of the staff group,
+		// never of admin. `ci-seed.sh` owns the account itself; only the
+		// membership is added, over basic auth, and removed in afterAll.
+		provisioning = await provisioningContext(playwright, String(baseURL))
+		const held = await groupsOf(provisioning, PLAIN_USER)
+		expect(held, `${PLAIN_USER} must be an ordinary account; ci-seed.sh refuses one in admin`).not.toContain('admin')
+		if (held.includes(STAFF_GROUP) === false) {
+			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, true)
+			addedStaffMembership = true
+		}
+
 		// The ordinary account's own session. `captureStorageState` logs it in
-		// through the web form; nothing here provisions it, because `ci-seed.sh`
-		// owns the account and provisioning is password-confirmation protected.
+		// through the web form.
 		const plainState = storageStatePath(PLAIN_USER)
 		await captureStorageState(browser, {
 			baseURL: String(baseURL),
@@ -362,6 +459,10 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		for (const [schema, id] of seededObjects) {
 			await deleteObject(api, token, schema, id).catch(() => {})
 		}
+		if (provisioning !== undefined && addedStaffMembership === true) {
+			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, false).catch(() => undefined)
+		}
+		await provisioning?.dispose()
 		await api?.dispose()
 		await plainApi?.dispose()
 	})
@@ -563,6 +664,19 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			String(stored?.createdBy ?? ''),
 			'createdBy = the handler who registered it, not the coordinator path',
 		).toBe(PLAIN_USER)
+
+		// AND the waarnemer is told, about THIS registration and naming whom
+		// they cover. OpenRegister dispatches the schema's
+		// `substitutionRegisteredForSubstitute` rule after the response (a
+		// deferred job when deferral is on), so the queued job for this row is
+		// run now rather than waiting on the instance's cron.
+		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await expect
+			.poll(async () => (await notificationSubjectsAbout(api, id)).join(' | '), {
+				message: `the waarnemer (${ADMIN_USER}) must be notified of this registration`,
+				timeout: 60_000,
+			})
+			.toMatch(new RegExp(`waarnemer (for|voor) ${PLAIN_USER}`))
 	})
 
 	/**
@@ -677,6 +791,21 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 				+ 'parties named on the row',
 		).toBe(ADMIN_USER)
 		expect(String(stored?.status ?? '')).toBe('active')
+
+		// AND the absentee is told who covers their work (the scenario's "both
+		// Jan and Marieke notified"; the waarnemer's half is the rule the
+		// handler test above proves). OpenRegister's
+		// `substitutionRegisteredForAbsentee` rule reaches the absentee through
+		// RegisteredOnBehalfRecipients only when someone else registered the
+		// cover, and its subject names the waarnemer. The queued dispatch job
+		// for this row is run now rather than waiting on the instance's cron.
+		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await expect
+			.poll(async () => (await notificationSubjectsAbout(plainApi, id)).join(' | '), {
+				message: `the absentee (${PLAIN_USER}) must be notified of a registration a coordinator made for them`,
+				timeout: 60_000,
+			})
+			.toMatch(new RegExp(`${deputy} (neemt je werk waar|stands in for you)`))
 	})
 
 	/**
@@ -725,15 +854,19 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			`the reassignment PREVIEW must be denied to a non-coordinator; body was ${await preview.text()}`,
 		).toBe(403)
 
+		// The execute half. Since #2832 a bulk reassignment is executed by
+		// releasing the caseload into the shared bulk job, with a written
+		// reason; `/reassignments/execute` is gone and answers 404 to anyone,
+		// which a refusal check must not mistake for a 403.
 		const execute = await postDossiq(
 			plainApi,
 			plainToken,
-			'/reassignments/execute',
-			{ fromUser: PLAIN_USER, toUser: ADMIN_USER },
+			'/substitutions/release-caseload',
+			{ fromUser: PLAIN_USER, toUser: ADMIN_USER, justification: 'e2e: a non-coordinator tries to move work' },
 		)
 		expect(
 			execute.status(),
-			`the reassignment EXECUTE must be denied to a non-coordinator; body was ${await execute.text()}`,
+			`the reassignment EXECUTE (release-caseload) must be denied to a non-coordinator; body was ${await execute.text()}`,
 		).toBe(403)
 
 		// Denied, and nothing moved: an execute that refused after writing would
@@ -813,87 +946,94 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 	})
 
 	/**
-	 * The scenario this file could not cite until the call site existed.
-	 *
-	 * It used to click a `substituted-toggle` inside an `if` that stood down
-	 * when the toggle was absent, which it always was: `fetchSubstitutedWork()`
-	 * had no caller, every helper in `src/utils/substitutionHelpers.js` was
-	 * imported by nothing, and neither My work surface mentioned substitution.
-	 * So the `if` could only take its empty branch and the two assertions left
-	 * — a button and the absence of a 500 — were satisfied by a build that
-	 * routed no substituted work at all. The scenario carried an `@e2e exclude`
-	 * saying exactly that.
-	 *
-	 * What is asserted now is the requirement: the absentee's in-scope case is
-	 * ON this reader's My work, carrying a marker that names the absentee, and
-	 * hiding substituted work removes it. The signed-in account is the
-	 * waarnemer of the scope-limited substitution seeded in `beforeAll`
-	 * (`PLAIN_USER` covered by `ADMIN_USER`), so nothing here needs its own
-	 * fixture and nothing here writes one.
-	 *
-	 * MUTATION-CHECKED, because "a test that cannot fail" is what this file is
-	 * the rewrite of: dropping `this.loadSubstitutedWork()` from
-	 * `MyWorkCards.vue` reds the marker assertion below and the three vitest
-	 * cases in `tests/vitest/substitutedWorkOnMyWork.spec.js` that cover the
-	 * same three claims off a stubbed resolver.
+	 * Substituted work reaches the waarnemer through the personal work queue
+	 * (`/my-queue`), the one place it is listed (Ruben, 20 Oct): its covered-work
+	 * source puts the absentee's in-scope case there, marked "For <absentee>,
+	 * until <last day>" (the spec's "Voor Jan, tot" and the cover's last day;
+	 * dossiq#7653 sends `coveredForName` and `coveredUntil`, nextcloud-vue#2613
+	 * draws them). The SubstitutedWork card and the My work toggle are gone. The signed-in account is the waarnemer of the scope-limited
+	 * substitution seeded in `beforeAll` (`PLAIN_USER` covered by
+	 * `ADMIN_USER`), so nothing here needs its own fixture.
 	 */
 	// @e2e openspec/specs/handler-vervanging-waarneming/spec.md#waarnemer-sees-substituted-work-in-my-work
-	test('the absentee in-scope case is on the waarnemer My work, marked and hideable', async ({
+	test('the absentee in-scope case is in the waarnemer queue, marked with whose it is and until when', async ({
 		page,
 	}) => {
-		await page.goto('/index.php/apps/dossiq/my-work')
+		await page.goto('/index.php/apps/dossiq/my-queue')
 		await dismissSupportDialog(page)
-		// The My Work route renders no page heading (measured on a CI runner
-		// 2026-08-04) — assert the view by a control it does render.
-		await expect(page.getByRole('button', { name: 'Urgency' })).toBeVisible({
-			timeout: 15000,
-		})
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 
-		const group = page.getByTestId('substituted-work')
+		// The seeded case itself, by the title `beforeAll` gave it.
+		const row = page.locator('li', { hasText: IN_SCOPE_CASE }).first()
 		await expect(
-			group,
-			'an active substitution routes the absentee open work here, so the group must render',
+			row,
+			'an active substitution routes the absentee open work into the queue',
 		).toBeVisible({ timeout: 30_000 })
 
-		// The seeded case itself, by the title `beforeAll` gave it: a group
-		// that rendered empty would pass a bare visibility check.
+		// The marker NAMES the absentee, not just any colleague, and the last day
+		// of the cover: the seeded substitution ends isoDay(14), so the mark's
+		// date carries that day of the month (the month name follows the
+		// reader's locale; the year only outside the current one).
+		const lastDay = String(Number(isoDay(14).slice(8, 10)))
 		await expect(
-			group.getByText(IN_SCOPE_CASE, { exact: false }),
-			'the case assigned to the absentee must be listed',
-		).toBeVisible({ timeout: 30_000 })
-
-		// The marker NAMES the absentee. `not.toBe('')` would pass on any
-		// marker at all, including one naming the wrong colleague.
-		const marker = group.getByTestId('substituted-marker').first()
-		await expect(marker).toBeVisible()
-		await expect(
-			marker,
-			`the marker must name ${PLAIN_USER}, whose work this is`,
-		).toContainText(PLAIN_USER)
+			row,
+			`the row must say whose work it is (${PLAIN_USER}) and until when (day ${lastDay})`,
+		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\D*\\b${lastDay}\\b`))
 
 		// And a case OUTSIDE the substitution scope must not have come with it.
-		await expect(
-			group.getByText(OUT_OF_SCOPE_CASE, { exact: false }),
-		).toHaveCount(0)
+		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
+	})
 
-		await page.getByTestId('substituted-toggle').click()
+	/**
+	 * The rest of the scenario, on Assigned to me (board DqAssignedToMe): the
+	 * waarnemer's own case stays exactly where it was, the covered case is
+	 * added beside it with whose it is and until when, and the stand-in chip
+	 * shows and hides the covered work ("filterable (show/hide substituted
+	 * work)"). The view opens WITH the chip, so removing it is the hide.
+	 */
+	// @e2e openspec/specs/handler-vervanging-waarneming/spec.md#waarnemer-sees-substituted-work-in-my-work
+	test('Assigned to me keeps the waarnemer own case and adds the covered one, which the stand-in chip shows and hides', async ({
+		page,
+	}) => {
+		const own = await createObject(api, token, 'case', {
+			title: OWN_CASE,
+			identifier: `${RUN_PREFIX}-own`,
+			caseType: inScopeTypeId,
+			assignee: ADMIN_USER,
+			priority: 'normal',
+			intakeChannel: 'manual',
+		})
+		seededObjects.unshift(['case', objectId(own)])
+
+		await page.goto('/index.php/apps/dossiq/cases?savedView=default:my-work')
+		await dismissSupportDialog(page)
+		const ownCase = page.getByText(OWN_CASE, { exact: false })
+		const covered = page.getByText(IN_SCOPE_CASE, { exact: false })
+		const chip = page.getByRole('button', { name: 'Remove filter: Including work you cover as stand-in' })
+
+		await expect(chip, 'Assigned to me opens including the covered work').toBeVisible({ timeout: 30_000 })
+		await expect(ownCase, 'the waarnemer own case is there').toBeVisible({ timeout: 30_000 })
+		await expect(covered, 'the covered case of the absentee is added').toBeVisible()
+		// Marked with whose it is and until when, the cover's last day.
 		await expect(
-			group.getByTestId('substituted-marker'),
-			'hiding substituted work must remove it from the list',
-		).toHaveCount(0)
-		await expect(group.getByText(IN_SCOPE_CASE, { exact: false })).toHaveCount(0)
-		// The toggle survives being used, or hiding is a one-way door.
-		await expect(page.getByTestId('substituted-toggle')).toBeVisible()
+			page.locator('body'),
+			`the covered case says it is ${PLAIN_USER}'s, until the substitution's last day`,
+		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\w+ \\d+`))
+		// Never the case outside the substitution scope.
+		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
+
+		// Hide the covered work: only the waarnemer's own case is left.
+		await chip.click()
+		await expect(covered, 'removing the stand-in chip hides the covered work').toHaveCount(0, { timeout: 30_000 })
+		await expect(ownCase, 'and leaves the waarnemer own case unchanged').toBeVisible()
 	})
 
 	/**
 	 * Both halves of the scope limit, against two seeded case types.
 	 *
-	 * This citation used to sit on the My Work page-load test above, whose
-	 * substituted-work toggle is only touched when it happens to be visible.
-	 * That test cannot fail on a build that routes EVERY case of the absentee
-	 * to the substitute, which is the half the requirement spells "MUST NOT".
+	 * The queue test above cannot fail on a build that routes EVERY case of
+	 * the absentee to the substitute, which is the half the requirement
+	 * spells "MUST NOT".
 	 *
 	 * Asserted on `/api/substitutions/work`, the resolver the view reads, so
 	 * the answer does not depend on a toggle having rendered.
@@ -1002,7 +1142,7 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 	test('coordinator admin exposes a bulk-reassign action with a mandatory preview', async ({
 		page,
 	}) => {
-		await page.goto(`/index.php/apps/dossiq${SubstitutionAdmin}`)
+		await page.goto(`/index.php${SubstitutionAdmin}`)
 		await dismissSupportDialog(page)
 		await expect(
 			page
@@ -1039,7 +1179,7 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 	 * down in precisely the case the test exists for.
 	 */
 	test('coordinator admin renders without a server error', async ({ page }) => {
-		await page.goto(`/index.php/apps/dossiq${SubstitutionAdmin}`)
+		await page.goto(`/index.php${SubstitutionAdmin}`)
 		await dismissSupportDialog(page)
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 		await expect(

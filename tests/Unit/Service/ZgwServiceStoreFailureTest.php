@@ -31,12 +31,15 @@ use OCA\Dossiq\Service\Zgw\ZgwRuleResults;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The generic ZGW handlers sort a store failure into 404, 403 and 503.
@@ -44,8 +47,11 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\ZgwService
  * @covers \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceWrite
+ * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  *
- * @spec openspec/changes/guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+ * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
  */
 final class ZgwServiceStoreFailureTest extends TestCase {
 	/**
@@ -92,11 +98,14 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 			) {
 			}//end __construct()
 
-			public function find(string $id, mixed $register = null, mixed $schema = null): mixed {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				return ($this->find)($id);
 			}//end find()
 
-			public function deleteObject(string $uuid): bool {
+			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
+				$uuid = $deletion->uuid;
 				if ($this->delete !== null) {
 					($this->delete)($uuid);
 				}
@@ -128,9 +137,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 		$mappings->method('getMapping')->willReturn(['sourceRegister' => '5', 'sourceSchema' => '50']);
 
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			static fn (string $zgwApi, string $resource, string $action, array $body): array => ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $body]
-		);
+		));
 
 		$notifications = $this->createMock(NotificatieService::class);
 		$notifications->method('publish')->willReturnCallback(
@@ -180,7 +189,10 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			zgwApi: 'zaken',
 			resource: 'zaken',
-			uuid: 'z-1'
+			uuid: 'z-1',
+			parentZtDraft: null,
+			caseClosed: null,
+			hasForceer: true
 		);
 
 		return [$response->getStatus(), $response->getData()];
@@ -269,7 +281,9 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 
 		$this->assertSame(404, $absent->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
 		$this->assertSame(503, $down->handleShow(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(404, $absent->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
-		$this->assertSame(503, $down->handleUpdate(request: $request, zgwApi: 'zaken', resource: 'zaken', uuid: 'z-1')->getStatus());
+		$absentAnswer = $absent->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(expected: 404, actual: $absentAnswer->getStatus());
+		$downAnswer = $down->handleUpdate($request, 'zaken', 'zaken', 'z-1', false, null, null, true);
+		$this->assertSame(expected: 503, actual: $downAnswer->getStatus());
 	}//end testAShowAndAnUpdateSortTheirReadTheSameWay()
 }//end class

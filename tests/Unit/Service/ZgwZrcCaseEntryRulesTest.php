@@ -27,12 +27,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The ObjectService shape the entry rules call with named arguments.
  */
 interface CaseEntryObjectServiceStub {
-	public function find(string $id, string $register, string $schema): mixed;
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed;
 }//end interface
 
 /**
@@ -141,16 +142,22 @@ class ZgwZrcCaseEntryRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateRefusesAnUnusableZaaktype(): void {
-		$concept = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['caseType' => self::TYPE_URL]);
+		// The request speaks ZGW: the zaaktype is `zaaktype`, and the refusal names that field.
+		$concept = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['zaaktype' => self::TYPE_URL]);
 		$this->assertFalse($concept['valid']);
 		$this->assertSame(400, $concept['status']);
-		$this->assertSame('CaseType is nog in concept.', $concept['detail']);
+		$this->assertSame(expected: 'Zaaktype is nog in concept.', actual: $concept['detail']);
+		$this->assertSame(expected: 'zaaktype', actual: $concept['invalidParams'][0]['name']);
 
-		$failing = $this->buildService(caseType: new \RuntimeException('gone'))->rulesZakenCreate(['caseType' => self::TYPE_URL]);
-		$this->assertSame('De caseType URL is ongeldig.', $failing['detail']);
+		$failing = $this->buildService(caseType: new \RuntimeException('gone'))->rulesZakenCreate(['zaaktype' => self::TYPE_URL]);
+		$this->assertSame(expected: 'De zaaktype URL is ongeldig.', actual: $failing['detail']);
 
-		$notAUrl = $this->buildService(caseType: ['id' => self::TYPE_UUID, 'isDraft' => false])->rulesZakenCreate(['caseType' => 'zaaktype-7']);
-		$this->assertSame('De caseType URL is ongeldig.', $notAUrl['detail']);
+		$notAUrl = $this->buildService(caseType: ['id' => self::TYPE_UUID, 'isDraft' => false])->rulesZakenCreate(['zaaktype' => 'zaaktype-7']);
+		$this->assertSame(expected: 'De zaaktype URL is ongeldig.', actual: $notAUrl['detail']);
+
+		// A body already in the stored names (`caseType`) is still checked.
+		$stored = $this->buildService(caseType: ['id' => self::TYPE_UUID])->rulesZakenCreate(['caseType' => self::TYPE_URL]);
+		$this->assertSame(expected: 'Zaaktype is nog in concept.', actual: $stored['detail']);
 	}//end testCreateRefusesAnUnusableZaaktype()
 
 	/**

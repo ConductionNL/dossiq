@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -39,12 +39,7 @@ use OCA\Dossiq\Service\Email\InboundMessage;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 class AutoReplyFilter implements InboundMailFilter {
 
@@ -65,7 +60,7 @@ class AutoReplyFilter implements InboundMailFilter {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function name(): string {
 		return self::NAME;
@@ -76,7 +71,7 @@ class AutoReplyFilter implements InboundMailFilter {
 	 *
 	 * @return integer The order.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function order(): int {
 		return 30;
@@ -89,34 +84,73 @@ class AutoReplyFilter implements InboundMailFilter {
 	 *
 	 * @return FilterVerdict Reject when it is automatic, pass otherwise.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function decide(InboundMessage $message): FilterVerdict {
+		return $this->autoSubmittedVerdict(message: $message)
+			?? $this->precedenceVerdict(message: $message)
+			?? $this->autoHeaderVerdict(message: $message)
+			?? new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
+	}//end decide()
+
+	/**
+	 * Reject a message that declares it was submitted automatically.
+	 *
+	 * @param InboundMessage $message The message.
+	 *
+	 * @return FilterVerdict|null The rejection, or null when it does not declare so.
+	 */
+	private function autoSubmittedVerdict(InboundMessage $message): FilterVerdict|null {
 		$autoSubmitted = strtolower(trim($message->header(name: 'auto-submitted')));
 		if ($autoSubmitted !== '' && str_starts_with($autoSubmitted, 'no') === false) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The message declares Auto-Submitted: ' . $autoSubmitted . ', so a machine sent it.'
 			);
 		}
 
+		return null;
+	}//end autoSubmittedVerdict()
+
+	/**
+	 * Reject a message that declares a bulk precedence.
+	 *
+	 * @param InboundMessage $message The message.
+	 *
+	 * @return FilterVerdict|null The rejection, or null when it does not declare so.
+	 */
+	private function precedenceVerdict(InboundMessage $message): FilterVerdict|null {
 		$precedence = strtolower(trim($message->header(name: 'precedence')));
 		if (in_array($precedence, self::BULK_PRECEDENCE, true) === true) {
-			return FilterVerdict::reject(
+			return new FilterVerdict(
+				outcome: FilterOutcome::REJECT,
 				filterName: self::NAME,
 				reason: 'The message declares Precedence: ' . $precedence . ', so it is bulk rather than addressed to us.'
 			);
 		}
 
+		return null;
+	}//end precedenceVerdict()
+
+	/**
+	 * Reject a message that carries a header only automatic mail sets.
+	 *
+	 * @param InboundMessage $message The message.
+	 *
+	 * @return FilterVerdict|null The rejection, or null when it carries none.
+	 */
+	private function autoHeaderVerdict(InboundMessage $message): FilterVerdict|null {
 		foreach (['x-autoreply', 'x-autorespond', 'x-auto-response-suppress'] as $header) {
 			if ($message->hasHeader(name: $header) === true) {
-				return FilterVerdict::reject(
+				return new FilterVerdict(
+					outcome: FilterOutcome::REJECT,
 					filterName: self::NAME,
 					reason: 'The message carries ' . $header . ', which only automatic mail sets.'
 				);
 			}
 		}
 
-		return FilterVerdict::pass(filterName: self::NAME);
-	}//end decide()
+		return null;
+	}//end autoHeaderVerdict()
 }//end class

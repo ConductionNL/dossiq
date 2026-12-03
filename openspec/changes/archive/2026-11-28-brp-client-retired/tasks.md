@@ -1,0 +1,8 @@
+# Tasks: brp-client-retired
+
+- [x] Call sites checked: `git grep` for the interface, the three classes and the registrar in `lib/`, `appinfo/` and `src/`, and for `OCA\Dossiq\Service\External\Brp` in integriq, openregister and pipelinq.
+- [x] `PersonRelationReader` and the conflict-of-interest check on it (red first).
+- [x] BRP client classes, registrar, contract fixture and their tests deleted.
+- [x] BRP card message, `ConnectionsDeclarationTest`, the vitest page spec, the e2e page spec and `docs/admin/integrations.md` say what is true now.
+- [x] Live pass: with integriq's `brp-haalcentraal` source in mock mode and `relationFields` true, a worker resolved to 999990019 is refused on a case of applicant 999993653 with the reason `partner`.
+  Live 28 Nov 2026 (own sandbox: NC 34.0.6 + PostgreSQL 16, OR main 4d96808d, integriq development with integriq#4040, this development 826b94a5). Needed integriq#4040 first: seeded sources were never found by slug, and a mock source was still called. Results: `PersonRelationReader::read('999990019')` gives partner 999993653, parents 999991723 and 999992077, child 999994669. `ConflictOfInterestService::checkConflict` gives `{"conflict":true,"reason":"partner"}` for the 999993653 case, `{"conflict":false,"relationCheck":"checked"}` for applicant 999994001, and `not-available / relations-not-enabled` with the setting removed. The worker was resolved to 999990019 by a stub `MedewerkerIdentityResolverInterface`, because dossiq binds no implementation: on an install the check stops at `identiteit_onbepaald` before the relation step (a separate question, see COORDINATOR-QUEUE).

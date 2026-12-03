@@ -6,13 +6,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#requirement-the-bezwaar-case-type-exists-where-the-woo-case-type-does-req-wcs-006
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/bezwaar-beroep-workflow/spec.md#requirement-the-bezwaar-case-type-exists-where-the-woo-case-type-does-req-wcs-006
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use OCA\Dossiq\Tests\Unit\Support\SeedAsReadInDutch;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use PHPUnit\Framework\TestCase;
@@ -33,8 +34,9 @@ class WooBezwaarCaseTypeSeedTest extends TestCase {
 	 */
 	private function seeded(string $schema): array {
 		$dir = dirname(__DIR__, 3) . '/lib/Settings';
-		$base = json_decode((string)file_get_contents($dir . '/dossiq_register.json'), true);
+		$base = SeedAsReadInDutch::resolve(value: json_decode((string)file_get_contents($dir . '/dossiq_register.json'), true));
 		[$merged] = (new RegisterFragmentMerger())->merge(base: $base, fragmentDir: $dir . '/register.d');
+		$merged = SeedAsReadInDutch::resolve(value: $merged);
 
 		return array_values(
 			array_filter(

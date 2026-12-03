@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
+use OCA\Dossiq\Service\Support\ReferencedUuid;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,7 +45,7 @@ use Throwable;
 /**
  * Where a case merge reads and writes.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseMergeStore {
 
@@ -78,6 +79,8 @@ class CaseMergeStore {
 	 * @param string $caseId The case uuid.
 	 *
 	 * @return array<string, mixed>|null The case, or null when it cannot be read.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function readCase(string $caseId): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -101,15 +104,30 @@ class CaseMergeStore {
 	}//end readCase()
 
 	/**
-	 * Write a few fields onto a case.
+	 * Write a few fields onto a case, as the system.
+	 *
+	 * What a merge writes on a case (`mergedInto`, `mergeRelinked`) is
+	 * declared `readOnly` on the case schema: no client may write it, and
+	 * OpenRegister refuses a readOnly change outside a system operation
+	 * ("Cannot modify readOnly properties"). This store is their writer, and
+	 * every value is one CaseMergeService computed, never request data.
 	 *
 	 * @param string               $caseId  The case uuid.
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
 	public function patchCase(string $caseId, array $changes): bool {
-		return $this->patchRow(schemaId: $this->caseSchemaId(), id: $caseId, changes: $changes);
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->registerId();
+		$schemaId = $this->caseSchemaId();
+		if ($objectService === null || $register === '' || $schemaId === '') {
+			return false;
+		}
+
+		return $this->patchedAsSystem(row: [$objectService, $register, $schemaId, $caseId], changes: $changes);
 	}//end patchCase()
 
 	/**
@@ -120,6 +138,8 @@ class CaseMergeStore {
 	 * @param array<string, mixed> $changes  The fields to write.
 	 *
 	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function patchRow(string $schemaId, string $id, array $changes): bool {
 		$objectService = $this->settingsService->getObjectService();
@@ -128,21 +148,78 @@ class CaseMergeStore {
 			return false;
 		}
 
-		try {
-			return $this->patchObjectAsArray(
+		return $this->patched(row: [$objectService, $register, $schemaId, $id], changes: $changes);
+	}//end patchRow()
+
+	/**
+	 * Write the fields onto the row, logging a refused write.
+	 *
+	 * @param array{0: object, 1: string, 2: string, 3: string} $row     The object service, the register id, the schema id and the row uuid.
+	 * @param array<string, mixed>                               $changes The fields to write.
+	 *
+	 * @return bool True when the write landed.
+	 */
+	private function patched(array $row, array $changes): bool {
+		[$objectService, $register, $schemaId, $id] = $row;
+
+		return $this->landed(
+			id: $id,
+			write: fn (): ?array => $this->patchObjectAsArray(
 				objectService: $objectService,
 				register: $register,
 				schema: $schemaId,
 				id: $id,
 				changes: $changes
-			) !== null;
+			)
+		);
+	}//end patched()
+
+	/**
+	 * Write the fields onto the row as a system operation, logging a refused write.
+	 *
+	 * For fields the schema declares readOnly, which OpenRegister refuses
+	 * outside a system operation.
+	 *
+	 * @param array{0: object, 1: string, 2: string, 3: string} $row     The object service, the register id, the schema id and the row uuid.
+	 * @param array<string, mixed>                               $changes The fields to write.
+	 *
+	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
+	 */
+	private function patchedAsSystem(array $row, array $changes): bool {
+		[$objectService, $register, $schemaId, $id] = $row;
+
+		return $this->landed(
+			id: $id,
+			write: fn (): ?array => $this->patchObjectAsSystem(
+				source: [$objectService, $register, $schemaId],
+				id: $id,
+				changes: $changes
+			)
+		);
+	}//end patchedAsSystem()
+
+	/**
+	 * Whether a write landed, logging a refused one.
+	 *
+	 * @param string                       $id    The row uuid, for the log.
+	 * @param callable(): (array|null)     $write The write.
+	 *
+	 * @return bool True when the write answered a stored row.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
+	 */
+	private function landed(string $id, callable $write): bool {
+		try {
+			return $write() !== null;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: a merge write on "' . $id . '" failed: ' . $e->getMessage()
 			);
 			return false;
 		}
-	}//end patchRow()
+	}//end landed()
 
 	/**
 	 * Every row of a schema that points at one case.
@@ -151,6 +228,8 @@ class CaseMergeStore {
 	 * @param array<string, mixed> $filters  The field filter.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function rowsFor(string $schemaId, array $filters): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -178,6 +257,8 @@ class CaseMergeStore {
 	 * @param string $slug The schema slug as the register declares it.
 	 *
 	 * @return string The id, empty when the slug is unknown or unconfigured.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function schemaId(string $slug): string {
 		$configKey = (string)(SchemaSlugMap::SLUG_TO_CONFIG_KEY[$slug] ?? '');
@@ -195,17 +276,11 @@ class CaseMergeStore {
 	 * @param mixed $value The stored reference.
 	 *
 	 * @return string The uuid, empty when there is none.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function referencedId(mixed $value): string {
-		if (is_string($value) === true) {
-			return trim($value);
-		}
-
-		if (is_array($value) === true) {
-			return trim((string)($value['id'] ?? ''));
-		}
-
-		return '';
+		return (new ReferencedUuid())->inReference(value: $value);
 	}//end referencedId()
 
 	/**

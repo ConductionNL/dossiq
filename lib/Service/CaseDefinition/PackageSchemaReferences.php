@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDefinition;
 
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
@@ -179,11 +180,25 @@ class PackageSchemaReferences {
 	 * Whether the app is installed, under its id or a former one: a renamed
 	 * fleet app keeps answering to its old id until the rename lands there.
 	 *
+	 * THIS APP IS ALWAYS THERE. On a fresh `occ app:enable` Nextcloud runs
+	 * the <install> repair steps before it writes the app's
+	 * `installed_version`, so the app manager answers "not installed" for the
+	 * very app whose code is running. A seed naming one of this app's own
+	 * schemas (lhs-matrix's `lhsMatrixCell`) was then refused as "dossiq is not
+	 * installed" on every first enable and only landed on the next repair run
+	 * (found live 30 Nov 2026, packages/lhs-matrix).
+	 *
 	 * @param string $app The app id the package names.
 	 *
-	 * @return boolean True when installed.
+	 * @return boolean True when installed, or when it is this app.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function isInstalled(string $app): bool {
+		if ($app === AppIdentity::APP_ID) {
+			return true;
+		}
+
 		return FleetAppId::isInstalled(appManager: $this->appManager, canonical: $app);
 	}//end isInstalled()
 

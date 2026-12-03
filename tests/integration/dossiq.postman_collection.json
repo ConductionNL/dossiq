@@ -64,6 +64,22 @@
 		{
 			"key": "noAuthBase",
 			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "apiKeyValue",
+			"value": ""
+		},
+		{
+			"key": "apiKeyConsumerId",
+			"value": ""
+		},
+		{
+			"key": "crudCaseIdentifier",
+			"value": ""
+		},
+		{
+			"key": "crudCaseStatus",
+			"value": ""
 		}
 	],
 	"auth": {
@@ -164,21 +180,63 @@
 									"const body = pm.response.json();",
 									"const results = body.results || [];",
 									"pm.expect(results.length, 'at least one workflow template seeded in dev').to.be.above(0);",
-									"let chosen = null;",
-									"for (const t of results) {",
-									"  const trans = t.transitions || [];",
-									"  if (trans.length >= 2 && trans.some(x => (x.guards||[]).length > 0)) { chosen = t; break; }",
-									"}",
-									"if (chosen === null) { chosen = results.find(t => (t.transitions||[]).length >= 1) || results[0]; }",
-									"const trans = chosen.transitions || [];",
-									"pm.expect(trans.length, 'chosen template has transitions').to.be.above(0);",
-									"const start = trans.find(x => (x.guards||[]).length === 0) || trans[0];",
-									"const guarded = trans.find(x => (x.guards||[]).length > 0) || trans[trans.length - 1];",
-									"pm.collectionVariables.set('caseTypeId', String(chosen.caseType));",
-									"pm.collectionVariables.set('startStatusId', String(start.fromStatus));",
-									"pm.collectionVariables.set('startTransitionId', String(start.id));",
-									"pm.collectionVariables.set('midStatusId', String(guarded.fromStatus));",
-									"pm.collectionVariables.set('guardTransitionId', String(guarded.id));"
+									"// A case type that sets requiresSpecialCategory refuses a case without a",
+									"// gdprClassification (422 special-category-required). The seeds below carry",
+									"// none, so pick a template whose case type does not ask for one.",
+									"const auth = 'Basic ' + btoa(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass'));",
+									"pm.sendRequest({",
+									"  url: pm.variables.get('baseUrl') + '/index.php/apps/openregister/api/objects/' + pm.variables.get('register') + '/caseType?_limit=500',",
+									"  method: 'GET',",
+									"  header: { 'OCS-APIRequest': 'true', Authorization: auth },",
+									"}, (err, res) => {",
+									"  pm.test('Setup: case types retrieved (200)', () => pm.expect(err).to.equal(null) && pm.expect(res.code).to.equal(200));",
+									"  const types = (res && res.code === 200) ? (res.json().results || []) : [];",
+									"  const asksSpecial = new Set(types.filter(t => t.requiresSpecialCategory === true).map(t => String(t.id)));",
+									"  // The engine offers only the ACTIVE template of a case type's default route",
+									"  // (WorkflowTemplateLoader::getActiveTemplate); a draft or a variant route",
+									"  // template's transitions are never offered on a plain new case.",
+									"  const live = results.filter(t => t.isActive === true && t.isDraft !== true && (t.variant === undefined || t.variant === null || t.variant === 'regulier'));",
+									"  const usable = live.filter(t => asksSpecial.has(String(t.caseType)) === false);",
+									"  // OpenRegister's lifecycle starts a new case in its case type's first",
+									"  // status and refuses any other status on create, so the seeds carry none",
+									"  // and the template must offer a move out of that first status.",
+									"  pm.sendRequest({",
+									"    url: pm.variables.get('baseUrl') + '/index.php/apps/openregister/api/objects/' + pm.variables.get('register') + '/statusType?_limit=2000',",
+									"    method: 'GET',",
+									"    header: { 'OCS-APIRequest': 'true', Authorization: auth },",
+									"  }, (err2, res2) => {",
+									"    const statuses = (res2 && res2.code === 200) ? (res2.json().results || []) : [];",
+									"    const first = {};",
+									"    for (const s of statuses) {",
+									"      const k = String(s.caseType);",
+									"      if (first[k] === undefined || Number(s.order || 0) < Number(first[k].order || 0)) { first[k] = s; }",
+									"    }",
+									"    const initialOf = t => (first[String(t.caseType)] ? String(first[String(t.caseType)].id) : '');",
+									"    const startsAtInitial = usable.filter(t => (t.transitions || []).some(x => String(x.fromStatus) === initialOf(t)));",
+									"    pm.test('Setup: an active default-route template moves out of its case type\\'s first status', () => pm.expect(startsAtInitial.length, 'templates that start where the lifecycle starts a new case').to.be.above(0));",
+									"    pickTemplate(startsAtInitial.length > 0 ? startsAtInitial : (usable.length > 0 ? usable : results), initialOf);",
+									"  });",
+									"});",
+									"",
+									"function pickTemplate(results, initialOf) {",
+									"  let chosen = null;",
+									"  for (const t of results) {",
+									"    const trans = t.transitions || [];",
+									"    if (trans.length >= 2 && trans.some(x => (x.guards||[]).length > 0)) { chosen = t; break; }",
+									"  }",
+									"  if (chosen === null) { chosen = results.find(t => (t.transitions||[]).length >= 1) || results[0]; }",
+									"  const trans = chosen.transitions || [];",
+									"  pm.expect(trans.length, 'chosen template has transitions').to.be.above(0);",
+									"  const initial = initialOf(chosen);",
+									"  const fromInitial = trans.filter(x => String(x.fromStatus) === initial);",
+									"  const start = fromInitial.find(x => (x.guards||[]).length === 0) || fromInitial[0] || trans.find(x => (x.guards||[]).length === 0) || trans[0];",
+									"  const guarded = fromInitial.find(x => (x.guards||[]).length > 0) || trans.find(x => (x.guards||[]).length > 0) || trans[trans.length - 1];",
+									"  pm.collectionVariables.set('caseTypeId', String(chosen.caseType));",
+									"  pm.collectionVariables.set('startStatusId', String(start.fromStatus));",
+									"  pm.collectionVariables.set('startTransitionId', String(start.id));",
+									"  pm.collectionVariables.set('midStatusId', String(guarded.fromStatus));",
+									"  pm.collectionVariables.set('guardTransitionId', String(guarded.id));",
+									"}"
 								],
 								"type": "text/javascript"
 							}
@@ -208,7 +266,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/113?_limit=50",
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/workflowTemplate?_limit=50",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -219,7 +277,7 @@
 								"api",
 								"objects",
 								"{{register}}",
-								"113"
+								"workflowTemplate"
 							],
 							"query": [
 								{
@@ -231,7 +289,7 @@
 					}
 				},
 				{
-					"name": "Seed fresh case (at workflow start status)",
+					"name": "Seed fresh case (starts in its case type's first status)",
 					"event": [
 						{
 							"listen": "test",
@@ -276,7 +334,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"NEWMAN fresh case\",\n  \"description\": \"transition-engine happy path\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"status\": \"{{startStatusId}}\",\n  \"priority\": \"normal\"\n}"
+							"raw": "{\n  \"title\": \"NEWMAN fresh case\",\n  \"description\": \"transition-engine happy path\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"priority\": \"normal\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{caseSchema}}",
@@ -296,7 +354,7 @@
 					}
 				},
 				{
-					"name": "Seed guard case (at guarded-transition status, missing required field)",
+					"name": "Seed guard case (missing required field)",
 					"event": [
 						{
 							"listen": "test",
@@ -341,7 +399,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"NEWMAN guard case\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"status\": \"{{midStatusId}}\",\n  \"priority\": \"normal\"\n}"
+							"raw": "{\n  \"title\": \"NEWMAN guard case\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"priority\": \"normal\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{caseSchema}}",
@@ -812,7 +870,10 @@
 									"const id = b.id || (b['@self'] && b['@self'].id);",
 									"pm.test('returns an id', () => pm.expect(id).to.be.a('string').and.not.empty);",
 									"pm.test('persists the title', () => pm.expect(b.title).to.eql('NEWMAN crud case'));",
-									"pm.collectionVariables.set('crudCaseId', id);"
+									"pm.collectionVariables.set('crudCaseId', id);",
+									"// A PUT replaces the whole object: it must carry the generated identifier and the status back.",
+									"pm.collectionVariables.set('crudCaseIdentifier', String(b.identifier || ''));",
+									"pm.collectionVariables.set('crudCaseStatus', String(b.status || ''));"
 								],
 								"type": "text/javascript"
 							}
@@ -847,7 +908,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"NEWMAN crud case\",\n  \"description\": \"crud lifecycle\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"status\": \"{{startStatusId}}\",\n  \"priority\": \"normal\"\n}"
+							"raw": "{\n  \"title\": \"NEWMAN crud case\",\n  \"description\": \"crud lifecycle\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"priority\": \"normal\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{caseSchema}}",
@@ -967,7 +1028,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"NEWMAN crud case\",\n  \"description\": \"updated by newman\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"status\": \"{{startStatusId}}\",\n  \"priority\": \"high\"\n}"
+							"raw": "{\n  \"title\": \"NEWMAN crud case\",\n  \"description\": \"updated by newman\",\n  \"caseType\": \"{{caseTypeId}}\",\n  \"status\": \"{{crudCaseStatus}}\",\n  \"priority\": \"high\",\n  \"identifier\": \"{{crudCaseIdentifier}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/{{caseSchema}}/{{crudCaseId}}",
@@ -1058,13 +1119,17 @@
 					}
 				},
 				{
-					"name": "delete case (cleanup: 200/204)",
+					"name": "delete case (archival: 403 SCHEMA_ARCHIVAL_IMMUTABLE)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('case deleted (200 or 204)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"// Cases are archival (cases-are-archival-no-delete): the case schema declares",
+									"// x-openregister-archival, so OpenRegister refuses a user delete and the row",
+									"// expires through its retention. The refusal is the contract.",
+									"pm.test('case delete refused (403)', () => pm.response.to.have.status(403));",
+									"pm.test('refusal names the archival rule', () => pm.expect(pm.response.json().error).to.eql('SCHEMA_ARCHIVAL_IMMUTABLE'));"
 								],
 								"type": "text/javascript"
 							}
@@ -1493,6 +1558,1169 @@
 			]
 		},
 		{
+			"name": "5. Public API access with an API key",
+			"item": [
+				{
+					"name": "create API-key consumer (setup: 201, captures id)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// A fresh key per run, so a leftover consumer from an aborted run never matches.",
+									"pm.collectionVariables.set('apiKeyValue', 'newman-' + pm.variables.replaceIn('{{$guid}}'));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.test('consumer has an id', () => pm.expect(b.id).to.not.be.undefined);",
+									"pm.collectionVariables.set('apiKeyConsumerId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"newman-api-key-consumer\",\n  \"description\": \"Newman: API-key caller scoped to zaken.lezen only.\",\n  \"authorizationType\": \"apiKey\",\n  \"authorizationConfiguration\": {\n    \"apiKey\": \"{{apiKeyValue}}\",\n    \"scopes\": [\n      {\n        \"component\": \"zrc\",\n        \"scopes\": [\n          \"zaken.lezen\"\n        ]\n      }\n    ]\n  },\n  \"userId\": \"{{adminUser}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/consumers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"consumers"
+							]
+						}
+					}
+				},
+				{
+					"name": "zaken list with API key (happy: 200, key in scope zaken.lezen)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Cookie isolation: run against {{noAuthBase}} with a cleared jar, so the only",
+									"// credential the request carries is the API key.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.request.url.toString(), function () {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK with an API key whose applicatie grants zaken.lezen', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Api-Key",
+								"value": "{{apiKeyValue}}"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/dossiq/api/zgw/zaken/v1/zaken",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"zgw",
+								"zaken",
+								"v1",
+								"zaken"
+							]
+						}
+					}
+				},
+				{
+					"name": "zaaktypen list with API key (authz: 403, out of scope)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Cookie isolation: run against {{noAuthBase}} with a cleared jar, so the only",
+									"// credential the request carries is the API key.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.request.url.toString(), function () {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403 Forbidden: the key is known but its applicatie does not grant catalogi.lezen', () => pm.response.to.have.status(403));",
+									"pm.test('the key is not echoed', () => pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get('apiKeyValue')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Api-Key",
+								"value": "{{apiKeyValue}}"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/dossiq/api/zgw/catalogi/v1/zaaktypen",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"zgw",
+								"catalogi",
+								"v1",
+								"zaaktypen"
+							]
+						}
+					}
+				},
+				{
+					"name": "zaken list with unknown API key (authz: 401)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Cookie isolation: run against {{noAuthBase}} with a cleared jar, so the only",
+									"// credential the request carries is the API key.",
+									"const jar = pm.cookies.jar();",
+									"jar.clear(pm.request.url.toString(), function () {});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('401 Unauthorized for a key no consumer holds', () => pm.response.to.have.status(401));",
+									"pm.test('the key is not echoed', () => pm.expect(pm.response.text()).to.not.include('newman-unknown-key'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Api-Key",
+								"value": "newman-unknown-key"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/dossiq/api/zgw/zaken/v1/zaken",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"zgw",
+								"zaken",
+								"v1",
+								"zaken"
+							]
+						}
+					}
+				},
+				{
+					"name": "delete API-key consumer (cleanup: 200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('consumer removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/consumers/{{apiKeyConsumerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"consumers",
+								"{{apiKeyConsumerId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Decision through a document vendor: compose",
+			"description": "decision-templates-render-through-a-vendor 2.5 (REQ-BG-VENDOR-01, scenario 'A decision renders through SmartDocuments'). Needs filinq and integriq installed. Seeds an integriq SmartDocuments source in mock mode, a filinq template with a vendorTemplateId, a case type whose decision 'toekenning' renders that template on vendor:smartdocuments, and a case of it; composing the beschikking answers 201 with a PENDING composition that names integriq's job (a vendor renders asynchronously). Folder 7 reads the settled document after integriq's status sweep ran: run both through tests/integration/vendor-decision.sh, which force-executes the sweep in between. run-newman.sh leaves both folders out.",
+			"item": [
+				{
+					"name": "Seed integriq SmartDocuments source (mock mode)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('source created (201/200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json();",
+									"pm.expect(b.id, 'source id').to.be.a('string');",
+									"pm.environment.set('vendorSourceId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/integriq/source",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"integriq",
+								"source"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"SmartDocuments (Newman mock)\",\n \"slug\": \"smartdocuments\",\n \"type\": \"documentGeneration\",\n \"isEnabled\": true,\n \"configuration\": {\n  \"providerId\": \"smartdocuments\",\n  \"mockMode\": true\n }\n}"
+						}
+					}
+				},
+				{
+					"name": "filinq lists vendor:smartdocuments as an engine",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('engines 200', () => pm.response.to.have.status(200));",
+									"const ids = (pm.response.json().results || []).map(e => e.id);",
+									"pm.test('filinq and vendor:smartdocuments offered', () => { pm.expect(ids).to.include('filinq'); pm.expect(ids).to.include('vendor:smartdocuments'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/filinq/api/templates/engines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"filinq",
+								"api",
+								"templates",
+								"engines"
+							]
+						}
+					}
+				},
+				{
+					"name": "Seed filinq template with a vendorTemplateId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('template created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.environment.set('vendorTemplateId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/filinq/template",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"filinq",
+								"template"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"Newman beschikking via SmartDocuments\",\n \"content\": \"<p>{{ case.title }}</p>\",\n \"namespace\": \"dossiq\",\n \"vendorTemplateId\": \"SD-BESCHIKKING-1\",\n \"status\": \"published\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Seed case type: toekenning renders on vendor:smartdocuments",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('case type created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const b = pm.response.json();",
+									"pm.test('decision names the vendor engine', () => pm.expect(b.decisionDocuments.toekenning.engine).to.eql('vendor:smartdocuments'));",
+									"pm.environment.set('vendorCaseTypeId', b.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/caseType",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"title\": \"Newman vendor-render case type\",\n \"isDraft\": false,\n \"decisionDocuments\": {\"toekenning\": {\"template\": \"{{vendorTemplateId}}\", \"engine\": \"vendor:smartdocuments\"}}\n}"
+						}
+					}
+				},
+				{
+					"name": "Seed case of that type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('case created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.environment.set('vendorCaseId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"title\": \"Newman vendor-render case\",\n \"caseType\": \"{{vendorCaseTypeId}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Compose the beschikking: pending on the vendor's job",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('beschikking composed (201)', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"const c = b.compositeContent || {};",
+									"pm.test('composition is pending on vendor:smartdocuments', () => { pm.expect(c.engine).to.eql('vendor:smartdocuments'); pm.expect(c.status).to.eql('pending'); });",
+									"pm.test('composition names the vendor job and holds no document yet', () => { pm.expect(c.vendorJobId).to.be.a('string').and.not.empty; pm.expect(c.fileId === undefined || c.fileId === null).to.eql(true); });",
+									"pm.test('rendered from the case type template', () => pm.expect(b.templateId).to.eql(pm.environment.get('vendorTemplateId')));",
+									"pm.environment.set('vendorDecisionId', b.id);",
+									"pm.environment.set('vendorJobId', c.vendorJobId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/beschikkingen",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"beschikkingen"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"caseId\": \"{{vendorCaseId}}\",\n \"templateId\": \"{{vendorTemplateId}}\"\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Decision through a document vendor: settled",
+			"description": "Runs after folder 6 and integriq's DocumentGenerationStatusJob (vendor-decision.sh force-executes it): the mock SmartDocuments job is rendered, filinq files the document and announces it, and the beschikking that waited on the job now holds the filed document and its checksum. Needs dossiq's background service account set (the settled render is written as it, decision 242). Then deletes what folder 6 seeded.",
+			"item": [
+				{
+					"name": "The beschikking holds the vendor's filed document",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('beschikking readable', () => pm.response.to.have.status(200));",
+									"const c = pm.response.json().compositeContent || {};",
+									"pm.test('same vendor job', () => pm.expect(c.vendorJobId).to.eql(pm.environment.get('vendorJobId')));",
+									"pm.test('composition generated with a filed document', () => { pm.expect(c.status).to.eql('generated'); pm.expect(String(c.fileId)).to.match(/^[0-9]+$/); });",
+									"pm.test('checksum of the filed bytes', () => pm.expect(c.checksumSha256).to.match(/^[0-9a-f]{64}$/));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/dossiq/api/beschikkingen/{{vendorDecisionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"beschikkingen",
+								"{{vendorDecisionId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "filinq's generatedDocument for that job is generated",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('entries readable', () => pm.response.to.have.status(200));",
+									"const rows = pm.response.json().results || [];",
+									"const row = rows.find(r => r.vendorJobId === pm.environment.get('vendorJobId'));",
+									"pm.test('entry generated on vendor:smartdocuments for the case', () => { pm.expect(row).to.be.an('object'); pm.expect(row.status).to.eql('generated'); pm.expect(row.engine).to.eql('vendor:smartdocuments'); pm.expect(row.caseId).to.eql(pm.environment.get('vendorCaseId')); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/filinq/generatedDocument?vendorJobId={{vendorJobId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"filinq",
+								"generatedDocument"
+							],
+							"query": [
+								{
+									"key": "vendorJobId",
+									"value": "{{vendorJobId}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Teardown: delete the beschikking",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/beschikking/{{vendorDecisionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"beschikking",
+								"{{vendorDecisionId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Teardown: delete the case",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// 403: cases are archival and are never deleted by a user (SCHEMA_ARCHIVAL_IMMUTABLE), as in folder 9.",
+									"pm.test('deleted, gone or archival (200/204/403/404)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 403, 404]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/case/{{vendorCaseId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"case",
+								"{{vendorCaseId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Teardown: delete the case type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// 422: a published case type is never deleted (case-type-published); it is deprecated instead.",
+									"pm.test('deleted, gone or published (200/204/404/422)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404, 422]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/caseType/{{vendorCaseTypeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"dossiq",
+								"caseType",
+								"{{vendorCaseTypeId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Teardown: delete the template",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/filinq/template/{{vendorTemplateId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"filinq",
+								"template",
+								"{{vendorTemplateId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Teardown: delete the source",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted or gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/integriq/source/{{vendorSourceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"integriq",
+								"source",
+								"{{vendorSourceId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
 			"name": "9. Teardown",
 			"item": [
 				{
@@ -1502,7 +2730,8 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('cleanup fresh case (200/204/404)', () => pm.expect(pm.response.code).to.be.oneOf([200,204,404]));"
+									"// 403: cases are archival and are never deleted by a user (SCHEMA_ARCHIVAL_IMMUTABLE).",
+									"pm.test('cleanup fresh case (200/204/403/404)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 403, 404]));"
 								],
 								"type": "text/javascript"
 							}
@@ -1556,7 +2785,8 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('cleanup guard case (200/204/404)', () => pm.expect(pm.response.code).to.be.oneOf([200,204,404]));"
+									"// 403: cases are archival and are never deleted by a user (SCHEMA_ARCHIVAL_IMMUTABLE).",
+									"pm.test('cleanup guard case (200/204/403/404)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 403, 404]));"
 								],
 								"type": "text/javascript"
 							}

@@ -92,7 +92,9 @@ const SETTINGS_PAGES: Array<{ name: string; route: string; addBtn: string }> = [
 	{
 		name: 'Map layers',
 		route: '/settings/wms-layers',
-		addBtn: 'Add WMS/WFS Layer',
+		// The index page's own create control, named after the schema
+		// (wmsLayer, titled "Map Layer").
+		addBtn: 'Add Map Layer',
 	},
 	// 'Workflow definitions' (/settings/workflow-definitions) lost its settings
 	// ENTRY, for the same reason Approval routes did above: a workflow is a flow

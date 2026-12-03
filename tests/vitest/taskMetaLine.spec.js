@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 /**
- * The line after the crumbs on the task page (DqTaak): "bij zaak 2026-0074,
+ * The line after the crumbs on the task page (DqTask): "bij zaak 2026-0074,
  * deadline vandaag".
  *
  * @spec openspec/specs/task-management/spec.md
@@ -57,5 +57,19 @@ describe('taskMetaLine', () => {
 				now: NOW,
 			}),
 		).toBe('on case 2026-0074')
+	})
+
+	it('reads a null case number and a missing argument as unknown', () => {
+		expect(taskMetaLine({ caseNumber: null, now: NOW })).toBe('')
+		expect(taskMetaLine({ caseNumber: 74, dueAt: '2026-10-06', now: NOW })).toBe(
+			'on case 74, deadline yesterday',
+		)
+		expect(taskMetaLine()).toBe('')
+	})
+
+	it('draws the deadline unless finished is exactly true', () => {
+		expect(
+			taskMetaLine({ dueAt: '2026-10-07', finished: 'yes', now: NOW }),
+		).toBe('deadline today')
 	})
 })

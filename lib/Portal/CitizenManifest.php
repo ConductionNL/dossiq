@@ -35,14 +35,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
-use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use OCA\Dossiq\Kernel\Contracts\CitizenManifestInterface;
+use OCA\Dossiq\Woo\WooRequestIntake;
 
 /**
  * The resident's collections and actions, as declared data.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
  */
-class CitizenManifest {
+class CitizenManifest implements CitizenManifestInterface {
 
 	/**
 	 * The row action that answers a question of `vragenAanU`.
@@ -50,6 +51,29 @@ class CitizenManifest {
 	 * @var string
 	 */
 	public const ANSWER_ACTION = 'beantwoordVraag';
+
+	/**
+	 * The icon of the Woo request's start tile: board zuiddrecht/MyOverview's
+	 * "Woo-verzoek indienen" (a page with a pen), a path on the 24 grid.
+	 */
+	private const WOO_TILE_ICON = 'M8,12H16V14H8V12M10,20H6V4H13V9H18V12.1L20,10.1V8L14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H10V20'
+		.'M8,18H12.1L13,17.1V16H8V18'
+		.'M20.2,13C20.3,13 20.5,13.1 20.6,13.2L21.9,14.5C22.1,14.7 22.1,15.1 21.9,15.3L20.9,16.3L18.8,14.2L19.8,13.2C19.9,13.1 20,13 20.2,13'
+		.'M20.2,16.9L14.1,23H12V20.9L18.1,14.8L20.2,16.9Z';
+
+	/**
+	 * The pay action a case type names as its `portalFee.payAction`.
+	 *
+	 * @var string
+	 */
+	public const PAY_FEE_ACTION = 'payFee';
+
+	/**
+	 * The action portaliq's return page reads a fee's live payment state through.
+	 *
+	 * @var string
+	 */
+	public const FEE_STATUS_ACTION = 'feeStatus';
 
 	/**
 	 * The case field holding the branch number a company filed under.
@@ -82,19 +106,14 @@ class CitizenManifest {
 	public const PROPOSABLE_CASE_FIELDS = ['title', 'description'];
 
 	/**
-	 * The field the requester's files travel under (portaliq row-action-carries-files).
+	 * The case field holding the day the case's decision was sent (CaseRemedy::SENT_FIELD).
 	 */
-	public const ANSWER_FILES_FIELD = 'bijlagen';
+	public const DECISION_SENT_FIELD = 'decisionSentOn';
 
 	/**
-	 * At most this many files with one answer.
+	 * The days after the decision was sent that a bezwaar stays open (Awb 6:7).
 	 */
-	public const ANSWER_FILES_MAX = 5;
-
-	/**
-	 * At most this many bytes per file (10 MiB).
-	 */
-	public const ANSWER_FILES_MAX_BYTES = 10485760;
+	public const OBJECTION_WINDOW_DAYS = 42;
 
 	/**
 	 * Constructor.
@@ -104,11 +123,22 @@ class CitizenManifest {
 	 *                                         resolved from the app settings by
 	 *                                         {@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes}. An action
 	 *                                         whose case type is unknown is left out.
+	 * @param string                $caseListIntro The text an organisation shows above Mijn zaken
+	 *                                             (app setting `portal_intro_text`); empty shows none.
+	 * @param array<int, array<string, mixed>> $startCaseTypes The case types a resident may start, each
+	 *                                                       declaring `portalStart`.
+	 * @param array<int, array<string, string>> $jointFilings The joint filings the current case types declare
+	 *                                                        ({@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes::jointFilings()}),
+	 *                                                        one create action each.
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function __construct(
 		private readonly array $caseTypes = [],
+		private readonly string $caseListIntro = '',
+		private readonly array $startCaseTypes = [],
+		private readonly array $jointFilings = [],
 	) {
 	}//end __construct()
 
@@ -116,6 +146,22 @@ class CitizenManifest {
 	 * What a Woo request asks, in the order the steps ask it. `collectionId`
 	 * is not here: only the dossier variant carries it, and it is hidden.
 	 */
+	/**
+	 * Where each Woo answer lands on the case: the subject and the question
+	 * are the case's title and description, the rest is the request as sent.
+	 */
+	private const WOO_FIELD_MAP = [
+		'onderwerp' => 'title',
+		'omschrijving' => 'description',
+		'periodeVan' => 'wooRequest.periodeVan',
+		'periodeTot' => 'wooRequest.periodeTot',
+		'documentSoorten' => 'wooRequest.documentSoorten',
+		'toelichting' => 'wooRequest.toelichting',
+		'verzoekerNaam' => 'wooRequest.verzoekerNaam',
+		'verzoekerEmail' => 'wooRequest.verzoekerEmail',
+		'verzoekerType' => 'wooRequest.verzoekerType',
+	];
+
 	private const WOO_FIELDS = [
 		'onderwerp',
 		'omschrijving',
@@ -162,7 +208,7 @@ class CitizenManifest {
 
 	/**
 	 * Where the two multiple-choice fields get their options. The values are
-	 * the ones `WooRequestForm` accepts and the case keeps; the labels are
+	 * the ones `DisclosureRequestForm` accepts and the case keeps; the labels are
 	 * what the resident reads.
 	 */
 	private const WOO_OPTIONS = [
@@ -186,23 +232,18 @@ class CitizenManifest {
 	];
 
 	/**
-	 * The four steps of the request (site-woo-request-in-steps D1). Every
+	 * The three steps of the request, as the portal boards draw them. Every
 	 * field of `WOO_FIELDS` sits in exactly one of them, which is what
 	 * portaliq requires to keep a step at all, and the last one reviews the
-	 * answers instead of asking for more.
+	 * answers instead of asking for more. The first step asks the request
+	 * itself, the period and the kinds of document included.
 	 */
 	private const WOO_STEPS = [
 		[
 			'id' => 'vraag',
-			'title' => 'Uw vraag',
-			'description' => 'Vertel ons waar uw vraag over gaat.',
-			'fields' => ['onderwerp', 'omschrijving'],
-		],
-		[
-			'id' => 'periode',
-			'title' => 'Periode en documenten',
-			'description' => 'Hoe preciezer uw vraag, hoe sneller u antwoord krijgt.',
-			'fields' => ['periodeVan', 'periodeTot', 'documentSoorten', 'toelichting'],
+			'title' => 'Uw verzoek',
+			'description' => 'Vertel ons welke informatie u zoekt. Hoe preciezer uw vraag, hoe sneller u antwoord krijgt.',
+			'fields' => ['onderwerp', 'omschrijving', 'periodeVan', 'periodeTot', 'documentSoorten', 'toelichting'],
 		],
 		[
 			'id' => 'gegevens',
@@ -240,55 +281,82 @@ class CitizenManifest {
 	 * @return array<int, array<string, mixed>> The collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/portal-messages-name-their-inbox-fields/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
-	 * @spec openspec/changes/portal-case-page-withdraws/specs/portal-contribution/spec.md#requirement-req-portal-022-mijn-zaken-must-show-the-status-in-words
-	 * @spec openspec/changes/portal-case-list-declarations/specs/portal-contribution/spec.md#requirement-the-case-list-says-what-is-a-case-and-when-it-is-closed-req-portal-010
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-005-an-inbox-collection-must-name-the-fields-that-carry-its-message
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-022-mijn-zaken-must-show-the-status-in-words
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-list-says-what-is-a-case-and-when-it-is-closed-req-portal-010
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
 	public function collections(): array {
 		return [
 			$this->caseCollection(),
 			$this->questionsCollection(),
-			[
-				'id' => 'berichten',
-				'kind' => 'inbox',
-				// A letter from the organisation to the applicant also goes to
-				// their government message box. Portaliq holds no BSN, so it
-				// asks this method for the recipient per message (dossiq#3192).
-				'messageBox' => ['recipientProvider' => 'messageBoxRecipient'],
-				'register' => PortalContributionProvider::REGISTER,
-				'schema' => 'portaalBericht',
-				'scopeField' => 'recipientRef',
-				'label' => 'Berichten',
-				'listable' => true,
-				'minTrust' => 'low',
-				...PortalContributionProvider::CITIZEN_INBOX,
-				// A reply carries the case of the message it answers, so the
-				// resident never types a case number (PortalConversation).
-				'reply' => (new PortalConversation())->inboxReply(),
-			],
-			[
-				'id' => 'verzoeken',
-				'register' => PortalContributionProvider::REGISTER,
-				'schema' => 'portaalVerzoek',
-				'scopeField' => 'submitterRef',
-				'label' => 'Mijn verzoeken',
-				'listable' => true,
-				'minTrust' => 'low',
-				'fields' => [
-					'kind',
-					'category',
-					'subject',
-					'rationale',
-					'reference',
-					'status',
-					'submittedAt',
-					'deadline',
-					'withinTerm',
-				],
-			],
+			$this->messagesCollection(),
+			$this->requestsCollection(),
 			$this->permitCollection(),
+			(new SharedCaseCollection())->declaration(),
+			// The cases and requests per theme page (portal-parking-theme-collections).
+			...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
 		];
 	}//end collections()
+
+	/**
+	 * The resident's inbox: the organisation's letters, which also go to
+	 * their government message box, and the replies they send.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function messagesCollection(): array {
+		return [
+			'id' => 'berichten',
+			'kind' => 'inbox',
+			// A letter from the organisation to the applicant also goes to
+			// their government message box. Portaliq holds no BSN, so it
+			// asks this method for the recipient per message (dossiq#3192).
+			'messageBox' => ['recipientProvider' => 'messageBoxRecipient'],
+			'register' => PortalContributionProvider::REGISTER,
+			'schema' => 'portaalBericht',
+			'scopeField' => 'recipientRef',
+			'label' => 'Berichten',
+			'listable' => true,
+			'minTrust' => 'low',
+			...PortalContributionProvider::CITIZEN_INBOX,
+			// A reply carries the case of the message it answers, so the
+			// resident never types a case number (PortalConversation).
+			'reply' => (new PortalConversation())->inboxReply(),
+		];
+	}//end messagesCollection()
+
+	/**
+	 * The requests the resident submitted.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function requestsCollection(): array {
+		return [
+			'id' => 'verzoeken',
+			'register' => PortalContributionProvider::REGISTER,
+			'schema' => 'portaalVerzoek',
+			'scopeField' => 'submitterRef',
+			'label' => 'Mijn verzoeken',
+			'listable' => true,
+			'minTrust' => 'low',
+			'fields' => [
+				'kind',
+				'category',
+				'subject',
+				'rationale',
+				'reference',
+				'status',
+				'submittedAt',
+				'deadline',
+				'withinTerm',
+			],
+		];
+	}//end requestsCollection()
 
 	/**
 	 * The permits a resident holds, as portaliq's products on the theme page.
@@ -302,7 +370,7 @@ class CitizenManifest {
 	 *
 	 * @return array<string, mixed> The collection.
 	 *
-	 * @spec openspec/changes/portal-permits-as-held-products/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function permitCollection(): array {
 		return [
@@ -314,19 +382,31 @@ class CitizenManifest {
 			'listable' => true,
 			'minTrust' => 'low',
 			'kind' => 'products',
-			'theme' => 'parkeren',
-			'fields' => ['title', 'kind', 'theme', 'validFrom', 'validUntil', 'status', 'kenteken', 'adres'],
+			'theme' => PortalThemes::PARKING,
+			'fields' => ['title', 'kind', 'theme', 'validFrom', 'validUntil', 'status', 'kenteken', 'adres', 'bezoekersurenOver'],
 			'titleField' => 'title',
 			'validFromField' => 'validFrom',
 			'validUntilField' => 'validUntil',
-			'metaFields' => ['kenteken', 'adres', 'validFrom'],
+			'metaFields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom'],
 			'fieldConfigs' => [
-				'kenteken' => ['label' => 'Kenteken'],
-				'adres' => ['label' => 'Adres'],
+				// The plate is stored without dashes; portaliq writes it with
+				// them (GZ-482-K), as board ThemeOverview does.
+				'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
+				// The address stands in the meta line without a label, as
+				// board ThemeOverview writes it: an empty label says so,
+				// otherwise portaliq writes the schema's title before it.
+				'adres' => ['label' => ''],
+				'bezoekersurenOver' => ['label' => 'Bezoekersuren over', 'template' => 'Nog {value} bezoekersuren over'],
 				'validFrom' => ['label' => 'Ingegaan op'],
 				'validUntil' => ['label' => 'Geldig tot en met'],
 			],
 			'countLabel' => ['singular' => 'vergunning', 'plural' => 'vergunningen'],
+			// What one permit's page shows under its title (PortalPages
+			// mijnVergunning): the facts a resident asks about.
+			'detail' => [
+				'layout' => 'card',
+				'fields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom', 'validUntil'],
+			],
 			'defaultFilters' => ['status' => 'active'],
 			'rowActions' => [self::PERMIT_PLATE_ACTION],
 		];
@@ -339,7 +419,7 @@ class CitizenManifest {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/portal-permits-as-held-products/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function permitPlateAction(): array {
 		return [
@@ -349,7 +429,7 @@ class CitizenManifest {
 			'endpoint' => '/index.php/apps/dossiq/api/portal/vergunning/kenteken',
 			'method' => 'POST',
 			'rowField' => 'permitId',
-			'theme' => 'parkeren',
+			'theme' => PortalThemes::PARKING,
 			'when' => ['field' => 'kind', 'op' => 'eq', 'value' => 'parkeren-bewoner'],
 			'minTrust' => 'low',
 			'fields' => ['permitId', 'nieuwKenteken'],
@@ -375,6 +455,7 @@ class CitizenManifest {
 	 * @return array<string, mixed> The collection.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
+	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t01
 	 */
 	private function questionsCollection(): array {
 		return [
@@ -395,18 +476,46 @@ class CitizenManifest {
 			'minTrust' => 'low',
 			'fields' => [
 				'case',
+				// The case's name for the task's case line, copied onto the
+				// row because the portal cannot follow `case` to it.
+				'caseTitle',
+				// The case's number, for the theme page's task line.
+				'caseIdentifier',
 				'summary',
 				'missingItems',
 				'hersteltermijn',
 				'state',
 				'requestedAt',
+				// Aanvulling or verduidelijking: the task type a case type's
+				// `portalStatusActions` names as the `target` of a `task`
+				// button (portal-case-page-status-button).
+				'kind',
+				// What the answering button says (Betalen, Ondertekenen);
+				// empty keeps the task card's own label.
+				'actionLabel',
+				// What a payment request asks, in euros, for the theme
+				// page's task line ("€ 38,50").
+				'amountDue',
 			],
+			// HOW A TASK READS WHEREVER THE PORTAL LISTS IT, the theme page
+			// included: the summary as its title, its case under it. The
+			// overview block says the same; a theme collection narrowed
+			// from this one carries no block, only these.
+			'titleFields' => ['summary'],
+			'subtitleFields' => ['caseTitle'],
+			// The day the request asks the answer by: the banner on the
+			// case page names it (portal-case-page-status-button).
+			'dueField' => 'hersteltermijn',
 			// Answered and withdrawn requests are not tasks. Presentation
 			// only (portaliq "Manifest UI configuration is
 			// presentation-only"), which is enough: every row is the
 			// resident's own, so an answered one showing is untidy rather
 			// than a leak.
 			'defaultFilters' => ['state' => 'open'],
+			// THE CASE THE REQUEST BELONGS TO (portal-case-page-next-step
+			// REQ-PCN-001): the portal's case page lists the open requests
+			// whose `case` holds the case's id above its status steps.
+			'caseField' => 'case',
 			// THE ANSWER GOES ON THE ROW IT ANSWERS (woo-dossier-shared-with-the-requester
 			// REQ-WDS-001). portaliq proves the row is the resident's before it
 			// forwards, and offers the action only on an open request.
@@ -425,6 +534,7 @@ class CitizenManifest {
 	 * @return array<int, array<string, mixed>> The actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function actions(): array {
 		$conversation = new PortalConversation();
@@ -444,12 +554,91 @@ class CitizenManifest {
 			$this->startWooVerzoekAlgemeenAction(),
 			$this->permitPlateAction(),
 			$this->answerQuestionAction(),
+			$this->payFeeAction(),
+			$this->feeStatusAction(),
+			// What a resident can start from the portal, per case type that
+			// declares `portalStart` (portal-parking-theme-collections).
+			...(new PortalStarts())->actions(caseTypes: $this->startCaseTypes, filing: $this->residentCaseFiling()),
 		];
+
+		// One start point per case type that declares a joint filing.
+		$joint = new JointFilingAction();
+		foreach ($this->jointFilings as $filing) {
+			$actions[] = $joint->declaration(filing: $filing, base: $this->residentCaseFiling());
+		}
 
 		// A filing whose case type is unknown on this instance is not offered:
 		// every send would be refused for the missing case type.
 		return array_values(array_filter($actions, static fn (?array $action): bool => $action !== null));
 	}//end actions()
+
+	/**
+	 * "Pay {amount} now": the pay action a case type names as its
+	 * `portalFee.payAction` (portal-fee-pay-action D1).
+	 *
+	 * Portaliq calls it itself after a form with a fee is sent, with the
+	 * body it builds on its server (`reference`, `amount`, `currency`,
+	 * `description`, `returnUrl`); the browser cannot set the amount.
+	 * Dossiq raises the fee in shillinq on the resident's own case and
+	 * answers with the checkout. No theme: it is not something a resident
+	 * starts from a page.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-pays-the-fee-of-the-case-they-filed-through-dossiqs-pay-action-req-pfp-001
+	 */
+	private function payFeeAction(): array {
+		return [
+			'id' => self::PAY_FEE_ACTION,
+			'label' => 'Betalen',
+			'audiences' => ['citizen', 'client'],
+			'endpoint' => '/index.php/apps/dossiq/api/portal/fee/pay',
+			'method' => 'POST',
+			'minTrust' => 'substantial',
+			'fields' => ['reference', 'amount', 'currency', 'description', 'returnUrl'],
+			'requiredFields' => ['reference', 'amount'],
+			'fieldConfigs' => [
+				'reference' => ['visible' => false],
+				'amount' => ['visible' => false],
+				'currency' => ['visible' => false],
+				'description' => ['visible' => false],
+				'returnUrl' => ['visible' => false],
+			],
+			'submitLabel' => 'Betalen',
+		];
+	}//end payFeeAction()
+
+	/**
+	 * The live payment state of the resident's own case, for the page the
+	 * payer returns to after the checkout (coordinator 29 Nov 2026, option c).
+	 *
+	 * Portaliq's status asks it with the reference it showed; dossiq reads
+	 * the state from shillinq live through `CasePaymentReader::stateOf()`,
+	 * so "paid" shows without waiting for the hourly projection. Same
+	 * audiences and trust as `payFee`. No theme, no visible field: it is
+	 * not something a resident starts.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-portal-reads-the-live-payment-state-of-the-residents-own-case-req-pfp-002
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-1
+	 */
+	private function feeStatusAction(): array {
+		return [
+			'id' => self::FEE_STATUS_ACTION,
+			'label' => 'Betaalstatus',
+			'audiences' => ['citizen', 'client'],
+			'endpoint' => '/index.php/apps/dossiq/api/portal/fee/status',
+			'method' => 'POST',
+			'minTrust' => 'substantial',
+			'fields' => ['reference'],
+			'requiredFields' => ['reference'],
+			'fieldConfigs' => [
+				'reference' => ['visible' => false],
+			],
+			'submitLabel' => 'Betaalstatus',
+		];
+	}//end feeStatusAction()
 
 	/**
 	 * The requester answers a question of `vragenAanU` (woo-dossier-shared-with-the-requester REQ-WDS-001).
@@ -462,7 +651,7 @@ class CitizenManifest {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/woo-dossier-shared-with-the-requester/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-requester-answers-a-question-from-mijn-zaken-and-the-answer-lands-on-the-open-request-req-wds-001
 	 */
 	private function answerQuestionAction(): array {
 		return [
@@ -510,7 +699,7 @@ class CitizenManifest {
 		// THE DOSSIER GOES IN THE FIRST STEP, hidden. Portaliq gathers every
 		// whitelisted field that no step names into a loose step of its own
 		// ("more", with no title), so leaving `collectionId` out gave the
-		// dossier variant a titleless fourth step holding one invisible field.
+		// dossier variant a titleless extra step holding one invisible field.
 		// Measured through portaliq's own resolvers.
 		$steps = self::WOO_STEPS;
 		$steps[0]['fields'] = array_merge(['collectionId'], $steps[0]['fields']);
@@ -562,22 +751,38 @@ class CitizenManifest {
 	 * @return array<string, mixed> The action.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-without-a-dossier-req-sws-002
-	 * @spec openspec/changes/site-resident-portal-design/specs/portal-contribution/spec.md#requirement-dossiq-offers-its-start-points-to-the-signed-out-home-req-srpd-006
-	 * @spec openspec/changes/site-woo-request-in-steps/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-without-a-dossier-req-sws-002
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-dossiq-offers-its-start-points-to-the-signed-out-home-req-srpd-006
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-without-a-dossier-req-sws-002
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-dossiq-offers-its-start-points-to-the-signed-out-home-req-srpd-006
 	 */
 	private function startWooVerzoekAlgemeenAction(): array {
 		return [
 			'id' => 'startWooVerzoekAlgemeen',
 			'label' => 'Informatie opvragen (Woo-verzoek)',
+			// The icon its tile draws under "Wat kan ik regelen", as board
+			// MyOverview draws "Woo-verzoek indienen" (a page with a pen).
+			'iconPath' => self::WOO_TILE_ICON,
 			// The sentence the home tile reads. The mockup's "binnen vijf
 			// werkdagen belt een medewerker u" is a service promise dossiq
 			// cannot know holds for an instance, so an editor adds that on the
 			// page instead.
 			'summary' => 'Vraag documenten van de gemeente op. Dit kan dankzij de Wet open overheid (Woo).',
 			'audiences' => ['citizen', 'client'],
-			'endpoint' => '/index.php/apps/dossiq/api/portal/woo-verzoek',
-			'method' => 'POST',
+			// A plain create, so the half-filled request is a draft of the case
+			// itself (decision 180, Ruben's a1). What the endpoint did on top of
+			// the write is the case type's own intake now (`portalIntake` on
+			// the Woo case type, CaseTypeIntakeListener), and the answers land
+			// where the case keeps them through `fieldMap` (portaliq
+			// create-action-field-map).
+			'type' => 'create',
+			'register' => PortalContributionProvider::REGISTER,
+			'schema' => 'case',
+			'scopeField' => 'portalSubject',
+			// The current version of the Woo case type when the provider found
+			// one, else the seeded first version (woo-request-intake: a request
+			// is filed on the version nothing has superseded).
+			'defaults' => ['caseType' => $this->wooCaseType(), 'intakeChannel' => 'website'],
+			'fieldMap' => self::WOO_FIELD_MAP,
 			'minTrust' => 'low',
 			'fields' => self::WOO_FIELDS,
 			'requiredFields' => ['onderwerp'],
@@ -590,6 +795,22 @@ class CitizenManifest {
 			'successMessage' => 'Uw Woo-verzoek is ontvangen. U vindt het onder Mijn zaken.',
 		];
 	}//end startWooVerzoekAlgemeenAction()
+
+	/**
+	 * The case type a Woo request without a dossier opens: the current version the provider resolved, else the seeded one.
+	 *
+	 * @return string The case type uuid.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-request-is-filed-on-the-current-version-of-the-case-type
+	 */
+	private function wooCaseType(): string {
+		$resolved = trim((string)($this->caseTypes['startWooVerzoekAlgemeen'] ?? ''));
+		if ($resolved === '') {
+			return WooRequestIntake::CASE_TYPE_ID;
+		}
+
+		return $resolved;
+	}//end wooCaseType()
 	/**
 	 * The one update a resident may make on their own case.
 	 *
@@ -646,138 +867,8 @@ class CitizenManifest {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-says-who-must-act-req-srpd-002
 	 */
 	public function caseCollection(): array {
-		return array_merge($this->caseDetailKeys(), $this->caseListKeys());
+		return (new CitizenCaseCollection(caseListIntro: $this->caseListIntro))->declaration();
 	}//end caseCollection()
-
-	/**
-	 * What the case collection projects and what its detail shows.
-	 *
-	 * @return array<string, mixed> The keys.
-	 */
-	private function caseDetailKeys(): array {
-		return [
-			'id' => 'mijnZaken',
-			'register' => PortalContributionProvider::REGISTER,
-			'schema' => 'case',
-			'scopeField' => 'portalSubject',
-			'label' => 'Mijn zaken',
-			'listable' => true,
-			'minTrust' => 'low',
-			// The branch and the party ride along for portaliq's branch and
-			// mandate filters only: they are not on CITIZEN_CASE_FIELDS, so the
-			// acknowledgement never quotes them.
-			'fields' => array_merge(PortalContributionProvider::CITIZEN_CASE_FIELDS, [self::BRANCH_FIELD, self::PARTY_FIELD]),
-			// WHAT THE RESIDENT READS, labelled and typed. Without these
-			// portaliq falls back to every projected field as plain text
-			// under its key, uuids included (dossiq#3143). `caseType` and
-			// `status` stay in the projection because the portal tells
-			// cases and statuses apart by them; they are simply not shown.
-			'columns' => PortalContributionProvider::CITIZEN_CASE_COLUMNS,
-			'detail' => [
-				'layout' => 'card',
-				'fields' => PortalContributionProvider::CITIZEN_CASE_DETAIL_FIELDS,
-				// A question about THIS case, started from its detail.
-				'actions' => [PortalConversation::ASK_ACTION],
-			],
-			'fieldConfigs' => PortalContributionProvider::CITIZEN_CASE_DETAIL_LABELS,
-			// The case detail carries what has happened on it. The
-			// contract names the method rather than embedding the
-			// entries, because the manifest is built once per subject
-			// and a timeline is read once per case.
-			'timeline' => [
-				'label' => 'Wat er is gebeurd',
-				'provider' => 'caseTimeline',
-			],
-			// The documents the organisation publishes on the case, the
-			// decision first. The method answers per case, and dossiq
-			// decides what a resident may see (dossiq#3205).
-			'documents' => [
-				'label' => 'Documenten',
-				'provider' => 'caseDocuments',
-			],
-			// The messages about the case, both ways, newest first. Read per
-			// case like the timeline, and only the resident's own.
-			'messages' => (new PortalConversation())->caseMessagesBlock(),
-			// WHERE THE CASE STANDS, in the public steps of its own case
-			// type. The method answers per case, as the timeline does
-			// (site-resident-portal-design D3).
-			'steps' => [
-				'label' => 'Waar staat uw aanvraag?',
-				'provider' => 'caseSteps',
-			],
-			// WHO IS AT TURN AND BY WHEN, on the case card. Portaliq reads
-			// one field for the turn (`turnField`) and one for the date
-			// (`dueField`). The WORDS are dossiq's and live here, so a
-			// portal administrator can reword them per site rather than
-			// waiting for a release (contribution-value-labels).
-			'turnField' => 'portalTurn',
-			'dueField' => 'deadline',
-			'valueLabels' => [
-				'portalTurn' => [
-					// The Mijn Zuiddrecht boards' words on the case tag, which the
-					// `yourTurn` key of the overview's cases block draws in the
-					// warning tone (portaliq#1253).
-					'applicant' => 'Wacht op u',
-					'thirdParty' => 'Wij wachten op informatie van een ander',
-					'us' => 'De gemeente is aan zet',
-				],
-			],
-		];
-	}//end caseDetailKeys()
-
-	/**
-	 * How "Mijn zaken" lists a case: what makes it a case, when it is closed,
-	 * which branch filed it, its number and its case type.
-	 *
-	 * @return array<string, mixed> The keys.
-	 */
-	private function caseListKeys(): array {
-		return [
-			// LISTED ON "MY CASES". Portaliq's merged case list keeps only
-			// collections of kind `cases` (PortalCaseListReader), and reads a
-			// row as closed when `closedField` holds a value (false does not
-			// count). `isFinalStatus` is OpenRegister's calculation over the
-			// status type's `isFinal`, so it follows every way a case reaches
-			// a final status. `endDate` did not: a withdrawal from the portal
-			// lands on a final status without an end date, and a resident
-			// read three withdrawn Woo requests under "Lopend" (site-parity,
-			// 2026-10-02). It is on CITIZEN_CASE_FIELDS because portaliq
-			// drops a closed marker the collection does not project.
-			'kind' => 'cases',
-			'closedField' => 'isFinalStatus',
-			// THE PROPOSE FORM ON THE CASE. Portaliq's site finds the
-			// `propose-change` action among the collection's row actions and
-			// shows the resident's proposals beside it.
-			'rowActions' => [self::PROPOSE_ACTION],
-			// THE BRANCH A COMPANY FILED UNDER. A session restricted to one
-			// branch reads only the cases whose `portalBranch` is that branch,
-			// and a case filed before the field existed is hidden from it,
-			// which portaliq calls the safe answer (portal-case-list-declarations D3).
-			'branchField' => self::BRANCH_FIELD,
-			// THE PARTY A CASE BELONGS TO. Portaliq lists, for a session acting
-			// under a mandate, the cases whose `portalParty` is the mandate's
-			// `onBehalfOf` (site-business-and-authorisation D2).
-			'mandateField' => self::PARTY_FIELD,
-			// THE CASE NUMBER, for a session that came in with a case number
-			// instead of an account. Portaliq reads it only for a case type
-			// whose `portalIdentityKind` admits `reference`, and no case type
-			// does until portaliq checks the address against the case (D4).
-			'referenceField' => 'identifier',
-			// THE STATUS IN WORDS ON "MIJN ZAKEN". `status` is a uuid the
-			// portal needs to tell statuses apart; the merged case list
-			// showed it as is. portaliq shows this field instead.
-			'statusLabelField' => StatusPublicLabels::CASE_LABEL_FIELD,
-			// Where the case type of a case lives, so a portal
-			// administrator can hide a case type the portal has no form
-			// for (portaliq operate-show-per-case-type).
-			'caseTypeField' => 'caseType',
-			'caseTypeSource' => [
-				'register' => PortalContributionProvider::REGISTER,
-				'schema' => 'caseType',
-				'labelField' => 'title',
-			],
-		];
-	}//end caseListKeys()
 
 	/**
 	 * Proposing a correction to the case: the resident names a field and the
@@ -791,7 +882,7 @@ class CitizenManifest {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/portal-change-proposals-on-the-case/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function proposeCaseChangeAction(): array {
 		return [
@@ -822,6 +913,7 @@ class CitizenManifest {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-dossiq-offers-its-start-points-to-the-signed-out-home-req-srpd-006
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-bezwaar-objection-filing-within-legal-deadline
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 */
 	private function objectionAction(): ?array {
 		$caseType = trim((string)($this->caseTypes['createBezwaar'] ?? ''));
@@ -838,19 +930,9 @@ class CitizenManifest {
 			'recordField' => 'contestedCase',
 			'label' => 'Bezwaar maken',
 			'summary' => 'Bent u het niet eens met een besluit? Maak binnen zes weken bezwaar.',
-			'audiences' => ['citizen', 'client'],
-			'register' => PortalContributionProvider::REGISTER,
-			'schema' => 'case',
-			// The resident's own cases are scoped by this field, so the new
-			// case is under "Mijn zaken" the moment it exists.
-			'scopeField' => 'portalSubject',
-			'minTrust' => 'low',
-			'fields' => [
-				'title',
-				'description',
-				'attachments',
-				'contestedCase',
-			],
+			// The resident's own cases are scoped by `portalSubject`, so the
+			// new case is under "Mijn zaken" the moment it exists.
+			...$this->residentCaseFiling(),
 			// The case type is not the citizen's to choose. An objection and a
 			// complaint run different statutory clocks, and a form that let the
 			// sender pick would let one arrive dressed as the other.
@@ -858,20 +940,21 @@ class CitizenManifest {
 			// The case is the one on screen, not a box the resident fills in;
 			// the other fields ask in the resident's words.
 			'requiredFields' => ['title', 'description'],
-			'fieldConfigs' => [
-				'contestedCase' => ['visible' => false],
-				'title' => ['label' => 'Waar gaat uw bezwaar over?'],
-				'description' => ['label' => 'Waarom bent u het niet eens met het besluit?', 'size' => 'large'],
-				'attachments' => ['label' => 'Stukken die u meestuurt'],
+			'fieldConfigs' => $this->filingFieldConfigs(
+				title: 'Waar gaat uw bezwaar over?',
+				description: 'Waarom bent u het niet eens met het besluit?'
+			),
+			'crossRefs' => $this->contestedCaseRef(required: true),
+			// On the page of the case it objects to, open from the day after
+			// the decision went out through the six weeks; portaliq computes
+			// the window and fills in the case.
+			'onCase' => [
+				'crossRef' => 'contestedCase',
+				'order' => 10,
+				'window' => ['from' => self::DECISION_SENT_FIELD, 'days' => self::OBJECTION_WINDOW_DAYS],
+				'closedText' => 'De termijn voor bezwaar is voorbij. Neem contact met ons op als u toch bezwaar wilt maken.',
 			],
-			'crossRefs' => [
-				'contestedCase' => [
-					'register' => PortalContributionProvider::REGISTER,
-					'schema' => 'case',
-					'scopeField' => 'portalSubject',
-					'required' => true,
-				],
-			],
+			'successMessage' => 'Uw bezwaar is ontvangen.',
 		];
 	}//end objectionAction()
 
@@ -890,8 +973,9 @@ class CitizenManifest {
 	 *
 	 * @return array<string, mixed>|null The action, or null when no case type is configured.
 	 *
-	 * @spec openspec/changes/case-actions-on-the-case-page/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-klacht-complaint-filing-and-optional-subsidie-aanvragen
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 */
 	private function complaintAction(): ?array {
 		$caseType = trim((string)($this->caseTypes['createKlacht'] ?? ''));
@@ -911,6 +995,38 @@ class CitizenManifest {
 			// know it is true for an instance, so an editor adds it on the
 			// page instead of the app claiming it.
 			'summary' => 'Vertel ons wat er misging.',
+			...$this->residentCaseFiling(),
+			// Stamped server-side, like the objection's.
+			'defaults' => ['caseType' => $caseType, 'intakeChannel' => 'website'],
+			// The case is the one on screen, not a box the resident fills in;
+			// the "Klacht indienen" page leaves it empty.
+			'requiredFields' => ['title', 'description'],
+			'fieldConfigs' => $this->filingFieldConfigs(
+				title: 'Waar gaat uw klacht over?',
+				description: 'Wat ging er mis?'
+			),
+			'crossRefs' => $this->contestedCaseRef(required: false),
+			// On the page of the case it is about, after the bezwaar. The
+			// "Klacht indienen" page keeps the klacht about no case.
+			'onCase' => [
+				'crossRef' => 'contestedCase',
+				'order' => 20,
+			],
+			'successMessage' => 'Uw klacht is ontvangen.',
+		];
+	}//end complaintAction()
+
+	/**
+	 * What a resident's filing that opens a case shares: offered to residents
+	 * and clients, written as a `case` in their own scope at trust `low`, with
+	 * a title, a description, attachments and the case it is about.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
+	 */
+	private function residentCaseFiling(): array {
+		return [
 			'audiences' => ['citizen', 'client'],
 			'register' => PortalContributionProvider::REGISTER,
 			'schema' => 'case',
@@ -922,26 +1038,47 @@ class CitizenManifest {
 				'attachments',
 				'contestedCase',
 			],
-			// Stamped server-side, like the objection's.
-			'defaults' => ['caseType' => $caseType, 'intakeChannel' => 'website'],
-			// The case is the one on screen, not a box the resident fills in;
-			// the "Klacht indienen" page leaves it empty.
-			'requiredFields' => ['title', 'description'],
-			'fieldConfigs' => [
-				'contestedCase' => ['visible' => false],
-				'title' => ['label' => 'Waar gaat uw klacht over?'],
-				'description' => ['label' => 'Wat ging er mis?', 'size' => 'large'],
-				'attachments' => ['label' => 'Stukken die u meestuurt'],
-			],
-			'crossRefs' => [
-				'contestedCase' => [
-					'register' => PortalContributionProvider::REGISTER,
-					'schema' => 'case',
-					'scopeField' => 'portalSubject',
-					'required' => false,
-				],
+		];
+	}//end residentCaseFiling()
+
+	/**
+	 * How a filing's form asks: the case on screen hidden, the title and the
+	 * description in the resident's words, the attachments named.
+	 *
+	 * @param string $title       What the title field asks.
+	 * @param string $description What the description field asks.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
+	 */
+	private function filingFieldConfigs(string $title, string $description): array {
+		return [
+			'contestedCase' => ['visible' => false],
+			'title' => ['label' => $title],
+			'description' => ['label' => $description, 'size' => 'large'],
+			'attachments' => ['label' => 'Stukken die u meestuurt'],
+		];
+	}//end filingFieldConfigs()
+
+	/**
+	 * The guard on the case a filing is about: one of the resident's own cases.
+	 *
+	 * @param bool $required Whether the filing must name a case.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
+	 */
+	private function contestedCaseRef(bool $required): array {
+		return [
+			'contestedCase' => [
+				'register' => PortalContributionProvider::REGISTER,
+				'schema' => 'case',
+				'scopeField' => 'portalSubject',
+				'required' => $required,
 			],
 		];
-	}//end complaintAction()
+	}//end contestedCaseRef()
 
 }//end class

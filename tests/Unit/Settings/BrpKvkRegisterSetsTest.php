@@ -118,6 +118,70 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testEveryPropertyCarriesTitleAndDescription()
 
 	/**
+	 * A KvK company names the company it belongs to, and the party annotation
+	 * points OpenRegister's tree read at that property, so a mandate for a
+	 * group reaches the companies below it (portaliq party tree, REQ-PTV-001).
+	 * Without the edge every group mandate reaches its root alone.
+	 *
+	 * @return void
+	 */
+	public function testKvkCompanyDeclaresItsParentForThePartyTree(): void {
+		$company = $this->fragment['components']['schemas']['kvkCompany'];
+
+		$this->assertSame('kvkCompany', ($company['properties']['parentOrganisation']['$ref'] ?? null));
+		$this->assertSame('uuid', ($company['properties']['parentOrganisation']['format'] ?? null));
+		$this->assertSame(
+			'parentOrganisation',
+			($company['configuration']['x-openregister-party']['parentProperty'] ?? null)
+		);
+		$this->assertGreaterThan(0, (int)($company['configuration']['x-openregister-party']['maxDepth'] ?? 0));
+
+	}//end testKvkCompanyDeclaresItsParentForThePartyTree()
+
+	/**
+	 * A KvK company carries OpenRegister's registered-organisation party
+	 * profile (openregister organisation-register-profile): it declares the
+	 * profile and every profile property under the profile's name and type, so
+	 * the shared organisation page reads the same paths in dossiq and pipelinq.
+	 * None is required, so the change is additive.
+	 *
+	 * @return void
+	 */
+	public function testKvkCompanyCarriesTheRegisteredOrganisationProfile(): void {
+		$company = $this->fragment['components']['schemas']['kvkCompany'];
+
+		$this->assertSame('registered-organisation', ($company['configuration']['x-openregister-party']['profile'] ?? null));
+		$expected = [
+			'legalStatus'          => 'string',
+			'statutoryName'        => 'string',
+			'statutorySeat'        => 'string',
+			'incorporatedOn'       => 'string',
+			'registeredOn'         => 'string',
+			'deregisteredOn'       => 'string',
+			'financialYearEnd'     => 'string',
+			'employees'            => 'integer',
+			'activityCodes'        => 'array',
+			'establishments'       => 'array',
+			'officers'             => 'array',
+			'beneficialOwners'     => 'array',
+			'relatedOrganisations' => 'array',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame($type, ($company['properties'][$name]['type'] ?? null), $name);
+		}
+
+		$officer = $company['properties']['officers']['items']['properties'];
+		$this->assertSame(['name', 'partyRef', 'role', 'authority', 'since', 'until', 'birthDate', 'residence'], array_keys($officer));
+		$this->assertSame('date', $officer['since']['format']);
+		$owner = $company['properties']['beneficialOwners']['items']['properties'];
+		$this->assertArrayHasKey('natureOfInterest', $owner);
+		$this->assertArrayHasKey('interestBand', $owner);
+		$this->assertSame('boolean', $company['properties']['establishments']['items']['properties']['main']['type']);
+		$this->assertSame(['kvkNumber', 'tradeName'], $company['required']);
+
+	}//end testKvkCompanyCarriesTheRegisteredOrganisationProfile()
+
+	/**
 	 * Ten personen-mock personas are seeded, every BSN passes the
 	 * 11-proef (so OR's bsn format can never reject the import), and
 	 * every row carries the fictitious-fixture provenance description.
@@ -142,6 +206,28 @@ class BrpKvkRegisterSetsTest extends TestCase {
 		$this->assertSame($bsns, array_unique($bsns), 'seed BSNs must be unique');
 
 	}//end testSeedPersonsArePinnedMockPersonas()
+
+	/**
+	 * The seeded persons keep the slug brp-<BSN> (coordinator decision
+	 * 29 Nov 2026, option c): the BSNs are fictitious personen-mock test
+	 * numbers and OpenRegister freezes a slug once set, so a reslug would
+	 * duplicate rows on existing installs. The schema description says so.
+	 *
+	 * @spec openspec/changes/contacts-domain/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testSeedSlugsCarryTheFictitiousBsnOnPurpose(): void {
+		foreach ($this->seedRows(schema: 'brpPerson') as $person) {
+			$this->assertSame(expected: 'brp-' . $person['citizenServiceNumber'], actual: $person['@self']['slug']);
+			$this->assertStringContainsString(needle: 'geen echte persoon', haystack: $person['description']);
+		}
+
+		$description = $this->fragment['components']['schemas']['brpPerson']['description'];
+		$this->assertStringContainsString(needle: 'keep the slug brp-<BSN> on purpose', haystack: $description);
+		$this->assertStringContainsString(needle: 'official fictitious test number', haystack: $description);
+
+	}//end testSeedSlugsCarryTheFictitiousBsnOnPurpose()
 
 	/**
 	 * Ten KvK-published fictitious companies are seeded including the

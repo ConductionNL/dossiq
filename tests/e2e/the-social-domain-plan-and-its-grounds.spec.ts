@@ -65,7 +65,12 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		planId = objectId(
@@ -87,19 +92,33 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 			status: 'support-loopt',
 			handlerId: 'bram',
 			supportRequest: 'Vader vraagt om begeleiding',
+			// Both required on every social-domain case (register.d/50-sociaal-domein):
+			// the youth team is the data-driven ground for access, and a case
+			// cannot be saved without its GDPR article 9 block.
+			districtTeam: 'Wijkteam Noord',
+			gdprClassification: {
+				categories: ['gezinssituatie'],
+				justification: 'artikel-9-2-h-avg',
+				retentionTermYears: 20,
+			},
 		})
 	})
 
 	/**
 	 * 🔴 The two new schemas have to exist in the register for any of this.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
 	test('a plan carries two goals and three interventions, one goal with two', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const school = await api.post(`${planUrl(planId)}/goals`, {
@@ -164,13 +183,18 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * A typed provider name is refused by the endpoint, not only by the form.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
 	test('a typed provider name is refused on the wire', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const refused = await api.post(`${planUrl(planId)}/interventions`, {
@@ -188,13 +212,18 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 Overdue is computed against today, on a date this test controls.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-case-plan-holds-interventions-with-a-goal-a-provider-and-dates-req-cpn-01
 	 */
 	test('an intervention past its target date reads as overdue', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const late = await api.post(`${planUrl(planId)}/interventions`, {
@@ -224,13 +253,18 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * A plan whose review date passed says it is due for review.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
+	 * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md#requirement-a-plan-is-reviewed-and-the-review-is-recorded-req-cpn-03
 	 */
 	test('a stale plan says it is stale, and a review clears it', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		expect((await (await api.get(planUrl(planId))).json()).dueForReview).toBe(
@@ -255,13 +289,18 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 No ground, no answer.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
 	 */
 	test('a lookup with no ground is refused, naming what is missing', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const refused = await api.post(
@@ -281,13 +320,18 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	/**
 	 * 🔴 The answer is three fields, and the Jeugdwet case is found at all.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-another-domain-answers-only-that-a-case-exists-req-xdv-01
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-another-domain-answers-only-that-a-case-exists-req-xdv-01
 	 */
 	test('a consulent learns the household is known to Jeugdwet, and nothing else', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		const answered = await api.post(
@@ -321,13 +365,18 @@ test.describe('The family plan, and the ground a cross-domain lookup runs on', (
 	 * OpenRegister dropped the properties this change added, which is the seam
 	 * only a live register can show.
 	 *
-	 * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
+	 * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-the-lookup-requires-a-ground-chosen-first-and-logged-req-xdv-02
 	 */
 	test('both lookups come back with their grounds and their dates', async ({
 		playwright,
 		baseURL,
 	}) => {
-		const api = await playwright.request.newContext({ baseURL })
+		const api = await playwright.request.newContext({
+			baseURL,
+			// dossiq's API reads are CSRF-guarded: a session-cookie GET without
+			// this header is refused 412 before the controller runs.
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 		const token = await getRequestToken(api)
 
 		await api.post('/index.php/apps/dossiq/api/cross-domain/lookup', {

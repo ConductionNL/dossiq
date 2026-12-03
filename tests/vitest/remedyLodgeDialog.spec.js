@@ -8,7 +8,7 @@
  * The dialog is generic and the manifest action configures it, so every test
  * mounts it with the props the REAL action carries.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -32,7 +32,6 @@ const controllerSource = fs.readFileSync(
 )
 const CASE_ID = '11111111-1111-4111-8111-111111111111'
 const NEW_CASE = '22222222-2222-4222-8222-222222222222'
-const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
 
 const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
 const action = caseDetail.config.headerActions.find(
@@ -274,9 +273,9 @@ describe('the remedy-lodge header action', () => {
 
 	it('is scoped to the case type that configures it', () => {
 		expect(action.visibleWhen.all).toContainEqual({
-			field: 'caseType',
+			field: 'caseTypeIdentifier',
 			op: 'eq',
-			value: WOO_CASE_TYPE,
+			value: 'woo-verzoek',
 		})
 		expect(action.visibleWhen.all).toContainEqual({
 			field: '@self.archived',

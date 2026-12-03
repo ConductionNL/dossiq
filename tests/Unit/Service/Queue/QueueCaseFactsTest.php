@@ -30,6 +30,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The deadline, last activity and urgency profile of a case, asked of the class itself.
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/changes/method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\RowList
  */
 class QueueCaseFactsTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -109,7 +111,9 @@ class QueueCaseFactsTest extends TestCase {
 				return $this->rows;
 			}//end searchObjectsBySlug()
 
-			public function find(string $id, int|string|null $register = null, int|string|null $schema = null): ?array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$this->calls[] = ['find', $schema, $id];
 				if ($this->found instanceof \Throwable) {
 					throw $this->found;
@@ -141,6 +145,64 @@ class QueueCaseFactsTest extends TestCase {
 		$this->assertSame('2026-08-05', $this->facts()->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '2026-12-31'));
 		$this->assertSame([['search', 'term', ['case' => 'c1']]], $store->calls);
 	}//end testTheNearestOpenTermIsTheDeadline()
+
+	/**
+	 * Primed terms answer every case of the batch without a read of its own; a case without an
+	 * open term gets its own deadline, and forgetting the batch reads again.
+	 *
+	 * @return void
+	 */
+	public function testPrimedTermsAnswerWithoutAReadPerCase(): void {
+		$store = $this->store(
+			rows: [
+				['case' => 'c1', 'status' => 'lopend', 'endDateCurrent' => '2026-08-20'],
+				['case' => 'c1', 'status' => 'verlengd', 'endDateCurrent' => '2026-08-07'],
+				['case' => 'c2', 'status' => 'afgerond', 'endDateCurrent' => '2026-07-01'],
+			]
+		);
+		$facts = $this->facts();
+
+		$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1', 'c2', 'c3', '', 'c1']);
+
+		$this->assertSame(
+			expected: '2026-08-07',
+			actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '2026-12-31')
+		);
+		$this->assertSame(
+			expected: '2026-12-31',
+			actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c2', fallback: '2026-12-31')
+		);
+		$this->assertNull(actual: $facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: ''));
+		$this->assertSame(expected: [['search', 'term', ['case' => ['c1', 'c2', 'c3'], '_limit' => 1000]]], actual: $store->calls);
+
+		$facts->forgetTermDeadlines();
+		$facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c3', fallback: '');
+		$this->assertSame(expected: ['search', 'term', ['case' => 'c3']], actual: $store->calls[1]);
+	}//end testPrimedTermsAnswerWithoutAReadPerCase()
+
+	/**
+	 * A batch that fails, fills its page or answers a case it did not ask for primes nothing,
+	 * so each case reads its own terms; without a term schema nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUntrustedBatchLeavesEachCaseItsOwnRead(): void {
+		$full = $this->store(rows: array_fill(0, 1000, ['case' => 'c1', 'status' => 'lopend', 'endDateCurrent' => '2026-08-01']));
+		$foreign = $this->store(rows: [['case' => 'c9', 'status' => 'lopend', 'endDateCurrent' => '2026-08-01']]);
+		$failed = $this->store(rows: new \RuntimeException('down'));
+		$unread = $this->store(rows: []);
+
+		foreach ([$full, $foreign, $failed] as $store) {
+			$facts = $this->facts();
+			$facts->primeTermDeadlines(objectService: $store, register: 'reg', caseIds: ['c1']);
+			$facts->resolveCaseDeadline(objectService: $store, register: 'reg', caseId: 'c1', fallback: '');
+			$this->assertCount(expectedCount: 2, haystack: $store->calls);
+			$this->assertSame(expected: ['search', 'term', ['case' => 'c1']], actual: $store->calls[1]);
+		}
+
+		$this->facts(config: [])->primeTermDeadlines(objectService: $unread, register: 'reg', caseIds: ['c1']);
+		$this->assertSame(expected: [], actual: $unread->calls);
+	}//end testAnUntrustedBatchLeavesEachCaseItsOwnRead()
 
 	/**
 	 * No open term, no term schema, no case id or a failed read: the case's own deadline, or none.
@@ -217,6 +279,24 @@ class QueueCaseFactsTest extends TestCase {
 		$this->assertSame($instance->idleWeight, $profile->idleWeight);
 		$this->assertSame([['find', 'caseType', 'ct-1']], $store->calls);
 	}//end testTheCaseTypeSetsItsOwnThresholds()
+
+	/**
+	 * Scoring many cases of one type reads the case type once.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypeIsReadOnceForTheWholeQueue(): void {
+		$instance = new UrgencyProfile(criticalDays: 3, warningDays: 7, priorityWeight: 10, idleWeight: 0.5);
+		$store    = $this->store(found: ['queueCriticalDays' => 10]);
+		$facts    = $this->facts();
+
+		$facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-1', profile: $instance);
+		$profile = $facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-1', profile: $instance);
+		$facts->profileForCaseType(objectService: $store, register: 'reg', caseTypeId: 'ct-2', profile: $instance);
+
+		$this->assertSame(expected: 10, actual: $profile->criticalDays);
+		$this->assertSame(expected: [['find', 'caseType', 'ct-1'], ['find', 'caseType', 'ct-2']], actual: $store->calls);
+	}//end testACaseTypeIsReadOnceForTheWholeQueue()
 
 	/**
 	 * No type, no schema, a type that is gone or one that cannot be read: the instance profile,

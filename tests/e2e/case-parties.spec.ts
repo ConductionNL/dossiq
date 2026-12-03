@@ -27,7 +27,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { openCasePanel } from './helpers/case-panels.ts'
+import { openCasePanel, openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
 	cleanupRunObjects,
@@ -69,8 +69,21 @@ const TYPED_ROLE_NAME = `${RUN_PREFIX} typed role`
 const HANDLER_PARTICIPANT = `${RUN_PREFIX}-handler-person`
 const ADVISOR_PARTICIPANT = `${RUN_PREFIX}-advisor-person`
 const OTHER_PARTICIPANT = `${RUN_PREFIX}-other-case-person`
-const TYPED_PARTICIPANT = `${RUN_PREFIX}-typed-person`
+const TYPED_PARTICIPANT = `${RUN_PREFIX} Typed Advisor B.V.`
 const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
+
+/**
+ * The parties the Roles card lists. Board DqCaseParties "Rollen" draws the
+ * case's OpenRegister party links (`/parties` of the case), grouped by role:
+ * an applicant, and a representative who acts for the applicant until a date.
+ * The third is linked to ANOTHER case and must stay off this one.
+ */
+const APPLICANT_NAME = `${RUN_PREFIX} Aanvrager BV`
+const REPRESENTATIVE_NAME = `${RUN_PREFIX} Gemachtigde BV`
+const OTHER_PARTY_NAME = `${RUN_PREFIX} Andere zaak BV`
+// 31 December of NEXT year: the representation must still run when the suite
+// does, and a fixed year ends the day after it (the 1 Dec planned item did).
+const REPRESENTATION_UNTIL = `${new Date().getFullYear() + 1}-12-31`
 
 const DELEGATE_FROM = '2026-05-01T00:00:00+00:00'
 const DELEGATE_UNTIL = '2026-07-31T00:00:00+00:00'
@@ -103,6 +116,8 @@ let handlerTypeId = ''
 let advisorTypeId = ''
 let teamId = ''
 let teamName = ''
+/** The handler role on the parties case, which the representative acts for. */
+let handlerRoleId = ''
 
 /** The case the Parties tab is read on: a handler and an advisor. */
 let partiesCaseId = ''
@@ -112,8 +127,16 @@ let otherCaseId = ''
 let emptyCaseId = ''
 /** A case the Add party form writes to, kept apart so the row is unambiguous. */
 let formCaseId = ''
+/** The organisation the Add party form picks as participant (REQ-ROLE-008). */
+let typedParticipantId = ''
 /** A case that gets a team. */
 let teamCaseId = ''
+
+/** The dossiq settings endpoint, where the structure profile is set. */
+const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
+
+/** The structure profile the instance had before this file set `full`. */
+let structureBefore = ''
 
 /**
  * Seed one role through the object API.
@@ -145,6 +168,47 @@ async function seedRole(
 				}),
 	})
 	return objectId(created)
+}
+
+/**
+ * Seed an organisation as a party record.
+ *
+ * @param tradeName The name the Roles card shows.
+ * @param kvkNumber An eight-digit CoC number.
+ * @return The party's uuid.
+ */
+async function seedParty(tradeName: string, kvkNumber: string): Promise<string> {
+	return objectId(await createObject(api, token, 'kvkCompany', { tradeName, kvkNumber }))
+}
+
+/**
+ * Give a party a role on a case, through OpenRegister's party route.
+ *
+ * @param onCase    The case.
+ * @param partyUuid The party.
+ * @param role      The role code (`aanvrager`, `gemachtigde`, ...).
+ * @param period    Optional end of the link, and whether it is the primary party.
+ * @param period.validUntil The date the link ends.
+ * @param period.primary    Whether the case is filed against this party.
+ */
+async function linkParty(
+	onCase: string,
+	partyUuid: string,
+	role: string,
+	period: { validUntil?: string; primary?: boolean } = {},
+): Promise<void> {
+	const res = await api.post(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${onCase}/parties`,
+		{
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+			data: { partyUuid, role, ...period },
+		},
+	)
+	expect(res.status(), `link ${role} -> ${res.status()} ${await res.text()}`).toBe(201)
 }
 
 /**
@@ -231,6 +295,22 @@ test.describe('Case detail — the Parties tab', () => {
 		await context.close()
 		token = await getRequestToken(api)
 
+		// The Parties tab and its Roles card are the `full` structure profile's
+		// case strip (board DqCaseParties). A fresh instance reads an unset
+		// profile as `simple`, which draws the Overview's Case details card and
+		// folds no Parties tab, so this file was red on every new instance.
+		// Set the profile the board draws for the run, and put back what was
+		// there (the same pattern as reply-logs-a-contact-moment.spec.ts).
+		const settings = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		expect(settings.status(), 'GET /api/settings').toBe(200)
+		const current = await settings.json()
+		structureBefore = String((current.config ?? current).menu_structure ?? '')
+		const saved = await api.post(SETTINGS_API, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { menu_structure: 'full' },
+		})
+		expect(saved.status(), 'POST /api/settings menu_structure=full').toBe(200)
+
 		// `OCS-APIRequest` is not optional: without it Nextcloud's CSRF guard
 		// answers a plain OCS GET with 412, which reads as "no session" rather
 		// than as a missing header.
@@ -271,9 +351,9 @@ test.describe('Case detail — the Parties tab', () => {
 		handlerTypeId = objectId(handlerType)
 		advisorTypeId = objectId(advisorType)
 		teamId = team.id
-		// The Team column shows the group id itself, so that is the text the
-		// row is asserted to carry.
-		teamName = team.id
+		// The Team column shows the group's display name, so that is the text
+		// the row is asserted to carry.
+		teamName = team.name
 
 		const seeded = await Promise.all([
 			seedCase(api, token, {
@@ -316,7 +396,7 @@ test.describe('Case detail — the Parties tab', () => {
 			.slice(0, 5)
 			.map(objectId)
 
-		await seedRole(
+		handlerRoleId = await seedRole(
 			partiesCaseId,
 			HANDLER_ROLE_NAME,
 			handlerTypeId,
@@ -339,51 +419,99 @@ test.describe('Case detail — the Parties tab', () => {
 			handlerTypeId,
 			OTHER_PARTICIPANT,
 		)
+
+		// The party model the Roles card reads: organisations as party
+		// records, linked to the case in a role. The representative's link
+		// ends on a date, and a role row names whom they act for
+		// (`representedParty`), which is where the card's pill comes from.
+		const [applicant, representative, otherParty] = await Promise.all([
+			seedParty(APPLICANT_NAME, '90000001'),
+			seedParty(REPRESENTATIVE_NAME, '90000002'),
+			seedParty(OTHER_PARTY_NAME, '90000003'),
+		])
+		await linkParty(partiesCaseId, applicant, 'aanvrager', { primary: true })
+		await linkParty(partiesCaseId, representative, 'gemachtigde', {
+			validUntil: REPRESENTATION_UNTIL,
+		})
+		await linkParty(otherCaseId, otherParty, 'aanvrager')
+		// The Add party form picks its participant as a party record.
+		typedParticipantId = await seedParty(TYPED_PARTICIPANT, '90000004')
+		await createObject(api, token, 'role', {
+			name: `${RUN_PREFIX} representation`,
+			roleType: advisorTypeId,
+			case: partiesCaseId,
+			participant: representative,
+			representedParty: applicant,
+		})
 	})
 
 	test.afterAll(async () => {
 		if (!api) return
-		// Roles, role types and the team. The cases are archival and
-		// cannot be removed by a user; they carry the family prefix, so
-		// global-setup's residue sweep takes them before the next run rather
-		// than this teardown failing on a 403 it was never going to win.
-		await cleanupRunObjects(api, token, ['role', 'roleType'])
+		// Roles, role types, party records and the team. The cases are
+		// archival and cannot be removed by a user; they carry the family
+		// prefix, so global-setup's residue sweep takes them before the next
+		// run rather than this teardown failing on a 403 it was never going
+		// to win.
+		await cleanupRunObjects(api, token, ['role', 'roleType', 'kvkCompany'])
 		await removeTeams(api)
+		// An instance that never set the key gets `simple` back, which is
+		// what an unset key reads as.
+		await api.post(SETTINGS_API, {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { menu_structure: structureBefore === 'full' ? 'full' : 'simple' },
+		})
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/roles-decisions/spec.md#parties-visible-on-the-case
 	// @e2e roles-decisions::parties-visible-on-the-case
-	test('the tab lists this case parties with their delegation, and not another case one', async ({
+	test('the tab lists this case parties with their representation, and not another case one', async ({
 		page,
 	}) => {
 		const widget = await openPartiesTab(page, partiesCaseId)
 
-		const rows = widget.locator('tbody tr')
-		await expect(rows).toHaveCount(2, { timeout: 20_000 })
+		// Reached as its own tab by its id, not by scrolling past Data: the
+		// open panel holds the `case-party-roles` section (the id the strip
+		// draws since the tab was renamed from `case-roles`), and the Data
+		// section is not drawn beside it.
+		await expect(widget).toHaveAttribute('data-testid', 'cn-section-case-party-roles')
+		await expect(page.locator('[data-testid="cn-section-case-core"]')).toBeHidden()
 
-		// The delegated party: participant, delegate and the end of the
-		// delegation window all read off one row. The role-type cell renders
-		// the reference's uuid until nextcloud-vue renders label fields for
-		// $ref columns (triage #8), so the row is identified by its
-		// participant, which is data this spec wrote.
-		const handler = rows.filter({ hasText: HANDLER_PARTICIPANT })
-		await expect(handler).toHaveCount(1)
-		await expect(handler).toContainText(DELEGATE_PARTICIPANT)
-		// The YEAR of the delegation end, which proves the cell is bound
-		// without pinning a locale's date format.
-		await expect(handler).toContainText(/2026/)
+		// One ruled row per party, grouped by role (board DqCaseParties
+		// "Rollen"). The parties are named by the trade names this spec wrote.
+		const parties = widget.locator('[data-testid="cn-object-parties-party"]')
+		await expect(parties).toHaveCount(2, { timeout: 20_000 })
 
-		// The party with no delegate: present, and not carrying the other
-		// row's delegate.
-		const advisor = rows.filter({ hasText: ADVISOR_PARTICIPANT })
-		await expect(advisor).toHaveCount(1)
-		await expect(advisor).not.toContainText(DELEGATE_PARTICIPANT)
+		// The representative sits under its role and ends its row with the
+		// pill naming when the authorisation ends. The pill's date is the
+		// board's short date, so its words are asserted, not a locale format.
+		const representative = widget
+			.locator('[data-testid="cn-object-parties-role"][data-role="gemachtigde"]')
+			.locator('[data-testid="cn-object-parties-party"]')
+		await expect(representative).toHaveCount(1)
+		await expect(representative).toContainText(REPRESENTATIVE_NAME)
+		const until = representative.locator('[data-testid="cn-object-parties-until"]')
+		await expect(until).toContainText(/Authorisation until|Machtiging tot/)
+		// And the date is the link's own end date (REPRESENTATION_UNTIL,
+		// 31 December), in the board's short form, in the reader's locale
+		// order ("31 dec." in nl, "Dec 31" in en-US), with the year added once
+		// that date is not in the current year.
+		await expect(until).toContainText(/\b31\s+dec|\bdec\.?\s+31\b/i)
+
+		// The applicant acts for nobody, so it carries no such pill.
+		const applicant = widget
+			.locator('[data-testid="cn-object-parties-role"][data-role="aanvrager"]')
+			.locator('[data-testid="cn-object-parties-party"]')
+		await expect(applicant).toHaveCount(1)
+		await expect(applicant).toContainText(APPLICANT_NAME)
+		await expect(
+			applicant.locator('[data-testid="cn-object-parties-until"]'),
+		).toHaveCount(0)
 
 		// The other case's party exists and is filtered out. Without the
-		// filter this widget would list every role on the instance, which on a
-		// demo-seeded install still looks plausible.
-		await expect(widget.getByText(OTHER_PARTICIPANT)).toHaveCount(0)
+		// object scope this card would list every link on the instance,
+		// which on a demo-seeded install still looks plausible.
+		await expect(widget.getByText(OTHER_PARTY_NAME)).toHaveCount(0)
 	})
 
 	// No citation, on purpose. This test used to carry
@@ -402,9 +530,13 @@ test.describe('Case detail — the Parties tab', () => {
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
 
-		// Parties is a section of the People tab now, not a tab.
+		// Parties is a tab again (it was People), folded under the strip's
+		// overflow menu; opening it shows the case's party list.
+		await openCaseTab(page, /^(Parties|Betrokkenen)\b/)
 		await expect(
-			strip.getByRole('tab', { name: 'People', exact: true }),
+			strip.locator(
+				'.cn-tabs__content > [role="tabpanel"]:not([hidden]) [data-testid="cn-section-case-party-roles"]',
+			),
 		).toBeVisible({ timeout: 15_000 })
 		// The tab the Parties tab replaced: the Nextcloud contacts integration
 		// leaf, which showed the address book and never the people on this
@@ -509,10 +641,15 @@ test.describe('Case detail — the Parties tab', () => {
 			.locator('[data-cn-field="name"]')
 			.getByRole('textbox')
 			.fill(TYPED_ROLE_NAME)
-		await dialog
-			.locator('[data-cn-field="participant"]')
-			.getByRole('textbox')
-			.fill(TYPED_PARTICIPANT)
+		// The participant is a party picker (CnPartyPicker): search the
+		// seeded organisation by name and pick its result line.
+		const participant = dialog.locator('[data-cn-field="participant"]')
+		await participant.locator('input').first().fill(TYPED_PARTICIPANT)
+		await page
+			.getByRole('option')
+			.filter({ hasText: TYPED_PARTICIPANT })
+			.first()
+			.click({ timeout: 20_000 })
 
 		// The role-type picker is a reference select over `roleType`. The
 		// option is this spec's own seeded row, so the choice does not depend
@@ -527,7 +664,7 @@ test.describe('Case detail — the Parties tab', () => {
 			.click()
 
 		await dialog
-			.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan)$/ })
+			.getByRole('button', { name: /^(Add|Toevoegen|Create|Save|Aanmaken|Opslaan)$/ })
 			.click()
 
 		// The SAVED OBJECT, not the prefilled field. `props` seeding the case
@@ -537,18 +674,26 @@ test.describe('Case detail — the Parties tab', () => {
 		let saved: any
 		await expect(async () => {
 			const rows = await listObjects(api, 'role', { _limit: '200' })
-			saved = rows.find((r) => String(r.name ?? '') === TYPED_ROLE_NAME)
+			// By participant and case, not by the typed name: the link the row
+			// makes is projected back onto this same row (CaseRoleProjection),
+			// which names it after the party.
+			saved = rows.find((r) => String(r.participant ?? '') === typedParticipantId && String(r.case ?? '') === formCaseId)
 			expect(saved, 'the role should have been created').toBeTruthy()
 		}).toPass({ timeout: 30_000 })
 
 		const stored = await showObject(api, 'role', objectId(saved))
 		expect(String(stored.case)).toBe(formCaseId)
-		expect(String(stored.participant)).toBe(TYPED_PARTICIPANT)
+		expect(String(stored.participant)).toBe(typedParticipantId)
 		expect(String(stored.roleType)).toBe(advisorTypeId)
 
+		// The Roles card draws the case's party links; the saved role row
+		// links the party it names (RoleRowPartyLinkListener), so the picked
+		// organisation shows on the card.
 		const widget = await openPartiesTab(page, formCaseId)
 		await expect(
-			widget.locator('tbody tr').filter({ hasText: TYPED_PARTICIPANT }),
+			widget
+				.locator('[data-testid="cn-object-parties-party"]')
+				.filter({ hasText: TYPED_PARTICIPANT }),
 		).toHaveCount(1, { timeout: 20_000 })
 	})
 
@@ -617,29 +762,29 @@ test.describe('Case detail — the Parties tab', () => {
 			timeout: 30_000,
 		})
 
-		const strip = page.locator('.cn-tabs-widget')
-		await strip.getByRole('tab', { name: 'People', exact: true }).click()
+		await openCaseTab(page, /^(Parties|Betrokkenen)\b/)
 
-		const roles = page.locator('[data-testid="case-parties"]')
+		const roles = page.locator('[data-testid="cn-object-parties"]')
 		await expect(roles).toBeVisible({ timeout: 20_000 })
 
-		// This case has role rows and no PARTY links, so the honest answer is
-		// the empty state. What must never appear is the empty state beside a
-		// party: that is the ordering bug and the failed-read bug at once.
-		const parties = roles.locator('[data-testid="case-parties-party"]')
-		const count = await parties.count()
-		if (count === 0) {
-			await expect(roles).toContainText(
-				/(No parties on this case yet|Nog geen betrokkenen bij deze zaak)/,
-			)
-			return
-		}
+		// This case has party links, the applicant marked primary (the empty
+		// case is the empty-state test above). The rows are awaited rather
+		// than counted once: a count taken while the card still loads reads 0.
+		// What must never appear is the empty state beside a party: that is
+		// the ordering bug and the failed-read bug at once.
+		const parties = roles.locator('[data-testid="cn-object-parties-party"]')
+		await expect(parties.first()).toBeVisible({ timeout: 20_000 })
+		await expect(roles).not.toContainText(
+			/(No parties on this case yet|Nog geen betrokkenen bij deze zaak)/,
+		)
 
-		// A case that does have parties: the first one carries the primary
-		// badge, and it is the first party in the first role group.
+		// The first party is the applicant this spec marked primary. The board
+		// look (DqCaseParties "Rollen") says so in the row's meta line,
+		// "Primary party · requester", not in a separate badge.
+		await expect(parties.first()).toContainText(APPLICANT_NAME)
 		await expect(
-			parties.first().locator('[data-testid="case-parties-primary"]'),
-		).toHaveCount(1)
+			parties.first().locator('[data-testid="cn-object-parties-meta"]'),
+		).toContainText(/^(Primary party|Hoofdbetrokkene)\b/)
 	})
 
 	// --- The generic Gemachtigde role type, row 5.8. ---
@@ -705,9 +850,10 @@ test.describe('Case detail — the Parties tab', () => {
 			'the own role type must have been created',
 		).toBeTruthy()
 
-		// The offer, computed the way `src/services/roleTypeOptions.js` does:
-		// this case type's own rows, then the generic rows whose key nobody
-		// claimed. The rule is unit-tested in tests/vitest/gemachtigdeRole.spec.js;
+		// The offer, computed the way the Role field's CnResourceSelect `scope`
+		// does: this case type's own rows, then the generic rows whose key
+		// nobody claimed. The rule is unit-tested in the library's
+		// tests/components/CnResourceSelectScope.spec.js;
 		// what this asserts is that the instance's real rows exercise it, which
 		// a unit test on invented rows cannot say.
 		const rows = await listObjects(api, 'roleType', { _limit: '200' })
@@ -750,14 +896,16 @@ test.describe('Case detail — the Parties tab', () => {
 			roleType: advisorTypeId,
 			case: partiesCaseId,
 			participant: `${RUN_PREFIX}-representative`,
-			representedParty: HANDLER_PARTICIPANT,
+			// A uuid (`format: uuid` on the role schema): the party acted for,
+			// here the handler's role on the same case.
+			representedParty: handlerRoleId,
 		})
 
 		const stored = await showObject(api, 'role', objectId(created))
 		expect(
 			String(stored.representedParty ?? ''),
 			'OpenRegister must have kept representedParty. An empty value here means the role schema version did not move and the property was dropped without a word.',
-		).toBe(HANDLER_PARTICIPANT)
+		).toBe(handlerRoleId)
 		// The delegation window is untouched: it is a date, and it is what this
 		// change deliberately did NOT reuse.
 		expect(String(stored.delegateFrom ?? '')).toBe('')
@@ -811,13 +959,23 @@ test.describe('Case detail — the Parties tab', () => {
 			const editor = core.locator('.cn-object-data-widget__editor')
 			await expect(editor).toBeVisible({ timeout: 15_000 })
 
-			// The team is a Nextcloud group id. nextcloud-vue's inline editor
-			// has no group picker yet (the create and edit dialogs do), so the
-			// Data panel edits the id as text and Enter commits it. What was
-			// STORED and what the index shows are asserted below either way.
-			const input = editor.locator('input').first()
-			await input.fill(teamId)
-			await input.press('Enter')
+			// The team is a Nextcloud group, and the inline editor is a group
+			// picker (a searchable select, run live 30 Nov 2026; it used to be a
+			// text field for the id). Typing the id and pressing Enter picks
+			// whichever group the search lists first, so the test searches the
+			// team's name, picks that option, and saves. What was STORED and
+			// what the index shows are asserted below.
+			const picker = editor.getByRole('combobox').first()
+			await picker.click()
+			await picker.fill(teamName)
+			// The option's text is the group's display name (drawn shortened
+			// with an ellipsis), so it is found by its text, not its role name.
+			await page.locator('.vs__dropdown-option').filter({ hasText: teamName }).first().click({ timeout: 15_000 })
+			// Picking an option commits it and closes the editor; a build that
+			// keeps the editor open needs its Save. Either way the stored value
+			// below is the check, so a Save that is already gone is no failure.
+			const save = editor.getByRole('button', { name: 'Save' })
+			await save.click({ timeout: 3_000 }).catch(() => undefined)
 
 			// The stored reference, not the rendered label.
 			await expect
@@ -890,45 +1048,24 @@ test.describe('Case detail — the Parties tab', () => {
 			).toBeVisible()
 		})
 
-		// 🔴 NO CITATION, AND THE MEASUREMENT IS WHY. This carried
-		// `role-routing-via-or-rbac#assign-a-case-to-a-team`, whose second
-		// THEN is "the Team facet SHALL list Team Permits with a count of
-		// one". That is a claim about what a reader is SHOWN, and nothing on
-		// this page shows it.
+		// The scenario's last THEN, "the Team facet SHALL list it with a count
+		// of one", as the reader sees it: the filter sidebar lists the team
+		// with 1 beside it. Until 1 Dec 2026 this test carried no citation,
+		// because nextcloud-vue fed the sidebar the manifest's facet config
+		// instead of the live facets and every filter read "No results"
+		// (nextcloud-vue#1110); measured again on 1 Dec 2026 (NC 34, OR main,
+		// dossiq development on nextcloud-vue 2.273) the sidebar lists the live
+		// buckets, so the rendered list is asserted below and the citation is
+		// back. It also still proves the facet in the payload counts one, and
+		// that filtering on the team returns exactly the case it counted.
 		//
-		// Measured on the shared instance 2026-09-12, signed in as admin on
-		// the Cases page with the sidebar open: the Team filter opens and its
-		// dropdown holds exactly one entry, "No results". Case type behaves
-		// identically, so it is the binding and not the data. CnIndexPage
-		// passes `:facet-data="resolvedSidebar.facets || {}"`, which is the
-		// MANIFEST's sidebar config; the live facets the store just parsed
-		// never reach `getFilterOptions`. (The `isSelfFetchMode` branch that
-		// DOES read `list.facets` feeds `folderSidebarFacetValues`, the folder
-		// pane, not the filter list.) nextcloud-vue#1110 fixes it upstream and
-		// is not in 2.48.2, the newest published version and the one this app
-		// pins.
-		//
-		// So the citation comes down rather than claiming a rendered list
-		// nobody can see. The scenario keeps its own spec-side pointer at this
-		// file, and its first THEN, the Team column, is proven by the two
-		// tests above.
-		//
-		// (That sentence deliberately does not spell the directive out. The
-		// audit extractor matches the token anywhere in a comment, prose
-		// included, and a line break after it made the target parse as `//`,
-		// so this paragraph was being counted as a broken citation. Prose
-		// about citations should not look like one.)
-		//
-		// The test stays, and proves what IS true: OpenRegister computes the
-		// facet, counts one for this team over two marked cases, and that
-		// count matches what filtering on the team actually returns. Re-cite
-		// it when the sidebar is fed its live facets.
-		//
-		// STILL NOT RUN (the permission is pending): the server-side mutation
-		// for the facet itself. Break, then the assertion that must redden:
-		//   lib/Settings/dossiq_register.json `case.assignedGroup.facetable: false`,
-		//   imported with `version` pinned on both the break and the restore
-		//     -> "the Team facet must list the team with a count of one"
+		// MUTATION-CHECKED 3 Dec 2026 (NC 34, PostgreSQL 16, OR main):
+		// lib/Settings/dossiq_register.json `case.assignedGroup.facetable:
+		// false`, imported with the case `version` moved, reddens "the Team
+		// facet must list the team with a count of one"; restored and
+		// re-imported, it is green again.
+		// @e2e openspec/specs/role-routing-via-or-rbac/spec.md#assign-a-case-to-a-team
+		// @e2e role-routing-via-or-rbac::assign-a-case-to-a-team
 		test('the Team facet lists the team with a count of one', async ({
 			page,
 		}) => {
@@ -1014,25 +1151,17 @@ test.describe('Case detail — the Parties tab', () => {
 				'and not the other marked case, so the count of one is a count',
 			).toHaveCount(0)
 
-			// 🔴 AND THE SIDEBAR SHOWS NONE OF IT. The rendered Team filter is
-			// asserted NOWHERE here because it lists nothing to assert:
-			// `CnIndexPage` passes `:facet-data="resolvedSidebar.facets || {}"`,
-			// which is the MANIFEST's sidebar config and never the live facets
-			// the store just parsed, so `getFilterOptions` falls through to
-			// `filter.options` and every filter in the sidebar renders "No
-			// results" — Team, Case type, Status and the rest alike. Measured
-			// on this instance with the bucket above present in the response,
-			// and re-checked 2026-09-12: nextcloud-vue#1110 fixes it upstream
-			// but the newest published version is 2.48.2, which this app pins
-			// and which still binds `resolvedSidebar.facets`. Since
-			// one-team-model the bucket key is the group id, so the uuid label
-			// that used to sit behind it is gone.
-			//
-			// So the scenario's "lists Team Permits" half is still NOT proven
-			// on screen, and cannot be until dossiq takes a nextcloud-vue that
-			// feeds the sidebar its live facets. What is proven is that the
-			// facet exists, counts one, and that the one it counts is the one
-			// case the filter returns.
+			// AND THE READER SEES IT: the filter sidebar's Team facet lists the
+			// team with a count of one, over the same two marked cases (the
+			// other one counts under No value).
+			await openIndex(page, '/cases', { competentAuthority: TEAM_MARKER })
+			await expect(indexRows(page)).toHaveCount(2, { timeout: 30_000 })
+			await page.getByRole('button', { name: /^Filter/ }).first().click()
+			const escaped = teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+			await expect(
+				page.locator('.cn-index-sidebar-panel'),
+				'the Team facet in the filter sidebar must list the team with a count of one',
+			).toContainText(new RegExp(`Team\\s*Team\\s*${escaped}\\s*1(?!\\d)`), { timeout: 30_000 })
 		})
 
 		// 🔴 REMOVED 2026-09-11: `a task with a team shows it on its row and
@@ -1077,7 +1206,7 @@ test.describe('Case detail — the Parties tab', () => {
 
 			const chips = page.locator('.cn-quick-filter-bar')
 			await expect(chips).toBeVisible({ timeout: 20_000 })
-			await chooseLens(page, /^(Mine|Van mij)$/)
+			await chooseLens(page, /^(My cases|Mijn zaken)$/)
 
 			await expect(colleague).toHaveCount(0, { timeout: 30_000 })
 			await expect(mine).toHaveCount(1)

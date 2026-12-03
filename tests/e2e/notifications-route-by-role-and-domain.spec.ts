@@ -15,10 +15,20 @@
  * NotificationGroupPreferencesController tests, which can name a principal that
  * should be refused. It is not asserted here and it is not implied.
  *
- * WHAT IS DRIVEN HERE: the personal settings page lists dossiq's notifications,
- * each one names the layer that decided it, switching one records it as the
- * reader's own and says so, handing it back reports the layer below again, and
- * the daily digest switch reports its layer beside it like every other.
+ * WHAT IS DRIVEN HERE: the Notifications section of the user settings dialog
+ * is nextcloud-vue's CnNotificationMatrix (notification-settings-on-the-shared-
+ * screen): one cell per notification and channel, each naming the layer that
+ * decided it. Switching one records it as the reader's own and says so; handing
+ * it back through the store reports the layer below again; and the daily digest
+ * row names its layer like every other and agrees with the Daily overview
+ * switch.
+ *
+ * HANDING BACK IS NOT A CONTROL ON THE SCREEN. The shared matrix emits true or
+ * false and has no third state, so the per-row "use the setting from my team"
+ * button went, named as a regression in that change's proposal; switching a
+ * cell back stores an override with the same value. The store accepts a reset
+ * (`clearPreference()` in src/services/notificationRoutingApi.js, waiting for
+ * the library control), and that is what hands a value back here.
  *
  * THE ENTRIES ARE ADDRESSED BY THEIR TEST ID, NEVER BY POSITION OR COUNT. The
  * platform answers for every app on the instance and dossiq filters to its own,
@@ -31,60 +41,92 @@
  * run never receives and cannot explain.
  */
 
+import type { APIRequestContext, Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
+import { getRequestToken } from './helpers/fixtures.ts'
 
 // The in-app user settings dialog; App.vue opens it on this hash.
 const PERSONAL_SETTINGS = '/apps/dossiq/#user-settings'
 const DIGEST = 'workDigest-workDigestReady'
 const CASE_ASSIGNED = 'case-caseAssigned'
+const IN_APP = 'nc-notification'
+
+/**
+ * One cell of the matrix: a notification over a channel.
+ *
+ * @param page The page, on the user settings dialog.
+ * @param event The notification, `<schema>-<key>`.
+ * @param channel The channel id.
+ * @return The cell.
+ */
+function cell(page: Page, event: string, channel: string = IN_APP) {
+	return page.locator(
+		`[data-testid="cn-nm-cell"][data-event="${event}"][data-channel="${channel}"]`,
+	)
+}
+
+/**
+ * Hand the reader's own value back, as `clearPreference()` does.
+ *
+ * @param api A request context signed in as the reader.
+ * @param schema The schema the rule lives on.
+ * @param notification The rule's own key.
+ * @return Nothing; the override is gone when it resolves.
+ */
+async function handBack(api: APIRequestContext, schema: string, notification: string): Promise<void> {
+	const res = await api.put('/index.php/apps/openregister/api/notification-preferences', {
+		headers: { requesttoken: await getRequestToken(api), 'Content-Type': 'application/json' },
+		data: { schema, notification, reset: true },
+	})
+	expect(res.ok(), await res.text()).toBeTruthy()
+}
 
 test.describe('notifications routed by role and domain', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto(PERSONAL_SETTINGS)
+		await expect(cell(page, CASE_ASSIGNED)).toBeVisible({ timeout: 30_000 })
 	})
 
 	test('every notification names the layer that decided it', async ({ page }) => {
-		const layer = page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`)
-
-		await expect(layer).toBeVisible()
-		await expect(
-			layer,
-			'a value with no layer beside it is the switch people stop trusting',
-		).not.toHaveText('')
+		for (const channel of [IN_APP, 'email']) {
+			await expect(
+				cell(page, CASE_ASSIGNED, channel).getByTestId('cn-nm-source'),
+				'a value with no layer beside it is the switch people stop trusting',
+			).not.toHaveText('')
+		}
 	})
 
 	test('switching a notification records it as the reader own value', async ({
 		page,
+		request,
 	}) => {
-		const toggle = page.getByTestId(
-			`notification-routing-switch-${CASE_ASSIGNED}`,
-		)
-		const layer = page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`)
-
-		await toggle.click()
-		await expect(layer).toContainText('You set this')
-
-		// Hand it back, so the instance is left as it was found.
-		await page.getByTestId(`notification-routing-clear-${CASE_ASSIGNED}`).click()
-		await expect(layer).not.toContainText('You set this')
+		const target = cell(page, CASE_ASSIGNED)
+		try {
+			await target.getByTestId('cn-nm-toggle').click()
+			await expect(target).toHaveAttribute('data-level', 'personal')
+			await expect(target.getByTestId('cn-nm-source')).toHaveText('Your choice')
+		} finally {
+			// Hand it back, so the instance is left as it was found.
+			await handBack(request, 'case', 'caseAssigned')
+		}
 	})
 
 	test('handing a notification back reports the layer below again', async ({
 		page,
+		request,
 	}) => {
-		const toggle = page.getByTestId(
-			`notification-routing-switch-${CASE_ASSIGNED}`,
-		)
-		const layer = page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`)
+		const target = cell(page, CASE_ASSIGNED)
+		await target.getByTestId('cn-nm-toggle').click()
+		await expect(target).toHaveAttribute('data-level', 'personal')
 
-		await toggle.click()
-		await expect(layer).toContainText('You set this')
-
-		await page.getByTestId(`notification-routing-clear-${CASE_ASSIGNED}`).click()
+		await handBack(request, 'case', 'caseAssigned')
+		await page.reload()
 		await expect(
-			page.getByTestId(`notification-routing-clear-${CASE_ASSIGNED}`),
-			'once the reader has no value of their own, there is nothing to hand back',
-		).toBeHidden()
+			target,
+			'once the reader has no value of their own, the layer below decides again',
+		).not.toHaveAttribute('data-level', 'personal', { timeout: 30_000 })
+		await expect(target.getByTestId('cn-nm-source')).not.toHaveText('Your choice')
 	})
 
 	test('the settings can be shown as they apply to one domain', async ({
@@ -94,25 +136,31 @@ test.describe('notifications routed by role and domain', () => {
 		await page.getByRole('option', { name: 'Cases' }).click()
 
 		await expect(
-			page.getByTestId(`notification-routing-layer-${CASE_ASSIGNED}`),
+			cell(page, CASE_ASSIGNED),
 			'a case notification is in the cases domain, so it is still listed there',
 		).toBeVisible()
 	})
 
 	test('the daily digest names its deciding layer too', async ({ page }) => {
-		await expect(page.getByTestId('work-digest-enabled')).toBeVisible()
 		await expect(
-			page.getByTestId('work-digest-layer'),
+			page.getByRole('switch', { name: /daily digest/ }),
+		).toBeVisible()
+		await expect(
+			cell(page, DIGEST).getByTestId('cn-nm-source'),
 			'the digest switch moved onto a notification preference, so it reports a layer like the rest',
 		).not.toHaveText('')
 	})
 
 	test('the digest switch and its routed entry agree', async ({ page }) => {
-		const digestEntry = page.getByTestId(`notification-routing-switch-${DIGEST}`)
-		await expect(digestEntry).toBeVisible()
+		await expect(cell(page, DIGEST)).toBeVisible()
 
-		const routed = await digestEntry.isChecked()
-		const own = await page.getByTestId('work-digest-enabled').isChecked()
+		// The row is on while any of its channels is (notificationPreferenceProps
+		// writeFor), and the Daily overview switch reads that same preference.
+		const toggles = page.locator(`[data-testid="cn-nm-toggle"][data-event="${DIGEST}"]`)
+		const states = await toggles.evaluateAll((els) =>
+			els.map((el) => (el as HTMLInputElement).checked))
+		const routed = states.some(Boolean)
+		const own = await page.getByRole('switch', { name: /daily digest/ }).isChecked()
 
 		expect(
 			own,

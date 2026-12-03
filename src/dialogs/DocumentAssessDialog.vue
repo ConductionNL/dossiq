@@ -21,7 +21,7 @@
 	document that was refused is still in it. Nothing reads as saved unless
 	the server stored it.
 
-	@spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 -->
 <template>
 	<NcDialog
@@ -101,6 +101,19 @@
 							</td>
 							<td>
 								<strong>{{ titleOf(document) }}</strong>
+								<NcButton
+									v-if="pagesSeen"
+									variant="tertiary"
+									:pressed="viewing === document.id"
+									:aria-label="
+										t('dossiq', 'Read {title}', {
+											title: titleOf(document),
+										})
+									"
+									:data-testid="'document-assess-read-' + document.id"
+									@click="read(document.id)">
+									{{ t('dossiq', 'Read') }}
+								</NcButton>
 								<span
 									v-if="refusals[document.id]"
 									class="document-assess__refusal"
@@ -112,7 +125,7 @@
 								</span>
 							</td>
 							<td>
-								<span class="document-assess__pill">{{
+								<span class="document-assess__pill cn-status-badge cn-status-badge--default">{{
 									t('dossiq', 'No assessment yet')
 								}}</span>
 							</td>
@@ -120,6 +133,14 @@
 					</tbody>
 				</table>
 			</div>
+
+			<PagedDocumentViewer
+				v-if="viewedDocument"
+				:key="viewedDocument.id"
+				:caseId="targetCaseId"
+				:documentRef="viewedDocument.id"
+				:title="titleOf(viewedDocument)"
+				@seen="onPagesSeen" />
 
 			<template v-if="documents.length > 0">
 				<NcSelect
@@ -174,7 +195,7 @@
 				data-testid="document-assess-save"
 				:disabled="!canSave"
 				@click="save">
-				{{ t('dossiq', 'Save assessment') }}
+				{{ busy ? t('dossiq', 'Saving…') : t('dossiq', 'Save assessment') }}
 			</NcButton>
 		</template>
 	</NcDialog>
@@ -188,6 +209,8 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
+import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 const SPEC_NOTE = 'document-assessment REQ-DAS-002'
@@ -204,6 +227,27 @@ function sentenceOf(failure, fallback) {
 	return String(data?.message || data?.error || fallback)
 }
 
+/**
+ * What to say when the assessment was not saved: that each refused document
+ * says why, or the server's own sentence.
+ *
+ * @param {object} refusals The refusal sentence per document.
+ * @param {object} failure The axios error.
+ * @return {string} The sentence.
+ */
+function assessmentFailureSentence(refusals, failure) {
+	if (Object.keys(refusals).length > 0) {
+		return t(
+			'dossiq',
+			'The server refused part of this assessment. What it said is shown with each document.',
+		)
+	}
+	return sentenceOf(
+		failure,
+		t('dossiq', 'The assessment could not be saved.'),
+	)
+}
+
 export default {
 	name: 'DocumentAssessDialog',
 
@@ -211,18 +255,12 @@ export default {
 		NcButton,
 		NcDialog,
 		NcSelect,
+		PagedDocumentViewer,
 	},
 
-	props: {
-		/**
-		 * The case. Arrives as the unresolved `@objectId` token from an
-		 * `open-modal` action, so the route answers instead.
-		 */
-		caseId: {
-			type: String,
-			default: '',
-		},
+	mixins: [caseDialogTokenAware],
 
+	props: {
 		/** Where the outstanding documents are read; `{caseId}` is filled in. */
 		outstandingUrl: {
 			type: String,
@@ -253,6 +291,30 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
+
+		/**
+		 * The document to start with chosen, when the dialog is opened from a
+		 * document's row ("Beoordelen", DqCaseDocuments). Ignored when it is
+		 * not outstanding.
+		 *
+		 * @spec openspec/specs/files-review-row-verdict/spec.md#requirement-a-document-is-assessed-from-its-row
+		 */
+		documentId: {
+			type: String,
+			default: '',
+		},
+
+		/**
+		 * Whether a document can be read here page by page, each page seen
+		 * reported to the document review (REQ-WRT-005). On for a case type
+		 * that reviews its documents; the row's Beoordelen opens on it.
+		 *
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		pagesSeen: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	emits: ['close'],
@@ -273,21 +335,24 @@ export default {
 			error: '',
 			notice: '',
 			refusals: {},
+			stored: [],
+			viewing: '',
 		}
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
-		targetCaseId() {
-			const given = String(this.caseId || '')
-			if (given !== '' && given.startsWith('@') === false) {
-				return given
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		viewedDocument() {
+			if (this.pagesSeen !== true || this.viewing === '') {
+				return null
 			}
-
-			return String(this.$route?.params?.id ?? '')
+			return (
+				this.documents.find((document) => document.id === this.viewing)
+				|| null
+			)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		classificationOptions() {
 			return this.classifications.map((option) => ({
 				id: String(option?.value ?? ''),
@@ -296,12 +361,12 @@ export default {
 			}))
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		needsGrounds() {
 			return this.classification?.needsGrounds === true
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		allSelected() {
 			return (
 				this.documents.length > 0
@@ -309,7 +374,7 @@ export default {
 			)
 		},
 
-		/** @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
+		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		canSave() {
 			return (
 				this.busy === false
@@ -328,7 +393,7 @@ export default {
 		 *
 		 * @param {boolean} needed Whether the picked classification needs a ground.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		needsGrounds(needed) {
 			if (needed === true && this.groundsLoaded === false) {
@@ -337,8 +402,12 @@ export default {
 		},
 	},
 
-	mounted() {
-		this.load()
+	async mounted() {
+		if (this.documentId !== '') {
+			this.selected = [this.documentId]
+			this.viewing = this.documentId
+		}
+		await this.load()
 	},
 
 	methods: {
@@ -349,7 +418,7 @@ export default {
 		 *
 		 * @param {string} template The url with `{caseId}`.
 		 * @return {string} The url to call.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		urlOf(template) {
 			return generateUrl(
@@ -361,11 +430,38 @@ export default {
 		},
 
 		/**
+		 * Open a document's pages below the list, or close them.
+		 *
+		 * @param {string} id The document.
+		 * @return {void}
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		read(id) {
+			this.viewing = this.viewing === id ? '' : id
+		},
+
+		/**
+		 * The review recorded pages: a refusal over unseen pages of that
+		 * document no longer holds once none are left.
+		 *
+		 * @param {{documentRef?: string, unseen?: Array<number>}} review The saved review.
+		 * @return {void}
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		onPagesSeen(review) {
+			const id = String(review?.documentRef || this.viewing)
+			if (Array.isArray(review?.unseen) && review.unseen.length === 0) {
+				const { [id]: _cleared, ...rest } = this.refusals
+				this.refusals = rest
+			}
+		},
+
+		/**
 		 * What a document is called in the list.
 		 *
 		 * @param {{id: string, title: string}} document The document.
 		 * @return {string} Its title, or a sentence when it has none.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		titleOf(document) {
 			return (
@@ -378,17 +474,23 @@ export default {
 		 * Read the outstanding documents of the case.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async load() {
 			this.loading = true
 			this.loadError = ''
 			try {
 				const { data } = await axios.get(this.urlOf(this.outstandingUrl))
-				this.documents = (data?.documents || []).map((row) => ({
-					id: String(row?.id ?? ''),
-					title: String(row?.title ?? ''),
-				}))
+				// A document the server answered as saved is not outstanding,
+				// even when the list is read before the search sees the save.
+				this.documents = (data?.documents || [])
+					.map((row) => ({
+						id: String(row?.id ?? ''),
+						title: String(row?.title ?? ''),
+					}))
+					.filter(
+						(document) => this.stored.includes(document.id) === false,
+					)
 				const still = this.documents.map((document) => document.id)
 				this.selected = this.selected.filter((id) => still.includes(id))
 			} catch (failure) {
@@ -406,7 +508,7 @@ export default {
 		 * Read the grounds a handler can cite, from the configured schema.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async loadGrounds() {
 			const source = this.grounds || {}
@@ -464,7 +566,7 @@ export default {
 		 * @param {string} id The document.
 		 * @param {boolean} on Whether it is ticked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		toggle(id, on) {
 			const rest = this.selected.filter((picked) => picked !== id)
@@ -476,7 +578,7 @@ export default {
 		 *
 		 * @param {boolean} on Whether all are ticked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		toggleAll(on) {
 			this.selected =
@@ -488,7 +590,7 @@ export default {
 		 *
 		 * @param {object} data The server's answer, with `errors`.
 		 * @return {Record<string, string>} Document id to sentence.
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		refusalsOf(data) {
 			const fieldOfDocument = this.fields?.document || 'documentRef'
@@ -507,68 +609,137 @@ export default {
 		},
 
 		/**
+		 * The documents an answer says were saved.
+		 *
+		 * @param {object} answer The server's answer, with `saved`.
+		 * @param {string} fieldOfDocument What the document field of an assessment is called.
+		 * @return {Array<string>} Their ids.
+		 * @spec openspec/specs/document-assessment/spec.md
+		 */
+		savedIdsOf(answer, fieldOfDocument) {
+			return (Array.isArray(answer?.saved) ? answer.saved : [])
+				.map((row) =>
+					String(row?.[fieldOfDocument] ?? row?.documentRef ?? ''),
+				)
+				.filter((id) => id !== '')
+		},
+
+		/**
 		 * Post the assessment of the selection once, and show what the server said.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 		 */
 		async save() {
-			const names = {
-				document: this.fields?.document || 'documentRef',
-				classification: this.fields?.classification || 'classification',
-				grounds: this.fields?.grounds || 'grounds',
-			}
-			const grounds =
-				this.needsGrounds === true
-					? this.pickedGrounds.map((option) => option.id)
-					: []
-			const asked = [...this.selected]
-			const assessments = asked.map((id) => ({
-				[names.document]: id,
-				[names.classification]: this.classification.id,
-				[names.grounds]: grounds,
-			}))
+			const names = this.assessmentFieldNames()
+			const assessments = this.assessmentsFor(names)
 
 			this.busy = true
 			this.error = ''
 			this.notice = ''
 			this.refusals = {}
-			let answer
-			try {
-				answer = (
-					await axios.post(this.urlOf(this.assessUrl), { assessments })
-				).data
-			} catch (failure) {
-				const data = failure?.response?.data
-				this.refusals = this.refusalsOf(data)
-				this.error =
-					Object.keys(this.refusals).length > 0
-						? t(
-								'dossiq',
-								'The server refused part of this assessment. What it said is shown with each document.',
-							)
-						: sentenceOf(
-								failure,
-								t('dossiq', 'The assessment could not be saved.'),
-							)
-				answer = data
-			}
-
-			const stored = Array.isArray(answer?.saved) ? answer.saved.length : 0
-			if (stored > 0) {
-				this.notice = n(
-					'dossiq',
-					'%n document assessed.',
-					'%n documents assessed.',
-					stored,
-				)
-				emit(PAGE_REFRESH, { source: SPEC_NOTE })
-			}
+			const answer = await this.postAssessments(assessments)
+			this.keepStored(answer, names.document)
 
 			// Read the list again rather than trusting the selection: what the
 			// server did not store is still outstanding, and stays on screen.
 			await this.load()
 			this.busy = false
+		},
+
+		/**
+		 * The field names an assessment is written under.
+		 *
+		 * @return {{document: string, classification: string, grounds: string}} The names.
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 */
+		assessmentFieldNames() {
+			return {
+				document: this.fields?.document || 'documentRef',
+				classification: this.fields?.classification || 'classification',
+				grounds: this.fields?.grounds || 'grounds',
+			}
+		},
+
+		/**
+		 * One assessment per selected document, with the grounds when they are needed.
+		 *
+		 * @param {{document: string, classification: string, grounds: string}} names The field names.
+		 * @return {Array<object>} The assessments.
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 */
+		assessmentsFor(names) {
+			const grounds =
+				this.needsGrounds === true
+					? this.pickedGrounds.map((option) => option.id)
+					: []
+			const asked = [...this.selected]
+			return asked.map((id) => ({
+				[names.document]: id,
+				[names.classification]: this.classification.id,
+				[names.grounds]: grounds,
+			}))
+		},
+
+		/**
+		 * Post the assessments, and keep what a refusal said.
+		 *
+		 * @param {Array<object>} assessments The assessments.
+		 * @return {Promise<object|undefined>} What the server answered, also on a refusal.
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 */
+		async postAssessments(assessments) {
+			try {
+				return (
+					await axios.post(this.urlOf(this.assessUrl), { assessments })
+				).data
+			} catch (failure) {
+				const data = failure?.response?.data
+				this.refusals = this.refusalsOf(data)
+				this.error = assessmentFailureSentence(this.refusals, failure)
+				return data
+			}
+		},
+
+		/**
+		 * Keep documents as assessed: no longer listed or selected.
+		 *
+		 * @param {Array<string>} saved The stored document ids.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 */
+		markAssessed(saved) {
+			this.stored = [...new Set([...this.stored, ...saved])]
+			this.documents = this.documents.filter(
+				(document) => saved.includes(document.id) === false,
+			)
+			this.selected = this.selected.filter(
+				(id) => saved.includes(id) === false,
+			)
+		},
+
+		/**
+		 * Keep the documents the server stored as assessed, and say how many.
+		 *
+		 * @param {object|undefined} answer What the server answered.
+		 * @param {string} fieldOfDocument The field naming a document.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
+		 */
+		keepStored(answer, fieldOfDocument) {
+			const saved = this.savedIdsOf(answer, fieldOfDocument)
+			const stored = Array.isArray(answer?.saved) ? answer.saved.length : 0
+			if (stored === 0) {
+				return
+			}
+			this.markAssessed(saved)
+			this.notice = n(
+				'dossiq',
+				'%n document assessed.',
+				'%n documents assessed.',
+				stored,
+			)
+			emit(PAGE_REFRESH, { source: SPEC_NOTE })
 		},
 	},
 }
@@ -594,6 +765,16 @@ export default {
 		span {
 			color: var(--color-text-maxcontrast);
 		}
+	}
+
+	// A label breaks between words, and a long word at a hyphenation point of
+	// the page language; "Deels openbaar" and a ground's name never split
+	// inside a word.
+	:deep(.vs__selected),
+	&__table td {
+		overflow-wrap: break-word;
+		word-break: normal;
+		hyphens: auto;
 	}
 
 	&__table-wrap {
@@ -632,10 +813,9 @@ export default {
 
 	&__pill {
 		display: inline-block;
-		padding: 2px 10px;
-		border-radius: var(--border-radius-pill);
 		background: var(--color-background-dark);
-		color: var(--color-main-text);
+		--cn-status-badge-ink: var(--color-main-text);
+		color: var(--cn-status-badge-ink);
 		white-space: nowrap;
 	}
 

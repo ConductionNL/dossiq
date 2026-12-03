@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,8 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\AppInfo\Application;
-use OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseRecordGrantsBackfillInterface;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,7 +42,7 @@ use OCP\IUserSession;
 /**
  * Runs the reviewer access reconciliation over every declaring case.
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
  */
 class CaseReviewerAccessController extends Controller {
 
@@ -50,7 +50,7 @@ class CaseReviewerAccessController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request      The request.
-	 * @param CaseRecordGrantsBackfill $backfill     The walk over every declaring case.
+	 * @param CaseRecordGrantsBackfillInterface $backfill     The walk over every declaring case.
 	 * @param IUserSession             $userSession  The caller.
 	 * @param IGroupManager            $groupManager Whether the caller is an administrator.
 	 *
@@ -58,11 +58,11 @@ class CaseReviewerAccessController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseRecordGrantsBackfill $backfill,
+		private readonly CaseRecordGrantsBackfillInterface $backfill,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -77,7 +77,7 @@ class CaseReviewerAccessController extends Controller {
 	 *                      sharing. `status` is `incomplete`, never `reconciled`, when a case is in `failed`
 	 *                      or a case type in `unfinished`.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function reconcile(): JSONResponse {

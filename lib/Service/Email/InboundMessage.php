@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -38,11 +38,8 @@ namespace OCA\Dossiq\Service\Email;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.ExcessiveParameterList) — the ten parameters are the ten
- *  facts a mail message carries. Each is readonly and named at the call site, so a
- *  half-built message cannot be constructed.
+ * @spec openspec/specs/inbound-mail-filters/spec.md
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
 final class InboundMessage {
 
@@ -75,40 +72,6 @@ final class InboundMessage {
 	}//end __construct()
 
 	/**
-	 * Build a message from the row a gateway hands over.
-	 *
-	 * @param array<string, mixed> $row       The normalised row.
-	 * @param integer              $accountId The account, when the row omits it.
-	 * @param string               $mailbox   The folder, when the row omits it.
-	 *
-	 * @return self The message.
-	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
-	 */
-	public static function fromRow(array $row, int $accountId = 0, string $mailbox = ''): self {
-		$headers = [];
-		$raw = ($row['headers'] ?? []);
-		if (is_array($raw) === true) {
-			foreach ($raw as $name => $value) {
-				$headers[strtolower((string)$name)] = (string)$value;
-			}
-		}
-
-		return new self(
-			accountId: (int)($row['accountId'] ?? $accountId),
-			mailbox: (string)($row['mailbox'] ?? $mailbox),
-			uid: (int)($row['uid'] ?? 0),
-			messageId: (string)($row['messageId'] ?? ($row['mailMessageId'] ?? '')),
-			subject: (string)($row['subject'] ?? ''),
-			from: (string)($row['from'] ?? ''),
-			to: (string)($row['to'] ?? ''),
-			sentAt: (string)($row['sentAt'] ?? ''),
-			headers: $headers,
-			source: (string)($row['source'] ?? ''),
-		);
-	}//end fromRow()
-
-	/**
 	 * The same message with its raw source read in.
 	 *
 	 * Headers parsed from the source are merged UNDER the ones already present,
@@ -118,22 +81,45 @@ final class InboundMessage {
 	 *
 	 * @return self A new message carrying the source.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function withSource(string $source): self {
+		$headers = array_merge(self::parseHeaders(source: $source), $this->headers);
+
 		return new self(
 			accountId: $this->accountId,
 			mailbox: $this->mailbox,
 			uid: $this->uid,
 			messageId: $this->messageId,
 			subject: $this->subject,
-			from: $this->from,
-			to: $this->to,
+			from: self::firstFilled(value: $this->from, fallback: ($headers['from'] ?? '')),
+			to: self::firstFilled(value: $this->to, fallback: ($headers['to'] ?? '')),
 			sentAt: $this->sentAt,
-			headers: array_merge(self::parseHeaders(source: $source), $this->headers),
+			headers: $headers,
 			source: $source,
 		);
 	}//end withSource()
+
+	/**
+	 * The value, or the fallback when the value is empty.
+	 *
+	 * Mail 5's message table carries no sender or recipient, so a row from it
+	 * leaves both empty and the source's From and To headers name them.
+	 *
+	 * @param string $value    The value the row carried.
+	 * @param string $fallback The header value.
+	 *
+	 * @return string The value to keep.
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
+	 */
+	private static function firstFilled(string $value, string $fallback): string {
+		if (trim($value) !== '') {
+			return $value;
+		}
+
+		return trim($fallback);
+	}//end firstFilled()
 
 	/**
 	 * One header, case-insensitively.
@@ -142,7 +128,7 @@ final class InboundMessage {
 	 *
 	 * @return string The value, or '' when the message does not carry it.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function header(string $name): string {
 		return ($this->headers[strtolower($name)] ?? '');
@@ -158,7 +144,7 @@ final class InboundMessage {
 	 *
 	 * @return boolean True when the header is present.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function hasHeader(string $name): bool {
 		return array_key_exists(strtolower($name), $this->headers);
@@ -169,10 +155,10 @@ final class InboundMessage {
 	 *
 	 * @return string The address, lowercased, or '' when there is none.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function senderAddress(): string {
-		return self::addressIn(value: $this->from);
+		return (new MailAddress())->bare(value: $this->from);
 	}//end senderAddress()
 
 	/**
@@ -183,7 +169,7 @@ final class InboundMessage {
 	 *
 	 * @return array<int, string> The referenced ids, possibly empty.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function referencedMessageIds(): array {
 		$raw = trim($this->header(name: 'in-reply-to') . ' ' . $this->header(name: 'references'));
@@ -209,7 +195,7 @@ final class InboundMessage {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -226,23 +212,6 @@ final class InboundMessage {
 	}//end toArray()
 
 	/**
-	 * Pull the bare address out of a `Name <a@b>` style value.
-	 *
-	 * @param string $value The header value.
-	 *
-	 * @return string The address, lowercased.
-	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
-	 */
-	public static function addressIn(string $value): string {
-		if (preg_match('/<([^<>]+)>/', $value, $matches) === 1) {
-			return strtolower(trim($matches[1]));
-		}
-
-		return strtolower(trim($value));
-	}//end addressIn()
-
-	/**
 	 * Parse the header block off a raw message source.
 	 *
 	 * Folded continuation lines are joined, and a header repeated more than
@@ -255,7 +224,7 @@ final class InboundMessage {
 	 *
 	 * @return array<string, string> Lowercased header name to value.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	private static function parseHeaders(string $source): array {
 		$normalised = str_replace(["\r\n", "\r"], "\n", $source);
@@ -268,15 +237,25 @@ final class InboundMessage {
 			return [];
 		}
 
+		return self::headersOf(unfolded: $unfolded);
+	}//end parseHeaders()
+
+	/**
+	 * The headers of an unfolded header block, a repeated one keeping every value.
+	 *
+	 * @param string $unfolded The header block, one header per line.
+	 *
+	 * @return array<string, string> Lowercased header name to value.
+	 */
+	private static function headersOf(string $unfolded): array {
 		$headers = [];
 		foreach (explode("\n", $unfolded) as $line) {
-			$position = strpos($line, ':');
-			if ($position === false || $position === 0) {
+			$header = self::headerOf(line: $line);
+			if ($header === null) {
 				continue;
 			}
 
-			$name = strtolower(trim(substr($line, 0, $position)));
-			$value = trim(substr($line, ($position + 1)));
+			[$name, $value] = $header;
 			if (array_key_exists($name, $headers) === true) {
 				$headers[$name] .= "\n" . $value;
 				continue;
@@ -286,5 +265,24 @@ final class InboundMessage {
 		}//end foreach
 
 		return $headers;
-	}//end parseHeaders()
+	}//end headersOf()
+
+	/**
+	 * One header line split into its lowercased name and its value.
+	 *
+	 * @param string $line The header line.
+	 *
+	 * @return array{0: string, 1: string}|null The name and value, or null when the line names no header.
+	 */
+	private static function headerOf(string $line): array|null {
+		$position = strpos($line, ':');
+		if ($position === false || $position === 0) {
+			return null;
+		}
+
+		$name = strtolower(trim(substr($line, 0, $position)));
+		$value = trim(substr($line, ($position + 1)));
+
+		return [$name, $value];
+	}//end headerOf()
 }//end class

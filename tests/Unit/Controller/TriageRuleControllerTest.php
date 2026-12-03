@@ -29,10 +29,10 @@ use OCA\Dossiq\Review\TriageRules;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -47,12 +47,13 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Review\TriageConditions
  * @uses   \OCA\Dossiq\Review\TriageFacts
  * @uses   \OCA\Dossiq\Review\DocumentRelevance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
- * @uses   \OCA\Dossiq\Woo\WooCaseDocuments
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class TriageRuleControllerTest extends TestCase {
 
@@ -91,7 +92,11 @@ class TriageRuleControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
-		$caseDocuments = new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $logger
+		);
 		$guard = $this->createMock(CaseAccessGuard::class);
 		$guard->method('hasCaseReadAccess')->willReturn($read);
 		$guard->method('hasCaseMutationAccess')->willReturn($mutate);

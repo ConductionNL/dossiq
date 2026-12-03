@@ -28,27 +28,38 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\AcknowledgementDelivery;
+use OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord;
+use OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling;
+use OCA\Dossiq\Kernel\Contracts\CaseFileCollectorInterface;
+use OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines;
+use OCA\Dossiq\Service\AcknowledgementTerms;
+use OCA\Dossiq\Service\AcknowledgementDeclaration;
+use OCA\Dossiq\Service\Term\TermNoticeSources;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\AcknowledgementService;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
-use OCA\Dossiq\Woo\WooReceivedAnswers;
-use OCA\Dossiq\Woo\WooRequestForm;
+use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
+use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
+use OCA\Dossiq\Disclosure\DisclosureRequestForm;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * An in-memory case store with the PATCH seam the writer prefers.
@@ -75,7 +86,9 @@ class AcknowledgementCaseStore {
 	 *
 	 * @return array<string, mixed>|null The case, or null.
 	 */
-	public function find(string $id, string $register = '', string $schema = ''): ?array {
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+		$register = $options?->register ?? '';
+		$schema = $options?->schema ?? '';
 		return ($this->cases[$id] ?? null);
 	}//end find()
 
@@ -90,11 +103,14 @@ class AcknowledgementCaseStore {
 	 * @return array<string, mixed> The case as it now stands.
 	 */
 	public function patchObject(
-		string $objectId,
-		array $data,
-		string $register = '',
-		string $schema = '',
+		ObjectPatch $patch,
+		bool $_rbac = true,
+		bool $_multitenancy = true
 	): array {
+		$objectId = $patch->objectId;
+		$data = $patch->data;
+		$register = $patch->target->register ?? '';
+		$schema = $patch->target->schema ?? '';
 		$this->cases[$objectId] = array_merge(($this->cases[$objectId] ?? []), $data);
 
 		return $this->cases[$objectId];
@@ -105,11 +121,19 @@ class AcknowledgementCaseStore {
  * Confirming receipt, recording it, and refusing when there is nowhere to send.
  *
  * @covers \OCA\Dossiq\Service\AcknowledgementService
+ * @uses \OCA\Dossiq\Service\Notification\AcknowledgementOnCase
+ * @uses \OCA\Dossiq\Service\Notification\AcknowledgementRefusals
+ * @covers \OCA\Dossiq\Service\AcknowledgementDelivery
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementCaseRecord
+ * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
+ * @covers \OCA\Dossiq\Service\AcknowledgementTerms
+ * @covers \OCA\Dossiq\Service\AcknowledgementDeclaration
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  *
  * @uses \OCA\Dossiq\Portal\PortalContributionProvider
- * @uses \OCA\Dossiq\Service\Termijn\TermNoticeSender
+ * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
  * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
+ * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
  * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
  * @uses \OCA\Dossiq\Service\Email\SenderIdentity
  * @uses \OCA\Dossiq\Service\Email\IntakeAccount
@@ -117,19 +141,25 @@ class AcknowledgementCaseStore {
  * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnNotificationService
- * @uses \OCA\Dossiq\Service\Termijn\TermLetters
+ * @uses \OCA\Dossiq\Service\TermNotificationService
+ * @uses \OCA\Dossiq\Service\Term\TermNoticeSources
+ * @uses \OCA\Dossiq\Service\Term\TermLetters
+ * @uses \OCA\Dossiq\Service\Term\TermLetter
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
+ * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
+ * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses \OCA\Dossiq\Service\Email\CaseMailOptOut
  * @uses \OCA\Dossiq\Service\OptOutGate
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Woo\WooReceivedAnswers
- * @uses \OCA\Dossiq\Woo\WooRequestForm
+ * @uses \OCA\Dossiq\Disclosure\DisclosureReceivedAnswers
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Service\Term\TermNotice
+ * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
  */
 class AcknowledgementDutyTest extends TestCase {
 	use MakesRealTermNoticeSender;
@@ -177,11 +207,17 @@ class AcknowledgementDutyTest extends TestCase {
 	/**
 	 * The service, wired against the in-memory store.
 	 *
-	 * @param TermNoticeSender|null $sender The e-mail transport; a mock that always sends when null.
+	 * @param TermNoticeSender|null      $sender    The e-mail transport; a mock that always sends when null.
+	 * @param RequesterNoticeSender|null $requester The channel picker; the real one over the store when null.
+	 * @param AcknowledgementLetterFiling|null $filing Files the sent letter; none when null.
 	 *
 	 * @return AcknowledgementService The service under test.
 	 */
-	private function service(?TermNoticeSender $sender = null): AcknowledgementService {
+	private function service(
+		?TermNoticeSender $sender = null,
+		?RequesterNoticeSender $requester = null,
+		?AcknowledgementLetterFiling $filing = null,
+	): AcknowledgementService {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$settings = $this->createMock(originalClassName: SettingsService::class);
@@ -204,35 +240,44 @@ class AcknowledgementDutyTest extends TestCase {
 			static fn (mixed $value): string => (string)$value
 		);
 
-		$terms = $this->createMock(originalClassName: TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('getTermijnInstanceForZaak')->willReturnCallback(fn (): ?array => $this->term);
 
 		// The sender reads the same term back by its id, the way production does,
 		// so a term whose case link is a UUID reaches the letter the way it does live.
-		$noticeTerms = $this->createMock(originalClassName: TermijnService::class);
+		$noticeTerms = $this->createMock(originalClassName: TermService::class);
 		$noticeTerms->method('getTermijnInstance')->willReturnCallback(fn (): ?array => $this->term);
 
 		return new AcknowledgementService(
-			settingsService: $settings,
-			caseTypeResolver: $resolver,
-			store: $store,
-			declaration: new CaseTypeAcknowledgement(),
-			termService: $terms,
-			notifications: new TermijnNotificationService(
-				termService: $noticeTerms,
-				sender: ($sender ?? $this->sentNotices()),
+			cases: new AcknowledgementCaseRecord(
+				settingsService: $settings,
+				writer: new CaseFieldWriter(),
 				logger: $logger,
-				requester: new RequesterNoticeSender(
-					email: ($sender ?? $this->sentNotices()),
-					settings: $settings,
-					writer: new CaseFieldWriter(),
+			),
+			caseTypes: new AcknowledgementDeclaration(
+				caseTypeResolver: $resolver,
+				store: $store,
+				declaration: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
+			),
+			terms: new AcknowledgementTerms(
+				termService: $terms,
+				notifications: new TermNotificationService(
+					notices: new TermNoticeSources(termService: $noticeTerms, sender: ($sender ?? $this->sentNotices())),
+					logger: $logger,
+					requester: ($requester ?? new RequesterNoticeSender(
+						email: ($sender ?? $this->sentNotices()),
+						settings: $settings,
+						writer: new CaseFieldWriter(),
+					)),
 				),
 			),
-			contacts: new CaseContactDirectory(),
-			portal: new PortalContributionProvider(),
-			writer: new CaseFieldWriter(),
+			delivery: new AcknowledgementDelivery(
+				contacts: new CaseContactDirectory(),
+				portal: new PortalContributionProvider(),
+				filing: $filing,
+			),
 			logger: $logger,
-			timeline: $this->timeline,
+			lines: new AcknowledgementTimelineLines(timeline: $this->timeline),
 		);
 	}//end service()
 
@@ -311,6 +356,67 @@ class AcknowledgementDutyTest extends TestCase {
 			'the API case creation' => ['zgw-api'],
 		];
 	}//end electronicIntakePaths()
+
+	/**
+	 * REQ-ACK-COPY-001: a case type that declares `emailCopy` asks the
+	 * sender for a copy by e-mail; one that does not, does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/woo-receipt-also-by-email/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
+	 */
+	public function testACaseTypeDeclaresAnEmailCopy(): void {
+		$asked = [];
+		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester->method('momentFor')->willReturn('acknowledgement');
+		$requester->method('send')->willReturnCallback(
+			static function (array $case, string $template, array $rendered, string $moment, array $options) use (&$asked): array {
+				$asked[] = [(string)$case['id'], $options['channels']];
+				$channel = 'portal-inbox';
+				if ($options['channels'] !== null) {
+					$channel = 'email';
+				}
+
+				return ['status' => 'sent', 'channel' => $channel, 'messageId' => 'm-1', 'sentAt' => '2026-10-16T10:00:00+02:00', 'record' => []];
+			}
+		);
+
+		$this->caseType = ['acknowledgement' => ['emailCopy' => true]];
+		$met = $this->service(requester: $requester)->acknowledge(caseId: $this->seedCase());
+
+		$this->caseType = [];
+		$this->service(requester: $requester)->acknowledge(caseId: $this->seedCase(overrides: ['id' => 'case-2']));
+
+		self::assertSame(expected: [['case-1', null], ['case-1', ['email']], ['case-2', null]], actual: $asked);
+		self::assertSame(expected: 'portal-inbox', actual: $met['duty']['channel'], message: 'the duty stays met by the first channel');
+	}//end testACaseTypeDeclaresAnEmailCopy()
+
+	/**
+	 * REQ-ACK-COPY-001: a copy that does not go out leaves the duty met.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/woo-receipt-also-by-email/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
+	 */
+	public function testACopyThatIsNotSentLeavesTheDutyMet(): void {
+		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
+		$requester->method('momentFor')->willReturn('acknowledgement');
+		$requester->method('send')->willReturnCallback(
+			static function (array $case, string $template, array $rendered, string $moment, array $options): array {
+				if ($options['channels'] !== null) {
+					return ['status' => 'not-sent', 'channel' => '', 'reasonCode' => 'no-channel', 'reason' => 'No address.', 'record' => []];
+				}
+
+				return ['status' => 'sent', 'channel' => 'portal-inbox', 'messageId' => 'm-1', 'sentAt' => '2026-10-16T10:00:00+02:00', 'record' => []];
+			}
+		);
+
+		$this->caseType = ['acknowledgement' => ['emailCopy' => true]];
+		$result = $this->service(requester: $requester)->acknowledge(caseId: $this->seedCase());
+
+		self::assertTrue(condition: $result['sent']);
+		self::assertSame(expected: AcknowledgementService::STATUS_MET, actual: $this->store->cases['case-1']['acknowledgementDuty']['status']);
+	}//end testACopyThatIsNotSentLeavesTheDutyMet()
 
 	/**
 	 * A case typed at the balie is not mailed.
@@ -630,7 +736,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/receipt-names-the-case-number/specs/burger-notifications/spec.md#requirement-a-requester-letter-names-the-case-by-its-number
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-letter-names-the-case-by-its-number
 	 */
 	public function testTheReceiptNamesTheCaseNumberNotTheTermsCaseLink(): void {
 		$uuid = 'cecc92cc-6e45-4edd-b38f-908fb543e710';
@@ -651,7 +757,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
 	 */
 	public function testTheDutyIsNotMetWhenNothingWentOut(): void {
 		$caseId = $this->seedCase();
@@ -674,7 +780,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
 	 */
 	public function testNoPublicSentLineWhenNothingWentOut(): void {
 		$caseId = $this->seedCase();
@@ -721,7 +827,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 * received, the day its term starts and its due date.
 	 *
 	 * The case is the one `WooRequestIntake::receive()` writes, built with the
-	 * same mapping (WooReceivedAnswers, WooRequestForm), plus the stamp
+	 * same mapping (DisclosureReceivedAnswers, DisclosureRequestForm), plus the stamp
 	 * IntakeTermStartListener writes on create (a Friday morning, so the term
 	 * starts on arrival), and the statutory term the case-created listener binds.
 	 *
@@ -734,8 +840,8 @@ class AcknowledgementDutyTest extends TestCase {
 			'requesterEmail' => 'sanne@example.org',
 			'channel' => 'web',
 		];
-		$map = new WooReceivedAnswers(dates: $this->caseDates());
-		$wooRequest = (new WooRequestForm())->normalise(request: $map->toRequest(answers: $answers, origin: 'portal-form'));
+		$map = new DisclosureReceivedAnswers(dates: $this->caseDates());
+		$wooRequest = (new DisclosureRequestForm())->normalise(request: $map->toRequest(answers: $answers, origin: 'portal-form'));
 		$case = [
 			'id' => 'case-woo',
 			'caseType' => 'ct-woo',
@@ -764,4 +870,56 @@ class AcknowledgementDutyTest extends TestCase {
 		self::assertDoesNotMatchRegularExpression(pattern: '/\b\d{4}-\d{2}-\d{2}\b/', string: $body);
 		self::assertSame(expected: 'sanne@example.org', actual: $this->store->cases['case-woo']['outboundCommunications'][0]['recipient']);
 	}//end testTheAcknowledgementNamesTheStartAndTheDueDate()
+	/**
+	 * REQ-CMP-CT-12: the acknowledgement that went out is filed on the case as
+	 * it went out, and the duty names the document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 */
+	public function testTheSentLetterIsFiledOnTheCase(): void {
+		$caseId = $this->seedCase();
+		$filed = [];
+		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector->expects($this->once())->method('collect')->willReturnCallback(
+			static function (string $caseId, string $fileName, string $content, array $provenance, string $mimeType = '') use (&$filed): string {
+				$filed = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'provenance' => $provenance, 'mimeType' => $mimeType];
+				return 'doc-1';
+			}
+		);
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
+
+		self::assertSame(expected: 'doc-1', actual: $result['duty']['documentId']);
+		self::assertSame(expected: 'doc-1', actual: $this->store->cases[$caseId]['acknowledgementDuty']['documentId']);
+		self::assertSame(expected: $caseId, actual: $filed['caseId']);
+		self::assertSame(expected: 'Ontvangstbevestiging zaak 2026-0042.txt', actual: $filed['fileName']);
+		self::assertStringStartsWith(prefix: "Ontvangstbevestiging zaak 2026-0042\n\nBeste aanvrager,", string: $filed['content']);
+		self::assertSame(expected: 'text/plain', actual: $filed['mimeType']);
+		self::assertSame(expected: 'sent-notice', actual: $filed['provenance']['kind']);
+		self::assertSame(expected: 'email', actual: $filed['provenance']['channel']);
+	}//end testTheSentLetterIsFiledOnTheCase()
+
+	/**
+	 * A letter that cannot be filed leaves the duty met: it went out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 */
+	public function testALetterThatCannotBeFiledLeavesTheDutyMet(): void {
+		$caseId = $this->seedCase();
+		$collector = $this->createMock(originalClassName: CaseFileCollectorInterface::class);
+		$collector->method('collect')->willThrowException(new \RuntimeException('disk full'));
+		$filing = new AcknowledgementLetterFiling(collector: $collector, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$result = $this->service(filing: $filing)->acknowledge(caseId: $caseId);
+
+		self::assertTrue(condition: $result['sent']);
+		self::assertSame(expected: AcknowledgementService::STATUS_MET, actual: $result['duty']['status']);
+		self::assertArrayNotHasKey(key: 'documentId', array: $this->store->cases[$caseId]['acknowledgementDuty']);
+	}//end testALetterThatCannotBeFiledLeavesTheDutyMet()
+
 }//end class

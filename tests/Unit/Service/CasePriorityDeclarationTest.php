@@ -148,8 +148,14 @@ class CasePriorityDeclarationTest extends TestCase {
 
 		self::assertSame(expected: CasePriorityService::IMPACT_VALUES, actual: (array)$props['impact']['enum']);
 		self::assertSame(expected: CasePriorityService::URGENCY_VALUES, actual: (array)$props['urgency']['enum']);
-		self::assertSame(expected: CasePriorityService::DEFAULT_IMPACT, actual: $props['impact']['default']);
-		self::assertSame(expected: CasePriorityService::DEFAULT_URGENCY, actual: $props['urgency']['default']);
+		// NO SCHEMA DEFAULT. OpenRegister fills a schema `default` into the
+		// payload before ObjectCreatingEvent, so a declared `medium` here
+		// reached CasePriorityService::resolve() as if the caller had typed it
+		// and the case type's defaultImpact/defaultUrgency never applied. The
+		// service's own fallback (DEFAULT_IMPACT/DEFAULT_URGENCY) still gives a
+		// case with no type default the medium pair.
+		self::assertArrayNotHasKey(key: 'default', array: $props['impact']);
+		self::assertArrayNotHasKey(key: 'default', array: $props['urgency']);
 	}//end testTheSchemaCarriesImpactAndUrgency()
 
 	/**

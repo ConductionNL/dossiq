@@ -23,6 +23,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCasePanel } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -234,9 +235,22 @@ test.describe('The task as a first-class record', () => {
 		// `metadata.form` is the declaration dossiq writes when the task is
 		// created, and the shape OpenRegister's task form resolver reads. One
 		// vocabulary, which is why the seed can use it directly.
+		// A case of its own: the Tasks tab opens the FIRST open task in place
+		// (the focus pane) and lists the rest under it, so on the shared case
+		// an earlier test's task would be the one shown, not this form.
+		const formCase = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Taak met formulier`,
+				caseType: machine.caseTypeId,
+				description: '',
+				startDate: new Date().toISOString().slice(0, 10),
+				assignee: ADMIN_USER,
+			}),
+		)
+
 		const taskId = await seedFlowTask(api, token, {
 			title: `${RUN_PREFIX} Hoorzitting met verslag`,
-			objectUuid: caseId,
+			objectUuid: formCase,
 			assignee: ADMIN_USER,
 			metadata: {
 				form: {
@@ -260,9 +274,11 @@ test.describe('The task as a first-class record', () => {
 
 		// The same form is shown ON THE CASE, so the handler fills it where
 		// they already are.
-		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		await page.goto(`/index.php/apps/dossiq/cases/${formCase}`, PAGE_LOAD)
+		// The tasks widget is drawn on the case's Tasks tab, not on Overview.
+		await openCasePanel(page, 'tasks')
 		const field = page.locator(
-			`[data-testid="case-task-pane-form-${taskId}-description"], [data-testid="case-task-pane-form-description"]`,
+			`[data-testid="cn-tasks-widget-work-form-description"]`,
 		)
 		await expect(field.first()).toBeVisible({ timeout: 30_000 })
 
@@ -334,16 +350,18 @@ test.describe('The task as a first-class record', () => {
 
 		const errors = trackDossiqErrors(page)
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		// The tasks widget is drawn on the case's Tasks tab, not on Overview.
+		await openCasePanel(page, 'tasks')
 
-		const pane = page.locator('[data-testid="case-task-pane"]')
+		const pane = page.locator('.cn-tasks-widget')
 		await expect(pane).toBeVisible({ timeout: 30_000 })
 
-		const row = page.locator(`[data-testid="case-task-pane-task-${second}"]`)
+		const row = page.locator(`[data-testid="cn-tasks-widget-other-${second}"]`)
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
 		const url = page.url()
 		await row
-			.locator(`[data-testid="case-task-pane-row-complete-${second}"]`)
+			.locator(`[data-testid="cn-tasks-widget-complete-${second}"]`)
 			.click()
 
 		// The whole claim of this surface: the task finished and the handler
@@ -370,7 +388,9 @@ test.describe('The task as a first-class record', () => {
 		})
 
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-		const reference = page.locator('[data-testid="case-task-pane-reference"]')
+		// The tasks widget is drawn on the case's Tasks tab, not on Overview.
+		await openCasePanel(page, 'tasks')
+		const reference = page.locator('[data-testid="cn-tasks-widget-work-reference"]')
 		await expect(reference).toBeVisible({ timeout: 30_000 })
 
 		// The engine has no task number today. The pane shows its identifier
@@ -378,7 +398,7 @@ test.describe('The task as a first-class record', () => {
 		// email and addresses nothing.
 		await expect(reference).not.toHaveText('')
 		await expect(
-			page.locator('[data-testid="case-task-pane-lock"]'),
+			page.locator('[data-testid="cn-tasks-widget-work-lock"]'),
 		).not.toHaveText('')
 	})
 

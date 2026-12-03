@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -40,12 +40,7 @@ use OCA\Dossiq\Service\Email\SenderBlocklist;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) — the static calls here are named
- *  constructors and value-object factories (`InboundMessage::fromRow()`,
- *  `FilterVerdict::accept()`, `AuthenticationVerdict::unknown()`), which hold no
- *  state and exist so a caller cannot build a half-built value.
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 class BlockedSenderFilter implements InboundMailFilter {
 
@@ -69,7 +64,7 @@ class BlockedSenderFilter implements InboundMailFilter {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function name(): string {
 		return self::NAME;
@@ -80,7 +75,7 @@ class BlockedSenderFilter implements InboundMailFilter {
 	 *
 	 * @return integer The order.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function order(): int {
 		return 50;
@@ -93,15 +88,16 @@ class BlockedSenderFilter implements InboundMailFilter {
 	 *
 	 * @return FilterVerdict Reject when the sender is blocked, pass otherwise.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
 	public function decide(InboundMessage $message): FilterVerdict {
 		$sender = $message->senderAddress();
 		if ($sender === '' || $this->blocklist->blocks(email: $sender) === false) {
-			return FilterVerdict::pass(filterName: self::NAME);
+			return new FilterVerdict(outcome: FilterOutcome::PASS, filterName: self::NAME);
 		}
 
-		return FilterVerdict::reject(
+		return new FilterVerdict(
+			outcome: FilterOutcome::REJECT,
 			filterName: self::NAME,
 			reason: 'An administrator blocked ' . $sender . ' from opening cases by mail.'
 		);

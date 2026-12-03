@@ -23,12 +23,12 @@ namespace OCA\Dossiq\Tests\Unit\Review;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Review\BatchSelection;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
-use OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\ReviewBatches;
 use OCA\Dossiq\Review\ReviewConfiguration;
@@ -46,14 +46,16 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\ReviewBatches
  * @covers \OCA\Dossiq\Review\ReviewDepth
  * @covers \OCA\Dossiq\Review\ReviewConfiguration
- * @covers \OCA\Dossiq\Woo\WooCaseDocuments
+ * @covers \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @covers \OCA\Dossiq\Review\BatchSelection
- * @uses   \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses   \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+ * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\DocumentRelevance
+ * @uses \OCA\Dossiq\Review\ReviewBatchStore
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class ReviewBatchesTest extends TestCase {
 
@@ -127,12 +129,13 @@ class ReviewBatchesTest extends TestCase {
 	/**
 	 * The batches service on the store.
 	 *
-	 * @param list<string> $users The users that exist.
+	 * @param list<string>          $users     The users that exist.
+	 * @param array<string, string>  $overrides Config values that replace the defaults.
 	 *
 	 * @return ReviewBatches The service.
 	 */
-	private function batches(array $users = ['reviewer-a', 'reviewer-b']): ReviewBatches {
-		$config = ['register' => 'dossiq', 'document_schema' => 'document', 'document_review_schema' => 'documentReview', 'review_batch_schema' => 'reviewBatch', 'case_schema' => 'case', 'case_type_schema' => 'caseType', 'dossier_informatieobject_schema' => 'informatieobject', 'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject'];
+	private function batches(array $users = ['reviewer-a', 'reviewer-b'], array $overrides = []): ReviewBatches {
+		$config = $overrides + ['register' => 'dossiq', 'document_schema' => 'document', 'document_review_schema' => 'documentReview', 'review_batch_schema' => 'reviewBatch', 'case_schema' => 'case', 'case_type_schema' => 'caseType', 'dossier_informatieobject_schema' => 'informatieobject', 'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject'];
 		$settings = $this->createMock(SettingsService::class);
 		$this->settings = $settings;
 		$settings->method('getObjectService')->willReturn($this->store);
@@ -146,7 +149,11 @@ class ReviewBatchesTest extends TestCase {
 		return new ReviewBatches(
 			settingsService: $settings,
 			reviews: new DocumentRelevance(settingsService: $settings, logger: $logger),
-			caseDocuments: new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
+			caseDocuments: new DisclosureCaseDocuments(
+				settingsService: $settings,
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				logger: $logger
+			),
 			configuration: new ReviewConfiguration(settingsService: $settings),
 			tasks: $this->tasks,
 			userManager: $userManager,
@@ -168,7 +175,11 @@ class ReviewBatchesTest extends TestCase {
 			reviews: new DocumentRelevance(settingsService: $this->settings, logger: $logger),
 			provenance: new CaseDocumentProvenance(
 				store: new DocumentRecordStore(settingsService: $this->settings),
-				caseDocuments: new WooCaseDocuments(settingsService: $this->settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger),
+				caseDocuments: new DisclosureCaseDocuments(
+					settingsService: $this->settings,
+					rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+					logger: $logger
+				),
 			),
 		);
 	}//end selection()
@@ -246,7 +257,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function testABatchTheCallerCannotReadStillHoldsItsDocuments(): void {
 		$batches = $this->batches();
@@ -293,7 +304,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function testABatchByCustodianTakesThatCustodiansDocuments(): void {
 		$batches = $this->batches();
@@ -314,7 +325,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testACreatedBatchReconcilesTheCase(): void {
 		$this->access->expects($this->once())->method('reconcile')->with('case-x');
@@ -329,7 +340,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function testASampleBatchReconcilesAndAFailedReconcileKeepsTheBatch(): void {
 		$this->access = $this->createMock(CaseReviewerAccess::class);
@@ -377,7 +388,7 @@ class ReviewBatchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function testAReviewerOutsideTheStaffGroupIsRefused(): void {
 		$batches = $this->batches(users: ['reviewer-a', 'reviewer-outside']);
@@ -455,4 +466,83 @@ class ReviewBatchesTest extends TestCase {
 
 		$this->assertSame([1], $this->store->row('documentReview', 'review-2')['pagesRequired']);
 	}//end testTheBatchRecordsTheDepthPerReview()
+
+	/**
+	 * Without a batch schema nothing is listed or taken, and a batch is refused as unavailable before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testWithoutABatchSchemaBatchesAreUnavailable(): void {
+		$this->store->seed(schema: 'reviewBatch', uuid: 'batch-1', row: ['case' => 'case-x', 'name' => 'Mail', 'status' => 'open', 'documents' => ['doc-1']]);
+		$batches = $this->batches(overrides: ['review_batch_schema' => '']);
+
+		$this->assertSame([], $batches->forCase(caseId: 'case-x', assessed: []));
+		$this->assertSame([], $batches->taken(caseId: 'case-x', documents: ['doc-1']));
+
+		try {
+			$batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-a', documents: ['doc-2'], userId: 'handler-h');
+			$this->fail('A batch without a schema must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame('review-batch-unavailable', $e->getRule());
+			$this->assertSame(503, $e->getStatus());
+			$this->assertNull($e->getPrevious());
+		}
+
+		$this->assertSame([], $this->handed, 'no task is handed out');
+	}//end testWithoutABatchSchemaBatchesAreUnavailable()
+
+	/**
+	 * A batch the register refuses to write is refused as unavailable, with the cause, and hands out no task.
+	 *
+	 * @return void
+	 */
+	public function testABatchTheRegisterCannotWriteIsRefused(): void {
+		$this->store->refusedSchemas = ['reviewBatch'];
+		$batches = $this->batches();
+
+		try {
+			$batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-a', documents: ['doc-1'], userId: 'handler-h');
+			$this->fail('A batch the register refuses must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame('review-batch-unavailable', $e->getRule());
+			$this->assertSame(503, $e->getStatus());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], $this->handed, 'no task is handed out');
+		$this->assertSame([], $this->store->all('reviewBatch'));
+	}//end testABatchTheRegisterCannotWriteIsRefused()
+
+	/**
+	 * A batch whose reviews refuse the write is refused and closed, so its documents stay free.
+	 *
+	 * Live 28 Nov 2026: a handler without a grant on a review got
+	 * `review-unavailable`, yet the batch stayed open without a task and kept
+	 * the document out of every other batch ("A document is already in another
+	 * open batch").
+	 *
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 *
+	 * @return void
+	 */
+	public function testABatchWhoseReviewsRefuseTheWriteIsClosedAndHoldsNothing(): void {
+		$this->store->refusedSchemas = ['documentReview'];
+		$batches = $this->batches();
+
+		try {
+			$batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-a', documents: ['doc-1', 'doc-2'], userId: 'handler-h');
+			$this->fail('A batch whose reviews cannot be written must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame('review-unavailable', $e->getRule());
+		}
+
+		$this->assertSame([], $this->handed, 'no task is handed out');
+		$stored = array_values($this->store->all('reviewBatch'));
+		$this->assertCount(1, $stored);
+		$this->assertSame('closed', $stored[0]['status'], 'the refused batch is closed');
+
+		$this->store->refusedSchemas = [];
+		$again = $batches->create(caseId: 'case-x', name: 'Derde lezing', assignee: 'reviewer-b', documents: ['doc-1'], userId: 'handler-h');
+		$this->assertSame('open', $again['batch']['status'], 'the document is free for the next batch');
+	}//end testABatchWhoseReviewsRefuseTheWriteIsClosedAndHoldsNothing()
 }//end class

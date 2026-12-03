@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,11 +28,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Woo\WooCollection;
-use OCA\Dossiq\Woo\WooCollectionQueries;
-use OCA\Dossiq\Woo\WooCorpusRefused;
-use OCA\Dossiq\Woo\WooSearchPlans;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
+use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
+use OCA\Dossiq\Disclosure\DisclosureCorpusRefused;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,7 +46,7 @@ use RuntimeException;
 /**
  * The corpus endpoints of a Woo case, each behind a per-case guard.
  *
- * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
  */
 class WooCollectionController extends Controller {
 
@@ -55,20 +55,20 @@ class WooCollectionController extends Controller {
 	 *
 	 * @param string               $appName     The app name.
 	 * @param IRequest             $request     The request.
-	 * @param WooSearchPlans       $plans       The search plan.
-	 * @param WooCollection        $collection  The report and the exclusions.
-	 * @param WooCollectionQueries $queries     The stored queries.
-	 * @param CaseAccessGuard      $accessGuard Per-case read and change access, failing closed.
+	 * @param DisclosureSearchPlansInterface       $plans       The search plan.
+	 * @param DisclosureCollectionInterface        $collection  The report and the exclusions.
+	 * @param DisclosureCollectionQueriesInterface $queries     The stored queries.
+	 * @param CaseAccessGuardInterface      $accessGuard Per-case read and change access, failing closed.
 	 * @param IUserSession         $userSession The caller.
 	 * @param IL10N                $l10n        Refusal sentences.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly WooSearchPlans $plans,
-		private readonly WooCollection $collection,
-		private readonly WooCollectionQueries $queries,
-		private readonly CaseAccessGuard $accessGuard,
+		private readonly DisclosureSearchPlansInterface $plans,
+		private readonly DisclosureCollectionInterface $collection,
+		private readonly DisclosureCollectionQueriesInterface $queries,
+		private readonly CaseAccessGuardInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -82,7 +82,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{plan, recorded, templateSchema}`.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	#[NoAdminRequired]
 	public function plan(string $id): JSONResponse {
@@ -105,7 +105,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse The plan as stored, or 400 naming what is missing.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 	 */
 	#[NoAdminRequired]
 	public function recordPlan(string $id): JSONResponse {
@@ -133,7 +133,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{custodians, systems, exclusions, arrived, assessed, excluded, outstanding}`.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-collection-is-reported-per-custodian-and-system-req-wrc-002
 	 */
 	#[NoAdminRequired]
 	public function report(string $id): JSONResponse {
@@ -148,7 +148,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse The exclusion, or 400/404/409.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
 	#[NoAdminRequired]
 	public function exclude(string $id, string $documentRef): JSONResponse {
@@ -172,7 +172,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{queries}`.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	#[NoAdminRequired]
 	public function queries(string $id): JSONResponse {
@@ -186,7 +186,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse The query as stored.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	#[NoAdminRequired]
 	public function storeQuery(string $id): JSONResponse {
@@ -208,7 +208,7 @@ class WooCollectionController extends Controller {
 	 *
 	 * @return JSONResponse `{rows}` each with `new`, or 503 when the source cannot answer.
 	 *
-	 * @spec openspec/changes/woo-request-corpus-collection/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-the-selecting-query-is-saved-and-can-be-re-run-req-wrc-004
 	 */
 	#[NoAdminRequired]
 	public function rerun(string $id, string $queryId): JSONResponse {
@@ -233,6 +233,23 @@ class WooCollectionController extends Controller {
 	 * @return JSONResponse The step's answer, or 401/403/4xx/503.
 	 */
 	private function run(string $caseId, bool $change, callable $step): JSONResponse {
+		$user = $this->permittedUser(caseId: $caseId, change: $change);
+		if ($user instanceof JSONResponse) {
+			return $user;
+		}
+
+		return $this->attempt(step: $step, user: $user);
+	}//end run()
+
+	/**
+	 * The signed-in user when they may read the case (and change it, when asked), or the refusal.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param bool   $change Whether the step changes the case.
+	 *
+	 * @return IUser|JSONResponse The user, or the 401 or 403 answer.
+	 */
+	private function permittedUser(string $caseId, bool $change): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -247,16 +264,28 @@ class WooCollectionController extends Controller {
 			return new JSONResponse(['error' => 'forbidden', 'message' => $this->l10n->t('You do not have access to this case.')], Http::STATUS_FORBIDDEN);
 		}
 
+		return $user;
+	}//end permittedUser()
+
+	/**
+	 * Run a step for the caller, answering a refusal or an unreachable register as JSON.
+	 *
+	 * @param callable(IUser): JSONResponse $step The step.
+	 * @param IUser                         $user The caller.
+	 *
+	 * @return JSONResponse The step's answer, or the refusal.
+	 */
+	private function attempt(callable $step, IUser $user): JSONResponse {
 		try {
 			return $step($user);
-		} catch (WooCorpusRefused $refused) {
+		} catch (DisclosureCorpusRefused $refused) {
 			$reason = $refused->getMessage();
 			return new JSONResponse(['error' => $reason, 'message' => $this->sentence(reason: $reason)], $refused->getStatus());
 		} catch (RuntimeException $e) {
 			$message = $this->l10n->t('OpenRegister is not available.');
 			return new JSONResponse(['error' => 'unavailable', 'message' => $message], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
-	}//end run()
+	}//end attempt()
 
 	/**
 	 * The sentence for a refusal.

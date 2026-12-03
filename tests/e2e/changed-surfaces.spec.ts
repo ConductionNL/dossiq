@@ -10,7 +10,7 @@
  * absent these FAIL naming what was missing rather than skipping into a pass:
  * an e2e that cannot tell "absent" from "broken" reports both as fine.
  *
- * @spec openspec/changes/workflow-definitions-to-flow/specs/workflow-definitions-to-flow/spec.md
+ * @spec openspec/specs/workflow-definitions-to-flow/spec.md
  * @spec openspec/specs/enforcement-lhs/spec.md
  */
 import { expect, test } from '@playwright/test'
@@ -125,7 +125,7 @@ test.describe('workflow definitions projected onto flows', () => {
 
 		await expect(
 			page
-				.getByRole('button', { name: 'Add Workflow Template', exact: true })
+				.getByRole('button', { name: /^Add Workflow template$/i })
 				.first(),
 			'the definitions page must still render for a deep link',
 		).toBeVisible({ timeout: 60000 })

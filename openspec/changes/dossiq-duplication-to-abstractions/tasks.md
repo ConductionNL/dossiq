@@ -309,9 +309,23 @@ programme and the reason wave 1 goes first.
       and `tests/e2e/ask-step-form.spec.ts`; the requirement is
       "An ask may ask for fields, and the engine resolves them" in
       `openspec/specs/case-flow-human-steps/spec.md`.
-- [ ] 2.6 (live pass, decision 139: a provisioned instance with cron, or `helpers/occ.ts` driving the projection job) Confirm the VTODO projection reaches NC Tasks for a dossiq task, and
+- [x] 2.6 (live pass, decision 139: a provisioned instance with cron, or `helpers/occ.ts` driving the projection job) Confirm the VTODO projection reaches NC Tasks for a dossiq task, and
       that ticking it off there completes the engine task through
       `TaskVtodoWriteBackGate`. Dossiq writes no CalDAV code (D-4).
+
+      **Live 28 Nov 2026** (help-dossiq, own sandbox: NC 34.0.6 + MariaDB + Redis, php -S,
+      OpenRegister main 31cf3a2a, Nextcloud Tasks 0.18.1, dossiq development a1ad994b):
+      `tests/e2e/task-vtodo-projection.spec.ts`. A checklist task created by a real status
+      transition on a dossiq case lands as `openregister-task-<uuid>.ics` in the handler's own
+      VTODO calendar (`X-OPENREGISTER-TASK`, assignee, `STATUS:NEEDS-ACTION`), and a
+      `STATUS:COMPLETED` PUT the way the Tasks app writes it moves the engine task to `completed`
+      by that user. No cron needed: the projection runs in the transition's request.
+      Found on the way, an OpenRegister bug: its info.xml declares no `<types>`, and apps/dav's
+      PluginManager loads `<sabre>` plugins only for apps of type `dav`, so
+      `TaskVtodoWriteBackPlugin` is never registered. The tick still completes the task (the
+      after-commit `TaskVtodoWriteBackListener`, same gate), but deleting a projected VTODO is
+      not refused (204, not 403). The spec's third test pins the refusal; it is green with the
+      OpenRegister fix (3/3) and red on main without it (2/3) until that PR merges.
 
       NOT DONE, and it is a CONFIRMATION rather than a build, so it needs an
       instance rather than a diff. Checked 2026-09-11 that dossiq holds up its
@@ -348,8 +362,16 @@ programme and the reason wave 1 goes first.
 
       This cluster is therefore the FIRST to reach its done state, and it is
       the one row the proposal graded field-verified.
-- [ ] 2.8 (all three halves written; the form half has not run yet: live pass, decision 139) e2e: a task created by a transition, completed with a form, resuming
+- [x] 2.8 (all three halves written; the form half has not run yet: live pass, decision 139) e2e: a task created by a transition, completed with a form, resuming
       a suspended flow run.
+
+      **Live 28 Nov 2026** (help-dossiq, own sandbox: NC 34.0.6 + MariaDB + Redis, php -S,
+      OpenRegister main 31cf3a2a, dossiq development a1ad994b): `checklist-per-status`,
+      `task-completed-with-a-form` and `task-completion-resumes-the-run` 17/17 green. The first
+      run had every assertion green but the two run-specs' teardowns red: they purge their own
+      case by id, and `CaseDeleteGuardListener` refuses that (CLI purge included) while the
+      case's seeded statutory term runs. `purgeObject` now removes a case's `deadlineInstance`
+      rows first, the order `cleanupRunObjects` already used (`withTermsBeforeCases`).
 
       ALL THREE HALVES ARE NOW WRITTEN. The middle one was written on
       2026-10-10 once 2.5 was confirmed built, and has not run against an

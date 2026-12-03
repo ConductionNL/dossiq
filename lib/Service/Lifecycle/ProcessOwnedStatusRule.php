@@ -46,7 +46,7 @@ use OCA\Dossiq\Exception\RefusedException;
 /**
  * Refuses a direct status write where the case type says the process owns it.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 class ProcessOwnedStatusRule {
 
@@ -74,7 +74,7 @@ class ProcessOwnedStatusRule {
 	 * @throws RefusedException When the process owns the status, or when the
 	 *                          declaration cannot be evaluated.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function requireHandSetAllowed(string $caseTypeId): void {
 		if ($this->rules->processOwnsStatus(caseTypeId: $caseTypeId) === false) {
@@ -82,10 +82,6 @@ class ProcessOwnedStatusRule {
 		}
 
 		if ($this->rules->processOf(caseTypeId: $caseTypeId) === '') {
-			// Built rather than taken from `RefusedException::indeterminate()`,
-			// which is the same object: the fleet phpmd config exempts exactly
-			// one class from StaticAccess and adding a second for one call
-			// would be editing shared config to suit this file.
 			throw new RefusedException(
 				rule: 'process-owned-status-unresolvable',
 				sentence: 'This case type gives its status to a process that could not be found, '
@@ -112,7 +108,7 @@ class ProcessOwnedStatusRule {
 	 *
 	 * @return bool True when a status may be written directly.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function allowsHandSet(string $caseTypeId): bool {
 		return ($this->rules->processOwnsStatus(caseTypeId: $caseTypeId) === false);

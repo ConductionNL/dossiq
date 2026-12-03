@@ -22,6 +22,17 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { provisioningContext } from './helpers/auth.ts'
+import { openCaseSidebar } from './helpers/case-panels.ts'
+import {
+	cleanupRunObjects,
+	ensureCaseType,
+	FIXTURE_SCHEMAS,
+	getRequestToken,
+	objectId,
+	RUN_PREFIX,
+	seedCase,
+	trackCreatedObject,
+} from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /** OpenRegister's object API for the dossiq register. */
@@ -31,6 +42,8 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/dossiq'
 const RUN = `e2e-bat-${Date.now().toString(36)}`
 
 let admin: APIRequestContext | null = null
+/** The signed-in context the fixture case is seeded and removed with, as in the other specs. */
+let fixtures: APIRequestContext | null = null
 let previousDefault = ''
 let committee = ''
 let bezwaar = ''
@@ -90,9 +103,21 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 		committee = idOf(await made.json())
 		await defaultCommittee(committee)
 
+		// The proceeding's `case` is a case uuid (the schema checks the format),
+		// so a real case is seeded for it and removed with the run.
+		fixtures = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(fixtures)
+		const caseType = (await ensureCaseType(fixtures, token)).id
+		const objected = objectId(
+			await seedCase(fixtures, token, {
+				title: `${RUN_PREFIX} bezwaar tegen besluit`,
+				caseType,
+			}),
+		)
+
 		const opened = await admin.post(`${OBJECTS}/objectionProceeding`, {
 			data: {
-				case: `${RUN}-case`,
+				case: objected,
 				receiptDate: new Date().toISOString().slice(0, 10),
 				status: 'Received',
 			},
@@ -101,22 +126,58 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 			opened.status(),
 			`creating a bezwaar: ${await opened.text()}`,
 		).toBeLessThan(300)
-		bezwaar = idOf(await opened.json())
+		bezwaar = trackCreatedObject('objectionProceeding', idOf(await opened.json()))
 
-		const moved = await admin.patch(
-			`${OBJECTS}/objectionProceeding/${bezwaar}`,
-			{ data: { status: 'Hearing planned' } },
-		)
-		expect(
-			moved.ok(),
-			`moving the bezwaar to Hearing planned: ${await moved.text()}`,
-		).toBeTruthy()
+		// The proceeding's lifecycle walks Received -> AdmissibilityCheck ->
+		// In handling -> Hearing planned; OpenRegister refuses a jump (422
+		// lifecycle-invalid-transition), so each step is its own PATCH.
+		for (const status of ['AdmissibilityCheck', 'In handling', 'Hearing planned']) {
+			const moved = await admin.patch(
+				`${OBJECTS}/objectionProceeding/${bezwaar}`,
+				{ data: { status } },
+			)
+			expect(
+				moved.ok(),
+				`moving the bezwaar to ${status}: ${await moved.text()}`,
+			).toBeTruthy()
+		}
 	})
 
 	test.afterAll(async () => {
 		if (admin !== null) {
 			await defaultCommittee(previousDefault)
+			// An open proceeding puts a legal hold on its case, and only a
+			// decision on the objection releases it (BezwaarLegalHoldListener),
+			// so one is recorded before the case is purged with the run. It
+			// goes with the proceeding (`bezwaar` cascades on delete).
+			if (bezwaar !== '') {
+				const decided = await admin.post(`${OBJECTS}/bezwaarDecision`, {
+					data: {
+						bezwaar,
+						dispositionType: 'dismissed',
+						reasoning: `${RUN} teardown`,
+						legalBasis: 'Awb 7:11',
+					},
+				})
+				expect(
+					decided.status(),
+					`recording a decision to lift the hold: ${await decided.text()}`,
+				).toBeLessThan(300)
+			}
+			// The advice request the listener wrote points at the proceeding,
+			// which points at the case: all three go, child first, or the
+			// archival case cannot be purged.
+			const assigned = await admin.get(`${OBJECTS}/bacAdviceRequest?bezwaar=${bezwaar}`)
+			const rows: any[] = ((await assigned.json().catch(() => ({}))) as any)?.results ?? []
+			for (const row of rows) {
+				trackCreatedObject('bacAdviceRequest', idOf(row))
+			}
+			await cleanupRunObjects(fixtures!, await getRequestToken(fixtures!), [
+				'bacAdviceRequest',
+				...FIXTURE_SCHEMAS,
+			])
 			await admin.dispose()
+			await fixtures?.dispose()
 		}
 	})
 
@@ -140,13 +201,18 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 		const request = idOf(requests[0])
 
 		await page.goto(
-			`/apps/dossiq/#/bezwaar-advice-requests/${request}`,
+			// The app routes by path (history mode); the old `#/…` address
+			// landed on the start page.
+			`/apps/dossiq/bezwaar-advice-requests/${request}`,
 			PAGE_LOAD,
 		)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'History' }).click()
+		// History is a tab of the detail page's sidebar, which starts closed
+		// and opens from the header's More menu.
+		const sidebar = await openCaseSidebar(page)
+		await sidebar.getByRole('tab', { name: 'History', exact: true }).click()
 
-		const history = page.getByRole('tabpanel', { name: 'History' })
+		const history = sidebar.getByRole('tabpanel', { name: 'History', exact: true })
 		await expect(history.getByText(/panel-member-added/)).toBeVisible({
 			timeout: 20_000,
 		})

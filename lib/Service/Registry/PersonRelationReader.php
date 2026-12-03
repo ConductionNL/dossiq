@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Registry;
 
-use OCA\Dossiq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -90,13 +89,10 @@ class PersonRelationReader {
 	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	public function read(string $burgerservicenummer): array {
-		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
-			return self::unanswered(reason: self::REASON_NO_INTEGRIQ);
-		}
-
-		$reader = FleetAppId::getService(container: $this->container, canonical: 'integriq', relative: self::INTEGRIQ_READER);
-		if ($reader === null || method_exists($reader, 'read') === false) {
-			return self::unanswered(reason: self::REASON_NO_READER);
+		$leaf = new IntegriqLeaf(container: $this->container, appManager: $this->appManager);
+		$reader = $leaf->readerOr(relative: self::INTEGRIQ_READER, missing: self::REASON_NO_READER);
+		if (is_string($reader) === true) {
+			return self::unanswered(reason: $reader);
 		}
 
 		try {
@@ -108,26 +104,26 @@ class PersonRelationReader {
 			return self::unanswered(reason: self::REASON_UNREACHABLE);
 		}
 
-		return self::normalised(answer: $answer);
+		return $this->normalised(answer: $answer, leaf: $leaf);
 	}//end read()
 
 	/**
 	 * Integriq's answer in the shape this class promises, whatever came back.
 	 *
-	 * @param mixed $answer What integriq's read returned.
+	 * @param mixed        $answer What integriq's read returned.
+	 * @param IntegriqLeaf $leaf   The leaf the answer came through, which words an unavailable answer.
 	 *
 	 * @return array{available:bool,reason:string,relations:array<int,array{relation:string,burgerservicenummer:string}>}
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private static function normalised(mixed $answer): array {
+	private function normalised(mixed $answer, IntegriqLeaf $leaf): array {
 		if (is_array($answer) === false || is_bool($answer['available'] ?? null) === false) {
 			return self::unanswered(reason: self::REASON_UNREACHABLE);
 		}
 
 		if ($answer['available'] === false) {
-			$reason = self::REASON_UNREACHABLE;
-			if (is_string($answer['reason'] ?? null) === true && $answer['reason'] !== '') {
-				$reason = $answer['reason'];
-			}
+			$reason = $leaf->unavailableReason(answer: $answer);
 
 			return self::unanswered(reason: $reason);
 		}

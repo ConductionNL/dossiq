@@ -26,27 +26,64 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\AppInfo\Registrar\ObjectListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Dossiq\Listener\CaseDeleteGuardListener;
+use OCA\Dossiq\Listener\TenantMembershipChangedListener;
 use OCA\Dossiq\Listener\ContactMomentPipelinqListener;
 use OCA\Dossiq\Listener\ReportGroupingOnCreateListener;
+use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
+use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Dossiq\AppInfo\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\IntakeListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\IntakeFormListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\PersonListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\ContactListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\WooListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\CaseAccessListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\CaseLinkListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\ReviewListenerRegistrar
- * @uses \OCA\Dossiq\AppInfo\Registrar\OnboardingListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
  */
 class ObjectListenerRegistrarTest extends TestCase {
+
+	/**
+	 * The closing date marker runs before a submission is created, and not on
+	 * its later updates; the late admission guard runs on the updates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 */
+	public function testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate(): void {
+		$registered = $this->registrations();
+
+		$this->assertContains(
+			needle: SubmissionClosingDateMarker::class,
+			haystack: ($registered['OCA\OpenRegister\Event\ObjectCreatingEvent'] ?? []),
+			message: 'a submission is marked on time or late before it is written',
+		);
+		$this->assertNotContains(
+			needle: SubmissionClosingDateMarker::class,
+			haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []),
+			message: 'what came in on time stays on time',
+		);
+		$this->assertContains(
+			needle: LateSubmissionAdmissionGuard::class,
+			haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []),
+			message: 'a late submission is admitted only with a reason',
+		);
+	}//end testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate()
 
 	/**
 	 * The delete guard is registered on OpenRegister's pre-persist delete event.
@@ -92,6 +129,23 @@ class ObjectListenerRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	/**
+	 * A create, update or delete of a tenantUser row reaches the listener that drops kept memberships.
+	 *
+	 * @return void
+	 */
+	public function testATenantUserChangeDropsTheKeptMemberships(): void {
+		$registered = $this->registrations();
+
+		foreach (['Created', 'Updated', 'Deleted'] as $change) {
+			$this->assertContains(
+				needle: TenantMembershipChangedListener::class,
+				haystack: ($registered['OCA\OpenRegister\Event\Object' . $change . 'Event'] ?? []),
+				message: 'without it a user keeps a tenant they left for up to a minute',
+			);
+		}
+	}//end testATenantUserChangeDropsTheKeptMemberships()
+
+	/**
 	 * A created case reaches the report grouping, through the intake registrar
 	 * this one calls (ai-features-on-the-case, REQ-AIC-04).
 	 *
@@ -105,6 +159,11 @@ class ObjectListenerRegistrarTest extends TestCase {
 		);
 	}//end testTheReportGroupingIsRegisteredOnCreation()
 
+	/**
+	 * The guard is not on the post persist event.
+	 *
+	 * @return void
+	 */
 	public function testTheGuardIsNotOnThePostPersistEvent(): void {
 		$registered = $this->registrations();
 

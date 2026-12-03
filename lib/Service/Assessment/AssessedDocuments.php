@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,16 +30,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Assessment;
 
+use OCA\Dossiq\Kernel\Contracts\AssessedDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 
 /**
  * Lists every document under review on a case with its assessment.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
  */
-class AssessedDocuments {
+class AssessedDocuments implements AssessedDocumentsInterface {
 
 	use SearchesObjects;
 
@@ -60,12 +61,12 @@ class AssessedDocuments {
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODocumentAssessmentService $assessments Knows which documents of a case are under review.
+	 * @param DisclosureDocumentAssessmentService $assessments Knows which documents of a case are under review.
 	 * @param OutstandingDocuments         $outstanding Names the documents that still wait, and titles a document.
 	 * @param SettingsService              $settings    The register and the assessment schema.
 	 */
 	public function __construct(
-		private readonly WOODocumentAssessmentService $assessments,
+		private readonly DisclosureDocumentAssessmentService $assessments,
 		private readonly OutstandingDocuments $outstanding,
 		private readonly SettingsService $settings,
 	) {
@@ -84,7 +85,7 @@ class AssessedDocuments {
 	 * @return array{count: int, outstanding: int, documents: array<int, array<string, mixed>>} Each document as
 	 *                                                                                        `{id, title, outstanding, assessment}`.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
 	 */
 	public function forCase(string $caseId): array {
 		$waiting = array_fill_keys(array_column($this->outstanding->forCase(caseId: $caseId)['documents'], 'id'), true);

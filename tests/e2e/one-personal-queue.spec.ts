@@ -23,6 +23,8 @@
  * hide-the-group offer appeared.
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
@@ -41,6 +43,38 @@ const ADMIN_USER = 'admin'
 let caseTypeId = ''
 const cases: Record<string, string> = {}
 const tasks: Record<string, string> = {}
+
+/**
+ * Open a case from the personal queue and wait until it reads as opened.
+ * "Touched today" is OpenRegister's per-reader read state, which the case
+ * page sends (`PUT .../read-state`) once the case has loaded and only while it
+ * is still unread; leaving at `domcontentloaded` raced that call, and the
+ * end-of-day screen then said nothing was opened. So: the page is up, and the
+ * case no longer reads unread for this reader.
+ *
+ * @param page   The page.
+ * @param caseId The case to open.
+ */
+async function openFromQueue(page: Page, caseId: string): Promise<void> {
+	await navToRoute(page, '/my-queue')
+	await page
+		.getByTestId(`cn-work-queue-item-assigned-cases:case:${caseId}`)
+		.getByRole('link')
+		.click()
+	await expect(page.locator('.cn-detail-page')).toBeVisible(PAGE_LOAD)
+	await expect
+		.poll(
+			async () => {
+				const res = await page.request.get(`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`)
+				if (res.status() !== 200) {
+					return 'unreadable'
+				}
+				return (await res.json())?.['@self']?.unread === true ? 'unread' : 'read'
+			},
+			{ timeout: 30_000, message: 'the opened case never read as opened' },
+		)
+		.toBe('read')
+}
 
 test.describe('One personal queue', () => {
 	test.setTimeout(240_000)
@@ -90,17 +124,17 @@ test.describe('One personal queue', () => {
 		await navToRoute(page, '/my-queue')
 
 		await expect(
-			page.getByTestId(`queue-item-assigned-cases:case:${cases.mine}`),
+			page.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.mine}`),
 		).toBeVisible(PAGE_LOAD)
 		await expect(
-			page.getByTestId(`queue-item-tasks:task:${tasks.open}`),
+			page.getByTestId(`cn-work-queue-item-tasks:task:${tasks.open}`),
 		).toBeVisible()
 
 		// Two mechanisms, two groups, one page. The assertion is on the GROUPS
 		// rather than on a row count: a queue that merged everything into one
 		// heading would still show both rows.
-		await expect(page.getByTestId('queue-group-assigned-cases')).toBeVisible()
-		await expect(page.getByTestId('queue-group-tasks')).toBeVisible()
+		await expect(page.getByTestId('cn-work-queue-group-assigned-cases')).toBeVisible()
+		await expect(page.getByTestId('cn-work-queue-group-tasks')).toBeVisible()
 
 		expect(errors, errors.join('\n')).toEqual([])
 	})
@@ -109,7 +143,7 @@ test.describe('One personal queue', () => {
 	test('Each group says what takes its items off the queue', async ({ page }) => {
 		await navToRoute(page, '/my-queue')
 
-		const group = page.getByTestId('queue-group-tasks')
+		const group = page.getByTestId('cn-work-queue-group-tasks')
 		await expect(group).toBeVisible(PAGE_LOAD)
 		await expect(group).toContainText(
 			'A task leaves when it is completed or cancelled.',
@@ -124,23 +158,25 @@ test.describe('One personal queue', () => {
 	}) => {
 		await navToRoute(page, '/my-queue')
 		await expect(
-			page.getByTestId(`queue-item-tasks:task:${tasks.closing}`),
+			page.getByTestId(`cn-work-queue-item-tasks:task:${tasks.closing}`),
 		).toBeVisible(PAGE_LOAD)
 
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
-		await invokeFlowTask(api, token, tasks.closing, 'claim')
+		// The task is seeded with its assignee, so it is already the person's:
+		// the engine refuses a claim on it (409, "not claimable") and
+		// completes it as it stands.
 		await invokeFlowTask(api, token, tasks.closing, 'complete')
 		await api.dispose()
 
 		await navToRoute(page, '/my-queue')
 		await expect(
-			page.getByTestId(`queue-item-tasks:task:${tasks.closing}`),
+			page.getByTestId(`cn-work-queue-item-tasks:task:${tasks.closing}`),
 		).toHaveCount(0)
 		// The OTHER task is still there, so the row did not vanish because the
 		// whole list failed to load.
 		await expect(
-			page.getByTestId(`queue-item-tasks:task:${tasks.open}`),
+			page.getByTestId(`cn-work-queue-item-tasks:task:${tasks.open}`),
 		).toBeVisible()
 	})
 
@@ -149,7 +185,7 @@ test.describe('One personal queue', () => {
 		page,
 	}) => {
 		await navToRoute(page, '/my-queue')
-		const item = page.getByTestId(`queue-item-assigned-cases:case:${cases.live}`)
+		const item = page.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.live}`)
 		await expect(item).toBeVisible(PAGE_LOAD)
 
 		// There is no per-item remove control at all. The offer is the group.
@@ -157,18 +193,17 @@ test.describe('One personal queue', () => {
 			item.getByRole('button', { name: /remove|dismiss|verwijder/i }),
 		).toHaveCount(0)
 
-		await page
-			.getByTestId('queue-group-assigned-cases')
-			.getByRole('button', { name: /hide until tomorrow|verberg tot morgen/i })
-			.click()
+		// The group's own Hide until tomorrow control, drawn beside the group
+		// (CnWorkQueue `cn-work-queue-hide-<group>`), not inside it.
+		await page.getByTestId('cn-work-queue-hide-assigned-cases').click()
 
-		await expect(page.getByTestId('queue-group-assigned-cases')).toHaveCount(0)
-		await expect(page.getByTestId('queue-hidden-assigned-cases')).toBeVisible()
+		await expect(page.getByTestId('cn-work-queue-group-assigned-cases')).toHaveCount(0)
+		await expect(page.getByTestId('cn-work-queue-show-assigned-cases')).toBeVisible()
 
 		// Hidden is not gone: showing it again brings back the same live work.
-		await page.getByTestId('queue-hidden-assigned-cases').click()
+		await page.getByTestId('cn-work-queue-show-assigned-cases').click()
 		await expect(
-			page.getByTestId(`queue-item-assigned-cases:case:${cases.live}`),
+			page.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.live}`),
 		).toBeVisible()
 	})
 
@@ -178,7 +213,7 @@ test.describe('One personal queue', () => {
 	}) => {
 		await navToRoute(page, '/my-queue')
 		await expect(
-			page.getByTestId(`queue-item-assigned-cases:case:${cases.mine}`),
+			page.getByTestId(`cn-work-queue-item-assigned-cases:case:${cases.mine}`),
 		).toBeVisible(PAGE_LOAD)
 
 		// The queue is not empty, so the person who owns it is due a digest.
@@ -205,16 +240,11 @@ test.describe('One personal queue', () => {
 		// Open the case first: "touched" is the register's per-reader read
 		// state, so a case nobody opened must NOT appear, and this is the
 		// gesture that makes it appear.
-		await navToRoute(page, '/my-queue')
-		await page
-			.getByTestId(`queue-item-assigned-cases:case:${cases.mine}`)
-			.getByRole('link')
-			.click()
-		await page.waitForLoadState('domcontentloaded')
+		await openFromQueue(page, cases.mine)
 
 		await navToRoute(page, '/end-of-day')
 		await expect(
-			page.getByTestId(`end-of-day-item-assigned-cases:case:${cases.mine}`),
+			page.getByTestId(`cn-record-list-note-assigned-cases:case:${cases.mine}`),
 		).toBeVisible(PAGE_LOAD)
 	})
 
@@ -222,21 +252,21 @@ test.describe('One personal queue', () => {
 	test('An update written on the end-of-day screen lands on the case', async ({
 		page,
 	}) => {
-		await navToRoute(page, '/my-queue')
-		await page
-			.getByTestId(`queue-item-assigned-cases:case:${cases.mine}`)
-			.getByRole('link')
-			.click()
-		await page.waitForLoadState('domcontentloaded')
+		await openFromQueue(page, cases.mine)
 
 		await navToRoute(page, '/end-of-day')
 		const field = page.getByTestId(
-			`end-of-day-update-assigned-cases:case:${cases.mine}`,
+			`cn-record-list-note-assigned-cases:case:${cases.mine}`,
 		)
 		await expect(field).toBeVisible(PAGE_LOAD)
-		await field.locator('input').fill(`${RUN_PREFIX} handled the intake`)
+		// NcTextField hands its attributes to the <input> itself, so the testid
+		// may sit on the input rather than on a wrapper around it.
+		const input = (await field.evaluate((node) => node.tagName)) === 'INPUT'
+			? field
+			: field.locator('input')
+		await input.fill(`${RUN_PREFIX} handled the intake`)
 		await page
-			.getByTestId(`end-of-day-save-assigned-cases:case:${cases.mine}`)
+			.getByTestId(`cn-record-list-record-assigned-cases:case:${cases.mine}`)
 			.click()
 
 		// Read the note back off the case, not off a toast: a toast says the
@@ -261,6 +291,17 @@ test.describe('One personal queue', () => {
 			.toContain(`${RUN_PREFIX} handled the intake`)
 	})
 
+	// @e2e openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	test('A note recorded at the end of the day is still listed after a reload', async ({
+		page,
+	}) => {
+		await navToRoute(page, '/end-of-day')
+		await page.reload()
+		await expect(
+			page.getByTestId('cn-record-list').filter({ hasText: `${RUN_PREFIX} handled the intake` }),
+		).toBeVisible(PAGE_LOAD)
+	})
+
 	// @e2e openspec/specs/my-work/spec.md#a-planned-item-with-no-case
 	test('A planned item reaches the queue and is not a case', async ({ page }) => {
 		await navToRoute(page, '/my-queue')
@@ -268,19 +309,29 @@ test.describe('One personal queue', () => {
 			.getByRole('button', { name: /plan an item|plan iets in/i })
 			.click()
 
-		const dialog = page.getByTestId('plan-item-dialog')
+		const dialog = page.getByTestId('cn-action-dialog')
 		await expect(dialog).toBeVisible(PAGE_LOAD)
 		await dialog
-			.getByTestId('plan-item-title')
+			.getByTestId('cn-action-dialog-field-title')
 			.locator('input')
 			.fill(`${RUN_PREFIX} call the applicant back`)
+		// Tomorrow at nine, never a fixed date: the queue lists what is planned
+		// from now on (PersonalAgendaItemService::upcomingFor), so a date that
+		// has passed is planned fine and listed nowhere. The fixed 1 Dec 2026
+		// went red the day after.
+		const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+		const day = [
+			tomorrow.getFullYear(),
+			String(tomorrow.getMonth() + 1).padStart(2, '0'),
+			String(tomorrow.getDate()).padStart(2, '0'),
+		].join('-')
 		await dialog
-			.getByTestId('plan-item-when')
+			.getByTestId('cn-action-dialog-field-startsAt')
 			.locator('input')
-			.fill('2026-12-01T09:00')
-		await dialog.getByRole('button', { name: /plan it|plan het in/i }).click()
+			.fill(`${day}T09:00`)
+		await dialog.getByRole('button', { name: /schedule it|plan it|plan het in|inplannen/i }).click()
 
-		await expect(page.getByTestId('queue-group-planned-items')).toBeVisible(
+		await expect(page.getByTestId('cn-work-queue-group-planned-items')).toBeVisible(
 			PAGE_LOAD,
 		)
 
@@ -290,9 +341,10 @@ test.describe('One personal queue', () => {
 		const cases = await page.request.get(
 			`/index.php/apps/openregister/api/objects/dossiq/case?_search=${encodeURIComponent(RUN_PREFIX + ' call the applicant back')}`,
 		)
-		expect(JSON.stringify(await cases.json())).not.toContain(
-			'call the applicant back',
-		)
+		// Read the RESULTS: the listing echoes its own `_search` back under
+		// `@self.query`, so the whole body always contains the words.
+		const found = ((await cases.json()).results ?? []).map((row: any) => String(row.title ?? ''))
+		expect(found.join('\n')).not.toContain('call the applicant back')
 	})
 
 	// @e2e openspec/specs/my-work/spec.md#a-personal-triage-lane-on-a-shared-case
