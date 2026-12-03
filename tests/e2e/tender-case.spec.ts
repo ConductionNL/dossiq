@@ -224,7 +224,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		if (menuBefore !== '') {
 			await saveMenuStructure(menuBefore === 'full' ? 'full' : 'simple')
 		}
-		await cleanupRunObjects(api, token, ['evaluation', 'bid', 'supplier', 'case'])
+		await cleanupRunObjects(api, token, ['publicationNotice', 'evaluation', 'bid', 'supplier', 'case'])
 		await api?.dispose()
 	})
 
@@ -360,6 +360,84 @@ test.describe('A tender is worked end to end on its case page', () => {
 		await expect(
 			dialog.locator('[data-testid="bid-score-formula"], [data-testid="bid-score-refusal"]'),
 		).toBeVisible({ timeout: 30_000 })
+	})
+
+	/**
+	 * How many records of a schema the register lists for these query
+	 * parameters: the same count a facts card asks for.
+	 *
+	 * @param schema The schema.
+	 * @param params The list query, operators as `field[op]`.
+	 * @return The total.
+	 */
+	async function registerCount(schema: string, params: Record<string, string | string[]>): Promise<number> {
+		const qs = new URLSearchParams({ _limit: '1' })
+		for (const [key, value] of Object.entries(params)) {
+			for (const one of Array.isArray(value) ? value : [value]) {
+				qs.append(Array.isArray(value) ? `${key}[]` : key, one)
+			}
+		}
+		const res = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/${schema}?${qs.toString()}`)
+		expect(res.ok(), `count ${schema} -> ${res.status()}`).toBeTruthy()
+		return Number((await res.json()).total)
+	}
+
+	// tenders-run-on-the-tender-case-type 4.2 (board DqTender): the side column
+	// counts the signed self-declarations of the case's bids, the figures card
+	// shows what the registers count, and the Overview lists the TED notices.
+	test('the side column counts the declarations and the registers\' figures, and the Overview lists the TED notices', async ({ page }) => {
+		const caseId = await tenderCase('side', 'Beoordeling', { sluiting: day(-3) })
+		for (const [ref, declaration] of [['UEA-1', 'signed'], ['UEA-2', 'received']]) {
+			await createObject(api, token, 'bid', {
+				tender: caseId,
+				case: caseId,
+				supplier: supplierId,
+				submittedAt: `${day(-4)}T10:00:00Z`,
+				submissionRef: `${RUN_PREFIX}-${ref}`,
+				priceAmount: 100_000,
+				responses: {},
+				state: 'received',
+				selfDeclaration: declaration,
+			})
+		}
+		const reference = `${RUN_PREFIX} 2026/S 001-000001`
+		const notice = await createObject(api, token, 'publicationNotice', {
+			tender: caseId,
+			noticeType: 'aankondiging',
+			targetPlatform: 'ted-ojeu',
+			externalRef: reference,
+			publishedAt: `${day(-30)}T10:00:00Z`,
+			state: 'draft',
+		})
+		await moveTo('publicationNotice', objectId(notice), 'submitted')
+		await moveTo('publicationNotice', objectId(notice), 'confirmed')
+
+		const running = ['active', 'renewal-decision']
+		const expected: Array<[string, number]> = [
+			['Award notice late', await registerCount('publicationNotice', { noticeType: 'gunningsbericht', state: ['draft', 'submitted', 'rejected'], 'publishBy[lt]': day(0) })],
+			['Ending within 90 days', await registerCount('supplierContract', { status: running, 'endDate[gte]': day(0), 'endDate[lt]': day(90) })],
+			['On or above the EU threshold', await registerCount('publicationNotice', { noticeType: 'aankondiging', targetPlatform: 'ted-ojeu', state: 'confirmed' })],
+			['Term longer than 4 years', await registerCount('supplierContract', { status: running, 'termMonths[gt]': '48' })],
+		]
+		expect(expected[2][1], 'the confirmed TED contract notice of this run is counted').toBeGreaterThanOrEqual(1)
+
+		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+
+		const declarations = page.locator('.cn-widget-wrapper, section, article').filter({ hasText: 'Self-declarations (ESPD)' }).last()
+		await expect(declarations, 'the ESPD card counts 1 signed of 2 bids').toContainText('1 of 2 tenderers, signed', { timeout: 45_000 })
+
+		const figures = page.locator('.cn-widget-wrapper, section, article').filter({ hasText: 'Procurement and contracts in figures' }).last()
+		await expect(figures).toContainText('Counted by the registers of tenders and contracts', { timeout: 45_000 })
+		for (const [label, count] of expected) {
+			await expect(figures, `${label} reads ${count}`).toContainText(new RegExp(`${label}\\s*${count}(?!\\d)`), { timeout: 30_000 })
+		}
+
+		const notices = page.locator('.cn-widget-wrapper').filter({ has: page.getByTestId('cn-widget-wrapper-subtitle').filter({ hasText: 'The notices of this tender on TED' }) }).first()
+		await notices.scrollIntoViewIfNeeded()
+		const row = notices.locator('tr, [role="row"], li').filter({ hasText: reference })
+		await expect(row, 'the run\'s TED notice is listed, published').toContainText('Contract notice', { timeout: 30_000 })
+		await expect(row).toContainText('Published')
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-award-waits-for-the-standstill
