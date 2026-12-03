@@ -320,4 +320,48 @@ class SupervisionPlanProgressTest extends TestCase {
 		);
 		$this->assertSame(expected: ['quarter' => 1, 'scheduled' => 2, 'completed' => 2], actual: array_slice($coming['quarter'], 0, 3));
 	}//end testTheTilesReadTheCurrentQuarter()
+
+	/**
+	 * The forecast of the running year: 55 completed after ten months is 5.5 a month, 66 of 150, 48 a month still needed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function testTheForecastSaysWhereThePaceEnds(): void {
+		$inspections = array_merge(
+			$this->inspections(category: 'hos', completed: 15),
+			$this->inspections(category: 'con', completed: 22),
+			$this->inspections(category: 'env', completed: 18)
+		);
+		$progress    = new SupervisionPlanProgress();
+		$categories  = $this->categories();
+
+		$late = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2026-11-01')
+		);
+		$this->assertSame(
+			expected: [['pace' => 5.5, 'projected' => 66, 'target' => 150, 'offTrack' => true, 'neededPerMonth' => 48]],
+			actual: $late['forecast']
+		);
+
+		$early = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2026-03-10')
+		);
+		$this->assertSame(expected: [], actual: $early['forecast']);
+
+		$other = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2027-01-10')
+		);
+		$this->assertSame(expected: [], actual: $other['forecast']);
+	}//end testTheForecastSaysWhereThePaceEnds()
 }//end class

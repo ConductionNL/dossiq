@@ -4159,6 +4159,7 @@
         "For {name}, until {date}": "For {name}, until {date}",
         "for {name}, until {date}": "for {name}, until {date}",
         "Forecast": "Forecast",
+        "Forecast: at this pace you will not reach the annual target. At {pace|number} inspections a month you end at {projected} of {target}. For {target} you need {neededPerMonth} inspections a month until December, or adjust the plan.": "Forecast: at this pace you will not reach the annual target. At {pace|number} inspections a month you end at {projected} of {target}. For {target} you need {neededPerMonth} inspections a month until December, or adjust the plan.",
         "Forfeited": "Forfeited",
         "Forfeited on": "Forfeited on",
         "Forfeited penalty %s": "Forfeited penalty %s",
