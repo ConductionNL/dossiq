@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use RuntimeException;
 /**
  * Record a finding on a case, with a verdict its case type declares.
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 class FindingRecorder implements FindingRecorderInterface {
 	use SearchesObjects;
@@ -79,7 +79,7 @@ class FindingRecorder implements FindingRecorderInterface {
 	 * @throws InvalidArgumentException When the verdict is not declared or the motivation is empty.
 	 * @throws RuntimeException When the case cannot be read or the register refuses the write.
 	 *
-	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	 */
 	#[Override]
 	public function record(string $caseId, string $verdict, string $motivation, string $recordedBy): array {
@@ -122,7 +122,7 @@ class FindingRecorder implements FindingRecorderInterface {
 	 *
 	 * @throws RuntimeException When the case cannot be read.
 	 *
-	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	 */
 	#[Override]
 	public function findingsFor(string $caseId): array {

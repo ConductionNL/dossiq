@@ -268,7 +268,7 @@ export function labelIn(value, language = getLanguage()) {
  *
  * @return {Array<string>} The schemas, each once.
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 export function recordSchemasOf(declared) {
 	if (!Array.isArray(declared)) {
@@ -292,7 +292,7 @@ export function recordSchemasOf(declared) {
  * @return {Array<object>} The sections to draw.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}, sources = {}) {
 	if (!Array.isArray(declared) || !caseObject) {

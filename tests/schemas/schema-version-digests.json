@@ -1572,7 +1572,7 @@
         "digest": "0c37e60f4dd4e501ad65d1de0313f3cfa5decfbefce590c3dc43001beb863de3"
     },
     "lib/Settings/register.d/87-case-type-sessions.json::caseType": {
-        "version": "1.60.0",
+        "version": "1.65.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/87-case-type-sessions.json::hearingSession": {
@@ -1797,6 +1797,10 @@
     },
     "lib/Settings/register.d/98-shipped-row-fingerprint.json::shippedOrigin": {
         "version": "1.1.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-acknowledgement-letter-filed.json::case": {
+        "version": "1.74.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-advice-request-kind-and-outcome.json::adviesAanvraag": {
