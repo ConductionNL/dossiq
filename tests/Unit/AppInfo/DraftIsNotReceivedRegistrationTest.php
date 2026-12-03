@@ -330,7 +330,7 @@ class DraftIsNotReceivedRegistrationTest extends TestCase {
 			new CasePlanProjectionListener($projection, $this->caseResolver(), $logger, $receipt),
 			new AcknowledgementOnCreateListener($acknowledgementJobs, $this->caseResolver(), $logger, $receipt),
 			new DeadlineCaseCreatedListener($terms, $this->caseResolver(), $caseTypes, $logger, null, null, null, $receipt),
-			new IntakeObligationListener($receipt, $this->caseResolver(), $intakeObligations),
+			new IntakeObligationListener($receipt, $this->caseResolver(), $intakeObligations, $this->createMock(\OCP\BackgroundJob\IJobList::class)),
 			new CaseTypeIntakeListener($settings, $intakeTypes, $logger, $links, new CaseTypeIntake(), $receipt),
 		];
 

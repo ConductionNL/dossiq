@@ -24,11 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener;
 
+use OCA\Dossiq\BackgroundJob\IntakeObligationPlaceJob;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
+use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * On a received case, places an obligation per `intakeObligations` entry.
@@ -45,11 +48,13 @@ class IntakeObligationListener implements IEventListener {
 	 * @param ReceiptMoment            $receipt      Tells a receipt from a draft save, once per case.
 	 * @param ObjectSchemaSlugResolver $slugResolver Tells a case from another object.
 	 * @param IntakeObligations        $obligations  Places the obligations.
+	 * @param IJobList                 $jobList      Queues the placing when it cannot run inline.
 	 */
 	public function __construct(
 		private readonly ReceiptMoment $receipt,
 		private readonly ObjectSchemaSlugResolver $slugResolver,
 		private readonly IntakeObligations $obligations,
+		private readonly IJobList $jobList,
 	) {
 	}//end __construct()
 
@@ -63,10 +68,15 @@ class IntakeObligationListener implements IEventListener {
 	 * @listener-placement inline correctness — the case must wait from the
 	 * moment it exists: a deferred placing leaves a window in which a handler
 	 * can close a case that should be waiting. The work is a read per entry
-	 * and one write per obligation, at most once per case.
+	 * and one write per obligation, at most once per case. When nothing could
+	 * be placed inline, such as for a case a resident filed from the portal
+	 * (OpenRegister's anonymous app scope refuses the system scope), the
+	 * placing is queued and runs off the request; a second receipt queues a
+	 * job that finds everything placed.
 	 *
 	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$case = $this->receipt->receivedObject(event: $event, for: self::class);
 		if ($case === null || empty($case[IntakeObligations::FIELD]) === true) {
@@ -77,6 +87,9 @@ class IntakeObligationListener implements IEventListener {
 			return;
 		}
 
-		$this->obligations->placeFor(case: $case);
+		$caseId = trim((string)($case['id'] ?? ($case['uuid'] ?? '')));
+		if ($this->obligations->placeFor(case: $case) === 0 && $caseId !== '') {
+			$this->jobList->add(IntakeObligationPlaceJob::class, ['caseId' => $caseId]);
+		}
 	}//end handle()
 }//end class
