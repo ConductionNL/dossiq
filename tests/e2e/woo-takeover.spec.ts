@@ -98,6 +98,14 @@ test.describe('A Woo request moves from opencatalogi to a dossiq case', () => {
 			seeded.status() === 404,
 			'opencatalogi (register publication, schema wooRequest) is not installed on this instance.',
 		)
+		// Once every request has moved, opencatalogi refuses new ones
+		// (HandedOverRecordsListener, `woo_requests_read_only`): the handover
+		// is over on this instance and there is nothing left to take over.
+		test.skip(
+			seeded.status() === 422
+				&& (await seeded.text()).includes('handled by dossiq'),
+			'opencatalogi is read-only after the handover (woo_requests_read_only=1); nothing is left to import here.',
+		)
 		expect(
 			seeded.ok(),
 			`seed wooRequest -> ${seeded.status()} ${await seeded.text()}`,
