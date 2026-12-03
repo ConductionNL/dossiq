@@ -48,6 +48,7 @@ class CaseTermListenerRegistrarTest extends TestCase {
 				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY],
+				[ObjectCreatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
 				[ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
 			],
 			actual: $this->listeners
@@ -63,6 +64,6 @@ class CaseTermListenerRegistrarTest extends TestCase {
 		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(expected: [], actual: $this->services);
-		self::assertCount(expectedCount: 4, haystack: $this->listeners);
+		self::assertCount(expectedCount: 5, haystack: $this->listeners);
 	}//end testNothingElseIsRegistered()
 }//end class

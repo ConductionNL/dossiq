@@ -78,7 +78,7 @@ class PenaltyPaymentRowsFailuresTest extends TestCase {
 			 *
 			 * @return never
 			 */
-			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): never {
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): never {
 				throw new RuntimeException('search down');
 			}
 		};

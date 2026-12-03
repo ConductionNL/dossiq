@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
  * the facts are the document's provenance, its mail headers, its record and
  * the text OpenRegister already extracted.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
 class TriageRules implements TriageRulesInterface {
 
@@ -105,7 +105,7 @@ class TriageRules implements TriageRulesInterface {
 	 *
 	 * @return list<array<string, mixed>> The rules with `decided` and `overturned`.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function forCase(string $caseId): array {
@@ -123,7 +123,7 @@ class TriageRules implements TriageRulesInterface {
 	 *
 	 * @throws RefusedException When the rule is incomplete, its name is taken, the rule is not the case's, or nothing can be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function save(string $caseId, array $input, ?string $ruleId = null): array {
 		$rows = $this->rows(caseId: $caseId);
@@ -161,7 +161,7 @@ class TriageRules implements TriageRulesInterface {
 	 *
 	 * @throws RefusedException When the rule is not the case's, or cannot be deleted.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function delete(string $caseId, string $ruleId): void {
 		$this->ruleOf(rows: $this->rows(caseId: $caseId), ruleId: $ruleId);
@@ -190,7 +190,7 @@ class TriageRules implements TriageRulesInterface {
 	 *
 	 * @throws RefusedException When the rules, the reviews or a document's facts cannot be read or written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function apply(string $caseId): array {

@@ -24,11 +24,11 @@ namespace OCA\Dossiq\Dashboard;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
+use OCA\Dossiq\Service\Support\PageAssets;
 use OCP\Dashboard\IConditionalWidget;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
-use OCP\Util;
 
 /**
  * The icon, link and scripts every dashboard page widget shares; a widget
@@ -94,8 +94,6 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 * @inheritDoc
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
-	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
@@ -104,7 +102,8 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 		// Dashboard, shown or not. The widgets, the shared nextcloud-vue chunk and its
 		// stylesheet load on the first dossiq widget the Dashboard draws
 		// (src/dashboardWidgets.js).
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-dashboardWidgets');
-		Util::addStyle(AppIdentity::APP_ID, 'dashboardWidgets');
+		$assets = new PageAssets();
+		$assets->addScript(application: AppIdentity::APP_ID, file: AppIdentity::APP_ID . '-dashboardWidgets');
+		$assets->addStyle(application: AppIdentity::APP_ID, file: 'dashboardWidgets');
 	}//end load()
 }//end class

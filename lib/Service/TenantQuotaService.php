@@ -88,6 +88,13 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 * Enforcement decisions.
 	 */
 	public const DECISION_ALLOW = 'allow';
+
+	/**
+	 * Who a quota row is written as: the caller under RBAC (a limit, a reset),
+	 * or the system past RBAC (the usage counter only).
+	 */
+	private const WRITER_CALLER = 'caller';
+	private const WRITER_SYSTEM = 'system';
 	public const DECISION_THROTTLE = 'throttle';
 	public const DECISION_BLOCK = 'block';
 	public const DECISION_WARN = 'warn';
@@ -424,7 +431,9 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 		}
 
 		$quota['currentUsage'] = (int)($quota['currentUsage'] ?? 0) + $amount;
-		$this->persistQuota(quota: $quota);
+		// Counting is the system's bookkeeping of a write the member was allowed to make, so the
+		// usage counter writes past RBAC; a member still cannot change a limit (decision 3 Dec 2026, REQ-TQ-ENF-01 (a)).
+		$this->persistQuota(quota: $quota, writer: self::WRITER_SYSTEM);
 		$decision['currentUsage'] = $quota['currentUsage'];
 		return $decision;
 	}//end consume()
@@ -510,13 +519,14 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	/**
 	 * Persist a quota row back to OpenRegister.
 	 *
-	 * @param array<string,mixed> $quota Quota row.
+	 * @param array<string,mixed> $quota  Quota row.
+	 * @param string              $writer WRITER_CALLER (RBAC kept) or WRITER_SYSTEM (the usage counter, past RBAC).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
 	 */
-	private function persistQuota(array $quota): void {
+	private function persistQuota(array $quota, string $writer = self::WRITER_CALLER): void {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return;
@@ -546,6 +556,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 					target: new ObjectFindTarget(register: AppIdentity::REGISTER_SLUG, schema: 'tenantQuota'),
 					uuid: $uuidArg
 				),
+				_rbac: ($writer !== self::WRITER_SYSTEM),
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {

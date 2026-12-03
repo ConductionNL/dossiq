@@ -12,7 +12,6 @@
 
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
 import { formTypeSlug, prefetchFormSchema, prefetchReferencedObject } from '../../src/mailCreateDialog/prefetchFormSchema.js'
 
 const mockStore = {
@@ -24,23 +23,14 @@ const mockStore = {
 	createObjectTypeSlug: (...parts) => parts.join('-'),
 	fetchObject: vi.fn(),
 }
+const mockOpenActionForm = vi.fn(() => Promise.resolve({ id: 'case-1' }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	DYNAMIC_KEY_PREFIX: 'x-prop:',
 	useObjectStore: () => mockStore,
+	openActionForm: (...args) => mockOpenActionForm(...args),
 }))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
 vi.mock('../../src/registry.js', () => ({ default: {} }))
-const mockHostProps = vi.fn()
-vi.mock('../../src/mailCreateDialog/MailNewCaseHost.vue', () => ({
-	default: defineComponent({
-		name: 'MailNewCaseHost',
-		props: { action: { type: Object, required: true } },
-		setup(props) {
-			mockHostProps(props.action)
-			return () => h('div')
-		},
-	}),
-}))
 let releaseAnswers
 const mockMailAnswersFor = vi.fn(() => new Promise((resolve) => {
 	releaseAnswers = resolve
@@ -54,7 +44,7 @@ afterEach(() => {
 	mockStore.registerObjectType.mockClear()
 	mockStore.fetchSchema.mockReset()
 	mockStore.fetchObject.mockReset()
-	mockHostProps.mockReset()
+	mockOpenActionForm.mockClear()
 	mockMailAnswersFor.mockClear()
 	document.body.innerHTML = ''
 })
@@ -115,14 +105,17 @@ describe('opening New case from a mail', () => {
 		expect(mockMailAnswersFor).toHaveBeenCalledWith('woo-type', { senderName: 'Ahmed Bakker' })
 		expect(mockStore.fetchSchema).toHaveBeenCalledWith('dossiq/case')
 		expect(mockStore.fetchObject).toHaveBeenCalledWith('dossiq-caseType', 'woo-type')
-		expect(mockHostProps).not.toHaveBeenCalled()
+		expect(mockOpenActionForm).not.toHaveBeenCalled()
 
 		releaseAnswers({ answers: { 'x-prop:q-name': 'Ahmed Bakker' }, definitions: [{ id: 'q-name' }] })
 		await flushPromises()
-		expect(mockHostProps).toHaveBeenCalledTimes(1)
-		expect(mockHostProps.mock.calls[0][0].props).toMatchObject({ caseType: 'woo-type', title: 'Street light', 'x-prop:q-name': 'Ahmed Bakker' })
-		expect(mockHostProps.mock.calls[0][0].preloadedDefinitions).toEqual({ caseType: { value: 'woo-type', records: [{ id: 'q-name' }] } })
-		expect(opened).toBeInstanceOf(Promise)
+		expect(mockOpenActionForm).toHaveBeenCalledTimes(1)
+		const [action, options] = mockOpenActionForm.mock.calls[0]
+		expect(action).toMatchObject({ id: 'new-case', type: 'open-form', register: 'dossiq', schema: 'case' })
+		expect(action.props).toMatchObject({ caseType: 'woo-type', title: 'Street light', 'x-prop:q-name': 'Ahmed Bakker' })
+		expect(action.preloadedDefinitions).toEqual({ caseType: { value: 'woo-type', records: [{ id: 'q-name' }] } })
+		expect(typeof options.setup).toBe('function')
+		await expect(opened).resolves.toEqual({ id: 'case-1' })
 	})
 
 	it('hands the dialog no questions when they could not be read, so it reads them itself', async () => {
@@ -132,7 +125,17 @@ describe('opening New case from a mail', () => {
 		await flushPromises()
 		releaseAnswers({ answers: {}, definitions: null })
 		await flushPromises()
-		expect(mockHostProps).toHaveBeenCalledTimes(1)
-		expect(mockHostProps.mock.calls[0][0].preloadedDefinitions).toBeUndefined()
+		expect(mockOpenActionForm).toHaveBeenCalledTimes(1)
+		expect(mockOpenActionForm.mock.calls[0][0].preloadedDefinitions).toBeUndefined()
+	})
+
+	it('resolves with null when the dialog closes without a case', async () => {
+		mockStore.fetchSchema.mockResolvedValue({ slug: 'case' })
+		mockOpenActionForm.mockResolvedValueOnce(null)
+		const { openNewCaseDialog } = await import('../../src/mailCreateDialog/openNewCaseDialog.js')
+		const opened = openNewCaseDialog({ initialData: {}, mail: { values: {} } })
+		await flushPromises()
+		releaseAnswers({ answers: {}, definitions: null })
+		await expect(opened).resolves.toBeNull()
 	})
 })

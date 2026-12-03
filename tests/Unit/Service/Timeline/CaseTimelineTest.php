@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Timeline;
 use OCA\Dossiq\Service\ContactMomentService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
+use OCA\Dossiq\Service\Timeline\TimelineCoordinates;
 use OCA\Dossiq\Service\Timeline\TimelineKinds;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
@@ -537,6 +539,32 @@ class CaseTimelineTest extends TestCase {
 	}//end testASignedInWriteReadsTheCaseScoped()
 
 	/**
+	 * An entry for named groups is the app's record of a fact for those groups
+	 * (a reveal the signed-in custodian allowed, who need not read the case):
+	 * its case is read unscoped, so the entry is written rather than lost to
+	 * "not found in any magic table" (found live 3 Dec 2026,
+	 * a-report-without-an-account-is-a-case-type T07). Any other signed-in
+	 * entry keeps the writer's own rights.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function testAnEntryForNamedGroupsFindsItsCaseWhoeverIsSignedIn(): void {
+		$timeline = $this->timeline(userSession: $this->session(signedIn: true));
+		$find = new ReflectionMethod($timeline, 'caseToWriteOn');
+		$coordinates = new TimelineCoordinates(objectService: $this->objects, register: 'dossiq', schema: 'case');
+
+		$this->assertNotNull($find->invoke($timeline, $coordinates, ['caseId' => 'case-1', 'data' => ['audienceGroups' => ['vertrouwenspersonen']]]));
+		$find->invoke($timeline, $coordinates, ['caseId' => 'case-1', 'data' => ['kind' => TimelineKinds::CONTACTMOMENT]]);
+
+		$this->assertSame(
+			expected: [['rbac' => false, 'multitenancy' => false], ['rbac' => true, 'multitenancy' => true]],
+			actual: $this->objects->scopes
+		);
+	}//end testAnEntryForNamedGroupsFindsItsCaseWhoeverIsSignedIn()
+
+	/**
 	 * The happy path carries the kind, the visibility and the fields through.
 	 *
 	 * @return void
@@ -563,6 +591,34 @@ class CaseTimelineTest extends TestCase {
 		$this->assertSame('dossiq', $payload['register']);
 		$this->assertSame('case', $payload['schema']);
 	}//end testRecordWritesTheKindVisibilityAndFields()
+
+	/**
+	 * An entry for named groups is never written as an unrestricted one: an
+	 * OpenRegister whose timeline entry keeps no groups (as in this suite)
+	 * gets no entry at all. With one that keeps them, the groups travel in
+	 * the payload as `audienceGroups`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function testAnEntryForNamedGroupsIsWrittenOnlyWhereOpenRegisterKeepsThem(): void {
+		$id = $this->timeline()->record(
+			caseId: 'case-1',
+			kind: TimelineKinds::REPORTER_REVEALED,
+			message: 'Melder onthuld',
+			fields: ['requestedBy' => 'rbos', 'custodian' => 'vtrouw'],
+			audienceGroups: ['vertrouwenspersonen'],
+		);
+
+		if (method_exists('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntry', 'audienceGroupList') === true) {
+			$this->assertSame(['vertrouwenspersonen'], $this->writer->written[0]['audienceGroups']);
+			return;
+		}
+
+		$this->assertSame('', $id);
+		$this->assertSame([], $this->writer->written);
+	}//end testAnEntryForNamedGroupsIsWrittenOnlyWhereOpenRegisterKeepsThem()
 
 	/**
 	 * The default visibility is internal, and it is a real default rather
@@ -1104,6 +1160,7 @@ class CaseTimelineTest extends TestCase {
 			TimelineKinds::TASK,
 			TimelineKinds::ASSIGNMENT,
 			TimelineKinds::SESSION,
+			TimelineKinds::REPORTER_REVEALED,
 		];
 
 		foreach ($named as $slug) {

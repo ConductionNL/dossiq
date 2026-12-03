@@ -1,0 +1,43 @@
+{
+	"$comment": "Zuiddrecht movie, part 2: Lars de Koning (Beleidsadviseur verkeer) makes a College-besluit case from the alderman's mail in Nextcloud Mail ('Nieuwe case vanuit deze e-mail'). The case type comes from the besluitvorming package (`occ dossiq:package:install besluitvorming`, on request), so both changes are optional: without the package they are left out and the rest of the set installs as before. The package asks two required questions when the case is made, as free text: who the portfolio holder is and which body decides. In Zuiddrecht the body of a College-besluit is the college, so Vergadergremium starts as College B&W (still a choice of the three bodies the package names), and the portfolio holder is chosen from Zuiddrecht's college: Karin Verbeek, Wethouder verkeer en openbare ruimte, the sender of the mail. Lars joins dossiq-medewerkers in zuiddrecht.json, the group that may make a case. The package's fixed ids find the questions: a fresh install writes them with those ids. Removing the set puts both questions back as the package wrote them.",
+	"changes": [
+		{
+			"key": "college-besluit-vergadergremium-college",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"optional": true,
+			"where": {
+				"name": "vergadergremium",
+				"caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd"
+			},
+			"set": {
+				"propertyType": "string",
+				"enumValues": [
+					"College B&W",
+					"Gemeenteraad",
+					"Commissie"
+				],
+				"defaultValue": "College B&W"
+			}
+		},
+		{
+			"key": "college-besluit-portefeuillehouder-college",
+			"register": "dossiq",
+			"schema": "propertyDefinition",
+			"optional": true,
+			"where": {
+				"name": "portefeuillehouder",
+				"caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd"
+			},
+			"set": {
+				"propertyType": "string",
+				"enumValues": [
+					"Karin Verbeek"
+				],
+				"enumLabels": {
+					"Karin Verbeek": "Karin Verbeek, wethouder verkeer en openbare ruimte"
+				}
+			}
+		}
+	]
+}

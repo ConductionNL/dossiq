@@ -73,6 +73,8 @@ class SeedPayloadSchemaConformanceTest extends TestCase {
 		'inspectionChecklists' => 'inspectionChecklistTemplate',
 		'lhsMatrices' => 'lhsMatrix',
 		'deadlineDefinitions' => 'deadlineDefinition',
+		'materialChangeRules' => 'materialChangeRule',
+		'organisationRoles' => 'organisatieRol',
 	];
 
 	/**

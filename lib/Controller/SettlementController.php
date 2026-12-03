@@ -91,7 +91,7 @@ class SettlementController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	#[NoAdminRequired]
 	public function grantChain(string $caseId): JSONResponse {
@@ -111,7 +111,7 @@ class SettlementController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	#[NoAdminRequired]
 	public function accountability(string $caseId): JSONResponse {
@@ -131,7 +131,7 @@ class SettlementController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	private function readFor(string $caseId, callable $read, string $failure): JSONResponse {
 		$caseId = trim($caseId);

@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Lifecycle;
 use DateTimeImmutable;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use Override;
 
 /**
  * Allows the bezwaar `beslissen` transition only while the statutory
@@ -44,29 +45,22 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 	/**
 	 * Authorise (or deny) the transition.
 	 *
-	 * StaticAccess is suppressed below rather than decomposed: OpenRegister's
-	 * GuardResult is an immutable value object whose constructor is private,
-	 * so allow()/deny() are its only construction path. A local factory
-	 * collaborator would have to make the very same static call, which would
-	 * move the finding instead of removing it.
-	 *
 	 * @param array<string, mixed> $object The loaded bezwaar payload at its current state.
 	 * @param string $action The transition action being applied.
 	 * @param string $userId The uid of the caller.
 	 *
 	 * @return GuardResult Allow when the deadline is unset or not yet passed, deny otherwise.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $action/$userId are mandated by the interface; this guard reads only the payload.
-	 * @SuppressWarnings(PHPMD.StaticAccess)          GuardResult has a private constructor upstream; see the note above.
-	 *
 	 * @spec openspec/changes/archive/2026-06-15-migrate-status-engine-to-or-lifecycle/tasks.md#P-3.3
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$deadlineRaw = trim((string)($object['decisionDeadline'] ?? ''));
 
 		// No deadline recorded yet — nothing to enforce.
 		if ($deadlineRaw === '') {
-			return GuardResult::allow();
+			return $this->verdict()->allow();
 		}
 
 		return $this->beforeDeadline(deadlineRaw: $deadlineRaw);
@@ -79,7 +73,7 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult The verdict.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GuardResult has a private constructor upstream; see the class note.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function beforeDeadline(string $deadlineRaw): GuardResult {
 		try {
@@ -87,18 +81,29 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 		} catch (\Exception $e) {
 			// An unparseable deadline cannot be used to block a statutory
 			// decision; fail open so the decision is never silently lost.
-			return GuardResult::allow();
+			return $this->verdict()->allow();
 		}
 
 		if ($this->now() > $deadline) {
-			return GuardResult::deny(
+			return $this->verdict()->deny(
 				'De beslistermijn van het bezwaar is verstreken (AWB art. 7:10). '
 				. 'Leg eerst een verdaging of opschorting vast voordat de beslissing wordt genomen.'
 			);
 		}
 
-		return GuardResult::allow();
+		return $this->verdict()->allow();
 	}//end beforeDeadline()
+
+	/**
+	 * Where the guard's answers are built (OpenRegister's GuardResult has a private constructor).
+	 *
+	 * @return GuardVerdict The verdict builder.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function verdict(): GuardVerdict {
+		return new GuardVerdict();
+	}//end verdict()
 
 	/**
 	 * Current moment, normalised to the start of the day so a decision taken

@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 
@@ -38,7 +38,7 @@ use OCP\IUserSession;
 /**
  * Who may read or change a case under review, asked of the case access guard.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 final class ReviewCaseCaller {

@@ -196,7 +196,7 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 		return $this->asSystemWithoutUser(
 			objectService: $scope[0],
 			userSession: $this->userSession,
-			operation: fn (): ?array => $this->findObjectAsArray(
+			operation: fn (): ?array => $this->findObjectAsArrayUnscoped(
 				objectService: $scope[0],
 				register: $scope[1],
 				schema: $scope[2],

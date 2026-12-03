@@ -452,21 +452,37 @@ test.describe('A case carries a priority it did not have to be told', () => {
 	}) => {
 		await page.goto(`/apps/${REGISTER}/cases`, PAGE_LOAD)
 
-		const badges = page.locator('[data-testid="priority-badge"]')
-		await expect(badges.first()).toBeVisible({ timeout: 30_000 })
+		// The Priority column is the manifest's `priorityOrder` badge column
+		// (valueField `priority`): the server sorts on the declared order, the
+		// cell shows the word's `x-enum-labels` label. There is no
+		// `priority-badge` test id any more, so the cells are read by the
+		// column's position under its header.
+		const header = page.getByRole('columnheader', { name: /Priorit/i }).first()
+		await expect(header).toBeVisible({ timeout: 30_000 })
+		const column = await header.evaluate(
+			(cell) => Array.from(cell.parentElement?.children ?? []).indexOf(cell) + 1,
+		)
+		const cells = page.locator(`tbody tr td:nth-child(${column})`)
+		await expect(cells.first()).toBeVisible({ timeout: 30_000 })
 
-		// Sort ascending on the Priority column. The header carries the
-		// column's label; the VALUES are read off `data-priority`, which is the
-		// stored word rather than its translation.
-		await page
-			.getByRole('columnheader', { name: /Priorit/i })
-			.first()
-			.click()
-		await expect(badges.first()).toBeVisible({ timeout: 30_000 })
+		// Sort ascending on the Priority column.
+		await header.click()
+		await expect(cells.first()).toBeVisible({ timeout: 30_000 })
+		await page.waitForLoadState('networkidle').catch(() => {})
 
 		const order = ['low', 'normal', 'high', 'urgent']
-		const shown = await badges.evaluateAll((nodes) =>
-			nodes.map((node) => node.getAttribute('data-priority') ?? ''),
+		const labels: Record<string, string> = {
+			low: 'low',
+			laag: 'low',
+			normal: 'normal',
+			normaal: 'normal',
+			high: 'high',
+			hoog: 'high',
+			urgent: 'urgent',
+			spoed: 'urgent',
+		}
+		const shown = (await cells.allInnerTexts()).map(
+			(text) => labels[text.trim().toLowerCase()] ?? '',
 		)
 		const ranks = shown
 			.filter((value) => order.includes(value))
@@ -492,10 +508,17 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		await openCase(page, 'derived')
 
 		// Shown, never typed: the Core case data section renders `priority`
-		// with `editable: false`, so there is no input bound to it.
-		const field = page.locator('[data-cn-field="priority"]')
+		// with `editable: false`, so there is no input bound to it and no edit
+		// affordance. CnObjectDataWidget gives a cell no per-field attribute,
+		// so the cell is found by its label.
+		const field = page.locator('.cn-object-data-widget__cell').filter({
+			has: page.locator('.cn-object-data-widget__label', {
+				hasText: /^\s*(Priority|Prioriteit)\s*$/,
+			}),
+		})
 		await expect(field.first()).toBeVisible({ timeout: 30_000 })
 		await expect(field.locator('input:not([readonly])')).toHaveCount(0)
 		await expect(field.locator('select')).toHaveCount(0)
+		await expect(field.getByRole('button')).toHaveCount(0)
 	})
 })

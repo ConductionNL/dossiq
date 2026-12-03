@@ -1,0 +1,22 @@
+{
+	"$comment": "The button at the current step of a running omgevingsvergunning on the portal's case page, as board Zaak draws it (dossiq change portal-case-page-status-button, for portaliq case-page-tasks-decision-dates-and-next-step T08). While the case is in progress the step offers 'Stuur de ontbrekende stukken', which opens the first open request for completion (kind aanvulling) on that case. The status is named by its role, in-progress, because a set cannot know the status uuid; dossiq adds the uuid key on the save of the case type, which is the key the portal reads. The shipped case type stays as it is; removing the set takes the declaration off again.",
+	"changes": [
+		{
+			"key": "omgevingsvergunning-status-actions",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "omgevingsvergunning"
+			},
+			"set": {
+				"portalStatusActions": {
+					"in-progress": {
+						"label": "Stuur de ontbrekende stukken",
+						"kind": "task",
+						"target": "aanvulling"
+					}
+				}
+			}
+		}
+	]
+}

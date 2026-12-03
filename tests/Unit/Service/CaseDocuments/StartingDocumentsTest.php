@@ -1,0 +1,188 @@
+<?php
+
+/**
+ * Starting Documents Test
+ *
+ * A document type that names a starting file under the app's shipped settings
+ * is offered on its case type's cases; making one files a copy on the case
+ * under the type, numbered when the case already holds that name. A path that
+ * leaves the settings directory, a missing file or another case type's type is
+ * never offered nor filed.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\CaseDocuments
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/case-management/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
+
+use OCA\Dossiq\Service\Access\CaseRecordLookup;
+use OCA\Dossiq\Service\CaseDocuments\StartingDocuments;
+use OCA\Dossiq\Service\CaseDocumentsService;
+use OCA\Dossiq\Service\CaseTypeResolver;
+use OCA\Dossiq\Service\CaseTypeStore;
+use OCP\L10N\IFactory;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocuments
+ * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
+ */
+class StartingDocumentsTest extends TestCase {
+
+	private const CASE_ID = 'case-1';
+
+	private const CASE_TYPE = 'type-college';
+
+	private const ADVICE = 'doc-advies';
+
+	private const SHIPPED = 'packages/besluitvorming/documents/Collegeadvies.docx';
+
+	private CaseDocumentsService&MockObject $documents;
+
+	/**
+	 * The uploads made, in order.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $uploads = [];
+
+	/**
+	 * The documents the case already holds.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $onCase = [];
+
+	protected function setUp(): void {
+		$this->documents = $this->createMock(CaseDocumentsService::class);
+		$this->documents->method('getDossierForCase')->willReturnCallback(fn (): array => ['informatieobjecten' => $this->onCase]);
+		$this->documents->method('uploadDocument')->willReturnCallback(
+			function (string $caseId, string $fileName, string $content, array $metadata): array {
+				$this->uploads[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'metadata' => $metadata];
+				return ['id' => 'record-' . count($this->uploads)];
+			}
+		);
+		$this->documents->method('getInformatieobject')->willReturnCallback(
+			fn (string $id): array => ['id' => $id, 'fileId' => 700 + (int)substr($id, 7)]
+		);
+	}//end setUp()
+
+	/**
+	 * The service over one case of the College type with these document types.
+	 *
+	 * @param list<array<string, mixed>> $types The case type's document types.
+	 *
+	 * @return StartingDocuments
+	 */
+	private function service(array $types): StartingDocuments {
+		$cases = $this->createMock(CaseRecordLookup::class);
+		$cases->method('caseRow')->willReturn(['id' => self::CASE_ID, 'caseType' => self::CASE_TYPE, 'identifier' => '2026-0042']);
+
+		$caseTypes = $this->createMock(CaseTypeStore::class);
+		$caseTypes->method('referenceId')->willReturnCallback(fn (mixed $value): string => (string)$value);
+		$caseTypes->method('rowId')->willReturnCallback(fn (array $row): string => (string)($row['id'] ?? ''));
+		$caseTypes->method('rowsOfType')->willReturnCallback(
+			fn (string $schemaKey, string $caseTypeId): array => ($schemaKey === 'document_type_schema' && $caseTypeId === self::CASE_TYPE) ? $types : []
+		);
+
+		$resolver = $this->createMock(CaseTypeResolver::class);
+		$resolver->method('chainFor')->willReturnCallback(
+			fn (string $caseTypeId): array => [['id' => $caseTypeId]]
+		);
+
+		$l10n = $this->createMock(IFactory::class);
+		$l10n->method('findLanguage')->willReturn('nl');
+
+		return new StartingDocuments(cases: $cases, caseTypes: $caseTypes, resolver: $resolver, documents: $this->documents, l10nFactory: $l10n);
+	}//end service()
+
+	/**
+	 * The College type's advice, with its shipped starting file and a language-map name.
+	 *
+	 * @param string $startingFile The declared starting file.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function advice(string $startingFile = self::SHIPPED): array {
+		return [
+			'id' => self::ADVICE,
+			'name' => ['nl' => 'Collegeadvies', 'en' => 'College advice'],
+			'description' => ['nl' => 'Het voorstel-/adviesdocument'],
+			'startingFile' => $startingFile,
+		];
+	}//end advice()
+
+	public function testOnlyATypeWithAShippedStartingFileIsOffered(): void {
+		$offered = $this->service(types: [
+			self::advice(),
+			['id' => 'doc-besluit', 'name' => 'Besluitdocument'],
+			['id' => 'doc-missing', 'name' => 'Missing', 'startingFile' => 'packages/besluitvorming/documents/none.docx'],
+		])->forCase(caseId: self::CASE_ID);
+
+		self::assertSame(
+			[['id' => self::ADVICE, 'name' => 'Collegeadvies', 'description' => 'Het voorstel-/adviesdocument']],
+			$offered
+		);
+	}//end testOnlyATypeWithAShippedStartingFileIsOffered()
+
+	public function testAPathOutsideTheShippedSettingsIsNeverOffered(): void {
+		$offered = $this->service(types: [
+			self::advice(startingFile: '../../appinfo/info.xml'),
+			['id' => 'doc-up', 'name' => 'Up', 'startingFile' => '../../../../../../etc/hostname.docx'],
+			['id' => 'doc-json', 'name' => 'Json', 'startingFile' => 'packages/besluitvorming/package.json'],
+		])->forCase(caseId: self::CASE_ID);
+
+		self::assertSame([], $offered);
+	}//end testAPathOutsideTheShippedSettingsIsNeverOffered()
+
+	public function testMakingOneFilesTheStartingFileOnTheCaseUnderItsType(): void {
+		$fileId = $this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame(701, $fileId);
+		self::assertCount(1, $this->uploads);
+		self::assertSame(self::CASE_ID, $this->uploads[0]['caseId']);
+		self::assertSame('Collegeadvies 2026-0042.docx', $this->uploads[0]['fileName']);
+		self::assertSame((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED), $this->uploads[0]['content']);
+		self::assertSame(self::ADVICE, $this->uploads[0]['metadata']['informatieobjecttype']);
+		self::assertSame('Collegeadvies', $this->uploads[0]['metadata']['title']);
+		self::assertSame('application/vnd.openxmlformats-officedocument.wordprocessingml.document', $this->uploads[0]['metadata']['format']);
+	}//end testMakingOneFilesTheStartingFileOnTheCaseUnderItsType()
+
+	public function testASecondOneIsNumberedRatherThanWrittenOverTheFirst(): void {
+		$this->onCase = [['fileName' => 'Collegeadvies 2026-0042.docx'], ['fileName' => 'collegeadvies 2026-0042 (2).docx']];
+
+		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame('Collegeadvies 2026-0042 (3).docx', $this->uploads[0]['fileName']);
+	}//end testASecondOneIsNumberedRatherThanWrittenOverTheFirst()
+
+	public function testATypeTheCaseTypeDoesNotOfferIsNotFiled(): void {
+		$service = $this->service(types: [self::advice()]);
+
+		self::assertSame(0, $service->file(caseId: self::CASE_ID, documentTypeId: 'doc-of-another-type'));
+		self::assertSame(0, $service->file(caseId: self::CASE_ID, documentTypeId: ''));
+		self::assertSame([], $this->uploads);
+	}//end testATypeTheCaseTypeDoesNotOfferIsNotFiled()
+
+	public function testTheBesluitvormingPackageOffersTheCollegeadviesOnCollegeBesluit(): void {
+		$package = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/packages/besluitvorming/case-type.json'), true);
+		$advice = array_values(array_filter($package['documentTypes'], static fn (array $type): bool => $type['name'] === 'Collegeadvies'));
+
+		self::assertCount(1, $advice);
+		self::assertSame('b77b9918-c244-5f7e-9de2-6ea34e931fcd', $advice[0]['caseType']);
+		self::assertSame(self::SHIPPED, $advice[0]['startingFile']);
+		self::assertFileExists(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
+	}//end testTheBesluitvormingPackageOffersTheCollegeadviesOnCollegeBesluit()
+}//end class

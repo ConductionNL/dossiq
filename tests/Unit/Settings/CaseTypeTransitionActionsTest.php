@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
  */
 
 declare(strict_types=1);

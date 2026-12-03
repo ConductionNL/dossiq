@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard
  * @covers \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard
+ * @uses   \OCA\Dossiq\Lifecycle\GuardVerdict
  */
 final class BezwaarGuardEdgesTest extends TestCase {
 

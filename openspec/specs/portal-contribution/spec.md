@@ -285,13 +285,14 @@ calls to action. A klacht's case reference SHALL NOT be required.
 
 ### Requirement: The case page orders its blocks as the Zaak board
 
-The case page SHALL declare Gegevens before Stukken and the timeline.
+The case page SHALL declare the requests on the case below the steps, as
+"Uw taken bij deze zaak", and Gegevens before Stukken and the timeline.
 
 #### Scenario: The facts come before the documents
 
 - **GIVEN** the resident's case page
 - **WHEN** it is declared
-- **THEN** its blocks SHALL read tasks, steps, detail, documents, timeline, the calls to action, citizenCase
+- **THEN** its blocks SHALL read citizenCase (outcome), steps, tasks, detail, documents, timeline, the calls to action, citizenCase
 - @e2e exclude {a declaration; asserted in tests/Unit/Portal/PortalCasePageTest.php::testTheCasePageCarriesTheResidentsOwnCase}
 
 ### Requirement: The case collection publishes the documents a resident may see (REQ-PORTAL-018)
@@ -346,6 +347,35 @@ block MUST carry the label "Wat u nog moet doen", its `cases` block "Lopende zak
 - **GIVEN** the citizen contribution
 - **WHEN** the pages are built
 - **THEN** the case page's blocks are as before, in the same order
+
+### Requirement: The overview ends with Recent (REQ-ROD-002)
+After the "Nieuwe berichten" list the citizen contribution's `overzicht` page MUST end with an
+`inbox` block on `berichten` with `display: "recent"`, the label "Recent" and a limit of 5, which
+portaliq fills with the messages about the resident's records (board MyOverview, portaliq#3325).
+Those are the messages that carry a case (REQ-PORTAL-035).
+
+#### Scenario: Sanne's overview ends with what changed on her cases
+@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php and ResidentStartPointsTest read the declaration; portaliq renders it (tests/zuiddrecht-resident-boards.spec.mjs)
+- **GIVEN** the citizen contribution
+- **WHEN** the overview's blocks are built
+- **THEN** the last block is the "Recent" inbox on `berichten` with `display: recent`, after "Nieuwe berichten"
+
+### Requirement: The overview reads in the portal's language
+The words dossiq writes on the citizen `overzicht` page (the page label, the `tasks` block's
+label and button, the heading and line over the start tiles, and the labels of the `cases`
+and both `inbox` blocks) MUST be translated with dossiq's own translations, asked on every
+contribution call by their English key, so they read in the language portaliq forces for the
+call (portaliq: the portal API asks contributing apps in the portal's language). In Dutch they
+MUST read as REQ-ROD-001 and REQ-ROD-002 name them. A label the portal configures for a page
+or for `lopendeZaken` MUST still win. Without translations (a unit test) the words MUST read
+Dutch.
+
+#### Scenario: Esther reads her overview in English
+@e2e exclude PHPUnit tests/Unit/Portal/PortalPagesTest.php reads the declaration; checked live on the MijnOverheid (voorbeeld) site, signed in as Esther van Dam, in English and in Dutch
+- **GIVEN** the MijnOverheid (voorbeeld) portal, which serves Dutch and English
+- **WHEN** Esther opens her overview with the English language chosen
+- **THEN** it reads "What you still have to do", "What can I arrange", "Open cases", "New messages" and "Recent"
+- **AND** with Dutch chosen it reads "Wat u nog moet doen", "Wat kan ik regelen", "Lopende zaken", "Nieuwe berichten" and "Recent"
 
 ### Requirement: A resident's writes on their own case are declared (REQ-PORTAL-013)
 The contribution MUST declare exactly one `type: update` action on `case`
@@ -672,6 +702,12 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - **THEN** S's permit is not returned
 - @e2e exclude scope check; covered by PHPUnit
 
+#### Scenario: the permit card writes the plate and the visitor hours as the board
+- **GIVEN** resident S holds a resident permit with plate `GZ482K` and a visitor permit with `bezoekersurenOver` 26
+- **WHEN** portaliq draws them on the theme page Parkeren
+- **THEN** `mijnVergunningen` declares `kenteken` with `format: nl-licence-plate` and `bezoekersurenOver` as a meta field with the template "Nog {value} bezoekersuren over", so the cards read "Kenteken GZ-482-K" and "Nog 26 bezoekersuren over" as board ThemeOverview draws them
+- @e2e exclude declaration; pinned by `CitizenManifestPermitTest::testThePermitCardWritesThePlateAndTheHoursLeftAsTheBoard`, the rendering is portaliq's
+
 ### Requirement: The Woo request form asks dates as dates and the requester as a choice (REQ-WDI-004)
 
 Both Woo request actions (`startWooVerzoek`, `startWooVerzoekAlgemeen`) SHALL declare `periodeVan` and `periodeTot` with `input: date`, and `verzoekerType` as choices whose Dutch words (Inwoner, Journalist, Organisatie) stand over the values the route keeps.
@@ -704,7 +740,6 @@ overwrite it. A decision without a case SHALL write nothing.
 - **WHEN** the decision is sent on 2026-09-01
 - **THEN** the case SHALL carry `decisionSentOn` 2026-09-01
 - @e2e exclude {a server-side stamp; asserted in tests/Unit/Service/RemedyTermBindingTest.php::testSendingStampsTheDaySentOnTheCase}
-
 
 ### Requirement: The requester answers a question from Mijn zaken, and the answer lands on the open request (REQ-WDS-001)
 
@@ -969,7 +1004,9 @@ point. For every start point that no resident page offers through an `action` bl
 contribution SHALL declare a page whose `id` is the action id, whose `label` is the action label,
 with the resident group, `menu: false` and exactly one block, `{type: action, action: <id>}`. The
 overview SHALL carry, right after its `tasks` block, one `{type: cta, page: <id>, label: <action
-label>}` per such page. The rule SHALL read the declaration only; no code names a procedure.
+label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat kan ik regelen` and
+`groupLead: Dit kunt u meteen online regelen.`, so portaliq draws the run under the board's heading.
+The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
 @e2e exclude dossiq declares the contribution only; the page renders in portaliq, whose tests/e2e/woo-journey.spec.ts walks it. Asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
@@ -989,6 +1026,13 @@ label>}` per such page. The rule SHALL read the declaration only; no code names 
 - **GIVEN** a start point that already starts the `verzoeken` page
 - **WHEN** the resident pages are declared
 - **THEN** it SHALL get no page of its own and no tile on the overview
+
+#### Scenario: A start tile draws its icon
+@e2e exclude A declaration rule over the manifest, asserted in tests/Unit/Portal/ResidentStartPointsTest.php and PortalStartsTest.php; drawn by portaliq (tests/tiles-heading.spec.mjs).
+- **GIVEN** a start action that carries `icon` or `iconPath`, from the case type's `portalStart` or, for the general Woo request, the board's page-with-a-pen
+- **WHEN** the overview's tiles are declared
+- **THEN** its tile under "Wat kan ik regelen" SHALL carry that `icon` or `iconPath`, as board zuiddrecht/MyOverview draws an icon before each label
+- **AND** its start page SHALL carry neither key
 
 ### Requirement: A resident's contact channel from the portal reaches their running cases (REQ-PORTAL-016)
 When portaliq raises `PortalContactDetailsChangedEvent`, dossiq MUST set
@@ -1047,7 +1091,6 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 - **THEN** the `post` channel is recorded as tried with reason code `paper-post-no-letter`
 - **AND** the acknowledgement goes out through the next channel that takes it
 - @e2e exclude transport wiring, covered by PHPUnit `RequesterNoticeSenderPaperPostTest`
-
 
 ### Requirement: A resident pays the fee of the case they filed through dossiq's pay action (REQ-PFP-001)
 
@@ -1229,3 +1272,256 @@ A message a handler sends from the case SHALL appear in the resident's portal in
 - **THEN** the handler's message SHALL show as read
 - **AND** the reply SHALL be listed on the case's contact tab
 - @e2e tests/e2e/portal-conversation-on-the-case.spec.ts
+
+### Requirement: A status action may name its status by role or name (REQ-PCSB-001)
+
+A case type's `portalStatusActions` MAY be keyed by a status's `role` or by its
+`name` in any language, besides its uuid. On every create and update of a case
+type, dossiq MUST add, for each key that is not the uuid of one of the case
+type's statuses (inherited ones included) and that names one, the same entry
+under that status's uuid. A role MUST win over a name; of two statuses with the
+role, the one with the lowest `order` is meant. The key as written MUST stay. A
+key that names no status adds nothing. When the statuses cannot be read the
+save MUST go on as written.
+
+#### Scenario: An example set names the step by its role
+- GIVEN the omgevingsvergunning case type, whose status "In behandeling" has role `in-progress`
+- WHEN it is saved with `portalStatusActions: {"in-progress": {"label": "Stuur de ontbrekende stukken", "kind": "task", "target": "aanvulling"}}`
+- THEN it is stored with that entry under `in-progress` and under the uuid of "In behandeling"
+- @e2e exclude pre-persist hook, covered by PHPUnit `CaseTypeStatusActionKeysListenerTest` and `ZuiddrechtOmgevingsvergunningStatusActionsTest`
+
+#### Scenario: A key that names no status adds nothing
+- GIVEN a case type without a status named or with role `ingetrokken`
+- WHEN it is saved with `portalStatusActions: {"ingetrokken": {...}}`
+- THEN it is stored as written
+- @e2e exclude covered by PHPUnit `StatusActionKeysTest`
+
+### Requirement: A request names its task type and its day (REQ-PCSB-002)
+
+`vragenAanU` MUST project `kind`, the task type a `task` button names as its
+`target`, and MUST declare `dueField: hersteltermijn`, so the portal's banner
+names the day the answer is asked by.
+
+#### Scenario: The button opens the open request
+- GIVEN a case in progress with an open request for completion of kind `aanvulling`
+- WHEN the portal draws the step's `task` button with target `aanvulling`
+- THEN the button opens that request
+- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheQuestionsToTheResidentAreScopedAndMinimal
+
+### Requirement: A case type declares a joint filing only with a co-applicant role type (REQ-PORTAL-033)
+
+A case type MAY declare `portalJointFiling` with `label` (required for the start point to be offered), `summary` and `nameLabel`. An update of a case type that declares it MUST be refused with a 422 carrying code `caseType.portalJointFilingWithoutCoApplicantRole` when no role type of generic role `co_initiator` would seat the co-applicant: neither the case type's own nor the instance-wide one, the same choice the seat makes (REQ-PORTAL-032). A new case type MUST NOT be judged on its create, because in an import its role types are stored after it; its next update is judged.
+
+#### Scenario: a joint filing without a co-applicant role type is refused
+
+- GIVEN case type "Omgevingsvergunning regulier" whose only role type is "Belanghebbende" (generic role `stakeholder`) and no instance-wide `co_initiator` role type
+- WHEN an editor saves it with `portalJointFiling` label "Samen een vergunning aanvragen"
+- THEN the save is refused with code `caseType.portalJointFilingWithoutCoApplicantRole` and a sentence that names the `co_initiator` role type
+- @e2e exclude covered by PHPUnit `CaseTypePortalJointFilingListenerTest::testAJointFilingWithoutACoApplicantRoleTypeIsRefused`
+
+#### Scenario: the case type's own or the instance-wide co-applicant role type lets it through
+
+- GIVEN the same case type with role type "Mede-aanvrager" (generic role `co_initiator`), or an instance-wide one without a case type
+- WHEN the editor saves it with that `portalJointFiling`
+- THEN the save is stored
+- @e2e exclude covered by PHPUnit `CaseTypePortalJointFilingListenerTest::testTheCaseTypesOwnCoApplicantRoleTypeLetsItThrough` and `::testTheInstanceWideCoApplicantRoleTypeLetsItThrough`
+
+#### Scenario: another case type's co-applicant role type does not count
+
+- GIVEN a `co_initiator` role type that belongs to another case type
+- WHEN the regulier case type is saved with `portalJointFiling`
+- THEN the save is refused
+- @e2e exclude covered by PHPUnit `CaseTypePortalJointFilingListenerTest::testAnotherCaseTypesCoApplicantRoleTypeDoesNotCount`
+
+#### Scenario: a new case type in an import is not judged
+
+- GIVEN an example set that creates a case type declaring `portalJointFiling` before its role types
+- WHEN the case type is created
+- THEN the create is stored, and the set declares the joint filing on a change after the role type
+- @e2e exclude covered by PHPUnit `CaseTypePortalJointFilingListenerTest::testANewCaseTypeIsNotJudged`
+
+### Requirement: A resident starts a joint case naming the co-applicant (REQ-PORTAL-034)
+
+The citizen contribution MUST offer one create action per current case type that declares `portalJointFiling` with a label (not a draft, not superseded; one per identifier), and none when no case type declares it. The action MUST be built like the resident's other filings that open a case (audiences `citizen` and `client`, register `dossiq`, schema `case`, `scopeField` `portalSubject`), at `minTrust` `substantial`, with the case type stamped in `defaults` and the declared `label` and `summary`. It MUST declare portaliq's `namedResident` step (portaliq REQ-RSP-017) with `bsnField` `coApplicantBsn`, `subjectField` `coApplicantSubject` and `nameField` `coApplicantName`, list `coApplicantBsn` and `coApplicantName` as client fields with `coApplicantBsn` required, and label the name field with `nameLabel` ("Naam van de mede-aanvrager" when empty). `coApplicantSubject` MUST NOT be a client field: only portaliq's server writes it. `coApplicantBsn` is a form field only; portaliq removes it from the body before the write and the case schema has no property for it, so Dossiq never receives the number. The action id is `startJointCase` followed by the case type's identifier in camel case, or its id when it has no identifier.
+
+#### Scenario: no case type declares it
+
+- GIVEN no case type declares `portalJointFiling`
+- WHEN portaliq reads Dossiq's citizen contribution
+- THEN no action declares `namedResident` and no action id starts with `startJointCase`
+- @e2e exclude covered by PHPUnit `JointFilingActionTest::testNoActionIsOfferedWhenNoCaseTypeDeclaresIt`
+
+#### Scenario: the regulier case type offers "Samen een vergunning aanvragen"
+
+- GIVEN the current regulier case type (identifier `omgevingsvergunning-regulier`) declares `portalJointFiling` label "Samen een vergunning aanvragen", and its superseded and draft versions declare it too
+- WHEN portaliq reads Dossiq's citizen contribution
+- THEN it carries one create action `startJointCaseOmgevingsvergunningRegulier` at trust `substantial`, with `defaults.caseType` the current version, and `namedResident` over `coApplicantBsn`, `coApplicantSubject` and `coApplicantName`
+- @e2e exclude covered by PHPUnit `JointFilingActionTest::testADeclaringCaseTypeOffersOneJointCreate` and `JointFilingDeclarationsTest::testTheCurrentDeclaringCaseTypeIsOfferedOnce`; the live filing is task T05
+
+#### Scenario: the co-applicant's subject is never a client field
+
+- GIVEN that action
+- WHEN its fields are read
+- THEN `fields` is `title`, `description`, `attachments`, `coApplicantBsn`, `coApplicantName` and neither `fields`, `requiredFields` nor `fieldConfigs` names `coApplicantSubject`
+- @e2e exclude covered by PHPUnit `JointFilingActionTest::testTheCoApplicantSubjectIsNeverAClientField`
+
+#### Scenario: the partner finds the joint case under Gedeelde zaken
+
+- GIVEN Anna files "Samen een vergunning aanvragen" naming Bram's citizen service number and name "Bram de Vries"
+- WHEN Bram signs in with his own DigiD
+- THEN the case is listed under "Gedeelde zaken" for Bram and under "Mijn zaken" for Anna
+- @e2e exclude needs two DigiD dev sessions; the live check is task T05 (portaliq `capability-rows-said-and-planned` T05)
+
+#### Scenario: the Zuiddrecht example set declares it on the regulier case type
+
+- GIVEN the Zuiddrecht example set
+- WHEN it is imported
+- THEN the current regulier case type has role type "Mede-aanvrager" (generic role `co_initiator`) and declares `portalJointFiling` label "Samen een vergunning aanvragen"
+- @e2e exclude covered by PHPUnit `ZuiddrechtJointFilingTest`
+
+### Requirement: A case and its requests carry the portal theme of their case type (REQ-PPT-001)
+
+A case type MAY declare `portalTheme`, the slug of a portal theme. A case type
+that issues a permit names its theme in `issuesPermit.theme`, which MUST count
+when `portalTheme` is empty. On every create and update of a case, dossiq MUST
+write the case type's theme into the case's `portalTheme`, and clear it when the
+type names none. A request for completion MUST carry its case's `portalTheme`
+when it is written. A case type that cannot be read MUST leave the save as it was.
+
+#### Scenario: A parking permit request belongs to Parkeren
+- GIVEN the case type `parkeervergunning-bewoners`, whose `issuesPermit.theme` is `parkeren`
+- WHEN a case of that type is created
+- THEN the case carries `portalTheme` `parkeren`
+- @e2e exclude pre-persist hook, covered by PHPUnit `CasePortalThemeListenerTest`
+
+### Requirement: Each theme page lists the resident's cases and requests of that domain (REQ-PPT-002)
+
+For each theme dossiq contributes, the citizen manifest MUST declare a cases
+collection `<theme>Zaken` and a requests collection `<theme>Taken`, each the
+resident's matching collection narrowed by `filter: {portalTheme: <theme>}` and
+tagged `theme: <theme>`.
+
+#### Scenario: Sanne's parking request shows under Parkeren
+- GIVEN Sanne's running case of type `parkeervergunning-bewoners`
+- WHEN portaliq reads `parkerenZaken` for her
+- THEN that case is listed, and none of her other cases
+- @e2e exclude a declaration with a server-side filter; asserted in PHPUnit `PortalThemesTest`
+
+### Requirement: A case type says whether a resident may start it from the portal (REQ-PPT-003)
+
+A case type MAY declare `portalStart` with a `label`, a `summary`, and the
+questions for the title and the description. For the current version of every
+case type whose `portalStart` has a label and a summary, the citizen manifest
+MUST declare a create action `start<Identifier>` that opens a case of that type
+and carries the type's portal theme as `theme` when it has one. A superseded
+version MUST NOT be offered. The shipped `parkeervergunning-bewoners` and
+`bezoekersuren-kopen` declare "Parkeervergunning aanvragen" and
+"Bezoekersuren kopen"; the shipped `melding-openbare-ruimte` declares
+"Melding doen" with the board's pin.
+
+#### Scenario: The filings are offered on the parking page
+- GIVEN an instance with the shipped parking case types
+- WHEN portaliq reads the citizen manifest
+- THEN "Parkeervergunning aanvragen" and "Bezoekersuren kopen" are actions tagged `theme: parkeren`
+- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest` and `IntakeCaseTypesStartableTest`
+
+#### Scenario: "Melding doen" under "Wat kan ik regelen"
+- GIVEN an instance with the shipped case type `melding-openbare-ruimte`
+- WHEN Sanne opens Mijn overzicht
+- THEN "Melding doen" stands among the start tiles with the pin before its label, as board MyOverview draws it, and opens a form that files a melding openbare ruimte as her case
+- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testTheShippedReportTypeOffersMeldingDoen`
+
+### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
+
+The citizen inbox collection `berichten` MUST name the field that holds who wrote a message (`senderRoleField: senderName`), the field that holds the case number it is about (`aboutField: caseReference`), and the case it is about (`recordField: caseId`, `recordCollection: mijnZaken`). Each named field MUST be one the collection projects.
+
+#### Scenario: Sanne opens the Woo decision message
+- GIVEN a message from Gemeente Zuiddrecht about case 2026-0082 in Sanne's inbox
+- WHEN portaliq draws the message page
+- THEN it reads the sender from `senderName` and the case number from `caseReference`, and the case card opens that case in Mijn zaken
+- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase
+
+### Requirement: A case type declares that it takes reports filed without an account (REQ-RWA-CT-001)
+
+A case type SHALL declare, in `portalReportDeclaration`, the group whose members may reveal a reporter (`custodianGroup`), the group that reads and answers the reports (`handlerGroup`), and the acknowledgement and feedback terms in days the reporter is shown (`acknowledgementDays`, `feedbackDays`). The key SHALL be the one portaliq reads, so the declaration is one thing across both apps. A case type that declares no custodian group SHALL take no reports.
+
+#### Scenario: The example case type declares the report
+- GIVEN the package `melding-misstand` is installed
+- WHEN portaliq reads the case type "Melding van een vermoeden van een misstand"
+- THEN its declaration names the custodian group `vertrouwenspersonen`, the handler group `integriteit`, an acknowledgement term of 7 days and a feedback term of 91 days
+- @e2e exclude a declaration read across two apps; covered by PHPUnit `PortalReportPackageTest::testTheExampleCaseTypeDeclaresTheReport`
+
+#### Scenario: A declaration without a custodian takes no reports
+- GIVEN a case type whose declaration names a handler group and no custodian group
+- WHEN dossiq checks whether it takes reports
+- THEN it does not
+- @e2e exclude a configuration check; covered by PHPUnit `PortalReportCaseTest::testOnlyADeclarationNamingACustodianCounts`
+
+### Requirement: A report filed without an account opens a case that holds the report reference only (REQ-RWA-CT-002)
+
+When portaliq stores a report naming a case type that declares it takes reports, dossiq SHALL open one case of that case type holding the report reference (`portalReportRef`), the case type's title and the day the report was received, assigned to the declared handler group. The case SHALL carry no requester, no portal subject, no party and nothing the reporter wrote or gave about themselves. A report naming a case type without the declaration SHALL open no case, and that refusal SHALL be logged. A report heard twice SHALL open one case.
+
+#### Scenario: A report opens its case
+- GIVEN the case type "Melding van een vermoeden van een misstand" declares it takes reports, with handler group `integriteit`
+- WHEN a report is filed without an account on 2 December 2026 naming that case type
+- THEN one case of that type is opened with the report reference, start date 2026-12-02 and assigned group `integriteit`
+- AND the case has no requester, portal subject, party, contact reference, subject, body or answers
+- @e2e exclude needs a portal report filed through portaliq on the same instance (task T07, live); covered by PHPUnit `PortalReportCaseTest::testAReportOpensACaseHoldingTheReferenceOnly` and `PortalReportReceivedListenerTest::testACreatedReportOpensItsCase`
+
+#### Scenario: A case type without the declaration is refused
+- GIVEN the case type "Omgevingsvergunning" declares nothing about reports
+- WHEN a report names it
+- THEN no case is opened and the refusal is logged
+- @e2e exclude a refusal no screen shows; covered by PHPUnit `PortalReportCaseTest::testACaseTypeWithoutTheDeclarationIsRefused`
+
+#### Scenario: A report heard twice opens one case
+- GIVEN a report whose case was already opened
+- WHEN the report is heard again
+- THEN no second case is opened
+- @e2e exclude an event delivered twice cannot be staged from a browser; covered by PHPUnit `PortalReportCaseTest::testAReportHeardTwiceOpensOneCase`
+
+### Requirement: The example report case type ships who may read and handle its cases (REQ-RWA-CT-005)
+
+The package `melding-misstand` SHALL ship the organisation roles `Integriteit` (Nextcloud group `integriteit`) and `Vertrouwenspersonen` (group `vertrouwenspersonen`), and its case type SHALL carry rights rows for them up to confidentiality `zeer_geheim` in every status: `Integriteit` reads, lists, updates and handles the cases and reads and adds their documents; `Vertrouwenspersonen` reads and lists the cases and reads their documents, and changes nothing. Neither needs to be on the case's team, so the `melder-onthuld` entry meant for a custodian reaches them on the case. Deleting a case stays with administrators (REQ-ACC-10). Decided by Ruben, 3 December 2026 (option a).
+
+#### Scenario: The handler group handles and the custodian group reads
+- GIVEN the package `melding-misstand` is installed, `inge` is in `integriteit`, `vera` is in `vertrouwenspersonen` and `otto` is in neither
+- AND a case of that type with confidentiality `zeer_geheim` is assigned to `integriteit`, with none of them on its team
+- WHEN each opens the case, lists the cases and changes the case's title
+- THEN `inge` reads, lists and changes it; `vera` reads and lists it and her change is refused; `otto` neither finds nor changes it
+- @e2e exclude a rights grant checked against the API on a live instance (NC34, PostgreSQL 16, 3 December 2026: inge 200/listed/200, vera 200/listed/403, otto 404/absent/404); covered by PHPUnit `PortalReportPackageTest::testThePackageGrantsTheHandlerAndTheCustodian`
+
+### Requirement: The report case types are offered to portaliq's report block (REQ-RWA-CT-003)
+
+The citizen contribution SHALL declare, in `reportCaseTypes` (portaliq REQ-RWA-008), every current case type whose `portalReportDeclaration` names a custodian group, each as `{id, label, register, schema}`: the uuid of the version nothing supersedes, its title, and the register and schema the case type lives in. A case type without the declaration, and a superseded version, SHALL NOT be offered. The case type catalogue SHALL be read once per manifest, shared with the startable case types and the joint filings.
+
+#### Scenario: An author places a report block
+- GIVEN the case type "Melding van een vermoeden van een misstand" declares it takes reports, in versions 1 and 2 of which 2 is current
+- AND "Omgevingsvergunning" declares nothing about reports
+- WHEN portaliq reads dossiq's contribution
+- THEN `reportCaseTypes` holds one entry, version 2 of "Melding van een vermoeden van een misstand" with dossiq's register and case type schema
+- @e2e exclude a declaration read by portaliq's page designer; covered by PHPUnit `IntakeCaseTypesReportableTest::testOnlyTheCurrentDeclaringVersionIsOffered` and `PortalContributionProviderTest::testTheCitizenContributionOffersTheReportCaseTypes`
+
+### Requirement: The reporter sees the case fields the case type declares (REQ-RWA-CT-004)
+
+A case type that takes reports SHALL declare, in `portalReportDeclaration.reporterFields`, which case fields the reporter sees on the portal thread: `status`, the public step the case sits in, and `deadline`, the day the case is due. The citizen contribution SHALL name `reportThreadFacts` (portaliq REQ-RWA-003), the provider method portaliq calls with a report id, and that method SHALL answer only the declared fields of the case that report opened: nothing for a case type that declares none, and nothing for a report that opened no case.
+
+#### Scenario: The reporter sees where the case stands
+- GIVEN "Melding van een vermoeden van een misstand" declares `reporterFields: ["status"]`
+- AND a report opened a case that sits in the step "In behandeling"
+- WHEN the reporter opens the thread with the code
+- THEN portaliq shows "In behandeling" as the pill beside the subject, and no other case field
+- @e2e exclude a declaration read across two apps; covered by PHPUnit `PortalReportFactsTest` and portaliq `ReportThreadFactsTest`
+
+### Requirement: Dossiq's page labels and menu groups read in the portal's language (REQ-PLL-001)
+
+The labels and menu groups dossiq gives its portal pages are written in Dutch ("Lopende zaken van uw
+bedrijf", "Uw zaak", "Uw bedrijf", "Mijn zaken en verzoeken"). Dossiq SHALL serve each in the language
+of the contribution call, asked of its own translations by its English key, and SHALL serve a label
+it has no word for as written. Without translations (a unit test) the labels SHALL read Dutch.
+
+#### Scenario: A company reads its overview in English
+- **GIVEN** Mijn KVK, audience `business`
+- **WHEN** Fenna reads her overview in English
+- **THEN** the cases block is headed "Open cases of your company" and the company's pages sit in the group "Your company"
+- **AND** in Dutch they read "Lopende zaken van uw bedrijf" and "Uw bedrijf"

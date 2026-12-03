@@ -43,7 +43,9 @@ interface PrimaryTeamServiceInterface {
 	 *
 	 * @param IUser $user The user.
 	 *
-	 * @return array<int, array{groupId: string, name: string}> The teams; empty for a user in none.
+	 * @return array<int, array{groupId: string, name: string, groupIds?: array<int, string>}> The teams;
+	 *   empty for a user in none. `groupIds` lists the groups the team's queue holds (its own group, plus
+	 *   its sub-teams' groups when the role sets queueIncludesSubTeams).
 	 *
 	 * @throws Throwable When the organisation roles cannot be read.
 	 *

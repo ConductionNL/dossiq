@@ -1319,7 +1319,7 @@ export const useWorkflowStore = defineStore('workflow', {
 		 * @param {string} stepId    UUID of the step to move
 		 * @param {string} direction `up` or `down`
 		 * @return {boolean} Whether the step moved.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-change-in-the-list-is-the-same-change-on-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-change-in-the-list-is-the-same-change-on-the-canvas
 		 */
 		moveStep(stepId, direction) {
 			const moved = moveStepWithin(this.parsedSteps, stepId, direction)

@@ -441,7 +441,7 @@ class IntakeRequirementsListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
 	public function testACaseWithoutItsSpecialCategoryIsStopped(): void {
 		$this->caseType = [

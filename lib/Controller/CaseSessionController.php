@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IUserSession;
 use Throwable;
 
 /**
- * The declared sessions of a case: read them, and plan one.
+ * The declared sessions of a case: read them, plan one, and record its minutes.
  *
  * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
  */
@@ -138,6 +138,71 @@ class CaseSessionController extends Controller {
 
 		return new JSONResponse($session, Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Record the minutes of one of the case's sessions (board DqComplaints, "Verslag vastleggen").
+	 *
+	 * A case the user may not change answers 403, and a session that is not
+	 * this case's answers 404, before anything is written. Minutes the
+	 * session's rules refuse answer 400 with the rule's sentence. The case is
+	 * marked so its checklist ticks the step (CaseSessionMarks).
+	 *
+	 * @param string $caseId    The case UUID.
+	 * @param string $sessionId The session UUID.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	#[NoAdminRequired]
+	public function minutes(string $caseId, string $sessionId): JSONResponse {
+		$caseId    = trim($caseId);
+		$sessionId = trim($sessionId);
+		$user      = $this->userSession->getUser();
+		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
+		}
+
+		try {
+			if ($this->isSessionOf(caseId: $caseId, sessionId: $sessionId) === false) {
+				return new JSONResponse(['message' => 'This case holds no such session.'], Http::STATUS_NOT_FOUND);
+			}
+
+			$session = $this->sessions->addMinutes(
+				sessionId: $sessionId,
+				payload: ['minutesSummary' => trim((string)$this->request->getParam('minutesSummary', ''))]
+			);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (Throwable) {
+			return new JSONResponse(['message' => 'The minutes could not be recorded. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new JSONResponse($session);
+	}//end minutes()
+
+	/**
+	 * Whether the case holds the session.
+	 *
+	 * @param string $caseId    The case UUID.
+	 * @param string $sessionId The session UUID.
+	 *
+	 * @return bool
+	 */
+	private function isSessionOf(string $caseId, string $sessionId): bool {
+		if ($sessionId === '') {
+			return false;
+		}
+
+		foreach (($this->sessions->sessionsFor(caseId: $caseId)['sessions'] ?? []) as $session) {
+			$id = (string)($session['id'] ?? ($session['@self']['id'] ?? ''));
+			if ($id === $sessionId) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isSessionOf()
 
 	/**
 	 * Who chairs the session: the one the body names, else the caller.

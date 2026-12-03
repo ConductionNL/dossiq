@@ -764,6 +764,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  and the case differs. Idempotent, counted, non-fatal.
                  Post-migration only: a fresh install has no cases. -->
             <step>OCA\Dossiq\Repair\BackfillCaseStatusRole</step>
+            <!-- complaints-are-a-case-type 4.2: existing cases get `statusStage`,
+                 the what-now stage of the status they sit in, where the
+                 status type names one (a complaint's own steps). Same shape
+                 as BackfillCaseStatusRole: system context, only where it
+                 differs, idempotent, counted, non-fatal. -->
+            <step>OCA\Dossiq\Repair\BackfillCaseStatusStage</step>
             <!-- woo-five-steps: existing cases get `caseTypeIdentifier`, the
                  identifier every version of their case type shares, which the
                  lists and quick filters that mean every version read.
@@ -1010,6 +1016,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               MigrateCaseTeamsToGroups          moves existing cases from a role to its group; a fresh install has none
               BackfillCaseCustody               opens the first holding of existing cases; a fresh install has none
               BackfillCaseStatusRole            fills statusRole on existing cases; a fresh install has none
+              BackfillCaseStatusStage           fills statusStage on existing cases; a fresh install has none
               BackfillCaseTypeIdentifier        fills caseTypeIdentifier on existing cases; a fresh install has none
               BackfillCaseLastActivity          dates the last activity of existing cases; a fresh install has none
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none

@@ -53,7 +53,7 @@ interface CaseRecordGrantsBackfillInterface {
 	 * the special right `grant_manage`; nothing written). `actor` is the account the grants were
 	 * written as.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
 	public function run(): array;
 
@@ -66,7 +66,7 @@ interface CaseRecordGrantsBackfillInterface {
 	 *
 	 * @return array<string, mixed> The same answer as run(), with the caller as `actor`.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
 	 */
 	public function runAsCaller(): array;
 }//end interface

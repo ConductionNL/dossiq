@@ -45,12 +45,6 @@ use Throwable;
  * dossiq's (D-3).
  *
  * @spec openspec/specs/case-management/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `BulkActionResult` is a value object
- * whose constructor is PRIVATE: `applied()`, `skipped()`, `refused()` and
- * `failed()` are its only constructors, and they are static by OpenRegister's
- * design so the four outcomes read as four named things rather than as four
- * flags. There is no instance to call, so the rule cannot be satisfied here.
  */
 class ReassignCasesAction implements StepBulkActionInterface {
 
@@ -186,11 +180,11 @@ class ReassignCasesAction implements StepBulkActionInterface {
 		// Not a failure, and not work either. Rewriting the row would stamp an
 		// audit entry saying a case moved from somebody to themselves.
 		if (trim((string)($caseData['assignee'] ?? '')) === $toUser) {
-			return BulkActionResult::skipped(reason: 'already_assigned');
+			return $this->outcome()->skipped(reason: 'already_assigned');
 		}
 
 		if ($step->commit === false) {
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		}
 
 		return $this->reassign(step: $step, caseId: $caseId, caseData: $caseData, toUser: $toUser);
@@ -214,13 +208,13 @@ class ReassignCasesAction implements StepBulkActionInterface {
 			$batchId = (string)($step->parameters['batchId'] ?? $this->writer->newBatchId());
 			$written = $this->writer->reassignOne(caseId: $caseId, case: $caseData, toUser: $toUser, actorId: $actorId, batchId: $batchId);
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}
 
 		if ($written === false) {
-			return BulkActionResult::failed(message: 'reassignment_write_failed');
+			return $this->outcome()->failed(message: 'reassignment_write_failed');
 		}
 
-		return BulkActionResult::applied();
+		return $this->outcome()->applied();
 	}//end reassign()
 }//end class

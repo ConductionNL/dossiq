@@ -70,6 +70,13 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	private bool $readThrows = false;
 
 	/**
+	 * Role type reads made with RBAC or tenancy applied.
+	 *
+	 * @var int
+	 */
+	public int $scopedReads = 0;
+
+	/**
 	 * The mocked settings.
 	 *
 	 * @var SettingsServiceInterface&MockObject
@@ -114,12 +121,15 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 			}
 
 			/**
-			 * @param string                 $id      The id.
-			 * @param ObjectFindOptions|null $options Where to read.
+			 * @param string                 $id            The id.
+			 * @param ObjectFindOptions|null $options       Where to read.
+			 * @param bool                   $_rbac         Whether RBAC applies.
+			 * @param bool                   $_multitenancy Whether tenancy applies.
 			 *
 			 * @return array<string, mixed> The row.
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->test->scopedReads += (int)($_rbac || $_multitenancy);
 				return $this->test->roleTypeRow(id: $id, schema: (string)($options?->schema ?? ''));
 			}
 		};
@@ -244,6 +254,22 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 
 		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
 	}//end testAnUnreadableRoleTypeFailsClosed()
+
+	/**
+	 * The role type is read without RBAC or tenancy: on a portal filing the
+	 * anonymous evaluation scope outranks runAsSystem(), and a scoped read
+	 * finds nothing, so the co-applicant's row would carry no generic role.
+	 *
+	 * @return void
+	 */
+	public function testTheRoleTypeIsReadUnscoped(): void {
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co']));
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(expected: 'co_initiator', actual: $event->getModifiedData()['genericRole']);
+		$this->assertSame(expected: 0, actual: $this->scopedReads);
+	}//end testTheRoleTypeIsReadUnscoped()
 
 	/**
 	 * An object of another schema is left alone.

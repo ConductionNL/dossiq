@@ -132,7 +132,7 @@ def build_case_type(spec, colours):
         row = {'id': uid(key, 'property', p['name']), 'name': p['name'], 'definition': p['definition'],
                'description': p['description'], 'propertyType': p.get('type', 'string'), 'caseType': ct_id,
                'order': order}
-        for extra in ('enumValues', 'pattern', 'defaultValue', 'format', 'group', 'isRequired', 'filterable', 'minimum',
+        for extra in ('enumValues', 'items', 'pattern', 'defaultValue', 'format', 'group', 'isRequired', 'filterable', 'minimum',
                       'sensitive'):
             if extra in p:
                 row[extra] = p[extra]
@@ -289,12 +289,68 @@ def date_property(name, definition, description, group=None):
     return row
 
 
+# The visiting address as the entrepreneur gives it; the address cards look it up in the BAG and the KVK register.
+BEZOEKADRES = [
+    {'name': 'bezoekadresStraat', 'definition': 'Straat bezoekadres', 'group': 'Bezoekadres',
+     'description': 'De straat van het bezoekadres van de onderneming.'},
+    {'name': 'bezoekadresHuisnummer', 'definition': 'Huisnummer bezoekadres', 'pattern': '^[0-9]{1,5}$', 'group': 'Bezoekadres',
+     'description': 'Het huisnummer van het bezoekadres, zonder letter of toevoeging.'},
+    {'name': 'bezoekadresPostcode', 'definition': 'Postcode bezoekadres', 'pattern': '^[1-9][0-9]{3}[A-Z]{2}$',
+     'group': 'Bezoekadres', 'description': 'De postcode van het bezoekadres, vier cijfers en twee hoofdletters zonder spatie.'},
+    {'name': 'bezoekadresPlaats', 'definition': 'Plaats bezoekadres', 'group': 'Bezoekadres',
+     'description': 'De woonplaats van het bezoekadres.'},
+]
+
+
+def address_lookup_sections():
+    """Two overview cards that look the visiting address up: in the BAG, and in the KVK register for other branches there."""
+    match_bag = {'postcode': 'bezoekadresPostcode', 'huisnummer': 'bezoekadresHuisnummer'}
+    match_kvk = {'_element[adressen][postcode]': 'bezoekadresPostcode',
+                 '_element[adressen][huisnummer]': 'bezoekadresHuisnummer'}
+    return [
+        {'id': 'adres-bag', 'title': {'nl': 'Adres in de BAG', 'en': 'Address in the BAG'},
+         'intro': {'nl': 'Het bezoekadres van de opgave, opgezocht in de Basisregistratie Adressen en Gebouwen.',
+                   'en': 'The visiting address of the filing, looked up in the Basisregistratie Adressen en Gebouwen.'},
+         'lookup': {'register': 'bag', 'schema': 'nummeraanduiding', 'match': match_bag, 'limit': 5,
+                    'label': {'nl': 'Adres', 'en': 'Address'},
+                    'value': '{openbareRuimteNaam} {huisnummer}{huisletter}, {postcode} {woonplaatsNaam}',
+                    'found': {'nl': 'Bestaat', 'en': 'Exists'},
+                    'notFoundPill': {'nl': 'Niet gevonden', 'en': 'Not found'},
+                    'notFound': {'nl': 'Dit adres staat niet in de BAG. Vraag de ondernemer om het adres te controleren.',
+                                 'en': 'This address is not in the BAG. Ask the entrepreneur to check the address.'},
+                    'unknown': {'nl': 'Vul postcode en huisnummer van het bezoekadres in om het adres te controleren.',
+                                'en': 'Fill in the postcode and house number of the visiting address to check it.'}}},
+        {'id': 'adres-andere-inschrijvingen', 'title': {'nl': 'Andere inschrijvingen op dit adres',
+                                                        'en': 'Other registrations at this address'},
+         'lookup': {'register': 'kvk', 'schema': 'vestiging', 'match': match_kvk, 'limit': 10,
+                    'label': '{eersteHandelsnaam}',
+                    'value': {'nl': 'KVK {kvkNummer}, vestiging {vestigingsnummer}',
+                              'en': 'KVK {kvkNummer}, branch {vestigingsnummer}'},
+                    'notFound': {'nl': 'Op dit adres staat geen andere vestiging ingeschreven.',
+                                 'en': 'No other branch is registered at this address.'},
+                    'unknown': {'nl': 'Vul postcode en huisnummer van het bezoekadres in.',
+                                'en': 'Fill in the postcode and house number of the visiting address.'}}},
+    ]
+
+
 KVK_NUMBER = {'name': 'kvkNummer', 'definition': 'KVK-nummer', 'pattern': '^[0-9]{8}$', 'filterable': True,
               'group': 'Onderneming', 'description': 'Het KVK-nummer van de onderneming of rechtspersoon, acht cijfers.'}
 VESTIGINGSNUMMER = {'name': 'vestigingsnummer', 'definition': 'Vestigingsnummer', 'pattern': '^[0-9]{12}$',
                     'group': 'Onderneming', 'description': 'Het vestigingsnummer, twaalf cijfers.'}
 HANDELSNAAM = {'name': 'handelsnaam', 'definition': 'Handelsnaam', 'filterable': True, 'group': 'Onderneming',
                'description': 'De naam waaronder de onderneming handelt.'}
+# Every name the business trades under, the first trade name included: a list, one name per entry.
+HANDELSNAMEN = {'name': 'handelsnamen', 'definition': 'Handelsnamen', 'type': 'array', 'items': {'type': 'string'},
+                'group': 'Onderneming',
+                'description': 'Alle namen waaronder de onderneming handelt, ook de handelsnaam hierboven. Eén naam per regel.'}
+# The SBI activity codes as a code list: the answer is one or more entries of SBI_CODES, the main activity first.
+SBI_CODES = ['10711 Brood- en banketbakkerijen', '47241 Winkels in brood en banketbakkerswerk',
+             '47819 Markthandel in overige voedings- en genotmiddelen', '56101 Restaurants', '56102 Fastfoodrestaurants',
+             '43999 Gespecialiseerde bouw', '46900 Niet-gespecialiseerde groothandel', '69102 Notariaat',
+             '70221 Organisatieadviesbureaus', '81301 Hoveniers', '94991 Ideële organisaties']
+SBI_ACTIVITEITEN = {'name': 'sbiActiviteiten', 'definition': 'Activiteiten (SBI)', 'type': 'array',
+                    'items': {'type': 'string', 'enum': SBI_CODES}, 'filterable': True, 'group': 'Onderneming',
+                    'description': 'De SBI-codes van wat de onderneming doet, de hoofdactiviteit eerst.'}
 DATUM_INGANG = date_property('datumIngang', 'Datum ingang', 'De datum waarop het feit ingaat. Die kan in de toekomst liggen.',
                              'Registratie')
 DATUM_INSCHRIJVING = date_property('datumInschrijving', 'Datum inschrijving',
@@ -369,7 +425,7 @@ def registration_statuses(done='Afgehandeld', done_description='De opgave is ver
 
 def registration_transitions(done='Afgehandeld', done_label='Inschrijven', done_en='Register', done_fields=('datumInschrijving',),
                              done_documents=(), counter=False, notify_role='Ondernemer',
-                             notify_message='Uw opgave is verwerkt. U krijgt een bevestiging.'):
+                             notify_message='Uw opgave is verwerkt. U krijgt een bevestiging.', done_actions=()):
     t = []
     if counter:
         t += [('Ontvangen', 'Afspraak gepland', 'Afspraak inplannen', 'Schedule the appointment'),
@@ -384,7 +440,7 @@ def registration_transitions(done='Afgehandeld', done_label='Inschrijven', done_
           ('Wacht op aanvulling', 'In behandeling', 'Aanvulling ontvangen', 'Information received'),
           ('In behandeling', 'Beoordeling', 'Controle afronden', 'Finish the check'),
           ('Beoordeling', done, done_label, done_en, guards,
-           [{'type': 'notify', 'roleName': notify_role, 'message': notify_message}]),
+           [{'type': 'notify', 'roleName': notify_role, 'message': notify_message}, *done_actions]),
           ('Beoordeling', 'Wacht op aanvulling', 'Aanvulling vragen', 'Ask for more information'),
           ('Beoordeling', 'Geweigerd', 'Weigeren', 'Refuse',
            [{'type': 'requiredField', 'field': 'weigeringsgrond'},
@@ -392,6 +448,17 @@ def registration_transitions(done='Afgehandeld', done_label='Inschrijven', done_
           (['Ontvangen', 'In behandeling', 'Wacht op aanvulling'] + (['Afspraak gepland'] if counter else []),
            'Ingetrokken', 'Intrekken', 'Withdraw')]
     return t
+
+
+# Finishing a registration puts the business in the organisation register (KVK movie step 3f): an upsert of the
+# dossiq kvkCompany object matched by its KVK number, from the case's answers (generic `writeObject` action).
+WRITE_ORGANISATION = {
+    'type': 'writeObject', 'register': 'dossiq', 'schema': 'kvkCompany', 'operation': 'upsert',
+    'match': {'kvkNumber': '{{answers.kvkNummer}}'},
+    'fields': {'kvkNumber': '{{answers.kvkNummer}}', 'tradeName': '{{answers.handelsnaam}}',
+               'legalForm': '{{answers.rechtsvorm}}', 'registeredOn': '{{answers.datumInschrijving}}',
+               'legalStatus': 'Actief'},
+}
 
 
 def registration_steps(done, counter=False, closing='Afronding'):

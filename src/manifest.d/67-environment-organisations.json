@@ -326,7 +326,9 @@
 										"organisation-onboarding",
 										"organisation-quota",
 										"organisation-mandates",
-										"organisation-billing"
+										"organisation-billing-figures",
+										"organisation-billing",
+										"organisation-invoices"
 									]
 								},
 								{
@@ -546,9 +548,62 @@
 						}
 					},
 					{
+						"id": "organisation-billing-figures",
+						"type": "stat-grid",
+						"title": "Billing",
+						"subtitle": "This month, this year and the invoices; the quotas are above",
+						"_note": "Board DqTenant Facturatie: four tiles at the head of the card. This month with what it is made of (1 zaak \u20ac 1,20 \u00b7 terugboeking \u2212\u20ac 1,20 \u00b7 maandbedrag \u20ac 450,00), this year with its months, the year's expected total (so far plus the average month for every month to come) and the package standing over the same organisation quota the Quota card draws. One read of GET /api/saas/tenants/{id}/billing-overview, summed from the tenant's billing events; nothing is stored. The board names the month itself in the first tile's label (Oktober): `labelFrom` reads it from the overview's `month.label` (nextcloud-vue labelFrom), and Latest month stands only while the overview loads. That month is the latest of this year with events, so on the first of a month the tile shows the month just billed, not an empty one. The board draws the four figures as small grey tiles (13px label, 17px value): `tiles: \"box\"` (nextcloud-vue stat-grid-tiles-box).",
+						"content": {
+							"columns": 4,
+							"tiles": "box",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/saas/tenants/@objectId/billing-overview",
+								"responsePath": "overview"
+							},
+							"cells": [
+								{
+									"label": "Latest month",
+									"labelFrom": "month.label",
+									"valueField": "month.amount",
+									"format": {
+										"style": "currency",
+										"currency": "EUR",
+										"decimals": 2
+									},
+									"caption": "{month.lines}"
+								},
+								{
+									"label": "This year",
+									"valueField": "year.amount",
+									"format": {
+										"style": "currency",
+										"currency": "EUR",
+										"decimals": 2
+									},
+									"caption": "{year.months}"
+								},
+								{
+									"label": "Expected this year",
+									"valueField": "expected.amount",
+									"format": {
+										"style": "currency",
+										"currency": "EUR",
+										"decimals": 2
+									},
+									"caption": "at this package and use"
+								},
+								{
+									"label": "Quota",
+									"valueField": "quota.state",
+									"caption": "{quota.line}"
+								}
+							]
+						}
+					},
+					{
 						"id": "organisation-billing",
 						"type": "object-list",
-						"title": "Billing",
+						"title": "Events",
 						"content": {
 							"register": "dossiq",
 							"schema": "tenantBillingEvent",
@@ -600,6 +655,22 @@
 							],
 							"emptyText": "No billing events yet",
 							"footnote": "Events never change afterwards; a correction is a new line."
+						}
+					},
+					{
+						"id": "organisation-invoices",
+						"type": "record-list",
+						"title": "Invoices",
+						"_note": "Board DqTenant Facturen: one row per invoice the billing run handed to the finance app, newest first, read from the invoice reference it stamped on the billed events (same billing-overview read as the tiles). The board's paid state and PDF download live in the finance app's invoice, which dossiq does not read yet.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/saas/tenants/@objectId/billing-overview",
+								"responsePath": "overview.invoices"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{amountText}",
+							"emptyText": "No invoices yet"
 						}
 					},
 					{

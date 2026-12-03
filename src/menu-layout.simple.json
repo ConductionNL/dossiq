@@ -176,6 +176,7 @@
 				"register": "dossiq",
 				"schema": "case",
 				"createOverride": "caseCreateWithDuplicateCheck",
+				"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
@@ -1914,6 +1915,89 @@
 						}
 					},
 					{
+						"id": "side-related-cases",
+						"type": "record-list",
+						"title": "Related",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-related-cases"
+						},
+						"_note": "DqComplaints Gerelateerd: first the lines the case type declares in relatedFacts (GET /api/cases/{id}/related-facts: what the case is about and how many other cases of its type this year share a field, as 'Melding 2026-1187, waar de klacht over gaat' and '3 eerdere klachten dit jaar over dezelfde afdeling'; nothing for a type that declares none), then the cases this case is linked to, each with its number, case type and status, and Escalate to a case under them. Escalating asks a case type and a title and starts that case as a follow-up of this one (POST /api/cases/{id}/related-case, linked on both cases); the case it starts from goes on and does not close. Shown on a case whose type lists it in its sideCards (the complaint type does). The rows read the same /relations endpoint as the Related cases tab, without the planned follow-ups.",
+						"content": {
+							"presentation": "rows",
+							"density": "compact",
+							"sections": [
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/related-facts",
+										"responsePath": "results"
+									},
+									"title": "{title}",
+									"meta": "{meta}",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/relations",
+										"responsePath": "results"
+									},
+									"title": "{title}",
+									"meta": {
+										"parts": ["{identifier}", "{caseTypeTitle}"]
+									},
+									"pill": {
+										"cases": [],
+										"label": "{statusLabel}",
+										"variant": "info"
+									},
+									"emptyText": "No related cases yet"
+								}
+							],
+							"footerAction": {
+								"label": "Escalate to a case",
+								"type": "open-modal",
+								"target": "CnActionDialog",
+								"variant": "secondary",
+								"props": {
+									"objectId": "@objectId",
+									"config": {
+										"title": "Escalate to a case",
+										"subtitle": "Pick the case type of the new case. It is linked to this one, which goes on and does not close.",
+										"fields": [
+											{
+												"field": "caseType",
+												"type": "search",
+												"label": "Case type",
+												"required": true,
+												"source": {
+													"register": "dossiq",
+													"schema": "caseType"
+												},
+												"optionLabel": "{title}"
+											},
+											{
+												"field": "title",
+												"type": "text",
+												"label": "What the new case is called",
+												"required": false
+											}
+										],
+										"confirm": {
+											"label": "Escalate",
+											"request": {
+												"method": "POST",
+												"url": "/apps/dossiq/api/cases/@objectId/related-case"
+											}
+										},
+										"doneText": "The new case is started and linked to this one."
+									}
+								}
+							}
+						}
+					},
+					{
 						"id": "side-social-history",
 						"type": "audit-trail",
 						"title": "History",
@@ -2019,6 +2103,230 @@
 						}
 					},
 					{
+						"id": "side-case-contract",
+						"type": "record-list",
+						"title": "Contract",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-contract"
+						},
+						"_note": "DqTender Contract: the contract this case led to (supplierContract.caseRef), and while there is none the sentence that it is made after the final award and joins the other contracts, with a way to Contracts under it either way (a footer action: the footer link hides on an empty list). Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierContract",
+							"filter": {
+								"caseRef": "@objectId"
+							},
+							"limit": 3,
+							"presentation": "rows",
+							"density": "compact",
+							"title": "{number} · {subject}",
+							"meta": "until {endDate|date}",
+							"emptyText": "After the final award you create the contract. It joins the other contracts.",
+							"footerAction": {
+								"label": "To contracts",
+								"type": "navigate",
+								"target": "/procurement/contracts",
+								"variant": "tertiary"
+							}
+						}
+					},
+					{
+						"id": "side-tender-declarations",
+						"type": "facts",
+						"title": "Self-declarations (ESPD)",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-tender-declarations"
+						},
+						"_note": "DqTender Eigen verklaringen (UEA): how many tenderers handed in a signed self-declaration, out of the case's bids, both counted by the register (bid.selfDeclaration); the register line; and the register's XML export of the bids as the board's EML download (OpenRegister exports it, dossiq builds no file). Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
+						"content": {
+							"fields": [
+								{
+									"label": "Received",
+									"separator": " ",
+									"parts": [
+										{
+											"countFrom": {
+												"register": "dossiq",
+												"schema": "bid",
+												"filter": {
+													"case": "@objectId",
+													"selfDeclaration": "signed"
+												}
+											}
+										},
+										{
+											"text": "of"
+										},
+										{
+											"countFrom": {
+												"register": "dossiq",
+												"schema": "bid",
+												"filter": {
+													"case": "@objectId"
+												}
+											},
+											"phrase": "{n} tenderers, signed"
+										}
+									]
+								},
+								{
+									"label": "Register",
+									"parts": [
+										{
+											"text": "ESPD declarations, one per tenderer"
+										}
+									]
+								}
+							],
+							"link": {
+								"label": "Download EML file (Eigen Verklaring, XML)",
+								"icon": "Download",
+								"hrefBase": "/apps/openregister/api/objects/dossiq/bid",
+								"href": "export?format=xml&case={id}",
+								"note": "An export from the register with the structured fields of the declaration, for tenderers who still use the Eigen Verklaring below the threshold (Aw 2012 art. 2.86). Dossiq does not build the file itself; the register exports it."
+							}
+						}
+					},
+					{
+						"id": "side-procurement-figures",
+						"type": "facts",
+						"title": "Procurement and contracts in figures",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-procurement-figures"
+						},
+						"_note": "DqTender Inkoop en contracten in cijfers: figures the registers count, as tiles in the board's order: the award notices not published by their publishBy day (publicationNotice, Aw 2012 art. 2.130); the running and renewable contracts that end within 90 days, out of all running and renewable ones, and the contracts longer than four years (supplierContract.termMonths, a calculation the register materialises; Aw 2012 art. 2.140 asks a reason for those, termReason). Dossiq adds nothing up itself. Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
+						"content": {
+							"layout": "tiles",
+							"tileStyle": "figures",
+							"fields": [
+								{
+									"label": "Award notice late",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"filter": {
+											"noticeType": "gunningsbericht",
+											"state": [
+												"draft",
+												"submitted",
+												"rejected"
+											],
+											"publishBy": {
+												"lt": "@today"
+											}
+										}
+									},
+									"note": {
+										"parts": [
+											{
+												"text": "Not published within 30 days of the final award (Aw 2012 art. 2.130)"
+											}
+										]
+									}
+								},
+								{
+									"label": "Ending within 90 days",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "supplierContract",
+										"filter": {
+											"status": [
+												"active",
+												"renewal-decision"
+											],
+											"endDate": {
+												"gte": "@today",
+												"lt": "@today+90d"
+											}
+										}
+									},
+									"note": {
+										"separator": " ",
+										"parts": [
+											{
+												"text": "Of the"
+											},
+											{
+												"countFrom": {
+													"register": "dossiq",
+													"schema": "supplierContract",
+													"filter": {
+														"status": [
+															"active",
+															"renewal-decision"
+														]
+													}
+												},
+												"phrase": "{n} running and renewable contracts"
+											}
+										]
+									}
+								},
+								{
+									"label": "On or above the EU threshold",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"filter": {
+											"noticeType": "aankondiging",
+											"targetPlatform": "ted-ojeu",
+											"state": "confirmed"
+										}
+									},
+									"note": {
+										"separator": " ",
+										"parts": [
+											{
+												"text": "Of the"
+											},
+											{
+												"countFrom": {
+													"register": "dossiq",
+													"schema": "case",
+													"filter": {
+														"caseType": "@object.caseType",
+														"parentCase": null
+													}
+												},
+												"phrase": "{n} tenders, announced on TED"
+											}
+										]
+									}
+								},
+								{
+									"label": "Term longer than 4 years",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "supplierContract",
+										"filter": {
+											"status": [
+												"active",
+												"renewal-decision"
+											],
+											"termMonths": {
+												"gt": 48
+											}
+										}
+									},
+									"note": {
+										"parts": [
+											{
+												"text": "Each with its reason (Aw 2012 art. 2.140)"
+											}
+										]
+									}
+								}
+							],
+							"footnote": "Counted by the registers of tenders and contracts; dossiq adds nothing up itself."
+						}
+					},
+					{
 						"id": "side-special-data-health",
 						"type": "banner",
 						"title": "Special categories of personal data",
@@ -2111,12 +2419,32 @@
 					"count": false
 				},
 				"showTypeEyebrow": false,
+				"_breadcrumbNote": "A complaint's trail names its list, as board DqComplaints draws 'Klachten / <number>': the Complaints view of the case list (case-type-views.json, savedView default:complaints) instead of All cases. Keyed on the case's materialised caseTypeIdentifier, so every version of the complaint type matches.",
 				"breadcrumb": [
 					{
 						"label": "All cases",
 						"route": "Cases",
 						"currentField": "identifier",
-						"separator": "/"
+						"separator": "/",
+						"visibleWhen": {
+							"field": "caseTypeIdentifier",
+							"op": "neq",
+							"value": "klacht-behandeling"
+						}
+					},
+					{
+						"label": "Complaints",
+						"route": "Cases",
+						"query": {
+							"savedView": "default:complaints"
+						},
+						"currentField": "identifier",
+						"separator": "/",
+						"visibleWhen": {
+							"field": "caseTypeIdentifier",
+							"op": "eq",
+							"value": "klacht-behandeling"
+						}
 					},
 					{
 						"parent": "parentCase",
@@ -2203,6 +2531,9 @@
 						"group": "Case"
 					},
 					"session-schedule": {
+						"group": "Case"
+					},
+					"session-minutes": {
 						"group": "Case"
 					},
 					"case-acknowledgement-met": {
@@ -2320,6 +2651,38 @@
 							},
 							"caption": "Decide by {date}",
 							"startField": "startDate",
+							"_factsNote": "DqComplaints Termijn: under the countdown the complaint's statutory term in words with its end, whether the deferral was used, and the acknowledgement of receipt (nextcloud-vue facts text/cases/visibleWhen, #2693; on an older library the rows are left out). Only on a complaint, as only DqComplaints draws them.",
+							"facts": [
+								{
+									"label": "Statutory",
+									"text": "{statutoryTerm|termDuration}, until {statutoryDeadline|date}",
+									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								},
+								{
+									"label": "Deferral",
+									"cases": [
+										{ "when": { "field": "extensionCount", "op": "gt", "value": 0 }, "text": "Used, the term is deferred" }
+									],
+									"text": "Possible by {statutoryExtension|termDuration}, not used yet",
+									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								},
+								{
+									"label": "Acknowledgement of receipt",
+									"cases": [
+										{ "when": { "field": "acknowledgementDuty.status", "value": "unmet" }, "text": "Not sent: every attempt failed" },
+										{ "when": { "all": [{ "field": "acknowledgementDuty.channel", "value": "email" }, { "field": "acknowledgementDuty.documentId", "op": "notEmpty" }] }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail; the letter is in Documents", "Sent {acknowledgementDuty.sentAt|date} by e-mail; the letter is in Documents"] },
+										{ "when": { "field": "acknowledgementDuty.channel", "value": "email" }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail", "Sent {acknowledgementDuty.sentAt|date} by e-mail"] },
+										{ "when": { "field": "acknowledgementDuty.documentId", "op": "notEmpty" }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date}; the letter is in Documents", "Sent {acknowledgementDuty.sentAt|date}; the letter is in Documents"] }
+									],
+									"text": [
+										"Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date}",
+										"Sent {acknowledgementDuty.sentAt|date}",
+										"Within {acknowledgementTerm|termDuration}, not sent yet",
+										"Not sent yet"
+									],
+									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								}
+							],
 							"action": {
 								"label": "Suspend deadline",
 								"type": "open-modal",
@@ -2407,7 +2770,10 @@
 										"case-consents-card",
 										"case-tender-ranking",
 										"case-tender-award",
+										"case-tender-material-change",
+										"case-tender-notices",
 										"case-overview-sections",
+										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
 										"case-payment-schedule",
 										"case-settlement",
@@ -2533,7 +2899,12 @@
 									}
 								},
 								{
-									"widgetId": "case-social-meetings",
+									"id": "case-social-meetings",
+									"widgetIds": [
+										"case-social-meeting-panel",
+										"case-social-meetings"
+									],
+									"_stackNote": "DqSocialDomain draws the latest meeting as the Multidisciplinair overleg panel (when, who, consent per external party, the report); every meeting of the case stays listed under it.",
 									"label": "Case meeting",
 									"permission": "sociaal-domein",
 									"visibleWhen": {
@@ -2573,7 +2944,8 @@
 										"register": "dossiq",
 										"schema": "case",
 										"filter": {
-											"parentCase": "@objectId"
+											"parentCase": "@objectId",
+											"caseType": "@object.caseType"
 										}
 									}
 								},
@@ -2629,8 +3001,32 @@
 									}
 								},
 								{
+									"id": "case-grant-reports",
+									"label": "Reports",
+									"widgetIds": [
+										"case-grant-interim-reports",
+										"case-settlement",
+										"case-grant-recovery"
+									],
+									"visibleWhen": {
+										"field": "@context.caseType.category",
+										"op": "in",
+										"value": [
+											"Subsidies",
+											"Grants"
+										]
+									},
+									"countFrom": {
+										"endpoint": "/apps/dossiq/api/cases/@objectId/grant-accountability",
+										"field": "interimReports"
+									},
+									"_note": "DqGrant \"Rapportages 1\": the grant's reporting as cards of one tab, the interim reports first (the count), then the settlement and the recovery it proposed. The subsidie case type lists this tab in its tabs and leaves the three cards off its overview, where the Verantwoording en vaststelling section already sums them up."
+								},
+								{
 									"widgetId": "case-grant-advances",
 									"label": "Advances",
+									"overflow": true,
+									"_overflowNote": "DqGrant draws Overzicht, Documenten, Rapportages, Besluiten, Historie and Meer; the advances stand on the overview as the payment schedule, so their list goes under More.",
 									"visibleWhen": {
 										"field": "@context.caseType.category",
 										"op": "in",
@@ -3187,6 +3583,14 @@
 								"blankTemplateId": "blank",
 								"blankButton": true
 							},
+							"attachments": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/files",
+								"responsePath": "results",
+								"labelField": "title",
+								"idField": "id",
+								"label": "Attach case documents",
+								"emptyText": "This case has no documents yet"
+							},
 							"closedWhen": {
 								"field": "endDate",
 								"op": "notEmpty"
@@ -3291,6 +3695,79 @@
 						"type": "case-overview-sections",
 						"visibleWhen": { "field": "@context.caseType.overviewSections", "op": "notEmpty" },
 						"_note": "The cards a case type declares itself: a complaint, a tender and a grant are configuration, so their cards live on the case type and this one widget draws them."
+					},
+					{
+						"id": "case-type-terms-at-risk",
+						"type": "record-list",
+						"title": "About to expire and expired",
+						"subtitle": "Open cases of this case type within a week of their term, and the ones past it",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-type-terms-at-risk"
+						},
+						"_note": "DqComplaints Dreigend verlopen en verlopen (and, under Verlopen, the escalation notice: the expired cases the term engine escalated to the role their type names in overdueEscalation, TermRoleNotice): under a complaint, the open complaints whose term ends within a week and the ones whose term has passed, so the handler sees the rest of the queue's terms from any one of them. Generic: any case type that lists `case-type-terms-at-risk` in its overviewCards gets the card, over its own cases (filter caseType: @object.caseType). A week of calendar days stands in for the board's five working days. The case on screen is listed like any other.",
+						"content": {
+							"sections": [
+								{
+									"intro": "About to expire",
+									"introAsHeading": true,
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"caseType": "@object.caseType",
+										"isFinalStatus": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lt]": "@today+8d"
+									},
+									"sort": { "field": "deadline", "dir": "asc" },
+									"limit": 5,
+									"presentation": "rows",
+									"density": "compact",
+									"title": "{identifier} · {title}",
+									"meta": "term ends {deadline|date}",
+									"pill": { "cases": [], "label": "About to expire", "variant": "warning" },
+									"emptyText": "No case of this type is about to expire"
+								},
+								{
+									"intro": "Expired",
+									"introAsHeading": true,
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"caseType": "@object.caseType",
+										"isFinalStatus": false,
+										"isDraft": false,
+										"deadline[lt]": "@today"
+									},
+									"sort": { "field": "deadline", "dir": "asc" },
+									"limit": 5,
+									"presentation": "rows",
+									"density": "compact",
+									"title": "{identifier} · {title}",
+									"meta": "term ended {deadline|date}",
+									"pill": { "cases": [], "label": "Expired", "variant": "error" },
+									"emptyText": "No case of this type is past its term"
+								},
+								{
+									"register": "dossiq",
+									"schema": "case",
+									"filter": { "caseType": "@object.caseType", "isFinalStatus": false, "isDraft": false, "deadline[lt]": "@today", "overdueEscalatedAt[gte]": "2000-01-01" },
+									"sort": { "field": "deadline", "dir": "asc" },
+									"limit": 5,
+									"presentation": "notice",
+									"variant": "warning",
+									"lead": "Escalation.",
+									"title": [
+										"{identifier}: to the {overdueEscalatedRole}, notified on {overdueEscalatedAt|date}; it stays at the top until it is handled.",
+										"{identifier}: notified on {overdueEscalatedAt|date}; it stays at the top until it is handled."
+									],
+									"emptyText": "",
+									"errorText": ""
+								}
+							]
+						}
 					},
 					{
 						"id": "case-note-card",
@@ -4545,7 +5022,7 @@
 								{
 									"key": "termStart",
 									"label": "Year from",
-									"format": "date"
+									"formatter": "year"
 								},
 								{
 									"key": "grantedAmount",
@@ -5118,6 +5595,84 @@
 						}
 					},
 					{
+						"id": "case-social-meeting-panel",
+						"type": "record-list",
+						"title": "Multidisciplinary meeting",
+						"_note": "DqSocialDomain Multidisciplinair overleg: the case's latest meeting from GET /api/cases/{id}/case-meeting (read as the reader may read it). When it was and who took part, each external participant with the organisation and '(extern)'; for each external party the client's consent for sharing data, a warning where it is missing (the meeting goes ahead, logged as held without recorded consent, the report is anonymised before it is shared); then the report, headed 'Verslag, geanonimiseerd' when only an anonymised summary was shared. The report is left out for a reader outside the group that may read it. A party with consent reads its consent's end date and what was shared, from the client's toestemming that names it among its recipientParties (consentText, sharedText).",
+						"content": {
+							"density": "compact",
+							"sections": [
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "meeting"
+									},
+									"presentation": "inline",
+									"label": "Meeting",
+									"title": "{consultationDate|datetime}",
+									"emptyText": "No consultation recorded",
+									"errorText": "The meeting could not be read."
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "meeting"
+									},
+									"presentation": "inline",
+									"label": "Participants",
+									"title": "{participantsLine}",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "withoutConsent"
+									},
+									"presentation": "notice",
+									"variant": "warning",
+									"leadAfter": true,
+									"lead": "The meeting goes ahead and is logged as held without recorded consent. The report is anonymised before it is shared.",
+									"title": "No consent to share data with {organisation}.",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "withConsent"
+									},
+									"presentation": "notice",
+									"variant": "info",
+									"title": ["{consentText} {sharedText}", "{consentText}"],
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "anonymisedReport"
+									},
+									"title": "Report, anonymised",
+									"meta": "{minutes}",
+									"text": "Names become roles, diagnoses become functional summaries and providers become the current or proposed provider, through the platform's masking.",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "report"
+									},
+									"title": "Meeting report",
+									"meta": "{minutes}",
+									"emptyText": "",
+									"errorText": ""
+								}
+							]
+						}
+					},
+					{
 						"id": "case-social-meetings",
 						"type": "object-list",
 						"title": "Case meeting",
@@ -5152,7 +5707,7 @@
 						"type": "object-list",
 						"title": "Bids",
 						"subtitle": "The bids received on this tender and on its lots",
-						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A late bid reads inadmissible: its lifecycle goes from received straight there. Registering a bid is a header action (task 3.2), so the list offers no create. It replaced the supplier portal's supplierTender list here: the portal keeps its own records, and the tender case reads the bids registered on it.",
+						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A bid received after the closing day is kept, marked late (timeliness, board DqTender 'laat ingediend'), and stays received until the buyer admits it with a reason or declares it inadmissible. Registering a bid is a header action (task 3.2), so the list offers no create. It replaced the supplier portal's supplierTender list here: the portal keeps its own records, and the tender case reads the bids registered on it.",
 						"content": {
 							"register": "dossiq",
 							"schema": "bid",
@@ -5192,6 +5747,25 @@
 									"format": "date-time"
 								},
 								{
+									"key": "timeliness",
+									"label": "In time",
+									"widget": "badge",
+									"enum": [
+										"on-time",
+										"late"
+									],
+									"enumLabels": {
+										"on-time": "On time",
+										"late": "Submitted late"
+									},
+									"widgetProps": {
+										"colorMap": {
+											"on-time": "success",
+											"late": "warning"
+										}
+									}
+								},
+								{
 									"key": "priceAmount",
 									"label": "Price",
 									"formatter": "currency"
@@ -5202,7 +5776,8 @@
 									"widget": "badge"
 								}
 							],
-							"emptyText": "No bids received yet"
+							"emptyText": "No bids received yet",
+							"footnote": "A late bid is kept, marked submitted late, and does not count in the evaluation unless the buyer decides otherwise with a reason."
 						}
 					},
 					{
@@ -5220,7 +5795,8 @@
 							"register": "dossiq",
 							"schema": "case",
 							"filter": {
-								"parentCase": "@objectId"
+								"parentCase": "@objectId",
+								"caseType": "@object.caseType"
 							},
 							"sort": {
 								"field": "title",
@@ -5313,55 +5889,14 @@
 					},
 					{
 						"id": "case-tender-ranking",
-						"type": "object-list",
-						"title": "Evaluation",
-						"subtitle": "Every bid with the total its scoring formula gives, highest first",
+						"type": "tender-evaluation-matrix",
+						"title": "Evaluation matrix",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
 							"value": true
 						},
-						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to. A domain card on its own condition; the case type lists it in its overviewCards so the generic Overview cards step aside.",
-						"content": {
-							"register": "dossiq",
-							"schema": "evaluation",
-							"allowCreate": false,
-							"filter": {
-								"tender": "@objectId"
-							},
-							"sort": {
-								"field": "weightedTotal",
-								"dir": "desc"
-							},
-							"limit": 50,
-							"columns": [
-								{
-									"key": "bid",
-									"label": "Bid",
-									"widget": "fkResolve",
-									"widgetProps": {
-										"register": "dossiq",
-										"schema": "bid",
-										"labelField": "submissionRef"
-									}
-								},
-								{
-									"key": "evaluator",
-									"label": "Evaluated by"
-								},
-								{
-									"key": "weightedTotal",
-									"label": "Total"
-								},
-								{
-									"key": "state",
-									"label": "Status",
-									"widget": "badge"
-								}
-							],
-							"footnote": "The total is what the tender's scoring formula gives for the criterion scores.",
-							"emptyText": "No bid has been evaluated yet"
-						}
+						"_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix (REQ-EVA-001, REQ-EVA-003): per admissible bid the average of the handed-in scores per award criterion (the tender's awardCriterion records, one column each with its weight), the average total and the rank, the price under the bidder's name, Enter my scores (the Score bid dialog) and the formula under it. Rendered by TYPE (tender-evaluation-matrix in registry.js) over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; an object-list has fixed columns and lists one row per evaluation, and the board's columns are the tender's own criteria."
 					},
 					{
 						"id": "case-tender-award",
@@ -5403,6 +5938,175 @@
 								}
 							],
 							"footnote": "The award becomes final only once the standstill period has ended."
+						}
+					},
+					{
+						"id": "case-tender-material-change",
+						"type": "banner",
+						"title": "Material change after publication",
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender; Proceed without corrigendum records the required reason and the change it is for on the notice (materialChangeWaiverReason, materialChangeWaivedSummary), and the notice shows while the newest flagging notice's materialChangeOpen is true, so it stays quiet for the waived change and comes back on a further one. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"variant": "warning",
+							"icon": "AlertOutline",
+							"layout": "attention",
+							"stacked": true,
+							"title": "Material change: {subject.materialChangeSummary}",
+							"reason": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
+							"visibleWhen": {
+								"source": {
+									"register": "dossiq",
+									"schema": "publicationNotice",
+									"filter": {
+										"tender": "@objectId",
+										"state": "confirmed",
+										"isMaterialChange": true
+									},
+									"order": {
+										"publishedAt": "desc"
+									}
+								},
+								"field": "materialChangeOpen",
+								"op": "eq",
+								"value": true
+							},
+							"actions": [
+								{
+									"label": "Create corrigendum",
+									"primary": true,
+									"type": "open-modal",
+									"target": "CreateRecordDialog",
+									"props": {
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"title": "Create a corrigendum",
+										"text": "A draft corrigendum for this tender, on the platform of the notice that changed. Publish it from the TED notices once its content is right.",
+										"confirmLabel": "Create",
+										"successText": "Draft corrigendum created",
+										"values": {
+											"tender": "@subject.tender",
+											"noticeType": "rectificatie",
+											"targetPlatform": "@subject.targetPlatform",
+											"state": "draft"
+										}
+									}
+								},
+								{
+									"label": "Proceed without corrigendum (reason required)",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"props": {
+										"objectId": "@subject.id",
+										"config": {
+											"title": "Proceed without a corrigendum",
+											"subtitle": "Record why this change needs no corrigendum. The notice stays quiet for this change; a further change raises it again.",
+											"source": {
+												"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId"
+											},
+											"reason": {
+												"label": "Reason",
+												"required": true,
+												"field": "materialChangeWaiverReason",
+												"rows": 3
+											},
+											"confirm": {
+												"label": "Proceed without corrigendum",
+												"request": {
+													"method": "PATCH",
+													"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId",
+													"body": {
+														"materialChangeWaivedSummary": "{materialChangeSummary}"
+													}
+												}
+											},
+											"doneText": "Recorded: this change goes ahead without a corrigendum."
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "case-tender-notices",
+						"type": "object-list",
+						"title": "TED notices",
+						"subtitle": "The notices of this tender on TED",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-001, board DqTender TED-aankondigingen: the tender's publication notices on TED (publicationNotice.tender), oldest first: the contract notice, a corrigendum, the award notice while it is a draft. A domain card on its own condition; the case type lists it in its overviewCards.",
+						"content": {
+							"register": "dossiq",
+							"schema": "publicationNotice",
+							"allowCreate": false,
+							"filter": {
+								"tender": "@objectId",
+								"targetPlatform": "ted-ojeu"
+							},
+							"sort": {
+								"field": "publishedAt",
+								"dir": "asc"
+							},
+							"limit": 20,
+							"columns": [
+								{
+									"key": "noticeType",
+									"label": "Notice",
+									"enumLabels": {
+										"vooraankondiging": "Prior information notice",
+										"aankondiging": "Contract notice",
+										"rectificatie": "Corrigendum",
+										"gunningsbericht": "Contract award notice",
+										"concessieaankondiging": "Concession notice",
+										"aankondiging-vrijwillige-transparantie": "Voluntary ex ante transparency notice",
+										"wijziging-opdracht": "Contract modification notice"
+									}
+								},
+								{
+									"key": "externalRef",
+									"label": "Reference"
+								},
+								{
+									"key": "publishedAt",
+									"label": "Published",
+									"format": "date"
+								},
+								{
+									"key": "state",
+									"label": "Status",
+									"widget": "badge",
+									"enum": [
+										"draft",
+										"submitted",
+										"confirmed",
+										"rejected",
+										"superseded"
+									],
+									"enumLabels": {
+										"draft": "Draft",
+										"submitted": "Submitted",
+										"confirmed": "Published",
+										"rejected": "Rejected",
+										"superseded": "Superseded"
+									},
+									"widgetProps": {
+										"colorMap": {
+											"confirmed": "success",
+											"draft": "default",
+											"submitted": "info",
+											"rejected": "error",
+											"superseded": "default"
+										}
+									}
+								}
+							],
+							"emptyText": "No notice of this tender is on TED yet"
 						}
 					},
 					{
@@ -5511,7 +6215,7 @@
 								{
 									"key": "termStart",
 									"label": "Year from",
-									"format": "date"
+									"formatter": "year"
 								},
 								{
 									"key": "grantedAmount",
@@ -6942,7 +7646,13 @@
 									},
 									"objectType": {
 										"description": "",
-										"order": 1
+										"order": 1,
+										"optionsFrom": {
+											"url": "/apps/dossiq/api/case-objects/types",
+											"responsePath": "results",
+											"valueField": "value",
+											"labelField": "label"
+										}
 									},
 									"objectIdentification": {
 										"description": "",
@@ -7685,7 +8395,7 @@
 						"group": "Case",
 						"register": "dossiq",
 						"schema": "mdoOverleg",
-						"includeFields": ["consultationDate", "agenda"],
+						"includeFields": ["consultationDate", "consultationTime", "agenda"],
 						"fieldOverrides": {
 							"agenda": { "widget": "textarea" }
 						},
@@ -9133,6 +9843,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -9552,12 +10263,31 @@
 						"width": "439px",
 						"cellClass": "cn-cell--strong cn-cell--wrap",
 						"_cellClassNote": "DqCaseTypes draws this column 439px wide and prints the whole name and its subline, wrapping only where they are still too long. Without a width the board look's fixed table gave it 18% and spread the rest over the sized columns, so names and sublines were cut ('Omgevingsvergunning bouwactivi...', 'Meegeleverd · Omgevi...'; vth-cases-run-end-to-end 4.3).",
-						"secondary": "{@self.owner} · {subject}",
-						"_secondaryNote": "DqCaseTypes: \"Meegeleverd · Woo\" under a case type dossiq shipped (owner __system__, as the Shipped lens), \"Eigen zaaktype · ...\" under one an organisation made. Needs nextcloud-vue feat/column-secondary-value-labels; before it the owner shows as stored.",
+						"secondary": "{@self.owner} · {subject} · {own.openCases}",
+						"_secondaryNote": "DqCaseTypes: \"Meegeleverd · Omgevingsvergunning · 19 lopende zaken\" under a case type dossiq shipped (owner __system__, as the Shipped lens), \"Eigen zaaktype · ...\" under one an organisation made. The open cases are counted over the rows in one request (nextcloud-vue secondaryRefs `self: true`); a count that cannot be read leaves the line without it.",
 						"secondaryLabels": {
 							"@self.owner": {
 								"__system__": "Shipped",
 								"*": "Own case type"
+							},
+							"own.openCases": {
+								"1": "One open case",
+								"*": "{n} open cases"
+							}
+						},
+						"secondaryRefs": {
+							"own": {
+								"self": true,
+								"counts": {
+									"openCases": {
+										"register": "dossiq",
+										"schema": "case",
+										"where": {
+											"caseType": "@self.id",
+											"isFinalStatus": false
+										}
+									}
+								}
 							}
 						}
 					},
@@ -10276,7 +11006,8 @@
 										"case-type-core",
 										"case-type-terms",
 										"case-type-collection",
-										"case-type-list-layout"
+										"case-type-list-layout",
+										"case-type-decisions"
 									]
 								},
 								{
@@ -11326,6 +12057,9 @@
 					},
 					"case-type-party-kinds": {
 						"type": "CaseTypePartyKindsWidget"
+					},
+					"case-type-decisions": {
+						"type": "CaseTypeDecisionsWidget"
 					},
 					"case-type-workflow-editor": {
 						"type": "CaseTypeWorkflowEditorWidget"
