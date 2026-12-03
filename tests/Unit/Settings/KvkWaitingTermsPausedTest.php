@@ -108,4 +108,33 @@ class KvkWaitingTermsPausedTest extends TestCase {
 		sort($waiting);
 		$this->assertSame(expected: $waiting, actual: $paused);
 	}//end testEachWaitingCaseHasOnePausedStatutoryTerm()
+
+	/**
+	 * Each waiting case and its paused term say they wait on the applicant, since the pause started, so the
+	 * team lead's "Termijnen in gevaar" offers "Rappel sturen" on HR-2026-0410 as board kvk/LpTeamLead draws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-waiting-on-applicant/specs/example-set/spec.md
+	 */
+	public function testEachWaitingCaseWaitsOnTheApplicant(): void {
+		$set     = json_decode(json: (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/example-sets/kvk.json'), associative: true);
+		$waiting = [];
+		foreach ($set['objects'] as $object) {
+			if ($object['schema'] === 'case' && ($object['data']['pauseWaitingOn'] ?? '') !== '') {
+				$this->assertSame(expected: 'applicant', actual: $object['data']['pauseWaitingOn'], message: $object['key']);
+				$this->assertSame(expected: $object['data']['currentStatusEnteredAt'], actual: $object['data']['waitingSince'], message: $object['key']);
+				$waiting[] = $object['data']['identifier'];
+			}
+
+			if ($object['schema'] === 'deadlineInstance' && ($object['data']['status'] ?? '') === 'paused') {
+				$this->assertSame(expected: 'applicant', actual: $object['data']['pauseWaitingOn'] ?? '', message: $object['key']);
+			}
+		}
+
+		sort($waiting);
+		$expected = self::WAITING;
+		sort($expected);
+		$this->assertSame(expected: $expected, actual: $waiting);
+	}//end testEachWaitingCaseWaitsOnTheApplicant()
 }//end class

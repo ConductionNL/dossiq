@@ -13,7 +13,7 @@
  * an anonymised one was asked for is the one outcome this action exists to
  * prevent.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -29,7 +29,7 @@ export const ANONYMISED_EXPORT_URL = '/apps/dossiq/api/cases/anonymised-export'
  *
  * @param {unknown} value The value.
  * @return {string} The cell.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function csvCell(value) {
 	if (value === null || value === undefined) {
@@ -45,7 +45,7 @@ export function csvCell(value) {
  *
  * @param {Array<object>} cases The anonymised cases.
  * @return {string} The CSV text, '' for no cases.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function anonymisedCsv(cases) {
 	const rows = (Array.isArray(cases) ? cases : []).filter((row) => row && typeof row === 'object')
@@ -73,7 +73,7 @@ export function anonymisedCsv(cases) {
  * @param {string} text The content.
  * @param {string} filename The file name.
  * @return {void}
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 function saveFile(text, filename) {
 	const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
@@ -91,7 +91,7 @@ function saveFile(text, filename) {
  *
  * @param {Array<string>} selectedIds The case ids.
  * @return {Promise<boolean>} Whether a file was saved.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export async function exportCasesAnonymised(selectedIds) {
 	const caseIds = (Array.isArray(selectedIds) ? selectedIds : []).map(String).filter((id) => id !== '')

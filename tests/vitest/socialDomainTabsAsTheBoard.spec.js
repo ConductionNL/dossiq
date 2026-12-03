@@ -7,7 +7,7 @@
  * type lists exactly those (read by the case page's `tabsFrom`), and each id
  * is a tab the simple profile's case panels declare.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
  */
 
 import fs from 'fs'

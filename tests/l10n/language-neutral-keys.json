@@ -14,7 +14,7 @@
         "Export: PDF",
         "Maximum",
         "{type}",
-        "{consultationDate|date}",
+        "{consultationDate|datetime}",
         "{participantsLine}",
         "#",
         "1 week",
@@ -161,6 +161,8 @@
         "Registry",
         "E-mail",
         "Thematiq",
-        "{order} · {label}"
+        "{order} · {label}",
+        "{consentText}",
+        "{consentText} {sharedText}"
     ]
 }

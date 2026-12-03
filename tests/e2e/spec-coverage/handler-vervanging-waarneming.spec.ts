@@ -76,6 +76,16 @@ const PLAIN_USER = process.env.E2E_USER_NAME || 'e2euser'
 const PLAIN_PASS = process.env.E2E_USER_PASS || 'e2e-user-pass'
 
 /**
+ * Its display name, as `ci-seed.sh` creates the account. The work queue names
+ * whose work a covered case is by the account's name, so a row reads
+ * "For E2E Ordinary User, until Dec 17"; the uid is accepted too.
+ */
+const PLAIN_USER_DISPLAY = process.env.E2E_USER_DISPLAY_NAME || 'E2E Ordinary User'
+
+/** The absentee as a covered row may name them: display name or uid. */
+const PLAIN_USER_SHOWN = `(?:${[PLAIN_USER_DISPLAY, PLAIN_USER].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
+
+/**
  * The staff group. The substitution schema lets a member of it register a
  * substitution (register.d/62-handler-vervanging.json, decision 25 Nov 2026),
  * so the ordinary account is made a handler for this file and taken out again
@@ -968,7 +978,7 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		await expect(
 			row,
 			`the row must say whose work it is (${PLAIN_USER}) and until when (day ${lastDay})`,
-		).toContainText(new RegExp(`For ${PLAIN_USER}, until \\D*\\b${lastDay}\\b`))
+		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\D*\\b${lastDay}\\b`))
 
 		// And a case OUTSIDE the substitution scope must not have come with it.
 		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
@@ -1008,7 +1018,7 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		await expect(
 			page.locator('body'),
 			`the covered case says it is ${PLAIN_USER}'s, until the substitution's last day`,
-		).toContainText(new RegExp(`For ${PLAIN_USER}, until \\w+ \\d+`))
+		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\w+ \\d+`))
 		// Never the case outside the substitution scope.
 		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
 

@@ -371,7 +371,7 @@ class TermResolutionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	public function testADerivedCaseTypeRunsOnItsParentsTerm(): void {
 		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);

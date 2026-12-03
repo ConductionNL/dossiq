@@ -507,14 +507,14 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `grant-recover` header action (REQ-SUB-CASE-01). Lists the case's recoveries still waiting for the manager (GET /api/cases/{caseId}/grant-accountability) and posts the chosen one to POST /api/subsidies/terugvorderingen/{id}/opleggen; the server imposes it with the objection and payment terms from today, and the dialog says when it is due.",
 	},
-	// @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	// @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	GrantPayAdvanceDialog: {
 		kind: 'modal',
 		component: GrantPayAdvanceDialog,
 		propsSchema: {},
 		_note: "CaseDetail `pay-advance` header action (decision 2026-11-30 option (a)). Names the case's next open instalment (GET /api/cases/{caseId}/payment-schedule) and posts POST /api/cases/{caseId}/payment-schedule/advance; the server raises it now through PaymentScheduleRaiser/PayoutRequester, the daily run's idempotent path, so the run does not raise it again.",
 	},
-	// @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	// @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	RecordFindingDialog: {
 		kind: 'modal',
 		component: RecordFindingDialog,
@@ -796,7 +796,7 @@ const registry = {
 	},
 
 	// --- Record a consent on the case (social-domain-consent-and-safeguards 2.1). ---
-	// @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	ConsentRecordDialog: {
 		kind: 'modal',
 		component: ConsentRecordDialog,
@@ -1276,7 +1276,7 @@ const registry = {
 		_note: "The Queue's and Cases' follow row action, which replaced the star (one-follow-control). ONE entry rather than a follow and an unfollow, because `@self.watching` rides every row so the click knows which way to go. The gesture is PUT to follow and DELETE to stop on one path, and no declarative write takes two methods.",
 	},
 	// The anonymised export of the selected cases (social-domain-consent-and-safeguards 4.1).
-	// @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	exportAnonymisedSelection: {
 		kind: 'handler',
 		handler: exportAnonymisedSelection,

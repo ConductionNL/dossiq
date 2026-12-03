@@ -334,7 +334,8 @@
                   "nl": "Zonder titel",
                   "en": "Untitled"
                 }
-              ]
+              ],
+              "sub": "sha256 {sha256|short}"
             },
             {
               "label": {
@@ -361,7 +362,15 @@
                 "nl": "Archief",
                 "en": "Archive"
               },
-              "value": "{archiveStatus}"
+              "value": "{archiveStatus}",
+              "pill": {
+                "field": "archiveStatus",
+                "tones": {
+                  "active": "success",
+                  "archived": "neutral",
+                  "verwijderd": "error"
+                }
+              }
             }
           ],
           "maps": {

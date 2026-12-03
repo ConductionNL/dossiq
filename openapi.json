@@ -23711,6 +23711,72 @@
                 }
             }
         },
+        "/portal/obligations/open": {
+            "post": {
+                "operationId": "portal-obligation-open",
+                "summary": "Read what an obligation a form placed on a case asks its holder to answer",
+                "description": "The person a form named reads the request before they sign or refuse it, with the one-time code the portal mailed them. Writes nothing. Public: it needs no login; the portal forwards a signed subject assertion.",
+                "tags": [
+                    "portal-obligation"
+                ],
+                "security": [],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "case": {
+                                        "description": "The case id."
+                                    },
+                                    "kind": {
+                                        "description": "The obligation kind."
+                                    },
+                                    "code": {
+                                        "description": "The one-time code the portal mailed the holder, for an entry the form named by e-mail."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/obligations/settle": {
             "post": {
                 "operationId": "portal-obligation-settle",
@@ -23735,6 +23801,9 @@
                                     },
                                     "answer": {
                                         "description": "The answer: sign or refuse."
+                                    },
+                                    "code": {
+                                        "description": "The one-time code the portal mailed the holder; binds an entry the form named by e-mail to the signer."
                                     }
                                 },
                                 "additionalProperties": false

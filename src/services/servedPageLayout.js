@@ -41,6 +41,7 @@ import { useAppStatus } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'
+import { pageWidgetsById, servedWidgetsTab } from './servedWidgetKinds.js'
 
 /** The leaf id, equal on both halves so the leaf gate can pair them. */
 export const PAGE_LAYOUT_LEAF = 'buildiq-page-layout'
@@ -162,8 +163,10 @@ export function applyTaskPanel(config, panel, target) {
  *
  * A served tab or header field dossiq does not have is left out, and a layout
  * that names none of them changes nothing: with no layout the config comes
- * back as it was given. Served `widgets` are not placed: a widget names a
- * buildiq component dossiq has no registry for.
+ * back as it was given. A served `widgets` tab the page does not have
+ * becomes a tab of its own, its widgets read as the case page widget kinds
+ * (`servedWidgetKinds.js`, REQ-CRS-46); the page-level `widgets` outside any
+ * tab are not placed.
  *
  * @param {object} config The page config (never changed).
  * @param {object|null} layout The served layout (`items[0]`).
@@ -188,7 +191,9 @@ export function applyServedLayout(config, layout, declared) {
  * the served labels, and the tabs the layout does not name after them.
  *
  * A served tab is `{id, label}`; it is matched to a dossiq tab on the tab's
- * id, widget id or label, ignoring case, as the task panel's tabs are.
+ * id, widget id or label, ignoring case, as the task panel's tabs are. A
+ * served `widgets` tab that matches none is added at its served place
+ * (`servedWidgetsTab`).
  *
  * @param {object} config The page config (never changed).
  * @param {object|null} layout The served layout.
@@ -206,6 +211,8 @@ export function applyServedTabs(config, layout, tabsWidget) {
 		return config
 	}
 	const placed = []
+	const added = []
+	const pageWidgets = pageWidgetsById(config)
 	served.forEach((entry) => {
 		const id = typeof entry === 'string' ? entry : entry?.id
 		if (typeof id !== 'string' || id === '') {
@@ -213,7 +220,16 @@ export function applyServedTabs(config, layout, tabsWidget) {
 		}
 		const known = dossiqTabId(tabs, id)
 		const tab = known === null ? null : tabs.find((candidate) => tabIdOf(candidate) === known)
-		if (!tab || placed.some((item) => item.tab === tab)) {
+		if (!tab) {
+			// A widget tab the administrator drew that the page does not have.
+			const own = servedWidgetsTab(entry, pageWidgets)
+			if (own && !added.some((item) => item.tab.id === own.tab.id)) {
+				added.push(own)
+				placed.push({ tab: own.tab, label: '' })
+			}
+			return
+		}
+		if (placed.some((item) => item.tab === tab)) {
 			return
 		}
 		const label = typeof entry?.label === 'string' ? entry.label.trim() : ''
@@ -224,7 +240,11 @@ export function applyServedTabs(config, layout, tabsWidget) {
 	}
 	const named = placed.map(({ tab, label }) => (label !== '' && label !== tab.label ? { ...tab, label } : tab))
 	const rest = tabs.filter((tab) => !placed.some((item) => item.tab === tab))
-	return withParts(config, { widgets, tabsWidget: host, tabs: [...named, ...rest] })
+	return withParts(config, {
+		widgets: [...widgets, ...added.map((item) => item.widget)],
+		tabsWidget: host,
+		tabs: [...named, ...rest],
+	})
 }
 
 /**

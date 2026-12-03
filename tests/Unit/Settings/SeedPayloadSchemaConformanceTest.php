@@ -74,6 +74,7 @@ class SeedPayloadSchemaConformanceTest extends TestCase {
 		'lhsMatrices' => 'lhsMatrix',
 		'deadlineDefinitions' => 'deadlineDefinition',
 		'materialChangeRules' => 'materialChangeRule',
+		'organisationRoles' => 'organisatieRol',
 	];
 
 	/**

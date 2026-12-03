@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
+use OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows;
 use OCA\Dossiq\Service\Intake\PortalReportCase;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -84,4 +85,39 @@ class PortalReportPackageTest extends TestCase {
 		self::assertSame(expected: 'array', actual: $fields['type']);
 		self::assertSame(expected: ['status', 'deadline'], actual: $fields['items']['enum']);
 	}//end testTheSchemaDeclaresTheFieldsAReporterMaySee()
+	/**
+	 * The package ships the handler and custodian roles and the case type's rights rows (Ruben, 3 Dec 2026):
+	 * integriteit reads and handles, vertrouwenspersonen only reads, both up to zeer_geheim, without a team.
+	 * @return void
+	 */
+	public function testThePackageGrantsTheHandlerAndTheCustodian(): void {
+		$dir = self::SETTINGS . '/packages/melding-misstand';
+		$manifest = json_decode((string)file_get_contents($dir . '/package.json'), true);
+		self::assertContains(needle: 'seed', haystack: $manifest['parts']);
+
+		$seed = json_decode((string)file_get_contents($dir . '/seed/10-organisation-roles.json'), true);
+		self::assertSame(expected: 'organisatie_rol_schema', actual: $seed['schema']);
+		$roles = $seed['rows'];
+		self::assertSame(
+			expected: ['Integriteit' => 'integriteit', 'Vertrouwenspersonen' => 'vertrouwenspersonen'],
+			actual: array_column($roles, 'ncGroupId', 'roleName')
+		);
+
+		$caseType = json_decode((string)file_get_contents($dir . '/case-type.json'), true)['caseType'];
+		$rows = (new CaseTypeRightsMatrixRows())->rows(
+			caseTypes: [['id' => $caseType['id'], 'rightsMatrix' => $caseType['rightsMatrix']]],
+			roles: $roles
+		);
+
+		$byGroup = [];
+		foreach ($rows as $row) {
+			self::assertSame(expected: $caseType['id'], actual: $row['where']['caseType']);
+			self::assertContains(needle: 'zeer_geheim', haystack: $row['where']['confidentiality']['$in']);
+			self::assertContains(needle: 'integriteit', haystack: $row['values'], message: 'a report is assigned to integriteit');
+			$byGroup[$row['group']] = array_merge(($byGroup[$row['group']] ?? []), $row['actions']);
+		}
+
+		self::assertEqualsCanonicalizing(expected: ['read', 'update', 'handle', 'readFiles', 'addFiles'], actual: $byGroup['integriteit']);
+		self::assertEqualsCanonicalizing(expected: ['read', 'readFiles'], actual: $byGroup['vertrouwenspersonen']);
+	}//end testThePackageGrantsTheHandlerAndTheCustodian()
 }//end class

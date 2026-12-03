@@ -43,7 +43,7 @@ interface CaseRecordImportInterface {
 	 *
 	 * @return array{caseType: string, imports: list<array<string, mixed>>} As {@see run()}, with nothing imported.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function dryRun(string $caseType, string $importKey = ''): array;
 
@@ -57,7 +57,7 @@ interface CaseRecordImportInterface {
 	 *         `{key, sourceApp, installed, imported, alreadyImported, failed, unmigrated, migrated}`.
 	 *         An empty `caseType` means the case type was not found.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function run(string $caseType, string $importKey = ''): array;
 

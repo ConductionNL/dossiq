@@ -622,7 +622,7 @@ class CaseSharingService implements CaseSharingServiceInterface {
 	 * @return array The created federated share data, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
 	public function createFederatedShare(
 		string $caseId,

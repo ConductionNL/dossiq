@@ -5597,7 +5597,7 @@
 						"id": "case-social-meeting-panel",
 						"type": "record-list",
 						"title": "Multidisciplinary meeting",
-						"_note": "DqSocialDomain Multidisciplinair overleg: the case's latest meeting from GET /api/cases/{id}/case-meeting (read as the reader may read it). When it was and who took part, each external participant with the organisation and '(extern)'; for each external party the client's consent for sharing data, a warning where it is missing (the meeting goes ahead, logged as held without recorded consent, the report is anonymised before it is shared); then the report, headed 'Verslag, geanonimiseerd' when only an anonymised summary was shared. The report is left out for a reader outside the group that may read it. Not in the board: the consent's end date and what was shared per party (the meeting stores one consent flag per participant).",
+						"_note": "DqSocialDomain Multidisciplinair overleg: the case's latest meeting from GET /api/cases/{id}/case-meeting (read as the reader may read it). When it was and who took part, each external participant with the organisation and '(extern)'; for each external party the client's consent for sharing data, a warning where it is missing (the meeting goes ahead, logged as held without recorded consent, the report is anonymised before it is shared); then the report, headed 'Verslag, geanonimiseerd' when only an anonymised summary was shared. The report is left out for a reader outside the group that may read it. A party with consent reads its consent's end date and what was shared, from the client's toestemming that names it among its recipientParties (consentText, sharedText).",
 						"content": {
 							"density": "compact",
 							"sections": [
@@ -5608,7 +5608,7 @@
 									},
 									"presentation": "inline",
 									"label": "Meeting",
-									"title": "{consultationDate|date}",
+									"title": "{consultationDate|datetime}",
 									"emptyText": "No consultation recorded",
 									"errorText": "The meeting could not be read."
 								},
@@ -5630,6 +5630,7 @@
 									},
 									"presentation": "notice",
 									"variant": "warning",
+									"leadAfter": true,
 									"lead": "The meeting goes ahead and is logged as held without recorded consent. The report is anonymised before it is shared.",
 									"title": "No consent to share data with {organisation}.",
 									"emptyText": "",
@@ -5642,7 +5643,7 @@
 									},
 									"presentation": "notice",
 									"variant": "info",
-									"title": "{organisation}: consent present.",
+									"title": ["{consentText} {sharedText}", "{consentText}"],
 									"emptyText": "",
 									"errorText": ""
 								},
@@ -8393,7 +8394,7 @@
 						"group": "Case",
 						"register": "dossiq",
 						"schema": "mdoOverleg",
-						"includeFields": ["consultationDate", "agenda"],
+						"includeFields": ["consultationDate", "consultationTime", "agenda"],
 						"fieldOverrides": {
 							"agenda": { "widget": "textarea" }
 						},

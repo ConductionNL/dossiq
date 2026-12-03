@@ -4060,6 +4060,7 @@
 								"primaryWhen": { "key": "reviewVerdict", "values": ["open"] },
 								"props": {
 									"caseId": "@objectId",
+									"pagesSeen": true,
 									"outstandingUrl": "/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding",
 									"assessUrl": "/apps/dossiq/api/cases/{caseId}/woo/assessment",
 									"classifications": [
@@ -7042,6 +7043,7 @@
 						"id": "session-schedule",
 						"type": "open-modal",
 						"label": "Plan a session",
+						"labelFrom": "@context.caseType.sessions.0.actionLabel",
 						"icon": "CalendarClock",
 						"target": "SessionScheduleDialog",
 						"props": {
@@ -7640,6 +7642,7 @@
 						"target": "DocumentAssessDialog",
 						"props": {
 							"caseId": "@objectId",
+							"pagesSeen": true,
 							"outstandingUrl": "/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding",
 							"assessUrl": "/apps/dossiq/api/cases/{caseId}/woo/assessment",
 							"classifications": [
@@ -17350,7 +17353,7 @@
 					},
 					{
 						"id": "create-portal-account",
-						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads.",
+						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads. The claims are what board kvk/PtOverview's card 'Je organisatie' draws: legal form, the establishment's address on one line, the main activity as code and name, and the partners (officers whose role is Vennoot) joined (portaliq object-account-composed-claims).",
 						"type": "open-modal",
 						"target": "CnActionDialog",
 						"label": "Create account",
@@ -17382,7 +17385,13 @@
 											"register": "dossiq",
 											"schema": "kvkCompany",
 											"objectId": "{objectId}",
-											"claimFields": { "kvkNumber": "kvkNumber" }
+											"claimFields": {
+												"kvkNumber": "kvkNumber",
+												"legalForm": "legalForm",
+												"address": "{address.streetName} {address.houseNumber}, {address.postcode} {address.place}",
+												"activity": "{activityCodes.0.code} {activityCodes.0.description}",
+												"partners": { "path": "officers.*.name", "where": { "role": "Vennoot" } }
+											}
 										},
 										"answerPath": "message",
 										"errorText": "The account could not be created."
