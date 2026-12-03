@@ -1,6 +1,6 @@
 # example-sets Specification
 
-**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_, [kvk-lead-time-closed-cases](../../changes/archive/2026-12-02-kvk-lead-time-closed-cases/) _(archived 2026-12-02)_
+**OpenSpec changes**: [kvk-set-organisation-profile](../../changes/archive/2026-11-30-kvk-set-organisation-profile/), [kvk-set-unassigned-queue](../../changes/archive/2026-11-30-kvk-set-unassigned-queue/) _(archived 2026-11-30)_, [kvk-agenda-and-company-cases](../../changes/archive/2026-12-01-kvk-agenda-and-company-cases/), [kvk-parties-master-entity](../../changes/archive/2026-12-01-kvk-parties-master-entity/), [kvk-team-caseload](../../changes/archive/2026-12-01-kvk-team-caseload/) _(archived 2026-12-01)_, [kvk-lead-time-closed-cases](../../changes/archive/2026-12-02-kvk-lead-time-closed-cases/) _(archived 2026-12-02)_, [kvk-agenda-locations-as-boards](../../changes/archive/2026-12-03-kvk-agenda-locations-as-boards/) _(archived 2026-12-03)_
 
 ## Purpose
 
@@ -111,6 +111,17 @@ agenda MUST hold the five meetings of board kvk/LpTeamLead at 09:30, 10:30, 13:0
 - WHEN Ruud Hofstede opens his start page on any day
 - THEN the agenda lists the weekstart, the bila with Lotte de Graaf, the KCC meeting, the UBO work instruction and the
   Saturday counter rota
+
+### Requirement: The kvk set's appointments carry the boards' place names
+
+The `kvk` example set SHALL give each appointment the place the KvK boards print under it, in lower case:
+"kamer 3.08", "balie 2", "telefonisch" or "online".
+
+#### Scenario: Sanne's agenda
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne's appointments for today are read
+- THEN their locations are "kamer 3.08", "balie 2", "telefonisch" and "online", in that order
 
 ### Requirement: The KvK set gives Sanne her saved views in the menu
 
