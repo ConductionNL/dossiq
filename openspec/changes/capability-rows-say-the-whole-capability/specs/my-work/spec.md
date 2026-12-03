@@ -9,6 +9,7 @@ A case past its deadline SHALL be marked overdue on its case page and on its row
 Rows: `8.2` (dossiq matrix).
 
 #### Scenario: One late, one due today
+@e2e exclude the countdown is covered by tests/vitest/deadlineCountdown.spec.js; the header row is in tests/e2e/case-header.spec.ts
 - **GIVEN** a case one day past its deadline and a case due today
 - **WHEN** you open the case list
 - **THEN** only the first row is marked overdue
