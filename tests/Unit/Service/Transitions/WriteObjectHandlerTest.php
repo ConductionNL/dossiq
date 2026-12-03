@@ -119,6 +119,57 @@ class WriteObjectHandlerTest extends TestCase {
 
 
     /**
+     * A multi-value answer stored as JSON text reaches the node as its list.
+     *
+     * @return void
+     */
+    public function testAMultiValueAnswerStoredAsJsonTextIsAList(): void {
+        $config = [
+            'type'     => 'writeObject',
+            'register' => 'dossiq',
+            'schema'   => 'kvkCompany',
+            'fields'   => ['tradeNames' => '{{answers.handelsnamen}}'],
+        ];
+        $case = [
+            'id'         => 'case-2',
+            'properties' => [
+                ['name' => 'handelsnamen', 'value' => '["Bakkerij De Gouden Korst","De Gouden Korst Banket"]'],
+                ['name' => 'adres', 'value' => ' {"straat":"Broodmarkt","huisnummer":12} '],
+                ['name' => 'kvkNummer', 'value' => '99000123'],
+                ['name' => 'opmerking', 'value' => '[let op] geen JSON'],
+                ['name' => 'leeg', 'value' => ''],
+            ],
+        ];
+
+        $result = $this->handler()->handle($config, $case, ['userId' => 'sanne']);
+
+        $this->assertTrue($result->succeeded);
+        $answers = $this->calls[0]->items[0]['json']['answers'];
+        $this->assertSame(['Bakkerij De Gouden Korst', 'De Gouden Korst Banket'], $answers['handelsnamen']);
+        $this->assertSame(['straat' => 'Broodmarkt', 'huisnummer' => 12], $answers['adres']);
+        $this->assertSame('99000123', $answers['kvkNummer']);
+        $this->assertSame('[let op] geen JSON', $answers['opmerking']);
+        $this->assertSame('', $answers['leeg']);
+
+    }//end testAMultiValueAnswerStoredAsJsonTextIsAList()
+
+
+    /**
+     * Text that only looks like a number or a JSON scalar stays text.
+     *
+     * @return void
+     */
+    public function testScalarTextIsNotDecoded(): void {
+        $this->assertSame('12', WriteObjectHandler::answerValue('12'));
+        $this->assertSame('true', WriteObjectHandler::answerValue('true'));
+        $this->assertSame('"x"', WriteObjectHandler::answerValue('"x"'));
+        $this->assertSame(['a'], WriteObjectHandler::answerValue(['a']));
+        $this->assertNull(WriteObjectHandler::answerValue(null));
+
+    }//end testScalarTextIsNotDecoded()
+
+
+    /**
      * A run-as already in the context is kept.
      *
      * @return void
