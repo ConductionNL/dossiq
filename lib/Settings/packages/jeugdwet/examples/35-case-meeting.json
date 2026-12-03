@@ -22,7 +22,7 @@
           "name": "Schoolmaatschappelijk werker",
           "organisation": "School De Regenboog",
           "extern": true,
-          "consentParticipationByClient": true
+          "consentParticipationByClient": false
         },
         {
           "name": "Jeugdarts",
@@ -33,7 +33,7 @@
       ],
       "agenda": "Slaapproblemen en schoolverzuim van het kind; afstemming van het hulpverleningsplan met school en GGD.",
       "minutes": "Het kind, leeftijd 9, slaapt slecht en verzuimt school. De ouders stemmen in met begeleiding door de huidige aanbieder; school meldt verzuim voortaan dezelfde dag aan de jeugdconsulent.",
-      "toestemmingenGeregistreerd": true,
+      "toestemmingenGeregistreerd": false,
       "gedeeldeGegevens": "alleen-anonimiseerde-summary"
     }
   ]
