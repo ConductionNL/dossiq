@@ -57,7 +57,11 @@ v-if="section.rows.length > 0"
 					<tbody>
 						<tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
 							<td v-for="(cell, index) in row" :key="index">
-								{{ cell }}
+								<span v-if="toneOf(section.table, rowIndex, index)" class="case-overview-sections__cell-pill" :class="[`case-overview-sections__cell-pill--${toneOf(section.table, rowIndex, index)}`]">{{ cell }}</span>
+								<template v-else>
+									{{ cell }}
+								</template>
+								<span v-if="subOf(section.table, rowIndex, index)" class="case-overview-sections__cell-sub">{{ subOf(section.table, rowIndex, index) }}</span>
 							</td>
 						</tr>
 					</tbody>
@@ -251,6 +255,30 @@ export default {
 
 	methods: {
 		/**
+		 * A table cell's muted second line, or ''.
+		 *
+		 * @param {object} table The resolved table.
+		 * @param {number} row The row's index.
+		 * @param {number} column The column's index.
+		 * @return {string} The line.
+		 */
+		subOf(table, row, column) {
+			return table.subs?.[row]?.[column] || ''
+		},
+
+		/**
+		 * The tone of a table cell drawn as a pill, or '' for plain text.
+		 *
+		 * @param {object} table The resolved table.
+		 * @param {number} row The row's index.
+		 * @param {number} column The column's index.
+		 * @return {string} The tone.
+		 */
+		toneOf(table, row, column) {
+			return table.tones?.[row]?.[column] || ''
+		},
+
+		/**
 		 * Read each case endpoint a row names (`source`); one that cannot be
 		 * read is null, so its rows show dashes.
 		 *
@@ -398,6 +426,39 @@ export default {
 .case-overview-sections .case-overview-sections__table th {
 	color: var(--color-text-maxcontrast);
 	font-weight: 400;
+}
+
+/* DqGrant: the file's checksum muted under its name, the archive state a pill. */
+.case-overview-sections .case-overview-sections__cell-sub {
+	display: block;
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+
+.case-overview-sections .case-overview-sections__cell-pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.case-overview-sections .case-overview-sections__cell-pill--success {
+	background: color-mix(in srgb, var(--color-success-text, var(--color-success)) 10%, var(--color-main-background));
+	color: var(--color-success-text, var(--color-success));
+}
+
+.case-overview-sections .case-overview-sections__cell-pill--warning {
+	background: color-mix(in srgb, var(--color-warning-text, var(--color-warning)) 10%, var(--color-main-background));
+	color: var(--color-warning-text, var(--color-warning));
+}
+
+.case-overview-sections .case-overview-sections__cell-pill--error {
+	background: color-mix(in srgb, var(--color-error-text, var(--color-error)) 10%, var(--color-main-background));
+	color: var(--color-error-text, var(--color-error));
 }
 
 /* DqComplaints: label and value side by side in one grid, two pairs a line when
