@@ -4,7 +4,8 @@
  *
  * Board DqTender draws, under Wie, the notice that the bids stay
  * confidential until the award: only the evaluation team sees the prices and
- * the scores, then the Contract card and the self-declarations (UEA) card.
+ * the scores, then the Contract card, the self-declarations (UEA) card and
+ * the procurement and contract figures the contracts register counts.
  * The tender case type lists them in its side column.
  *
  * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
@@ -22,8 +23,38 @@ const tenderType = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'case
 const nl = readJson('l10n', 'nl.json').translations
 
 describe('DqTender side column', () => {
-	it('lists Termijn, Wie, the confidentiality notice, Contract and the self-declarations before Status', () => {
-		expect(tenderType.sideCards).toEqual(['case-tile-deadline', 'side-social-people', 'side-tender-confidential', 'side-case-contract', 'side-tender-declarations', 'case-banner-stack'])
+	it('lists Termijn, Wie, the confidentiality notice, Contract, the self-declarations and the figures before Status', () => {
+		expect(tenderType.sideCards).toEqual(['case-tile-deadline', 'side-social-people', 'side-tender-confidential', 'side-case-contract', 'side-tender-declarations', 'side-procurement-figures', 'case-banner-stack'])
+	})
+
+	it('has the contracts register count the figures, as tiles', () => {
+		const card = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-procurement-figures')
+		const running = { status: ['active', 'renewal-decision'] }
+		expect(card.visibleWhen).toEqual({ field: '@context.caseType.sideCards', op: 'contains', value: 'side-procurement-figures' })
+		expect(nl[card.title]).toBe('Inkoop en contracten in cijfers')
+		expect(card.content).toMatchObject({ layout: 'tiles', tileStyle: 'figures' })
+		const [ending, long] = card.content.fields
+		expect(nl[ending.label]).toBe('Aflopend binnen 90 dagen')
+		expect(ending.countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: { ...running, endDate: { gte: '@today', lt: '@today+90d' } } })
+		expect(nl[ending.note.parts[0].text]).toBe('Van de')
+		expect(ending.note.parts[1].countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: running })
+		expect(nl[ending.note.parts[1].phrase]).toBe('{n} lopende en te verlengen contracten')
+		expect(nl[long.label]).toBe('Looptijd langer dan 4 jaar')
+		expect(long.countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: { ...running, termMonths: { gt: 48 } } })
+		expect(nl[long.note.parts[0].text]).toBe('Elk met een motivering (Aw 2012 art. 2.140)')
+		expect(nl[card.content.footnote]).toBe('Geteld door het contractenregister; dossiq telt zelf niets op.')
+	})
+
+	it('has the register work out a contract\'s term in months, so a list can filter on it', () => {
+		const contract = readJson('lib', 'Settings', 'register.d', '99-supplier-contract-term.json').components.schemas.supplierContract
+		expect(contract.version).toBe('1.4.0')
+		expect(contract.configuration['x-openregister-calculations'].termMonths).toMatchObject({
+			type: 'integer',
+			materialise: true,
+			expression: { monthsElapsed: [{ prop: 'endDate' }, { prop: 'startDate' }] },
+		})
+		expect(contract.properties.termMonths).toMatchObject({ type: 'integer', readOnly: true })
+		expect(contract.properties.termReason.type).toBe('string')
 	})
 
 	it('counts the signed self-declarations out of the bids, and offers the register\'s export', () => {
