@@ -13816,16 +13816,16 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "lib/Service/ComplaintService.php:154,309,343,387 registers a complaint, runs the Awb 9 deadlines, the hearing and the disposition; appinfo/routes.php:898-925 route them; no file under src/ calls those routes and no page or menu entry starts a complaint",
+				"state": "built",
+				"evidence": "The case type: klacht-behandeling, shipped in lib/Settings/dossiq_register.json with the Awb 9:11 terms (six weeks, ten with a committee through statutoryTermDefinition, one verdaging of four weeks), the hearing as the declared session hoorgesprek (sessions[], GET/POST /api/cases/{caseId}/sessions), its own stages and Wat nu? per step (statusStage), the Termijn and Wie side cards, Gerelateerd with relatedFacts and escalation, the at-risk block and the overdue escalation to the Klachtencoordinator; old complaint records move onto cases through its recordImports. The view: the Cases list's saved view default:complaints ('Klachten' breadcrumb on a complaint). tests/e2e/complaint-case-type.spec.ts 2/2 live (29 Nov 2026) and the live passes of 4.2 against DqComplaints.",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/complaint-management",
 				"screen": {
 					"canvas": "design-system",
 					"board": "DqComplaints"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "none: no page, menu entry or action reaches the complaint routes",
+				"readOn": "2026-12-03",
+				"reachedOn": "Cases > the complaints view; a klacht-behandeling case page",
 				"note": "Rated no rather than the partial the reader proposed: the backend is complete and nothing a user can open reaches it, which is the rule this file applied to fourteen rows on 2026-09-25. Missing: a complaint page or case-type entry that starts and works a complaint.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -13835,7 +13835,8 @@
 				"requirement": [
 					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
 					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
-				]
+				],
+				"change": "complaints-are-a-case-type"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
