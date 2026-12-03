@@ -42,7 +42,6 @@ use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AdviceService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
-use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
@@ -50,7 +49,6 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\DisclosureDeadlineService;
-use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
 use OCP\IGroupManager;
@@ -94,7 +92,6 @@ interface RoundTripObjectStoreStub {
 /**
  * @covers \OCA\Dossiq\Controller\TermijnController
  * @covers \OCA\Dossiq\Service\AdviceService
- * @covers \OCA\Dossiq\Service\ComplaintService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
  * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
  * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
@@ -252,10 +249,6 @@ class OneDateWritePathRoundTripTest extends TestCase {
 		return [
 			'termijn voltooiDatum (TermijnController::voltooi)' => fn (string $v): string => $this->termijnVoltooiDatum(submitted: $v),
 			'termijn newEinddatum (TermijnController::verleng)' => fn (string $v): string => $this->termijnNewEinddatum(submitted: $v),
-			'klacht afhandelDeadline (ComplaintService::addCalendarWeeks)' => fn (string $v): string =>
-				$this->complaints()->addCalendarWeeks(startDate: $v, weeks: 0),
-			'klacht ontvangstbevestiging (ComplaintService::addWorkingDays)' => fn (string $v): string =>
-				$this->complaints()->addWorkingDays(startDate: $v, days: 0),
 			'advies deadline (AdviceService::requestAdvice)' => fn (string $v): string => $this->adviceDeadline(submitted: $v),
 			'woo expectedResolution (DisclosureDeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
 			'contactmoment startedAt (Kcc\ContactMomentService::create)' => fn (string $v): string => $this->contactMomentStartDay(submitted: $v),
@@ -479,20 +472,6 @@ class OneDateWritePathRoundTripTest extends TestCase {
 
 		return $captured;
 	}//end contactMomentPayload()
-
-	/**
-	 * A ComplaintService bound to the Amsterdam tenant.
-	 *
-	 * @return ComplaintService
-	 */
-	private function complaints(): ComplaintService {
-		return new ComplaintService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			workingDays: new WorkingDayCalculator(),
-			dates: $this->caseDates(),
-		);
-	}//end complaints()
 
 	/**
 	 * A DisclosureDeadlineService bound to a stated tenant zone.

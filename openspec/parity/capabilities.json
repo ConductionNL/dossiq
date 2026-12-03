@@ -13829,12 +13829,12 @@
 				"note": "Rated no rather than the partial the reader proposed: the backend is complete and nothing a user can open reaches it, which is the rule this file applied to fourteen rows on 2026-09-25. Missing: a complaint page or case-type entry that starts and works a complaint.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/complaints-are-a-case-type",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type",
 					"openspec/changes/case-session-with-parties-and-minutes"
 				],
 				"requirement": [
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
 				],
 				"change": "complaints-are-a-case-type"
 			},

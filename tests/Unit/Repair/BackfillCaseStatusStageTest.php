@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
  */
 
 declare(strict_types=1);

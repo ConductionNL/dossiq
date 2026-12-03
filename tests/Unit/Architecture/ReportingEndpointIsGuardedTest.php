@@ -102,8 +102,6 @@ class ReportingEndpointIsGuardedTest extends TestCase {
 			. 'resolves to a class that does not exist, so it answers a 500 rather than a figure and '
 			. 'discloses nothing. Reported rather than deleted here, because a route another app\'s AppHost '
 			. 'may register is not this change\'s to remove.',
-		'complaintAnalytics#kpi' => 'Already gated: the controller carries its own group check. The entry '
-			. 'exists so the sweep records that it was looked at rather than skipped.',
 		'widgetVisibility#index' => 'Answers a fact about the CALLER -- which tiles would you be shown -- '
 			. 'and carries no figure at all. Caught by the URL shape rather than by what it does, which is '
 			. 'what the allowlist is for. Gating it would hide the layout answer from the very readers who '
