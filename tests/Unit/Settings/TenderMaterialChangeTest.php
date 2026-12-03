@@ -160,8 +160,13 @@ class TenderMaterialChangeTest extends TestCase {
 		);
 
 		$create = $banner['content']['actions'][0];
-		$this->assertSame('open-form', $create['type']);
-		$this->assertSame('publicationNotice', $create['schema']);
-		$this->assertSame(['tender' => '@subject.tender', 'noticeType' => 'rectificatie', 'targetPlatform' => '@subject.targetPlatform', 'state' => 'draft'], $create['props']);
+		$this->assertSame('open-modal', $create['type']);
+		$this->assertSame('CreateRecordDialog', $create['target']);
+		$this->assertSame('publicationNotice', $create['props']['schema']);
+		$this->assertSame(
+			['tender' => '@subject.tender', 'noticeType' => 'rectificatie', 'targetPlatform' => '@subject.targetPlatform', 'state' => 'draft'],
+			$create['props']['values']
+		);
+		$this->assertStringContainsString("CreateRecordDialog: {", (string)file_get_contents(self::ROOT . '/src/registry.js'));
 	}//end testTheOverviewNoticeRecommendsACorrigendum()
 }//end class

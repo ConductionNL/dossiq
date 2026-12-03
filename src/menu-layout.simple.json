@@ -6014,19 +6014,21 @@
 								{
 									"label": "Create corrigendum",
 									"primary": true,
-									"type": "open-form",
-									"formTitle": "Create a corrigendum",
-									"formConfirmLabel": "Create",
-									"register": "dossiq",
-									"schema": "publicationNotice",
-									"includeFields": [
-										"eformsCode"
-									],
+									"type": "open-modal",
+									"target": "CreateRecordDialog",
 									"props": {
-										"tender": "@subject.tender",
-										"noticeType": "rectificatie",
-										"targetPlatform": "@subject.targetPlatform",
-										"state": "draft"
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"title": "Create a corrigendum",
+										"text": "A draft corrigendum for this tender, on the platform of the notice that changed. Publish it from the TED notices once its content is right.",
+										"confirmLabel": "Create",
+										"successText": "Draft corrigendum created",
+										"values": {
+											"tender": "@subject.tender",
+											"noticeType": "rectificatie",
+											"targetPlatform": "@subject.targetPlatform",
+											"state": "draft"
+										}
 									}
 								}
 							]

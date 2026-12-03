@@ -132,6 +132,7 @@ const AdviceRequestDialog = lazyComponent(() => import('./dialogs/AdviceRequestD
 const AdviceResponseDialog = lazyComponent(() => import('./dialogs/AdviceResponseDialog.vue'), 'AdviceResponseDialog')
 const AnswerPublishDialog = lazyComponent(() => import('./dialogs/AnswerPublishDialog.vue'), 'AnswerPublishDialog')
 const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'), 'BidScoreDialog')
+const CreateRecordDialog = lazyComponent(() => import('./dialogs/CreateRecordDialog.vue'), 'CreateRecordDialog')
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
 const InterimReportAssessDialog = lazyComponent(() => import('./dialogs/InterimReportAssessDialog.vue'), 'InterimReportAssessDialog')
 const GrantSettleDialog = lazyComponent(() => import('./dialogs/GrantSettleDialog.vue'), 'GrantSettleDialog')
@@ -458,6 +459,14 @@ const registry = {
 		component: AnswerPublishDialog,
 		propsSchema: {},
 		_note: "CaseDetail `tender-answer-publish` header action, board DqTender (REQ-TND-CASE-01). Lists the open questions that point at the case, stores the answer on the chosen one and walks the question's own lifecycle through OpenRegister's transition endpoint (`answer`, then `publish`), then stamps `publishedAt`. The schema and the case field are props, so the dialog serves any question schema with that lifecycle.",
+	},
+
+	// @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
+	CreateRecordDialog: {
+		kind: 'modal',
+		component: CreateRecordDialog,
+		propsSchema: {},
+		_note: "A notice's action that creates one record with values the manifest fixes, after the reader confirms (board DqTender, Rectificatie aanmaken: a draft corrigendum for the tender, from the material change notice). Posts to OpenRegister's object endpoint and refreshes the page; the schema's own rules answer the write. Generic over register, schema and values.",
 	},
 
 	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
