@@ -8,7 +8,7 @@ kind: code
 
 On 3 December the KvK demo's registration case HR-2026-0412 showed "Bestanden 0". Its example set ships a confirmation letter the way the ministry set ships its nota: an `informatieobject` with a file, a `zaakinformatieobject` joining it to the case, and a change that sets the record's `fileId` afterwards. The file stayed in the record's own folder, so the case's Files tab, which lists the case folder, was empty.
 
-`DocumentJoinHomingListener` homes a file only when a join is saved. In a set the join is saved before the change that names the record's file, and the repair step that homes left-over files (`MoveDocumentsIntoCaseFolders`) runs once per version, before a set is installed. Nothing homes the file after that.
+`DocumentJoinHomingListener` homes a file only when a join is saved. In a set the join is saved while the install is still writing the case's other objects and files, and the change that names the record's file comes later; when that one homing attempt does not move the file (it never throws, it logs a warning), nothing tries again: the repair step that homes left-over files (`MoveDocumentsIntoCaseFolders`) runs once per version, before a set is installed. Why the attempt on HR-2026-0412 did not move the file is not confirmed without the instance's log.
 
 ## What changes
 
