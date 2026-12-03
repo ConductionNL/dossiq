@@ -113,7 +113,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @param AcknowledgementCaseRecord    $cases     The case read, and the writes of the duty and the record on it.
 	 * @param AcknowledgementDeclaration   $caseTypes The case type resolver and store, and the case type's acknowledgement declaration.
 	 * @param AcknowledgementTerms         $terms     The term instances and the term notifications.
-	 * @param AcknowledgementDelivery      $delivery  The case contacts and the portal contribution.
+	 * @param AcknowledgementDelivery      $delivery  The case contacts, the portal contribution and the letter filing.
 	 * @param LoggerInterface              $logger    The logger.
 	 * @param AcknowledgementTimelineLines $lines     The sent and not-sent lines on the case timeline.
 	 *
@@ -162,6 +162,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		$dispatch = (array)($payload['dispatch'] ?? []);
 		$met = $this->metDuty(dispatch: $dispatch, recipient: $ack['recipient'], attempt: $attempt);
+		$met = $this->withFiledLetter(caseId: $caseId, payload: $payload, met: $met);
 		$this->recordMet(ack: $ack, met: $met);
 
 		return ['sent' => true, 'duty' => $met, 'record' => (array)($dispatch['record'] ?? []), 'payload' => $payload];
@@ -191,6 +192,26 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return $payload;
 	}//end sentPayload()
+
+	/**
+	 * The met duty, naming the document the sent letter was filed as.
+	 *
+	 * @param string               $caseId  The case UUID.
+	 * @param array<string, mixed> $payload What the sender rendered and sent.
+	 * @param array<string, mixed> $met     The met duty.
+	 *
+	 * @return array<string, mixed> The duty, with `documentId` when the letter was filed.
+	 *
+	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 */
+	private function withFiledLetter(string $caseId, array $payload, array $met): array {
+		$documentId = ($this->delivery->filing?->file(caseId: $caseId, payload: $payload, met: $met) ?? '');
+		if ($documentId !== '') {
+			$met['documentId'] = $documentId;
+		}
+
+		return $met;
+	}//end withFiledLetter()
 
 	/**
 	 * The duty as it reads once the acknowledgement went out.

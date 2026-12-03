@@ -89,6 +89,19 @@ describe('DqComplaints side column', () => {
 		const byEmail = facts[2].cases.find((entry) => entry.when.field === 'acknowledgementDuty.channel')
 		expect(byEmail.when.value).toBe('email')
 		expect(byEmail.text[0]).toBe('Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail')
+		// The filed letter is named first, so the case that holds it wins (board: ...; de brief staat in Documenten).
+		const filedByEmail = facts[2].cases[1]
+		expect(filedByEmail.when.all).toEqual([
+			{ field: 'acknowledgementDuty.channel', value: 'email' },
+			{ field: 'acknowledgementDuty.documentId', op: 'notEmpty' },
+		])
+		expect(filedByEmail.text[0]).toBe('Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail; the letter is in Documents')
+		expect(facts[2].cases.indexOf(filedByEmail)).toBeLessThan(facts[2].cases.indexOf(byEmail))
+		const filed = facts[2].cases[3]
+		expect(filed.when).toEqual({ field: 'acknowledgementDuty.documentId', op: 'notEmpty' })
+		expect(filed.text[1]).toBe('Sent {acknowledgementDuty.sentAt|date}; the letter is in Documents')
+		const letterField = readJson('lib', 'Settings', 'register.d', '99-acknowledgement-letter-filed.json').components.schemas.case
+		expect(letterField.properties.acknowledgementDuty.properties.documentId.type).toBe('string')
 		expect(complaintType.acknowledgementTerm).toBe('P3D')
 		// The case carries its type's term, materialised as statutoryTerm is, because a facts row reads the case only.
 		const fragment = readJson('lib', 'Settings', 'register.d', '99-case-acknowledgement-term.json').components.schemas
