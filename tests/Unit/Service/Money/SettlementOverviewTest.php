@@ -416,6 +416,7 @@ class SettlementOverviewTest extends TestCase {
 				'linkedIn' => 'interimReport',
 				'gekoppeldObjectRef' => 'report-1',
 				'retentionPeriodEnd' => '2033-12-31',
+				'retentionPeriodYears' => 7,
 				'fileHashSha256' => '3f9ac21e',
 			]
 		);
@@ -455,11 +456,13 @@ class SettlementOverviewTest extends TestCase {
 				'kind' => 'voortgangsrapport',
 				'linkedIn' => 'interimReport',
 				'keepUntil' => '2033-12-31',
+				'keepYears' => 7,
 				'archiveStatus' => 'active',
 			],
 			actual: $evidence[1]
 		);
 		$this->assertSame(expected: 'archived', actual: $evidence[0]['archiveStatus']);
+		$this->assertNull(actual: $evidence[0]['keepYears'], message: 'a document without its retention years answers none');
 	}//end testTheAccountabilityListsTheEvidenceOfTheCase()
 
 	/**

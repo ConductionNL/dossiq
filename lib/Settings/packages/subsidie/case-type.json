@@ -358,6 +358,10 @@
                 "en": "Keep until"
               },
               "value": [
+                {
+                  "nl": "{keepUntil|date}, {keepYears} jaar",
+                  "en": "{keepUntil|date}, {keepYears} years"
+                },
                 "{keepUntil|date}",
                 {
                   "nl": "Niet ingesteld",

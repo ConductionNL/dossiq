@@ -287,6 +287,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 			'kind' => (string)($document['evidenceType'] ?? ''),
 			'linkedIn' => (string)($document['linkedIn'] ?? ''),
 			'keepUntil' => substr((string)($document['retentionPeriodEnd'] ?? ''), 0, 10),
+			'keepYears' => filter_var($document['retentionPeriodYears'] ?? null, FILTER_VALIDATE_INT, ['options' => ['default' => null]]),
 			'archiveStatus' => (string)($document['archiveStatus'] ?? 'active'),
 		];
 	}//end evidenceOf()
