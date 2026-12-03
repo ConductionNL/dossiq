@@ -2174,7 +2174,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-2}}",
+				"startDate": "{{date:-6}}",
 				"receivedAt": "{{datetime:-2 16:45}}",
 				"currentStatusEnteredAt": "{{datetime:-2 16:45}}",
 				"lastActivityAt": "{{datetime:-2 16:45}}",
@@ -4297,7 +4297,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-6}}",
+				"startDate": "{{date:-5}}",
 				"receivedAt": "{{datetime:-8 19:30}}",
 				"currentStatusEnteredAt": "{{datetime:-7 09:40}}",
 				"lastActivityAt": "{{datetime:-7 09:40}}",
@@ -9697,9 +9697,9 @@
 			"data": {
 				"case": "{{object:kvk-klusbedrijf-handelsnaam.id}}",
 				"kind": "statutory",
-				"startDate": "{{datetime:-6 09:00}}",
-				"endDateCalculated": "{{date:8}}",
-				"endDateCurrent": "{{date:8}}",
+				"startDate": "{{datetime:-5 09:00}}",
+				"endDateCalculated": "{{date:9}}",
+				"endDateCurrent": "{{date:9}}",
 				"status": "paused",
 				"pauzeStartDatum": "{{date:-7}}",
 				"pauseWaitingOn": "applicant"
@@ -9737,6 +9737,18 @@
 		}
 	],
 	"changes": [
+		{
+			"key": "kvk-beroep-handling-team-registratie",
+			"$comment": "Team registratie leads Juridische zaken (its sub-team), so its lead Ruud Hofstede reads the two open appeals (BR-2026-0031, BR-2026-0034) that board kvk/LpTeamLead counts in the 42 open cases. The generic bezwaar-beroep package names no handling team; this appends team registratie to the beroep case type's handling.teams, the save re-projects the handling team rules onto the case schema (CaseTeamAccessListener), and removing the set takes it off again.",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "beroep"
+			},
+			"append": {
+				"handling.teams": "{{cast:registratie.gid}}"
+			}
+		},
 		{
 			"key": "kvk-goudenkorst-inschrijving-doc-bevestiging-inschrijving-bestand",
 			"register": "dossiq",
