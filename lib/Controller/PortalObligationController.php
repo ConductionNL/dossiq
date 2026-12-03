@@ -81,8 +81,10 @@ class PortalObligationController extends Controller {
 	/**
 	 * Sign or refuse an obligation placed at intake.
 	 *
-	 * Body: `case` (the case id), `kind` (the obligation kind) and `answer`
-	 * (`sign` or `refuse`). The holder is the assertion's subject.
+	 * Body: `case` (the case id), `kind` (the obligation kind), `answer`
+	 * (`sign` or `refuse`) and, for an entry the form named by e-mail,
+	 * `code` (the one-time code the portal mailed the holder). The holder is
+	 * the assertion's subject.
 	 *
 	 * @return JSONResponse 200 `{case, kind, state}`; 400, 401, 403, 404, 409 or 503 `{error}`.
 	 *
@@ -102,9 +104,52 @@ class PortalObligationController extends Controller {
 			caseId: ($this->stringParam(name: 'case') ?? ''),
 			kind: ($this->stringParam(name: 'kind') ?? ''),
 			answer: ($this->stringParam(name: 'answer') ?? ''),
-			holder: ['subject' => (string)($claims['sub'] ?? ''), 'trust' => (string)($claims['trust'] ?? '')],
+			holder: $this->holderFrom(claims: $claims),
 		);
 
 		return new JSONResponse($result['body'], $result['status']);
 	}//end settle()
+
+	/**
+	 * Read the request an obligation placed at intake asks its holder to answer.
+	 *
+	 * Body: `case`, `kind` and `code`, as for settle(). Writes nothing.
+	 *
+	 * @return JSONResponse 200 `{case, kind, state, title, holderName, dueAt, request}`; 400, 401, 403, 404, 409 or 503 `{error}`.
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function open(): JSONResponse {
+		$claims = $this->gate->claimsFor(request: $this->request, audiences: self::AUDIENCES, throttleAction: self::THROTTLE_ACTION);
+		if ($claims instanceof JSONResponse) {
+			return $claims;
+		}
+
+		$result = $this->obligations->open(
+			caseId: ($this->stringParam(name: 'case') ?? ''),
+			kind: ($this->stringParam(name: 'kind') ?? ''),
+			holder: $this->holderFrom(claims: $claims),
+		);
+
+		return new JSONResponse($result['body'], $result['status']);
+	}//end open()
+
+	/**
+	 * The holder as the assertion and the body name them.
+	 *
+	 * @param array<string, mixed> $claims The verified assertion's claims.
+	 *
+	 * @return array{subject: string, trust: string, code: string}
+	 */
+	private function holderFrom(array $claims): array {
+		return [
+			'subject' => (string)($claims['sub'] ?? ''),
+			'trust' => (string)($claims['trust'] ?? ''),
+			'code' => ($this->stringParam(name: 'code') ?? ''),
+		];
+	}//end holderFrom()
 }//end class

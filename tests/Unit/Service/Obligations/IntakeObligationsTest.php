@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Obligations\IntakeObligationCase;
 use OCA\Dossiq\Service\Obligations\IntakeObligationKinds;
+use OCA\Dossiq\Service\Obligations\IntakeObligationHolder;
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
 use OCA\Dossiq\Service\Obligations\ObligationDeclaration;
 use OCA\Dossiq\Service\Obligations\ObligationService;
@@ -292,6 +293,124 @@ class IntakeObligationsTest extends TestCase {
 		self::assertSame(expected: ['status' => 403, 'body' => ['error' => 'not_holder']], actual: $result);
 		self::assertSame(expected: [], actual: $this->patches);
 	}//end testOnlyTheEntrysHolderMaySettleIt()
+
+	/**
+	 * A case whose co-signer the form named by e-mail: no subject yet, the digest of the mailed code.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function claimableCase(): array {
+		$case = $this->waitingCase();
+		unset($case['intakeObligations'][0]['holderSubject']);
+		$case['intakeObligations'][0]['claimDigest'] = hash('sha256', '7RQK3M');
+		return $case;
+	}//end claimableCase()
+
+	/**
+	 * The first subject with the mailed code becomes the holder and signs; the digest is spent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	public function testTheMailedCodeBindsTheSignerAndSigns(): void {
+		$service      = $this->service();
+		$this->stored = $this->claimableCase();
+		$this->obligations->method('idForSource')->willReturn('obligation-1');
+		$this->obligations->expects(self::once())->method('meet')->with(
+			'obligation-1',
+			self::anything(),
+			['settledBySubject' => 'subject-henk', 'settledTrust' => 'substantial']
+		)->willReturn(true);
+
+		$result = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'sign', holder: ['subject' => 'subject-henk', 'trust' => 'substantial', 'code' => '7rq-k3m']);
+
+		self::assertSame(200, $result['status']);
+		$entry = $this->patches[0]['intakeObligations'][0];
+		self::assertSame('signed', $entry['state']);
+		self::assertSame('subject-henk', $entry['holderSubject']);
+		self::assertArrayNotHasKey('claimDigest', $entry);
+	}//end testTheMailedCodeBindsTheSignerAndSigns()
+
+	/**
+	 * A wrong code, no code, or the applicant with the right code: 403 and nothing changes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	public function testAClaimNeedsTheRightCodeAndAnotherPerson(): void {
+		$service      = $this->service();
+		$this->stored = $this->claimableCase();
+		$this->obligations->method('idForSource')->willReturn('obligation-1');
+		$this->obligations->expects(self::never())->method('meet');
+		$this->obligations->expects(self::never())->method('withdraw');
+
+		$wrong = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'sign', holder: ['subject' => 'subject-henk', 'trust' => 'substantial', 'code' => '7RQ-K3N']);
+		self::assertSame(['status' => 403, 'body' => ['error' => 'not_holder']], $wrong);
+
+		$none = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'refuse', holder: ['subject' => 'subject-henk', 'trust' => 'substantial']);
+		self::assertSame(403, $none['status']);
+
+		$own = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'sign', holder: ['subject' => 'subject-applicant', 'trust' => 'substantial', 'code' => '7RQ-K3M']);
+		self::assertSame(['status' => 403, 'body' => ['error' => 'same_subject']], $own);
+		self::assertSame([], $this->patches);
+	}//end testAClaimNeedsTheRightCodeAndAnotherPerson()
+
+	/**
+	 * Once bound, the code no longer lets anybody else answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	public function testABoundEntryIgnoresTheCode(): void {
+		$service      = $this->service();
+		$this->stored = $this->waitingCase();
+		$this->stored['intakeObligations'][0]['claimDigest'] = hash('sha256', '7RQK3M');
+		$this->obligations->expects(self::never())->method('meet');
+
+		$result = $service->settle(caseId: 'case-1', kind: 'cosign', answer: 'sign', holder: ['subject' => 'subject-stranger', 'trust' => 'substantial', 'code' => '7RQ-K3M']);
+
+		self::assertSame(['status' => 403, 'body' => ['error' => 'not_holder']], $result);
+	}//end testABoundEntryIgnoresTheCode()
+
+	/**
+	 * The holder with the code reads the request; reading binds nobody and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	public function testTheHolderReadsTheRequestBeforeAnswering(): void {
+		$service      = $this->service();
+		$this->stored = $this->claimableCase() + ['identifier' => 'ZAAK-2026-0042', 'title' => 'Woo-verzoek', 'description' => 'Stukken over de brug', 'startDate' => '2026-10-08'];
+
+		$result = $service->open(caseId: 'case-1', kind: 'cosign', holder: ['subject' => 'subject-henk', 'trust' => 'substantial', 'code' => '7RQK3M']);
+
+		self::assertSame(200, $result['status']);
+		self::assertSame('the second signature', $result['body']['title']);
+		self::assertSame('Henk de Vries', $result['body']['holderName']);
+		self::assertSame('2026-10-22', $result['body']['dueAt']);
+		self::assertSame(['reference' => 'ZAAK-2026-0042', 'title' => 'Woo-verzoek', 'description' => 'Stukken over de brug', 'receivedAt' => '2026-10-08'], $result['body']['request']);
+		self::assertSame([], $this->patches);
+
+		$wrong = $service->open(caseId: 'case-1', kind: 'cosign', holder: ['subject' => 'subject-henk', 'trust' => 'substantial', 'code' => 'AAAAAA']);
+		self::assertSame(403, $wrong['status']);
+		self::assertSame(400, $service->open(caseId: 'case-1', kind: 'cosign', holder: [])['status']);
+	}//end testTheHolderReadsTheRequestBeforeAnswering()
+
+	/**
+	 * The digest is the sha256 of the code without case, spaces or the dash.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	public function testTheClaimDigestIgnoresCaseAndTheDash(): void {
+		self::assertSame(hash('sha256', '7RQK3M'), IntakeObligationHolder::claimDigest(code: ' 7rq-k3m '));
+		self::assertSame('', IntakeObligationHolder::claimDigest(code: '--'));
+	}//end testTheClaimDigestIgnoresCaseAndTheDash()
 
 	/**
 	 * An entry that is no longer awaiting cannot be answered again.

@@ -136,44 +136,38 @@ class IntakeObligationCase {
 	}//end stateOf()
 
 	/**
-	 * The portal subject the entry for a kind is bound to, or '' when it names none.
-	 *
-	 * The submit writes the pseudonymous portal subject of the person the form
-	 * named; only that subject may settle the entry.
+	 * The entry for a kind, or [] when the case has none.
 	 *
 	 * @param array<string, mixed> $case The case.
 	 * @param string               $kind The kind.
 	 *
-	 * @return string
+	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
-	public function holderSubjectOf(array $case, string $kind): string {
+	public function entryOf(array $case, string $kind): array {
 		$index = $this->indexOf(case: $case, kind: $kind);
 		if ($index === null) {
-			return '';
+			return [];
 		}
 
-		$subject = ($this->entries(case: $case)[$index]['holderSubject'] ?? '');
-		if (is_string($subject) === false) {
-			return '';
-		}
-
-		return trim($subject);
-	}//end holderSubjectOf()
+		return $this->entries(case: $case)[$index];
+	}//end entryOf()
 
 	/**
-	 * Write the new state of the entry for a kind on the case, and nothing else.
+	 * Write the new state of the entry for a kind on the case, and nothing else
+	 * but the given entry fields (the holder a code claim bound).
 	 *
-	 * @param array<string, mixed> $case  The case.
-	 * @param string               $kind  The kind.
-	 * @param string               $state The new state.
+	 * @param array<string, mixed> $case   The case.
+	 * @param string               $kind   The kind.
+	 * @param string               $state  The new state.
+	 * @param array<string, mixed> $fields More fields of the entry to set; a null value removes the field.
 	 *
 	 * @return bool True when the write landed.
 	 *
 	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
-	public function writeState(array $case, string $kind, string $state): bool {
+	public function writeState(array $case, string $kind, string $state, array $fields = []): bool {
 		$index = $this->indexOf(case: $case, kind: $kind);
 		[$objectService, $register, $schema] = $this->store();
 		if ($index === null || $objectService === null) {
@@ -181,6 +175,13 @@ class IntakeObligationCase {
 		}
 
 		$entries = $this->entries(case: $case);
+		foreach ($fields as $field => $value) {
+			$entries[$index][$field] = $value;
+			if ($value === null) {
+				unset($entries[$index][$field]);
+			}
+		}
+
 		$entries[$index]['state']     = $state;
 		$entries[$index]['settledAt'] = $this->dates->nowAsMoment();
 
