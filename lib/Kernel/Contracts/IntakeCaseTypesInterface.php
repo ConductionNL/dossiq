@@ -61,4 +61,13 @@ interface IntakeCaseTypesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function jointFilings(): array;
+
+	/**
+	 * The current case types that take a report filed without an account, as portaliq offers them to an author.
+	 *
+	 * @return array<int, array{id: string, label: string, register: string, schema: string}>
+	 *
+	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function reportable(): array;
 }//end interface

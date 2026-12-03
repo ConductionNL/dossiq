@@ -1313,6 +1313,24 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
 
 	/**
+	 * The citizen contribution offers the report case types the catalogue names, as portaliq's report block picks them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function testTheCitizenContributionOffersTheReportCaseTypes(): void {
+		$offered = [['id' => 'ct-melding', 'label' => 'Melding van een vermoeden van een misstand', 'register' => 'dossiq', 'schema' => 'caseType']];
+		$caseTypes = $this->createMock(IntakeCaseTypes::class);
+		$caseTypes->method('reportable')->willReturn($offered);
+		$provider = new PortalContributionProvider(caseTypes: $caseTypes);
+
+		$this->assertSame(expected: $offered, actual: $provider->getContribution(['audience' => 'citizen'])['reportCaseTypes']);
+		$this->assertSame(expected: $offered, actual: $provider->getContribution(['audience' => 'business'])['reportCaseTypes']);
+		$this->assertArrayNotHasKey(key: 'reportCaseTypes', array: $provider->getContribution(['audience' => 'supplier']));
+	}//end testTheCitizenContributionOffersTheReportCaseTypes()
+
+	/**
 	 * Every inbox names its fields, each name is a property of its schema, and
 	 * a projected collection projects it: portaliq projects before it maps, so
 	 * a name left out of `fields` would arrive empty.

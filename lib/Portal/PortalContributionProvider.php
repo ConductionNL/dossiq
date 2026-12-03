@@ -972,6 +972,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// e-mail. A change rule would add a generic "is bijgewerkt"
 			// notice for the same publish.
 			'notifications' => [self::RULE_WOO_REQUEST_PUBLISHED],
+			// The case types that take a report filed without an account:
+			// portaliq offers them when an author places a report block
+			// (REQ-RWA-CT-003). Configuration only; the intake checks the
+			// declaration again when a report arrives.
+			'reportCaseTypes' => ($this->caseTypes?->reportable() ?? []),
 		];
 	}//end citizenContribution()
 

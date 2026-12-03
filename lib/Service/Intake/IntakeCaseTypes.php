@@ -91,6 +91,13 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	private array $resolved = [];
 
 	/**
+	 * The case type catalogue this request already read, or null.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private ?array $catalogue = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Reads the setting and reaches OpenRegister.
@@ -171,7 +178,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 			return [];
 		}
 
-		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
+		$rows = $this->catalogue(source: $source);
 
 		$byIdentifier = [];
 		foreach ($rows as $row) {
@@ -289,10 +296,89 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 			return [];
 		}
 
-		$rows = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
+		$rows = $this->catalogue(source: $source);
 
 		return (new JointFilingDeclarations())->filings(rows: $rows);
 	}//end jointFilings()
+
+	/**
+	 * The current case types that take a report filed without an account, as portaliq offers them to an author.
+	 *
+	 * A case type takes one when its `portalReportDeclaration` names a
+	 * custodian group (the check the intake makes, {@see PortalReportCase::declares()}).
+	 * Of the versions sharing an identifier only the current one is offered,
+	 * with the register and schema it lives in, so a report block placed on it
+	 * reads the declaration from the same place the intake does.
+	 *
+	 * @return array<int, array{id: string, label: string, register: string, schema: string}>
+	 *
+	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function reportable(): array {
+		$source = $this->configuredSource(schemaKey: 'case_type_schema');
+		if ($source === null) {
+			return [];
+		}
+
+		$byIdentifier = [];
+		foreach ($this->catalogue(source: $source) as $row) {
+			if (is_array($row) === true && $this->declaresReport(row: $row) === true) {
+				$byIdentifier[trim((string)($row['identifier'] ?? ($row['id'] ?? '')))][] = $row;
+			}
+		}
+
+		$offered = [];
+		foreach ($byIdentifier as $versions) {
+			$row = $this->currentVersion(rows: $versions);
+			$id  = trim((string)($row['id'] ?? ($row['@self']['id'] ?? '')));
+			if ($id === '') {
+				continue;
+			}
+
+			$label = trim((string)($row['title'] ?? ''));
+			if ($label === '') {
+				$label = $id;
+			}
+
+			$offered[] = [
+				'id' => $id,
+				'label' => $label,
+				'register' => (string)$source[1],
+				'schema' => (string)$source[2],
+			];
+		}
+
+		return $offered;
+	}//end reportable()
+
+	/**
+	 * Whether a case type row declares that it takes reports: a declaration that names a custodian group.
+	 *
+	 * @param array<string, mixed> $row The case type row.
+	 *
+	 * @return bool
+	 */
+	private function declaresReport(array $row): bool {
+		$declaration = ($row[PortalReportCase::DECLARATION] ?? null);
+
+		return is_array($declaration) === true && trim((string)($declaration['custodianGroup'] ?? '')) !== '';
+	}//end declaresReport()
+
+	/**
+	 * Every case type row, read once per request: the citizen manifest asks for the startable ones, the joint filings and
+	 * the report case types, and each would otherwise read the whole catalogue again.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $source The object service, register and case type schema.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function catalogue(array $source): array {
+		if ($this->catalogue === null) {
+			$this->catalogue = $this->caseTypeRows(source: $source, filters: ['_limit' => self::CATALOGUE]);
+		}
+
+		return $this->catalogue;
+	}//end catalogue()
 
 	/**
 	 * Case type rows matching the filters, read across the register.
