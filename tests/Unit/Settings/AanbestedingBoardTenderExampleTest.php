@@ -200,6 +200,6 @@ class AanbestedingBoardTenderExampleTest extends TestCase {
 			$this->assertNotSame(expected: '', actual: $person['participant']);
 		}
 
-		$this->assertContains(needle: 'side-social-people', haystack: $caseType['caseType']['sideCards']);
+		$this->assertContains(needle: 'side-social-people', haystack: $caseType['caseType'][0]['sideCards']);
 	}//end testTheBoardsPeopleAreOnTheTender()
 }//end class

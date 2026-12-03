@@ -70,7 +70,9 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	public const UNRESOLVED = TermCaseTypeResolver::UNRESOLVED;
 
 	/**
-	 * Old report key => its generic name. Both are sent for one release.
+	 * Old report key => its generic name. A report goes out under the generic
+	 * name only; the old keys were sent beside it for one release
+	 * (ui-facing-names-are-generic 7).
 	 *
 	 * @var array<string, string>
 	 */
@@ -187,10 +189,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		);
 
 		return [
-			// `periode` is the old name of `period`, kept for one release for
-			// readers of the old report.
 			'period' => $period,
-			'periode' => $period,
 			'department' => $department,
 			'from' => $bounds['from'],
 			'until' => $bounds['until'],
@@ -428,7 +427,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		$perType = [];
 		foreach ($byType as $type => $b) {
 			$perType[$type] = $this->reducedType(b: $b);
-			$perType[$type] += self::genericKeys(row: $perType[$type]);
+			$perType[$type] = self::genericKeys(row: $perType[$type]);
 		}
 
 		return $perType;
@@ -473,7 +472,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 */
 	public function generateDwangsomAuditReport(int $year): array {
 		$statement = $this->statements->forYear(year: $year);
-		$statement['rows'] = array_map(static fn (array $row): array => $row + self::genericKeys(row: $row), $statement['rows']);
+		$statement['rows'] = array_map(static fn (array $row): array => self::genericKeys(row: $row), $statement['rows']);
 
 		return $statement;
 	}//end generateDwangsomAuditReport()
@@ -496,7 +495,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 		$totals = $this->figures->tally(rows: $rows, filters: $filters);
 		$kpi = $this->kpiFigures(totals: $totals);
 
-		return $kpi + self::genericKeys(row: $kpi) + $this->dashboardFigures(
+		return self::genericKeys(row: $kpi) + $this->dashboardFigures(
 			rows: $rows,
 			today: $today,
 			window: $this->figures->window(today: $today, from: $from, until: $until)
@@ -550,23 +549,18 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	}//end dashboardFigures()
 
 	/**
-	 * The generic names of a row's procedure-named keys, with their values.
-	 *
-	 * A report carries both names for one release, so a cached client or an
-	 * external report reader that still reads the old key keeps working.
+	 * The row with each procedure-named key renamed to its generic name, in place.
 	 *
 	 * @param array<string, mixed> $row A report row or summary.
 	 *
-	 * @return array<string, mixed> The generic keys present in the row's old keys.
+	 * @return array<string, mixed> The row under its generic keys.
 	 *
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
 	public static function genericKeys(array $row): array {
 		$generic = [];
-		foreach (self::GENERIC_KEYS as $old => $new) {
-			if (array_key_exists($old, $row) === true) {
-				$generic[$new] = $row[$old];
-			}
+		foreach ($row as $key => $value) {
+			$generic[(self::GENERIC_KEYS[$key] ?? $key)] = $value;
 		}
 
 		return $generic;

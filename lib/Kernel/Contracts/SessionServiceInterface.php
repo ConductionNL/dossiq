@@ -85,7 +85,7 @@ interface SessionServiceInterface {
 	 * @throws \InvalidArgumentException When the minutes the session needs are missing.
 	 * @throws \RuntimeException When the session cannot be read or written.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	public function addMinutes(string $sessionId, array $payload): array;
 }//end interface

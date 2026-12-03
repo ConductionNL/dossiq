@@ -42,7 +42,7 @@ use OCP\IUserSession;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 class GrantRecoveryController extends Controller {
 
@@ -68,7 +68,7 @@ class GrantRecoveryController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	#[NoAdminRequired]
 	public function impose(string $recoveryId): JSONResponse {

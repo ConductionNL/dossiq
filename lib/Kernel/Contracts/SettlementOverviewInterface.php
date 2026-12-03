@@ -63,7 +63,7 @@ interface SettlementOverviewInterface {
 	 *
 	 * @return array{empty: bool, executions: list<array<string, mixed>>, granting?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	public function chainForCase(string $caseId): array;
 
@@ -79,7 +79,7 @@ interface SettlementOverviewInterface {
 	 *
 	 * @return array{empty: bool, interimReports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, evidence: list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function accountabilityForCase(string $caseId): array;
 }//end interface

@@ -68,7 +68,7 @@ const PILL_TONES = ['success', 'warning', 'error', 'neutral']
  *
  * @return {string} The endpoint's name.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function sourceOf(row) {
 	return typeof row?.source === 'string' && SOURCE_NAME.test(row.source) ? row.source : ''
@@ -81,7 +81,7 @@ function sourceOf(row) {
  *
  * @return {Array<string>} The endpoint names.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 export function rowSourcesOf(declared) {
 	if (!Array.isArray(declared)) {
@@ -99,7 +99,7 @@ export function rowSourcesOf(declared) {
  *
  * @return {string} The path.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 export function rowSourcePathOf(source, caseId) {
 	return '/apps/dossiq/api/cases/' + encodeURIComponent(caseId) + '/' + source
@@ -123,8 +123,25 @@ function euro(amount, language = getLanguage()) {
 }
 
 /**
+ * The calendar day a number of days after a date ("2026-12-31" + 91 is "2027-04-01").
+ *
+ * @param {string} value An ISO date or date-time; its day counts.
+ * @param {number} days The days to add.
+ *
+ * @return {string} The day, as YYYY-MM-DD.
+ *
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
+ */
+function dayAfter(value, days) {
+	const [year, month, day] = value.slice(0, 10).split('-').map(Number)
+	return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
+}
+
+/**
  * One placeholder's text: the value at its dot path, through the row's
- * `maps` (a value to a label) and its format (`currency`, `date`).
+ * `maps` (a value to a label) and its format (`currency`, `date`, or
+ * `date+<n>d` / `date+<n>w` for the day n days or weeks later, a deadline a
+ * case type counts from a date it holds).
  *
  * @param {string} path The dot path; `@case.` reads the case.
  * @param {string} format The format, or ''.
@@ -139,6 +156,10 @@ function placeholderText(path, format, context, maps) {
 		return ''
 	}
 	const mapped = maps?.[path]?.[value]
+	// A value mapped to false has no text, so a template list moves on to its next entry.
+	if (mapped === false) {
+		return ''
+	}
 	if (mapped !== undefined) {
 		return labelIn(mapped)
 	}
@@ -147,6 +168,10 @@ function placeholderText(path, format, context, maps) {
 	}
 	if (format === 'date' && typeof value === 'string' && ISO_DATE.test(value)) {
 		return formatDate(value)
+	}
+	const offset = /^date\+(\d+)([dw])$/.exec(format)
+	if (offset !== null && typeof value === 'string' && ISO_DATE.test(value)) {
+		return formatDate(dayAfter(value, Number(offset[1]) * (offset[2] === 'w' ? 7 : 1)))
 	}
 	if (format === 'short' && typeof value === 'string' && value.length > 9) {
 		return value.slice(0, 4) + '…' + value.slice(-4)
@@ -168,7 +193,7 @@ function placeholderText(path, format, context, maps) {
  *
  * @return {string} The value.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function sourcedValue(row, caseObject, answer) {
 	if (!answer || typeof answer !== 'object') {
@@ -187,13 +212,13 @@ function sourcedValue(row, caseObject, answer) {
  *
  * @return {string} The text, or '' when none fills.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function templatedText(template, context, maps) {
 	const templates = template === undefined ? [] : [].concat(template)
 	for (const candidate of templates) {
 		let complete = true
-		const text = labelIn(candidate).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
+		const text = labelIn(candidate).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+(?:\+\d+[dw])?))?\}/g, (whole, path, format) => {
 			const filled = placeholderText(path, format || '', context, maps)
 			complete = complete && filled !== ''
 			return filled
@@ -220,7 +245,7 @@ function templatedText(template, context, maps) {
  *
  * @return {object|null} `{ title, columns, rows, subs, tones, empty, state }`, or null when the section has no table.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 export function tableOf(table, caseObject, sources = {}) {
 	const source = sourceOf(table)
@@ -257,7 +282,7 @@ export function tableOf(table, caseObject, sources = {}) {
  *
  * @return {string} `success`, `warning`, `error` or `neutral`, or ''.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function pillTone(pill, entry) {
 	if (!pill || typeof pill.field !== 'string') {

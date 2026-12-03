@@ -1,0 +1,89 @@
+{
+ "_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix: a tender's award criteria with their weights (dossiq-procurement-tender-management awardCriteria), one record each, so the evaluation matrix can draw one column per criterion and the evaluators score by the same keys. In the register rather than the aanbesteding package because the package installer ships no schemas yet.",
+ "components": {
+  "registers": {
+   "dossiq": {
+    "schemas": [
+     "awardCriterion"
+    ]
+   }
+  },
+  "schemas": {
+   "awardCriterion": {
+    "slug": "awardCriterion",
+    "icon": "FormatListNumbered",
+    "version": "1.0.0",
+    "searchable": false,
+    "title": "Award criterion",
+    "description": "One award criterion of a tender with its weight (REQ-TND awardCriteria): the evaluation scores each bid per criterion by its key, and the evaluation matrix draws one column per criterion in this order. Data, not code: a tender names its own criteria.",
+    "x-schema-org": "schema:Rating",
+    "type": "object",
+    "required": [
+     "tender",
+     "key",
+     "label",
+     "weight"
+    ],
+    "authorization": {
+     "read": [
+      "dossiq-medewerkers",
+      "dossiq-background-service"
+     ],
+     "create": [
+      "dossiq-medewerkers",
+      "dossiq-background-service"
+     ],
+     "update": [
+      "dossiq-medewerkers",
+      "dossiq-background-service"
+     ],
+     "delete": [
+      "dossiq-medewerkers",
+      "dossiq-background-service"
+     ]
+    },
+    "configuration": {
+     "objectNameField": "label"
+    },
+    "properties": {
+     "tender": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Tender",
+      "description": "The tender case the criterion belongs to.",
+      "facetable": true
+     },
+     "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "The key an evaluation's criterionScores uses for this criterion, such as prijs.",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+     },
+     "label": {
+      "type": "string",
+      "title": "Name",
+      "description": "The criterion as the tender documents name it, such as Plan van aanpak."
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight",
+      "description": "The criterion's share of the total, as a fraction (0.4 for 40 percent).",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "order": {
+      "type": "integer",
+      "title": "Order",
+      "description": "The criterion's place in the evaluation matrix, lowest first.",
+      "default": 0
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "What the evaluators weigh under this criterion."
+     }
+    }
+   }
+  }
+ }
+}

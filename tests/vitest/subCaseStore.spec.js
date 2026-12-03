@@ -156,6 +156,13 @@ describe('deelzaak store', () => {
 			expect(store.getSubCaseCount('p1')).toBe(2)
 			expect(store.getSubCaseCount('p2')).toBe(5)
 		})
+
+		it('stores 0 for an asked case the answer leaves out, so it is not asked again', async () => {
+			apiFetchSubCaseCounts.mockResolvedValueOnce({ p1: 2 })
+			await store.fetchSubCaseCounts(['p1', 'p2'])
+
+			expect(store.subCaseCounts).toEqual({ p1: 2, p2: 0 })
+		})
 	})
 
 	describe('validateSubCase', () => {
