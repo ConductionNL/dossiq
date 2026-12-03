@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+ * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * OpenRegister reads and writes of a case-record import.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+ * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
  */
 class RecordImportStore {
 
@@ -75,7 +75,7 @@ class RecordImportStore {
 	 *
 	 * @return array<int, array<string, mixed>>|null The records.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function sources(object $objectService, array $import): ?array {
 		try {
@@ -104,7 +104,7 @@ class RecordImportStore {
 	 *
 	 * @return string The case uuid, or '' when it was not written.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function writeCase(object $objectService, array $mapped, ?CaseCreationAnnouncer $announcer = null): string {
 		$register = (string)$this->settingsService->getConfigValue('register');
@@ -151,7 +151,7 @@ class RecordImportStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
 	 */
 	private function announce(object $objectService, mixed $saved, ?CaseCreationAnnouncer $announcer): void {
 		if ($announcer === null) {
@@ -218,7 +218,7 @@ class RecordImportStore {
 	 *
 	 * @return bool True when the source kept the stamp.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function stamp(object $objectService, array $import, string $sourceId, string $caseId): bool {
 		$caseField = (string)($import['stamp']['caseId'] ?? '');
@@ -264,7 +264,7 @@ class RecordImportStore {
 	 *         could not be read, which is not the same as none: importing over an
 	 *         unread list would write a half-finished case a second time.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function casesBySource(object $objectService, array $caseType, array $import): ?array {
 		$matchField = (string)($import['matchField'] ?? '');
@@ -315,7 +315,7 @@ class RecordImportStore {
 	 *
 	 * @return array<string, mixed>|null The case type.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function caseType(object $objectService, string $caseType): ?array {
 		$register = (string)$this->settingsService->getConfigValue('register');
@@ -409,7 +409,7 @@ class RecordImportStore {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function listAll(object $objectService, string $register, string $schema, array $filters): array {
 		$collected = ['rows' => [], 'seen' => []];
@@ -463,7 +463,7 @@ class RecordImportStore {
 	 *
 	 * @return string The uuid, or ''.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['@self']['id'] ?? ($row['uuid'] ?? '')));
