@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Portal\PortalCaseDocuments;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -92,26 +93,91 @@ class VoorbeeldzakenCaseHistoryTest extends TestCase {
 			}
 
 			$this->assertNotSame(expected: '', actual: trim($data['message']));
-			$this->assertMatchesRegularExpression(pattern: '/^\{\{datetime:-\d+ \d\d:\d\d\}\}$/', string: $data['at']);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{datetime:(-\d+|0) \d\d:\d\d\}\}$/', string: $data['at']);
 		}
 	}//end testTheCaseHasFourPublicEntriesOfDeclaredKinds()
 
 	/**
-	 * The acknowledgement letter is linked to the case, has its file, and passes the portal's own publication rule.
+	 * The case stands on day 28 of 42, as the board draws it: received four weeks ago, extended once by two weeks today.
 	 *
 	 * @return void
 	 */
-	public function testTheAcknowledgementLetterIsAPublishedDocumentOfTheCase(): void {
+	public function testTheCaseIsOnDayTwentyEightOfFortyTwoAfterOneExtension(): void {
+		$case = [];
+		foreach ($this->set()['objects'] as $object) {
+			if ($object['key'] === 'mvz-woo-servicepunt') {
+				$case = $object['data'];
+			}
+		}
+
+		$this->assertSame(expected: '{{date:-28}}', actual: $case['startDate']);
+		$this->assertSame(expected: 1, actual: $case['extensionCount']);
+
+		$extensions = array_values(
+			array_filter(
+				$this->entries(),
+				static fn (array $row): bool => $row['data']['kind'] === 'termijngebeurtenis'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $extensions);
+		$this->assertSame(expected: 'verleng', actual: $extensions[0]['data']['fields']['event']);
+		$this->assertSame(expected: '{{date:14}}', actual: $extensions[0]['data']['fields']['dueAt']);
+
+		// The statutory term carries the new end, so the case's deadline follows it once the change saves the case.
+		$terms = array_values(
+			array_filter(
+				$this->set()['objects'],
+				static fn (array $object): bool => $object['schema'] === 'deadlineInstance' && $object['data']['case'] === self::CASE_REF
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $terms);
+		$term = $terms[0]['data'];
+		$this->assertSame(expected: ['statutory', '{{date:14}}', 1], actual: [$term['kind'], $term['endDateCurrent'], $term['countExtensions']]);
+
+		$saves = array_values(
+			array_filter(
+				$this->set()['changes'],
+				static fn (array $change): bool => $change['object'] === 'mvz-woo-servicepunt'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $saves);
+		$this->assertSame(expected: '{{date:14}}', actual: $saves[0]['set']['plannedEndDate']);
+		$journal = json_decode($saves[0]['set']['activity'], true);
+		$this->assertSame(expected: 'extend', actual: $journal[0]['type']);
+	}//end testTheCaseIsOnDayTwentyEightOfFortyTwoAfterOneExtension()
+
+	/**
+	 * The two letters the board lists.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function letters(): array {
+		return [
+			'acknowledgement' => ['mvz-servicepunt-doc-ontvangstbevestiging', 'mvz-servicepunt-zio-ontvangstbevestiging'],
+			'extension'       => ['mvz-servicepunt-doc-verlenging', 'mvz-servicepunt-zio-verlenging'],
+		];
+	}//end letters()
+
+	/**
+	 * Each letter is linked to the case, has its file, and passes the portal's own publication rule.
+	 *
+	 * @param string $documentKey The informatieobject's key.
+	 * @param string $joinKey     The zaakinformatieobject's key.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('letters')]
+	public function testEachLetterIsAPublishedDocumentOfTheCase(string $documentKey, string $joinKey): void {
 		$objects = [];
 		foreach ($this->set()['objects'] as $object) {
 			$objects[$object['key']] = $object;
 		}
 
-		$document = $objects['mvz-servicepunt-doc-ontvangstbevestiging'];
-		$join     = $objects['mvz-servicepunt-zio-ontvangstbevestiging'];
+		$document = $objects[$documentKey];
+		$join     = $objects[$joinKey];
 		$this->assertSame(expected: 'informatieobject', actual: $document['schema']);
 		$this->assertSame(expected: self::CASE_REF, actual: $join['data']['case']);
-		$this->assertSame(expected: '{{object:mvz-servicepunt-doc-ontvangstbevestiging.id}}', actual: $join['data']['informatieobject']);
+		$this->assertSame(expected: '{{object:'.$documentKey.'.id}}', actual: $join['data']['informatieobject']);
 		$this->assertFileExists(filename: self::DIR.'/'.$document['files'][0]['path']);
 
 		$documents = new PortalCaseDocuments(
@@ -124,13 +190,13 @@ class VoorbeeldzakenCaseHistoryTest extends TestCase {
 		$changes = array_values(
 			array_filter(
 				($this->set()['changes'] ?? []),
-				static fn (array $change): bool => $change['object'] === 'mvz-servicepunt-doc-ontvangstbevestiging'
+				static fn (array $change): bool => $change['object'] === $documentKey
 			)
 		);
 		$this->assertCount(expectedCount: 1, haystack: $changes);
 		$this->assertSame(
-			expected: ['fileId' => '{{file:mvz-servicepunt-doc-ontvangstbevestiging.0}}'],
+			expected: ['fileId' => '{{file:'.$documentKey.'.0}}'],
 			actual: $changes[0]['set']
 		);
-	}//end testTheAcknowledgementLetterIsAPublishedDocumentOfTheCase()
+	}//end testEachLetterIsAPublishedDocumentOfTheCase()
 }//end class
