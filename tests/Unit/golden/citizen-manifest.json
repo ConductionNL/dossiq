@@ -794,7 +794,8 @@
                     "state",
                     "requestedAt",
                     "kind",
-                    "actionLabel"
+                    "actionLabel",
+                    "amountDue"
                 ],
                 "titleFields": [
                     "summary"
@@ -1280,14 +1281,16 @@
                     "state",
                     "requestedAt",
                     "kind",
-                    "actionLabel"
+                    "actionLabel",
+                    "amountDue"
                 ],
                 "titleFields": [
                     "summary"
                 ],
                 "subtitleFields": [
                     "caseTitle",
-                    "caseIdentifier"
+                    "caseIdentifier",
+                    "amountDue"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -1322,6 +1325,10 @@
                     "caseIdentifier": {
                         "label": "Zaak",
                         "template": "zaak {value}"
+                    },
+                    "amountDue": {
+                        "label": "Te betalen",
+                        "format": "eur"
                     }
                 }
             }
@@ -2418,7 +2425,8 @@
                     "state",
                     "requestedAt",
                     "kind",
-                    "actionLabel"
+                    "actionLabel",
+                    "amountDue"
                 ],
                 "titleFields": [
                     "summary"
@@ -2904,14 +2912,16 @@
                     "state",
                     "requestedAt",
                     "kind",
-                    "actionLabel"
+                    "actionLabel",
+                    "amountDue"
                 ],
                 "titleFields": [
                     "summary"
                 ],
                 "subtitleFields": [
                     "caseTitle",
-                    "caseIdentifier"
+                    "caseIdentifier",
+                    "amountDue"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -2946,6 +2956,10 @@
                     "caseIdentifier": {
                         "label": "Zaak",
                         "template": "zaak {value}"
+                    },
+                    "amountDue": {
+                        "label": "Te betalen",
+                        "format": "eur"
                     }
                 }
             }
@@ -3977,7 +3991,8 @@
                     "state",
                     "requestedAt",
                     "kind",
-                    "actionLabel"
+                    "actionLabel",
+                    "amountDue"
                 ],
                 "titleFields": [
                     "summary"
@@ -4463,14 +4478,16 @@
                     "state",
                     "requestedAt",
                     "kind",
-                    "actionLabel"
+                    "actionLabel",
+                    "amountDue"
                 ],
                 "titleFields": [
                     "summary"
                 ],
                 "subtitleFields": [
                     "caseTitle",
-                    "caseIdentifier"
+                    "caseIdentifier",
+                    "amountDue"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -4505,6 +4522,10 @@
                     "caseIdentifier": {
                         "label": "Zaak",
                         "template": "zaak {value}"
+                    },
+                    "amountDue": {
+                        "label": "Te betalen",
+                        "format": "eur"
                     }
                 }
             }
