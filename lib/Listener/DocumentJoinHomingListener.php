@@ -133,7 +133,7 @@ class DocumentJoinHomingListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-document-is-homed-when-it-gains-its-file/specs/document-projection/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-a-document-is-homed-when-it-gains-its-file/specs/document-projection/spec.md
 	 */
 	private function homeRecordWithNewFile(ObjectUpdatedEvent $event, array $payload): void {
 		$fileId = (int)($payload['fileId'] ?? 0);
