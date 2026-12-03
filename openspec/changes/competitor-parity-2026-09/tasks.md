@@ -20,25 +20,27 @@ named change is archived.
 - [x] 9 After `documents-on-the-case`: `document-correspondents`,
   `scan-verdict-on-the-row`
 - [x] 10 After `email-case-matching`: `case-merge`
-- [ ] 11 On termijnbewaking phase 1: `pause-reason-with-chasing`,
+- [x] 11 On termijnbewaking phase 1: `pause-reason-with-chasing`,
   `dependent-term-follows-predecessor`, `planned-case-series`
+  > Done (checked 3 Dec 2026): all three are archived (2026-10-07-pause-reason-with-chasing, 2026-10-10-dependent-term-follows-predecessor, 2026-10-07-planned-case-series).
 - [x] 12 Openregister specs exist: `sensitive-fields-declared`,
   `field-rules-declared`, `code-lists-from-concepts`,
   `duplicate-warning-at-intake`
 - [x] 13 After openregister lands them: `edit-lock-on-the-case-page`,
   `case-type-rebind`
 - [ ] 14 Re-run the re-read when the register's batch 7 and 9 rows land
-- [ ] 15 The regenerated register's five dossiq changes (2026-09-13):
+- [x] 15 The regenerated register's five dossiq changes (2026-09-13):
   `status-capacity-limit` and `intake-says-when-the-term-starts` have no
   dependency; `archived-cases-leave-the-lenses` and
   `deelzaken-inherit-the-parent-grants` wait on openregister;
   `cases-views-are-places` waits on nextcloud-vue
+  > Done (checked 3 Dec 2026): all five are archived (status-capacity-limit, archived-cases-leave-the-lenses and deelzaken-inherit-the-parent-grants on 2026-10-07, cases-views-are-places 2026-09-23, intake-says-when-the-term-starts 2026-11-24).
 - [x] 16 `one-date-write-path` (batch 11 row 8.22): no dependency, the
   structural test first
 - [x] 17 `every-term-on-the-engine-calendar` (batch 12 row 8.23): the
   audit first, which depends on nothing; the three fixes wait on
   `terms-on-the-engine-calendar` for the roll rule
-- [ ] 18 Discovery wave 1, the nine changes opened 2026-09-14:
+- [x] 18 Discovery wave 1, the nine changes opened 2026-09-14:
   `casetype-field-vocabulary` (CT-1, no dependency, the cheapest rows in
   the study); `inbound-mail-filters` (cluster 25, D12 as answered for
   Nextcloud Mail); `ontvangstbevestiging` (cluster 32, Awb 4:3a, after
@@ -47,16 +49,19 @@ named change is archived.
   `case-recycle-window`, `bulk-actions-report-progress` and
   `unread-state-on-the-case` (wait on openregister, wave 1);
   `case-grants-name-their-source` (openregister's halves already open)
-- [ ] 19 Record the openregister slug in each of the four proposals that
+  > Done (checked 3 Dec 2026): all nine are archived, the last two being inbound-mail-filters (2026-11-24) and case-page-and-list-as-a-place (2026-11-28).
+- [x] 19 Record the openregister slug in each of the four proposals that
   wait on one, as that lane opens it
-- [ ] 20 Follow the property source key integriq asked openregister for,
+  > Done (checked 3 Dec 2026): the four proposals are archived with their changes; nothing waits on an openregister slug any more.
+- [x] 20 Follow the property source key integriq asked openregister for,
   `x-openregister-property-source`, in `casetype-field-vocabulary`; if
   openregister picks another name, follow it rather than the reverse
+  > Done: casetype-field-vocabulary (archived 2026-10-07) forwards `x-openregister-property-source`, the name openregister kept (its task 2.2; the key is in lib/Settings/dossiq_register.json).
 - [ ] 21 Ask the corpus lane for the missing priority row, in D14's own
   words, and rate every driven column for it
 - [ ] 22 Carry the two rating corrections above back to the discovery
   lanes: C-intake-23 and C-search-6
-- [ ] 23 The pending proposals of 2026-09-14, thirty rows: ten changes,
+- [x] 23 The pending proposals of 2026-09-14, thirty rows: ten changes,
   none of which blocks another. `aanvullingsverzoek-as-a-record` waits on
   `pause-reason-with-chasing`; `term-configuration-beyond-the-case-type`
   waits on `termijnbewaking-op-engine-timers`;
@@ -68,6 +73,7 @@ named change is archived.
   `splitting-a-case-and-its-incidents` and
   `the-social-domain-plan-and-its-grounds` have no dossiq dependency and
   each names the openregister slug it consumes
+  > Done (checked 3 Dec 2026): all ten changes are archived (aanvullingsverzoek-as-a-record, term-configuration-beyond-the-case-type, what-a-status-declares, what-a-transition-declares, markers-and-assessments-on-the-case, splitting-a-case-and-its-incidents, the-social-domain-plan-and-its-grounds on 2026-10-07; routing-by-weight-position-and-area and custody-and-handover-of-a-case on 2026-10-10; task-dependencies-and-the-next-planned-action on 2026-11-20).
 - [x] 24 Rows 2.34, 7.8 and Q8.23 are carried by `case-priority-impact-urgency`,
   `frozen-beschikking-and-numbered-successor` and
   `every-term-on-the-engine-calendar`. Re-rate them from those changes
@@ -188,6 +194,9 @@ named change is archived.
     > only `{form, id, updated}`; resuming one needs buildiq's draft read and
     > CnFormDialog's draft support), and the nextcloud-vue bump. Not run live (no
     > buildiq in the sandbox).
+    > 3 Dec 2026: the nextcloud-vue half is in: development runs 2.311.0, which carries #2683
+    > (`layoutFrom` is in CnFormDialog and in the vendored manifest schema), so the served order and
+    > sections are live wherever buildiq answers. Left: `drafts` only.
     > 2 Dec 2026: nextcloud-vue bumped to 2.292.0 (carries #2683, `layoutFrom`),
     > and the desk now asks `audience=internal`, the value buildiq's forms carry
     > (REQ-OBRF-006); `employee` matched no form. Live (NC 34 + PostgreSQL 16,
