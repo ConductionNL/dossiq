@@ -725,6 +725,16 @@
                     "singular": "vergunning",
                     "plural": "vergunningen"
                 },
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "kenteken",
+                        "adres",
+                        "bezoekersurenOver",
+                        "validFrom",
+                        "validUntil"
+                    ]
+                },
                 "defaultFilters": {
                     "status": "active"
                 },
@@ -1899,6 +1909,27 @@
                     {
                         "type": "action",
                         "action": "startWooVerzoekAlgemeen"
+                    }
+                ]
+            },
+            {
+                "id": "mijnVergunning",
+                "label": "Uw vergunning",
+                "group": "Mijn zaken en verzoeken",
+                "menu": false,
+                "record": {
+                    "collection": "mijnVergunningen",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "mijnVergunningen",
+                        "label": "Gegevens",
+                        "timeline": false
                     }
                 ]
             }
@@ -2256,6 +2287,16 @@
                     "singular": "vergunning",
                     "plural": "vergunningen"
                 },
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "kenteken",
+                        "adres",
+                        "bezoekersurenOver",
+                        "validFrom",
+                        "validUntil"
+                    ]
+                },
                 "defaultFilters": {
                     "status": "active"
                 },
@@ -3432,6 +3473,27 @@
                         "action": "startWooVerzoekAlgemeen"
                     }
                 ]
+            },
+            {
+                "id": "mijnVergunning",
+                "label": "Uw vergunning",
+                "group": "Mijn zaken en verzoeken",
+                "menu": false,
+                "record": {
+                    "collection": "mijnVergunningen",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "mijnVergunningen",
+                        "label": "Gegevens",
+                        "timeline": false
+                    }
+                ]
             }
         ],
         "notifications": [
@@ -3786,6 +3848,16 @@
                 "countLabel": {
                     "singular": "vergunning",
                     "plural": "vergunningen"
+                },
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "kenteken",
+                        "adres",
+                        "bezoekersurenOver",
+                        "validFrom",
+                        "validUntil"
+                    ]
                 },
                 "defaultFilters": {
                     "status": "active"
@@ -4961,6 +5033,27 @@
                     {
                         "type": "action",
                         "action": "startWooVerzoekAlgemeen"
+                    }
+                ]
+            },
+            {
+                "id": "mijnVergunning",
+                "label": "Uw vergunning",
+                "group": "Uw bedrijf",
+                "menu": false,
+                "record": {
+                    "collection": "mijnVergunningen",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "mijnVergunningen",
+                        "label": "Gegevens",
+                        "timeline": false
                     }
                 ]
             }

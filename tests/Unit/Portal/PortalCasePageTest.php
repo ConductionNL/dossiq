@@ -201,7 +201,7 @@ class PortalCasePageTest extends TestCase {
 		$pages = $this->pagesById(audience: $audience);
 
 		$this->assertSame(
-			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'],
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
 			actual: array_keys($pages)
 		);
 		$this->assertSame('Berichten', $pages['berichten']['label']);
