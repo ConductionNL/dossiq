@@ -55,8 +55,8 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 	 */
 	private function service(?object $consumerMapper): ZgwService {
 		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
-		$logger  = $this->createMock(LoggerInterface::class);
-		$credentials = $this->createMock(ApiCredentialResolver::class);
+		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$credentials = $this->createMock(originalClassName: ApiCredentialResolver::class);
 		\Closure::bind(
 			static function () use ($service, $consumerMapper, $logger, $credentials): void {
 				$service->logger = $logger;
