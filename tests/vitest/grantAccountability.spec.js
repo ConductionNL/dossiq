@@ -142,9 +142,11 @@ describe('the accountability of a grant case', () => {
 		expect(overview.indexOf('case-grant-interim-reports')).toBe(settlement + 1)
 		expect(overview.indexOf('case-grant-recovery')).toBe(settlement + 2)
 		expect(overview.indexOf('case-grant-evidence')).toBe(settlement + 3)
-		// DqGrant: one Verantwoording en vaststelling block on the overview (the
-		// section, then the evidence), the reports themselves on "Rapportages".
-		expect(grant.overviewCards.slice(0, 2)).toEqual(['case-overview-sections', 'case-grant-evidence'])
+		// DqGrant: one Verantwoording en vaststelling card on the overview, the
+		// evidence table inside the section (caseOverviewSectionTable.spec.js),
+		// the reports themselves on "Rapportages".
+		expect(grant.overviewCards).not.toContain('case-grant-evidence')
+		expect(grant.overviewSections.find((section) => section.id === 'verantwoording').table.path).toBe('evidence')
 		expect(reportsTab.widgetIds).toEqual(['case-grant-interim-reports', 'case-settlement', 'case-grant-recovery'])
 		expect(reportsTab.label).toBe('Reports')
 		expect(reportsTab.countFrom).toEqual({ endpoint: '/apps/dossiq/api/cases/@objectId/grant-accountability', field: 'interimReports' })
