@@ -5944,7 +5944,7 @@
 						"id": "case-tender-material-change",
 						"type": "banner",
 						"title": "Material change after publication",
-						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender; Proceed without corrigendum records the required reason and the change it is for on the notice (materialChangeWaiverReason, materialChangeWaivedSummary), and the notice shows while the newest flagging notice's materialChangeOpen is true, so it stays quiet for the waived change and comes back on a further one. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
@@ -5953,8 +5953,10 @@
 						"content": {
 							"variant": "warning",
 							"icon": "AlertOutline",
-							"lead": "Material change: {subject.materialChangeSummary}",
-							"text": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
+							"layout": "attention",
+							"stacked": true,
+							"title": "Material change: {subject.materialChangeSummary}",
+							"reason": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
 							"visibleWhen": {
 								"source": {
 									"register": "dossiq",
@@ -5968,9 +5970,9 @@
 										"publishedAt": "desc"
 									}
 								},
-								"field": "@total",
-								"op": "gt",
-								"value": 0
+								"field": "materialChangeOpen",
+								"op": "eq",
+								"value": true
 							},
 							"actions": [
 								{
@@ -5990,6 +5992,38 @@
 											"noticeType": "rectificatie",
 											"targetPlatform": "@subject.targetPlatform",
 											"state": "draft"
+										}
+									}
+								},
+								{
+									"label": "Proceed without corrigendum (reason required)",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"props": {
+										"objectId": "@subject.id",
+										"config": {
+											"title": "Proceed without a corrigendum",
+											"subtitle": "Record why this change needs no corrigendum. The notice stays quiet for this change; a further change raises it again.",
+											"source": {
+												"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId"
+											},
+											"reason": {
+												"label": "Reason",
+												"required": true,
+												"field": "materialChangeWaiverReason",
+												"rows": 3
+											},
+											"confirm": {
+												"label": "Proceed without corrigendum",
+												"request": {
+													"method": "PATCH",
+													"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId",
+													"body": {
+														"materialChangeWaivedSummary": "{materialChangeSummary}"
+													}
+												}
+											},
+											"doneText": "Recorded: this change goes ahead without a corrigendum."
 										}
 									}
 								}
