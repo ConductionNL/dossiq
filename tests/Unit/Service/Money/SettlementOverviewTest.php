@@ -356,6 +356,8 @@ class SettlementOverviewTest extends TestCase {
 		$result = $this->overview()->accountabilityForCase(caseId: 'case-1');
 
 		$this->assertFalse(condition: $result['empty']);
+		// The execution's own decision grants 50.000; the second decision of the application is not its.
+		$this->assertSame(expected: 50000.0, actual: $result['granted']);
 		$this->assertSame(expected: ['report-2', 'report-1'], actual: array_column(array: $result['interimReports'], column_key: 'id'));
 		$this->assertSame(
 			expected: [
@@ -414,6 +416,7 @@ class SettlementOverviewTest extends TestCase {
 				'linkedIn' => 'interimReport',
 				'gekoppeldObjectRef' => 'report-1',
 				'retentionPeriodEnd' => '2033-12-31',
+				'retentionPeriodYears' => 7,
 				'fileHashSha256' => '3f9ac21e',
 			]
 		);
@@ -453,11 +456,13 @@ class SettlementOverviewTest extends TestCase {
 				'kind' => 'voortgangsrapport',
 				'linkedIn' => 'interimReport',
 				'keepUntil' => '2033-12-31',
+				'keepYears' => 7,
 				'archiveStatus' => 'active',
 			],
 			actual: $evidence[1]
 		);
 		$this->assertSame(expected: 'archived', actual: $evidence[0]['archiveStatus']);
+		$this->assertNull(actual: $evidence[0]['keepYears'], message: 'a document without its retention years answers none');
 	}//end testTheAccountabilityListsTheEvidenceOfTheCase()
 
 	/**

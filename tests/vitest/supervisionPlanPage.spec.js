@@ -115,6 +115,25 @@ describe('the Supervision plan page', () => {
 		expect(page.config.layout.find((cell) => cell.widgetId === 'supervision-plan-forecast').showTitle).toBe(false)
 	})
 
+	it('proposes under the risk card what to move when the plan asks more hours than it has, as DqSupervisionPlan', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const suggestion = widget('supervision-plan-capacity-suggestion')
+		expect(suggestion).toMatchObject({
+			type: 'record-list',
+			content: { presentation: 'notice', variant: 'info', emptyText: '', lead: 'Capacity proposal:', endpointSource: { url: PROGRESS, responsePath: 'capacitySuggestion' } },
+		})
+		for (const field of ['{move}', '{toYear}', '{capacityHours|number}']) {
+			expect(suggestion.content.title).toContain(field)
+		}
+		for (const text of [suggestion.content.lead, suggestion.content.title]) {
+			expect(nl.translations[text], text).toBeTruthy()
+			expect(en.translations[text], text).toBe(text)
+		}
+		const cell = page.config.layout.find((entry) => entry.widgetId === 'supervision-plan-capacity-suggestion')
+		const risk = page.config.layout.find((entry) => entry.widgetId === 'supervision-plan-risk')
+		expect(cell).toMatchObject({ gridX: risk.gridX, gridY: risk.gridY + risk.gridHeight, showTitle: false })
+	})
+
 	it('names the year in its title once one is chosen', () => {
 		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
 	})

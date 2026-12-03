@@ -1712,7 +1712,7 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/91-case-type-tabs.json::caseType": {
-        "version": "1.54.0",
+        "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/92-admin-data-access.json::avgIncident": {

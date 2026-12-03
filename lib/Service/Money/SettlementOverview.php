@@ -104,12 +104,14 @@ class SettlementOverview implements SettlementOverviewInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService           $settings      Reaches OpenRegister's ObjectService.
-	 * @param OpenRegisterRowNormaliser $rowNormaliser Reads a findAll() row as an array.
+	 * @param SettingsService           $settings       Reaches OpenRegister's ObjectService.
+	 * @param OpenRegisterRowNormaliser $rowNormaliser  Reads a findAll() row as an array.
+	 * @param GrantedAmounts            $grantedAmounts Reads what the decisions grant the executions.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
 		private readonly OpenRegisterRowNormaliser $rowNormaliser = new OpenRegisterRowNormaliser(),
+		private readonly GrantedAmounts $grantedAmounts = new GrantedAmounts(),
 	) {
 	}//end __construct()
 
@@ -206,9 +208,16 @@ class SettlementOverview implements SettlementOverviewInterface {
 		$reports    = [];
 		$recoveries = [];
 		$supported  = [];
+		$granted    = null;
 		foreach ($this->idsOf(rows: $this->rows(schema: self::APPLICATION_SCHEMA, value: $caseId)) as $applicationId) {
 			$supported[] = $applicationId;
-			foreach ($this->idsOf(rows: $this->rows(schema: self::EXECUTION_SCHEMA, value: $applicationId)) as $executionId) {
+			$executions  = $this->rows(schema: self::EXECUTION_SCHEMA, value: $applicationId);
+			$granted     = $this->grantedAmounts->add(
+				sum: $granted,
+				executions: $executions,
+				granted: $this->grantedAmounts(decisions: $this->decisionsFor(executions: $executions, applicationId: $applicationId))
+			);
+			foreach ($this->idsOf(rows: $executions) as $executionId) {
 				$executionReports = $this->rows(schema: self::INTERIM_REPORT_SCHEMA, value: $executionId);
 				$supported        = array_merge(
 					$supported,
@@ -226,12 +235,19 @@ class SettlementOverview implements SettlementOverviewInterface {
 		usort($reports, fn (array $left, array $right): int => strcmp((string)$right['periodEnd'], (string)$left['periodEnd']));
 		$evidence = $this->evidenceFor(objectIds: $supported);
 
-		return [
+		$accountability = [
 			'empty' => $reports === [] && $recoveries === [] && $evidence === [],
 			'interimReports' => $reports,
 			'recoveries' => $recoveries,
 			'evidence' => $evidence,
 		];
+
+		// The amount granted, so "no recovery yet" can say below which costs none follows (board DqGrant).
+		if ($granted !== null) {
+			$accountability['granted'] = $granted;
+		}
+
+		return $accountability;
 	}//end accountabilityForCase()
 
 	/**
@@ -271,6 +287,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 			'kind' => (string)($document['evidenceType'] ?? ''),
 			'linkedIn' => (string)($document['linkedIn'] ?? ''),
 			'keepUntil' => substr((string)($document['retentionPeriodEnd'] ?? ''), 0, 10),
+			'keepYears' => filter_var($document['retentionPeriodYears'] ?? null, FILTER_VALIDATE_INT, ['options' => ['default' => null]]),
 			'archiveStatus' => (string)($document['archiveStatus'] ?? 'active'),
 		];
 	}//end evidenceOf()
@@ -331,10 +348,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	private function executionOf(array $execution, array $application, array $granted): array {
 		$executionId   = $this->idOf(row: $execution);
 		$settles       = ['applicationId' => $this->idOf(row: $application), 'executionId' => $executionId];
-		$grantedAmount = ($granted[(string)($execution['subsidyDecision'] ?? '')] ?? null);
-		if ($grantedAmount === null && count($granted) === 1) {
-			$grantedAmount = array_values($granted)[0];
-		}
+		$grantedAmount = $this->grantedAmounts->ofExecution(execution: $execution, granted: $granted);
 
 		return [
 			'id' => $executionId,
@@ -353,6 +367,24 @@ class SettlementOverview implements SettlementOverviewInterface {
 			),
 		];
 	}//end executionOf()
+
+	/**
+	 * The application's decisions, read only when it has executions to grant.
+	 *
+	 * @param list<array<string, mixed>> $executions    The application's executions.
+	 * @param string                     $applicationId The application.
+	 *
+	 * @return list<array<string, mixed>> The decisions, or [] without executions.
+	 *
+	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+	 */
+	private function decisionsFor(array $executions, string $applicationId): array {
+		if ($executions === []) {
+			return [];
+		}
+
+		return $this->rows(schema: self::DECISION_SCHEMA, value: $applicationId);
+	}//end decisionsFor()
 
 	/**
 	 * The amount each decision of the application granted, by decision id.

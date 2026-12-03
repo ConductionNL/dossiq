@@ -120,6 +120,28 @@ describe('the Verantwoording en vaststelling rows', () => {
 		expect(verantwoording({}).Vaststelling).toBe('—')
 	})
 
+	it('say, before anything is settled or recovered, when the settlement comes and below which costs a recovery follows, as board DqGrant', () => {
+		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		const rows = verantwoording({
+			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
+			settlements: { settlements: [] },
+			'grant-accountability': { interimReports: [], recoveries: [], granted: 24000 },
+		})
+
+		expect(rows.Vaststelling).toBe('Nog niet: binnen 13 weken na de eindverantwoording. Het vastgestelde bedrag komt op de vaststelling, de zaak zelf verandert niet')
+		expect(rows.Terugvordering).toBe('Nog geen voorstel. Blijven de werkelijke kosten onder ' + euro(24000) + ', dan stelt dossiq het verschil voor op deze zaak')
+	})
+
+	it('names the final report\'s deadline, 13 weeks after the term ends, until it is in, as board DqGrant', () => {
+		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		const chainWith = (status, termEnd) => verantwoording({ 'grant-chain': { executions: [{ status }], granting: { termEnd } } }).Eindverantwoording
+
+		expect(chainWith('in_execution', '2026-12-31')).toBe('Uiterlijk ' + formatDate('2027-04-01'))
+		expect(chainWith('interim_report_assessed', '2026-12-31T00:00:00+00:00')).toBe('Uiterlijk ' + formatDate('2027-04-01'))
+		expect(chainWith('in_execution', '')).toBe('Nog niet ingediend')
+		expect(chainWith('determination_requested', '2026-12-31')).toBe('Ingediend, vaststelling gevraagd')
+	})
+
 	it('reads each endpoint once', () => {
 		expect(rowSourcesOf(declared).sort()).toEqual(['grant-accountability', 'grant-chain', 'settlements'])
 	})
