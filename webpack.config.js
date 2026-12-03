@@ -214,6 +214,12 @@ webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(/^@mdi\/js$
 // mean each widget's `Util::addScript` PHP call can reference the chunk
 // directly without a manifest. The vendor chunk is loaded once and cached
 // across every widget/page in the app.
+// The Mail-page entry stays out of both shared chunks: Mail's page loads only
+// that entry, so a shared chunk it waits on never arrives and it never runs.
+// (@nextcloud/l10n resolves to the library's lean module, which the nc-vue
+// group would otherwise take.)
+const notMailEntry = (chunk) => chunk.name !== 'mailCreateDialog'
+
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),
 	splitChunks: {
@@ -224,10 +230,11 @@ webpackConfig.optimization = {
 			defaultVendors: false,
 			ncVue: {
 				name: appId + '-shared-nc-vue',
-				// Initial chunks only: the library's own on-demand pieces (its
-				// widget renderers, dialogs, charts, editors) stay async chunks
+				// Initial chunks only (withLeanBundles narrows the function to
+				// them): the library's own on-demand pieces (its widget
+				// renderers, dialogs, charts, editors) stay async chunks
 				// instead of being pulled into the one chunk every page loads.
-				chunks: 'initial',
+				chunks: notMailEntry,
 				// A symlinked local nextcloud-vue checkout resolves outside
 				// node_modules (webpack follows the symlink to its real path),
 				// so match on the `nextcloud-vue` path segment, not node_modules.
@@ -239,7 +246,7 @@ webpackConfig.optimization = {
 			},
 			vendor: {
 				name: appId + '-shared-vendor',
-				chunks: 'initial',
+				chunks: notMailEntry,
 				test: /[\\/]node_modules[\\/](vue|pinia|vue-material-design-icons|@vueuse|core-js)[\\/]/,
 				priority: 20,
 				reuseExistingChunk: true,
