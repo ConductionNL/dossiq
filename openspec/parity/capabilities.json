@@ -20549,8 +20549,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "VTH case types and workflows are seeded (appinfo/info.xml:384-385, lib/Settings/vth-templates); the ChecklistsTab admin section works; the LhsRecommendations page has no menu entry; the VTH CaseDetail panels are registered (src/registry.js:1242-1255) and never placed",
+				"state": "built",
+				"evidence": "Package admin tab: the vth package's adminTab (case types, flows, fee rules, templates, connections, checklists) is a tab of the admin settings, each row opening its editor (AdminRoot.vue; tests/e2e/package-admin-tab.spec.ts 2/2 live 29-30 Nov 2026). DSO on the case: header actions dso-forward and dso-collaborate on a case that came in through DSO (DsoForwardDialog, DsoCollaborationDialog; Newman 13/13 for the DSO acts live 29 Nov). Inspection: the supervision case types name their inspectionChecklist and the case page places the checklist widget for them (inspection run live through inspection-checklists-onto-task 4.4). The case types list reads as DqCaseTypes, open cases counted per type (dossiq#7889).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/vth-module",
@@ -20568,8 +20568,8 @@
 						"DqInspection"
 					]
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > Checklists; VTH case types available after install",
+				"readOn": "2026-12-03",
+				"reachedOn": "Admin settings > VTH tab; a VTH case page (DSO actions, inspection checklist); Settings > Case types",
 				"note": "Missing: the VTH admin page (workflows, leges, beschikking templates, DSO), placing the VTH panels on the case, and callers for the VTH template and DSO intake.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -20579,7 +20579,8 @@
 				"requirement": [
 					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
 					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
-				]
+				],
+				"change": "vth-cases-run-end-to-end"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
