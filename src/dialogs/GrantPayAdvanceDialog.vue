@@ -11,7 +11,7 @@
   raises that instalment through the same path as the daily run, due today,
   so the daily run does not raise it again.
 
-  @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+  @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 -->
 <template>
 	<GrantStepDialog
@@ -52,7 +52,7 @@ import { formatAmount, refusalOf, t } from './grantChain.js'
  * @param {Array<object>} instalments The schedule's rows, in date order.
  * @return {object|null}
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 export function nextOpenInstalment(instalments) {
 	return (Array.isArray(instalments) ? instalments : []).find((row) => Number(row?.amount) > 0
@@ -86,7 +86,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		next() {
 			return nextOpenInstalment(this.instalments)
@@ -105,7 +105,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		async load() {
 			this.loading = true
@@ -127,7 +127,7 @@ export default {
 		 * @param {string} [tail] What follows the schedule's path.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		url(tail = '') {
 			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/payment-schedule${tail}`)
@@ -139,7 +139,7 @@ export default {
 		 * @param {object} row An instalment of the schedule.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		summaryOf(row) {
 			const label = String(row?.label ?? '') === '' ? t('dossiq', 'Next instalment') : String(row.label)
@@ -154,7 +154,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		async pay() {
 			if (this.next === null) {

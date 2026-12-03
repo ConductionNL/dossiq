@@ -123,7 +123,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister or the finance app is unavailable, or finance refuses the payout.
 	 *
-	 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	 */
 	#[Override]
 	public function advanceNext(string $caseId, DateTimeImmutable $today): ?array {

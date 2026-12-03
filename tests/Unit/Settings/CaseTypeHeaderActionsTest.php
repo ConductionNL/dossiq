@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-a-case-type-declares-the-header-row-of-its-cases
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-a-case-type-declares-the-header-row-of-its-cases
  */
 
 declare(strict_types=1);

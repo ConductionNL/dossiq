@@ -138,7 +138,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		recordKey() {
 			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
@@ -204,7 +204,7 @@ export default {
 		 * Read the newest record of each schema a section names once the
 		 * sections or the case are known.
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 * @return {void}
 		 */
 		recordKey: {
@@ -214,7 +214,7 @@ export default {
 			 *
 			 * @return {void}
 			 *
-			 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+			 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 			 */
 			handler() {
 				this.loadRecords()
@@ -314,7 +314,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the records are read.
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		async loadRecords() {
 			const caseId = this.objectData?.id ?? this.objectData?.uuid ?? ''

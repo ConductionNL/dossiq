@@ -7042,6 +7042,7 @@
 						"id": "session-schedule",
 						"type": "open-modal",
 						"label": "Plan a session",
+						"labelFrom": "@context.caseType.sessions.0.actionLabel",
 						"icon": "CalendarClock",
 						"target": "SessionScheduleDialog",
 						"props": {
