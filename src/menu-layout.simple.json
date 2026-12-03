@@ -1923,24 +1923,38 @@
 							"op": "contains",
 							"value": "side-related-cases"
 						},
-						"_note": "DqComplaints Gerelateerd: the cases this case is linked to, each with its number, case type and status, and Escalate to a case under them. Escalating asks a case type and a title and starts that case as a follow-up of this one (POST /api/cases/{id}/related-case, linked on both cases); the case it starts from goes on and does not close. Shown on a case whose type lists it in its sideCards (the complaint type does). The rows read the same /relations endpoint as the Related cases tab, without the planned follow-ups.",
+						"_note": "DqComplaints Gerelateerd: first the lines the case type declares in relatedFacts (GET /api/cases/{id}/related-facts: what the case is about and how many other cases of its type this year share a field, as 'Melding 2026-1187, waar de klacht over gaat' and '3 eerdere klachten dit jaar over dezelfde afdeling'; nothing for a type that declares none), then the cases this case is linked to, each with its number, case type and status, and Escalate to a case under them. Escalating asks a case type and a title and starts that case as a follow-up of this one (POST /api/cases/{id}/related-case, linked on both cases); the case it starts from goes on and does not close. Shown on a case whose type lists it in its sideCards (the complaint type does). The rows read the same /relations endpoint as the Related cases tab, without the planned follow-ups.",
 						"content": {
-							"endpointSource": {
-								"url": "/apps/dossiq/api/cases/@objectId/relations",
-								"responsePath": "results"
-							},
 							"presentation": "rows",
 							"density": "compact",
-							"title": "{title}",
-							"meta": {
-								"parts": ["{identifier}", "{caseTypeTitle}"]
-							},
-							"pill": {
-								"cases": [],
-								"label": "{statusLabel}",
-								"variant": "info"
-							},
-							"emptyText": "No related cases yet",
+							"sections": [
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/related-facts",
+										"responsePath": "results"
+									},
+									"title": "{title}",
+									"meta": "{meta}",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/relations",
+										"responsePath": "results"
+									},
+									"title": "{title}",
+									"meta": {
+										"parts": ["{identifier}", "{caseTypeTitle}"]
+									},
+									"pill": {
+										"cases": [],
+										"label": "{statusLabel}",
+										"variant": "info"
+									},
+									"emptyText": "No related cases yet"
+								}
+							],
 							"footerAction": {
 								"label": "Escalate to a case",
 								"type": "open-modal",

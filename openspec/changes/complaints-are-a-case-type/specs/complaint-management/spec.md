@@ -139,3 +139,26 @@ term date, the nearest term first.
 - **GIVEN** open complaints whose terms end in two days, in six days and in twenty days, and two whose terms passed
 - **WHEN** the handler opens any complaint
 - **THEN** About to expire lists the first two and Expired the last two, and the complaint due in twenty days is in neither
+
+### Requirement: The related cases are headed by the facts the case type declares (REQ-CMP-CT-09)
+
+A case type MAY declare `relatedFacts`, the lines its cases' Related card draws above the related cases
+(board DqComplaints "Gerelateerd": "Melding 2026-1187, waar de klacht over gaat", "3 eerdere klachten dit jaar over
+dezelfde afdeling"). `GET /api/cases/{caseId}/related-facts` MUST answer them as `{ title, meta }` rows, guarded by
+read access to the case: a `{ field, note }` fact writes the case's own value of that field with the note under it; a
+`{ countSameField, text: { one, other } }` fact counts the OTHER cases of the same type, started this calendar year
+and readable by the caller, holding the same value of that field. A fact the case gives nothing to say (no value, a
+count of zero) MUST write no line, and a type that declares none MUST draw nothing above its related cases.
+
+#### Scenario: The handler reads what the complaint is about and how often its department drew complaints
+@e2e exclude PHPUnit tests/Unit/Service/CaseRelatedFactsTest.php and vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint about Melding 2026-1187 against Beheer openbare ruimte, three other complaints against that
+  department this year, one against Vergunningen and one against Beheer openbare ruimte last year
+- **WHEN** the handler opens the complaint
+- **THEN** Gerelateerd reads "Melding 2026-1187, waar de klacht over gaat" and "3 eerdere klachten dit jaar over dezelfde afdeling" above the related cases
+
+#### Scenario: Nothing to count writes no line
+@e2e exclude PHPUnit tests/Unit/Service/CaseRelatedFactsTest.php
+- **GIVEN** the only complaint against Vergunningen this year
+- **WHEN** the handler opens it
+- **THEN** Gerelateerd reads the subject line and no count line

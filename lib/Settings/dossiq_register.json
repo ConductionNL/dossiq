@@ -13132,7 +13132,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.9.0",
+                    "version": "1.10.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13311,6 +13311,10 @@
                   }
                 },
                 "sideCards": ["case-tile-deadline", "side-social-people", "side-related-cases"],
+                "relatedFacts": [
+                  {"field": "gaatOver", "note": {"nl": "waar de klacht over gaat", "en": "what the complaint is about"}},
+                  {"countSameField": "afdeling", "text": {"one": {"nl": "1 eerdere klacht dit jaar over dezelfde afdeling", "en": "1 earlier complaint this year about the same department"}, "other": {"nl": "{count} eerdere klachten dit jaar over dezelfde afdeling", "en": "{count} earlier complaints this year about the same department"}}}
+                ],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
                 "findingVerdicts": [
