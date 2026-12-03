@@ -59,6 +59,8 @@
         "%n documents selected": "%n documents selected",
         "%n documents sent": "%n documents sent",
         "%n documents, in the order they are submitted": "%n documents, in the order they are submitted",
+        "%n draft": "%n draft",
+        "%n drafts": "%n drafts",
         "%n field": "%n field",
         "%n fields": "%n fields",
         "%n item": "%n item",
@@ -78,6 +80,7 @@
         "%n processings are not attributed to a catalogued activity and landed in the flagged fallback. Review the attribution mappings.": "%n processings are not attributed to a catalogued activity and landed in the flagged fallback. Review the attribution mappings.",
         "%n properties": "%n properties",
         "%n property": "%n property",
+        "%n published": "%n published",
         "%n working day overdue": "%n working day overdue",
         "%n working day remaining": "%n working day remaining",
         "%n working days overdue": "%n working days overdue",
@@ -206,6 +209,10 @@
             "%n day",
             "%n days"
         ],
+        "_%n draft_::_%n drafts_": [
+            "%n draft",
+            "%n drafts"
+        ],
         "_%n item_::_%n items_": [
             "%n item",
             "%n items"
@@ -241,6 +248,10 @@
         "_%n property_::_%n properties_": [
             "%n property",
             "%n properties"
+        ],
+        "_%n published_::_%n published_": [
+            "%n published",
+            "%n published"
         ],
         "_%n user %s_::_%n users %s_": [
             "%n user %s",
@@ -2647,6 +2658,7 @@
         "Current presence status": "Current presence status",
         "Current quarter": "Current quarter",
         "Current Queue Length": "Current Queue Length",
+        "Current state": "Current state",
         "Current state-machine status": "Current state-machine status",
         "Current status": "Current status",
         "Current status in the Awb chapter 9 complaint lifecycle": "Current status in the Awb chapter 9 complaint lifecycle",
@@ -6620,6 +6632,7 @@
         "Nothing is waiting on you.": "Nothing is waiting on you.",
         "Nothing is waiting. Every open case has someone on it.": "Nothing is waiting. Every open case has someone on it.",
         "Nothing linked yet": "Nothing linked yet",
+        "Nothing loaded": "Nothing loaded",
         "Nothing matches that search": "Nothing matches that search",
         "nothing new this week": "nothing new this week",
         "Nothing of this case is shared outside the organisation.": "Nothing of this case is shared outside the organisation.",
@@ -12550,6 +12563,7 @@
         "What the new case is called": "What the new case is called",
         "What the note was written on, usually a case": "What the note was written on, usually a case",
         "What the notice announces.": "What the notice announces.",
+        "What the package loaded here. Open shows the items, each with a link to its own editor.": "What the package loaded here. Open shows the items, each with a link to its own editor.",
         "What the permit is called, as the holder reads it.": "What the permit is called, as the holder reads it.",
         "What the person wrote. Neither act is possible without one.": "What the person wrote. Neither act is possible without one.",
         "What the platform could not erase, named the way a handler can look it up and read it back to the data subject.": "What the platform could not erase, named the way a handler can look it up and read it back to the data subject.",
