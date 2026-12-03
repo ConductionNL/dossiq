@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Portal;
 /**
  * A reveal, without the revealed values.
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 class PortalReportReveal {
 	/**
@@ -62,7 +62,7 @@ class PortalReportReveal {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function message(): string {
 		$fields = implode(', ', $this->revealedFields);
@@ -78,7 +78,7 @@ class PortalReportReveal {
 	 *
 	 * @return array<string, mixed> The fields.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function fields(): array {
 		return [

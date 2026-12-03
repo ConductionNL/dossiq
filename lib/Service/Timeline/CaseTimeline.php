@@ -234,7 +234,7 @@ class CaseTimeline implements CaseTimelineInterface {
 		$data = $entry['data'];
 		$writer = $this->writer();
 
-		$object = $this->caseToWriteOn(coordinates: $coordinates, caseId: $caseId);
+		$object = $this->caseToWriteOn(coordinates: $coordinates, entry: $entry);
 		if ($object === null) {
 			$this->soften(context: ['kind' => (string)$data['kind'], 'case' => $caseId, 'reason' => 'the case could not be read']);
 			return '';
@@ -266,22 +266,27 @@ class CaseTimeline implements CaseTimelineInterface {
 	 * 29 Nov 2026, portal-conversation-live-pass 1.3). The listener only runs
 	 * after OpenRegister admitted the write, and the read is only used to hang
 	 * the entry on its case, as {@see \OCA\Dossiq\Portal\ApplicantPortalActs}
-	 * does. A signed-in caller keeps their own rights.
+	 * does. A signed-in caller keeps their own rights, except for an entry for
+	 * named groups: that is the app's record of a fact for those groups (a reveal
+	 * a custodian allowed), its writer need not read the case, and its groups,
+	 * not the writer's rights, decide who reads it (found live 3 Dec 2026,
+	 * a-report-without-an-account-is-a-case-type T07).
 	 *
-	 * @param TimelineCoordinates $coordinates The object service, register and case schema.
-	 * @param string              $caseId      The case.
+	 * @param TimelineCoordinates                               $coordinates The object service, register and case schema.
+	 * @param array{caseId: string, data: array<string, mixed>} $entry       The case and the entry.
 	 *
 	 * @return mixed The case object, or null when it is not there.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 	 */
-	private function caseToWriteOn(TimelineCoordinates $coordinates, string $caseId): mixed {
-		$options = new ObjectFindOptions(register: $coordinates->register, schema: $coordinates->schema);
-		if ($this->userSession === null || $this->userSession->getUser() !== null) {
-			return $coordinates->objectService->find($caseId, $options);
+	private function caseToWriteOn(TimelineCoordinates $coordinates, array $entry): mixed {
+		$caseId = $entry['caseId'];
+		$signedIn = $this->userSession === null || $this->userSession->getUser() !== null;
+		if ($signedIn === true && ($entry['data']['audienceGroups'] ?? []) === []) {
+			return $coordinates->objectService->find($caseId, new ObjectFindOptions(register: $coordinates->register, schema: $coordinates->schema));
 		}
 
-		return $coordinates->objectService->find($caseId, $options, _rbac: false, _multitenancy: false);
+		return $this->unscopedCase(coordinates: $coordinates, caseId: $caseId);
 	}//end caseToWriteOn()
 
 	/**
@@ -476,7 +481,7 @@ class CaseTimeline implements CaseTimelineInterface {
 	 * the note on some of the cases and fail on the rest, which is the exact
 	 * half-write the endpoint's own contract refuses.
 	 *
-	 * @param TimelineCoordinates                                     $coordinates The object service, register and case schema.
+	 * @param TimelineCoordinates                               $coordinates The object service, register and case schema.
 	 * @param array{caseId: string, relatedCaseIds: array<int, string>} $entry       The case already resolved, never
 	 *                                                                               repeated, and the further cases.
 	 *
