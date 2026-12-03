@@ -33,6 +33,20 @@ describe('the Supervision plan page', () => {
 		expect(page.config.allowEdit).toBe(false)
 	})
 
+	it('offers the board\'s Download and Suggest a schedule as CSV links for the year on the page, which write nothing', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const actions = page.config.headerActions
+		expect(actions.map((a) => a.label)).toEqual(['Download', 'Suggest a schedule'])
+		expect(actions[0].href).toBe(`${PROGRESS}?format=csv`)
+		expect(actions[1].href).toBe('/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv')
+		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/schedule-proposal'")
+		for (const a of actions) {
+			expect(a.type, a.id).toBeUndefined()
+			expect(en.translations[a.label], a.label).toBe(a.label)
+			expect(nl.translations[a.label], a.label).toBeTruthy()
+		}
+	})
+
 	it('opens on a year the reader can change, written to @workspace.year', () => {
 		expect(widget('supervision-plan-year')).toMatchObject({
 			type: 'workspace-filter',
@@ -84,7 +98,8 @@ describe('the Supervision plan page', () => {
 		const risk = widget('supervision-plan-risk')
 		expect(risk).toMatchObject({ type: 'record-list', content: { presentation: 'table' } })
 		expect(risk.content.endpointSource.responsePath).toBe('riskProfiles')
-		expect(risk.content.columns.map((c) => c.label)).toEqual(['Risk', 'Frequency', 'Objects', 'Inspections a year'])
+		expect(risk.content.columns.map((c) => c.label)).toEqual(['Risk', 'Frequency', 'Objects', 'Next inspection'])
+		expect(risk.content.columns[3].value).toBe('{nextInspections}')
 		expect(risk.content.columns[0].tone.map).toEqual({ high: 'error', medium: 'warning', low: 'success' })
 		expect(risk.content.columns[1].value).toEqual(['Every {everyMonths} months', 'Every {everyYears} years', '{yearly}'])
 		expect(risk.content.valueLabels).toEqual({ profile: { high: 'High', medium: 'Medium', low: 'Low' }, yearly: { true: 'Yearly' } })
@@ -101,6 +116,25 @@ describe('the Supervision plan page', () => {
 		expect(page.config.layout.find((cell) => cell.widgetId === 'supervision-plan-forecast').showTitle).toBe(false)
 	})
 
+	it('proposes under the risk card what to move when the plan asks more hours than it has, as DqSupervisionPlan', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const suggestion = widget('supervision-plan-capacity-suggestion')
+		expect(suggestion).toMatchObject({
+			type: 'record-list',
+			content: { presentation: 'notice', variant: 'info', emptyText: '', lead: 'Capacity proposal:', endpointSource: { url: PROGRESS, responsePath: 'capacitySuggestion' } },
+		})
+		for (const field of ['{move}', '{toYear}', '{capacityHours|number}']) {
+			expect(suggestion.content.title).toContain(field)
+		}
+		for (const text of [suggestion.content.lead, suggestion.content.title]) {
+			expect(nl.translations[text], text).toBeTruthy()
+			expect(en.translations[text], text).toBe(text)
+		}
+		const cell = page.config.layout.find((entry) => entry.widgetId === 'supervision-plan-capacity-suggestion')
+		const risk = page.config.layout.find((entry) => entry.widgetId === 'supervision-plan-risk')
+		expect(cell).toMatchObject({ gridX: risk.gridX, gridY: risk.gridY + risk.gridHeight, showTitle: false })
+	})
+
 	it('names the year in its title once one is chosen', () => {
 		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
 	})
@@ -114,7 +148,8 @@ describe('the Supervision plan page', () => {
 		})
 		expect(proposal.columns.map((c) => c.key)).toEqual(['name', 'demand', 'proposed', 'firstDate', 'lastDate'])
 		expect(proposal.columns.filter((c) => c.formatter === 'date').map((c) => c.key)).toEqual(['firstDate', 'lastDate'])
-		expect(page.config.headerActions ?? []).toEqual([])
+		// Accepting a proposal is not built: the page's header actions are links that read, none dispatches a write.
+		expect((page.config.headerActions ?? []).every((a) => typeof a.href === 'string' && a.type === undefined)).toBe(true)
 	})
 
 	it('places every widget exactly once, and nothing that is not declared', () => {

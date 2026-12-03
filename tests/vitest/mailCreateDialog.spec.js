@@ -48,6 +48,28 @@ describe('the Mail-page entry', () => {
 		expect(typeof offered[1].open).toBe('function')
 	})
 
+	it('titles the case section in the reader\'s language', async () => {
+		await import('../../src/mail-create-dialog.js')
+		expect(window.OCA.OpenRegister.mailCreateDialogs[0].title).toBe('Case')
+	})
+
+	it('titles it through core\'s t(), so a Dutch Mail page reads Zaak', async () => {
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		window.t = (app, text) => (app === 'dossiq' && nl[text]) || text
+		try {
+			await import('../../src/mail-create-dialog.js')
+			expect(window.OCA.OpenRegister.mailCreateDialogs[0].title).toBe('Zaak')
+		} finally {
+			delete window.t
+		}
+	})
+
+	it('imports no package, so it waits on no shared chunk Mail\'s page never loads', () => {
+		const source = fs.readFileSync(path.join(ROOT, 'src', 'mail-create-dialog.js'), 'utf8')
+		const imports = [...source.matchAll(/^import\s.*?['"]([^'"]+)['"]/gm)].map((match) => match[1])
+		expect(imports).toEqual(['./publicPath.js'])
+	})
+
 	it('creates the list when the panel has not loaded yet', async () => {
 		await import('../../src/mail-create-dialog.js')
 		expect(window.OCA.OpenRegister.mailCreateDialogs).toHaveLength(1)

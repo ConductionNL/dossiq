@@ -13546,7 +13546,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.1.1",
+                    "version": "1.2.0",
                     "slug": "melding-openbare-ruimte"
                 },
                 "title": "Melding openbare ruimte",
@@ -13565,7 +13565,14 @@
                 "internalOrExternal": "intern",
                 "publicationRequired": false,
                 "isDraft": false,
-                "confidentiality": "openbaar"
+                "confidentiality": "openbaar",
+                "portalStart": {
+                    "label": "Melding doen",
+                    "summary": "Een kapotte lantaarnpaal, zwerfafval of een losse stoeptegel? Meld het, dan pakken wij het op.",
+                    "titleLabel": "Wat wilt u melden?",
+                    "descriptionLabel": "Waar is het, en wat ziet u?",
+                    "iconPath": "M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"
+                }
             },
             {
                 "@self": {

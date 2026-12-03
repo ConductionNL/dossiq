@@ -175,7 +175,7 @@ interface TimelineKindsInterface {
 	/**
 	 * A session the case type declares (a hearing, a committee sitting) planned, held or waived.
 	 * @var string
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public const SESSION = 'sessie';
 

@@ -9,7 +9,7 @@
  * refusal as the server words it. Also checks that the case page offers the
  * action only once a session is planned, and that the registry knows it.
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+ * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
