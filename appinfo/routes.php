@@ -936,6 +936,7 @@ $extra = [
     // The person a form named, such as a second signer, signs or refuses from the portal
     // (obligations-placed-at-intake); portaliq forwards with a signed X-Portal-Subject assertion.
     ['name' => 'portalObligation#settle', 'url' => '/api/portal/obligations/settle', 'verb' => 'POST'],
+    ['name' => 'portalObligation#open', 'url' => '/api/portal/obligations/open', 'verb' => 'POST'],
     // A resident pays the fee of the case they filed (portal-fee-pay-action REQ-PFP-001);
     // portaliq forwards the endpoint action `payFee` with a signed X-Portal-Subject assertion.
     ['name' => 'portalFee#pay', 'url' => '/api/portal/fee/pay', 'verb' => 'POST'],

@@ -76,6 +76,36 @@ class PortalObligationControllerTest extends TestCase {
 	}//end testTheAssertedSubjectSettles()
 
 	/**
+	 * The code in the body reaches the settlement; open reads with the same holder.
+	 *
+	 * @return void
+	 */
+	public function testTheMailedCodeIsPassedOnAndOpenReads(): void {
+		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['case' => 'case-1', 'kind' => 'cosign', 'answer' => 'sign', 'code' => '7RQ-K3M']);
+		$this->obligations->expects(self::once())->method('settle')
+			->with('case-1', 'cosign', 'sign', self::callback(static fn (array $holder): bool => $holder['code'] === '7RQ-K3M' && $holder['subject'] === 'subject-ref-anna'))
+			->willReturn(['status' => 200, 'body' => ['state' => 'signed']]);
+		$this->obligations->expects(self::once())->method('open')
+			->with('case-1', 'cosign', self::callback(static fn (array $holder): bool => $holder['code'] === '7RQ-K3M'))
+			->willReturn(['status' => 200, 'body' => ['state' => 'awaiting']]);
+
+		self::assertSame(200, $controller->settle()->getStatus());
+		self::assertSame('awaiting', $controller->open()->getData()['state']);
+	}//end testTheMailedCodeIsPassedOnAndOpenReads()
+
+	/**
+	 * Without a valid assertion nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testOpenWithoutAValidAssertionIs401(): void {
+		$controller = $this->controller('not-a-token', ['case' => 'case-1', 'kind' => 'cosign', 'code' => '7RQ-K3M']);
+		$this->obligations->expects(self::never())->method('open');
+
+		self::assertSame(401, $controller->open()->getStatus());
+	}//end testOpenWithoutAValidAssertionIs401()
+
+	/**
 	 * Without a valid assertion nothing is settled.
 	 *
 	 * @return void

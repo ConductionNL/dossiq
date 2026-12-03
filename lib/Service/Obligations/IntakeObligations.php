@@ -80,13 +80,15 @@ class IntakeObligations {
 	 * @param ObligationService     $obligations Places and settles the obligation rows.
 	 * @param IntakeObligationKinds $kinds       The obligation kinds the case type declares.
 	 * @param IntakeObligationCase  $cases       Reads the entries, writes their state, knows today.
-	 * @param LoggerInterface       $logger      Records a kind the case type does not declare.
+	 * @param LoggerInterface        $logger      Records a kind the case type does not declare.
+	 * @param IntakeObligationHolder $holders     Decides who may answer an entry.
 	 */
 	public function __construct(
 		private readonly ObligationService $obligations,
 		private readonly IntakeObligationKinds $kinds,
 		private readonly IntakeObligationCase $cases,
 		private readonly LoggerInterface $logger,
+		private readonly IntakeObligationHolder $holders = new IntakeObligationHolder(),
 	) {
 	}//end __construct()
 
@@ -136,14 +138,16 @@ class IntakeObligations {
 	 * @param string               $kind   The obligation kind.
 	 * @param string               $answer `sign` or `refuse`.
 	 * @param array<string, mixed> $holder `subject`: the holder's pseudonymous portal subject;
-	 *                                     `trust`: the level of assurance the portal stated.
+	 *                                     `trust`: the level of assurance the portal stated;
+	 *                                     `code`: the one-time code the portal mailed the holder,
+	 *                                     which binds an entry that names no subject yet.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function settle(string $caseId, string $kind, string $answer, array $holder): array {
-		$holder = ['subject' => trim((string)($holder['subject'] ?? '')), 'trust' => (string)($holder['trust'] ?? '')];
+		$holder = self::holderOf(holder: $holder);
 		if (in_array($answer, [self::ANSWER_SIGN, self::ANSWER_REFUSE], true) === false || $holder['subject'] === '') {
 			return ['status' => 400, 'body' => ['error' => 'invalid']];
 		}
@@ -153,6 +157,69 @@ class IntakeObligations {
 			fallback: ['status' => 503, 'body' => ['error' => 'try_again_later']]
 		);
 	}//end settle()
+
+	/**
+	 * The request an entry asks its holder to answer, read-only, for the portal's review page.
+	 *
+	 * The same refusals as settle(), in the same order, without writing anything:
+	 * a matching code is checked but binds nobody until the holder answers.
+	 *
+	 * @param string               $caseId The case.
+	 * @param string               $kind   The obligation kind.
+	 * @param array<string, mixed> $holder `subject`, `trust` and `code`, as for settle().
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 */
+	public function open(string $caseId, string $kind, array $holder): array {
+		$holder = self::holderOf(holder: $holder);
+		if ($holder['subject'] === '') {
+			return ['status' => 400, 'body' => ['error' => 'invalid']];
+		}
+
+		return $this->cases->asSystem(
+			operation: fn (): array => $this->openAs(caseId: $caseId, kind: $kind, holder: $holder),
+			fallback: ['status' => 503, 'body' => ['error' => 'try_again_later']]
+		);
+	}//end open()
+
+	/**
+	 * The holder as settle() and open() read it.
+	 *
+	 * @param array<string, mixed> $holder The holder as the controller passed it.
+	 *
+	 * @return array{subject: string, trust: string, code: string}
+	 */
+	private static function holderOf(array $holder): array {
+		return [
+			'subject' => trim((string)($holder['subject'] ?? '')),
+			'trust' => (string)($holder['trust'] ?? ''),
+			'code' => trim((string)($holder['code'] ?? '')),
+		];
+	}//end holderOf()
+
+	/**
+	 * The reading itself, see open().
+	 *
+	 * @param string                                              $caseId The case.
+	 * @param string                                              $kind   The obligation kind.
+	 * @param array{subject: string, trust: string, code: string} $holder Who reads.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function openAs(string $caseId, string $kind, array $holder): array {
+		$case    = $this->cases->read(caseId: $caseId);
+		$refusal = $this->refusalFor(case: $case, kind: $kind, holder: $holder);
+		if ($refusal !== null || $case === null) {
+			return ($refusal ?? ['status' => 404, 'body' => ['error' => 'not_found']]);
+		}
+
+		$declared = (string)($this->kinds->kindsOf(case: $case)[$kind]['title'] ?? $kind);
+		$view     = $this->holders->view(case: $case, entry: $this->cases->entryOf(case: $case, kind: $kind), title: $declared);
+
+		return ['status' => 200, 'body' => ['case' => $caseId, 'kind' => $kind, 'state' => self::STATE_AWAITING] + $view];
+	}//end openAs()
 
 	/**
 	 * Mark every intake obligation whose due date has passed as expired, and
@@ -286,16 +353,16 @@ class IntakeObligations {
 	/**
 	 * The settlement itself, see settle().
 	 *
-	 * @param string                                 $caseId The case.
-	 * @param string                                 $kind   The obligation kind.
-	 * @param string                                 $answer `sign` or `refuse`.
-	 * @param array{subject: string, trust: string} $holder Who answers, and their level of assurance.
+	 * @param string                                              $caseId The case.
+	 * @param string                                              $kind   The obligation kind.
+	 * @param string                                              $answer `sign` or `refuse`.
+	 * @param array{subject: string, trust: string, code: string} $holder Who answers, their level of assurance and code.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 */
 	private function settleAs(string $caseId, string $kind, string $answer, array $holder): array {
 		$case    = $this->cases->read(caseId: $caseId);
-		$refusal = $this->refusalFor(case: $case, kind: $kind, subjectRef: $holder['subject']);
+		$refusal = $this->refusalFor(case: $case, kind: $kind, holder: $holder);
 		if ($refusal !== null || $case === null) {
 			return ($refusal ?? ['status' => 404, 'body' => ['error' => 'not_found']]);
 		}
@@ -308,7 +375,10 @@ class IntakeObligations {
 		$state = [self::STATE_SIGNED, self::STATE_REFUSED][(int)($answer === self::ANSWER_REFUSE)];
 		$done  = $this->settleObligation(case: $case, kind: $kind, obligationId: $obligationId, answer: ['answer' => $answer, 'holder' => $holder]);
 
-		if ($done === false || $this->cases->writeState(case: $case, kind: $kind, state: $state) === false) {
+		// An entry claimed by its code is bound to this subject now, and its digest is spent.
+		$bound = $this->holders->bound(entry: $this->cases->entryOf(case: $case, kind: $kind), subjectRef: $holder['subject']);
+
+		if ($done === false || $this->cases->writeState(case: $case, kind: $kind, state: $state, fields: $bound) === false) {
 			return ['status' => 503, 'body' => ['error' => 'try_again_later']];
 		}
 
@@ -342,13 +412,13 @@ class IntakeObligations {
 	/**
 	 * Why this holder may not answer this entry, or null when they may.
 	 *
-	 * @param array<string, mixed>|null $case       The case, or null when it could not be read.
-	 * @param string                    $kind       The kind.
-	 * @param string                    $subjectRef The holder's portal subject.
+	 * @param array<string, mixed>|null                           $case   The case, or null when it could not be read.
+	 * @param string                                              $kind   The kind.
+	 * @param array{subject: string, trust: string, code: string} $holder The holder's portal subject and code.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null
 	 */
-	private function refusalFor(?array $case, string $kind, string $subjectRef): ?array {
+	private function refusalFor(?array $case, string $kind, array $holder): ?array {
 		$state = null;
 		if ($case !== null) {
 			$state = $this->cases->stateOf(case: $case, kind: $kind);
@@ -358,36 +428,14 @@ class IntakeObligations {
 			return ['status' => 404, 'body' => ['error' => 'not_found']];
 		}
 
-		$refusal = $this->holderRefusal(case: $case, kind: $kind, subjectRef: trim($subjectRef));
+		$entry   = $this->cases->entryOf(case: $case, kind: $kind);
+		$refusal = $this->holders->refusal(case: $case, entry: $entry, subjectRef: $holder['subject'], code: $holder['code']);
 		if ($refusal === null && $state !== self::STATE_AWAITING) {
 			$refusal = ['status' => 409, 'body' => ['error' => 'not_awaiting', 'state' => $state]];
 		}
 
 		return $refusal;
 	}//end refusalFor()
-
-	/**
-	 * Why this subject is not the one to answer this entry, or null when they are.
-	 *
-	 * @param array<string, mixed> $case       The case.
-	 * @param string               $kind       The kind.
-	 * @param string               $subjectRef The holder's portal subject, trimmed.
-	 *
-	 * @return array{status: int, body: array<string, mixed>}|null
-	 */
-	private function holderRefusal(array $case, string $kind, string $subjectRef): ?array {
-		if (trim((string)($case['portalSubject'] ?? '')) === $subjectRef) {
-			return ['status' => 403, 'body' => ['error' => 'same_subject']];
-		}
-
-		// Fail closed: an entry bound to no subject, or to another one, is not this person's to answer.
-		$holder = $this->cases->holderSubjectOf(case: $case, kind: $kind);
-		if ($holder === '' || hash_equals($holder, $subjectRef) === false) {
-			return ['status' => 403, 'body' => ['error' => 'not_holder']];
-		}
-
-		return null;
-	}//end holderRefusal()
 
 	/**
 	 * Apply the kind's `whenUnmet`: withdraw releases the case, stay keeps it blocked.
