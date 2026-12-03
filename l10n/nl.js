@@ -13401,7 +13401,9 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Amount due": "Te betalen",
+        "What the resident is asked to pay for this request, in euros (a fee such as the leges for a permit). Empty when the request asks for no payment.": "Wat de inwoner voor dit verzoek moet betalen, in euro (een vergoeding zoals de leges voor een vergunning). Leeg als het verzoek geen betaling vraagt."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1803,6 +1803,14 @@
         "version": "1.2.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-acknowledgement-term.json::case": {
+        "version": "1.71.1",
+        "digest": "df9ebe58614919cb92411b353d8c0b7a37e0f59e79e4461ba84447cb3ab79796"
+    },
+    "lib/Settings/register.d/99-case-acknowledgement-term.json::caseType": {
+        "version": "1.62.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-co-applicant.json::case": {
         "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1861,6 +1869,14 @@
     },
     "lib/Settings/register.d/99-case-macro-rights.json::case": {
         "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-overdue-escalation.json::case": {
+        "version": "1.72.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-overdue-escalation.json::caseType": {
+        "version": "1.63.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-payment-state-labels.json::case": {
@@ -1967,6 +1983,10 @@
         "version": "1.37.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-type-related-facts.json::caseType": {
+        "version": "1.61.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-type-remedy-menu-entry.json::caseType": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -2045,6 +2065,10 @@
     },
     "lib/Settings/register.d/99-request-action-label.json::aanvullingsverzoek": {
         "version": "1.5.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-request-amount-due.json::aanvullingsverzoek": {
+        "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-request-case-identifier.json::aanvullingsverzoek": {
