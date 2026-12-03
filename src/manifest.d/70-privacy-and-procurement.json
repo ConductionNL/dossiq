@@ -314,6 +314,73 @@
 			}
 		},
 		{
+			"id": "QualificationQuestionnaires",
+			"route": "/procurement/questionnaires",
+			"type": "index",
+			"title": "Qualification questionnaires",
+			"permission": "admin",
+			"_note": "REQ-SUP-004: the questionnaires a supplier qualification answers (supplierQualification.questionnaire names one by its key). The register ships two, as board DqContracts' Kwalificatie card names them; an administrator adds an edition or retires one here. Admin-only, because the questions are the municipality's procurement policy. The procurement tab strip stays the board's three (procurementPortalAccountsTab.spec.js), so the page is opened at its address until board DqContracts draws where questionnaires are managed; it carries that strip plus itself.",
+			"config": {
+				"showTitle": true,
+				"register": "dossiq",
+				"schema": "qualificationQuestionnaire",
+				"breadcrumb": {
+					"label": "Procurement",
+					"route": "Contracts"
+				},
+				"pageTabs": [
+					{
+						"label": "Contracts",
+						"route": "Contracts"
+					},
+					{
+						"label": "Suppliers",
+						"route": "Suppliers"
+					},
+					{
+						"label": "Portal accounts",
+						"route": "SupplierUsers",
+						"adminOnly": true
+					},
+					{
+						"label": "Questionnaires",
+						"route": "QualificationQuestionnaires",
+						"adminOnly": true
+					}
+				],
+				"addLabel": "New questionnaire",
+				"rowIcon": "ClipboardTextOutline",
+				"columns": [
+					{
+						"key": "title",
+						"label": "Questionnaire",
+						"secondary": "{key}"
+					},
+					{
+						"key": "edition",
+						"label": "Edition"
+					},
+					{
+						"key": "active",
+						"label": "In use",
+						"widget": "badge"
+					}
+				],
+				"defaultSort": [
+					{
+						"field": "title",
+						"order": "asc"
+					}
+				],
+				"showViewAction": true,
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		},
+		{
 			"id": "SupplierDetail",
 			"route": "/procurement/suppliers/:id",
 			"type": "detail",
