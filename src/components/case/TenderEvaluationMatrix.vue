@@ -60,11 +60,20 @@
 				<NcButton v-if="caseUuid" data-testid="tender-matrix-score" @click="scoring = true">
 					{{ t('dossiq', 'Enter my scores') }}
 				</NcButton>
+				<NcButton v-if="caseUuid" data-testid="tender-matrix-calibrate" @click="calibrating = true">
+					{{ t('dossiq', 'Plan a consensus meeting') }}
+				</NcButton>
 				<span v-if="matrix.formula" class="tender-matrix__formula">
-					{{ t('dossiq', 'Formula: {title}', { title: matrix.formula.title }) }}
+					{{ t('dossiq', 'Formula: {title}', { title: formulaTitle }) }}
 				</span>
 			</div>
 		</template>
+		<SubCaseCreateModal
+			v-if="calibrating"
+			:parentCase="caseUuid"
+			:defaultTitle="t('dossiq', 'Consensus meeting')"
+			@created="calibrating = false"
+			@close="calibrating = false" />
 		<BidScoreDialog
 			v-if="scoring"
 			:caseId="caseUuid"
@@ -80,6 +89,30 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import BidScoreDialog from '../../dialogs/BidScoreDialog.vue'
+import SubCaseCreateModal from '../../modals/SubCaseCreateModal.vue'
+
+/**
+ * The name of a formula the register ships (register.d/88-tender-records.json)
+ * in the reader's language, written out so the catalogue check sees the keys.
+ * Mid-sentence in the footnote, so Dutch writes them in lower case, as the
+ * board does ("Formule: relatieve prijs"). A formula an operator added reads as
+ * it was named.
+ *
+ * @param {string} title The formula record's title.
+ * @return {string} The name.
+ */
+function formulaName(title) {
+	switch (title) {
+	case 'Lowest price':
+		return t('dossiq', 'Lowest price')
+	case 'Relative price':
+		return t('dossiq', 'Relative price')
+	case 'Best price-quality ratio':
+		return t('dossiq', 'Best price-quality ratio')
+	default:
+		return title
+	}
+}
 
 /**
  * The board DqTender evaluation matrix (Beoordelingsmatrix): per admissible
@@ -94,6 +127,7 @@ export default {
 
 	components: {
 		BidScoreDialog,
+		SubCaseCreateModal,
 		NcButton,
 		NcLoadingIcon,
 	},
@@ -117,6 +151,7 @@ export default {
 			loading: true,
 			failed: false,
 			scoring: false,
+			calibrating: false,
 			matrix: { formula: null, criteria: [], evaluators: 0, expectedEvaluators: null, rows: [] },
 		}
 	},
@@ -124,6 +159,15 @@ export default {
 	computed: {
 		caseUuid() {
 			return this.caseId || this.objectId || ''
+		},
+
+		/**
+		 * The formula's name in the reader's language (formulaName).
+		 *
+		 * @return {string} The name.
+		 */
+		formulaTitle() {
+			return formulaName(this.matrix.formula?.title ?? '')
 		},
 
 		lead() {
