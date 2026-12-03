@@ -275,4 +275,29 @@ class AanbestedingTenderChainTest extends TestCase {
 		$this->assertSame(expected: 'award-propose', actual: $caseType['primaryAction']);
 		$this->assertSame(expected: 'Record award decision', actual: $declared['award-propose']);
 	}//end testTheTenderHeaderRowIsTheBoards()
+	/**
+	 * The tender's Wat nu? follows its own steps (board DqTender "Wat nu? Stap 5:
+	 * beoordeling"): every status names a stage the case type writes a card for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function testEveryTenderStepHasItsWhatNowCard(): void {
+		$package  = self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json');
+		$nextStep = $package['caseType']['nextStep'];
+
+		$this->assertSame('statusStage', $nextStep['field']);
+		foreach ($package['statusTypes'] as $status) {
+			if ($status['name'] === 'Ingetrokken') {
+				continue;
+			}
+
+			$this->assertArrayHasKey($status['stage'] ?? '', $nextStep['stages'], $status['name']);
+			$this->assertNotEmpty($nextStep['stages'][$status['stage']]['checklist'], $status['name']);
+		}
+
+		$this->assertSame('Wat nu? Stap 5: beoordeling', $nextStep['stages']['beoordeling']['title']);
+		$this->assertSame('Daarna: naar stap 6, voorlopige gunning', $nextStep['stages']['beoordeling']['after']);
+	}//end testEveryTenderStepHasItsWhatNowCard()
 }//end class
