@@ -132,7 +132,7 @@ routes `/api/cases/{id}/review/...`. A case type switches it on with `documentRe
 
 ## 5. Every page seen
 
-- [ ] 5.1 POST `/api/cases/{id}/review/documents/{documentRef}/pages-seen`, case read guard (a reviewer
+- [x] 5.1 POST `/api/cases/{id}/review/documents/{documentRef}/pages-seen`, case read guard (a reviewer
   reads, and seeing is reading), appending pages with reviewer and time. The dossiq document view
   on a Woo case calls it as pages are displayed (REQ-WRT-005).
   - unit `DocumentReviewControllerTest::testPagesSeenAreAppendedWithTheReviewer`.
@@ -143,8 +143,19 @@ routes `/api/cases/{id}/review/...`. A case type switches it on with `documentRe
     Built (client): `src/services/pagesSeenReporter.js`, the call any review viewer makes as a page comes into view
     (each page once per viewing, batched, re-reported after a failed post), with vitest
     `testEachDisplayedPageIsReportedOnce` in `tests/vitest/documentReview.spec.js`.
-    Open: dossiq has no paged document viewer to call it from (Nextcloud's Viewer exposes no page events, and no
-    pdf.js is installed); Q-dossiq-L8-1.
+    Built (viewer, 3 Dec 2026, helper-dossiq-5; Q-dossiq-L8-1 decided by the lane: pdf.js, already in the fleet in
+    decidiq and filinq): `src/components/review/PagedDocumentViewer.vue` reads the document through dossiq's
+    clearance-gated download (`src/services/pagedDocument.js`; a 403 says the reviewer may not read it), draws a PDF
+    page by page with pdf.js (`pdfjs-dist`, its own lazy chunk and worker, so the case page does not carry it) and
+    an image as page 1 of 1, and reports a page once it is drawn and half in view (half the scroll area for a page
+    taller than it), through `pagesSeenReporter.js`; any other format is offered as a download and reports nothing.
+    `DocumentAssessDialog` places it: with `pagesSeen` (on for both Woo entry points in `src/manifest.json`) each
+    outstanding row has Read, and the row's Assess opens on that document. vitest
+    `tests/vitest/pagedDocumentViewer.spec.js` (glimpse is not seen, undrawn is not seen, unpaged reports nothing, 403,
+    flush on close, tall pages), mutation-checked. Live (NC 34 + PostgreSQL 16, php -S, OpenRegister main ca2d3d6d,
+    files_antivirus 6.5.1 with a stand-in scanner): `woo-review-triage.spec.ts` "a reviewer pages through a document
+    twice in the review viewer and each page is reported once" (was `test.fixme`) passes: a 3-page PDF on the
+    document, page 1 seen on opening, pages 1 to 3 reported once over two passes, nothing left unseen.
 - [x] 5.2 Refuse a verdict while required pages are unseen: in `DisclosureDocumentAssessmentService::validate()`
   for `bulkAssess`, and in a listener on OpenRegister's object updating and creating events for
   `wooDocumentAssessment` (direct API writes) (REQ-WRT-005).
@@ -358,6 +369,7 @@ record. OpenRegister refuses a parent that references another schema
   - Run live 29 Nov 2026 (sandbox NC 34.0.6, PostgreSQL 16, OpenRegister main 232b9774, dossiq development, decidiq development 021b7a4, woo-verzoek 1.2.1): `woo-review-triage.spec.ts` 2 passed (apply rules, overturn one, two batches, pages seen, refused, finish and decide; the unseen-page refusal naming it), 2 `fixme` that wait on 5.1's paged viewer; `document-review.spec.ts` with it: 8 passed. Without decidiq the decide step answers 500 by design (ContractDecisionDelegationService fails closed), so the live pass needs decidiq installed.
   - First live runs 28 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development): 4 of 8 green after the spec sent the request headers on its reads (412 CSRF) and seeded case documents as `informatieobject` + `zaakinformatieobject`. Still red: the rule sets aside newsletters (0 of 5 marked), no verdict before every page (publish answers 422, the test expects 409), the recall sample (the 2,000-document seed outlives the test: "Request context disposed"), and the woo-verzoek case's Review tab (not found in 15 s). The page-by-page step also waits on Q-dossiq-L8-1.
   - Live 29 Nov 2026 (sandbox NC 34.0.6, MariaDB, OpenRegister main, dossiq development + this fix): 8 of 8 green. Two app reds found and fixed on the way: a case's documents were read one page of 500 only (`DisclosureCaseDocuments::search`, so review, recall and publication missed every document past 500), and a recall sample's 64-bit seed overflowed its integer column on MariaDB (every draw 503). The spec now seeds the sender in `provenance.mail`, tests the closing step on the decision assembly (409 naming document and page), bulk-seeds the 2,000 documents, and opens Review from the strip's overflow menu. Left unticked only for the page-by-page viewer step (5.1, Q-dossiq-L8-1).
+  - 3 Dec 2026 (helper-dossiq-5): both `fixme` tests are real tests now. "pages through a document twice" (5.1's viewer, dossiq#7932) and "marks a rule's document in scope from the page": the review panel names its open documents by title (OpenRegister `_ids` read) and opens one in `ReviewDocumentDialog` (the paged viewer plus Relevant / Not relevant through the relevance route); a rule's menu has Show its documents, listing what the rule still holds (`documentReview` with `relevanceSource: rule`), each opening the same dialog, which says the rule marked it. Live (NC 34 + PostgreSQL 16, php -S, OpenRegister main ca2d3d6d, files_antivirus 6.5.1 with a stand-in scanner, no decidiq): `woo-review-triage.spec.ts` + `document-review.spec.ts` 8 passed, 1 failed only at the decide step (500, decidiq not installed, as noted above); the overturn test reads the review back as `in-scope`, `reviewer`, `overturnedRule` Nieuwsbrieven. vitest `tests/vitest/reviewDocuments.spec.js` 7.
 
 ## 8. Verify and deliver
 

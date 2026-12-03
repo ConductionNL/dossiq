@@ -26,7 +26,7 @@ const accountability = {
 	interimReports: [],
 	recoveries: [],
 	evidence: [
-		{ title: 'tussenrapportage-2026.pdf', kind: 'voortgangsrapport', keepUntil: '2033-12-31', archiveStatus: 'active' },
+		{ title: 'tussenrapportage-2026.pdf', sha256: '3f9a0b6e5d4c3b2a19f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5ac21e', kind: 'voortgangsrapport', keepUntil: '2033-12-31', archiveStatus: 'active' },
 		{ title: '', kind: 'invoice', keepUntil: '', archiveStatus: 'archived' },
 	],
 }
@@ -49,6 +49,20 @@ describe('an overview section with a table', () => {
 		expect(section.table.state).toBe('ready')
 		expect(section.notes).toHaveLength(2)
 		expect(section.notes[0]).toMatch(/^De soort wordt herkend bij het uploaden/)
+	})
+
+	it('puts the shortened sha256 under the file and draws the archive state as a pill', () => {
+		const table = tableOf(verantwoording.table, caseObject, { 'grant-accountability': accountability })
+		expect(table.subs).toEqual([
+			['sha256 3f9a…c21e', '', '', ''],
+			['', '', '', ''],
+		])
+		expect(table.tones).toEqual([
+			['', '', '', 'success'],
+			['', '', '', 'neutral'],
+		])
+		const unknown = tableOf({ source: 'x', columns: [{ label: 'A', value: '{s}', pill: { field: 's', tones: { a: 'loud' } } }] }, caseObject, { x: [{ s: 'a' }, { s: '' }] })
+		expect(unknown.tones).toEqual([['neutral'], ['']])
 	})
 
 	it('says so while reading, on an error, and when the list is empty', () => {

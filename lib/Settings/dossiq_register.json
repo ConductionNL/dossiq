@@ -13425,6 +13425,7 @@
                     {
                         "key": "hoorgesprek",
                         "label": "Hoorgesprek",
+                        "actionLabel": {"nl": "Hoorgesprek plannen", "en": "Schedule hearing"},
                         "inviteeRoles": [
                             "Klager",
                             "Betrokken medewerker",

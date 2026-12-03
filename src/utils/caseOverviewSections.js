@@ -58,6 +58,9 @@ function rowValue(row, caseObject, sources = {}) {
 /** The name of a case endpoint a row may read: `/api/cases/{caseId}/<name>`. */
 const SOURCE_NAME = /^[a-z][a-z0-9-]*$/
 
+/** The tones a table cell's pill may take. */
+const PILL_TONES = ['success', 'warning', 'error', 'neutral']
+
 /**
  * The case endpoint a row reads, or '' when it reads the case.
  *
@@ -145,6 +148,9 @@ function placeholderText(path, format, context, maps) {
 	if (format === 'date' && typeof value === 'string' && ISO_DATE.test(value)) {
 		return formatDate(value)
 	}
+	if (format === 'short' && typeof value === 'string' && value.length > 9) {
+		return value.slice(0, 4) + '…' + value.slice(-4)
+	}
 
 	return String(value)
 }
@@ -203,14 +209,16 @@ function templatedText(template, context, maps) {
 /**
  * A section's table: the list at `path` of the case endpoint `source`, one row
  * per entry, each cell a column's `value` template over the entry (`maps`
- * names values). DqGrant draws the Bewijsstukken table inside its
- * Verantwoording en vaststelling card this way.
+ * names values). A column's `sub` template adds a muted second line to the
+ * cell, its `pill` draws the cell as a pill. DqGrant draws the Bewijsstukken
+ * table inside its Verantwoording en vaststelling card this way (the file's
+ * shortened sha256 under its name, the archive state as a pill).
  *
  * @param {object|undefined} table The declared table.
  * @param {object} caseObject The case.
  * @param {object} [sources] The answers of the case endpoints, by name.
  *
- * @return {object|null} `{ title, columns, rows, empty, state }`, or null when the section has no table.
+ * @return {object|null} `{ title, columns, rows, subs, tones, empty, state }`, or null when the section has no table.
  *
  * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
  */
@@ -231,9 +239,37 @@ export function tableOf(table, caseObject, sources = {}) {
 	const path = typeof table.path === 'string' ? table.path : ''
 	const list = path === '' ? answer : path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), answer)
 	const entries = Array.isArray(list) ? list.filter((entry) => entry && typeof entry === 'object') : []
-	const rows = entries.map((entry) => table.columns.map((column) => templatedText(column?.value, { ...entry, '@case': caseObject }, table.maps) || '—'))
+	const context = (entry) => ({ ...entry, '@case': caseObject })
+	const rows = entries.map((entry) => table.columns.map((column) => templatedText(column?.value, context(entry), table.maps) || '—'))
+	const subs = entries.map((entry) => table.columns.map((column) => (column?.sub === undefined ? '' : templatedText(column.sub, context(entry), table.maps))))
+	const tones = entries.map((entry) => table.columns.map((column) => pillTone(column?.pill, entry)))
 
-	return { ...base, rows, state: 'ready' }
+	return { ...base, rows, subs, tones, state: 'ready' }
+}
+
+/**
+ * The tone of a cell drawn as a pill: the column's `pill` names the entry's
+ * `field` and a tone per value (`tones`, `default` for the rest). '' for a
+ * column without a pill or an entry without the value.
+ *
+ * @param {object|undefined} pill The column's pill.
+ * @param {object} entry The list entry.
+ *
+ * @return {string} `success`, `warning`, `error` or `neutral`, or ''.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+function pillTone(pill, entry) {
+	if (!pill || typeof pill.field !== 'string') {
+		return ''
+	}
+	const value = entry?.[pill.field]
+	if (typeof value !== 'string' || value === '') {
+		return ''
+	}
+	const tone = pill.tones?.[value] ?? pill.tones?.default ?? 'neutral'
+
+	return PILL_TONES.includes(tone) ? tone : 'neutral'
 }
 
 /**
@@ -268,7 +304,7 @@ export function labelIn(value, language = getLanguage()) {
  *
  * @return {Array<string>} The schemas, each once.
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 export function recordSchemasOf(declared) {
 	if (!Array.isArray(declared)) {
@@ -292,7 +328,7 @@ export function recordSchemasOf(declared) {
  * @return {Array<object>} The sections to draw.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}, sources = {}) {
 	if (!Array.isArray(declared) || !caseObject) {

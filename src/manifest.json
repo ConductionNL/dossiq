@@ -4060,6 +4060,7 @@
 								"primaryWhen": { "key": "reviewVerdict", "values": ["open"] },
 								"props": {
 									"caseId": "@objectId",
+									"pagesSeen": true,
 									"outstandingUrl": "/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding",
 									"assessUrl": "/apps/dossiq/api/cases/{caseId}/woo/assessment",
 									"classifications": [
@@ -7042,6 +7043,7 @@
 						"id": "session-schedule",
 						"type": "open-modal",
 						"label": "Plan a session",
+						"labelFrom": "@context.caseType.sessions.0.actionLabel",
 						"icon": "CalendarClock",
 						"target": "SessionScheduleDialog",
 						"props": {
@@ -7640,6 +7642,7 @@
 						"target": "DocumentAssessDialog",
 						"props": {
 							"caseId": "@objectId",
+							"pagesSeen": true,
 							"outstandingUrl": "/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding",
 							"assessUrl": "/apps/dossiq/api/cases/{caseId}/woo/assessment",
 							"classifications": [

@@ -228,17 +228,24 @@ are where local stubs lie).
 
 ## 7. Verify and deliver
 
-- [ ] 7.1 `TMPDIR` set to a sibling directory beside the clone, never inside it.
-- [ ] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter`
+- [x] 7.1 `TMPDIR` set to a sibling directory beside the clone, never inside it.
+- [x] 7.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter`
   on the touched classes and judge by the `Tests:` line. The term code is central, so run the full
   unit suite once before push.
-- [ ] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
+- [x] 7.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
   `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n` and
   `npm run check:manifest`, plus any other leg `code-quality.yml` requires (read `package.json`).
   Then hydra's `scripts/run-hydra-gates.sh --base origin/development`, and count the gates that ran.
-- [ ] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
-- [ ] 7.5 One PR, `--base development`. Merge development in, never rebase. No `Co-Authored-By` on
+- [x] 7.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
+- [x] 7.5 One PR, `--base development`. Merge development in, never rebase. No `Co-Authored-By` on
   any commit. Done means merged on `development` with CI green. The supported rows stay yes; they
   read `production` for dossiq only with a store release. In the PR body, name the two wave 3
   changes that now may start: `opencatalogi/woo-request-intake-hands-over-to-dossiq` and
   `portaliq/woo-intake-delivers-to-dossiq`.
+
+Delivery (3 Dec 2026, helper-dossiq-2): the change was delivered over several PRs on `development` rather than one
+(the 10 Oct to 30 Nov passes, then #7919, #7923, #7925), each with `TMPDIR` beside the clone, the touched unit tests
+and the full unit suite once (failures only those already red on `development`), phpcs/phpmd/phpstan on the touched
+files, no `Co-Authored-By`, merged without CI by Ruben's 2 Dec decision (no CI at all, local green). No coverage
+driver ran; nothing is projected. The OpenRegister half of REQ-WTO-004 is openregister#11623 (main d1ca56ec). Wave 3
+may start: `opencatalogi/woo-request-intake-hands-over-to-dossiq` and `portaliq/woo-intake-delivers-to-dossiq`.

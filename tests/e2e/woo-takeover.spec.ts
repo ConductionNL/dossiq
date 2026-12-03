@@ -66,11 +66,11 @@ test.describe('A Woo request moves from opencatalogi to a dossiq case', () => {
 		await cleanupRunObjects(request, token)
 	})
 
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-a-running-request-moves-with-its-remaining-time
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-running-the-import-twice-changes-nothing
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-a-citizens-old-number-still-finds-the-case
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#scenario-every-declared-shape-lands-on-the-case
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#scenario-running-the-import-twice-changes-nothing
+	// @e2e openspec/specs/woo-request-intake/spec.md#scenario-a-running-request-moves-with-its-remaining-time
+	// @e2e openspec/specs/woo-request-intake/spec.md#scenario-running-the-import-twice-changes-nothing
+	// @e2e openspec/specs/woo-request-intake/spec.md#scenario-a-citizens-old-number-still-finds-the-case
+	// @e2e openspec/specs/case-record-import/spec.md#scenario-every-declared-shape-lands-on-the-case
+	// @e2e openspec/specs/case-record-import/spec.md#scenario-running-the-import-twice-changes-nothing
 	test('import once, find the case by its old number, import again and nothing moves (REQ-WTO-004)', async ({
 		request,
 	}) => {
@@ -178,8 +178,8 @@ test.describe('A Woo request from the portal form is a case with a running term'
 	// destination its binding names (dossiq/case, case type woo-verzoek-site,
 	// derived from woo-verzoek). That direct write is the portal form path
 	// task 6.1 means; receiveWooRequest() is covered by the unit tests.
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-an-anonymous-portal-form-becomes-a-woo-case
-	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-the-term-counts-from-the-moment-the-requester-sent-it
+	// @e2e openspec/specs/woo-request-intake/spec.md#scenario-an-anonymous-portal-form-becomes-a-woo-case
+	// @e2e openspec/specs/woo-request-intake/spec.md#scenario-the-term-counts-from-the-moment-the-requester-sent-it
 	test('an anonymous portal submit files the case and arms its statutory term (REQ-WTO-001, REQ-WTO-002)', async ({
 		playwright,
 		baseURL,
