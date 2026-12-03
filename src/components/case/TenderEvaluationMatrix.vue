@@ -117,7 +117,7 @@ export default {
 			loading: true,
 			failed: false,
 			scoring: false,
-			matrix: { formula: null, criteria: [], evaluators: 0, rows: [] },
+			matrix: { formula: null, criteria: [], evaluators: 0, expectedEvaluators: null, rows: [] },
 		}
 	},
 
@@ -127,6 +127,10 @@ export default {
 		},
 
 		lead() {
+			const expected = this.matrix.expectedEvaluators
+			if (expected) {
+				return n('dossiq', 'Average of {scored} of {count} evaluator, scores 0 to 10 per criterion', 'Average of {scored} of {count} evaluators, scores 0 to 10 per criterion', expected, { scored: this.matrix.evaluators, count: expected })
+			}
 			return n('dossiq', 'Average of %n evaluator, scores 0 to 10 per criterion', 'Average of %n evaluators, scores 0 to 10 per criterion', this.matrix.evaluators)
 		},
 	},
@@ -157,6 +161,7 @@ export default {
 					formula: data?.formula ?? null,
 					criteria: Array.isArray(data?.criteria) ? data.criteria : [],
 					evaluators: Number(data?.evaluators ?? 0),
+					expectedEvaluators: data?.expectedEvaluators ? Number(data.expectedEvaluators) : null,
 					rows: Array.isArray(data?.rows) ? data.rows : [],
 				}
 			} catch {

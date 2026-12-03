@@ -353,6 +353,7 @@
       "name": "Beoordelaar",
       "description": "Beoordeelt de inschrijvingen",
       "genericRole": "advisor",
+      "scoresSubmissions": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
     },
     {

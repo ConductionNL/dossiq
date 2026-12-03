@@ -73,7 +73,9 @@ class EvaluationMatrix {
 	 * @param string $caseId The tender case uuid.
 	 *
 	 * @return array<string, mixed> `formula` ({key, title} or null), `criteria` ({key, label, weight} in order),
-	 *                              `evaluators` (who handed in scores) and `rows` (ranked).
+	 *                              `evaluators` (who handed in scores), `expectedEvaluators` (the case's
+	 *                              holders of a role that scores submissions, null when none is declared)
+	 *                              and `rows` (ranked).
 	 *
 	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
@@ -99,9 +101,28 @@ class EvaluationMatrix {
 			'formula' => $this->formula(caseId: $caseId),
 			'criteria' => $criteria,
 			'evaluators' => count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted))),
+			'expectedEvaluators' => $this->expectedEvaluators(caseId: $caseId),
 			'rows' => $this->ranked(rows: $rows),
 		];
 	}//end forCase()
+
+	/**
+	 * How many evaluators the tender waits for: its holders of a role whose
+	 * type scores submissions. Null when the case has none, so the matrix
+	 * names only who scored.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return int|null The count.
+	 */
+	private function expectedEvaluators(string $caseId): ?int {
+		$count = count($this->records->scoringParticipants(caseId: $caseId));
+		if ($count === 0) {
+			return null;
+		}
+
+		return $count;
+	}//end expectedEvaluators()
 
 	/**
 	 * The tender's criteria as the matrix columns.
