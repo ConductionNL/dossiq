@@ -237,6 +237,13 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(execution.subsidieaanvraag).toBe(applicationId)
 		const application = await showObject(api, 'subsidieAanvraag', applicationId)
 		expect(application.case, 'the report is linked to the case').toBe(caseId)
+
+		// Board DqGrant 'Ontvangen 15 jul': the store stamped the day the report
+		// came in (interimReport.receivedAt), and the case reads it as receivedOn.
+		expect(String(report.receivedAt ?? ''), 'the report carries the day it came in').toMatch(/^\d{4}-\d{2}-\d{2}/)
+		const accountability = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/grant-accountability`, { headers: { 'OCS-APIRequest': 'true' } })
+		const accounted: any = await accountability.json()
+		expect(accounted.interimReports?.[0]?.receivedOn, 'the case reads the received day').toBe(String(report.receivedAt).slice(0, 10))
 	})
 
 	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
