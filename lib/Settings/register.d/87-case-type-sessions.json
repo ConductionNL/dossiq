@@ -3,7 +3,7 @@
   "components": {
     "schemas": {
       "caseType": {
-        "version": "1.60.0",
+        "version": "1.65.0",
         "properties": {
           "sessions": {
             "type": "array",
@@ -16,6 +16,7 @@
               "properties": {
                 "key": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9-]*$", "title": "Session key", "description": "The session key, written on each session as `sessionKey`."},
                 "label": {"type": "string", "title": "Label", "description": "What the session is called on screen and in the calendar."},
+                "actionLabel": {"title": "Action label", "description": "What the case page's act of planning this session says, such as Schedule hearing: a string, or a label per language. Without it the act reads Plan a session."},
                 "inviteeRoles": {"type": "array", "items": {"type": "string"}, "default": [], "title": "Invitee roles", "description": "The party roles that may be invited. Empty means any role."},
                 "minInvitees": {"type": "integer", "minimum": 0, "default": 1, "title": "Minimum invitees", "description": "How many invitees a session needs at least."},
                 "inspectionFloorDays": {"type": "integer", "minimum": 0, "default": 0, "title": "Inspection days before the session", "description": "Days before the session that the file is open for inspection. A session cannot be planned closer than this."},

@@ -9,7 +9,7 @@
  * nextcloud-vue keeps only ids the page declares, so a case type orders and
  * promotes header actions and never defines or widens one.
  *
- * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-a-case-type-declares-the-header-row-of-its-cases
+ * @spec openspec/specs/case-type-header-actions/spec.md#requirement-a-case-type-declares-the-header-row-of-its-cases
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
