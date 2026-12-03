@@ -13551,7 +13551,13 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "What you still have to do": "Wat u nog moet doen",
+        "What can I arrange": "Wat kan ik regelen",
+        "You can arrange this online right away.": "Dit kunt u meteen online regelen.",
+        "New messages": "Nieuwe berichten",
+        "Recent": "Recent",
+        "Add document": "Document toevoegen"
     },
     "nplurals=2; plural=(n != 1);"
 )

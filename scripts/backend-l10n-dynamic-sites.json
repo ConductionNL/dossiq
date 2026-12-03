@@ -40,6 +40,10 @@
 		"lib/Service/ProcessMining/ReportViews.php::reworkNotice::self::REWORK_NOTICE": {
 			"source": "tree",
 			"from": "the class constant REWORK_NOTICE"
+		},
+		"lib/Portal/PortalPages.php::word::$english": {
+			"source": "tree",
+			"from": "the English keys of OVERVIEW_WORDS in the same class"
 		}
 	}
 }

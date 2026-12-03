@@ -360,6 +360,23 @@ Those are the messages that carry a case (REQ-PORTAL-035).
 - **WHEN** the overview's blocks are built
 - **THEN** the last block is the "Recent" inbox on `berichten` with `display: recent`, after "Nieuwe berichten"
 
+### Requirement: The overview reads in the portal's language
+The words dossiq writes on the citizen `overzicht` page (the page label, the `tasks` block's
+label and button, the heading and line over the start tiles, and the labels of the `cases`
+and both `inbox` blocks) MUST be translated with dossiq's own translations, asked on every
+contribution call by their English key, so they read in the language portaliq forces for the
+call (portaliq: the portal API asks contributing apps in the portal's language). In Dutch they
+MUST read as REQ-ROD-001 and REQ-ROD-002 name them. A label the portal configures for a page
+or for `lopendeZaken` MUST still win. Without translations (a unit test) the words MUST read
+Dutch.
+
+#### Scenario: Esther reads her overview in English
+@e2e exclude PHPUnit tests/Unit/Portal/PortalPagesTest.php reads the declaration; checked live on the MijnOverheid (voorbeeld) site, signed in as Esther van Dam, in English and in Dutch
+- **GIVEN** the MijnOverheid (voorbeeld) portal, which serves Dutch and English
+- **WHEN** Esther opens her overview with the English language chosen
+- **THEN** it reads "What you still have to do", "What can I arrange", "Open cases", "New messages" and "Recent"
+- **AND** with Dutch chosen it reads "Wat u nog moet doen", "Wat kan ik regelen", "Lopende zaken", "Nieuwe berichten" and "Recent"
+
 ### Requirement: A resident's writes on their own case are declared (REQ-PORTAL-013)
 The contribution MUST declare exactly one `type: update` action on `case`
 carrying `citizenWrite` with `typeField: caseType`, `typeRegister: dossiq` and
