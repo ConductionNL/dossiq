@@ -14426,10 +14426,10 @@
 			"feature": "case-page-layout-and-forms",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
+				"state": "built",
 				"owner": "ConductionNL/buildiq",
 				"change": "buildiq/registration-form-builder",
-				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/buildiq openspec/changes/registration-form-builder (buildiq lane). Closing round 12 Nov: the missing part is buildiq's (conditional steps in the form builder (buildiq form-editor-logic)); specified in change capability-rows-say-the-whole-capability.",
+				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/buildiq openspec/changes/registration-form-builder (buildiq lane). Closing round 12 Nov: the missing part is buildiq's (conditional steps in the form builder (buildiq form-editor-logic)); specified in change capability-rows-say-the-whole-capability. Verified live 3 Dec 2026 (NC 34, PostgreSQL 16, OpenRegister main c9ebbcb5, buildiq development 406d57c, dossiq development b247f7d8): a buildiq form with steps Aanvrager / Company details / Aanvraag, the Company details fields shown only for requesterType company; a private person goes from Aanvrager straight to Aanvraag and Back returns to Aanvrager, a company gets Company details.",
 				"screen": {
 					"board": null,
 					"reason": "no dossiq screen: the form builder is buildiq's"
@@ -14438,7 +14438,8 @@
 					"buildiq:openspec/changes/registration-form-builder/specs/registration-form-builder :: The form builder groups questions per phase with rules and steps (REQ-OBRF-002)",
 					"buildiq:openspec/specs/form-editor-logic :: Steps manager authors multi-step wizards over the existing field list (REQ-OBFEL-001)",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/friendly-case-create-form :: A multi-step form shows or skips a step by a condition (REQ-CRS-30)"
-				]
+				],
+				"evidence": "buildiq src/components/runtime/BuildiqFormPage.vue over nextcloud-vue src/components/CnFormPage/CnFormPage.vue isStepHidden() (REQ-MFL-6); steps authored by buildiq FormStepsManager (REQ-OBFEL-001), the condition per field by VisibleWhenBuilder (REQ-OBFEL-002)"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 no forms engine; dialogs are fixed Vue components (src/components/*Dialog.vue); no citizen or step form | round 2 drive: procest/opencase/round2/code-census.md:109 \"Forms: none (no citizen forms).\"",
