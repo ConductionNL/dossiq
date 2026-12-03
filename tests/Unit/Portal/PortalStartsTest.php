@@ -73,6 +73,38 @@ class PortalStartsTest extends TestCase {
 	}//end testTheShippedParkingTypesStartFromTheParkingPage()
 
 	/**
+	 * The shipped melding openbare ruimte offers "Melding doen" with the board's pin (MyOverview, "Wat kan ik regelen").
+	 *
+	 * @return void
+	 */
+	public function testTheShippedReportTypeOffersMeldingDoen(): void {
+		$register = json_decode(json: (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/dossiq_register.json'), associative: true);
+		$found = array_values(
+			array: array_filter(
+				array: $register['components']['objects'],
+				callback: static fn (array $object): bool => ($object['@self']['schema'] ?? '') === 'caseType'
+					&& ($object['identifier'] ?? '') === 'melding-openbare-ruimte'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $found);
+		// The seed refers to itself by slug; installed it carries an id.
+		$caseType = $found[0] + ['id' => 'melding-openbare-ruimte-id'];
+		// A changed seed object raises its version, or an upgrade keeps the old one.
+		$this->assertSame(expected: '1.2.0', actual: $caseType['@self']['version']);
+
+		$actions = (new PortalStarts())->actions(caseTypes: [$caseType], filing: ['schema' => 'case']);
+
+		$this->assertCount(expectedCount: 1, haystack: $actions);
+		$start = $actions[0];
+		$this->assertSame(expected: 'startMeldingOpenbareRuimte', actual: $start['id']);
+		$this->assertSame(expected: 'Melding doen', actual: $start['label']);
+		$this->assertSame(expected: ['caseType' => 'melding-openbare-ruimte-id', 'intakeChannel' => 'website'], actual: $start['defaults']);
+		$this->assertSame(expected: 'Wat wilt u melden?', actual: $start['fieldConfigs']['title']['label']);
+		$this->assertArrayNotHasKey(key: 'theme', array: $start);
+		$this->assertStringStartsWith(prefix: 'M12,11.5A2.5,2.5', string: $start['iconPath']);
+	}//end testTheShippedReportTypeOffersMeldingDoen()
+
+	/**
 	 * A type without a theme starts without one; a type without a label or summary offers nothing.
 	 *
 	 * @return void
