@@ -333,6 +333,7 @@ class SettlementOverviewTest extends TestCase {
 				'status' => 'approved',
 				'beoordelingsoordeel' => 'voldoende',
 				'beoordelingsdatum' => '2026-07-29T10:00:00+00:00',
+				'receivedAt' => '2026-07-15T09:12:00+00:00',
 				'approvedAmount' => '4800',
 			]
 		);
@@ -368,12 +369,14 @@ class SettlementOverviewTest extends TestCase {
 				'status' => 'approved',
 				'opinion' => 'voldoende',
 				'assessed' => true,
+				'receivedOn' => '2026-07-15',
 				'assessedOn' => '2026-07-29',
 				'approvedAmount' => 4800.0,
 			],
 			actual: $result['interimReports'][0]
 		);
 		$this->assertSame(expected: '', actual: $result['interimReports'][1]['assessedOn']);
+		$this->assertSame(expected: '', actual: $result['interimReports'][1]['receivedOn'], message: 'a report without a stamp has no received day');
 		$this->assertNull(actual: $result['interimReports'][1]['approvedAmount']);
 
 		$this->assertSame(expected: ['recovery-1', 'recovery-draft'], actual: array_column(array: $result['recoveries'], column_key: 'id'));

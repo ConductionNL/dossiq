@@ -294,7 +294,8 @@ class SettlementOverview implements SettlementOverviewInterface {
 
 	/**
 	 * One interim report as the accountability card shows it: what the
-	 * assess action reads, plus the day it was assessed and the amount approved.
+	 * assess action reads, plus the day it came in (receivedAt, stamped when it
+	 * was first found submitted), the day it was assessed and the amount approved.
 	 *
 	 * @param array<string, mixed> $report The interim report row.
 	 *
@@ -306,6 +307,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 		return array_merge(
 			$this->reportOf(report: $report),
 			[
+				'receivedOn' => substr((string)($report['receivedAt'] ?? ''), 0, 10),
 				'assessedOn' => substr((string)($report['beoordelingsdatum'] ?? ''), 0, 10),
 				'approvedAmount' => $this->amountOf(value: $report['approvedAmount'] ?? null),
 			]

@@ -91,17 +91,39 @@ describe('the Verantwoording en vaststelling rows', () => {
 			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
 			settlements: { settlements: [{ status: 'determined', determinedAmount: 35000, determinationDate: '2027-05-10' }] },
 			'grant-accountability': {
-				interimReports: [{ periodEnd: '2026-06-30', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
+				interimReports: [{ periodEnd: '2026-06-30', receivedOn: '2026-07-15', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
 				recoveries: [{ amount: 5000, status: 'draft' }],
 			},
 		})
 
 		expect(rows).toEqual({
-			Tussenrapportage: 'Periode tot ' + formatDate('2026-06-30') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'),
+			Tussenrapportage: 'Ontvangen ' + formatDate('2026-07-15') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'),
 			Eindverantwoording: 'Nog niet ingediend',
 			Vaststelling: euro(35000) + ', vastgesteld op ' + formatDate('2027-05-10'),
 			Terugvordering: euro(5000) + ', voorstel, wacht op de manager',
 		})
+	})
+
+	it('name the period for a report that came in before the received day was recorded', () => {
+		const rows = verantwoording({
+			'grant-accountability': {
+				interimReports: [{ periodEnd: '2026-06-30', receivedOn: '', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
+				recoveries: [],
+			},
+		})
+
+		expect(rows.Tussenrapportage).toBe('Periode tot ' + formatDate('2026-06-30') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'))
+	})
+
+	it('say a submitted report came in on its received day', () => {
+		const rows = verantwoording({
+			'grant-accountability': {
+				interimReports: [{ periodEnd: '2026-06-30', receivedOn: '2026-07-15', status: 'submitted', opinion: '', assessedOn: '' }],
+				recoveries: [],
+			},
+		})
+
+		expect(rows.Tussenrapportage).toBe('Ontvangen ' + formatDate('2026-07-15') + ', ingediend')
 	})
 
 	it('say what has not happened yet once the answers hold nothing', () => {
