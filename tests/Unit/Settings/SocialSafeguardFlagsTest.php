@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * The case type declares the four safeguards, and the four social packages
  * switch consent and classification on with identifying fields that exist.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 class SocialSafeguardFlagsTest extends TestCase {
 
@@ -127,7 +127,8 @@ class SocialSafeguardFlagsTest extends TestCase {
 		$this->assertTrue(condition: $caseType['requiresSpecialCategory']);
 		$this->assertContains(needle: 'subjectBsn', haystack: $caseType['identifyingFields']);
 		$this->assertContains(needle: 'requester', haystack: $caseType['identifyingFields']);
-		// Team-only reading is not enforced yet, so no package claims it.
+		// Team-only reading keeps administrators out too, so an administrator
+		// switches it on per case type; no package does it for them.
 		$this->assertArrayNotHasKey(key: 'handlingTeamOnly', array: $caseType);
 	}//end testASocialPackageSwitchesConsentAndClassificationOn()
 

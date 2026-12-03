@@ -61,10 +61,22 @@ async function storedSchemas(api: APIRequestContext): Promise<Record<string, any
 		'the schema list came back empty, which is a failed read and not a failed declaration',
 	).toBeTruthy()
 
+	// The schema list is the whole instance's: a sibling app that offers its
+	// own schema in the Mail sidebar (decidiq's `decision`) is not dossiq's
+	// declaration, so only the schemas the dossiq register carries are kept.
+	const registers = await api.get('/index.php/apps/openregister/api/registers?_limit=1000')
+	expect(registers.ok(), `the registers must be readable; got ${registers.status()}`).toBeTruthy()
+	const registerRows = ((await registers.json())?.results ?? []) as any[]
+	const own = registerRows.find((row) => row?.slug === REGISTER)
+	expect(own, `the ${REGISTER} register must exist`).toBeTruthy()
+	const ownIds = new Set(
+		((own?.schemas ?? []) as any[]).map((entry) => String(entry?.id ?? entry)),
+	)
+
 	const bySlug: Record<string, any> = {}
 	for (const row of rows) {
 		const slug = String(row?.slug ?? row?.title ?? '')
-		if (slug !== '') {
+		if (slug !== '' && ownIds.has(String(row?.id))) {
 			bySlug[slug] = row
 		}
 	}

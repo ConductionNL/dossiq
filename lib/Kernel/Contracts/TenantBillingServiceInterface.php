@@ -70,6 +70,18 @@ interface TenantBillingServiceInterface {
 	public function getMonthBilling(string $tenantId, string $month): array;
 
 	/**
+	 * The net effect of a set of events (refunds reduce totals); an event
+	 * without a readable price is counted in unpricedCount, not billed at zero.
+	 *
+	 * @param array<int, array<string,mixed>> $events Event rows.
+	 *
+	 * @return array{eventCount:int, totalAmount:float, byType:array<string, array{count:float, amount:float}>, unpricedCount:int}
+	 *
+	 * @spec openspec/specs/tenant-billing/spec.md#requirement-billing-event-emission-on-case-lifecycle-req-007-a
+	 */
+	public function aggregate(array $events): array;
+
+	/**
 	 * Run the end-to-end monthly invoicing for one tenant: collect the month's
 	 * unbilled usage events, compute the amount, export a Shillinq invoice, and
 	 * stamp the events with the returned invoice reference.

@@ -5,9 +5,11 @@
  * tenders-run-on-the-tender-case-type task 4.1: the three scenarios of
  * REQ-TND-CASE-01 (a tender is worked end to end on its case page).
  *
- *  - A late bid is refused: `SubmissionClosingDateGuard` stops the create of a
- *    `bid` whose submission day is after the tender case's `sluiting`, and the
- *    refusal names that day (`closingDate`, and in the message).
+ *  - A late bid is kept, marked late: `SubmissionClosingDateMarker` writes
+ *    `timeliness: late` and the closing day (`closedOn`) on a `bid` whose
+ *    submission day is after the tender case's `sluiting`, and the bid stays
+ *    `received`; `LateSubmissionAdmissionGuard` refuses admitting it without
+ *    a reason (board DqTender; coordinator decision 3 Dec 2026).
  *  - The formula ranks the bids: the Overview card `case-tender-ranking` lists
  *    the tender's `evaluation` rows by `weightedTotal`, highest first. The
  *    totals here are computed with the shipped `price-quality` scoring formula
@@ -37,7 +39,6 @@ import {
 	cleanupRunObjects,
 	createObject,
 	getRequestToken,
-	listObjects,
 	objectId,
 	REGISTER,
 	RUN_PREFIX,
@@ -67,7 +68,8 @@ const CASE_TYPE_FILE = JSON.parse(readFileSync(path.join(PACKAGE_DIR, 'case-type
 const FLOW = JSON.parse(readFileSync(path.join(PACKAGE_DIR, 'flows', 'aanbesteding.json'), 'utf8'))
 
 /** The tender case type as shipped. */
-const TENDER_TYPE_ID: string = CASE_TYPE_FILE.caseType.id
+const TENDER_TYPE_ID: string = (Array.isArray(CASE_TYPE_FILE.caseType) ? CASE_TYPE_FILE.caseType : [CASE_TYPE_FILE.caseType])
+	.find((type: any) => type.identifier === 'aanbesteding').id
 
 /**
  * A status of the tender case type, by its shipped name.
@@ -224,7 +226,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		if (menuBefore !== '') {
 			await saveMenuStructure(menuBefore === 'full' ? 'full' : 'simple')
 		}
-		await cleanupRunObjects(api, token, ['evaluation', 'bid', 'supplier', 'case'])
+		await cleanupRunObjects(api, token, ['publicationNotice', 'evaluation', 'bid', 'supplier', 'case'])
 		await api?.dispose()
 	})
 
@@ -232,7 +234,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		test.skip(skipReason !== '', skipReason)
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-refused
+	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-kept-marked-late
 	/**
 	 * Move a seeded record along its declared lifecycle. OpenRegister starts a
 	 * new bid in `received` and a new evaluation in `draft` and refuses a create
@@ -248,7 +250,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		expect(res.ok(), `move ${schema} ${id} to ${state} -> ${res.status()} ${await res.text()}`).toBeTruthy()
 	}
 
-	test('a bid registered after the closing date is refused, naming that date', async () => {
+	test('a bid registered after the closing date is kept, marked late, and admitted only with a reason', async () => {
 		const closing = day(-1)
 		const caseId = await tenderCase('late bid', 'Inschrijving', { sluiting: closing })
 
@@ -267,17 +269,28 @@ test.describe('A tender is worked end to end on its case page', () => {
 			},
 		})
 		const text = await res.text()
-		if (res.ok()) {
-			// Track it so teardown removes it even though the assertion below fails.
-			trackCreatedObject('bid', objectId(JSON.parse(text)))
-		}
-		expect(res.ok(), `a late bid must be refused; got ${res.status()} ${text}`).toBe(false)
-		expect(res.status(), 'a refusal, not a crash').toBeLessThan(500)
-		expect(text, 'the refusal names the closing date').toContain(closing)
-		expect(text).toContain('submission-after-closing-date')
+		expect(res.ok(), `a late bid is kept, not refused; got ${res.status()} ${text}`).toBe(true)
+		const bidId = objectId(JSON.parse(text))
+		trackCreatedObject('bid', bidId)
 
-		const stored = await listObjects(api, 'bid', { tender: caseId })
-		expect(stored, 'nothing was written for the refused bid').toHaveLength(0)
+		const stored = await showObject(api, 'bid', bidId)
+		expect(stored.timeliness, 'the bid is marked late').toBe('late')
+		expect(stored.closedOn, 'with the closing date').toBe(closing)
+		expect(stored.state, 'and stays received, out of the evaluation').toBe('received')
+
+		const admit = async (data: Record<string, string>) => api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/bid/${bidId}`, {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			data,
+		})
+		const bare = await admit({ state: 'admissible' })
+		const bareText = await bare.text()
+		expect(bare.ok(), `admitting a late bid without a reason is refused; got ${bare.status()} ${bareText}`).toBe(false)
+		expect(bare.status(), 'a refusal, not a crash').toBeLessThan(500)
+		expect(bareText).toContain('late-submission-needs-a-reason')
+
+		const reasoned = await admit({ state: 'admissible', admissibilityNotes: 'TenderNed was down at the closing hour; the bid was sent on time by mail.' })
+		expect(reasoned.ok(), `with a reason it is admitted; got ${reasoned.status()} ${await reasoned.text()}`).toBe(true)
+		expect((await showObject(api, 'bid', bidId)).state).toBe('admissible')
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
@@ -334,17 +347,17 @@ test.describe('A tender is worked end to end on its case page', () => {
 			scored.map((b) => b.ref),
 		)
 
+		// The Evaluation card is the board's matrix (#7990): one row per bidder
+		// with its price under the name, the average total and the rank. Every bid
+		// here comes from the same supplier, so the rows are told apart by price.
 		const card = await openRanking(page, caseId)
-		const rows = card.locator('tr, [role="row"], li').filter({ hasText: RUN_PREFIX })
-		await expect(rows, 'the card lists every evaluated bid').toHaveCount(scored.length, { timeout: 30_000 })
+		const rows = card.locator('tbody tr')
+		await expect(rows, 'the matrix lists every evaluated bid').toHaveCount(scored.length, { timeout: 30_000 })
 
-		// Retrying, in order: the Bid column first shows the reference it points
-		// at and resolves the bid's name a moment later, so a one-shot read of
-		// the row texts can land before the names are there.
-		await expect(rows, 'highest total first').toHaveText(
-			expected.map((ref) => new RegExp(ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
-			{ timeout: 30_000 },
-		)
+		const byTotal = [...scored].sort((x, y) => y.total - x.total)
+		const prices = (await card.locator('.tender-matrix__price').allTextContents()).map((text) => Number(text.replace(/\D/g, '')))
+		expect(prices, 'highest total first').toEqual(byTotal.map((b) => b.price))
+		expect(await rows.locator('td:last-child').allTextContents(), 'ranked 1 to 3').toEqual(['1', '2', '3'])
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
@@ -360,6 +373,84 @@ test.describe('A tender is worked end to end on its case page', () => {
 		await expect(
 			dialog.locator('[data-testid="bid-score-formula"], [data-testid="bid-score-refusal"]'),
 		).toBeVisible({ timeout: 30_000 })
+	})
+
+	/**
+	 * How many records of a schema the register lists for these query
+	 * parameters: the same count a facts card asks for.
+	 *
+	 * @param schema The schema.
+	 * @param params The list query, operators as `field[op]`.
+	 * @return The total.
+	 */
+	async function registerCount(schema: string, params: Record<string, string | string[]>): Promise<number> {
+		const qs = new URLSearchParams({ _limit: '1' })
+		for (const [key, value] of Object.entries(params)) {
+			for (const one of Array.isArray(value) ? value : [value]) {
+				qs.append(Array.isArray(value) ? `${key}[]` : key, one)
+			}
+		}
+		const res = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/${schema}?${qs.toString()}`)
+		expect(res.ok(), `count ${schema} -> ${res.status()}`).toBeTruthy()
+		return Number((await res.json()).total)
+	}
+
+	// tenders-run-on-the-tender-case-type 4.2 (board DqTender): the side column
+	// counts the signed self-declarations of the case's bids, the figures card
+	// shows what the registers count, and the Overview lists the TED notices.
+	test('the side column counts the declarations and the registers\' figures, and the Overview lists the TED notices', async ({ page }) => {
+		const caseId = await tenderCase('side', 'Beoordeling', { sluiting: day(-3) })
+		for (const [ref, declaration] of [['UEA-1', 'signed'], ['UEA-2', 'received']]) {
+			await createObject(api, token, 'bid', {
+				tender: caseId,
+				case: caseId,
+				supplier: supplierId,
+				submittedAt: `${day(-4)}T10:00:00Z`,
+				submissionRef: `${RUN_PREFIX}-${ref}`,
+				priceAmount: 100_000,
+				responses: {},
+				state: 'received',
+				selfDeclaration: declaration,
+			})
+		}
+		const reference = `${RUN_PREFIX} 2026/S 001-000001`
+		const notice = await createObject(api, token, 'publicationNotice', {
+			tender: caseId,
+			noticeType: 'aankondiging',
+			targetPlatform: 'ted-ojeu',
+			externalRef: reference,
+			publishedAt: `${day(-30)}T10:00:00Z`,
+			state: 'draft',
+		})
+		await moveTo('publicationNotice', objectId(notice), 'submitted')
+		await moveTo('publicationNotice', objectId(notice), 'confirmed')
+
+		const running = ['active', 'renewal-decision']
+		const expected: Array<[string, number]> = [
+			['Award notice late', await registerCount('publicationNotice', { noticeType: 'gunningsbericht', state: ['draft', 'submitted', 'rejected'], 'publishBy[lt]': day(0) })],
+			['Ending within 90 days', await registerCount('supplierContract', { status: running, 'endDate[gte]': day(0), 'endDate[lt]': day(90) })],
+			['On or above the EU threshold', await registerCount('publicationNotice', { noticeType: 'aankondiging', targetPlatform: 'ted-ojeu', state: 'confirmed' })],
+			['Term longer than 4 years', await registerCount('supplierContract', { status: running, 'termMonths[gt]': '48' })],
+		]
+		expect(expected[2][1], 'the confirmed TED contract notice of this run is counted').toBeGreaterThanOrEqual(1)
+
+		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+
+		const declarations = page.locator('.cn-widget-wrapper, section, article').filter({ hasText: 'Self-declarations (ESPD)' }).last()
+		await expect(declarations, 'the ESPD card counts 1 signed of 2 bids').toContainText('1 of 2 tenderers, signed', { timeout: 45_000 })
+
+		const figures = page.locator('.cn-widget-wrapper, section, article').filter({ hasText: 'Procurement and contracts in figures' }).last()
+		await expect(figures).toContainText('Counted by the registers of tenders and contracts', { timeout: 45_000 })
+		for (const [label, count] of expected) {
+			await expect(figures, `${label} reads ${count}`).toContainText(new RegExp(`${label}\\s*${count}(?!\\d)`), { timeout: 30_000 })
+		}
+
+		const notices = page.locator('.cn-widget-wrapper').filter({ has: page.getByTestId('cn-widget-wrapper-subtitle').filter({ hasText: 'The notices of this tender on TED' }) }).first()
+		await notices.scrollIntoViewIfNeeded()
+		const row = notices.locator('tr, [role="row"], li').filter({ hasText: reference })
+		await expect(row, 'the run\'s TED notice is listed, published').toContainText('Contract notice', { timeout: 30_000 })
+		await expect(row).toContainText('Published')
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-award-waits-for-the-standstill
@@ -405,23 +496,9 @@ test.describe('A tender is worked end to end on its case page', () => {
 async function openRanking(page: Page, caseId: string) {
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const card = page
-		.locator('[data-testid="cn-section-case-tender-ranking"]')
-		.or(
-			// The widget's own wrapper, found by its subtitle. Not any element whose
-			// class merely contains "card": the detail page itself carries
-			// `cn-detail-page--card-buttons-regular`, and that matched first, so the
-			// rows of every table on the page (the bids list, the breadcrumb) were
-			// counted as ranking rows.
-			page
-				.locator('.cn-widget-wrapper')
-				.filter({
-					has: page
-						.getByTestId('cn-widget-wrapper-subtitle')
-						.filter({ hasText: 'Every bid with the total its scoring formula gives, highest first' }),
-				}),
-		)
-		.first()
+	// The Evaluation card, the board's matrix (tender-evaluation-matrix); the
+	// page mounts a hidden copy for the other layout, so the visible one is read.
+	const card = page.locator('[data-testid="tender-evaluation-matrix"]:visible').first()
 	await expect(card, 'the Evaluation card renders on the tender Overview').toBeVisible({ timeout: 45_000 })
 	return card
 }

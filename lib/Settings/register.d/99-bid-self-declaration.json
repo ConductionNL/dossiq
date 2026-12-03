@@ -1,0 +1,18 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2 (board DqTender, Eigen verklaringen (UEA)). The tender's side column counts the tenderers whose self-declaration (UEA/ESPD, Aw 2012 art. 2.84) came in signed, out of all its bids. Where the declaration stands is a fact of the bid, so the register counts it; dossiq adds nothing up itself.",
+  "components": {
+    "schemas": {
+      "bid": {
+        "version": "1.2.0",
+        "properties": {
+          "selfDeclaration": {
+            "type": "string",
+            "enum": ["missing", "received", "signed"],
+            "title": "Self-declaration (ESPD)",
+            "description": "Where the tenderer's self-declaration (UEA/ESPD, Aw 2012 art. 2.84; below the threshold possibly the Eigen Verklaring, art. 2.86) stands: missing, received, or received and signed. Empty when not recorded."
+          }
+        }
+      }
+    }
+  }
+}

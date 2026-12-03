@@ -1,0 +1,23 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2 (board DqTender Beoordelingsmatrix, 'Gemiddelde van 2 van 3 beoordelaars'). Which role counts as an evaluator is declared on the role type, not coded: a role type with scoresSubmissions marks its holders as the people who score the case's submissions, and the evaluation matrix counts the case's holders of such a role as the evaluators it waits for. The aanbesteding package marks its Beoordelaar. roleType 1.4.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "roleType": {
+        "version": "1.4.0",
+        "properties": {
+          "scoresSubmissions": {
+            "type": "boolean",
+            "default": false,
+            "title": "Scores submissions",
+            "description": "A holder of this role scores the case's submissions (an evaluator of a tender's bids). The evaluation matrix counts the case's holders of such a role as the evaluators it waits for ('2 of 3 evaluators'). False: the role scores nothing.",
+            "facetable": false
+          }
+        }
+      }
+    }
+  }
+}

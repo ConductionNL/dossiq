@@ -156,7 +156,7 @@ class SettlementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testAReaderGetsTheGrantAccountabilityAndANonReaderIsRefused(): void {
 		$accountability = ['empty' => false, 'interimReports' => [['id' => 'report-1']], 'recoveries' => []];

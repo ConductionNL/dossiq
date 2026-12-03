@@ -63,16 +63,17 @@ class PortalCasePageTest extends TestCase {
 		$this->assertArrayHasKey('mijnZaken', $pages);
 		// Renamed so it does not repeat the site's own "Mijn zaken" (portal-pages-in-resident-groups).
 		// The case page of the Zaak board (site-resident-portal-design D4,
-		// case-actions-placed-on-the-case-page): the question on this case
-		// first, then where it stands, the facts, its documents, what
+		// case-actions-placed-on-the-case-page, portal-case-page-status-button):
+		// the outcome or the banner, where it stands, then "Uw taken bij deze
+		// zaak" below the steps, the facts, its documents, what
 		// happened, a way to write, and the case screen, which lists the
 		// bezwaar and the klacht placed on the case through `onCase`.
 		$this->assertSame('Uw zaak', $pages['mijnZaken']['label']);
 		$this->assertSame(
 			[
-				'tasks',
 				'citizenCase',
 				'steps',
+				'tasks',
 				'detail',
 				'documents',
 				'timeline',
@@ -200,7 +201,7 @@ class PortalCasePageTest extends TestCase {
 		$pages = $this->pagesById(audience: $audience);
 
 		$this->assertSame(
-			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'],
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
 			actual: array_keys($pages)
 		);
 		$this->assertSame('Berichten', $pages['berichten']['label']);

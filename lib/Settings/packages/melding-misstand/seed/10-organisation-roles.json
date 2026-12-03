@@ -1,0 +1,24 @@
+{
+  "schema": "organisatie_rol_schema",
+  "match": [
+    "roleName"
+  ],
+  "rows": [
+    {
+      "id": "c2854ede-3b64-5352-807b-ec8bcc6b4f2c",
+      "roleName": "Integriteit",
+      "description": "leest, onderzoekt en beantwoordt meldingen van een vermoeden van een misstand, zonder te weten wie meldde",
+      "roleType": "ambtelijk",
+      "department": "Integriteit",
+      "ncGroupId": "integriteit"
+    },
+    {
+      "id": "37c95b84-1cc8-50d0-827a-86d03a33ddb5",
+      "roleName": "Vertrouwenspersonen",
+      "description": "leest meldingen van een vermoeden van een misstand en mag, op een gemotiveerd verzoek, zichtbaar maken wie meldde",
+      "roleType": "ambtelijk",
+      "department": "Integriteit",
+      "ncGroupId": "vertrouwenspersonen"
+    }
+  ]
+}

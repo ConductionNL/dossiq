@@ -272,7 +272,7 @@ class FakeTermijnStore {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): array {
+	public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 		$self = ($filters['@self'] ?? []);
 		unset($filters['@self']);
 
@@ -292,7 +292,7 @@ class FakeTermijnStore {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function searchObjects(array $query = []): array {
+	public function searchObjects(array $query = [], bool $_rbac = true, bool $_multitenancy = true): array {
 		$self = ($query['@self'] ?? []);
 		$schema = (string)($self['schema'] ?? '');
 		unset($query['@self']);

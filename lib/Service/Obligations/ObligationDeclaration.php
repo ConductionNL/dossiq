@@ -209,7 +209,7 @@ class ObligationDeclaration {
 	 *
 	 * @return string `stay` or `withdraw`.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	private function whenUnmetOf(array $row): string {
 		if (($row['whenUnmet'] ?? null) === self::WHEN_UNMET_WITHDRAW) {

@@ -36,8 +36,42 @@ v-if="section.rows.length > 0"
 					<dd>{{ row.value }}</dd>
 				</div>
 			</dl>
+			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
+				<h4 v-if="section.table.title" :id="`case-section-${section.id}-table`">
+					{{ section.table.title }}
+				</h4>
+				<p v-if="section.table.state === 'error'" class="case-overview-sections__note">
+					{{ t('dossiq', 'This list could not be read.') }}
+				</p>
+				<p v-else-if="section.table.state === 'ready' && section.table.rows.length === 0" class="case-overview-sections__note">
+					{{ section.table.empty }}
+				</p>
+				<table v-else-if="section.table.rows.length > 0" :aria-labelledby="section.table.title ? `case-section-${section.id}-table` : null">
+					<thead>
+						<tr>
+							<th v-for="(column, index) in section.table.columns" :key="index" scope="col">
+								{{ column }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+							<td v-for="(cell, index) in row" :key="index">
+								<span v-if="toneOf(section.table, rowIndex, index)" class="case-overview-sections__cell-pill" :class="[`case-overview-sections__cell-pill--${toneOf(section.table, rowIndex, index)}`]">{{ cell }}</span>
+								<template v-else>
+									{{ cell }}
+								</template>
+								<span v-if="subOf(section.table, rowIndex, index)" class="case-overview-sections__cell-sub">{{ subOf(section.table, rowIndex, index) }}</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<p v-if="section.note" class="case-overview-sections__note">
 				{{ section.note }}
+			</p>
+			<p v-for="(paragraph, index) in section.notes" :key="`note-${index}`" class="case-overview-sections__note">
+				{{ paragraph }}
 			</p>
 		</section>
 	</div>
@@ -46,7 +80,7 @@ v-if="section.rows.length > 0"
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { recordSchemasOf, resolveOverviewSections } from '../../../utils/caseOverviewSections.js'
+import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
@@ -67,7 +101,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {} }
+		return { declared: [], records: {}, lookups: {}, sources: {} }
 	},
 
 	computed: {
@@ -77,7 +111,7 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources)
 		},
 
 		/**
@@ -108,20 +142,73 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		recordKey() {
 			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
 			return `${id}|${recordSchemasOf(this.contextSections ?? this.declared).join(',')}`
 		},
+
+		/**
+		 * The case and the case endpoints its rows read, as one key to watch.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+		 */
+		sourceKey() {
+			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			return `${id}|${rowSourcesOf(this.contextSections ?? this.declared).join(',')}`
+		},
+
+		/**
+		 * Each lookup section with the query it sends, as one key to watch: a
+		 * changed case property reads it again.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+		 */
+		lookupKey() {
+			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
+			return JSON.stringify(sections.map((section) => [section.id, lookupPathOf(section), lookupParamsOf(section, this.objectData)]))
+		},
 	},
 
 	watch: {
+		sourceKey: {
+			immediate: true,
+			/**
+			 * Read the case endpoints again for the new case or sections.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+			 */
+			handler() {
+				this.loadSources()
+			},
+		},
+
+		lookupKey: {
+			immediate: true,
+			/**
+			 * Look the case up again for the new sections or case data.
+			 *
+			 * @return {void}
+			 *
+			 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+			 */
+			handler() {
+				this.loadLookups()
+			},
+		},
+
 		/**
 		 * Read the newest record of each schema a section names once the
 		 * sections or the case are known.
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 * @return {void}
 		 */
 		recordKey: {
@@ -131,7 +218,7 @@ export default {
 			 *
 			 * @return {void}
 			 *
-			 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+			 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 			 */
 			handler() {
 				this.loadRecords()
@@ -168,12 +255,94 @@ export default {
 
 	methods: {
 		/**
+		 * A table cell's muted second line, or ''.
+		 *
+		 * @param {object} table The resolved table.
+		 * @param {number} row The row's index.
+		 * @param {number} column The column's index.
+		 * @return {string} The line.
+		 */
+		subOf(table, row, column) {
+			return table.subs?.[row]?.[column] || ''
+		},
+
+		/**
+		 * The tone of a table cell drawn as a pill, or '' for plain text.
+		 *
+		 * @param {object} table The resolved table.
+		 * @param {number} row The row's index.
+		 * @param {number} column The column's index.
+		 * @return {string} The tone.
+		 */
+		toneOf(table, row, column) {
+			return table.tones?.[row]?.[column] || ''
+		},
+
+		/**
+		 * Read each case endpoint a row names (`source`); one that cannot be
+		 * read is null, so its rows show dashes.
+		 *
+		 * @return {Promise<void>} Resolves when every endpoint is read.
+		 *
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+		 */
+		async loadSources() {
+			const key = this.sourceKey
+			const caseId = this.objectData?.id ?? this.objectData?.uuid ?? ''
+			const names = rowSourcesOf(this.contextSections ?? this.declared)
+			if (!caseId || names.length === 0) {
+				this.sources = {}
+				return
+			}
+			const read = await Promise.all(names.map(async (name) => {
+				try {
+					const { data } = await axios.get(generateUrl(rowSourcePathOf(name, caseId)))
+					return [name, data && typeof data === 'object' ? data : null]
+				} catch {
+					return [name, null]
+				}
+			}))
+			if (key === this.sourceKey) {
+				this.sources = Object.fromEntries(read)
+			}
+		},
+
+		/**
+		 * Read what each lookup section finds in its register. A section whose
+		 * case data is missing reads nothing; a failed read is null.
+		 *
+		 * @return {Promise<void>} Resolves when every lookup is read.
+		 *
+		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
+		 */
+		async loadLookups() {
+			const key = this.lookupKey
+			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
+			this.lookups = {}
+			const read = await Promise.all(sections.map(async (section) => {
+				const params = lookupParamsOf(section, this.objectData)
+				if (params === null) {
+					return [section.id, null]
+				}
+				try {
+					const { data } = await axios.get(generateUrl(lookupPathOf(section)), { params })
+					return [section.id, Array.isArray(data?.results) ? data.results : []]
+				} catch {
+					return [section.id, null]
+				}
+			}))
+			if (key === this.lookupKey) {
+				this.lookups = Object.fromEntries(read)
+			}
+		},
+
+		/**
 		 * Read the case's newest record of each schema a section names. A
 		 * schema that cannot be read leaves its section's rows as dashes.
 		 *
 		 * @return {Promise<void>} Resolves when the records are read.
 		 *
-		 * @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		async loadRecords() {
 			const caseId = this.objectData?.id ?? this.objectData?.uuid ?? ''
@@ -232,6 +401,66 @@ export default {
 </script>
 
 <style scoped>
+/* DqGrant Bewijsstukken: a small data table inside the card, header muted. */
+.case-overview-sections .case-overview-sections__table h4 {
+	margin: 4px 0 8px;
+	color: var(--color-main-text) !important;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.case-overview-sections .case-overview-sections__table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.case-overview-sections .case-overview-sections__table th,
+.case-overview-sections .case-overview-sections__table td {
+	padding: 8px 12px 8px 0;
+	border-bottom: 1px solid var(--color-border);
+	text-align: start;
+	vertical-align: top;
+}
+
+.case-overview-sections .case-overview-sections__table th {
+	color: var(--color-text-maxcontrast);
+	font-weight: 400;
+}
+
+/* DqGrant: the file's checksum muted under its name, the archive state a pill. */
+.case-overview-sections .case-overview-sections__cell-sub {
+	display: block;
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+
+.case-overview-sections .case-overview-sections__cell-pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.case-overview-sections .case-overview-sections__cell-pill--success {
+	background: color-mix(in srgb, var(--color-success-text, var(--color-success)) 10%, var(--color-main-background));
+	color: var(--color-success-text, var(--color-success));
+}
+
+.case-overview-sections .case-overview-sections__cell-pill--warning {
+	background: color-mix(in srgb, var(--color-warning-text, var(--color-warning)) 10%, var(--color-main-background));
+	color: var(--color-warning-text, var(--color-warning));
+}
+
+.case-overview-sections .case-overview-sections__cell-pill--error {
+	background: color-mix(in srgb, var(--color-error-text, var(--color-error)) 10%, var(--color-main-background));
+	color: var(--color-error-text, var(--color-error));
+}
+
 /* DqComplaints: label and value side by side in one grid, two pairs a line when
    the section declares two columns. Each selector starts at the widget's root
    class, so it outweighs Nextcloud's bare dt and dd rules (130px wide,

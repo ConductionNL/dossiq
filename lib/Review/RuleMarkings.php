@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 
@@ -33,7 +33,7 @@ use DateTimeInterface;
 /**
  * Counts what each rule decided and what reviewers overturned of it.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 final class RuleMarkings {
@@ -57,7 +57,7 @@ final class RuleMarkings {
 	 *
 	 * @return list<array<string, mixed>> The rules with `decided` and `overturned`.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function onRules(array $rules): array {
@@ -83,7 +83,7 @@ final class RuleMarkings {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function marked(array $review, array $rule): array {

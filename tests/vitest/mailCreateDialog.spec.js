@@ -6,39 +6,26 @@
  * Dossiq's own New case dialog, offered to OpenRegister's Mail panel: the
  * entry registers it for the case schema without loading it, the action is
  * the New case action of dossiq's own pages seeded with the mail's values,
- * and the host opens it through the library's action host and reports the
- * created case, or null when it closes without one.
+ * and the dialog's Vue app gets what dossiq's own pages provide.
  *
  * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-011-the-same-new-case-dialog-from-a-mail
  */
 
-import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'fs'
 import path from 'path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
 import { actionFromMail, fillFromMail, findNewCaseAction, questionAnswersFromMail } from '../../src/mailCreateDialog/newCaseAction.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 
-const mockOpenForm = vi.fn()
 vi.mock('@conduction/nextcloud-vue', () => ({
 	DYNAMIC_KEY_PREFIX: 'x-prop:',
-	CnActionButtons: defineComponent({
-		name: 'CnActionButtons',
-		props: { actions: { type: Array, default: () => [] } },
-		emits: ['created'],
-		data: () => ({ formEntry: null }),
-		methods: {
-			openForm(entry) {
-				mockOpenForm(entry)
-				this.formEntry = entry
-			},
-		},
-		render: () => h('div', { class: 'cn-action-buttons' }),
-	}),
+	openActionForm: vi.fn(),
+	useObjectStore: vi.fn(),
 }))
+vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
+vi.mock('../../src/registry.js', () => ({ default: {} }))
 vi.mock('../../src/publicPath.js', () => ({}))
 const mockAxiosGet = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => mockAxiosGet(...args) } }))
@@ -47,7 +34,6 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 afterEach(() => {
 	delete window.OCA
 	vi.resetModules()
-	mockOpenForm.mockReset()
 	mockAxiosGet.mockReset()
 })
 
@@ -60,6 +46,28 @@ describe('the Mail-page entry', () => {
 		expect(offered[0]).toBe(other)
 		expect(offered[1]).toMatchObject({ register: 'dossiq', schema: 'case' })
 		expect(typeof offered[1].open).toBe('function')
+	})
+
+	it('titles the case section in the reader\'s language', async () => {
+		await import('../../src/mail-create-dialog.js')
+		expect(window.OCA.OpenRegister.mailCreateDialogs[0].title).toBe('Case')
+	})
+
+	it('titles it through core\'s t(), so a Dutch Mail page reads Zaak', async () => {
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		window.t = (app, text) => (app === 'dossiq' && nl[text]) || text
+		try {
+			await import('../../src/mail-create-dialog.js')
+			expect(window.OCA.OpenRegister.mailCreateDialogs[0].title).toBe('Zaak')
+		} finally {
+			delete window.t
+		}
+	})
+
+	it('imports no package, so it waits on no shared chunk Mail\'s page never loads', () => {
+		const source = fs.readFileSync(path.join(ROOT, 'src', 'mail-create-dialog.js'), 'utf8')
+		const imports = [...source.matchAll(/^import\s.*?['"]([^'"]+)['"]/gm)].map((match) => match[1])
+		expect(imports).toEqual(['./publicPath.js'])
 	})
 
 	it('creates the list when the panel has not loaded yet', async () => {
@@ -86,34 +94,25 @@ describe('the New case action from a mail', () => {
 	})
 })
 
-describe('MailNewCaseHost', () => {
-	/**
-	 * Mount the host with an action.
-	 *
-	 * @return {Promise<object>} The wrapper.
-	 */
-	async function mountHost() {
-		const { default: MailNewCaseHost } = await import('../../src/mailCreateDialog/MailNewCaseHost.vue')
-		const wrapper = mount(MailNewCaseHost, { props: { action: { id: 'new-case', type: 'open-form' } } })
-		await flushPromises()
-		return wrapper
-	}
-
-	it('opens the action\'s form on mount and reports the created case once', async () => {
-		const wrapper = await mountHost()
-		expect(mockOpenForm).toHaveBeenCalledWith({ id: 'new-case', type: 'open-form' })
-		const buttons = wrapper.findComponent({ name: 'CnActionButtons' })
-		buttons.vm.$emit('created', { id: 'case-1' })
-		buttons.vm.formEntry = null
-		await nextTick()
-		expect(wrapper.emitted('done')).toEqual([[{ id: 'case-1' }]])
-	})
-
-	it('reports null when the form closes without a case', async () => {
-		const wrapper = await mountHost()
-		wrapper.findComponent({ name: 'CnActionButtons' }).vm.formEntry = null
-		await nextTick()
-		expect(wrapper.emitted('done')).toEqual([[null]])
+describe('the dialog\'s page context', () => {
+	it('gives the dialog the store, look, manifest, registry and translations of dossiq\'s own pages', async () => {
+		const { installPageContext } = await import('../../src/mailCreateDialog/openNewCaseDialog.js')
+		const provided = {}
+		const app = {
+			use: vi.fn(),
+			provide: (key, value) => {
+				provided[key] = value
+			},
+			config: { globalProperties: {} },
+		}
+		installPageContext(app)
+		expect(app.use).toHaveBeenCalledTimes(1)
+		expect(Object.keys(provided).sort()).toEqual(['cnLook', 'cnManifest', 'cnRegistry', 'cnTranslate'])
+		expect(provided.cnManifest).toMatchObject({ pages: expect.any(Array) })
+		expect(provided.cnLook).toBe(manifest.look || 'nextcloud')
+		expect(typeof provided.cnTranslate).toBe('function')
+		expect(typeof app.config.globalProperties.t).toBe('function')
+		expect(typeof app.config.globalProperties.n).toBe('function')
 	})
 })
 

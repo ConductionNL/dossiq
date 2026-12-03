@@ -42,6 +42,7 @@ use OCA\Dossiq\Kernel\Contracts\EmailArchivalServiceInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,10 +77,9 @@ class EmailPdfRetryJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T09
 	 */
+	#[Override]
 	protected function run($argument): void {
 		try {
 			if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {

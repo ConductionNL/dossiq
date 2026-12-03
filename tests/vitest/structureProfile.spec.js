@@ -496,10 +496,11 @@ describe('the simple profile', () => {
 	// 73 -> 74: the supervision plan gets a page (DqSupervisionPlan), reached from Reports (supervision-plan-page).
 	// 74 -> 75: a supplier gets a detail page with its messages (supplier-portal-reads-its-collections).
 	// 75 -> 73: BezwaarCommittees and BezwaarCommitteeDetail retire; committees are decidiq governance bodies (page-topology-cleanup D2.2).
-	it('builds the same 73 pages as the full profile, so every route stays', () => {
+	// 73 -> 74: the supplier qualification questionnaires get a page (tenders-run-on-the-tender-case-type, REQ-SUP-004).
+	it('builds the same 74 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		expect(ids(built)).toEqual(ids(build(fullFile)))
-		expect(built.pages).toHaveLength(73)
+		expect(built.pages).toHaveLength(74)
 	})
 })
 

@@ -693,6 +693,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -1241,6 +1242,7 @@
 						"register": "dossiq",
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -3366,7 +3368,19 @@
 				"schema": "case",
 				"subtitleField": "identifier",
 				"_headerFieldsNote": "step-progress (KvK boards DqZaakEenmanszaak, DqZaakJaarrekening: \"HR-2026-0412 · stap 4 van 5 · behandelaar\"). The step chip says where the case stands in its statuses, read from the blueprint the stage strip reads. Only on a case whose case type sets `stepProgress` (register.d/99-case-type-step-progress.json), so every other case type's header is as before.",
+				"_headerStatusNote": "REQ-CT-19 (case-types), scenario 'A coloured status shows on the case': the case's status badge renders in its status's colour. The status stat tile that carried it left the top row, so the badge is a header chip now: `status` resolves to its statusType, `name` labels it and the authored `colour` (an NL Design System hue) picks the CnStatusBadge variant through nextcloud-vue's header-chip colour map (orange -> warning, the -light tints fold onto their hue). A case whose type sets `stepProgress` shows the step chip instead, as the KvK boards draw it.",
 				"headerFields": [
+					{
+						"key": "status",
+						"format": "badge",
+						"labelField": "name",
+						"colorField": "colour",
+						"visibleWhen": {
+							"field": "@context.caseType.stepProgress",
+							"op": "neq",
+							"value": true
+						}
+					},
 					{
 						"key": "step",
 						"format": "steps",
@@ -4028,6 +4042,16 @@
 							],
 							"headerActions": [
 								{
+									"id": "new-document",
+									"label": "New document",
+									"icon": "FileDocumentPlusOutline",
+									"type": "open-modal",
+									"target": "CaseStartingDocumentDialog",
+									"props": {
+										"caseId": "@objectId"
+									}
+								},
+								{
 									"id": "request-file",
 									"label": "Request a file from a party",
 									"icon": "EmailOutline",
@@ -4046,6 +4070,7 @@
 								"primaryWhen": { "key": "reviewVerdict", "values": ["open"] },
 								"props": {
 									"caseId": "@objectId",
+									"pagesSeen": true,
 									"outstandingUrl": "/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding",
 									"assessUrl": "/apps/dossiq/api/cases/{caseId}/woo/assessment",
 									"classifications": [
@@ -4821,6 +4846,7 @@
 							"templates": { "url": "/apps/dossiq/api/casetypes/@object.caseType/email-templates", "responsePath": "results", "labelField": "name", "idField": "id", "preselect": "first" },
 							"noTemplatesText": "No templates for this case type yet",
 							"draft": { "url": "/apps/dossiq/api/cases/@objectId/email-templates/{templateId}/draft", "blankTemplateId": "blank" },
+							"attachments": { "url": "/apps/openregister/api/objects/dossiq/case/@objectId/files", "responsePath": "results", "labelField": "title", "idField": "id", "label": "Attach case documents", "emptyText": "This case has no documents yet" },
 							"closedWhen": { "field": "endDate", "op": "notEmpty" },
 							"linkedMail": true
 						},
@@ -5512,7 +5538,7 @@
 						"content": {
 							"variant": "warning",
 							"icon": "ShieldAccountOutline",
-							"lead": "This case processes special categories of personal data: {subject.gdprClassification|values}.",
+							"lead": "This case processes special categories of personal data: {subject.gdprClassification|values:specialCategory}.",
 							"fallbackLead": "This case processes special categories of personal data.",
 							"visibleWhen": {
 								"field": "gdprClassification",
@@ -5976,7 +6002,8 @@
 											"register": "dossiq",
 											"schema": "case",
 											"filter": {
-												"parentCase": "@objectId"
+												"parentCase": "@objectId",
+												"caseType": "@object.caseType"
 											},
 											"sort": {
 												"field": "title",
@@ -6073,7 +6100,7 @@
 										"type": "object-list",
 										"title": "Bids",
 										"subtitle": "The bids received on this tender and on its lots",
-										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A late bid reads inadmissible: its lifecycle goes from received straight there. Registering a bid is a header action (task 3.2), so the list offers no create.",
+										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-TND-007: the bid records of this tender (bid.tender), in the order they came in, with the bidder, the price and where the bid stands in its lifecycle. A bid received after the closing day is kept, marked late (timeliness, board DqTender 'laat ingediend'), and stays received until the buyer admits it with a reason or declares it inadmissible. Registering a bid is a header action (task 3.2), so the list offers no create.",
 										"content": {
 											"register": "dossiq",
 											"schema": "bid",
@@ -6113,6 +6140,22 @@
 													"format": "date-time"
 												},
 												{
+													"key": "timeliness",
+													"label": "In time",
+													"widget": "badge",
+													"enum": ["on-time", "late"],
+													"enumLabels": {
+														"on-time": "On time",
+														"late": "Submitted late"
+													},
+													"widgetProps": {
+														"colorMap": {
+															"on-time": "success",
+															"late": "warning"
+														}
+													}
+												},
+												{
 													"key": "priceAmount",
 													"label": "Price",
 													"formatter": "currency"
@@ -6123,6 +6166,7 @@
 													"widget": "badge"
 												}
 											],
+											"footnote": "A late bid is kept, marked submitted late, and does not count in the evaluation unless the buyer decides otherwise with a reason.",
 											"emptyText": "No bids received yet"
 										}
 									}
@@ -6131,50 +6175,9 @@
 									"label": "Evaluation",
 									"widget": {
 										"id": "case-tender-ranking",
-										"type": "object-list",
-										"title": "Evaluation",
-										"subtitle": "Every bid with the total its scoring formula gives, highest first",
-										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to.",
-										"content": {
-											"register": "dossiq",
-											"schema": "evaluation",
-											"allowCreate": false,
-											"filter": {
-												"tender": "@objectId"
-											},
-											"sort": {
-												"field": "weightedTotal",
-												"dir": "desc"
-											},
-											"limit": 50,
-											"columns": [
-												{
-													"key": "bid",
-													"label": "Bid",
-													"widget": "fkResolve",
-													"widgetProps": {
-														"register": "dossiq",
-														"schema": "bid",
-														"labelField": "submissionRef"
-													}
-												},
-												{
-													"key": "evaluator",
-													"label": "Evaluated by"
-												},
-												{
-													"key": "weightedTotal",
-													"label": "Total"
-												},
-												{
-													"key": "state",
-													"label": "Status",
-													"widget": "badge"
-												}
-											],
-											"footnote": "The total is what the tender's scoring formula gives for the criterion scores.",
-											"emptyText": "No bid has been evaluated yet"
-										}
+										"type": "tender-evaluation-matrix",
+										"title": "Evaluation matrix",
+										"_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix (REQ-EVA-001, REQ-EVA-003): per admissible bid the average of the handed-in scores per award criterion (the tender's awardCriterion records, one column each with its weight), the average total and the rank, the price under the bidder's name, Enter my scores (the Score bid dialog) and the formula under it. Rendered by TYPE (tender-evaluation-matrix in registry.js) over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; an object-list has fixed columns and lists one row per evaluation, and the board's columns are the tender's own criteria."
 									}
 								},
 								{
@@ -6545,7 +6548,7 @@
 						}
 					]
 				},
-				"_bidRegisterNote": "tenders-run-on-the-tender-case-type 3.2, REQ-TND-007 and REQ-TND-CASE-01: register a bid on this tender as a `bid` record (tender and case are this case, state received). A bid that came in after the case's closing date (sluiting) is refused by the server before it is written (SubmissionClosingDateGuard), with the closing date in the message, so the form needs no date check of its own. Only on a case type that sets tenderChain.",
+				"_bidRegisterNote": "tenders-run-on-the-tender-case-type 3.2, REQ-TND-007 and REQ-TND-CASE-01: register a bid on this tender as a `bid` record (tender and case are this case, state received). A bid that came in after the case's closing date (sluiting) is kept and marked late with that date by the server (SubmissionClosingDateMarker, timeliness and closedOn), so the form needs no date check of its own; admitting a late bid needs a reason (LateSubmissionAdmissionGuard). Only on a case type that sets tenderChain.",
 				"_linkObjectNote": "`case` is REQUIRED on the caseObject schema and is deliberately absent from `link-object`'s `includeFields`: an `open-form` action saves straight to the object API, so a required property the form does not ask has to arrive through `props` or the save is refused with a validation error the handler cannot act on. `@objectId` is the open case, the same shape `add-party` and `log-contact` use. Until nextcloud-vue passes `props` into the create form as initial data (triage #6) the field is not prefilled on screen; the value is still written, which is what the e2e asserts.",
 				"_inspectNote": "admin-inspect-entry row 2.22. TWO FLAT ACTIONS, NOT ONE WITH CHILDREN, which is what the design asked for. CnDetailPage runs CnActionButtons in `display: \"menu\"`, and that mode renders no buttons of its own: it emits `menuEntries`, which maps the visible actions into menu descriptors and drops `children` on the floor. A parent with two children would therefore have shown ONE menu item and neither entry, with no warning anywhere. The chevron the `children` key documents only ever renders in the inline `barActions` mode, which a detail page never uses. The design also named `adminOnly`; there is no such key. A manifest action is a CLOSED object in the nextcloud-vue schema and its vocabulary has no admin flag, and of visibleWhen's three modes only `endpoint` can ask about the READER: the local mode dot-paths into the case record and the source mode queries OpenRegister objects, and neither knows who is looking. So both actions carry the same gate, GET /api/inspect/availability, and evaluation is fail-safe, which means a broken predicate hides them rather than showing them to everyone. Hiding is an AFFORDANCE and not a control: both surfaces read through OpenRegister, which refuses a non-admin itself. Raw data opens `CaseRawDataDialog` and NOT `CnObjectMetadataModal`, which the design named: that component takes a required `objectData` object an open-modal action cannot hand it, and it renders the `@self` block rather than the record, so it would have opened on a case and shown no stored property at all.",
 				"_editLockNote": "edit-lock-on-the-case-page REQ-CM-39, row 2.27. Two caseworkers silently overwriting each other was, in the gap register's own words, a real failure mode we had no answer to. The answer is the PLATFORM lock, and the take, the release and both displays belong to CnDetailPage rather than to this manifest: opening the edit form acquires, closing it and a successful save release, leaving the page releases through the composable's scope, and Edit is withdrawn while another user holds it rather than offered and then refused by the write. Nothing here declares any of that, and nothing should: a key that turned the lock on per page would be a second answer to a question one detail page answers for every app in the fleet. \ud83d\udd34 WHAT THIS PAGE OWES THE LOCK IS TWO STRINGS. The lock url is built from `config.register` and `config.schema`, and a slug no register answers to comes back 404, at which point the acquire fails for a reason that is not a conflict, the form stays open on purpose and the edit proceeds with NO LOCK AT ALL, silently. That is not hypothetical: nextcloud-vue passed the object-cache key `<register>-<schema>` into that url until #1202, and the release sent a DELETE to a route OpenRegister does not declare and read its own 404 as success, so no lock was ever taken or handed back on any manifest-driven detail page. `tests/vitest/caseEditLock.spec.js` is what keeps the pair honest here. \u26a0\ufe0f A HELD LOCK DOES NOT YET REFUSE A SAVE: openregister `run-scoped-object-locking` is unshipped, so today the lock is what the second handler is SHOWN, and the write guard arrives with that change.",
@@ -6710,7 +6713,13 @@
 							},
 							"objectType": {
 								"description": "",
-								"order": 1
+								"order": 1,
+								"optionsFrom": {
+									"url": "/apps/dossiq/api/case-objects/types",
+									"responsePath": "results",
+									"valueField": "value",
+									"labelField": "label"
+								}
 							},
 							"objectIdentification": {
 								"description": "",
@@ -7010,6 +7019,7 @@
 						"id": "session-schedule",
 						"type": "open-modal",
 						"label": "Plan a session",
+						"labelFrom": "@context.caseType.sessions.0.actionLabel",
 						"icon": "CalendarClock",
 						"target": "SessionScheduleDialog",
 						"props": {
@@ -7019,6 +7029,28 @@
 							"all": [
 								{
 									"field": "@context.caseType.sessions",
+									"op": "notEmpty"
+								},
+								{
+									"field": "@self.archived",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "session-minutes",
+						"type": "open-modal",
+						"label": "Record minutes",
+						"icon": "FileDocumentEditOutline",
+						"target": "SessionMinutesDialog",
+						"props": {
+							"caseId": "@objectId"
+						},
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "sessionPlannedFor",
 									"op": "notEmpty"
 								},
 								{
@@ -7586,6 +7618,7 @@
 						"target": "DocumentAssessDialog",
 						"props": {
 							"caseId": "@objectId",
+							"pagesSeen": true,
 							"outstandingUrl": "/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding",
 							"assessUrl": "/apps/dossiq/api/cases/{caseId}/woo/assessment",
 							"classifications": [
@@ -14845,6 +14878,13 @@
 						"_note": "parties-and-contact-moments-consume-pipelinq 3.2, board DqCaseType (Partijsoorten): which kinds of party a case of this type accepts, in the order handlers see them, declared into pipelinq as `dossiq:case:<case type uuid>` through PipelinqCaseController and PartyKindConsumer (a re-declaration patches pipelinq's row, never replaces it). Custom because the vocabulary is pipelinq's and the write is a declaration in another app's register, which no declared form can make; without pipelinq it lists dossiq's own three kinds read only and says nothing can be saved."
 					},
 					{
+						"id": "case-type-decisions",
+						"type": "custom",
+						"title": "Decisions",
+						"icon": "Gavel",
+						"_note": "decision-templates-render-through-a-vendor 2.3: per kind of decision in the case type's decisionDocuments, the template and the engine that renders it. Custom because the engines on offer are the ones filinq reports at GET /apps/filinq/api/templates/engines (filinq and one per active integriq document vendor), which no declared form can offer, and decisionDocuments is a map keyed by kind that the data widget cannot edit per entry. The save PATCHes decisionDocuments through OpenRegister's object API, keeping every other key of each kind."
+					},
+					{
 						"id": "case-type-workflow-editor",
 						"type": "custom",
 						"title": "Workflow",
@@ -15679,6 +15719,15 @@
 						"gridWidth": 12,
 						"gridHeight": 5,
 						"showTitle": true
+					},
+					{
+						"id": "18",
+						"widgetId": "case-type-decisions",
+						"gridX": 0,
+						"gridY": 116,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": true
 					}
 				],
 				"_headerActionsNote": "There is no `run-action` header-action type. The manifest schema enumerates handler, open-modal, open-page, navigate, object-op, export, open-form, refresh, api-call, agent and toggle, and CnActionButtons resolves exactly those; the design's `run-action` would have been refused by `npm run check:manifest` and, had it slipped through, rendered a button that dispatches nothing. Export is an `api-call` with `download: true`, which is the shape that asks for the response as a blob and hands it to the browser -- the endpoint already answers a DataDownloadResponse. The other three are dialogs, each for a reason a declarative action cannot meet: Import takes a FILE (a confirm gate has no fields and an api-call sends JSON), Publish must show the validation findings BEFORE asking for a change note, and Duplicate must land on the copy rather than refresh the page you are already on. Every icon here is registered in src/icons.js (gate-60); a name that is not renders no icon at all. The three dialogs read the case type off the ROUTE and not off their props: `open-modal` forwards props verbatim, so a `@objectId` token would arrive as that literal string. case-type-version-chain adds two. NEW VERSION is a dialog and not the api-call its tasks named, for the reason Duplicate is one: an api-call refreshes the page you are already on, so the person who asked for a new version would be left on the old one with the draft nowhere in sight. It also says what a version IS before making one, because the gesture beside it is Duplicate: a duplicate is a second case type, a version is this one later on, same name, same identifier, and today's running cases stay where they are. DEPRECATE is an api-call to a dossiq endpoint and NOT the `object-op` the design named. An object-op merges its `values` into the row verbatim: `validUntil: \"@today\"` is not token-resolved for that action type, so the literal string `@today` would have been written into a date field and stored without complaint. The day comes from the server's clock instead, and the server also refuses to close a version nothing has replaced. Its `visibleWhen` is a SOURCE query rather than a local field test, because the local operator set is eq/neq/gt/gte/lt/lte with no is-set, and `supersededBy neq null` reads TRUE on an unset field, which is the opposite of what it means. Counting the published rows whose `previousVersion` is this one asks the same question and can answer it.",
@@ -15770,6 +15819,7 @@
 				"widget-case-type-translations": "CaseTypeTranslationsWidget",
 				"widget-case-type-portal": "CaseTypePortalWidget",
 				"widget-case-type-party-kinds": "CaseTypePartyKindsWidget",
+				"widget-case-type-decisions": "CaseTypeDecisionsWidget",
 				"widget-case-type-workflow-editor": "CaseTypeWorkflowEditorWidget",
 				"widget-case-type-messages-editor": "CaseTypeMessagesEditorWidget",
 				"widget-case-type-rules": "CaseTypeRulesWidget"
@@ -16393,6 +16443,7 @@
 							}
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17245,6 +17296,7 @@
 							}
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
+						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17273,6 +17325,55 @@
 						"successMessage": "Contact moment logged.",
 						"props": {
 							"contact": "@objectId"
+						}
+					},
+					{
+						"id": "create-portal-account",
+						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads. The claims are what board kvk/PtOverview's card 'Je organisatie' draws: legal form, the establishment's address on one line, the main activity as code and name, and the partners (officers whose role is Vennoot) joined (portaliq object-account-composed-claims).",
+						"type": "open-modal",
+						"target": "CnActionDialog",
+						"label": "Create account",
+						"icon": "AccountPlusOutline",
+						"visibleWhen": {
+							"appInstalled": "portaliq",
+							"endpoint": "/apps/portaliq/api/accounts/for-object",
+							"field": "available",
+							"op": "eq",
+							"value": true
+						},
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Create a portal account",
+								"subtitle": "The organisation signs in to the portal with this account.",
+								"fields": [
+									{ "field": "displayName", "type": "text", "label": "Name of the contact person", "required": false },
+									{ "field": "email", "type": "text", "label": "E-mail address", "hint": "Becomes the login name." }
+								],
+								"requireOneOf": ["email"],
+								"confirm": {
+									"label": "Create account",
+									"icon": "AccountPlusOutline",
+									"request": {
+										"method": "POST",
+										"url": "/apps/portaliq/api/accounts/for-object",
+										"body": {
+											"register": "dossiq",
+											"schema": "kvkCompany",
+											"objectId": "{objectId}",
+											"claimFields": {
+												"kvkNumber": "kvkNumber",
+												"legalForm": "legalForm",
+												"address": "{address.streetName} {address.houseNumber}, {address.postcode} {address.place}",
+												"activity": "{activityCodes.0.code} {activityCodes.0.description}",
+												"partners": { "path": "officers.*.name", "where": { "role": "Vennoot" } }
+											}
+										},
+										"answerPath": "message",
+										"errorText": "The account could not be created."
+									}
+								}
+							}
 						}
 					}
 				],

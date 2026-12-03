@@ -380,7 +380,9 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 	 *
 	 * @param ClosedCaseTally $tally The tallied closed cases.
 	 *
-	 * @return array<string, mixed> `avgDays`, `closedThisYear`, `granularity` and `monthlyAvgDays` (`labels`, `values`).
+	 * @return array<string, mixed> `avgDays`, `avgDaysDecimal`, `closedThisYear`, `granularity` and `monthlyAvgDays` (`labels`, `values`).
+	 *
+	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
 	 */
 	private function summaryOf(ClosedCaseTally $tally): array {
 		$buckets = $tally->buckets();
@@ -388,6 +390,9 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 
 		return [
 			'avgDays' => $this->average(values: $tally->recentDays()),
+			// The same average to one decimal, for a figure shown as "3,4".
+			// avgDays stays a whole number so every page reading it is unchanged.
+			'avgDaysDecimal' => $this->decimalAverage(values: $tally->recentDays()),
 			'closedThisYear' => $tally->closedThisYear(),
 			'granularity' => $tally->granularity(),
 			'monthlyAvgDays' => ['labels' => array_map('strval', array_keys($buckets)), 'values' => $values],
@@ -408,6 +413,23 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 
 		return (int)round(array_sum($values) / count($values));
 	}//end average()
+
+	/**
+	 * The average of a list of day counts to one decimal, or null for an empty list.
+	 *
+	 * @param array<int, int> $values Day counts.
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 */
+	private function decimalAverage(array $values): ?float {
+		if ($values === []) {
+			return null;
+		}
+
+		return round((array_sum($values) / count($values)), 1);
+	}//end decimalAverage()
 
 	/**
 	 * Translate a period string into a month count (`12m` → 12, `6m` → 6).

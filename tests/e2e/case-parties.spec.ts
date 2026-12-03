@@ -81,7 +81,9 @@ const DELEGATE_PARTICIPANT = `${RUN_PREFIX}-stand-in`
 const APPLICANT_NAME = `${RUN_PREFIX} Aanvrager BV`
 const REPRESENTATIVE_NAME = `${RUN_PREFIX} Gemachtigde BV`
 const OTHER_PARTY_NAME = `${RUN_PREFIX} Andere zaak BV`
-const REPRESENTATION_UNTIL = '2026-12-31'
+// 31 December of NEXT year: the representation must still run when the suite
+// does, and a fixed year ends the day after it (the 1 Dec planned item did).
+const REPRESENTATION_UNTIL = `${new Date().getFullYear() + 1}-12-31`
 
 const DELEGATE_FROM = '2026-05-01T00:00:00+00:00'
 const DELEGATE_UNTIL = '2026-07-31T00:00:00+00:00'
@@ -1057,10 +1059,11 @@ test.describe('Case detail — the Parties tab', () => {
 		// back. It also still proves the facet in the payload counts one, and
 		// that filtering on the team returns exactly the case it counted.
 		//
-		// MUTATION POINT, NOT YET RUN: lib/Settings/dossiq_register.json
-		// `case.assignedGroup.facetable: false` (imported with `version` moved
-		// on both the break and the restore) reddens "the Team facet must list
-		// the team with a count of one".
+		// MUTATION-CHECKED 3 Dec 2026 (NC 34, PostgreSQL 16, OR main):
+		// lib/Settings/dossiq_register.json `case.assignedGroup.facetable:
+		// false`, imported with the case `version` moved, reddens "the Team
+		// facet must list the team with a count of one"; restored and
+		// re-imported, it is green again.
 		// @e2e openspec/specs/role-routing-via-or-rbac/spec.md#assign-a-case-to-a-team
 		// @e2e role-routing-via-or-rbac::assign-a-case-to-a-team
 		test('the Team facet lists the team with a count of one', async ({

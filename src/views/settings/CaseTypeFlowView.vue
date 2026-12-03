@@ -8,12 +8,6 @@
 <template>
 	<NcAppContent>
 		<div class="case-type-flow">
-			<router-link
-				class="case-type-flow__back"
-				:to="{ name: 'CaseTypeDetail', params: { id: caseTypeId } }"
-				data-testid="case-type-flow-back">
-				{{ t('dossiq', 'Back to the case type') }}
-			</router-link>
 			<WorkflowTab v-if="storesReady" :caseTypeId="caseTypeId" boardHeader />
 			<NcLoadingIcon v-else data-testid="case-type-flow-loading" />
 		</div>
@@ -57,14 +51,5 @@ export default {
 <style scoped>
 .case-type-flow {
 	padding: 24px;
-}
-
-.case-type-flow__back {
-	color: var(--color-primary-element);
-	text-decoration: underline;
-}
-
-.case-type-flow__back + * {
-	margin-top: 12px;
 }
 </style>

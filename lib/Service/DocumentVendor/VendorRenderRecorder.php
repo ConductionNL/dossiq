@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 /**
  * Writes a settled vendor render onto the beschikking that waits on it.
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class VendorRenderRecorder {
 
@@ -81,7 +81,7 @@ class VendorRenderRecorder {
 	 *
 	 * @return boolean True when a beschikking waited on the job and was written.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function record(array $outcome): bool {
 		if ($outcome['caseId'] === '' || $outcome['jobId'] === '') {
@@ -107,7 +107,7 @@ class VendorRenderRecorder {
 	 *
 	 * @return array<string, mixed>|null The beschikking, null when none waits on it.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function waitingOn(string $caseId, string $jobId): ?array {
 		foreach ($this->repository->findByCase(caseId: $caseId) as $decision) {
@@ -131,7 +131,7 @@ class VendorRenderRecorder {
 	 *
 	 * @return array<string, mixed> The settled composition.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function settled(array $composition, array $outcome): array {
 		if ($outcome['status'] === self::GENERATED && $outcome['fileId'] !== null) {

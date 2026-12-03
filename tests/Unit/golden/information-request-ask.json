@@ -91,6 +91,15 @@
         ],
         "logs": [
             [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
+            [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
                 {
@@ -223,6 +232,15 @@
         ],
         "logs": [
             [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
+            [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
                 {
@@ -324,6 +342,15 @@
             ]
         ],
         "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
             [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
@@ -427,6 +454,15 @@
         ],
         "logs": [
             [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
+            [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
                 {
@@ -529,6 +565,15 @@
         ],
         "logs": [
             [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
+            [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
                 {
@@ -630,6 +675,15 @@
             ]
         ],
         "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
             [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
@@ -807,7 +861,17 @@
                 ]
             ]
         ],
-        "logs": []
+        "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ]
+        ]
     },
     "a clarification on a Woo case": {
         "answer": {
@@ -912,6 +976,15 @@
         ],
         "logs": [
             [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
+            [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
                 {
@@ -997,6 +1070,15 @@
             ]
         ],
         "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
             [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
@@ -1113,6 +1195,15 @@
             ]
         ],
         "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
             [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
@@ -1283,6 +1374,15 @@
         ],
         "logs": [
             [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
+            [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",
                 {
@@ -1413,6 +1513,15 @@
             ]
         ],
         "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
             [
                 "warning",
                 "Dossiq: the portal task was raised, but the request could not remember it",
@@ -1545,6 +1654,15 @@
             ]
         ],
         "logs": [
+            [
+                "debug",
+                "Dossiq: the case portal theme could not be read, so the request shows on no theme page",
+                {
+                    "app": "dossiq",
+                    "case": "case-1",
+                    "error": "aanvullingsverzoek_no_register"
+                }
+            ],
             [
                 "info",
                 "Dossiq: an aanvullingsverzoek was sent and written down",

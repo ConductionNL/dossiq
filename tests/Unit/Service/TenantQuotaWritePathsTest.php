@@ -300,7 +300,7 @@ class TenantQuotaWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAConsumedCaseIsCountedPastTheOrganisationFilterButNotPastRbac(): void {
+	public function testAConsumedCaseIsCountedPastTheOrganisationFilterAndPastRbac(): void {
 		$row = new ObjectEntity();
 		$row->setUuid('quota-3');
 		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 500, 'currentUsage' => 499, 'enforcement' => 'block']);
@@ -311,6 +311,23 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$this->assertSame(500, $result['currentUsage']);
 		$this->assertCount(1, $this->saves);
 		$this->assertSame(500, $this->saves[0]['currentUsage']);
+		// The usage counter is the system's bookkeeping: a member who may create a case cannot
+		// update the quota row, and was never counted (decision 3 Dec 2026, REQ-TQ-ENF-01 (a)).
+		$this->assertSame([['rbac' => false, 'multitenancy' => false]], $this->saveAccess);
+	}
+
+	/**
+	 * A limit is still written under the caller's rights: only the counter is the system's.
+	 *
+	 * @return void
+	 */
+	public function testALimitIsWrittenUnderTheCallersRights(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-4');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 500, 'currentUsage' => 10, 'enforcement' => 'block']);
+
+		$this->quotaService(rows: [$row])->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: 800);
+
 		$this->assertSame([['rbac' => true, 'multitenancy' => false]], $this->saveAccess);
 	}
 

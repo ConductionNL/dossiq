@@ -91,11 +91,11 @@ class DsoIntakeCheck implements ISetupCheck {
 	 *
 	 * @return SetupResult The result.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult's named constructors are the only way OCP offers to build one.
-	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function run(): SetupResult {
+		$outcome = new SetupOutcome();
 		$schema = $this->appConfig->getValueString(
 			app: AppIdentity::APP_ID,
 			key: self::KEY,
@@ -103,19 +103,19 @@ class DsoIntakeCheck implements ISetupCheck {
 		);
 
 		if ($schema !== '') {
-			return SetupResult::success(
+			return $outcome->success(
 				$this->l10n->t('A DSO verzoek becomes a case. DSO intake reads schema %s.', [$schema])
 			);
 		}
 
 		$off = $this->l10n->t('DSO intake is off, so no DSO verzoek becomes a case.');
 		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'integriq') === false) {
-			return SetupResult::warning(
+			return $outcome->warning(
 				$off.' '.$this->l10n->t('integriq is not installed. Install integriq and upgrade Dossiq to turn it on.')
 			);
 		}
 
-		return SetupResult::warning(
+		return $outcome->warning(
 			$off.' '.$this->l10n->t(
 				'No DSO intake schema is set. Set dso_vergunningaanvraag_schema to the id of integriq\'s dso_verzoek schema to turn it on.'
 			)

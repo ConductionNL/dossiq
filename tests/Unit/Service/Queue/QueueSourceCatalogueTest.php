@@ -48,7 +48,7 @@ class QueueSourceCatalogueTest extends TestCase {
 		$catalogue = new QueueSourceCatalogue(container: $this->createMock(ContainerInterface::class));
 
 		$this->assertSame(expected: QueueSourceCatalogue::SOURCES, actual: $catalogue->declared());
-		$this->assertCount(expectedCount: 10, haystack: $catalogue->declared());
+		$this->assertCount(expectedCount: 11, haystack: $catalogue->declared());
 	}//end testTheDeclaredSourcesAreTheCatalogue()
 
 	/**
@@ -63,7 +63,7 @@ class QueueSourceCatalogueTest extends TestCase {
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(10))->method('get')
+		$container->expects($this->exactly(11))->method('get')
 			->willReturnCallback(static fn (string $id): QueueSource => $instances[$id]);
 
 		$resolved = (new QueueSourceCatalogue(container: $container))->resolve();
@@ -91,7 +91,7 @@ class QueueSourceCatalogueTest extends TestCase {
 
 		$resolved = (new QueueSourceCatalogue(container: $container))->resolve();
 
-		$this->assertCount(expectedCount: 9, haystack: $resolved['sources']);
+		$this->assertCount(expectedCount: 10, haystack: $resolved['sources']);
 		$this->assertSame(
 			expected: [['source' => MentionSource::class, 'label' => MentionSource::class, 'reason' => 'Mentions are down']],
 			actual: $resolved['unavailable']
@@ -111,7 +111,7 @@ class QueueSourceCatalogueTest extends TestCase {
 
 		$resolved = (new QueueSourceCatalogue(container: $container))->resolve();
 
-		$this->assertCount(expectedCount: 9, haystack: $resolved['sources']);
+		$this->assertCount(expectedCount: 10, haystack: $resolved['sources']);
 		$this->assertSame(
 			expected: [[
 				'source' => OpenIncidentSource::class,

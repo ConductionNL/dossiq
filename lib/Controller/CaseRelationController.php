@@ -39,12 +39,14 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseFlowActionsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationDetailsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\RelatedCaseStarterInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * REST controller for typed peer case relations.
@@ -67,6 +69,11 @@ class CaseRelationController extends Controller {
 		'subject_taken' => Http::STATUS_CONFLICT,
 		'subject_cycle' => Http::STATUS_CONFLICT,
 		'access_denied' => Http::STATUS_FORBIDDEN,
+		'case_type_required' => Http::STATUS_BAD_REQUEST,
+		'case_type_not_found' => Http::STATUS_NOT_FOUND,
+		'case_not_found' => Http::STATUS_NOT_FOUND,
+		'storage_unavailable' => Http::STATUS_SERVICE_UNAVAILABLE,
+		'start_failed' => Http::STATUS_INTERNAL_SERVER_ERROR,
 	];
 
 	/**
@@ -78,6 +85,7 @@ class CaseRelationController extends Controller {
 	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param CaseRelationDetailsInterface $caseRelationDetails Number, case type, status and handler per related case.
 	 * @param CaseFlowActionsInterface $flowActions The case's planned follow-ups, listed with `?planned=1`.
+	 * @param RelatedCaseStarterInterface $starter Starts a related case (an escalation).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -86,6 +94,7 @@ class CaseRelationController extends Controller {
 		private readonly CaseAccessGuardInterface $caseAccessGuard,
 		private readonly CaseRelationDetailsInterface $caseRelationDetails,
 		private readonly CaseFlowActionsInterface $flowActions,
+		private readonly RelatedCaseStarterInterface $starter,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -183,6 +192,45 @@ class CaseRelationController extends Controller {
 
 		return $this->addRelation(caseId: $caseId);
 	}//end create()
+
+	/**
+	 * Start a case of another case type from this one, linked as its follow-up (an escalation).
+	 *
+	 * Starting a case from this one changes it (it gains a relation), so the caller
+	 * must be allowed to change it; that is checked before anything is written.
+	 *
+	 * @param string $caseId The case it starts from.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @return JSONResponse The new case with `linked` (201), or the refusal.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md
+	 */
+	public function start(string $caseId): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+			return $this->accessDenied();
+		}
+
+		try {
+			$created = $this->starter->start(
+				caseId: $caseId,
+				caseType: (string)$this->request->getParam('caseType', ''),
+				title: (string)$this->request->getParam('title', ''),
+			);
+		} catch (RuntimeException $e) {
+			$reason = $e->getMessage();
+
+			return new JSONResponse(['ok' => false, 'reason' => $reason], (self::REASON_STATUS[$reason] ?? Http::STATUS_BAD_REQUEST));
+		}
+
+		return new JSONResponse($created, Http::STATUS_CREATED);
+	}//end start()
 
 	/**
 	 * Refuse a relation without a target or nature (400), or between cases the caller cannot both read (403).

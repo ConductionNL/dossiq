@@ -38,6 +38,10 @@
 			"reason": "A message from the organisation to a supplier is mailed to the supplier at supplierRef.contactEmail (portal-contribution T3, decision 128). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on."
 		},
 		{
+			"mechanism": "notification:qualificationExpiringSupplier",
+			"reason": "A supplier's qualification that is about to end is mailed to the supplier at supplier.contactEmail (REQ-SUP-004, as contractExpiring). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on. The same reminder to the account managers reaches their queue through QualificationRenewalSource."
+		},
+		{
 			"mechanism": "notification:contractExpiring",
 			"reason": "A supplier's contract that is about to end is mailed to the supplier at supplierRef.contactEmail (portal-contribution T3, decision 128). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on."
 		},
@@ -56,6 +60,10 @@
 		{
 			"mechanism": "flow:DossiqTxSetCaseAnswerNode",
 			"reason": "Writes a property definition's answer on the case (a case type rule's setField action). It changes data and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqTxWriteObjectNode",
+			"reason": "Writes an object in a register from the case through OpenRegister's object-write node (a transition's writeObject action). It changes data and addresses nobody."
 		}
 	]
 }

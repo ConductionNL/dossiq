@@ -26,7 +26,10 @@
 				{{ refusal }}
 			</p>
 			<template v-else>
-				<p class="bid-score__formula" data-testid="bid-score-formula">
+				<p v-if="perCriterion" class="bid-score__formula" data-testid="bid-score-criteria">
+					{{ t('dossiq', 'Give each award criterion a score from 0 to 10; the total weighs them.') }}
+				</p>
+				<p v-else class="bid-score__formula" data-testid="bid-score-formula">
 					{{ t('dossiq', 'Scored with: {formula}', { formula: formulaTitle }) }}
 				</p>
 				<NcSelect
@@ -137,6 +140,17 @@ export default {
 		 */
 		refusal() {
 			return String(this.sheet?.refusal ?? '')
+		},
+
+		/**
+		 * Whether the tender names award criteria, so the evaluator scores each.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+		 */
+		perCriterion() {
+			return Object.keys(this.sheet?.inputLabels ?? {}).length > 0
 		},
 
 		/**
@@ -264,7 +278,7 @@ export default {
 		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		labelOfInput(name) {
-			return inputLabels()[name] ?? name
+			return this.sheet?.inputLabels?.[name] ?? inputLabels()[name] ?? name
 		},
 
 		/**

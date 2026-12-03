@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in. Groenwerk's bv registration (HR-2026-0378) and continuation (HR-2026-0379) have the bv as requester, so the bv's company page lists them with its UBO filing; their initiator is the bv too, as Dossiq's requester projection writes it (the description names the notary and the vof). Appointments put today's agenda in the staff's calendars (board LpStart: 09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO), each linked to its case; --daily moves them to the day the demo is viewed. Sanne Verhoeven has her own saved views Inschrijvingen vandaag and Termijn deze week in her menu (`views` and `pref_cn_saved_view_menu`), as board kvk/Sidebar draws them under Mijn weergaven.",
+	"$comment": "Dossiq's part of the KvK example set. The companies carry masterEntityRef 6b766b00-0000-4000-8000-0000 plus their KVK number, and Fenna Roelofs, Tim Bos and Sem de Bruijn 6b766b00-0000-4000-8001-0000000000 01, 02 and 03, the refs Pipelinq's kvk set gives the same clients, so each app reads the other's cases and tickets by master entity. Installed with `occ openregister:example-set:install kvk`. Install the case type packages first: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties handelsregister-kwaliteit`; every case type, status, field, role and result here is found by a lookup on what those packages ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/kvk.json and are quoted with {{cast:key.field}}. The thirteen open cases are the rows of board DqWerkvoorraad (design-system screens-src/kvk) with the case numbers it draws: Fenna Roelofs at the counter (HR-2026-0412, board DqZaakEenmanszaak), Kwakkel Advies late with its 2025 accounts (HR-2026-0349, board DqZaakJaarrekening) and its turboliquidatie waiting on them, Stichting Buurtkracht in onderzoek and in week six of an ex officio dissolution, Groenwerk after the notary made its vof a bv, Nordlicht Handels GmbH with a foreign UBO and a shielding with spoed, Klusbedrijf Tim Bos in a deregistration, and starter Sem de Bruijn. Four closed cases give them a history. Dates are offsets from the install day, and startDate is chosen so the computed deadline falls on the board's date; no case writes its deadline. Three cases just received wait in the registration queue without a handler (assignedGroup only, status Ontvangen): HR-2026-0414 (Sem), HR-2026-0401 (Groenwerk vof uitschrijving) and HR-2026-0380 (Buurtkracht board change), so the queue of cases without a handler shows work coming in. Groenwerk's bv registration (HR-2026-0378) and continuation (HR-2026-0379) have the bv as requester, so the bv's company page lists them with its UBO filing; their initiator is the bv too, as Dossiq's requester projection writes it (the description names the notary and the vof). Appointments put today's agenda in the staff's calendars (board LpStart: 09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO), each linked to its case; --daily moves them to the day the demo is viewed. Sanne Verhoeven has her own saved views Inschrijvingen vandaag and Termijn deze week in her menu (`views` and `pref_cn_saved_view_menu`), as board kvk/Sidebar draws them under Mijn weergaven. The five cases that wait on the entrepreneur (HR-2026-0405 on its accounts, HR-2026-0410, 0393, 0392 and 0391 on a supplement) carry their statutory term, paused from the day the case entered that status and ending where the case type's processing period ends from the start date (P4W, P2W, P2W, P2W, P8W), so board kvk/LpTeamLead counts 'wacht op ondernemer 5, klok staat stil'. The set writes them itself: the snapshot seed found no running term on these cases to pause. Fenna Roelofs' registration HR-2026-0412 carries the confirmation letter Sanne Verhoeven edits in the word processor during the KVK movie (step 3e): 'Bevestiging inschrijving Bakkerij De Gouden Korst.docx' (kvk/, outgoing, draft), addressed to Fenna Roelofs at Broodmarkt 12, 3811 KX Amersfoort, naming the case number and the trade names Bakkerij De Gouden Korst and De Gouden Korst Banket, signed by Sanne Verhoeven, team Registratie; a change sets its fileId so dossiq opens the attached file. The staff are in dossiq-medewerkers, which the informatieobject read rule admits, so they can open it.",
 	"groups": [
 		{
 			"group": "dossiq-medewerkers",
@@ -166,6 +166,102 @@
 		}
 	],
 	"objects": [
+		{
+			"key": "team-registratie",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team registratie",
+				"description": "inschrijvingen, wijzigingen en uitschrijvingen in het Handelsregister",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-registratie",
+				"teamLead": "{{cast:ruud.uid}}",
+				"queueIncludesSubTeams": true
+			}
+		},
+		{
+			"key": "team-ubo-register",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "UBO-register",
+				"description": "UBO-opgaven en onderzoek",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-ubo-register",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-kwaliteit",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Kwaliteit Handelsregister",
+				"description": "terugmeldingen en kwaliteitsonderzoek",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-kwaliteit",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-handhaving",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Handhaving Handelsregister",
+				"description": "deregistratie, ontbinding en bestuursverboden",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-handhaving",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-juridische-zaken",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Juridische zaken",
+				"description": "bezwaar en beroep",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-juridische-zaken",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-afscherming",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Afscherming en privacy",
+				"description": "afscherming van adressen",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-afscherming",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-deponeringen",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Deponeringen",
+				"description": "jaarrekeningen en andere deponeringen",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-deponeringen",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-kcc",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Klantcontactcentrum",
+				"description": "vragen van ondernemers aan de balie, telefoon en chat",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-kcc"
+			}
+		},
 		{
 			"key": "persoon-fenna",
 			"register": "dossiq",
@@ -767,6 +863,34 @@
 						"name": "bezoekadresAfschermen"
 					}
 				},
+				"veld-bezoekadresStraat": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresStraat"
+					}
+				},
+				"veld-bezoekadresHuisnummer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresHuisnummer"
+					}
+				},
+				"veld-bezoekadresPostcode": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresPostcode"
+					}
+				},
+				"veld-bezoekadresPlaats": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "bezoekadresPlaats"
+					}
+				},
 				"veld-inschrijfvergoeding": {
 					"schema": "propertyDefinition",
 					"where": {
@@ -887,6 +1011,26 @@
 						"value": "nee"
 					},
 					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresStraat}}",
+						"name": "bezoekadresStraat",
+						"value": "{{cast:goudenkorst.address.street}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresHuisnummer}}",
+						"name": "bezoekadresHuisnummer",
+						"value": "12"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresPostcode}}",
+						"name": "bezoekadresPostcode",
+						"value": "{{cast:goudenkorst.address.postcode}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-bezoekadresPlaats}}",
+						"name": "bezoekadresPlaats",
+						"value": "{{cast:goudenkorst.address.city}}"
+					},
+					{
 						"propertyDefinition": "{{lookup:veld-inschrijfvergoeding}}",
 						"name": "inschrijfvergoeding",
 						"value": "85.15"
@@ -1000,6 +1144,39 @@
 			}
 		},
 		{
+			"key": "kvk-goudenkorst-inschrijving-doc-bevestiging-inschrijving",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "kvk/Bevestiging inschrijving Bakkerij De Gouden Korst.docx",
+					"title": "Bevestiging inschrijving Bakkerij De Gouden Korst"
+				}
+			],
+			"data": {
+				"title": "Bevestiging inschrijving Bakkerij De Gouden Korst",
+				"fileName": "Bevestiging inschrijving Bakkerij De Gouden Korst.docx",
+				"format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "draft",
+				"informatieobjecttype": "{{object:iot-kvk-dossierstuk.id}}",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld",
+				"sender": "{{cast:sanneverhoeven.displayName}}"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-zio-bevestiging-inschrijving",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:kvk-goudenkorst-inschrijving.id}}",
+				"informatieobject": "{{object:kvk-goudenkorst-inschrijving-doc-bevestiging-inschrijving.id}}",
+				"registrationDate": "{{datetime:0 11:25}}"
+			}
+		},
+		{
 			"key": "kvk-sem-inschrijving",
 			"register": "dossiq",
 			"schema": "case",
@@ -1068,6 +1245,7 @@
 				"intakeChannel": "website",
 				"communicationChannel": "email",
 				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
 				"startDate": "{{date:-1}}",
 				"receivedAt": "{{datetime:-1 21:08}}",
@@ -1994,8 +2172,9 @@
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-2}}",
+				"startDate": "{{date:-6}}",
 				"receivedAt": "{{datetime:-2 16:45}}",
 				"currentStatusEnteredAt": "{{datetime:-2 16:45}}",
 				"lastActivityAt": "{{datetime:-2 16:45}}",
@@ -3136,7 +3315,9 @@
 						"name": "bewaarder",
 						"value": "{{cast:bram.displayName}}"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-3 10:20}}"
 			}
 		},
 		{
@@ -3576,22 +3757,22 @@
 				"confidentiality": "vertrouwelijk",
 				"assignee": "{{cast:iris.uid}}",
 				"assignedGroup": "{{cast:ubo.gid}}",
-				"startDate": "{{date:-8}}",
-				"receivedAt": "{{datetime:-6 15:20}}",
-				"currentStatusEnteredAt": "{{datetime:-4 11:00}}",
-				"lastActivityAt": "{{datetime:-4 11:00}}",
+				"startDate": "{{date:-16}}",
+				"receivedAt": "{{datetime:-16 15:20}}",
+				"currentStatusEnteredAt": "{{datetime:-12 11:00}}",
+				"lastActivityAt": "{{datetime:-12 11:00}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-6 15:20}}"
+						"enteredAt": "{{datetime:-16 15:20}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-5 09:10}}"
+						"enteredAt": "{{datetime:-14 09:10}}"
 					},
 					{
 						"status": "{{lookup:status-wacht-op-aanvulling}}",
-						"enteredAt": "{{datetime:-4 11:00}}"
+						"enteredAt": "{{datetime:-12 11:00}}"
 					}
 				],
 				"tags": [
@@ -3640,7 +3821,9 @@
 						"name": "uiterlijkeAanvullingsdatum",
 						"value": "{{date:10}}"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-12 11:00}}"
 			}
 		},
 		{
@@ -4114,7 +4297,7 @@
 				"confidentiality": "zaakvertrouwelijk",
 				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
-				"startDate": "{{date:-6}}",
+				"startDate": "{{date:-5}}",
 				"receivedAt": "{{datetime:-8 19:30}}",
 				"currentStatusEnteredAt": "{{datetime:-7 09:40}}",
 				"lastActivityAt": "{{datetime:-7 09:40}}",
@@ -4172,7 +4355,9 @@
 						"name": "nieuweWaarde",
 						"value": "Tim Bos Klus & Onderhoud"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-7 09:40}}"
 			}
 		},
 		{
@@ -4476,7 +4661,9 @@
 						"name": "handelsnaam",
 						"value": "Schildersbedrijf Kleurrijk VOF"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-4 09:13}}"
 			}
 		},
 		{
@@ -4906,7 +5093,6 @@
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
 				"startDate": "{{date:-2}}",
 				"receivedAt": "{{datetime:-2 09:19}}",
@@ -5058,7 +5244,6 @@
 				"intakeChannel": "website",
 				"communicationChannel": "portal",
 				"confidentiality": "zaakvertrouwelijk",
-				"assignee": "{{cast:sanneverhoeven.uid}}",
 				"assignedGroup": "{{cast:registratie.gid}}",
 				"startDate": "{{date:-1}}",
 				"receivedAt": "{{datetime:-1 09:21}}",
@@ -5844,7 +6029,9 @@
 						"name": "handelsnaam",
 						"value": "Autobedrijf Vechtzicht"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-9 09:31}}"
 			}
 		},
 		{
@@ -9472,9 +9659,105 @@
 				],
 				"endDate": "{{date:-25@wed}}"
 			}
+		},
+		{
+			"key": "kvk-termijn-hr-2026-0405",
+			"register": "dossiq",
+			"schema": "deadlineInstance",
+			"data": {
+				"case": "{{object:kvk-kwakkel-ontbinding.id}}",
+				"kind": "statutory",
+				"startDate": "{{datetime:-14 09:00}}",
+				"endDateCalculated": "{{date:14}}",
+				"endDateCurrent": "{{date:14}}",
+				"status": "paused",
+				"pauzeStartDatum": "{{date:-3}}",
+				"pauseWaitingOn": "applicant"
+			}
+		},
+		{
+			"key": "kvk-termijn-hr-2026-0410",
+			"register": "dossiq",
+			"schema": "deadlineInstance",
+			"data": {
+				"case": "{{object:kvk-nordlicht-ubo.id}}",
+				"kind": "statutory",
+				"startDate": "{{datetime:-16 09:00}}",
+				"endDateCalculated": "{{date:-2}}",
+				"endDateCurrent": "{{date:-2}}",
+				"status": "paused",
+				"pauzeStartDatum": "{{date:-12}}",
+				"pauseWaitingOn": "applicant"
+			}
+		},
+		{
+			"key": "kvk-termijn-hr-2026-0393",
+			"register": "dossiq",
+			"schema": "deadlineInstance",
+			"data": {
+				"case": "{{object:kvk-klusbedrijf-handelsnaam.id}}",
+				"kind": "statutory",
+				"startDate": "{{datetime:-5 09:00}}",
+				"endDateCalculated": "{{date:9}}",
+				"endDateCurrent": "{{date:9}}",
+				"status": "paused",
+				"pauzeStartDatum": "{{date:-7}}",
+				"pauseWaitingOn": "applicant"
+			}
+		},
+		{
+			"key": "kvk-termijn-hr-2026-0392",
+			"register": "dossiq",
+			"schema": "deadlineInstance",
+			"data": {
+				"case": "{{object:kvk-werkvoorraad-hr-2026-0392.id}}",
+				"kind": "statutory",
+				"startDate": "{{datetime:-4 09:00}}",
+				"endDateCalculated": "{{date:10}}",
+				"endDateCurrent": "{{date:10}}",
+				"status": "paused",
+				"pauzeStartDatum": "{{date:-4}}",
+				"pauseWaitingOn": "applicant"
+			}
+		},
+		{
+			"key": "kvk-termijn-hr-2026-0391",
+			"register": "dossiq",
+			"schema": "deadlineInstance",
+			"data": {
+				"case": "{{object:kvk-werkvoorraad-hr-2026-0391.id}}",
+				"kind": "statutory",
+				"startDate": "{{datetime:-9 09:00}}",
+				"endDateCalculated": "{{date:47}}",
+				"endDateCurrent": "{{date:47}}",
+				"status": "paused",
+				"pauzeStartDatum": "{{date:-9}}",
+				"pauseWaitingOn": "applicant"
+			}
 		}
 	],
 	"changes": [
+		{
+			"key": "kvk-beroep-handling-team-registratie",
+			"$comment": "Team registratie leads Juridische zaken (its sub-team), so its lead Ruud Hofstede reads the two open appeals (BR-2026-0031, BR-2026-0034) that board kvk/LpTeamLead counts in the 42 open cases. The generic bezwaar-beroep package names no handling team; this appends team registratie to the beroep case type's handling.teams, the save re-projects the handling team rules onto the case schema (CaseTeamAccessListener), and removing the set takes it off again.",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "beroep"
+			},
+			"append": {
+				"handling.teams": "{{cast:registratie.gid}}"
+			}
+		},
+		{
+			"key": "kvk-goudenkorst-inschrijving-doc-bevestiging-inschrijving-bestand",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"object": "kvk-goudenkorst-inschrijving-doc-bevestiging-inschrijving",
+			"set": {
+				"fileId": "{{file:kvk-goudenkorst-inschrijving-doc-bevestiging-inschrijving.0}}"
+			}
+		},
 		{
 			"key": "kvk-groenwerk-bv-uitkomst",
 			"register": "dossiq",
@@ -9533,7 +9816,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
+				"location": "online",
 				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
 				"attendees": [
 					{
@@ -9552,7 +9835,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08 · verdeling december",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9576,7 +9859,7 @@
 				"summary": "Bila Lotte de Graaf",
 				"start": "{{datetime:0 10:30}}",
 				"end": "{{datetime:0 11:00}}",
-				"location": "Kamer 3.08",
+				"location": "deponeringen en de signalen aan het OM",
 				"description": "Deponeringen en de signalen aan het OM, zoals de jaarrekening van Kwakkel Advies B.V.",
 				"attendees": [
 					{
@@ -9595,7 +9878,7 @@
 				"summary": "Overleg KCC",
 				"start": "{{datetime:0 13:00}}",
 				"end": "{{datetime:0 13:30}}",
-				"location": "Kamer 3.08",
+				"location": "met {{cast:esmee.displayName}} en {{cast:bas.displayName}} · terugbelverzoeken",
 				"description": "Terugbelverzoeken met Esmée Vos en Bas Wolters.",
 				"attendees": [
 					{
@@ -9619,7 +9902,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
+				"location": "online · {{cast:iris.displayName}}",
 				"description": "De nieuwe werkinstructie, met Iris Brouwer.",
 				"attendees": [
 					{
@@ -9635,10 +9918,10 @@
 			"data": {
 				"object": "{{object:kvk-sem-inschrijving.id}}",
 				"owner": "{{cast:ruud.uid}}",
-				"summary": "Rooster balie zaterdag",
+				"summary": "Rooster balie zaterdag 5 december",
 				"start": "{{datetime:0 16:30}}",
 				"end": "{{datetime:0 17:00}}",
-				"location": "Kamer 3.08",
+				"location": "met facilitair",
 				"description": "Extra baliedienst voor starters, met facilitair.",
 				"attendees": []
 			}
@@ -9651,7 +9934,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08 · {{cast:ruud.displayName}}",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9675,7 +9958,7 @@
 				"summary": "Afspraak Fenna Roelofs",
 				"start": "{{datetime:0 11:00}}",
 				"end": "{{datetime:0 11:30}}",
-				"location": "KVK-kantoor Utrecht, balie 2",
+				"location": "balie 2",
 				"description": "Fenna Roelofs komt met haar identiteitsbewijs. Daarna wordt Bakkerij De Gouden Korst ingeschreven.",
 				"attendees": [
 					{
@@ -9694,7 +9977,7 @@
 				"summary": "Terugbellen Sem de Bruijn",
 				"start": "{{datetime:0 14:00}}",
 				"end": "{{datetime:0 14:30}}",
-				"location": "Telefonisch",
+				"location": "telefonisch",
 				"description": "Sem de Bruijn wil zich inschrijven als zzp'er. Vragen over rechtsvorm en handelsnaam.",
 				"attendees": [
 					{
@@ -9713,7 +9996,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
+				"location": "online",
 				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
 				"attendees": [
 					{
