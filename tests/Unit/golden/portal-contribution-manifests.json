@@ -688,7 +688,8 @@
                     "validUntil",
                     "status",
                     "kenteken",
-                    "adres"
+                    "adres",
+                    "bezoekersurenOver"
                 ],
                 "titleField": "title",
                 "validFromField": "validFrom",
@@ -696,14 +697,20 @@
                 "metaFields": [
                     "kenteken",
                     "adres",
+                    "bezoekersurenOver",
                     "validFrom"
                 ],
                 "fieldConfigs": {
                     "kenteken": {
-                        "label": "Kenteken"
+                        "label": "Kenteken",
+                        "format": "nl-licence-plate"
                     },
                     "adres": {
                         "label": ""
+                    },
+                    "bezoekersurenOver": {
+                        "label": "Bezoekersuren over",
+                        "template": "Nog {value} bezoekersuren over"
                     },
                     "validFrom": {
                         "label": "Ingegaan op"
@@ -2195,7 +2202,8 @@
                     "validUntil",
                     "status",
                     "kenteken",
-                    "adres"
+                    "adres",
+                    "bezoekersurenOver"
                 ],
                 "titleField": "title",
                 "validFromField": "validFrom",
@@ -2203,14 +2211,20 @@
                 "metaFields": [
                     "kenteken",
                     "adres",
+                    "bezoekersurenOver",
                     "validFrom"
                 ],
                 "fieldConfigs": {
                     "kenteken": {
-                        "label": "Kenteken"
+                        "label": "Kenteken",
+                        "format": "nl-licence-plate"
                     },
                     "adres": {
                         "label": ""
+                    },
+                    "bezoekersurenOver": {
+                        "label": "Bezoekersuren over",
+                        "template": "Nog {value} bezoekersuren over"
                     },
                     "validFrom": {
                         "label": "Ingegaan op"
@@ -3702,7 +3716,8 @@
                     "validUntil",
                     "status",
                     "kenteken",
-                    "adres"
+                    "adres",
+                    "bezoekersurenOver"
                 ],
                 "titleField": "title",
                 "validFromField": "validFrom",
@@ -3710,14 +3725,20 @@
                 "metaFields": [
                     "kenteken",
                     "adres",
+                    "bezoekersurenOver",
                     "validFrom"
                 ],
                 "fieldConfigs": {
                     "kenteken": {
-                        "label": "Kenteken"
+                        "label": "Kenteken",
+                        "format": "nl-licence-plate"
                     },
                     "adres": {
                         "label": ""
+                    },
+                    "bezoekersurenOver": {
+                        "label": "Bezoekersuren over",
+                        "template": "Nog {value} bezoekersuren over"
                     },
                     "validFrom": {
                         "label": "Ingegaan op"

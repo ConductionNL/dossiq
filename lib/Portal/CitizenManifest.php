@@ -374,17 +374,20 @@ class CitizenManifest implements CitizenManifestInterface {
 			'minTrust' => 'low',
 			'kind' => 'products',
 			'theme' => PortalThemes::PARKING,
-			'fields' => ['title', 'kind', 'theme', 'validFrom', 'validUntil', 'status', 'kenteken', 'adres'],
+			'fields' => ['title', 'kind', 'theme', 'validFrom', 'validUntil', 'status', 'kenteken', 'adres', 'bezoekersurenOver'],
 			'titleField' => 'title',
 			'validFromField' => 'validFrom',
 			'validUntilField' => 'validUntil',
-			'metaFields' => ['kenteken', 'adres', 'validFrom'],
+			'metaFields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom'],
 			'fieldConfigs' => [
-				'kenteken' => ['label' => 'Kenteken'],
+				// The plate is stored without dashes; portaliq writes it with
+				// them (GZ-482-K), as board ThemeOverview does.
+				'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
 				// The address stands in the meta line without a label, as
 				// board ThemeOverview writes it: an empty label says so,
 				// otherwise portaliq writes the schema's title before it.
 				'adres' => ['label' => ''],
+				'bezoekersurenOver' => ['label' => 'Bezoekersuren over', 'template' => 'Nog {value} bezoekersuren over'],
 				'validFrom' => ['label' => 'Ingegaan op'],
 				'validUntil' => ['label' => 'Geldig tot en met'],
 			],
