@@ -51,3 +51,14 @@ The citizen contribution SHALL declare, in `reportCaseTypes` (portaliq REQ-RWA-0
 - WHEN portaliq reads dossiq's contribution
 - THEN `reportCaseTypes` holds one entry, version 2 of "Melding van een vermoeden van een misstand" with dossiq's register and case type schema
 - @e2e exclude a declaration read by portaliq's page designer; covered by PHPUnit `IntakeCaseTypesReportableTest::testOnlyTheCurrentDeclaringVersionIsOffered` and `PortalContributionProviderTest::testTheCitizenContributionOffersTheReportCaseTypes`
+
+### Requirement: The reporter sees the case fields the case type declares (REQ-RWA-CT-004)
+
+A case type that takes reports SHALL declare, in `portalReportDeclaration.reporterFields`, which case fields the reporter sees on the portal thread: `status`, the public step the case sits in, and `deadline`, the day the case is due. The citizen contribution SHALL name `reportThreadFacts` (portaliq REQ-RWA-003), the provider method portaliq calls with a report id, and that method SHALL answer only the declared fields of the case that report opened: nothing for a case type that declares none, and nothing for a report that opened no case.
+
+#### Scenario: The reporter sees where the case stands
+- GIVEN "Melding van een vermoeden van een misstand" declares `reporterFields: ["status"]`
+- AND a report opened a case that sits in the step "In behandeling"
+- WHEN the reporter opens the thread with the code
+- THEN portaliq shows "In behandeling" as the pill beside the subject, and no other case field
+- @e2e exclude a declaration read across two apps; covered by PHPUnit `PortalReportFactsTest` and portaliq `ReportThreadFactsTest`

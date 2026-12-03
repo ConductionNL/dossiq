@@ -1,0 +1,30 @@
+{
+  "_note": "a-report-without-an-account-is-a-case-type T02. A case type that takes reports filed without an account declares which case fields the reporter sees on the portal thread (reporterFields): `status`, the public step the case sits in (board ReportConversation's pill, \"In behandeling\"), and `deadline`, the day the case is due. Nothing else of the case reaches the reporter: dossiq's citizen contribution names the method portaliq calls for a report (reportThreadFacts), and that method answers only the fields the case type lists here. caseType 1.64.0 so an existing instance re-imports the schema. A fragment per ADR-037.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.64.0",
+        "properties": {
+          "portalReportDeclaration": {
+            "properties": {
+              "reporterFields": {
+                "type": "array",
+                "title": "Shown to the reporter",
+                "description": "Which case fields the reporter sees on the thread, beside the messages: status (the public step the case sits in) and deadline (the day the case is due). Leave it empty and the reporter sees no case field.",
+                "items": {
+                  "type": "string",
+                  "enum": ["status", "deadline"]
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
