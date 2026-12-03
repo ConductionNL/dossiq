@@ -266,8 +266,8 @@
               },
               "{settlements.0.status}",
               {
-                "nl": "Nog niet",
-                "en": "Not yet"
+                "nl": "Nog niet: binnen 13 weken na de eindverantwoording. Het vastgestelde bedrag komt op de vaststelling, de zaak zelf verandert niet",
+                "en": "Not yet: within 13 weeks of the final report. The settled amount goes on the settlement; the case itself does not change"
               }
             ],
             "maps": {
@@ -291,6 +291,10 @@
               {
                 "nl": "{recoveries.0.amount|currency}, {recoveries.0.status}",
                 "en": "{recoveries.0.amount|currency}, {recoveries.0.status}"
+              },
+              {
+                "nl": "Nog geen voorstel. Blijven de werkelijke kosten onder {granted|currency}, dan stelt dossiq het verschil voor op deze zaak",
+                "en": "No proposal yet. If the actual costs stay below {granted|currency}, dossiq proposes the difference on this case"
               },
               {
                 "nl": "Nog geen voorstel",

@@ -120,6 +120,18 @@ describe('the Verantwoording en vaststelling rows', () => {
 		expect(verantwoording({}).Vaststelling).toBe('—')
 	})
 
+	it('say, before anything is settled or recovered, when the settlement comes and below which costs a recovery follows, as board DqGrant', () => {
+		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		const rows = verantwoording({
+			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
+			settlements: { settlements: [] },
+			'grant-accountability': { interimReports: [], recoveries: [], granted: 24000 },
+		})
+
+		expect(rows.Vaststelling).toBe('Nog niet: binnen 13 weken na de eindverantwoording. Het vastgestelde bedrag komt op de vaststelling, de zaak zelf verandert niet')
+		expect(rows.Terugvordering).toBe('Nog geen voorstel. Blijven de werkelijke kosten onder ' + euro(24000) + ', dan stelt dossiq het verschil voor op deze zaak')
+	})
+
 	it('reads each endpoint once', () => {
 		expect(rowSourcesOf(declared).sort()).toEqual(['grant-accountability', 'grant-chain', 'settlements'])
 	})

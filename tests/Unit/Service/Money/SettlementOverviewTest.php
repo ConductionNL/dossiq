@@ -356,6 +356,8 @@ class SettlementOverviewTest extends TestCase {
 		$result = $this->overview()->accountabilityForCase(caseId: 'case-1');
 
 		$this->assertFalse(condition: $result['empty']);
+		// The execution's own decision grants 50.000; the second decision of the application is not its.
+		$this->assertSame(expected: 50000.0, actual: $result['granted']);
 		$this->assertSame(expected: ['report-2', 'report-1'], actual: array_column(array: $result['interimReports'], column_key: 'id'));
 		$this->assertSame(
 			expected: [
