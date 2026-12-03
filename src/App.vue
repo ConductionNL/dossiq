@@ -80,6 +80,7 @@ import { loadState } from '@nextcloud/initial-state'
 import { translate as ncT } from '@nextcloud/l10n'
 import { defineAsyncComponent, reactive } from 'vue'
 import UserSettings from './views/settings/UserSettings.vue'
+import { installNavCountDebug } from './services/navCountDebug.js'
 import { initializeStores } from './store/store.js'
 import { notificationLabels } from './utils/notificationLabels.js'
 import { supportDialogForThisLoad } from './utils/onboardingOrder.js'
@@ -309,6 +310,8 @@ export default {
 	mounted() {
 		window.addEventListener('hashchange', this.openUserSettingsFromHash)
 		this.openUserSettingsFromHash()
+		// TEMPORARY (lane TQC): window.__cnNavDebug() for the Werkvoorraad count.
+		installNavCountDebug(() => this.appRoot())
 	},
 
 	beforeUnmount() {
