@@ -179,7 +179,7 @@ class SystemCaseStore {
 	 *
 	 * @return array<string, mixed> The case.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	public function readCase(object $objectService, string $register, string $caseId): array {
 		$case = [];

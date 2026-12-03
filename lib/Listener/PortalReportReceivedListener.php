@@ -19,7 +19,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 class PortalReportReceivedListener implements IEventListener {
 
@@ -74,7 +74,7 @@ class PortalReportReceivedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {

@@ -67,7 +67,7 @@ interface IntakeCaseTypesInterface {
 	 *
 	 * @return array<int, array{id: string, label: string, register: string, schema: string}>
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function reportable(): array;
 }//end interface

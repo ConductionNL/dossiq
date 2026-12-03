@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use OCA\Dossiq\Woo\WooRequestIntake;
 /**
  * Maps opencatalogi's Woo answer keys onto the request a Woo case keeps.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
  */
 class DisclosureReceivedAnswers implements DisclosureReceivedAnswersInterface {
 
@@ -82,7 +82,7 @@ class DisclosureReceivedAnswers implements DisclosureReceivedAnswersInterface {
 	 * @throws DisclosureRequestRefused INVALID when the origin is not one of the two,
 	 *                           nothing is asked for, or the channel is unknown.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	public function toRequest(array $answers, string $origin): array {
 		if (in_array($origin, WooRequestIntake::SUBJECTLESS_ORIGINS, true) === false) {
@@ -120,7 +120,7 @@ class DisclosureReceivedAnswers implements DisclosureReceivedAnswersInterface {
 	 *
 	 * @throws DisclosureRequestRefused INVALID when a channel is given that opencatalogi did not know.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	public function intakeChannel(array $answers, string $origin): string {
 		$channel = $this->text(value: ($answers['channel'] ?? null));
@@ -153,7 +153,7 @@ class DisclosureReceivedAnswers implements DisclosureReceivedAnswersInterface {
 	 *
 	 * @throws DisclosureRequestRefused INVALID when the channel is unknown.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	public function intake(array $answers, string $origin, string $receivedAt): array {
 		$moment = ($this->dates->tryParse(value: trim($receivedAt)) ?? $this->dates->now());
