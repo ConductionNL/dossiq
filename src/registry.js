@@ -523,14 +523,14 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+	// @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
 		component: SessionScheduleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	// @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	SessionMinutesDialog: {
 		kind: 'modal',
 		component: SessionMinutesDialog,

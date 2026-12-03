@@ -227,3 +227,33 @@ be filed leaves the duty met, because it went out. Text until Filinq renders let
 - **GIVEN** an acknowledgement that went out while the case folder could not be written
 - **WHEN** the duty is recorded
 - **THEN** it reads met, names no document, and the row reads as before
+
+## REMOVED Requirements
+
+### Requirement: Complaints MUST be first-class entities with dedicated schema
+**Reason**: A complaint is a case of the shipped `klacht-behandeling` case type (REQ-CMP-CT-01); `ComplaintService` and `POST /api/complaints` retired one release after the carry-over (task 3.2).
+**Migration**: Stored `complaint` objects move onto cases through the case type's `recordImports` on upgrade (REQ-CMP-CT-02); the `complaint` schema stays as that import's source.
+
+### Requirement: Complaints MUST follow the Awb chapter 9 lifecycle with enforced deadlines
+**Reason**: The steps and the Awb 9:11 term are the case type's statuses and statutory term (REQ-CMP-CT-01, REQ-CMP-CT-03); the service-side transition table retired with `ComplaintService`.
+**Migration**: Start a `klacht-behandeling` case; its term and verdaging run on the generic term engine.
+
+### Requirement: Complaints MUST support a hearing (hoorgesprek)
+**Reason**: The hearing is the session `hoorgesprek` the case type declares (REQ-CMP-CT-01, REQ-CMP-CT-05, REQ-CMP-CT-06); the complaint hearing endpoints, `HearingService` and its calendar writer retired.
+**Migration**: Plan it from the case with `POST /api/cases/{id}/sessions`; a live conversation starts from the case through the shared Talk broker.
+
+### Requirement: Complaints MUST support escalation to formal cases
+**Reason**: Escalation is the generic case escalation (REQ-CMP-CT-07); `POST /api/complaints/{id}/escalate` retired.
+**Migration**: Escalate the complaint case to a case of another type from the case page.
+
+### Requirement: Disposition tracking MUST record how complaints are resolved
+**Reason**: The verdict is the case's result type (gegrond, deels gegrond, ongegrond, niet-ontvankelijk, ingetrokken) and its own step card (REQ-CMP-CT-04); `DispositionService` and the disposition endpoints retired.
+**Migration**: Record the result on the case; the answer letter is a document generated from the case.
+
+### Requirement: Complaint categories MUST be configurable per tenant
+**Reason**: The category is a field of the case type; `/api/complaint-categories` retired with its controller.
+**Migration**: An administrator edits the case type's category options.
+
+### Requirement: Complainant communication MUST be tracked
+**Reason**: The acknowledgement and other messages to the complainant are the case's own messages and acknowledgement row (REQ-CMP-CT-10); nothing complaint-specific remains.
+**Migration**: Messages are sent and recorded from the case.

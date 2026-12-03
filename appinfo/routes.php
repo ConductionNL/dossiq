@@ -1047,36 +1047,11 @@ $extra = [
     ['name' => 'belplan#update',                  'url' => '/api/kcc/belplannen/{id}',                 'verb' => 'PUT'],
     ['name' => 'specialistBeschikbaarheid#index', 'url' => '/api/kcc/specialist-beschikbaarheid',      'verb' => 'GET'],
 
-        // ── Complaints (klachtafhandeling) — Awb chapter 9 ─────────────────
-    ['name' => 'complaint#index',              'url' => '/api/complaints',                             'verb' => 'GET'],
-    ['name' => 'complaint#create',             'url' => '/api/complaints',                             'verb' => 'POST'],
-        // Literal GET sub-paths MUST be registered before the `/{id}` wildcard,
-        // otherwise `complaint#show` captures `/complaints/deadline-alerts`,
-        // `/complaints/analytics` and `/complaints/kpi` as an `{id}` lookup.
-        // The analytics pair now lives on ComplaintAnalyticsController, but the
-        // ordering constraint is unchanged: they still precede `complaint#show`.
-    ['name' => 'complaint#deadlineAlerts',              'url' => '/api/complaints/deadline-alerts',    'verb' => 'GET'],
-    ['name' => 'complaintAnalytics#analytics',          'url' => '/api/complaints/analytics',          'verb' => 'GET'],
-    ['name' => 'complaintAnalytics#kpi',                'url' => '/api/complaints/kpi',                'verb' => 'GET'],
+        // ── Complaints: the recurring-pattern figures of the process analysis page.
+        // A complaint itself is a case of the klacht-behandeling case type
+        // (complaints-are-a-case-type); the /api/complaints CRUD, hearing,
+        // disposition and category routes retired with ComplaintService.
     ['name' => 'complaintPatterns#index',               'url' => '/api/complaints/patterns',           'verb' => 'GET'],
-    ['name' => 'complaint#show',               'url' => '/api/complaints/{id}',                        'verb' => 'GET'],
-    ['name' => 'complaint#update',             'url' => '/api/complaints/{id}',                        'verb' => 'PUT'],
-    ['name' => 'complaint#transition',         'url' => '/api/complaints/{id}/transition',             'verb' => 'POST'],
-    ['name' => 'complaint#verdaging',          'url' => '/api/complaints/{id}/verdaging',              'verb' => 'POST'],
-    ['name' => 'complaint#escalate',           'url' => '/api/complaints/{id}/escalate',               'verb' => 'POST'],
-        // Hearings.
-    ['name' => 'complaintHearing#hearings',             'url' => '/api/complaints/{id}/hearings',                  'verb' => 'GET'],
-    ['name' => 'complaintHearing#scheduleHearing',      'url' => '/api/complaints/{id}/hearings',                  'verb' => 'POST'],
-    ['name' => 'complaintHearing#recordHearingOutcome', 'url' => '/api/complaints/{id}/hearings/{hearingId}',      'verb' => 'PUT'],
-        // Dispositions.
-    ['name' => 'complaintDisposition#getDisposition',     'url' => '/api/complaints/{id}/disposition',           'verb' => 'GET'],
-    ['name' => 'complaintDisposition#submitDisposition',  'url' => '/api/complaints/{id}/disposition',           'verb' => 'POST'],
-    ['name' => 'complaintDisposition#approveDisposition', 'url' => '/api/complaints/{id}/disposition/approve',   'verb' => 'POST'],
-    ['name' => 'complaintDisposition#generateLetter',     'url' => '/api/complaints/{id}/disposition/letter',    'verb' => 'POST'],
-        // Categories (admin).
-    ['name' => 'complaintCategory#categories',     'url' => '/api/complaint-categories',              'verb' => 'GET'],
-    ['name' => 'complaintCategory#createCategory', 'url' => '/api/complaint-categories',              'verb' => 'POST'],
-    ['name' => 'complaintCategory#updateCategory', 'url' => '/api/complaint-categories/{id}',         'verb' => 'PUT'],
 
         // ── Bezwaar hoorzitting (Awb art. 7:2) ────────────────────────────
         // Attendance is append-only with a one-hour grace window and an
