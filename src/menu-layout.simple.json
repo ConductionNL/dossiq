@@ -2200,11 +2200,36 @@
 							"op": "contains",
 							"value": "side-procurement-figures"
 						},
-						"_note": "DqTender Inkoop en contracten in cijfers: figures the contracts register counts, as tiles: the running and renewable contracts that end within 90 days, out of all running and renewable ones, and the contracts longer than four years (supplierContract.termMonths, a calculation the register materialises; Aw 2012 art. 2.140 asks a reason for those, termReason). Dossiq adds nothing up itself. The board's two tender rows (award without a published award notice, tenders on or above the EU threshold) wait on the tender recording its threshold and its award notice. Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
+						"_note": "DqTender Inkoop en contracten in cijfers: figures the registers count, as tiles in the board's order: the award notices not published by their publishBy day (publicationNotice, Aw 2012 art. 2.130); the running and renewable contracts that end within 90 days, out of all running and renewable ones, and the contracts longer than four years (supplierContract.termMonths, a calculation the register materialises; Aw 2012 art. 2.140 asks a reason for those, termReason). Dossiq adds nothing up itself. Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
 						"content": {
 							"layout": "tiles",
 							"tileStyle": "figures",
 							"fields": [
+								{
+									"label": "Award notice late",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"filter": {
+											"noticeType": "gunningsbericht",
+											"state": [
+												"draft",
+												"submitted",
+												"rejected"
+											],
+											"publishBy": {
+												"lt": "@today"
+											}
+										}
+									},
+									"note": {
+										"parts": [
+											{
+												"text": "Not published within 30 days of the final award (Aw 2012 art. 2.130)"
+											}
+										]
+									}
+								},
 								{
 									"label": "Ending within 90 days",
 									"countFrom": {
@@ -2244,6 +2269,37 @@
 									}
 								},
 								{
+									"label": "On or above the EU threshold",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"filter": {
+											"noticeType": "aankondiging",
+											"targetPlatform": "ted-ojeu",
+											"state": "confirmed"
+										}
+									},
+									"note": {
+										"separator": " ",
+										"parts": [
+											{
+												"text": "Of the"
+											},
+											{
+												"countFrom": {
+													"register": "dossiq",
+													"schema": "case",
+													"filter": {
+														"caseType": "@object.caseType",
+														"parentCase": null
+													}
+												},
+												"phrase": "{n} tenders, announced on TED"
+											}
+										]
+									}
+								},
+								{
 									"label": "Term longer than 4 years",
 									"countFrom": {
 										"register": "dossiq",
@@ -2267,7 +2323,7 @@
 									}
 								}
 							],
-							"footnote": "Counted by the contracts register; dossiq adds nothing up itself."
+							"footnote": "Counted by the registers of tenders and contracts; dossiq adds nothing up itself."
 						}
 					},
 					{
@@ -2712,6 +2768,7 @@
 										"case-consents-card",
 										"case-tender-ranking",
 										"case-tender-award",
+										"case-tender-notices",
 										"case-overview-sections",
 										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
@@ -5811,6 +5868,85 @@
 								}
 							],
 							"footnote": "The award becomes final only once the standstill period has ended."
+						}
+					},
+					{
+						"id": "case-tender-notices",
+						"type": "object-list",
+						"title": "TED notices",
+						"subtitle": "The notices of this tender on TED",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-001, board DqTender TED-aankondigingen: the tender's publication notices on TED (publicationNotice.tender), oldest first: the contract notice, a corrigendum, the award notice while it is a draft. A domain card on its own condition; the case type lists it in its overviewCards.",
+						"content": {
+							"register": "dossiq",
+							"schema": "publicationNotice",
+							"allowCreate": false,
+							"filter": {
+								"tender": "@objectId",
+								"targetPlatform": "ted-ojeu"
+							},
+							"sort": {
+								"field": "publishedAt",
+								"dir": "asc"
+							},
+							"limit": 20,
+							"columns": [
+								{
+									"key": "noticeType",
+									"label": "Notice",
+									"enumLabels": {
+										"vooraankondiging": "Prior information notice",
+										"aankondiging": "Contract notice",
+										"rectificatie": "Corrigendum",
+										"gunningsbericht": "Contract award notice",
+										"concessieaankondiging": "Concession notice",
+										"aankondiging-vrijwillige-transparantie": "Voluntary ex ante transparency notice",
+										"wijziging-opdracht": "Contract modification notice"
+									}
+								},
+								{
+									"key": "externalRef",
+									"label": "Reference"
+								},
+								{
+									"key": "publishedAt",
+									"label": "Published",
+									"format": "date"
+								},
+								{
+									"key": "state",
+									"label": "Status",
+									"widget": "badge",
+									"enum": [
+										"draft",
+										"submitted",
+										"confirmed",
+										"rejected",
+										"superseded"
+									],
+									"enumLabels": {
+										"draft": "Draft",
+										"submitted": "Submitted",
+										"confirmed": "Published",
+										"rejected": "Rejected",
+										"superseded": "Superseded"
+									},
+									"widgetProps": {
+										"colorMap": {
+											"confirmed": "success",
+											"draft": "default",
+											"submitted": "info",
+											"rejected": "error",
+											"superseded": "default"
+										}
+									}
+								}
+							],
+							"emptyText": "No notice of this tender is on TED yet"
 						}
 					},
 					{
