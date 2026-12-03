@@ -1,0 +1,237 @@
+/**
+ * The widget kinds an administrator places on a case type's page, and the
+ * case-page widget each one renders as (REQ-CRS-46).
+ *
+ * buildiq serves a `widgets` tab as `{id, kind: 'widgets', label, widgets:
+ * [{id, config, order, width}]}`, a widget's `id` naming what to render "as
+ * the manifest names it". dossiq reads that id as one of the twelve kinds of
+ * the capability matrix, or as one of the case page's own widgets:
+ *
+ * | Kind          | Renders as                                                  |
+ * | ------------- | ----------------------------------------------------------- |
+ * | `fields`      | `data`, read only (the Core case data card)                 |
+ * | `form`        | `data`, editable                                            |
+ * | `table`       | `object-list` (the Sub-cases list, or the served register)  |
+ * | `collection`  | `related` (everything linked to the case)                   |
+ * | `highlight`   | `stat` of one case field                                    |
+ * | `image`       | `image` whose URL is a case field (`urlField`)              |
+ * | `map`         | `map` of the case's locations                               |
+ * | `metro-line`  | `stages`, the case type's statuses                          |
+ * | `person-card` | `parties`, the requester first                              |
+ * | `text`        | `text`                                                      |
+ * | `divider`     | `divider`                                                   |
+ * | `custom`      | the case page widget `config.widget` names, as it is        |
+ *
+ * Every kind takes its content from the case page's own widget of that kind
+ * (the template), so it renders from the case's own data with nothing more
+ * configured; the served `config` lays over it. A kind whose data the case
+ * lacks shows that widget's empty state. An id that is neither a kind nor a
+ * case page widget is left out, as an unknown tab is.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
+ */
+
+/**
+ * The twelve kinds: the widget type each renders as, and the case page widget
+ * whose definition it starts from.
+ *
+ * @type {Readonly<Object<string, {type: string, template: (string|null), content?: object}>>}
+ */
+export const CASE_PAGE_WIDGET_KINDS = Object.freeze({
+	fields: { type: 'data', template: 'case-core', content: { editable: false } },
+	form: { type: 'data', template: 'case-core', content: { editable: true } },
+	table: { type: 'object-list', template: 'case-sub-cases' },
+	collection: { type: 'related', template: 'case-related' },
+	highlight: { type: 'stat', template: 'case-tile-type' },
+	image: { type: 'image', template: null, content: { fit: 'contain' } },
+	map: { type: 'map', template: 'case-location-map' },
+	'metro-line': { type: 'stages', template: 'case-stages' },
+	'person-card': { type: 'parties', template: 'case-party-roles' },
+	text: { type: 'text', template: null, content: { contentMode: 'markdown' } },
+	divider: { type: 'divider', template: null },
+	custom: { type: '', template: null },
+})
+
+/** The content keys a table keeps of its template: the list, not its create button. */
+const TABLE_KEYS = ['register', 'schema', 'filter', 'sort', 'limit', 'columns', 'rowRoute', 'emptyText']
+
+/**
+ * Every widget definition of the page config by id: the body's widgets and
+ * the inline widgets of their sections.
+ *
+ * @param {object} config The page config.
+ * @return {Map<string, object>} The definitions.
+ */
+export function pageWidgetsById(config) {
+	const found = new Map()
+	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
+	widgets.forEach((widget) => {
+		if (widget && typeof widget.id === 'string') {
+			found.set(widget.id, widget)
+		}
+		const sections = Array.isArray(widget?.content?.sections) ? widget.content.sections : []
+		sections.forEach((section) => {
+			const inner = section?.widget
+			if (inner && typeof inner.id === 'string' && !found.has(inner.id)) {
+				found.set(inner.id, inner)
+			}
+		})
+	})
+	return found
+}
+
+/**
+ * The served kind name, normalised: `metroLine`, `metro_line` and `Metro line`
+ * all read as `metro-line`.
+ *
+ * @param {string} id The served widget id.
+ * @return {string} The kind name.
+ */
+export function kindName(id) {
+	return String(id)
+		.trim()
+		.replace(/([a-z])([A-Z])/g, '$1-$2')
+		.replace(/[\s_]+/g, '-')
+		.toLowerCase()
+}
+
+/**
+ * The case page widget one served widget renders as.
+ *
+ * @param {{id: string, config?: object}} served The served widget.
+ * @param {Map<string, object>} known The page's widgets by id (`pageWidgetsById`).
+ * @param {string} key A unique id for the placed widget.
+ * @return {object|null} The widget definition, or null when the id names nothing dossiq renders.
+ */
+export function servedWidget(served, known, key) {
+	const id = typeof served?.id === 'string' ? served.id : ''
+	const config = served?.config && typeof served.config === 'object' && !Array.isArray(served.config) ? served.config : {}
+	const kind = CASE_PAGE_WIDGET_KINDS[kindName(id)]
+	if (!kind) {
+		// A case page widget named by its own id is placed as it is.
+		const own = known.get(id)
+		return own ? { ...own, id: key } : null
+	}
+	if (kind.type === '') {
+		const own = typeof config.widget === 'string' ? known.get(config.widget) : null
+		return own ? { ...own, id: key } : null
+	}
+	const template = kind.template ? known.get(kind.template) : null
+	const { title, field, ...rest } = config
+	delete rest.widget
+	const content = {
+		...baseContent(kind, template),
+		...(kind.content || {}),
+		...fieldBinding(kind.type, field, config),
+		...rest,
+	}
+	const definition = { id: key, type: kind.type, content }
+	const named = typeof title === 'string' && title !== '' ? title : template?.title
+	if (typeof named === 'string' && named !== '') {
+		definition.title = named
+	}
+	return definition
+}
+
+/**
+ * The content a kind starts from: its template's, a table only its list.
+ *
+ * @param {{type: string}} kind The kind.
+ * @param {object|null} template The template widget.
+ * @return {object} The content.
+ */
+function baseContent(kind, template) {
+	const content = template?.content && typeof template.content === 'object' ? template.content : {}
+	const clean = Object.fromEntries(Object.entries(content).filter(([key]) => !key.startsWith('_')))
+	if (kind.type !== 'object-list') {
+		return clean
+	}
+	return Object.fromEntries(Object.entries(clean).filter(([key]) => TABLE_KEYS.includes(key)))
+}
+
+/**
+ * What the served `field` binds, per widget type: a highlight's value, an
+ * image's URL, the fields a fields or form card shows.
+ *
+ * @param {string} type The widget type.
+ * @param {string|Array<string>|undefined} field The served field(s).
+ * @param {object} config The served config.
+ * @return {object} The content keys to set.
+ */
+function fieldBinding(type, field, config) {
+	const fields = (Array.isArray(field) ? field : [field]).filter((name) => typeof name === 'string' && name !== '')
+	if (fields.length === 0) {
+		return {}
+	}
+	if (type === 'stat') {
+		return { objectField: fields[0], label: typeof config.label === 'string' ? config.label : fields[0] }
+	}
+	if (type === 'image') {
+		return { urlField: fields[0] }
+	}
+	if (type === 'data') {
+		return { include: fields }
+	}
+	return {}
+}
+
+/**
+ * The served widgets of one tab in their order, as case page widgets.
+ *
+ * @param {object} tab The served tab.
+ * @param {Map<string, object>} known The page's widgets by id.
+ * @param {string} prefix The id prefix of the placed widgets.
+ * @return {Array<object>} The widget definitions, those dossiq cannot render left out.
+ */
+export function servedTabWidgets(tab, known, prefix) {
+	const list = Array.isArray(tab?.widgets) ? tab.widgets : []
+	return list
+		.map((entry, index) => ({ entry, index }))
+		.filter(({ entry }) => entry && typeof entry === 'object')
+		.sort((a, b) => orderOf(a.entry, a.index) - orderOf(b.entry, b.index))
+		.map(({ entry, index }) => servedWidget(entry, known, `${prefix}-${index}`))
+		.filter((widget) => widget !== null)
+}
+
+/**
+ * A served widget's place: its `order`, else its place in the list.
+ *
+ * @param {object} entry The served widget.
+ * @param {number} index Its place in the list.
+ * @return {number} The sort key.
+ */
+function orderOf(entry, index) {
+	return Number.isFinite(entry.order) ? entry.order : index
+}
+
+/**
+ * The tab body a served `widgets` tab dossiq does not have: one `sections`
+ * widget holding the served widgets in their order.
+ *
+ * @param {object} tab The served tab.
+ * @param {Map<string, object>} known The page's widgets by id.
+ * @return {{widget: object, tab: object}|null} The body and its tab entry, or null when nothing in it renders.
+ */
+export function servedWidgetsTab(tab, known) {
+	if (tab?.kind !== 'widgets' || typeof tab.id !== 'string' || tab.id === '') {
+		return null
+	}
+	const id = `served-tab-${kindName(tab.id)}`
+	const widgets = servedTabWidgets(tab, known, id)
+	if (widgets.length === 0) {
+		return null
+	}
+	const label = typeof tab.label === 'string' && tab.label.trim() !== '' ? tab.label.trim() : tab.id
+	return {
+		widget: {
+			id,
+			type: 'sections',
+			title: label,
+			content: { sections: widgets.map((widget) => ({ label: widget.title || '', widget })) },
+		},
+		tab: { id, widgetId: id, label },
+	}
+}
