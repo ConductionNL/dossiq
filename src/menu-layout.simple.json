@@ -3478,7 +3478,7 @@
 							"op": "contains",
 							"value": "case-type-terms-at-risk"
 						},
-						"_note": "DqComplaints Dreigend verlopen en verlopen: under a complaint, the open complaints whose term ends within a week and the ones whose term has passed, so the handler sees the rest of the queue's terms from any one of them. Generic: any case type that lists `case-type-terms-at-risk` in its overviewCards gets the card, over its own cases (filter caseType: @object.caseType). A week of calendar days stands in for the board's five working days. The case on screen is listed like any other.",
+						"_note": "DqComplaints Dreigend verlopen en verlopen (and, under Verlopen, the escalation notice: the expired cases the term engine escalated to the role their type names in overdueEscalation, TermRoleNotice): under a complaint, the open complaints whose term ends within a week and the ones whose term has passed, so the handler sees the rest of the queue's terms from any one of them. Generic: any case type that lists `case-type-terms-at-risk` in its overviewCards gets the card, over its own cases (filter caseType: @object.caseType). A week of calendar days stands in for the board's five working days. The case on screen is listed like any other.",
 						"content": {
 							"sections": [
 								{
@@ -3521,6 +3521,19 @@
 									"meta": "term ended {deadline|date}",
 									"pill": { "cases": [], "label": "Expired", "variant": "error" },
 									"emptyText": "No case of this type is past its term"
+								},
+								{
+									"register": "dossiq",
+									"schema": "case",
+									"filter": { "caseType": "@object.caseType", "isFinalStatus": false, "isDraft": false, "deadline[lt]": "@today", "overdueEscalatedAt[gte]": "2000-01-01" },
+									"sort": { "field": "deadline", "dir": "asc" },
+									"limit": 5,
+									"presentation": "notice",
+									"variant": "warning",
+									"lead": "Escalation.",
+									"title": "{identifier}: notified on {overdueEscalatedAt|date}; it stays at the top until it is handled.",
+									"emptyText": "",
+									"errorText": ""
 								}
 							]
 						}

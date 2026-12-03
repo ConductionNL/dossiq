@@ -1,0 +1,47 @@
+{
+  "_note": "Overdue escalation (complaints-are-a-case-type, board DqComplaints under Verlopen: 'Escalatie naar de klachtencoordinator. De coordinator kreeg de melding op 28 okt; de klacht blijft bovenaan tot hij is afgehandeld.'). A case type MAY declare `overdueEscalation: { genericRole }`; on the term rung where a case's term runs out (DeadlineEscalationService, rung 0) the Nextcloud users holding a role of that generic kind on the case are notified, and the case records `overdueEscalatedAt` and `overdueEscalatedTo` (TermRoleNotice). Escalated once. caseType moves to 1.63.0 and case to 1.72.0 so an existing instance re-imports.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.63.0",
+        "properties": {
+          "overdueEscalation": {
+            "type": "object",
+            "title": "Overdue escalation",
+            "description": "Who is told when a case of this type runs out of its term: the holders of a role of this generic kind on the case (coordinator).",
+            "properties": {
+              "genericRole": {
+                "type": "string",
+                "title": "Role told",
+                "description": "The generic kind of the role whose holders are told (the role type's genericRole)."
+              }
+            }
+          }
+        }
+      },
+      "case": {
+        "version": "1.72.0",
+        "properties": {
+          "overdueEscalatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Escalated at",
+            "description": "When the case was escalated because its term ran out. Empty: not escalated."
+          },
+          "overdueEscalatedTo": {
+            "type": "array",
+            "title": "Escalated to",
+            "description": "The users told when the case was escalated.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

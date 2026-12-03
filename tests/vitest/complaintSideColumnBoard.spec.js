@@ -52,7 +52,13 @@ describe('DqComplaints side column', () => {
 		const widgets = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').configAppend.widgets
 		const atRisk = widgets.find((widget) => widget.id === 'case-type-terms-at-risk')
 		expect(atRisk.visibleWhen).toEqual({ field: '@context.caseType.overviewCards', op: 'contains', value: 'case-type-terms-at-risk' })
-		const [soon, past] = atRisk.content.sections
+		const [soon, past, escalated] = atRisk.content.sections
+		// Under Verlopen, the board's escalation notice: the expired cases the term engine escalated (TermRoleNotice).
+		expect(escalated.presentation).toBe('notice')
+		expect(escalated.filter).toMatchObject({ caseType: '@object.caseType', isFinalStatus: false, 'deadline[lt]': '@today', 'overdueEscalatedAt[gte]': '2000-01-01' })
+		expect(escalated.title).toContain('{overdueEscalatedAt|date}')
+		expect(escalated.emptyText).toBe('')
+		expect(complaintType.overdueEscalation).toEqual({ genericRole: 'coordinator' })
 		for (const section of [soon, past]) {
 			expect(section.filter).toMatchObject({ caseType: '@object.caseType', isFinalStatus: false, isDraft: false })
 			expect(section.sort).toEqual({ field: 'deadline', dir: 'asc' })
