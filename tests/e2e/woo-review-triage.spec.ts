@@ -41,7 +41,7 @@
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
- * @spec openspec/changes/woo-review-triage/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-03-woo-review-triage/tasks.md#task-7.1
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -332,13 +332,13 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		await Promise.all([api?.dispose(), provisioning?.dispose()])
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md#scenario-a-woo-verzoek-reviews-its-documents-through-the-generic-capability
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-rule-sets-aside-newsletters
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-out-of-scope-needs-no-verdict-and-both-counts-are-reported
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-two-batches-for-two-reviewers
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-document-cannot-be-in-two-open-batches
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-verdict-set-without-opening-is-refused
+	// @e2e openspec/specs/woo-review-triage/spec.md#scenario-a-woo-verzoek-reviews-its-documents-through-the-generic-capability
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-rule-sets-aside-newsletters
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
+	// @e2e openspec/specs/document-review/spec.md#scenario-out-of-scope-needs-no-verdict-and-both-counts-are-reported
+	// @e2e openspec/specs/document-review/spec.md#scenario-two-batches-for-two-reviewers
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-document-cannot-be-in-two-open-batches
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-verdict-set-without-opening-is-refused
 	test('apply rules, overturn one, two batches, pages seen, refused, finish and decide', async ({ page, request }) => {
 		test.setTimeout(journeyBudget(8))
 		const senders = [
@@ -514,7 +514,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		expect((await showObject(request, 'case', caseId)).wooPublicationStatus).toBe('ready')
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-the-closing-step-waits-for-the-last-page
+	// @e2e openspec/specs/document-review/spec.md#scenario-the-closing-step-waits-for-the-last-page
 	test('every document has its verdict but one page is unseen: the decision is refused, naming it', async ({ page }) => {
 		test.setTimeout(journeyBudget(2))
 		const { caseId, documents } = await wooCaseWithMail('Laatste-pagina', [`a.jansen@${MUNICIPAL_DOMAIN}`], 'in-scope')
@@ -555,7 +555,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(PAGE_LOAD)
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-the-viewer-reports-each-displayed-page-once
+	// @e2e openspec/specs/document-review/spec.md#scenario-the-viewer-reports-each-displayed-page-once
 	test('a reviewer pages through a document twice in the review viewer and each page is reported once', async ({ page }) => {
 		test.setTimeout(journeyBudget(3))
 		const { caseId, documents } = await wooCaseWithMail('Bladeren', [`a.jansen@${MUNICIPAL_DOMAIN}`], 'in-scope')
@@ -590,7 +590,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		expect(await reportPagesSeen(api, token, caseId, ref, [1])).toEqual([])
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
 	test('a reviewer marks a rule\'s document in scope from the page', async ({ page }) => {
 		test.setTimeout(journeyBudget(3))
 		const { caseId, documents, titles } = await wooCaseWithMail('Omgedraaid', [`redactie@${NEWSLETTER_DOMAIN}`])

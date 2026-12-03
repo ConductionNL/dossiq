@@ -135,7 +135,7 @@ interface TimelineKindsInterface {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	public const STOPPING_RULE_MET = 'stopregel-gehaald';
 

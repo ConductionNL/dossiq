@@ -834,7 +834,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function testAnOutOfScopeDocumentNeedsNoVerdict(): void {
 		$outstanding = $this->relevanceCase()->getOutstanding(caseId: 'case-x');
@@ -849,7 +849,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function testUnmarkedDocumentsAreOutstanding(): void {
 		$outstanding = $this->relevanceCase()->getOutstanding(caseId: 'case-x');
@@ -863,7 +863,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function testTheDecisionWaitsForUnmarkedDocuments(): void {
 		$store = new \OCA\Dossiq\Tests\Support\InMemoryRegister();

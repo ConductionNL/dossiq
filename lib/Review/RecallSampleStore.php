@@ -66,7 +66,7 @@ final class RecallSampleStore {
 	 *
 	 * @return list<array<string, mixed>> The samples.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function rows(string $caseId): array {
@@ -95,7 +95,7 @@ final class RecallSampleStore {
 	 *
 	 * @throws RefusedException When it cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function save(array $sample): array {
@@ -137,7 +137,7 @@ final class RecallSampleStore {
 	 *
 	 * @return array<string, mixed> The stored sample.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function savedRow(mixed $saved): array {
@@ -155,7 +155,7 @@ final class RecallSampleStore {
 	 *
 	 * @return RefusedException The refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function unstored(?Throwable $previous): RefusedException {
