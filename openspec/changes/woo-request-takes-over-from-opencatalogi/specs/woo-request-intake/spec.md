@@ -63,6 +63,11 @@ OpenRegister, the dossiq register, the case type or the term engine is missing, 
 - **WHEN** the delivery calls `receiveWooRequest()` with `receivedAt` 2026-11-27T23:50:00+01:00
 - **THEN** the case `startDate` SHALL be 2026-11-27 and `dueAt` SHALL be 2026-12-28
 
+#### Scenario: A portal form filed under a derived case type runs on its parent's term
+- **GIVEN** the Zuiddrecht site's public Woo form, bound to case type `woo-verzoek-site`, whose `parentCaseType` is `woo-verzoek` and which declares no term of its own
+- **WHEN** a visitor without a session submits it
+- **THEN** the case SHALL have one running statutory term, resolved from `woo-verzoek`'s definition, whose end date is the case `deadline` the submit answered
+
 #### Scenario: The requester is told when the clock started
 - **GIVEN** a request received through `receiveWooRequest()` with `outcome` `armed`
 - **WHEN** the acknowledgement of receipt is sent to the requester
