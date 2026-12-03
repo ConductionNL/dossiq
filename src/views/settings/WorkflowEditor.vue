@@ -12,6 +12,8 @@
 			:steps="steps"
 			:trigger="flowTrigger"
 			:readOnly="isPublished"
+			:caseTypeName="caseTypeName"
+			@addStatus="onAddStatusKeyboard"
 			@moveStep="onMoveStep"
 			@editStep="onEditStep"
 			@deleteStep="onStepDelete"
@@ -150,6 +152,12 @@ export default {
 			required: true,
 		},
 
+		/** The case type's name, for the List view's trigger card. */
+		caseTypeName: {
+			type: String,
+			default: '',
+		},
+
 		templateId: {
 			type: String,
 			default: null,
@@ -223,7 +231,7 @@ export default {
 		 * "Case created" when it names none.
 		 *
 		 * @return {string|null} The trigger.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-the-list-shows-the-flow-in-order
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-the-list-shows-the-flow-in-order
 		 */
 		flowTrigger() {
 			const trigger = this.workflowStore.currentTemplate?.trigger
@@ -234,7 +242,7 @@ export default {
 		 * The status whose step panel is open, if any.
 		 *
 		 * @return {object|null} The status.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
 		 */
 		selectedStatusData() {
 			if (!this.selectedNode) return null
@@ -724,7 +732,7 @@ export default {
 		 * @param {string} stepId UUID of the step
 		 * @param {string} direction `up` or `down`
 		 * @return {void}
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-change-in-the-list-is-the-same-change-on-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-change-in-the-list-is-the-same-change-on-the-canvas
 		 */
 		onMoveStep(stepId, direction) {
 			if (this.workflowStore.moveStep(stepId, direction)) {
@@ -738,7 +746,7 @@ export default {
 		 *
 		 * @param {string} stepId UUID of the step
 		 * @return {void}
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		onEditStep(stepId) {
 			const step = this.steps.find((s) => s.id === stepId)
@@ -753,7 +761,7 @@ export default {
 		 *
 		 * @param {string} statusId UUID of the status
 		 * @return {string} UUID of the next status, or ''.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
 		 */
 		nextStatusOf(statusId) {
 			const outgoing = this.transitions.find((tr) => tr.fromStatus === statusId)
@@ -767,7 +775,7 @@ export default {
 		 *
 		 * @param {{status: object, nextStatus: (string|null)}} change What the panel changed.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		async onStatusStepUpdate({ status, nextStatus }) {
 			const saved = await this.objectStore.saveObject('statusType', status)
@@ -786,7 +794,7 @@ export default {
 		 * @param {string} statusId UUID of the status
 		 * @param {string|null} nextStatus UUID of the next status, or null for none
 		 * @return {void}
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		writeNextStatus(statusId, nextStatus) {
 			const outgoing = this.transitions.find((tr) => tr.fromStatus === statusId)
