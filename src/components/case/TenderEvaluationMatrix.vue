@@ -15,44 +15,47 @@
 			<p v-if="matrix.rows.length === 0" class="tender-matrix__empty">
 				{{ t('dossiq', 'No admissible bid to evaluate yet') }}
 			</p>
-			<table v-else class="tender-matrix__table">
-				<thead>
-					<tr>
-						<th scope="col">
-							{{ t('dossiq', 'Bidder') }}
-						</th>
-						<th v-for="criterion in matrix.criteria"
-							:key="criterion.key"
-							scope="col"
-							class="tender-matrix__num">
-							{{ criterion.label }}<span v-if="criterion.weight !== null" class="tender-matrix__weight"> · {{ percent(criterion.weight) }}</span>
-						</th>
-						<th scope="col" class="tender-matrix__num">
-							{{ t('dossiq', 'Total') }}
-						</th>
-						<th scope="col" class="tender-matrix__num">
-							{{ t('dossiq', 'Rank') }}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="row in matrix.rows" :key="row.id" :class="{ 'tender-matrix__row--first': row.rank === 1 }">
-						<th scope="row">
-							<span class="tender-matrix__name">{{ row.name }}</span>
-							<span v-if="row.price !== null" class="tender-matrix__price">{{ money(row.price) }}</span>
-						</th>
-						<td v-for="criterion in matrix.criteria" :key="criterion.key" class="tender-matrix__num">
-							{{ score(row.scores[criterion.key]) }}
-						</td>
-						<td class="tender-matrix__num tender-matrix__total">
-							{{ score(row.total) }}
-						</td>
-						<td class="tender-matrix__num">
-							{{ row.rank === null ? '–' : row.rank }}
-						</td>
-					</tr>
-				</tbody>
-			</table>
+			<div v-else class="tender-matrix__scroll">
+				<table class="tender-matrix__table">
+					<thead>
+						<tr>
+							<th scope="col">
+								{{ t('dossiq', 'Bidder') }}
+							</th>
+							<th
+								v-for="criterion in matrix.criteria"
+								:key="criterion.key"
+								scope="col"
+								class="tender-matrix__num">
+								{{ criterion.label }}<span v-if="criterion.weight !== null" class="tender-matrix__weight">{{ percent(criterion.weight) }}</span>
+							</th>
+							<th scope="col" class="tender-matrix__num">
+								{{ t('dossiq', 'Total') }}
+							</th>
+							<th scope="col" class="tender-matrix__num">
+								{{ t('dossiq', 'Rank') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="row in matrix.rows" :key="row.id" :class="{ 'tender-matrix__row--first': row.rank === 1 }">
+							<th scope="row">
+								<span class="tender-matrix__name">{{ row.name }}</span>
+								<span v-if="row.price !== null" class="tender-matrix__price">{{ money(row.price) }}</span>
+							</th>
+							<td v-for="criterion in matrix.criteria" :key="criterion.key" class="tender-matrix__num">
+								{{ score(row.scores[criterion.key]) }}
+							</td>
+							<td class="tender-matrix__num tender-matrix__total">
+								{{ score(row.total) }}
+							</td>
+							<td class="tender-matrix__num">
+								{{ row.rank === null ? '–' : row.rank }}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<div class="tender-matrix__foot">
 				<NcButton v-if="caseUuid" data-testid="tender-matrix-score" @click="scoring = true">
 					{{ t('dossiq', 'Enter my scores') }}
@@ -62,8 +65,9 @@
 				</span>
 			</div>
 		</template>
-		<BidScoreDialog v-if="scoring"
-			:case-id="caseUuid"
+		<BidScoreDialog
+			v-if="scoring"
+			:caseId="caseUuid"
 			@close="scoring = false"
 			@done="onScored" />
 	</div>
@@ -71,10 +75,11 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { getLanguage, translate as t, translatePlural as n } from '@nextcloud/l10n'
+import { getLanguage, translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import BidScoreDialog from '../../dialogs/BidScoreDialog.vue'
 
 /**
  * The board DqTender evaluation matrix (Beoordelingsmatrix): per admissible
@@ -88,7 +93,7 @@ export default {
 	name: 'TenderEvaluationMatrix',
 
 	components: {
-		BidScoreDialog: () => import('../../dialogs/BidScoreDialog.vue'),
+		BidScoreDialog,
 		NcButton,
 		NcLoadingIcon,
 	},
@@ -99,6 +104,7 @@ export default {
 			type: String,
 			default: null,
 		},
+
 		/** The tender case uuid when mounted inline. */
 		caseId: {
 			type: String,
@@ -119,6 +125,7 @@ export default {
 		caseUuid() {
 			return this.caseId || this.objectId || ''
 		},
+
 		lead() {
 			return n('dossiq', 'Average of %n evaluator, scores 0 to 10 per criterion', 'Average of %n evaluators, scores 0 to 10 per criterion', this.matrix.evaluators)
 		},
@@ -152,7 +159,7 @@ export default {
 					evaluators: Number(data?.evaluators ?? 0),
 					rows: Array.isArray(data?.rows) ? data.rows : [],
 				}
-			} catch (e) {
+			} catch {
 				this.failed = true
 			} finally {
 				this.loading = false
@@ -211,6 +218,10 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+.tender-matrix__scroll {
+	overflow-x: auto;
+}
+
 .tender-matrix__table {
 	width: 100%;
 	border-collapse: collapse;
@@ -231,11 +242,14 @@ export default {
 
 .tender-matrix__num {
 	text-align: end !important;
+}
+
+td.tender-matrix__num {
 	white-space: nowrap;
 }
 
 .tender-matrix__weight {
-	white-space: nowrap;
+	display: block;
 }
 
 .tender-matrix__name {
