@@ -876,7 +876,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	public function testTheSentLetterIsFiledOnTheCase(): void {
 		$caseId = $this->seedCase();
@@ -907,7 +907,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	public function testALetterThatCannotBeFiledLeavesTheDutyMet(): void {
 		$caseId = $this->seedCase();

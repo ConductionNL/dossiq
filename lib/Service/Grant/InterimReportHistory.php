@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Dossiq\Service\SettingsService;
 /**
  * Writes the recorded and assessed steps of an interim report on its case's history.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
  */
 class InterimReportHistory {
 
@@ -86,7 +86,7 @@ class InterimReportHistory {
 	 *
 	 * @return string The entry uuid, or '' when nothing was written.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	public function recorded(array $report): string {
 		return $this->write(report: $report, act: 'added', message: 'Interim report received');
@@ -99,7 +99,7 @@ class InterimReportHistory {
 	 *
 	 * @return string The entry uuid, or '' when nothing was written.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	public function assessed(array $report): string {
 		$message = 'Interim report assessed';
@@ -145,7 +145,7 @@ class InterimReportHistory {
 	 *
 	 * @return string The case uuid, or '' when a step is missing.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	public function caseOf(array $report): string {
 		$executionId = (string)($report['subsidieuitvoering'] ?? '');
@@ -166,7 +166,7 @@ class InterimReportHistory {
 	 *
 	 * @return SettingsService The bridge to OpenRegister plus app config.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	protected function settings(): SettingsService {
 		return $this->settings;

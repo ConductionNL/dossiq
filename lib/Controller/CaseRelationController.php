@@ -205,7 +205,7 @@ class CaseRelationController extends Controller {
 	 *
 	 * @return JSONResponse The new case with `linked` (201), or the refusal.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function start(string $caseId): JSONResponse {
 		$user = $this->userSession->getUser();

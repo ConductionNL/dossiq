@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
  */
 
 declare(strict_types=1);
@@ -152,7 +152,7 @@ class CaseSessionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	#[NoAdminRequired]
 	public function minutes(string $caseId, string $sessionId): JSONResponse {

@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Mcp;
 
-use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\Mcp\AppointmentTools;
 use OCA\Dossiq\Service\Mcp\DecisionDocumentTools;
 use OCA\Dossiq\Service\Mcp\CaseTools;
@@ -64,7 +63,6 @@ class DossiqScannableServices implements IMcpScannableServices {
 	public const CLASSES = [
 		ReportingTools::class,
 		CaseTools::class,
-		ComplaintService::class,
 		TermTools::class,
 		AppointmentTools::class,
 		DecisionDocumentTools::class,

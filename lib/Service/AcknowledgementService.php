@@ -202,7 +202,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @return array<string, mixed> The duty, with `documentId` when the letter was filed.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	private function withFiledLetter(string $caseId, array $payload, array $met): array {
 		$documentId = ($this->delivery->filing?->file(caseId: $caseId, payload: $payload, met: $met) ?? '');

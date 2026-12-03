@@ -2944,7 +2944,8 @@
 										"register": "dossiq",
 										"schema": "case",
 										"filter": {
-											"parentCase": "@objectId"
+											"parentCase": "@objectId",
+											"caseType": "@object.caseType"
 										}
 									}
 								},
@@ -5794,7 +5795,8 @@
 							"register": "dossiq",
 							"schema": "case",
 							"filter": {
-								"parentCase": "@objectId"
+								"parentCase": "@objectId",
+								"caseType": "@object.caseType"
 							},
 							"sort": {
 								"field": "title",
@@ -5887,55 +5889,14 @@
 					},
 					{
 						"id": "case-tender-ranking",
-						"type": "object-list",
-						"title": "Evaluation",
-						"subtitle": "Every bid with the total its scoring formula gives, highest first",
+						"type": "tender-evaluation-matrix",
+						"title": "Evaluation matrix",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
 							"value": true
 						},
-						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to. A domain card on its own condition; the case type lists it in its overviewCards so the generic Overview cards step aside.",
-						"content": {
-							"register": "dossiq",
-							"schema": "evaluation",
-							"allowCreate": false,
-							"filter": {
-								"tender": "@objectId"
-							},
-							"sort": {
-								"field": "weightedTotal",
-								"dir": "desc"
-							},
-							"limit": 50,
-							"columns": [
-								{
-									"key": "bid",
-									"label": "Bid",
-									"widget": "fkResolve",
-									"widgetProps": {
-										"register": "dossiq",
-										"schema": "bid",
-										"labelField": "submissionRef"
-									}
-								},
-								{
-									"key": "evaluator",
-									"label": "Evaluated by"
-								},
-								{
-									"key": "weightedTotal",
-									"label": "Total"
-								},
-								{
-									"key": "state",
-									"label": "Status",
-									"widget": "badge"
-								}
-							],
-							"footnote": "The total is what the tender's scoring formula gives for the criterion scores.",
-							"emptyText": "No bid has been evaluated yet"
-						}
+						"_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix (REQ-EVA-001, REQ-EVA-003): per admissible bid the average of the handed-in scores per award criterion (the tender's awardCriterion records, one column each with its weight), the average total and the rank, the price under the bidder's name, Enter my scores (the Score bid dialog) and the formula under it. Rendered by TYPE (tender-evaluation-matrix in registry.js) over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; an object-list has fixed columns and lists one row per evaluation, and the board's columns are the tender's own criteria."
 					},
 					{
 						"id": "case-tender-award",
@@ -5983,7 +5944,7 @@
 						"id": "case-tender-material-change",
 						"type": "banner",
 						"title": "Material change after publication",
-						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender; Proceed without corrigendum records the required reason and the change it is for on the notice (materialChangeWaiverReason, materialChangeWaivedSummary), and the notice shows while the newest flagging notice's materialChangeOpen is true, so it stays quiet for the waived change and comes back on a further one. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
@@ -5992,8 +5953,10 @@
 						"content": {
 							"variant": "warning",
 							"icon": "AlertOutline",
-							"lead": "Material change: {subject.materialChangeSummary}",
-							"text": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
+							"layout": "attention",
+							"stacked": true,
+							"title": "Material change: {subject.materialChangeSummary}",
+							"reason": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
 							"visibleWhen": {
 								"source": {
 									"register": "dossiq",
@@ -6007,9 +5970,9 @@
 										"publishedAt": "desc"
 									}
 								},
-								"field": "@total",
-								"op": "gt",
-								"value": 0
+								"field": "materialChangeOpen",
+								"op": "eq",
+								"value": true
 							},
 							"actions": [
 								{
@@ -6029,6 +5992,38 @@
 											"noticeType": "rectificatie",
 											"targetPlatform": "@subject.targetPlatform",
 											"state": "draft"
+										}
+									}
+								},
+								{
+									"label": "Proceed without corrigendum (reason required)",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"props": {
+										"objectId": "@subject.id",
+										"config": {
+											"title": "Proceed without a corrigendum",
+											"subtitle": "Record why this change needs no corrigendum. The notice stays quiet for this change; a further change raises it again.",
+											"source": {
+												"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId"
+											},
+											"reason": {
+												"label": "Reason",
+												"required": true,
+												"field": "materialChangeWaiverReason",
+												"rows": 3
+											},
+											"confirm": {
+												"label": "Proceed without corrigendum",
+												"request": {
+													"method": "PATCH",
+													"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId",
+													"body": {
+														"materialChangeWaivedSummary": "{materialChangeSummary}"
+													}
+												}
+											},
+											"doneText": "Recorded: this change goes ahead without a corrigendum."
 										}
 									}
 								}
@@ -7651,7 +7646,13 @@
 									},
 									"objectType": {
 										"description": "",
-										"order": 1
+										"order": 1,
+										"optionsFrom": {
+											"url": "/apps/dossiq/api/case-objects/types",
+											"responsePath": "results",
+											"valueField": "value",
+											"labelField": "label"
+										}
 									},
 									"objectIdentification": {
 										"description": "",

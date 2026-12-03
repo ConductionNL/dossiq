@@ -200,7 +200,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await api?.dispose()
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('an interim report is recorded and assessed as sufficient through the grant routes', async () => {
 		const { caseId, applicationId, executionId } = await grantedSubsidy('interim')
 
@@ -237,9 +237,16 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(execution.subsidieaanvraag).toBe(applicationId)
 		const application = await showObject(api, 'subsidieAanvraag', applicationId)
 		expect(application.case, 'the report is linked to the case').toBe(caseId)
+
+		// Board DqGrant 'Ontvangen 15 jul': the store stamped the day the report
+		// came in (interimReport.receivedAt), and the case reads it as receivedOn.
+		expect(String(report.receivedAt ?? ''), 'the report carries the day it came in').toMatch(/^\d{4}-\d{2}-\d{2}/)
+		const accountability = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/grant-accountability`, { headers: { 'OCS-APIRequest': 'true' } })
+		const accounted: any = await accountability.json()
+		expect(accounted.interimReports?.[0]?.receivedOn, 'the case reads the received day').toBe(String(report.receivedAt).slice(0, 10))
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('the handler records and assesses the report from the case page and the history shows both', async ({ page }) => {
 		test.skip(grantCaseTypeId === '', skipReason)
 
@@ -285,7 +292,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await page.screenshot({ path: test.info().outputPath('interim-history.png') })
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('settling 35.000 of a 50.000 grant with 40.000 advanced proposes a 5.000 recovery', async () => {
 		const { caseId, executionId } = await grantedSubsidy('settle')
 		const determinationId = objectId(
@@ -328,7 +335,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(row.status).toBe('determined')
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('the handler settles from the case page and the proposed recovery shows on the case', async ({ page }) => {
 		test.skip(grantCaseTypeId === '', skipReason)
 

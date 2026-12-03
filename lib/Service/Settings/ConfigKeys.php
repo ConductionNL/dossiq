@@ -354,6 +354,7 @@ class ConfigKeys {
 		'scoring_formula_schema',
 		'publication_notice_schema',
 		'material_change_rule_schema',
+		'award_criterion_schema',
 		'dossier_besluitinformatieobject_schema',
 		'dossier_informatieobjecttype_schema',
 		// Maximum upload size in bytes (0 = no app-level limit, NC limit applies).

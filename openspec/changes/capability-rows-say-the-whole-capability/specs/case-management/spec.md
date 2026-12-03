@@ -9,6 +9,7 @@ The Objects tab of a case SHALL offer Link object. It SHALL ask the object type,
 Rows: `2.15` (dossiq matrix).
 
 #### Scenario: A building is linked
+@e2e tests/e2e/case-objects.spec.ts
 - **GIVEN** a case without objects
 - **WHEN** a handler links the building 0363100012345678
 - **THEN** the Objects tab lists that building
@@ -20,6 +21,7 @@ An administrator inspecting a case SHALL be able to read, per flow run on that c
 Rows: `2.22` (dossiq matrix).
 
 #### Scenario: A run's variables and steps
+@e2e exclude needs a finished flow run on a case, which the e2e seed does not make; covered by tests/vitest/caseFlowRunsDialog.spec.js and tests/vitest/caseActionsMenu.spec.js
 - **GIVEN** a case with one finished flow run
 - **WHEN** an administrator inspects its flow runs
 - **THEN** the run shows its variables and each step it took
@@ -31,6 +33,7 @@ A handler SHALL be able to search an address, pick the address object the regist
 Rows: `5.10` (dossiq matrix).
 
 #### Scenario: An address is linked
+@e2e exclude needs PDOK's address lookup, which the e2e instance cannot reach; covered by tests/vitest/caseLocationDialog.spec.js and tests/Unit/Service/Registry/BagObjectReaderTest.php
 - **GIVEN** a handler on a case
 - **WHEN** they search "Molenweg 4" and pick the answer
 - **THEN** the case is linked to that address object with its registry identification
@@ -42,6 +45,7 @@ Once a destruction list is approved, every case on it SHALL be destroyed togethe
 Rows: `13.10` (dossiq matrix).
 
 #### Scenario: A held case stays
+@e2e exclude not ticked: task 1.23 waits on openregister#11629; destroys cases, which the e2e instance cannot do safely
 - **GIVEN** an approved destruction list of three cases, one under a legal hold
 - **WHEN** the destruction runs
 - **THEN** two cases are gone and the held case remains

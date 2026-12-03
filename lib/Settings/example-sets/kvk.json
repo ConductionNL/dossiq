@@ -9835,7 +9835,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "kamer 3.08",
+				"location": "kamer 3.08 · verdeling december",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9859,7 +9859,7 @@
 				"summary": "Bila Lotte de Graaf",
 				"start": "{{datetime:0 10:30}}",
 				"end": "{{datetime:0 11:00}}",
-				"location": "kamer 3.08",
+				"location": "deponeringen en de signalen aan het OM",
 				"description": "Deponeringen en de signalen aan het OM, zoals de jaarrekening van Kwakkel Advies B.V.",
 				"attendees": [
 					{
@@ -9878,7 +9878,7 @@
 				"summary": "Overleg KCC",
 				"start": "{{datetime:0 13:00}}",
 				"end": "{{datetime:0 13:30}}",
-				"location": "kamer 3.08",
+				"location": "met {{cast:esmee.displayName}} en {{cast:bas.displayName}} · terugbelverzoeken",
 				"description": "Terugbelverzoeken met Esmée Vos en Bas Wolters.",
 				"attendees": [
 					{
@@ -9902,7 +9902,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "online",
+				"location": "online · {{cast:iris.displayName}}",
 				"description": "De nieuwe werkinstructie, met Iris Brouwer.",
 				"attendees": [
 					{
@@ -9918,10 +9918,10 @@
 			"data": {
 				"object": "{{object:kvk-sem-inschrijving.id}}",
 				"owner": "{{cast:ruud.uid}}",
-				"summary": "Rooster balie zaterdag",
+				"summary": "Rooster balie zaterdag 5 december",
 				"start": "{{datetime:0 16:30}}",
 				"end": "{{datetime:0 17:00}}",
-				"location": "kamer 3.08",
+				"location": "met facilitair",
 				"description": "Extra baliedienst voor starters, met facilitair.",
 				"attendees": []
 			}
@@ -9934,7 +9934,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "kamer 3.08",
+				"location": "kamer 3.08 · {{cast:ruud.displayName}}",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
