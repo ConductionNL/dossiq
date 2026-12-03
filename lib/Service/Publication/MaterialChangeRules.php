@@ -83,8 +83,12 @@ class MaterialChangeRules {
 				continue;
 			}
 
-			$label          = trim((string)($rule['label'] ?? ''));
-			$fields[$field] = ($label !== '' ? $label : $field);
+			$label = trim((string)($rule['label'] ?? ''));
+			if ($label === '') {
+				$label = $field;
+			}
+
+			$fields[$field] = $label;
 		}
 
 		return $fields;

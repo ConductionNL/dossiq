@@ -96,7 +96,6 @@ class PublishedTenderFactsRecorder implements IEventListener {
 	 *
 	 * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
 	 */
-	#[\Override]
 	public function handle(Event $event): void {
 		$entity = $this->noticeOf(event: $event);
 		if ($entity === null) {
@@ -125,7 +124,8 @@ class PublishedTenderFactsRecorder implements IEventListener {
 			return;
 		}
 
-		$entity->setObject(array_merge($entity->getObject(), [self::PUBLISHED_VALUES => self::snapshot(tender: $tender, fields: $this->rules->activeFields())]));
+		$published = self::snapshot(tender: $tender, fields: $this->rules->activeFields());
+		$entity->setObject(array_merge($entity->getObject(), [self::PUBLISHED_VALUES => $published]));
 	}//end handle()
 
 	/**
