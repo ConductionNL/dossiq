@@ -48,6 +48,11 @@ describe('the Mail-page entry', () => {
 		expect(typeof offered[1].open).toBe('function')
 	})
 
+	it('titles the case section in the reader\'s language', async () => {
+		await import('../../src/mail-create-dialog.js')
+		expect(window.OCA.OpenRegister.mailCreateDialogs[0].title).toBe('Case')
+	})
+
 	it('creates the list when the panel has not loaded yet', async () => {
 		await import('../../src/mail-create-dialog.js')
 		expect(window.OCA.OpenRegister.mailCreateDialogs).toHaveLength(1)
