@@ -104,4 +104,54 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 			$this->assertContains(needle: '{{object:'.$question.'.id}}', haystack: $related[self::NOTA] ?? [], message: self::NOTA);
 		}
 	}//end testTheKamervragenAndTheNoteNameEachOther()
+	/**
+	 * The note itself is a document on the case, as board DocNota opens it in the word processor:
+	 * version 3 with its three review comments, its file named by a change so dossiq opens it.
+	 *
+	 * @return void
+	 */
+	public function testTheNoteIsADocumentOnTheCase(): void {
+		$doc = $this->object(key: 'mvz-nota-wdto-doc-nota');
+		$this->assertSame(expected: 'informatieobject', actual: $doc['schema']);
+		$this->assertSame(expected: 'Nota hoofdlijnen Wdto v3.docx', actual: $doc['data']['fileName']);
+		$this->assertSame(expected: 'draft', actual: $doc['data']['status']);
+		$this->assertSame(expected: 'internal', actual: $doc['data']['direction']);
+
+		$readers = [];
+		foreach ($this->set()['groups'] ?? [] as $group) {
+			$readers[$group['group']] = $group['members'];
+		}
+
+		// The informatieobject read rule admits dossiq-medewerkers: the nota's author, co-signer, director and commenters are in it.
+		foreach (['wouter', 'daan', 'annemiek', 'femke', 'yasmin'] as $member) {
+			$this->assertContains(needle: $member, haystack: $readers['dossiq-medewerkers'] ?? [], message: $member);
+		}
+
+		$link = $this->object(key: 'mvz-nota-wdto-zio-nota');
+		$this->assertSame(expected: '{{object:'.self::NOTA.'.id}}', actual: $link['data']['case']);
+		$this->assertSame(expected: '{{object:mvz-nota-wdto-doc-nota.id}}', actual: $link['data']['informatieobject']);
+
+		$fileIds = [];
+		foreach ($this->set()['changes'] as $change) {
+			if (isset($change['set']['fileId']) === true) {
+				$fileIds[$change['object']] = $change['set']['fileId'];
+			}
+		}
+
+		$this->assertSame(expected: '{{file:mvz-nota-wdto-doc-nota.0}}', actual: $fileIds['mvz-nota-wdto-doc-nota'] ?? null);
+
+		$path = __DIR__.'/../../../lib/Settings/example-sets/'.$doc['files'][0]['path'];
+		$this->assertFileExists(filename: $path);
+		$zip = new \ZipArchive();
+		$this->assertTrue(condition: $zip->open($path) === true, message: 'the nota is a docx');
+		$body     = (string)$zip->getFromName('word/document.xml');
+		$comments = (string)$zip->getFromName('word/comments.xml');
+		$zip->close();
+		$this->assertStringContainsString(needle: 'Nota 2026-0471', haystack: $body);
+		$this->assertStringContainsString(needle: 'Ministerie van Voorbeeldzaken', haystack: $body);
+		$this->assertSame(expected: 3, actual: substr_count($comments, '<w:comment '));
+		foreach (['Daan Mulder', 'Femke de Wit', 'Yasmin Bouzid'] as $author) {
+			$this->assertStringContainsString(needle: 'w:author="'.$author.'"', haystack: $comments);
+		}
+	}//end testTheNoteIsADocumentOnTheCase()
 }//end class
