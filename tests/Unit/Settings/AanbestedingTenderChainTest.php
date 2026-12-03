@@ -51,7 +51,6 @@ class AanbestedingTenderChainTest extends TestCase {
 	private const LISTS = [
 		'case-tender-lots'      => ['case', 'parentCase'],
 		'case-tender-questions' => ['tenderQuestion', 'tender'],
-		'case-tender-ranking'   => ['evaluation', 'tender'],
 	];
 
 	/**
@@ -144,16 +143,25 @@ class AanbestedingTenderChainTest extends TestCase {
 	}//end testEveryTenderListReadsTheRecordsOfThisCase()
 
 	/**
-	 * The evaluation ranks the bids by the formula's total, highest first (REQ-TND-CASE-01).
+	 * The evaluation is the board's matrix, drawn by its registered card over
+	 * the scoring endpoint, which averages and ranks (REQ-TND-CASE-01, board
+	 * DqTender Beoordelingsmatrix).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
-	public function testTheEvaluationRanksByTheFormulasTotalHighestFirst(): void {
+	public function testTheEvaluationIsTheBoardsMatrix(): void {
 		$ranking = self::simpleWidgets()['case-tender-ranking'];
 
-		$this->assertSame(['field' => 'weightedTotal', 'dir' => 'desc'], $ranking['content']['sort']);
-		$this->assertContains('weightedTotal', array_column($ranking['content']['columns'], 'key'));
-	}//end testTheEvaluationRanksByTheFormulasTotalHighestFirst()
+		$this->assertSame(self::GATE, $ranking['visibleWhen']);
+		$this->assertSame('tender-evaluation-matrix', $ranking['type']);
+		$this->assertStringContainsString(
+			"'tender-evaluation-matrix': {",
+			(string)file_get_contents(__DIR__ . '/../../../src/registry.js'),
+			'the card resolves by its type from the widget registry'
+		);
+	}//end testTheEvaluationIsTheBoardsMatrix()
 
 	/**
 	 * The award card reads the dates the flow's guards read.

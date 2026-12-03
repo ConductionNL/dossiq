@@ -266,6 +266,10 @@
             "A required field is missing: {fields}. The draft stays in Draft until you have filled it in; approval can only come after that.",
             "Required fields are missing: {fields}. The draft stays in Draft until you have filled them in; approval can only come after that."
         ],
+        "_Average of %n evaluator, scores 0 to 10 per criterion_::_Average of %n evaluators, scores 0 to 10 per criterion_": [
+            "Average of %n evaluator, scores 0 to 10 per criterion",
+            "Average of %n evaluators, scores 0 to 10 per criterion"
+        ],
         "_Exported %n case anonymised_::_Exported %n cases anonymised_": [
             "Exported %n case anonymised",
             "Exported %n cases anonymised"
@@ -1405,6 +1409,8 @@
         "Average handling time: %1$s days. %2$s": "Average handling time: %1$s days. %2$s",
         "Average lead time": "Average lead time",
         "Average number of days taken to pay invoices in this period": "Average number of days taken to pay invoices in this period",
+        "Average of %n evaluator, scores 0 to 10 per criterion": "Average of %n evaluator, scores 0 to 10 per criterion",
+        "Average of %n evaluators, scores 0 to 10 per criterion": "Average of %n evaluators, scores 0 to 10 per criterion",
         "Average Payment Days": "Average Payment Days",
         "Average processing time": "Average processing time",
         "Average processing time (days)": "Average processing time (days)",
@@ -3594,6 +3600,7 @@
         "Enter a supplier UUID to load the dashboard.": "Enter a supplier UUID to load the dashboard.",
         "Enter a whole number from 0 to {max}.": "Enter a whole number from 0 to {max}.",
         "Enter case title...": "Enter case title...",
+        "Enter my scores": "Enter my scores",
         "Enter password": "Enter password",
         "Enter sub-case title…": "Enter sub-case title…",
         "Enter task title...": "Enter task title...",
@@ -3666,6 +3673,7 @@
         "Evaluatie": "Evaluatie",
         "Evaluation": "Evaluation",
         "Evaluation Date": "Evaluation Date",
+        "Evaluation matrix": "Evaluation matrix",
         "Evaluation Moments": "Evaluation Moments",
         "Evaluation priority; lower numbers are evaluated first": "Evaluation priority; lower numbers are evaluated first",
         "Evaluation Report Reference": "Evaluation Report Reference",
@@ -4169,6 +4177,7 @@
         "Former reference": "Former reference",
         "Former references": "Former references",
         "Forms and receipt": "Forms and receipt",
+        "Formula: {title}": "Formula: {title}",
         "Forward": "Forward",
         "Forward (doorstuur)": "Forward (doorstuur)",
         "Forward this vergunningaanvraag to another bevoegd gezag via DSO-LV.": "Forward this vergunningaanvraag to another bevoegd gezag via DSO-LV.",
@@ -6156,6 +6165,7 @@
         "No activity yet.": "No activity yet.",
         "No address on file": "No address on file",
         "No administrator named yet": "No administrator named yet",
+        "No admissible bid to evaluate yet": "No admissible bid to evaluate yet",
         "No advance schedule on this case": "No advance schedule on this case",
         "No advances yet": "No advances yet",
         "No advice from a decision table on this case yet": "No advice from a decision table on this case yet",
@@ -10543,6 +10553,7 @@
         "The escalation rungs, in days before the end of the term, on which the handler of the case gets a notification. 0 is the day the term runs out. Leave it empty and the escalation is recorded without telling anyone, which is how every term behaved before this was declarable.": "The escalation rungs, in days before the end of the term, on which the handler of the case gets a notification. 0 is the day the term runs out. Leave it empty and the escalation is recorded without telling anyone, which is how every term behaved before this was declarable.",
         "The estimated distance to the labour market": "The estimated distance to the labour market",
         "The estimated share of the relevant documents that was found.": "The estimated share of the relevant documents that was found.",
+        "The evaluation matrix could not be read. Try again later.": "The evaluation matrix could not be read. Try again later.",
         "The evidence could not be read.": "The evidence could not be read.",
         "The exception after, absent when it was removed.": "The exception after, absent when it was removed.",
         "The exception before, absent when there was none.": "The exception before, absent when there was none.",
