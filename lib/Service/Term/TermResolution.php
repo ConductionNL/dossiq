@@ -161,7 +161,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The ancestor's definitions of that kind, or [].
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	private function inherited(string $caseTypeId, string $kind): array {
 		if ($caseTypeId === '' || $this->types === null) {

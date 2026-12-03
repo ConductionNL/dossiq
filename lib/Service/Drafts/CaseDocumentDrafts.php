@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
+ * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Drafts a case type's declared documents through filinq.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
+ * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
  */
 class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 
@@ -98,7 +98,7 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 *         `status` is `drafted`, `not-declared`, `filinq-missing`, `refused` (the data cannot be
 	 *         built; `reason` says why) or `failed` (filinq refused or nothing was filed).
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 */
 	public function draft(string $caseId, string $purpose): array {
 		$case = $this->caseRow(caseId: $caseId);
@@ -139,7 +139,7 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
 	 */
 	public function declarationFor(array $case, string $purpose): array {
 		$reference = $this->caseTypes->referenceId(value: ($case['caseType'] ?? ''));
@@ -165,7 +165,7 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 *
 	 * @return list<string> The type names and ids, or [] when the case type drafts nothing.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
 	 */
 	public function documentTypesForCase(string $caseId): array {
 		$case = $this->caseRow(caseId: $caseId);
@@ -199,7 +199,7 @@ class CaseDocumentDrafts implements CaseDocumentDraftsInterface {
 	 *
 	 * @return array<string, mixed> The declaration, or [] when the case type declares none.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
 	 */
 	public function declarationForCase(string $caseId, string $purpose): array {
 		return $this->declarationFor(case: $this->caseRow(caseId: $caseId), purpose: $purpose);

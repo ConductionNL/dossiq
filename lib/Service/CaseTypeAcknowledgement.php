@@ -206,7 +206,7 @@ class CaseTypeAcknowledgement {
 	 *
 	 * @return array<int, string> The addresses, lowercased, in declared order.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/burger-notifications/spec.md#requirement-a-case-type-declares-where-its-senders-address-is-kept-req-ack-addr-001
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-declares-where-its-senders-address-is-kept-req-ack-addr-001
 	 */
 	public function addressesOn(array $case, array $caseType): array {
 		$addresses = [];

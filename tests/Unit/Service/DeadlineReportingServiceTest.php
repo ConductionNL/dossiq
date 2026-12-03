@@ -494,7 +494,7 @@ class DeadlineReportingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
 	 */
 	public function testAShareOfNothingIsNoFigure(): void {
 		$k = $this->service->getTermijnKpi(['caseType' => 'nothing-decided']);

@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
+ * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use InvalidArgumentException;
 /**
  * Builds the data a drafted document renders.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
+ * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
  */
 class CaseDraftData {
 
@@ -61,7 +61,7 @@ class CaseDraftData {
 	 * @throws InvalidArgumentException When a field meets a value its `values` map does not list,
 	 *                                  or a required field is empty.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
 	 */
 	public function build(array $declaration, array $case, callable $related): array {
 		$data = $this->fields(fields: (array)($declaration['fields'] ?? []), row: $case);
@@ -115,7 +115,7 @@ class CaseDraftData {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
 	 */
 	public function read(array $row, string $path): mixed {
 		$cursor = $row;
