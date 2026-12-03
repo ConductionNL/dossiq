@@ -112,6 +112,9 @@ interface CaseTimelineInterface {
 	 * @param array<string, mixed> $fields         The values the kind declares. Anything else is dropped by OpenRegister.
 	 * @param string               $visibility     `internal` or `public`.
 	 * @param array<int, string>   $relatedCaseIds Further cases the same entry belongs on.
+	 * @param array<int, string>   $audienceGroups The groups the entry is for alone; none for every reader of its
+	 *                                             visibility. An OpenRegister that cannot restrict an entry to
+	 *                                             groups gets no entry at all, never an unrestricted one.
 	 *
 	 * @return string The entry uuid, or '' when nothing was written.
 	 *
@@ -124,5 +127,6 @@ interface CaseTimelineInterface {
 		array $fields = [],
 		string $visibility = self::INTERNAL,
 		array $relatedCaseIds = [],
+		array $audienceGroups = [],
 	): string;
 }//end interface
