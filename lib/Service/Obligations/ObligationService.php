@@ -132,7 +132,7 @@ class ObligationService {
 	 * @return bool True when the obligation was settled.
 	 *
 	 * @spec openspec/specs/consultation-management/spec.md
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function meet(string $obligationId, string $note = '', array $fields = []): bool {
 		return $this->close(obligationId: $obligationId, state: ObligationDeclaration::STATE_MET, reason: $note, fields: $fields);
@@ -208,7 +208,7 @@ class ObligationService {
 	 *
 	 * @return array<int, array<string, mixed>> The rows, or an empty list.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function openRows(int $limit): array {
 		return $this->searchRows(

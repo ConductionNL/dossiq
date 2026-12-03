@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Places, settles and lapses the obligations a case was opened with.
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 class IntakeObligations {
 
@@ -100,7 +100,7 @@ class IntakeObligations {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	public static function sourceFor(string $caseId, string $kind): string {
 		return self::SOURCE_PREFIX . $caseId . ':' . $kind;
@@ -115,7 +115,7 @@ class IntakeObligations {
 	 *
 	 * @return int How many obligations were placed.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	public function placeFor(array $case): int {
 		$caseId = $this->cases->idOf(row: $case);
@@ -144,7 +144,7 @@ class IntakeObligations {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function settle(string $caseId, string $kind, string $answer, array $holder): array {
 		$holder = self::holderOf(holder: $holder);
@@ -170,7 +170,7 @@ class IntakeObligations {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function open(string $caseId, string $kind, array $holder): array {
 		$holder = self::holderOf(holder: $holder);
@@ -227,7 +227,7 @@ class IntakeObligations {
 	 *
 	 * @return int How many lapsed.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function lapse(): int {
 		// The system scope, as for placing and settling: a case filed from the portal belongs to the

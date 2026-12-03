@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Obligations;
 /**
  * Decides whether a portal subject, with an optional code, is an entry's holder.
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
  */
 class IntakeObligationHolder {
 
@@ -45,7 +45,7 @@ class IntakeObligationHolder {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public static function claimDigest(string $code): string {
 		$bare = (string)preg_replace('/[^A-Z0-9]/', '', strtoupper($code));
@@ -70,7 +70,7 @@ class IntakeObligationHolder {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function refusal(array $case, array $entry, string $subjectRef, string $code): ?array {
 		if (trim((string)($case['portalSubject'] ?? '')) === $subjectRef) {
@@ -96,7 +96,7 @@ class IntakeObligationHolder {
 	 *
 	 * @return array<string, string|null> A null value removes the field.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function bound(array $entry, string $subjectRef): array {
 		if (self::text(value: ($entry['holderSubject'] ?? '')) !== '') {
@@ -115,7 +115,7 @@ class IntakeObligationHolder {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function view(array $case, array $entry, string $title): array {
 		$own = self::text(value: ($entry['title'] ?? ''));

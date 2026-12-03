@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationCase
  * @covers \OCA\Dossiq\Service\Obligations\IntakeObligationKinds
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 class IntakeObligationsTest extends TestCase {
 
@@ -188,7 +188,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	public function testAReceivedCaseWaitsOnWhatTheFormAskedFor(): void {
 		$service = $this->service();
@@ -213,7 +213,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	public function testAnObligationIsPlacedOnce(): void {
 		$service = $this->service();
@@ -228,7 +228,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testTheHolderSigns(): void {
 		$service      = $this->service();
@@ -253,7 +253,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testTheApplicantCannotSignForThemselves(): void {
 		$service      = $this->service();
@@ -272,7 +272,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testOnlyTheEntrysHolderMaySettleIt(): void {
 		$service      = $this->service();
@@ -311,7 +311,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testTheMailedCodeBindsTheSignerAndSigns(): void {
 		$service      = $this->service();
@@ -337,7 +337,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testAClaimNeedsTheRightCodeAndAnotherPerson(): void {
 		$service      = $this->service();
@@ -362,7 +362,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testABoundEntryIgnoresTheCode(): void {
 		$service      = $this->service();
@@ -380,7 +380,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testTheHolderReadsTheRequestBeforeAnswering(): void {
 		$service      = $this->service();
@@ -405,7 +405,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testTheClaimDigestIgnoresCaseAndTheDash(): void {
 		self::assertSame(hash('sha256', '7RQK3M'), IntakeObligationHolder::claimDigest(code: ' 7rq-k3m '));
@@ -417,7 +417,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testAnAnsweredEntryIsNotAnsweredTwice(): void {
 		$service      = $this->service();
@@ -433,7 +433,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function testBadInputIsRefused(): void {
 		$service      = $this->service();
@@ -448,7 +448,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function testARefusalFollowsTheKindsRule(): void {
 		$service      = $this->service();
@@ -475,7 +475,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function testAPassedDueDateLapses(): void {
 		$this->whenUnmet = 'withdraw';
@@ -496,7 +496,7 @@ class IntakeObligationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function testAFailedWithdrawalDoesNotLapse(): void {
 		$this->whenUnmet = 'withdraw';
