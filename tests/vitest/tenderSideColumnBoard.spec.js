@@ -100,6 +100,18 @@ describe('DqTender side column', () => {
 		expect(nl[card.content.link.label]).toBe('EML-bestand downloaden (Eigen Verklaring, XML)')
 	})
 
+	it('marks a late bid in both bid lists with the board\'s pill and note', () => {
+		const simple = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').configAppend.widgets.find((widget) => widget.id === 'case-tender-bids')
+		const full = JSON.stringify(readJson('src', 'manifest.json'))
+		const fullList = JSON.parse(full.slice(full.indexOf('{"id":"case-tender-bid-list"'), full.indexOf(',"emptyText":"No bids received yet"', full.indexOf('{"id":"case-tender-bid-list"'))) + '}}')
+		for (const list of [simple, fullList]) {
+			const column = list.content.columns.find((col) => col.key === 'timeliness')
+			expect(nl[column.enumLabels.late]).toBe('Laat ingediend')
+			expect(nl[column.enumLabels['on-time']]).toBe('Op tijd')
+			expect(nl[list.content.footnote]).toBe('Een late inschrijving wordt bewaard met de aantekening laat ingediend en telt niet mee in de beoordeling, tenzij de inkoper dat met reden anders beslist.')
+		}
+	})
+
 	it('gives every board bid a signed self-declaration', () => {
 		const bids = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'examples', '51-board-bids.json').rows
 		expect(bids).toHaveLength(5)
