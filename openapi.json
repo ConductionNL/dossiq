@@ -24540,6 +24540,48 @@
                 }
             }
         },
+        "/saas/tenants/{tenantId}/billing-overview": {
+            "get": {
+                "operationId": "tenant-billing-overview",
+                "summary": "The figures at the head of a tenant's billing card",
+                "description": "The latest month with events and what it is made of, this year and its months, the year's expected total, the package standing against the organisation's own quota, and one invoice per invoice reference the billing run stamped. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "tenant-billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "tenantId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Tenant UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/saas/tenants/{tenantId}/billing/{month}": {
             "get": {
                 "operationId": "tenant-billing-summary",

@@ -632,6 +632,7 @@ $extra = [
 
         // SaaS metered billing (chain member 10) — aggregate usage + run Shillinq
         // invoicing. Same URLs as before; billing stays in dossiq (decision 2b).
+    ['name' => 'tenantBilling#overview', 'url' => '/api/saas/tenants/{tenantId}/billing-overview', 'verb' => 'GET'],
     ['name' => 'tenantBilling#summary', 'url' => '/api/saas/tenants/{tenantId}/billing/{month}',     'verb' => 'GET'],
     ['name' => 'tenantBilling#run',     'url' => '/api/saas/tenants/{tenantId}/billing/{month}/run', 'verb' => 'POST'],
 
