@@ -56,7 +56,10 @@ describe('DqComplaints side column', () => {
 		// Under Verlopen, the board's escalation notice: the expired cases the term engine escalated (TermRoleNotice).
 		expect(escalated.presentation).toBe('notice')
 		expect(escalated.filter).toMatchObject({ caseType: '@object.caseType', isFinalStatus: false, 'deadline[lt]': '@today', 'overdueEscalatedAt[gte]': '2000-01-01' })
-		expect(escalated.title).toContain('{overdueEscalatedAt|date}')
+		// The first candidate names the role it went to; the second stands in when the role type has no name.
+		expect(escalated.title[0]).toContain('{overdueEscalatedRole}')
+		expect(escalated.title[1]).toContain('{overdueEscalatedAt|date}')
+		expect(escalated.title[1]).not.toContain('{overdueEscalatedRole}')
 		expect(escalated.emptyText).toBe('')
 		expect(complaintType.overdueEscalation).toEqual({ genericRole: 'coordinator' })
 		for (const section of [soon, past]) {

@@ -3755,7 +3755,10 @@
 									"presentation": "notice",
 									"variant": "warning",
 									"lead": "Escalation.",
-									"title": "{identifier}: notified on {overdueEscalatedAt|date}; it stays at the top until it is handled.",
+									"title": [
+										"{identifier}: to the {overdueEscalatedRole}, notified on {overdueEscalatedAt|date}; it stays at the top until it is handled.",
+										"{identifier}: notified on {overdueEscalatedAt|date}; it stays at the top until it is handled."
+									],
 									"emptyText": "",
 									"errorText": ""
 								}
