@@ -685,6 +685,12 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - **THEN** S's permit is not returned
 - @e2e exclude scope check; covered by PHPUnit
 
+#### Scenario: the permit card writes the plate and the visitor hours as the board
+- **GIVEN** resident S holds a resident permit with plate `GZ482K` and a visitor permit with `bezoekersurenOver` 26
+- **WHEN** portaliq draws them on the theme page Parkeren
+- **THEN** `mijnVergunningen` declares `kenteken` with `format: nl-licence-plate` and `bezoekersurenOver` as a meta field with the template "Nog {value} bezoekersuren over", so the cards read "Kenteken GZ-482-K" and "Nog 26 bezoekersuren over" as board ThemeOverview draws them
+- @e2e exclude declaration; pinned by `CitizenManifestPermitTest::testThePermitCardWritesThePlateAndTheHoursLeftAsTheBoard`, the rendering is portaliq's
+
 ### Requirement: The Woo request form asks dates as dates and the requester as a choice (REQ-WDI-004)
 
 Both Woo request actions (`startWooVerzoek`, `startWooVerzoekAlgemeen`) SHALL declare `periodeVan` and `periodeTot` with `input: date`, and `verzoekerType` as choices whose Dutch words (Inwoner, Journalist, Organisatie) stand over the values the route keeps.

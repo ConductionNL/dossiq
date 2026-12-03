@@ -12,7 +12,7 @@
       "permit": {
         "slug": "permit",
         "title": "Permit",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "description": "A permit a resident holds, issued from a decided case: what it is, for whom, from when until when, and the plate and address enforcement reads.",
         "required": [
           "title",
@@ -91,6 +91,12 @@
             "type": "string",
             "title": "Address",
             "description": "The address the permit belongs to."
+          },
+          "bezoekersurenOver": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Visitor hours left",
+            "description": "The visitor hours still left on a visitor permit (kind parkeren-bezoeker); empty on other permits."
           }
         }
       },
