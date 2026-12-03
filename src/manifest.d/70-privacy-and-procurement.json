@@ -87,7 +87,7 @@
 								},
 								"colorMap": {
 									"active": "success",
-									"suspended": "warning",
+									"suspended": "error",
 									"blacklisted": "error"
 								}
 							},

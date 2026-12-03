@@ -32,6 +32,7 @@ describe('DqContracts supplier list', () => {
 		expect(nl[list.content.pill.labels.active]).toBe('Actief')
 		expect(nl[list.content.pill.labels.suspended]).toBe('Geschorst')
 		expect(list.content.footerAction).toMatchObject({ type: 'navigate', target: '/procurement/suppliers' })
+		expect(list.content.pill.colorMap).toMatchObject({ active: 'success', suspended: 'error' })
 		expect(nl[list.content.footerAction.label]).toBe('Leverancier toevoegen')
 	})
 
