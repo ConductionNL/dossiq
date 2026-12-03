@@ -64,6 +64,13 @@ class PackageInstaller implements PackageInstallerInterface {
 	];
 
 	/**
+	 * Shipped packages read and validated this request, by id.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $shippedValidations = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PackageDirectory            $packages     Reads the packages from disk.
@@ -120,8 +127,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	public function catalogue(): array {
 		$catalogue = [];
 		foreach ($this->packages->ids() as $id) {
-			$package = (array)$this->packages->read(id: $id);
-			$validation = $this->validator->validateShipped(package: $package);
+			$validation = $this->shippedValidation(id: $id);
 			$manifest = (array)($validation['manifest'] ?? []);
 
 			$catalogue[] = [
@@ -137,6 +143,28 @@ class PackageInstaller implements PackageInstallerInterface {
 
 		return $catalogue;
 	}//end catalogue()
+
+	/**
+	 * A shipped package read and validated, once per request.
+	 *
+	 * The files under the package root do not change while a request runs, and
+	 * one setup status read asks for the catalogue twice (the step's options and
+	 * whether the step is decided): each package is read and validated once.
+	 * The installed version is not part of it; the catalogue reads that live.
+	 *
+	 * @param string $id The package id.
+	 *
+	 * @return array<string, mixed> What PackageValidator::validateShipped() answered.
+	 *
+	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 */
+	private function shippedValidation(string $id): array {
+		if (array_key_exists($id, $this->shippedValidations) === false) {
+			$this->shippedValidations[$id] = $this->validator->validateShipped(package: (array)$this->packages->read(id: $id));
+		}
+
+		return $this->shippedValidations[$id];
+	}//end shippedValidation()
 
 	/**
 	 * Install every package whose manifest says it installs on every instance.
