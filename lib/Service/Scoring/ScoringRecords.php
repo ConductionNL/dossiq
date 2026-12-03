@@ -133,11 +133,24 @@ class ScoringRecords {
 	public function scorableSubmissions(string $caseId): array {
 		return array_values(
 			array_filter(
-				$this->rows(filters: ['schema' => self::SUBMISSION_SCHEMA, 'case' => $caseId]),
+				$this->submissionsOf(caseId: $caseId),
 				static fn (array $row): bool => in_array((string)($row['state'] ?? ''), self::SCORABLE_STATES, true)
 			)
 		);
 	}//end scorableSubmissions()
+
+	/**
+	 * Every bid of a tender, whatever its state.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return list<array<string, mixed>> The bids.
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function submissionsOf(string $caseId): array {
+		return $this->rows(filters: ['schema' => self::SUBMISSION_SCHEMA, 'case' => $caseId]);
+	}//end submissionsOf()
 
 	/**
 	 * The caller's evaluations of the given submissions, by submission id.

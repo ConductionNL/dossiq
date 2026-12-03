@@ -50,6 +50,13 @@ class EvaluationMatrix {
 	public const COUNTED_STATES = ['submitted', 'calibrated', 'finalised'];
 
 	/**
+	 * The tender's answer that holds the day the tender closes for bids.
+	 *
+	 * @var string
+	 */
+	public const CLOSING_FIELD = 'sluiting';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScoringRecords            $records The tender's records.
@@ -74,14 +81,30 @@ class EvaluationMatrix {
 	 *
 	 * @return array<string, mixed> `formula` ({key, title} or null), `criteria` ({key, label, weight} in order),
 	 *                              `evaluators` (who handed in scores), `expectedEvaluators` (the case's
-	 *                              holders of a role that scores submissions, null when none is declared)
-	 *                              and `rows` (ranked).
+	 *                              holders of a role that scores submissions, null when none is declared),
+	 *                              `awaitingEvaluators` (how many of those have not scored yet, null likewise),
+	 *                              `received` (bids in on or before the closing day, withdrawn ones left
+	 *                              out), `late` (bids in after it), `closesAt` (the closing day, or null)
+	 *                              and `rows` (ranked). The counts serve the tender's "Wat nu?" checklist.
 	 *
 	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function forCase(string $caseId): array {
+		$case        = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
 		$criteria    = $this->criteria(caseId: $caseId);
-		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
+		$all         = $this->records->submissionsOf(caseId: $caseId);
+		$submissions = array_values(
+			array_filter(
+				$all,
+				static fn (array $row): bool => in_array((string)($row['state'] ?? ''), ScoringRecords::SCORABLE_STATES, true)
+			)
+		);
+		$inTender    = array_values(array_filter($all, static fn (array $row): bool => (string)($row['state'] ?? '') !== 'withdrawn'));
+		$late        = count(array_filter($inTender, static fn (array $row): bool => (string)($row['timeliness'] ?? '') === 'late'));
+		$closesAt    = trim((string)$this->value->caseValue(case: $case, field: self::CLOSING_FIELD));
+		if ($closesAt === '') {
+			$closesAt = null;
+		}
 		$counted     = array_values(
 			array_filter(
 				$this->records->evaluationsOf(caseId: $caseId, submissions: $submissions),
@@ -97,11 +120,22 @@ class EvaluationMatrix {
 			$rows[] = $this->row(submission: $submission, criteria: $criteria, evaluations: $counted, names: $names);
 		}
 
+		$evaluators = count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted)));
+		$expected   = $this->expectedEvaluators(caseId: $caseId);
+		$awaiting   = null;
+		if ($expected !== null) {
+			$awaiting = max(0, ($expected - $evaluators));
+		}
+
 		return [
-			'formula' => $this->formula(caseId: $caseId),
+			'formula' => $this->formula(case: $case),
 			'criteria' => $criteria,
-			'evaluators' => count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted))),
-			'expectedEvaluators' => $this->expectedEvaluators(caseId: $caseId),
+			'evaluators' => $evaluators,
+			'expectedEvaluators' => $expected,
+			'awaitingEvaluators' => $awaiting,
+			'received' => (count($inTender) - $late),
+			'late' => $late,
+			'closesAt' => $closesAt,
 			'rows' => $this->ranked(rows: $rows),
 		];
 	}//end forCase()
@@ -247,13 +281,12 @@ class EvaluationMatrix {
 	/**
 	 * The scoring formula the tender names, for the matrix's footnote.
 	 *
-	 * @param string $caseId The tender case uuid.
+	 * @param array<string, mixed> $case The tender case.
 	 *
 	 * @return array{key: string, title: string}|null The formula, or null when the tender names none.
 	 */
-	private function formula(string $caseId): ?array {
-		$case = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
-		$key  = trim((string)$this->value->caseValue(case: $case, field: ScoringSheet::FORMULA_FIELD));
+	private function formula(array $case): ?array {
+		$key = trim((string)$this->value->caseValue(case: $case, field: ScoringSheet::FORMULA_FIELD));
 		if ($key === '') {
 			return null;
 		}

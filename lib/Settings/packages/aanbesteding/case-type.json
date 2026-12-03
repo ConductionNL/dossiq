@@ -111,9 +111,21 @@
           },
           "inschrijving": {
             "title": "Wat nu? Stap 4: inschrijvingen",
+            "source": {
+              "url": "/apps/dossiq/api/cases/@objectId/scoring/matrix"
+            },
             "checklist": [
               {
-                "label": "De inschrijvingen zijn ontvangen voor de sluiting"
+                "label": [
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesAt|date}",
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting",
+                  "De inschrijvingen zijn ontvangen voor de sluiting"
+                ],
+                "doneWhen": {
+                  "field": "@source.received",
+                  "op": "gt",
+                  "value": 0
+                }
               },
               {
                 "label": "Een te late inschrijving is gemarkeerd"
@@ -123,15 +135,35 @@
           },
           "beoordeling": {
             "title": "Wat nu? Stap 5: beoordeling",
+            "source": {
+              "url": "/apps/dossiq/api/cases/@objectId/scoring/matrix"
+            },
             "checklist": [
               {
-                "label": "De inschrijvingen zijn ontvangen voor de sluiting"
+                "label": [
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesAt|date}",
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting",
+                  "De inschrijvingen zijn ontvangen voor de sluiting"
+                ],
+                "doneWhen": {
+                  "field": "@source.received",
+                  "op": "gt",
+                  "value": 0
+                }
               },
               {
                 "label": "Uitsluitingsgronden en geschiktheid gecontroleerd"
               },
               {
-                "label": "De beoordelaars hebben hun scores ingevuld"
+                "label": [
+                  "{@source.evaluators} van de {@source.expectedEvaluators} beoordelaars hebben hun scores ingevuld",
+                  "De beoordelaars hebben hun scores ingevuld"
+                ],
+                "doneWhen": {
+                  "field": "@source.awaitingEvaluators",
+                  "op": "eq",
+                  "value": 0
+                }
               }
             ],
             "after": "Daarna: naar stap 6, voorlopige gunning"

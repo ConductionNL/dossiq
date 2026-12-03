@@ -60,12 +60,15 @@ class EvaluationMatrixTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $evaluations  The evaluations the register answers.
 	 * @param array<int, string>               $participants The case's holders of a scoring role.
+	 * @param array<int, array<string, mixed>> $extraBids    Bids beside the board's five.
+	 * @param array<int, array<string, mixed>> $properties   The tender's answers.
 	 *
 	 * @return array<string, mixed> The matrix.
 	 */
-	private function matrix(array $evaluations, array $participants=[]): array {
+	private function matrix(array $evaluations, array $participants=[], array $extraBids=[], array $properties=[]): array {
 		$tender   = self::BOARD_TENDER;
-		$bids     = array_values(array_filter(self::rows(file: '51-board-bids.json'), static fn (array $b): bool => $b['case'] === $tender));
+		$board    = array_filter(self::rows(file: '51-board-bids.json'), static fn (array $b): bool => $b['case'] === $tender);
+		$bids     = array_merge(array_values($board), $extraBids);
 		$criteria = array_values(array_filter(self::rows(file: '26-award-criteria.json'), static fn (array $c): bool => $c['tender'] === $tender));
 		$names    = [];
 		foreach (self::rows(file: '31-board-suppliers.json') as $supplier) {
@@ -74,14 +77,14 @@ class EvaluationMatrixTest extends TestCase {
 
 		$records = $this->createMock(ScoringRecords::class);
 		$records->method('criteriaOf')->with($tender)->willReturn(array_reverse($criteria));
-		$records->method('scorableSubmissions')->with($tender)->willReturn($bids);
+		$records->method('submissionsOf')->with($tender)->willReturn($bids);
 		$records->method('evaluationsOf')->willReturn($evaluations);
 		$records->method('supplierNames')->willReturn($names);
 		$records->method('formulaRecord')->with('relative-price')->willReturn(['key' => 'relative-price', 'title' => 'Relative price']);
 		$records->method('scoringParticipants')->with($tender)->willReturn($participants);
 
 		$cases = $this->createMock(CaseObjectReaderInterface::class);
-		$cases->method('fetchCaseById')->willReturn(['properties' => [['name' => 'scoringFormula', 'value' => 'relative-price']]]);
+		$cases->method('fetchCaseById')->willReturn(['properties' => array_merge([['name' => 'scoringFormula', 'value' => 'relative-price']], $properties)]);
 
 		return (new EvaluationMatrix(records: $records, cases: $cases))->forCase(caseId: $tender);
 	}//end matrix()
@@ -99,6 +102,7 @@ class EvaluationMatrixTest extends TestCase {
 		$this->assertSame([0.4, 0.3, 0.2, 0.1], array_column($matrix['criteria'], 'weight'));
 		$this->assertSame(2, $matrix['evaluators']);
 		$this->assertNull($matrix['expectedEvaluators']);
+		$this->assertNull($matrix['awaitingEvaluators']);
 		$this->assertSame(['key' => 'relative-price', 'title' => 'Relative price'], $matrix['formula']);
 
 		$read = array_map(
@@ -142,6 +146,7 @@ class EvaluationMatrixTest extends TestCase {
 		$matrix = $this->matrix(evaluations: self::rows(file: '61-board-evaluations.json'), participants: $participants);
 		$this->assertSame(2, $matrix['evaluators']);
 		$this->assertSame(3, $matrix['expectedEvaluators']);
+		$this->assertSame(1, $matrix['awaitingEvaluators']);
 	}//end testTheMatrixCountsTheCasesEvaluatorsItWaitsFor()
 
 	/**
@@ -173,4 +178,35 @@ class EvaluationMatrixTest extends TestCase {
 		$this->assertSame(0, $last['evaluations']);
 		$this->assertSame([1, 2, 3, 4], array_column(array_slice($matrix['rows'], 0, 4), 'rank'));
 	}//end testOnlyHandedInScoresCountAndAnUnscoredBidHasNoRank()
+
+	/**
+	 * Board DqTender's 'Wat nu?' counts: the bids in before the closing day
+	 * (a withdrawn one left out, a late one counted apart), and the day itself.
+	 *
+	 * @return void
+	 */
+	public function testTheMatrixCountsTheBidsReceivedBeforeTheClosingDay(): void {
+		$late      = ['id' => 'late-1', 'case' => self::BOARD_TENDER, 'state' => 'received', 'timeliness' => 'late'];
+		$withdrawn = ['id' => 'gone-1', 'case' => self::BOARD_TENDER, 'state' => 'withdrawn', 'timeliness' => 'on-time'];
+
+		$matrix = $this->matrix(
+			evaluations: self::rows(file: '61-board-evaluations.json'),
+			extraBids: [$late, $withdrawn],
+			properties: [['name' => EvaluationMatrix::CLOSING_FIELD, 'value' => '2026-10-13']]
+		);
+
+		$this->assertSame(5, $matrix['received']);
+		$this->assertSame(1, $matrix['late']);
+		$this->assertSame('2026-10-13', $matrix['closesAt']);
+		$this->assertCount(5, $matrix['rows']);
+	}//end testTheMatrixCountsTheBidsReceivedBeforeTheClosingDay()
+
+	/**
+	 * A tender without a closing day answers none.
+	 *
+	 * @return void
+	 */
+	public function testATenderWithoutAClosingDayAnswersNone(): void {
+		$this->assertNull($this->matrix(evaluations: [])['closesAt']);
+	}//end testATenderWithoutAClosingDayAnswersNone()
 }//end class

@@ -2,7 +2,7 @@
   "id": "aanbesteding",
   "title": "Aanbesteding",
   "summary": "Case type from preparation through publication, bids and evaluation to the award decision.",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "requires": [],
   "parts": [
     "case-type",
