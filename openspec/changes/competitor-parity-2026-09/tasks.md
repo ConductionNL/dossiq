@@ -68,21 +68,24 @@ named change is archived.
   `splitting-a-case-and-its-incidents` and
   `the-social-domain-plan-and-its-grounds` have no dossiq dependency and
   each names the openregister slug it consumes
-- [ ] 24 Rows 2.34, 7.8 and Q8.23 are carried by `case-priority-impact-urgency`,
+- [x] 24 Rows 2.34, 7.8 and Q8.23 are carried by `case-priority-impact-urgency`,
   `frozen-beschikking-and-numbered-successor` and
   `every-term-on-the-engine-calendar`. Re-rate them from those changes
   when each is archived, not from a fresh reading of the tree
-- [ ] 25 `one-timeline-on-the-case` (row 6.4), the consumer of
+  > Done 3 Dec 2026: all three changes are archived (2026-10-10-case-priority-impact-urgency, 2026-10-10-frozen-beschikking-and-numbered-successor, 2026-10-07-every-term-on-the-engine-calendar, every task ticked). Our own column on the three proposals re-rated from them in `openspec/parity/capabilities.json`: 2.34 no -> yes, 7.8 partial -> yes, Q8.23 partial -> yes, each logged in `_rerated` (cause built) with the reason, 7.8 and Q8.23 given a `built` block; `reratedOn` 2026-12-03; tests/vitest/capabilityComparison.spec.js RERATED_IDS carries them (63/63).
+- [x] 25 `one-timeline-on-the-case` (row 6.4), the consumer of
   openregister `timeline-entries-are-records` (#3762, merged 2026-09-15).
   No dossiq dependency. Rows 6.2 and 6.15 read the same entries:
   `timeline-entries-default-internal` owns the visibility half, and the
   Communication tab stays the place a contact moment is logged
-- [ ] 26 `case-search-declares-its-fields` (rows 9.2, 9.1, 9.12), the
+  > Done: the change is archived as 2026-10-10-one-timeline-on-the-case (checked 3 Dec 2026).
+- [x] 26 `case-search-declares-its-fields` (rows 9.2, 9.1, 9.12), the
   consumer of openregister `search-quality-operators-and-facets` (#3768
   and #3806, both merged 2026-09-15). No dossiq dependency. The
   missing-value chip in the facet sidebar waits on
   ConductionNL/nextcloud-vue#1176 and is not built here; the change ships
   a not-set lens instead, which needs no facet payload
+  > Done: the change is archived as 2026-11-28-case-search-declares-its-fields (checked 3 Dec 2026).
 - [ ] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
   over 30 Nov 2026 by integriq; the facade is built, verified live and
   archived there): declare the `caseObject` types as objecttypes in
