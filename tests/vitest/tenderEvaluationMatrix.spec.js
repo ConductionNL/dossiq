@@ -73,6 +73,19 @@ describe('TenderEvaluationMatrix', () => {
 		expect(wrapper.text()).toContain('Formula: Relative price')
 	})
 
+	it('says how many of the declared evaluators scored, and only who scored when none is declared', async () => {
+		mockGet.mockResolvedValue({ data: { ...MATRIX, expectedEvaluators: 3 } })
+		const declared = mountMatrix()
+		await flushPromises()
+		expect(declared.find('.tender-matrix__lead').text()).toBe('Average of 2 of 3 evaluators, scores 0 to 10 per criterion')
+
+		mockGet.mockResolvedValue({ data: MATRIX })
+		const undeclared = mountMatrix()
+		await flushPromises()
+		// The old %n line: without a catalogue jsdom leaves %n as it is, so only its shape is checked.
+		expect(undeclared.find('.tender-matrix__lead').text()).toMatch(/^Average of \S+ evaluators, scores 0 to 10 per criterion$/)
+	})
+
 	it('opens the score dialog from Enter my scores', async () => {
 		mockGet.mockResolvedValue({ data: MATRIX })
 		const wrapper = mountMatrix()

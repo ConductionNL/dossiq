@@ -281,6 +281,10 @@
             "Average of %n evaluator, scores 0 to 10 per criterion",
             "Average of %n evaluators, scores 0 to 10 per criterion"
         ],
+        "_Average of {scored} of {count} evaluator, scores 0 to 10 per criterion_::_Average of {scored} of {count} evaluators, scores 0 to 10 per criterion_": [
+            "Average of {scored} of {count} evaluator, scores 0 to 10 per criterion",
+            "Average of {scored} of {count} evaluators, scores 0 to 10 per criterion"
+        ],
         "_Exported %n case anonymised_::_Exported %n cases anonymised_": [
             "Exported %n case anonymised",
             "Exported %n cases anonymised"
@@ -1422,6 +1426,8 @@
         "Average number of days taken to pay invoices in this period": "Average number of days taken to pay invoices in this period",
         "Average of %n evaluator, scores 0 to 10 per criterion": "Average of %n evaluator, scores 0 to 10 per criterion",
         "Average of %n evaluators, scores 0 to 10 per criterion": "Average of %n evaluators, scores 0 to 10 per criterion",
+        "Average of {scored} of {count} evaluator, scores 0 to 10 per criterion": "Average of {scored} of {count} evaluator, scores 0 to 10 per criterion",
+        "Average of {scored} of {count} evaluators, scores 0 to 10 per criterion": "Average of {scored} of {count} evaluators, scores 0 to 10 per criterion",
         "Average Payment Days": "Average Payment Days",
         "Average processing time": "Average processing time",
         "Average processing time (days)": "Average processing time (days)",

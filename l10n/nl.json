@@ -281,6 +281,10 @@
             "Gemiddelde van %n beoordelaar, scores 0 tot 10 per criterium",
             "Gemiddelde van %n beoordelaars, scores 0 tot 10 per criterium"
         ],
+        "_Average of {scored} of {count} evaluator, scores 0 to 10 per criterion_::_Average of {scored} of {count} evaluators, scores 0 to 10 per criterion_": [
+            "Gemiddelde van {scored} van {count} beoordelaar, scores 0 tot 10 per criterium",
+            "Gemiddelde van {scored} van {count} beoordelaars, scores 0 tot 10 per criterium"
+        ],
         "_Exported %n case anonymised_::_Exported %n cases anonymised_": [
             "%n zaak geanonimiseerd geëxporteerd",
             "%n zaken geanonimiseerd geëxporteerd"
@@ -1422,6 +1426,8 @@
         "Average number of days taken to pay invoices in this period": "Gemiddeld aantal dagen dat het in deze periode duurde om facturen te betalen",
         "Average of %n evaluator, scores 0 to 10 per criterion": "Gemiddelde van %n beoordelaar, scores 0 tot 10 per criterium",
         "Average of %n evaluators, scores 0 to 10 per criterion": "Gemiddelde van %n beoordelaars, scores 0 tot 10 per criterium",
+        "Average of {scored} of {count} evaluator, scores 0 to 10 per criterion": "Gemiddelde van {scored} van {count} beoordelaar, scores 0 tot 10 per criterium",
+        "Average of {scored} of {count} evaluators, scores 0 to 10 per criterion": "Gemiddelde van {scored} van {count} beoordelaars, scores 0 tot 10 per criterium",
         "Average Payment Days": "Gemiddeld aantal betaaldagen",
         "Average processing time": "Gemiddelde doorlooptijd",
         "Average processing time (days)": "Gemiddelde doorlooptijd (dagen)",

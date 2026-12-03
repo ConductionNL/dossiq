@@ -2115,6 +2115,10 @@
         "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-role-type-scores-submissions.json::roleType": {
+        "version": "1.4.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-status-stage.json::case": {
         "version": "1.68.0",
         "digest": "6e291c3baebef35c2d6a222bcdbedb6970456870c1ccf70f519162b268f0bc94"

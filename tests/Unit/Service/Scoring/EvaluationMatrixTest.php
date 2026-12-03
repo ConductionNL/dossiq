@@ -58,11 +58,12 @@ class EvaluationMatrixTest extends TestCase {
 	/**
 	 * The matrix over the given evaluations of the board tender.
 	 *
-	 * @param array<int, array<string, mixed>> $evaluations The evaluations the register answers.
+	 * @param array<int, array<string, mixed>> $evaluations  The evaluations the register answers.
+	 * @param array<int, string>               $participants The case's holders of a scoring role.
 	 *
 	 * @return array<string, mixed> The matrix.
 	 */
-	private function matrix(array $evaluations): array {
+	private function matrix(array $evaluations, array $participants=[]): array {
 		$tender   = self::BOARD_TENDER;
 		$bids     = array_values(array_filter(self::rows(file: '51-board-bids.json'), static fn (array $b): bool => $b['case'] === $tender));
 		$criteria = array_values(array_filter(self::rows(file: '26-award-criteria.json'), static fn (array $c): bool => $c['tender'] === $tender));
@@ -77,6 +78,7 @@ class EvaluationMatrixTest extends TestCase {
 		$records->method('evaluationsOf')->willReturn($evaluations);
 		$records->method('supplierNames')->willReturn($names);
 		$records->method('formulaRecord')->with('relative-price')->willReturn(['key' => 'relative-price', 'title' => 'Relative price']);
+		$records->method('scoringParticipants')->with($tender)->willReturn($participants);
 
 		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturn(['properties' => [['name' => 'scoringFormula', 'value' => 'relative-price']]]);
@@ -96,6 +98,7 @@ class EvaluationMatrixTest extends TestCase {
 		$this->assertSame(['prijs', 'planVanAanpak', 'duurzaamheid', 'socialReturn'], array_column($matrix['criteria'], 'key'));
 		$this->assertSame([0.4, 0.3, 0.2, 0.1], array_column($matrix['criteria'], 'weight'));
 		$this->assertSame(2, $matrix['evaluators']);
+		$this->assertNull($matrix['expectedEvaluators']);
 		$this->assertSame(['key' => 'relative-price', 'title' => 'Relative price'], $matrix['formula']);
 
 		$read = array_map(
@@ -113,6 +116,33 @@ class EvaluationMatrixTest extends TestCase {
 			$read
 		);
 	}//end testTheBoardTenderReadsAsTheBoardsMatrix()
+
+	/**
+	 * The board's 'Gemiddelde van 2 van 3 beoordelaars': the tender waits for
+	 * its holders of a role that scores submissions, the three Beoordelaars of
+	 * the board's Wie, two of whom have scored.
+	 *
+	 * @return void
+	 */
+	public function testTheMatrixCountsTheCasesEvaluatorsItWaitsFor(): void {
+		$scorers = [];
+		foreach (json_decode((string)file_get_contents(self::EXAMPLES . '../case-type.json'), true)['roleTypes'] as $type) {
+			if (($type['scoresSubmissions'] ?? false) === true) {
+				$scorers[] = $type['id'];
+			}
+		}
+
+		$participants = array_column(
+			array_filter(self::rows(file: '62-board-people.json'), static fn (array $role): bool => in_array($role['roleType'], $scorers, true)),
+			'participant'
+		);
+
+		$this->assertSame(['sanne', 'joris', 'anneke'], array_values($participants));
+
+		$matrix = $this->matrix(evaluations: self::rows(file: '61-board-evaluations.json'), participants: $participants);
+		$this->assertSame(2, $matrix['evaluators']);
+		$this->assertSame(3, $matrix['expectedEvaluators']);
+	}//end testTheMatrixCountsTheCasesEvaluatorsItWaitsFor()
 
 	/**
 	 * A draft or withdrawn evaluation counts for nothing, and a bid nobody
