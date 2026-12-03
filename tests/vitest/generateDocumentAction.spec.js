@@ -89,7 +89,8 @@ const LIBRARY = [
  * @return {Promise<object>} The mounted wrapper.
  */
 async function mountDialog({ caseId = '@objectId', routeId = 'case-1', results = LIBRARY } = {}) {
-	axios.get.mockResolvedValue({ data: { results } })
+	// Filinq is not installed here: its template list answers nothing.
+	axios.get.mockImplementation((url) => Promise.resolve({ data: { results: String(url).includes('/apps/filinq/') ? [] : results } }))
 	axios.post.mockResolvedValue({ data: { informatieobject: 'inf-1' } })
 
 	const wrapper = mount(GenerateDocumentDialog, {
