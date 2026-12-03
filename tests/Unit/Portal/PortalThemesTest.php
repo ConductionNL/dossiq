@@ -72,6 +72,21 @@ class PortalThemesTest extends TestCase {
 	}//end testTheParkingTasksAreTheRequestsNarrowedOnTheTheme()
 
 	/**
+	 * A parking task names its case by title and number, as board ThemeOverview writes it.
+	 *
+	 * @return void
+	 */
+	public function testAParkingTaskNamesItsCaseByTitleAndNumber(): void {
+		$tasks = $this->collections()['parkerenTaken'];
+
+		$this->assertContains(needle: 'caseIdentifier', haystack: $tasks['fields']);
+		$this->assertSame(expected: ['caseTitle', 'caseIdentifier'], actual: $tasks['subtitleFields']);
+		$this->assertSame(expected: 'zaak {value}', actual: $tasks['fieldConfigs']['caseIdentifier']['template']);
+		// The overview's own task line stays the case title alone.
+		$this->assertSame(expected: ['caseTitle'], actual: $this->collections()['vragenAanU']['subtitleFields']);
+	}//end testAParkingTaskNamesItsCaseByTitleAndNumber()
+
+	/**
 	 * The permits stay on the parking page, the address without a label as the board writes it.
 	 *
 	 * @return void
