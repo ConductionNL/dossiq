@@ -60,9 +60,14 @@ const cases = objects
 	.sort((a, b) => a.deadline - b.deadline || a.id.localeCompare(b.id))
 
 describe('kvk deadlines at risk', () => {
-	it('lists the six cases of board kvk/LpTeamLead, in its order', () => {
+	it('lists the six cases of board kvk/LpTeamLead, by deadline', () => {
 		expect(cases.filter((c) => c.deadline <= 7).map((c) => c.id))
-			.toEqual(['HR-2026-0349', 'HR-2026-0409', 'HR-2026-0412', 'HR-2026-0380', 'HR-2026-0399', 'HR-2026-0410'])
+			.toEqual(['HR-2026-0349', 'HR-2026-0410', 'HR-2026-0409', 'HR-2026-0412', 'HR-2026-0380', 'HR-2026-0399'])
+	})
+
+	it('has two of them past their deadline, one of them Iris Brouwer\'s paused UBO-opgave', () => {
+		expect(cases.filter((c) => c.deadline < 0).map((c) => c.id)).toEqual(['HR-2026-0349', 'HR-2026-0410'])
+		expect(cases.filter((c) => c.deadline < 0 && c.assignee.includes('iris')).map((c) => c.id)).toEqual(['HR-2026-0410'])
 	})
 
 	it('has HR-2026-0349 22 days late', () => {
