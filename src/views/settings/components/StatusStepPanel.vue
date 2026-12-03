@@ -137,7 +137,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The statuses this one can move on to.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
 		 */
 		otherStatuses() {
 			return this.statuses.filter((s) => s.id !== this.status.id)
@@ -148,7 +148,7 @@ export default {
 		/**
 		 * Another status chosen: read its fields afresh.
 		 *
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		status() {
 			this.local = this.fromProps()
@@ -157,7 +157,7 @@ export default {
 		/**
 		 * The next status changed elsewhere (the canvas): read it afresh.
 		 *
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		nextStatus() {
 			this.local = this.fromProps()
@@ -169,7 +169,7 @@ export default {
 		 * The panel's working copy of the status.
 		 *
 		 * @return {{name: string, publicLabel: string, nextStatus: string, phaseTermDays: (number|null)}} The fields.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-status-step-opens-its-panel
 		 */
 		fromProps() {
 			const days = this.status.phaseTermDays
@@ -186,7 +186,7 @@ export default {
 		 * only closes.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
 		 */
 		done() {
 			if (!this.readOnly) {

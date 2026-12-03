@@ -151,7 +151,7 @@
 </template>
 
 <script>
-import { CnChoiceCards, CnDialog, CnIcon, CnTransitionInputFields, readTransitionInputs } from '@conduction/nextcloud-vue'
+import { CnChoiceCards, CnDialog, CnIcon, CnTransitionInputFields, dispatchAction, readTransitionInputs } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess, showWarning } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
@@ -374,6 +374,14 @@ export default {
 	inject: {
 		/** The page's action dispatcher, to open an act's own dialog. */
 		cnDispatchAction: { default: null },
+		/**
+		 * CnAppRoot's modal opener and registry. A header action's modal is
+		 * mounted by CnAppRoot, above the CnPageRenderer that provides
+		 * `cnDispatchAction`, so this dialog opened from the case page never
+		 * receives the page's dispatcher; these two are what it can reach.
+		 */
+		cnOpenModal: { default: null },
+		cnRegistry: { default: null },
 	},
 
 	props: {
@@ -814,7 +822,8 @@ export default {
 		 */
 		openOwnDialog(entry) {
 			const named = String(this.actDialogs?.[String(entry?.id ?? '')] ?? '')
-			if (named === '' || typeof this.cnDispatchAction !== 'function') {
+			const dispatch = this.ownDialogDispatcher()
+			if (named === '' || dispatch === null) {
 				return false
 			}
 			const action = findHeaderAction(manifest, named)
@@ -822,8 +831,32 @@ export default {
 				return false
 			}
 			this.$emit('close')
-			this.cnDispatchAction(action, { tokenCtx: { objectId: this.targetCaseId } })
+			dispatch(action, { tokenCtx: { objectId: this.targetCaseId } })
 			return true
+		},
+
+		/**
+		 * What opens an act's own dialog: the page's dispatcher when this
+		 * dialog sits under the page, else nextcloud-vue's dispatchAction over
+		 * CnAppRoot's modal opener, which is where a header action's modal is
+		 * mounted. Null when neither is there.
+		 *
+		 * @return {((action: object, context: object) => void)|null} The dispatcher, or null.
+		 * @spec openspec/specs/case-management/spec.md#archive-a-closed-case
+		 */
+		ownDialogDispatcher() {
+			if (typeof this.cnDispatchAction === 'function') {
+				return this.cnDispatchAction
+			}
+			if (typeof this.cnOpenModal !== 'function') {
+				return null
+			}
+			return (action, context) => dispatchAction(action, {
+				router: this.$router ?? null,
+				registry: this.cnRegistry ?? {},
+				openModal: this.cnOpenModal,
+				...context,
+			})
 		},
 
 		/**

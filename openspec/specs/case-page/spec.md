@@ -409,3 +409,75 @@ The case type page SHALL offer a Case page card whose edit dialog holds exactly 
 #### Scenario: An administrator sets the tabs
 - **WHEN** an administrator opens a case type and its Case page card
 - **THEN** they can set the tabs, side cards, header buttons and primary button of its cases there
+
+### Requirement: An overview card can look the case up in another register
+
+A case type's overview section SHALL be able to declare a `lookup` naming a register, a schema and a `match` of filter
+keys to case properties. The case page SHALL read the objects of that register and schema that match the case's values
+and draw one row per found object from the section's `label` and `value` templates. When nothing matches it SHALL show
+the `notFoundPill` and `notFound` texts; when the case lacks a matched value, or the read fails, it SHALL show the
+`unknown` text and SHALL NOT read.
+
+#### Scenario: The address exists
+
+- **GIVEN** a case with postcode 3811KX and house number 12
+- **AND** a section whose lookup matches bag/nummeraanduiding on `postcode` and `huisnummer`
+- **WHEN** the reader opens the case's overview
+- **THEN** the card SHALL show the address found with its `found` pill
+
+#### Scenario: Other objects reference the same value in an array
+
+- **GIVEN** a section whose lookup matches kvk/vestiging on `_element[adressen][postcode]` and `_element[adressen][huisnummer]`
+- **AND** three branches registered at that address
+- **WHEN** the reader opens the case's overview
+- **THEN** the card SHALL list the three branches
+
+#### Scenario: Nothing matches
+
+- **GIVEN** a case whose address is in no object of the looked-up schema
+- **WHEN** the reader opens the case's overview
+- **THEN** the card SHALL show its `notFoundPill` and `notFound` texts and no rows
+
+#### Scenario: The case lacks the data
+
+- **GIVEN** a case without a house number
+- **WHEN** the reader opens the case's overview
+- **THEN** the card SHALL show its `unknown` text and SHALL NOT read the other register
+
+### Requirement: The sole proprietorship registration checks its visiting address
+
+The shipped sole proprietorship registration case type SHALL carry the visiting address (street, house number, postcode,
+place) and SHALL declare two lookup cards: the address in the BAG (bag/nummeraanduiding) and the other registrations at
+that address (kvk/vestiging). The KVK example set SHALL fill the address of its counter case.
+
+#### Scenario: The counter case shows the bakery's address and its neighbours
+
+- **GIVEN** the KVK example set with the BAG addresses installed
+- **WHEN** the clerk opens HR-2026-0412
+- **THEN** "Adres in de BAG" SHALL show Broodmarkt 12, 3811KX Amersfoort as existing
+- **AND** "Andere inschrijvingen op dit adres" SHALL list the three businesses registered at Broodmarkt 12
+
+### Requirement: A case type declares its transition buttons
+
+The caseType schema SHALL declare an optional `transitionActions` list of `{ id, label, to | transition, reason?, icon?, successMessage? }`. The case page SHALL read it through `transitionActionsFrom: "@context.caseType.transitionActions"`, so each entry becomes a header button of type `transition` that the case type's `headerActions` and `primaryAction` can name. A button SHALL move the case through OpenRegister's `/transition`, as a stage click does. It SHALL show only while its move is open from the case's status, and SHALL be disabled with the guard's sentence while a guard blocks it. A case type that declares none SHALL keep today's header.
+
+#### Scenario: Confirming a registration
+
+- **GIVEN** the case type Inschrijving eenmanszaak declares `confirm-registration` (to Ingeschreven) as its primary action
+- **WHEN** a handler who claimed a case in Beoordeling with every guard met clicks "Inschrijving bevestigen"
+- **THEN** the dialog asks for the result, and the case moves to Ingeschreven
+
+#### Scenario: A required document is missing
+
+- **WHEN** the Identiteitsbewijs document is missing
+- **THEN** "Inschrijving bevestigen" is greyed out, with the guard's sentence
+
+#### Scenario: Refusing asks for the ground
+
+- **WHEN** the handler clicks "Weigeren (Hrb 5)"
+- **THEN** a dialog asks for the ground (required) and the result, and the ground is the move's comment
+
+#### Scenario: The editor offers the field
+
+- **WHEN** an administrator opens a case type's Case page card
+- **THEN** it lists `transitionActions` beside `tabs`, `sideCards`, `headerActions` and `primaryAction`

@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
  */
 
 declare(strict_types=1);
@@ -220,6 +220,59 @@ class CaseSessionControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 		$this->assertSame(expected: 'The session could not be planned. Try again later.', actual: $response->getData()['message']);
 	}//end testAFailingWriteAnswersUnavailable()
+
+	/**
+	 * A handler records the minutes of the case's own session.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	public function testAHandlerRecordsTheMinutesOfTheCasesSession(): void {
+		$this->params = ['minutesSummary' => ' De klager is gehoord. '];
+		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->sessions->method('sessionsFor')->with('case-1')->willReturn(['definitions' => [], 'sessions' => [['id' => 'session-1']]]);
+		$this->sessions->expects($this->once())->method('addMinutes')
+			->with('session-1', ['minutesSummary' => 'De klager is gehoord.'])
+			->willReturn(['id' => 'session-1', 'status' => 'executed']);
+
+		$response = $this->controller()->minutes(caseId: 'case-1', sessionId: ' session-1 ');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['id' => 'session-1', 'status' => 'executed'], actual: $response->getData());
+	}//end testAHandlerRecordsTheMinutesOfTheCasesSession()
+
+	/**
+	 * Minutes for a session of another case, or by someone who may not change the case, write nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	public function testMinutesForAnotherCasesSessionOrByANonHandlerWriteNothing(): void {
+		$this->sessions->expects($this->never())->method('addMinutes');
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(true, false);
+		$this->sessions->method('sessionsFor')->willReturn(['definitions' => [], 'sessions' => [['@self' => ['id' => 'session-9']]]]);
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->minutes(caseId: 'case-1', sessionId: 'session-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->minutes(caseId: 'case-1', sessionId: 'session-9')->getStatus());
+	}//end testMinutesForAnotherCasesSessionOrByANonHandlerWriteNothing()
+
+	/**
+	 * Minutes the session's rules refuse answer the rule's sentence.
+	 *
+	 * @return void
+	 */
+	public function testRefusedMinutesAnswerTheirRule(): void {
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->sessions->method('sessionsFor')->willReturn(['definitions' => [], 'sessions' => [['id' => 'session-1']]]);
+		$this->sessions->method('addMinutes')->willThrowException(new InvalidArgumentException('Hoorgesprek needs minutes.'));
+
+		$response = $this->controller()->minutes(caseId: 'case-1', sessionId: 'session-1');
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Hoorgesprek needs minutes.'], actual: $response->getData());
+	}//end testRefusedMinutesAnswerTheirRule()
 
 	/**
 	 * The controller over the doubles, its request answering the test's params.

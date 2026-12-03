@@ -6,7 +6,7 @@
  * Document review on the case (board DqWooReview), and the pages-seen reporter
  * a review viewer calls as pages come into view.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -434,7 +434,8 @@ describe('DocumentReviewPanel', () => {
 		axios.get.mockResolvedValue({ data: null })
 		await wrapper.vm.load()
 		expect(wrapper.vm.summary).toBeNull()
-		expect(axios.get).toHaveBeenCalledTimes(5)
+		// Summary, batches, recall, rules and the open documents' titles, then the summary alone.
+		expect(axios.get).toHaveBeenCalledTimes(6)
 	})
 
 	it('fails closed with the server message or a plain sentence', async () => {

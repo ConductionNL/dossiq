@@ -45,7 +45,7 @@ interface CaseDocumentDraftsInterface {
 	 *
 	 * @return list<string> The type names and ids, or [] when the case type drafts nothing.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-a-case-type-names-the-template-it-drafts-a-document-from-req-cdd-001
 	 */
 	public function documentTypesForCase(string $caseId): array;
 
@@ -59,7 +59,7 @@ interface CaseDocumentDraftsInterface {
 	 *         `status` is `drafted`, `not-declared`, `filinq-missing`, `refused` (the data cannot be
 	 *         built; `reason` says why) or `failed` (filinq refused or nothing was filed).
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
+	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 */
 	public function draft(string $caseId, string $purpose): array;
 }//end interface

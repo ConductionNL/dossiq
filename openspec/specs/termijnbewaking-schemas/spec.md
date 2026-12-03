@@ -288,11 +288,11 @@ counting mode. A flag alone SHALL NOT stand in for the size.
 - **THEN** the case SHALL record the term as met with no overrun
 
 #### Scenario: The complaint acknowledgement keeps its dates
-@e2e exclude behaviour parity over the existing service, asserted in tests/Unit/Service/ComplaintServiceTest.php
+@e2e exclude the acknowledgement term is the case type's declaration, read on the case (REQ-CMP-CT-10); asserted in tests/vitest/complaintSideColumnBoard.spec.js. ComplaintService and its private constant retired (complaints-are-a-case-type 3.2)
 
-- **GIVEN** a complaint case
-- **WHEN** its acknowledgement deadline is computed from the declaration
-- **THEN** the date SHALL be the one the private constant produces today
+- **GIVEN** a case of the `klacht-behandeling` case type
+- **WHEN** its acknowledgement term is read
+- **THEN** it SHALL be the case type's declared `acknowledgementTerm`, materialised on the case
 
 #### Scenario: The overrun is reportable
 @e2e exclude asserted in tests/Unit/Service/Term/FirstResponseOutcomeTest.php::testTheOverrunIsReportedFromTheStoredNumbers
@@ -458,4 +458,3 @@ counting their declarations name.
 - **GIVEN** today is Friday 2027-04-23, the calendar closes on Tuesday 2027-04-27, and a case is due on Wednesday 2027-04-28
 - **WHEN** the work queue scores it
 - **THEN** its days until the deadline SHALL be 2
-

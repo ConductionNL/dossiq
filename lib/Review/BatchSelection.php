@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+ * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use Throwable;
  * field of the filter must hold. A field neither carries is refused: it
  * would answer an empty batch that looks like a real one.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+ * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  */
 class BatchSelection implements BatchSelectionInterface {
 
@@ -64,7 +64,7 @@ class BatchSelection implements BatchSelectionInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public static function fields(): array {
 		return array_merge(self::REVIEW_FIELDS, CaseDocumentProvenanceInterface::FILTER_FIELDS);
@@ -81,7 +81,7 @@ class BatchSelection implements BatchSelectionInterface {
 	 *
 	 * @throws RefusedException When the filter names a field neither carries.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function select(string $caseId, array $documents, array $filter): array {
 		if ($filter === []) {
@@ -102,7 +102,7 @@ class BatchSelection implements BatchSelectionInterface {
 	 *
 	 * @throws RefusedException When the filter names a field neither carries.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function refuseUnknownFields(array $filter): void {
 		if (array_diff(array_keys($filter), self::fields()) !== []) {
@@ -124,7 +124,7 @@ class BatchSelection implements BatchSelectionInterface {
 	 *
 	 * @throws RefusedException When the documents' provenance cannot be read.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function filtered(string $caseId, array $filter): array {
 		$byReview = array_intersect_key($filter, array_flip(self::REVIEW_FIELDS));
@@ -151,7 +151,7 @@ class BatchSelection implements BatchSelectionInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function byReview(string $caseId, array $filter): array {
 		$matching = [];

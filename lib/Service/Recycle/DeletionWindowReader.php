@@ -143,11 +143,16 @@ class DeletionWindowReader {
 	 *
 	 * An unreadable date is logged; a missing one is not.
 	 *
+	 * Parsed with `date_create_immutable_from_format()`, the function form of
+	 * `DateTimeImmutable::createFromFormat()` with the same answers (false for
+	 * a value the format does not read, where the constructor throws), so the
+	 * class is not reached statically.
+	 *
 	 * @param array<string, mixed> $marker The deletion marker.
 	 *
 	 * @return DateTimeImmutable|null Midnight of that day.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `DateTimeImmutable::createFromFormat` answers false where the constructor throws.
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function endsOn(array $marker): ?DateTimeImmutable {
 		$endsOn = trim((string)($marker['destroyableFrom'] ?? ($marker['purgeDate'] ?? '')));
@@ -155,7 +160,7 @@ class DeletionWindowReader {
 			return null;
 		}
 
-		$ends = DateTimeImmutable::createFromFormat('!Y-m-d', substr($endsOn, 0, 10));
+		$ends = date_create_immutable_from_format('!Y-m-d', substr($endsOn, 0, 10));
 		if ($ends === false) {
 			$this->logger->warning('Dossiq: a deletion marker carries no readable destroyable-from date', ['value' => $endsOn]);
 

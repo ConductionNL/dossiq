@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 
@@ -56,10 +57,12 @@ class TermDeclarationReader {
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param LanguageMapText $text A translatable title or name as one string.
+	 * @param CaseTypeResolverInterface|null $types The statuses a derived case type inherits from its parent.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LanguageMapText $text = new LanguageMapText(),
+		private readonly ?CaseTypeResolverInterface $types = null,
 	) {
 	}//end __construct()
 
@@ -79,7 +82,7 @@ class TermDeclarationReader {
 	 *               suspensionAllowed: bool, extensionAllowed: bool, statutoryTermDefinition: string}
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	public function forCaseType(string $caseTypeId): array {
 		$row = $this->findRow(schemaKey: 'case_type_schema', id: $caseTypeId);
@@ -236,8 +239,17 @@ class TermDeclarationReader {
 	 * @param string $caseTypeId CaseType UUID.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, empty when unreadable.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function statusRowsOf(string $caseTypeId): array {
+		// A derived case type declares few or no statuses of its own and runs on
+		// its parent's; only the resolver merges them.
+		$effective = $this->types?->statusTypesFor(caseTypeId: $caseTypeId) ?? [];
+		if ($effective !== []) {
+			return $effective;
+		}
+
 		$source = $this->configuredSource(schemaKey: 'status_type_schema', id: $caseTypeId);
 		if ($source === null) {
 			return [];

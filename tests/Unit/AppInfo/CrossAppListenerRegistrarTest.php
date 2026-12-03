@@ -328,6 +328,7 @@ class CrossAppListenerRegistrarTest extends TestCase {
 			'portal write' => ['OCA\Dossiq\Listener\PortalClientWriteListener', 'OCA\Portaliq\Event\PortalClientWriteEvent'],
 			'portal withdrawal' => ['OCA\Dossiq\Listener\PortalClientWithdrawalListener', 'OCA\Portaliq\Event\PortalClientWithdrawalEvent'],
 			'portal contact channel' => ['OCA\Dossiq\Listener\PortalContactDetailsChangedListener', 'OCA\Portaliq\Event\PortalContactDetailsChangedEvent'],
+			'portal report revealed' => ['OCA\Dossiq\Listener\PortalReportRevealedListener', 'OCA\Portaliq\Event\PortalReportRevealedEvent'],
 			'document generated' => ['OCA\Dossiq\Listener\DocumentGeneratedListener', 'OCA\Filinq\Event\DocumentGeneratedEvent'],
 			'signing concluded' => ['OCA\Dossiq\Listener\SigningConcludedListener', 'OCA\Filinq\Event\SigningConcludedEvent'],
 			'form submitted' => ['OCA\Dossiq\Listener\FormSubmittedListener', 'OCA\Forms\Events\FormSubmittedEvent'],

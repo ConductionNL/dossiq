@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -105,9 +106,8 @@ class PaymentStateProjectionJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/financial-integration/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The job list hands every job an argument; this one takes none.
 	 */
+	#[Override]
 	protected function run($argument): void {
 		// Without a usable account this runs nothing: that is already logged as an
 		// error and told to the admins. Nothing was read, sent or

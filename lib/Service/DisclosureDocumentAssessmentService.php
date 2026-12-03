@@ -129,7 +129,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @throws RuntimeException If OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function bulkUpsert(string $caseId, array $assessments): array {
@@ -282,7 +282,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 *                          assessments private and the caller neither made this one nor supervises.
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function saveRedactionProposal(string $caseId, string $documentRef, array $proposal): array {

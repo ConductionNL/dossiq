@@ -136,7 +136,7 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
+	 * @spec openspec/specs/document-review/spec.md#requirement-review-depth-is-set-per-document-type-on-the-case-type-and-recorded-req-wrt-004
 	 */
 	public function meta(string $documentId): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -173,7 +173,7 @@ class DisclosureCaseDocuments implements DisclosureCaseDocumentsInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	private function search(array $scope, string $schema): array {
 		$caseId = $scope['caseId'];

@@ -44,12 +44,6 @@ use Throwable;
  * parameter is what the write reads.
  *
  * @spec openspec/specs/case-management/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `BulkActionResult` is a value object
- * whose constructor is PRIVATE: `applied()`, `skipped()`, `refused()` and
- * `failed()` are its only constructors, and they are static by OpenRegister's
- * design so the four outcomes read as four named things rather than as four
- * flags. There is no instance to call, so the rule cannot be satisfied here.
  */
 class LifecycleCasesAction implements StepBulkActionInterface {
 
@@ -191,7 +185,7 @@ class LifecycleCasesAction implements StepBulkActionInterface {
 		$commit = $step->commit;
 		$caseId = $this->caseId(object: $object);
 		if ($caseId === '') {
-			return BulkActionResult::skipped(reason: 'no_case_id');
+			return $this->outcome()->skipped(reason: 'no_case_id');
 		}
 
 		$gesture = trim((string)($parameters['gesture'] ?? ''));
@@ -199,15 +193,15 @@ class LifecycleCasesAction implements StepBulkActionInterface {
 		try {
 			$state = $this->lifecycle->state(caseId: $caseId);
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}
 
 		if (($state[self::GESTURES[$gesture] ?? ''] ?? false) !== true) {
-			return BulkActionResult::skipped(reason: $this->refusalCode(gesture: $gesture, state: $state));
+			return $this->outcome()->skipped(reason: $this->refusalCode(gesture: $gesture, state: $state));
 		}
 
 		if ($commit === false) {
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		}
 
 		return $this->write(caseId: $caseId, gesture: $gesture, parameters: $parameters);
@@ -242,9 +236,9 @@ class LifecycleCasesAction implements StepBulkActionInterface {
 				),
 			};
 
-			return BulkActionResult::applied();
+			return $this->outcome()->applied();
 		} catch (Throwable $e) {
-			return BulkActionResult::failed(message: $e->getMessage());
+			return $this->outcome()->failed(message: $e->getMessage());
 		}//end try
 	}//end write()
 

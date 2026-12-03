@@ -75,6 +75,7 @@ class ThroughputSummaryTest extends TestCase {
 		$summary = (new DeadlineComplianceCalculator())->computeSummary($cases, '3m', new DateTimeImmutable('2026-10-16'));
 
 		self::assertSame(20, $summary['avgDays']);
+		self::assertSame(20.0, $summary['avgDaysDecimal']);
 		self::assertSame(3, $summary['closedThisYear']);
 		self::assertSame(['2026-08', '2026-09', '2026-10'], $summary['monthlyAvgDays']['labels']);
 		self::assertSame([10, 25, null], $summary['monthlyAvgDays']['values']);
@@ -196,4 +197,40 @@ class ThroughputSummaryTest extends TestCase {
 		$busiest = (new CaseTypeThroughputCalculator())->computeWithinNormByCaseType($cases, $caseTypes, 1);
 		self::assertSame(['Woo-verzoek'], $busiest['labels']);
 	}//end testWithinNormIsSharedPerCaseType()
+	/**
+	 * The decimal average keeps the fraction the whole-number average rounds away.
+	 *
+	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSummaryGivesTheAverageToOneDecimal(): void {
+		$cases = [
+			$this->closed('a', '2026-11-20', 3, '2026-11-30'),
+			$this->closed('a', '2026-11-21', 4, '2026-11-30'),
+			$this->closed('b', '2026-11-22', 3, '2026-11-30'),
+			$this->closed('b', '2026-11-23', 3, '2026-11-30'),
+			$this->closed('b', '2026-11-24', 4, '2026-11-30'),
+		];
+
+		$summary = (new DeadlineComplianceCalculator())->computeSummary($cases, '1m', new DateTimeImmutable('2026-12-03'));
+
+		self::assertSame(3, $summary['avgDays']);
+		self::assertSame(3.4, $summary['avgDaysDecimal']);
+	}//end testSummaryGivesTheAverageToOneDecimal()
+
+	/**
+	 * Without closed cases both averages are null.
+	 *
+	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSummaryDecimalAverageIsNullWithoutClosedCases(): void {
+		$summary = (new DeadlineComplianceCalculator())->computeSummary([], '1m', new DateTimeImmutable('2026-12-03'));
+
+		self::assertNull($summary['avgDays']);
+		self::assertNull($summary['avgDaysDecimal']);
+	}//end testSummaryDecimalAverageIsNullWithoutClosedCases()
+
 }//end class

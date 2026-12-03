@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Command;
 
 use OCA\Dossiq\Kernel\Contracts\PartnerMigrationServiceInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -67,10 +68,8 @@ class MigratePartnersCommand extends Command {
 	 * @return int Symfony command exit code.
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The command takes no input;
-	 * Symfony's signature requires the parameter regardless.
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$summary = $this->migrationService->migrate();

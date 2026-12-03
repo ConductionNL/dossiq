@@ -138,4 +138,46 @@ class CaseTypeIntakeTest extends TestCase {
 		$this->assertSame(expected: [], actual: $changes);
 		$this->assertSame(expected: '', actual: $intake->dossierOf(case: ['collectionId' => 'd'], config: $config));
 	}//end testACaseTypeWithoutAnIntakeChangesNothing()
+	/**
+	 * A sent answer fills the case field fieldsFrom names; an empty one leaves the binding's fixed value.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerFillsTheCaseFieldItIsNamedFor(): void {
+		$intake = new CaseTypeIntake();
+		$config = $intake->configOf(
+			caseType: [
+				'portalIntake' => [
+					'answersAt' => 'intakeAnswers',
+					'copy' => ['onderwerp' => 'title'],
+					'fieldsFrom' => ['title' => 'onderwerp', 'bad field' => 'x'],
+				],
+			]
+		);
+		$none   = static fn (array $answers): array => [];
+
+		$this->assertSame(expected: ['title' => 'onderwerp'], actual: $config['fieldsFrom']);
+
+		$changes = $intake->changesFor(
+			case: ['title' => 'Woo-verzoek', 'intakeAnswers' => ['onderwerp' => 'Bomenkap Parkweg']],
+			config: $config,
+			propertiesOf: $none
+		);
+		$this->assertSame(expected: 'Bomenkap Parkweg', actual: $changes['title']);
+		$this->assertArrayNotHasKey(key: 'intakeAnswers', array: $changes, message: 'copy leaves a sent answer as it is');
+
+		$empty = $intake->changesFor(
+			case: ['title' => 'Woo-verzoek', 'intakeAnswers' => ['onderwerp' => '  ']],
+			config: $config,
+			propertiesOf: $none
+		);
+		$this->assertArrayNotHasKey(key: 'title', array: $empty, message: 'an empty subject keeps the fixed title');
+
+		$without = $intake->changesFor(
+			case: ['title' => 'Woo-verzoek', 'intakeAnswers' => []],
+			config: $config,
+			propertiesOf: $none
+		);
+		$this->assertArrayNotHasKey(key: 'title', array: $without, message: 'no answer: the title copied into the answers does not come back');
+	}//end testAnAnswerFillsTheCaseFieldItIsNamedFor()
 }//end class

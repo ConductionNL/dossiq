@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+ * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  *
  * Nothing stops the review: the record says the rule was met, the handler decides.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+ * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
  */
 class StoppingRuleMet {
 
@@ -80,7 +80,7 @@ class StoppingRuleMet {
 	 *
 	 * @return bool True when met.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	public static function isMet(?array $rule, array $sample): bool {
 		if ($rule === null || isset($sample['recallLowerBound']) === false) {
@@ -106,7 +106,7 @@ class StoppingRuleMet {
 	 *
 	 * @throws RefusedException When the audit trail cannot take the entry.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	public function record(string $caseId, ?array $rule, array $sample, string $userId): ?string {
 		if (($sample['stoppingRuleMetAt'] ?? '') !== '' || self::isMet(rule: $rule, sample: $sample) === false) {
@@ -131,7 +131,7 @@ class StoppingRuleMet {
 	 *
 	 * @return array<string, mixed> `sample`, `targetRecall`, `confidence`, `recallEstimate`, `recallLowerBound`, `n` and `k`.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	private function numbers(?array $rule, array $sample): array {
 		$sampleId = (string)($sample['id'] ?? ($sample['uuid'] ?? ''));
@@ -155,7 +155,7 @@ class StoppingRuleMet {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	private function recordOnTimeline(string $caseId, array $numbers): void {
 		$this->timeline->record(
@@ -174,7 +174,7 @@ class StoppingRuleMet {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 	 */
 	private function metMessage(array $numbers): string {
 		return sprintf(

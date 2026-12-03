@@ -88,6 +88,58 @@ WIJZIGING = {
                                             notify_message='Uw wijziging is verwerkt. U krijgt een bevestiging.'),
 }
 
+# A move (verhuizing) is the address change a business requests in the business portal (KVK movie step 5-6). The new
+# address arrives as four structured answers, checked against the BAG, so registering the change can write it into the
+# organisation register: an update of the dossiq kvkCompany object matched by its KVK number (generic `writeObject`).
+WRITE_ADDRESS = {
+    'type': 'writeObject', 'register': 'dossiq', 'schema': 'kvkCompany', 'operation': 'update',
+    'match': {'kvkNumber': '{{answers.kvkNummer}}'},
+    'fields': {'address': {'streetName': '{{answers.nieuweStraatnaam}}', 'houseNumber': '{{answers.nieuwHuisnummer}}',
+                           'postcode': '{{answers.nieuwePostcode}}', 'place': '{{answers.nieuwePlaats}}'}},
+}
+
+VERHUIZING = {
+    'identifier': 'kvk-verhuizing',
+    'title': 'Verhuizing onderneming',
+    'shortName': 'Verhuizing',
+    'category': CATEGORY,
+    'colour': 'green',
+    'icon': 'MapMarkerPath',
+    'group': GROUP,
+    'description': 'Een onderneming verhuist en geeft het nieuwe bezoekadres door. Het adres moet bestaan in de BAG. Na de '
+                   'inschrijving staat het nieuwe adres in het register van ondernemingen.',
+    'purpose': 'Het bezoekadres van de onderneming in het Handelsregister klopt.',
+    'trigger': 'Een verhuizing doorgegeven in het ondernemersportaal of met formulier 14 per post.',
+    'subject': 'Verhuizing van de onderneming naar een nieuw bezoekadres',
+    'deadline': 'P2W',
+    'remedy': REMEDY_BEZWAAR,
+    'flowDescription': 'Opgave van het nieuwe adres, controle tegen de BAG, verhuizing inschrijven of weigeren.',
+    'properties': base_properties(
+        {'name': 'nieuweStraatnaam', 'definition': 'Straat', 'group': 'Nieuw adres',
+         'description': 'De straat van het nieuwe bezoekadres, zoals in de BAG.'},
+        {'name': 'nieuwHuisnummer', 'definition': 'Huisnummer', 'type': 'integer', 'minimum': 1, 'group': 'Nieuw adres',
+         'description': 'Het huisnummer van het nieuwe bezoekadres.'},
+        {'name': 'nieuwePostcode', 'definition': 'Postcode', 'pattern': '^[1-9][0-9]{3} ?[A-Z]{2}$', 'group': 'Nieuw adres',
+         'description': 'De postcode van het nieuwe bezoekadres.'},
+        {'name': 'nieuwePlaats', 'definition': 'Plaats', 'group': 'Nieuw adres',
+         'description': 'De plaats van het nieuwe bezoekadres.'},
+        {'name': 'nummeraanduiding', 'definition': 'BAG-nummeraanduiding', 'group': 'Nieuw adres',
+         'description': 'De identificatie van het adres in de BAG, gevonden bij het invullen.'},
+    ),
+    'roles': [R_ENTREPRENEUR, R_HANDLER, R_LEGAL, R_LEAD],
+    'documents': [('Wijzigingsformulier', 'De opgave van de verhuizing, in het portaal of op formulier 14.', False), DOC_SUPPLEMENT,
+                  DOC_CONFIRMATION, DOC_REFUSAL],
+    'results': [done_result('Verhuisd', 'Het nieuwe bezoekadres staat in het Handelsregister.'), RESULT_REFUSED, RESULT_WITHDRAWN],
+    'statuses': registration_statuses('Afgehandeld', 'Het nieuwe adres staat in het Handelsregister. De ondernemer heeft een bevestiging.',
+                                      check_items=['Bevoegdheid van de indiener controleren', 'Adres vergelijken met de BAG']),
+    'steps': registration_steps('Afgehandeld'),
+    'transitions': registration_transitions('Afgehandeld', 'Verhuizing inschrijven', 'Register the move',
+                                            done_fields=('nieuweStraatnaam', 'nieuwHuisnummer', 'nieuwePostcode', 'nieuwePlaats',
+                                                         'datumIngang'),
+                                            notify_message='Uw verhuizing is verwerkt. Het nieuwe adres staat in het Handelsregister.',
+                                            done_actions=(WRITE_ADDRESS,)),
+}
+
 FUNCTIONARIS = {
     'identifier': 'kvk-functionaris',
     'title': 'Functionaris inschrijven, wijzigen of uitschrijven',
@@ -472,12 +524,13 @@ TERUGDRAAIEN = {
 if __name__ == '__main__':
     write_package(
         manifest('handelsregister-mutaties', 'Handelsregister: wijzigen en uitschrijven',
-                 'Nine case types for changes, deregistration, UBO filings and annual accounts.',
-                 'Case types for what follows a registration: a new branch, a change of address, trade name or activities, an officer, '
+                 'Ten case types for changes, deregistration, UBO filings and annual accounts.',
+                 'Case types for what follows a registration: a new branch, a change of address, trade name or activities, a move that '
+                 'writes the new address into the organisation register, an officer, '
                  'a continuation under a new KVK number, deregistration of a sole proprietorship or partnership, dissolution of a legal '
                  'entity (turboliquidatie or liquidation), a UBO filing (an unsupplemented filing is handed over to the Minister of '
                  'Finance), the annual accounts (late after twelve months, then a signal to the public prosecutor, no bezwaar) and '
                  'reversing a deregistration. Installed on request: occ dossiq:package:install handelsregister-mutaties. Generated by '
                  'scripts/packages/handelsregister/mutaties.py.'),
-        [NEVENVESTIGING, WIJZIGING, FUNCTIONARIS, VOORTZETTING, UITSCHRIJVING, ONTBINDING, UBO, DEPONERING, TERUGDRAAIEN],
+        [NEVENVESTIGING, WIJZIGING, VERHUIZING, FUNCTIONARIS, VOORTZETTING, UITSCHRIJVING, ONTBINDING, UBO, DEPONERING, TERUGDRAAIEN],
     )

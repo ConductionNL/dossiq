@@ -9,6 +9,7 @@ An administrator SHALL be able to export the audit log as a file, holding the ro
 Rows: `10.5` (dossiq matrix).
 
 #### Scenario: An export holds the filtered rows
+@e2e exclude provided by OpenRegister's audit trail export, not a dossiq screen; verified live 2 Dec 2026 (tasks.md 1.2): filtered by user and dates, 403 for a non-administrator
 - **GIVEN** an audit log filtered to one user and one week
 - **WHEN** an administrator exports it
 - **THEN** the file holds only that user's entries of that week
@@ -20,6 +21,7 @@ An administrator SHALL be able to create a new object type and change the proper
 Rows: `11.17` (dossiq matrix).
 
 #### Scenario: A new object type is offered on the case
+@e2e tests/e2e/case-objects.spec.ts
 - **GIVEN** an administrator who creates the object type "Tree"
 - **WHEN** a handler links an object to a case
 - **THEN** Tree is offered as the object type
@@ -31,6 +33,7 @@ The admin settings SHALL let an administrator change the text of each notificati
 Rows: `11.24` (dossiq matrix).
 
 #### Scenario: A changed assignment notice
+@e2e exclude a notification has no stable browser surface on the e2e instance (it needs the notifications app and a second session); covered by tests/Unit/Notification/NotifierCustomTextTest.php and tests/vitest/notificationTextFields.spec.js
 - **GIVEN** an administrator who changes the text of the case assigned notification
 - **WHEN** a case is assigned to a handler
 - **THEN** the handler's notification reads the new text
@@ -42,6 +45,7 @@ The admin settings SHALL let an administrator create and edit departments and as
 Rows: `11.19` (dossiq matrix).
 
 #### Scenario: A user joins a department role
+@e2e exclude adds a user to a role group, which changes rights the other suites rely on; the screens are src/manifest.d/68-departments.json with RoleTreeManager.vue and RoleAssignmentsTable.vue, the grants by role in tests/Unit/Service/CaseType/CaseTypeRightsByRoleTest.php
 - **GIVEN** a department "Vergunningen" and the user bea
 - **WHEN** an administrator assigns bea the role handler in Vergunningen
 - **THEN** bea is listed under that role

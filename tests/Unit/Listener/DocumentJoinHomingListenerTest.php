@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Kernel\Contracts\DocumentRecordStoreInterface;
 use OCA\Dossiq\Listener\DocumentJoinHomingListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
@@ -66,7 +67,17 @@ class DocumentJoinHomingListenerTest extends TestCase {
 			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
 		);
 
-		$this->listener = new DocumentJoinHomingListener(homing: $homing, slugResolver: $resolver);
+		$store = $this->createMock(originalClassName: DocumentRecordStoreInterface::class);
+		$store->method('joinsFor')->willReturnCallback(
+			static fn (string $recordId): array => $recordId === 'doc-1'
+				? [
+					['case' => 'case-later', 'informatieobject' => 'doc-1', 'registrationDate' => '2026-12-03T11:25:00+01:00'],
+					['case' => 'case-1', 'informatieobject' => 'doc-1', 'registrationDate' => '2026-12-01T10:00:00+01:00'],
+				]
+				: []
+		);
+
+		$this->listener = new DocumentJoinHomingListener(homing: $homing, slugResolver: $resolver, store: $store);
 	}//end setUp()
 
 	/**
@@ -113,6 +124,40 @@ class DocumentJoinHomingListenerTest extends TestCase {
 	 *
 	 * @return ObjectEntity
 	 */
+	/**
+	 * A record that gains its file after its join is homed into the case of its earliest join.
+	 *
+	 * @return void
+	 */
+	public function testARecordThatGainsItsFileIsHomedIntoItsEarliestCase(): void {
+		$before = $this->entity(record: ['id' => 'doc-1', 'fileName' => 'Brief.docx'], schema: 'informatieobject');
+		$after  = $this->entity(record: ['id' => 'doc-1', 'fileName' => 'Brief.docx', 'fileId' => 42], schema: 'informatieobject');
+		$this->listener->handle(event: new ObjectUpdatedEvent($after, $before));
+
+		$this->assertSame(expected: [['case-1', 'doc-1']], actual: $this->homed);
+	}//end testARecordThatGainsItsFileIsHomedIntoItsEarliestCase()
+
+	/**
+	 * A record saved with the file it already had, a record without a file, a created record and a record
+	 * without a join move nothing.
+	 *
+	 * @return void
+	 */
+	public function testARecordWhoseFileDidNotChangeHomesNothing(): void {
+		$same = $this->entity(record: ['id' => 'doc-1', 'fileId' => 42], schema: 'informatieobject');
+		$this->listener->handle(event: new ObjectUpdatedEvent($same, $same));
+
+		$noFile = $this->entity(record: ['id' => 'doc-1'], schema: 'informatieobject');
+		$this->listener->handle(event: new ObjectUpdatedEvent($noFile, $noFile));
+
+		$this->listener->handle(event: new ObjectCreatedEvent($same));
+
+		$unjoined = $this->entity(record: ['id' => 'doc-2', 'fileId' => 7], schema: 'informatieobject');
+		$this->listener->handle(event: new ObjectUpdatedEvent($unjoined, $noFile));
+
+		$this->assertSame(expected: [], actual: $this->homed);
+	}//end testARecordWhoseFileDidNotChangeHomesNothing()
+
 	private function entity(array $record, string $schema = 'zaakinformatieobject'): ObjectEntity {
 		$entity = $this->createMock(originalClassName: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(array_merge(['@self' => ['id' => 'join-1', 'schema' => $schema]], $record));

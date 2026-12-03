@@ -67,6 +67,10 @@
     {
       "key": "tenderAwardCaseId",
       "value": ""
+    },
+    {
+      "key": "tenderLateBidId",
+      "value": ""
     }
   ],
   "item": [
@@ -737,7 +741,7 @@
       }
     },
     {
-      "name": "tender chain: a bid after the closing date is refused, naming the date",
+      "name": "tender chain: a bid after the closing date is kept, marked late with the date",
       "request": {
         "method": "POST",
         "header": [
@@ -771,9 +775,54 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('a late bid is refused, not stored', () => pm.expect(pm.response.code).to.be.within(400, 499));",
-              "pm.test('the refusal names the closing date', () => pm.expect(pm.response.text()).to.include(pm.collectionVariables.get('tenderClosing')));",
-              "pm.test('the refusal carries its code', () => pm.expect(pm.response.text()).to.include('submission-after-closing-date'));"
+              "pm.test('a late bid is stored, not refused', () => pm.expect(pm.response.code).to.be.within(200, 201));",
+              "const bid = pm.response.json();",
+              "pm.test('it is marked late', () => pm.expect(bid.timeliness).to.eql('late'));",
+              "pm.test('it carries the closing date', () => pm.expect(bid.closedOn).to.eql(pm.collectionVariables.get('tenderClosing')));",
+              "pm.test('it stays received, out of the evaluation', () => pm.expect(bid.state).to.eql('received'));",
+              "pm.collectionVariables.set('tenderLateBidId', bid.id || (bid['@self'] || {}).id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tender chain: a late bid is not admitted without a reason",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/dossiq/bid/{{tenderLateBidId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"state\": \"admissible\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('admitting it without a reason is refused', () => pm.expect(pm.response.code).to.be.within(400, 499));",
+              "pm.test('the refusal carries its code', () => pm.expect(pm.response.text()).to.include('late-submission-needs-a-reason'));"
             ]
           }
         }

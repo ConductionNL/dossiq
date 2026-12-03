@@ -31,7 +31,8 @@ use OCA\Dossiq\Listener\CaseDeleteGuardListener;
 use OCA\Dossiq\Listener\TenantMembershipChangedListener;
 use OCA\Dossiq\Listener\ContactMomentPipelinqListener;
 use OCA\Dossiq\Listener\ReportGroupingOnCreateListener;
-use OCA\Dossiq\Listener\SubmissionClosingDateGuard;
+use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
+use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
@@ -57,26 +58,32 @@ use PHPUnit\Framework\TestCase;
 class ObjectListenerRegistrarTest extends TestCase {
 
 	/**
-	 * The closing date guard runs before a submission is created, and not on its later updates.
+	 * The closing date marker runs before a submission is created, and not on
+	 * its later updates; the late admission guard runs on the updates.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
 	 */
-	public function testTheSubmissionClosingDateGuardIsOnTheCreateOnly(): void {
+	public function testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate(): void {
 		$registered = $this->registrations();
 
 		$this->assertContains(
-			needle: SubmissionClosingDateGuard::class,
+			needle: SubmissionClosingDateMarker::class,
 			haystack: ($registered['OCA\OpenRegister\Event\ObjectCreatingEvent'] ?? []),
-			message: 'a late submission must be refused before it is written',
+			message: 'a submission is marked on time or late before it is written',
 		);
 		$this->assertNotContains(
-			needle: SubmissionClosingDateGuard::class,
+			needle: SubmissionClosingDateMarker::class,
 			haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []),
-			message: 'a submission that came in on time keeps moving through its lifecycle after the closing date',
+			message: 'what came in on time stays on time',
 		);
-	}//end testTheSubmissionClosingDateGuardIsOnTheCreateOnly()
+		$this->assertContains(
+			needle: LateSubmissionAdmissionGuard::class,
+			haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []),
+			message: 'a late submission is admitted only with a reason',
+		);
+	}//end testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate()
 
 	/**
 	 * The delete guard is registered on OpenRegister's pre-persist delete event.

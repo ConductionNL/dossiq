@@ -9,6 +9,7 @@ A reader arranging a dashboard SHALL be able to add a KPI as a gauge that shows 
 Rows: `10.1` (dossiq matrix).
 
 #### Scenario: A gauge against its target
+@e2e exclude a figure against a seeded target the e2e instance does not hold; covered by tests/vitest/kpiTargetGauge.spec.js
 - **GIVEN** a KPI of 80 percent on time against a target of 90
 - **WHEN** a reader adds it as a gauge
 - **THEN** the gauge shows 80 against 90 and reads "80% of target 90%"

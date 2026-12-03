@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Review\PagesSeen
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Listener\LinkMarkerListener
  * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
@@ -159,7 +159,7 @@ class PagesSeenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function testTheDecisionWaitsForPagesOnReviewsTheCallerCannotRead(): void {
 		$this->store->hiddenFromCaller = ['documentReview'];

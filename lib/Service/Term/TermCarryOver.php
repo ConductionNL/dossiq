@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+ * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCA\Dossiq\Service\TermKind;
 /**
  * Puts a case's statutory term on the state a source system reported.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+ * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
  */
 class TermCarryOver {
 
@@ -102,7 +102,7 @@ class TermCarryOver {
 	 *
 	 * @return array{outcome: string, instance: string, timer: string} What happened to the clock.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
 	 */
 	public function carry(string $caseId, array $term, string $definitionSlug, int $extensionDays = 0): array {
 		$instance = $this->statutoryInstance(caseId: $caseId);
@@ -250,7 +250,7 @@ class TermCarryOver {
 	 *
 	 * @return string The end, `Y-m-d`, or ''.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
 	 */
 	private function extendedEnd(array $instance, CarriedTerm $carried): string {
 		$missing = ($carried->extensions - max(0, (int)($instance['countExtensions'] ?? 0)));
