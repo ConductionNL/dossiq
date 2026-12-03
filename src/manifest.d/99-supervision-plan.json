@@ -340,8 +340,7 @@
 								},
 								{
 									"label": "Objects",
-									"value": "{objects}",
-									"align": "end"
+									"value": "{objects}"
 								},
 								{
 									"label": "Next inspection",
