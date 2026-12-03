@@ -22575,8 +22575,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "tenants CRUD and lifecycle, the onboarding tab and MandateValidationMiddleware work; the provision and usage actions are not wired; no billing UI; quotas are not enforced",
+				"state": "built",
+				"evidence": "Quotas are enforced where they are consumed: a case create, a document upload and a user added past a blocking limit are refused with the limit and the tier, and the tenant admin gets a soft-limit notice once per period (lib/Listener/QuotaConsumptionListener.php, lib/Service/QuotaGate.php, DossierUploadHandler). The organisation page (src/manifest.d/67-environment-organisations.json, board DqTenant) shows the Quota card over OpenRegister's organisation quota and usage, and the Facturatie card: this month, this year, the expected total and the package standing from GET /api/saas/tenants/{id}/billing-overview (lib/Service/Tenant/TenantBillingOverview.php), the billing events, the invoices, and Invoice last month under More (TenantBillingService::runInvoicing to shillinq). Live 28 Nov-3 Dec 2026: tests/e2e/tenant-quota.spec.ts 4/4; the Waterland tenant's Facturatie card as the board draws it (dossiq#7907, #7918).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/multi-tenancy",
@@ -22591,9 +22591,9 @@
 					"canvas": "design-system",
 					"board": "DqTenant"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > Tenants (CRUD, lifecycle, onboarding tab)",
-				"note": "Missing: wiring provision and usage, enforcing quotas, and a billing view.",
+				"readOn": "2026-12-03",
+				"reachedOn": "Settings > Organisations > an organisation (Overview: Quota, Facturatie; More: Invoice last month)",
+				"note": "Built per tenant-quotas-enforced-and-billing-shown 3.3 (groups 1 and 2 live). The competitor rating stays as audited on 7 Oct; re-rating moves the audit tallies with it. Still off the board: the Rollen en toewijzingen card and an invoice's paid state and PDF (shillinq's).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown",
