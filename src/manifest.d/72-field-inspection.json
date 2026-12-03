@@ -139,7 +139,7 @@
 						"id": "checklist-run",
 						"type": "checklist-run",
 						"title": "Checklist",
-						"_note": "DqInspection middle frame: the reader's checklist run in execution, question by question with photos and the place each answer was given (`gpsAtAnswer`, nextcloud-vue #2070), answers written into the run's responses (nextcloud-vue #1764/#1766).",
+						"_note": "DqInspection middle frame: the reader's checklist run in execution, question by question with photos and the place each answer was given (`gpsAtAnswer`, nextcloud-vue #2070), answers written into the run's responses (nextcloud-vue #1764/#1766). Without a connection the answers are kept on the device and sent when it returns (`keepOffline`, nextcloud-vue #2705; capability row 16.2, REQ-CRS-45).",
 						"content": {
 							"record": {
 								"register": "dossiq",
@@ -154,6 +154,7 @@
 								}
 							},
 							"emptyText": "No inspection is running now",
+							"keepOffline": true,
 							"questionsPath": "templateSnapshot.sections",
 							"itemsKey": "items",
 							"groupLabelField": "name",
