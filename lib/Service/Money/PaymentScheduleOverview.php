@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\Support\ReadsRegisterRows;
  * met, or it has none and its day has come), `waiting` when its day has come
  * but its condition is not met, and `planned` otherwise.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	use ReadsRegisterRows;
@@ -79,7 +79,7 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @return array{empty: bool, instalments: list<array<string, mixed>>, totals: array<string, float>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
 	public function forCase(string $caseId, DateTimeImmutable $today): array {
 		$instalments = [];
@@ -115,7 +115,7 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @return array<string, float>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	private function grantTotalsOf(string $caseId): array {
 		$chain   = ($this->grantChain ?? new SettlementOverview(settings: $this->settings, rowNormaliser: $this->rowNormaliser));

@@ -7,7 +7,7 @@
   act on, a refusal as the server words it, and Cancel beside the step's own
   button. The step's fields go in the default slot, its icon in `icon`.
 
-  @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+  @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 -->
 <template>
 	<NcDialog

@@ -9,6 +9,7 @@ An administrator SHALL maintain the working days and closure days on one setting
 Rows: `8.12` (dossiq matrix).
 
 #### Scenario: A local closure day
+@e2e exclude changes the national working calendar every suite reads; covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php and tests/vitest/workingCalendarInOnePlace.spec.js
 - **GIVEN** an administrator who adds 2 January as a closure day
 - **WHEN** a five working day term starts on 31 December
 - **THEN** the term skips 2 January

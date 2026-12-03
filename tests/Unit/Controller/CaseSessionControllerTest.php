@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
  */
 
 declare(strict_types=1);
@@ -226,7 +226,7 @@ class CaseSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	public function testAHandlerRecordsTheMinutesOfTheCasesSession(): void {
 		$this->params = ['minutesSummary' => ' De klager is gehoord. '];
@@ -247,7 +247,7 @@ class CaseSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	public function testMinutesForAnotherCasesSessionOrByANonHandlerWriteNothing(): void {
 		$this->sessions->expects($this->never())->method('addMinutes');

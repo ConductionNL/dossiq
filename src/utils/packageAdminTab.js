@@ -10,7 +10,7 @@
  * @spec openspec/changes/vth-cases-run-end-to-end
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
 /**
@@ -83,6 +83,34 @@ export function packageItemStatus(status) {
 	}
 
 	return statuses[status] ?? String(status ?? '')
+}
+
+/**
+ * How a list's row on the package card reads its state: how many of its items
+ * are published and how many are drafts (the flows), nothing for a list whose
+ * items carry no such state, and "Nothing loaded" for an empty list.
+ *
+ * @param {Array<{status: string}>} items The list's items, as the server lists them.
+ * @return {string} The state in words, or ''.
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+export function packageListState(items) {
+	const rows = Array.isArray(items) ? items : []
+	if (rows.length === 0) {
+		return t('dossiq', 'Nothing loaded')
+	}
+
+	const published = rows.filter((item) => item?.status === 'published').length
+	const draft = rows.filter((item) => item?.status === 'draft').length
+	const parts = []
+	if (published > 0) {
+		parts.push(n('dossiq', '%n published', '%n published', published))
+	}
+	if (draft > 0) {
+		parts.push(n('dossiq', '%n draft', '%n drafts', draft))
+	}
+
+	return parts.join(' · ')
 }
 
 /**

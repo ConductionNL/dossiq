@@ -12,7 +12,7 @@
   and starts its objection and payment terms from today; the dialog says the
   payment term that came back.
 
-  @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+  @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 -->
 <template>
 	<GrantStepDialog
@@ -74,7 +74,7 @@ export default {
 		 *
 		 * @return {Array<object>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		drafts() {
 			return this.recoveries.filter((row) => row.status === 'draft' && row.approved !== true)
@@ -85,7 +85,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		recoveryOptions() {
 			return this.drafts.map((row) => ({ id: row.id, label: this.labelOf(row) }))
@@ -96,7 +96,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		selected() {
 			return this.drafts.find((row) => row.id === this.recoveryId) ?? null
@@ -109,7 +109,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		async load() {
 			this.loading = true
@@ -133,7 +133,7 @@ export default {
 		 * @param {object} row A recovery of the case.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		labelOf(row) {
 			const name = String(row?.number ?? '') === '' ? t('dossiq', 'Recovery') : String(row.number)
@@ -146,7 +146,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		async impose() {
 			if (this.selected === null) {
@@ -166,7 +166,7 @@ export default {
 		 * @param {object} data The route's answer.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		outcomeOf(data) {
 			const due = String(data?.paymentTermEnd ?? '').slice(0, 10)

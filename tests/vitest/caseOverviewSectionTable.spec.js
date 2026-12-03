@@ -6,7 +6,7 @@
  * Bewijsstukken table and the explanation. An overview section may carry a
  * `table` over a case endpoint and `notes` paragraphs.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 import fs from 'fs'
 import path from 'path'
@@ -26,7 +26,7 @@ const accountability = {
 	interimReports: [],
 	recoveries: [],
 	evidence: [
-		{ title: 'tussenrapportage-2026.pdf', sha256: '3f9a0b6e5d4c3b2a19f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5ac21e', kind: 'voortgangsrapport', keepUntil: '2033-12-31', archiveStatus: 'active' },
+		{ title: 'tussenrapportage-2026.pdf', sha256: '3f9a0b6e5d4c3b2a19f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5ac21e', kind: 'voortgangsrapport', keepUntil: '2033-12-31', keepYears: 7, archiveStatus: 'active' },
 		{ title: '', kind: 'invoice', keepUntil: '', archiveStatus: 'archived' },
 	],
 }
@@ -43,12 +43,19 @@ describe('an overview section with a table', () => {
 		expect(section.table.title).toBe('Bewijsstukken')
 		expect(section.table.columns).toEqual(['Bestand', 'Soort', 'Bewaren tot', 'Archief'])
 		expect(section.table.rows).toEqual([
-			['tussenrapportage-2026.pdf', 'Tussenrapportage', formatDate('2033-12-31'), 'Actief'],
+			['tussenrapportage-2026.pdf', 'Tussenrapportage', formatDate('2033-12-31') + ', 7 jaar', 'Actief'],
 			['Zonder titel', 'Kostenbewijs', 'Niet ingesteld', 'Gearchiveerd'],
 		])
 		expect(section.table.state).toBe('ready')
 		expect(section.notes).toHaveLength(2)
 		expect(section.notes[0]).toMatch(/^De soort wordt herkend bij het uploaden/)
+	})
+
+	it('writes the retention years after the keep-until day when the document holds them, as DqGrant', () => {
+		// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
+		const evidence = [{ title: 'activiteitenverslag-q3.pdf', kind: 'voortgangsrapport', keepUntil: '2033-12-31', keepYears: null, archiveStatus: 'active' }]
+		const table = tableOf(verantwoording.table, caseObject, { 'grant-accountability': { ...accountability, evidence } })
+		expect(table.rows[0][2]).toBe(formatDate('2033-12-31'))
 	})
 
 	it('puts the shortened sha256 under the file and draws the archive state as a pill', () => {
