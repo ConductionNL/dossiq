@@ -49,25 +49,36 @@ describe('the Supervision plan page', () => {
 		}
 	})
 
-	it('shows the four figures and the capacity from the response totals', () => {
-		const fields = ['scheduled', 'completed', 'cancelled', 'capacity'].map((key) => widget(`supervision-plan-${key}`).content.valueField)
-		expect(fields).toEqual(['scheduled', 'completed', 'cancelled', 'capacityHours'])
-		expect(widget('supervision-plan-completed').content.caption).toContain('{completion}')
+	it('shows the board\'s four figures: scheduled, completed, completion and capacity against demand', () => {
+		const fields = ['scheduled', 'completed', 'completion', 'capacity'].map((key) => widget(`supervision-plan-${key}`).content.valueField)
+		expect(fields).toEqual(['scheduled', 'completed', 'completion', 'capacityHours'])
+		expect(widget('supervision-plan-scheduled').content.caption).toBe('{breakdown}')
+		expect(widget('supervision-plan-completed').content.caption).toBe('{cancelled} cancelled, {remaining} still to do')
+		expect(widget('supervision-plan-completion').content.format.suffix).toBe('%')
+		expect(widget('supervision-plan-capacity').content.label).toBe('Capacity and demand')
 		expect(widget('supervision-plan-capacity').content.caption).toContain('{demandHours}')
 	})
 
-	it('draws a bar per category, its "15 of 40" progress, the quarters and the risk rows', () => {
-		const bars = widget('supervision-plan-per-category').content
-		expect(bars).toMatchObject({ chartKind: 'bar-list', barMax: 100 })
-		expect(bars.endpointSource).toMatchObject({ responsePath: 'categories', labelsPath: 'name', series: [{ path: 'completion' }] })
+	it('draws a bar row per category with its "15 of 40 · 38%", the quarters and the risk rows', () => {
+		const rows = widget('supervision-plan-per-category')
+		expect(rows.type).toBe('record-list')
+		expect(rows.content).toMatchObject({
+			presentation: 'rows',
+			title: '{name}',
+			meta: '{cancelled} cancelled · {remaining} still to do',
+			trailing: '{completed} of {planned} · {completion}%',
+			bar: { valueField: 'completed', maxField: 'planned' },
+		})
+		expect(rows.content.endpointSource.responsePath).toBe('categories')
+		expect(widget('supervision-plan-categories')).toBeUndefined()
 
 		const keys = (id) => widget(id).content.columns.map((c) => c.key)
-		expect(widget('supervision-plan-categories').content.endpointSource.responsePath).toBe('categories')
-		expect(keys('supervision-plan-categories')).toEqual(expect.arrayContaining(['name', 'label', 'cancelled', 'remaining']))
 		expect(widget('supervision-plan-quarters').content.endpointSource.responsePath).toBe('quarters')
 		expect(keys('supervision-plan-quarters')).toEqual(['quarter', 'scheduled', 'completed', 'cancelled', 'remaining', 'forecast'])
 		expect(widget('supervision-plan-risk').content.endpointSource.responsePath).toBe('risk')
 		expect(keys('supervision-plan-risk')).toEqual(['category', 'profile', 'objects', 'visitsPerYear', 'demand'])
+		const profile = widget('supervision-plan-risk').content.columns.find((c) => c.key === 'profile')
+		expect(profile).toMatchObject({ widget: 'badge', widgetProps: { colorMap: { high: 'error', medium: 'warning', low: 'success' } } })
 	})
 
 	it('shows the suggested schedule per category from the year proposal endpoint, which writes nothing', () => {
@@ -95,13 +106,16 @@ describe('the Supervision plan page', () => {
 		const texts = new Set([page.title, page.config.description, card.label, card.description, card.meta])
 		for (const w of page.config.widgets) {
 			texts.add(w.title)
-			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel']) {
+			if (w.subtitle) texts.add(w.subtitle)
+			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing']) {
 				if (w.content[key]) texts.add(w.content[key])
 			}
 			for (const c of w.content.columns || []) texts.add(c.label)
 			for (const s of w.content.endpointSource?.series || []) texts.add(s.name)
 		}
 		for (const text of texts) {
+			// A template of tokens only ("{breakdown}", "{name}") has no words to translate.
+			if (/^(\{[\w.|]+\}[\s·%]*)+$/.test(text)) continue
 			expect(en.translations[text], text).toBe(text)
 			expect(nl.translations[text], text).toBeTruthy()
 			expect(nl.translations[text], text).not.toBe(text)
