@@ -29,8 +29,8 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -43,22 +43,33 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\Substitution\SubstitutedWorkResolver
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\PauseRegistrationRun
+ * @uses \OCA\Dossiq\Service\TermTimerFields
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\TimerArmRun
+ * @uses \OCA\Dossiq\Service\ExtensionRun
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
  */
 class DeadlinePauseExtensionServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 	private FakeTermijnStore $objects;
 	private FlowTimerEngineFake $engine;
-	private TermijnService $termService;
+	/**
+	 * The term service the test works with.
+	 *
+	 * @var TermService
+	 */
+	private TermService $termService;
 	private DeadlinePauseService $pauseService;
 	private DeadlineExtensionService $extService;
 	/**
@@ -85,9 +96,9 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 		$settings->method('getOpenRegisterClass')->willReturnCallback(
 			function (string $class) use ($slaCalculator): ?object {
 				return match ($class) {
-					TermijnTimerService::ENGINE_CLASS => $this->engine,
-					TermijnTimerService::CALENDAR_SERVICE_CLASS => $this->calendars,
-					TermijnTimerService::SLA_CALCULATOR_CLASS => $slaCalculator,
+					TermTimerService::ENGINE_CLASS => $this->engine,
+					TermTimerService::CALENDAR_SERVICE_CLASS => $this->calendars,
+					TermTimerService::SLA_CALCULATOR_CLASS => $slaCalculator,
 					default => null,
 				};
 			}
@@ -105,13 +116,13 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$timerService = new TermijnTimerService(
+		$timerService = new TermTimerService(
 			settingsService: $settings,
 			logger: $logger,
 			dates: $this->caseDates(),
 			fallbackCalendar: new WorkingDayCalculator(),
 		);
-		$this->termService = new TermijnService($settings, $logger, $timerService);
+		$this->termService = new TermService(settingsService: $settings, logger: $logger, timerService: $timerService);
 		$this->pauseService = new DeadlinePauseService($this->termService, $timerService);
 		$this->extService = new DeadlineExtensionService(termService: $this->termService, dates: $this->caseDates(), timerService: $timerService);
 
@@ -370,6 +381,41 @@ class DeadlinePauseExtensionServiceTest extends TestCase {
 		$this->extService->requestSupervisorExtension($id, 'supervisor akkoord', '2026-09-30');
 		self::assertSame(30, $this->engine->calls['extendWithOverride'][0]['amount']);
 		self::assertSame('supervisor', $this->engine->calls['extendWithOverride'][0]['actor']);
+	}
+
+	/**
+	 * Each verlenging records one `verleng` event with the basis and actor of
+	 * its mode, its rationale, its day impact and its document link, and
+	 * stores the end as asked beside the end it got.
+	 *
+	 * @return void
+	 */
+	public function testEachExtensionRecordsItsEventAndTheEndAsAsked(): void {
+		$instance = $this->newInstance();
+		$id = (string)$instance['id'];
+
+		$first = $this->extService->requestExtension($id, 'Complex zaak', '2026-08-31', 'doc:brief-1');
+		$second = $this->extService->requestSupervisorExtension($id, 'supervisor akkoord', '2026-09-30');
+
+		$events = [];
+		foreach (($this->objects->store['termijnGebeurtenis'] ?? []) as $event) {
+			if (($event['type'] ?? '') !== 'verleng') {
+				continue;
+			}
+
+			$events[] = array_intersect_key($event, array_flip(['deadlineInstance', 'type', 'actor', 'basis', 'rationale', 'daysImpact', 'documentLink']));
+		}
+
+		self::assertSame(
+			[
+				['deadlineInstance' => $id, 'type' => 'verleng', 'actor' => 'system', 'basis' => 'AWB 4:14 lid 1', 'rationale' => 'Complex zaak', 'daysImpact' => 35, 'documentLink' => 'doc:brief-1'],
+				['deadlineInstance' => $id, 'type' => 'verleng', 'actor' => 'supervisor', 'basis' => 'AWB 4:14 lid 3 (supervisor)', 'rationale' => 'supervisor akkoord', 'daysImpact' => 30],
+			],
+			$events
+		);
+		self::assertSame(['2026-08-31', '2026-08-31', 'verlengd', 1], [$first['endDateCurrent'], $first['endDateBeforeRoll'], $first['status'], $first['countExtensions']]);
+		self::assertSame(['2026-09-30', '2026-09-30', 'verlengd', 2], [$second['endDateCurrent'], $second['endDateBeforeRoll'], $second['status'], $second['countExtensions']]);
+		self::assertSame([], $second['notificatiesVerstuurd']);
 	}
 
 	/**

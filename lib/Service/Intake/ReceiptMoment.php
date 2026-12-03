@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Intake;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -266,22 +267,11 @@ class ReceiptMoment {
 	 * @param mixed $object An array, or an entity with `jsonSerialize()`.
 	 *
 	 * @return array<string, mixed>|null The array, or null.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function serialised(mixed $object): ?array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		if (is_object($object) === false || method_exists($object, 'jsonSerialize') === false) {
-			return null;
-		}
-
-		$serialized = $object->jsonSerialize();
-		if (is_array($serialized) === true) {
-			return $serialized;
-		}
-
-		return null;
+		return (new SerialisedResult())->rowOf(value: $object);
 	}//end serialised()
 
 	/**

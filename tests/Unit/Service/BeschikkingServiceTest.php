@@ -29,30 +29,43 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BerichtenboxService;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingDelivery;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
-use OCA\Dossiq\Service\Beschikking\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch;
+use OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
+use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
+use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
-use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
-use OCA\Dossiq\Service\Beschikking\MockSigningAdapter;
-use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
-use OCA\Dossiq\Service\Beschikking\OpenRegisterArchivalAdapter;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
-use OCA\Dossiq\Service\Termijn\TermNoticeSender;
+use OCA\Dossiq\Service\Term\TermNoticeSender;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
+use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
+use OCA\Dossiq\Service\Signing\SigningConclusion;
+use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
+use OCA\Filinq\Event\DocumentSigningRequestedEvent;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * In-memory ObjectService fake.
@@ -86,7 +99,9 @@ class FakeObjectService {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	public function find(string $id, string $register = '', string $schema = ''): ?array {
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+		$register = $options?->register ?? '';
+		$schema = $options?->schema ?? '';
 		return ($this->store[$schema][$id] ?? null);
 	}//end find()
 
@@ -133,7 +148,9 @@ class FakeObjectService {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function saveObject(string $register, string $schema, array $object): array {
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+		$register = $options->target->register;
+		$schema = $options->target->schema;
 		if (empty($object['id']) === true) {
 			$this->seq++;
 			$object['id'] = $schema . '-' . $this->seq;
@@ -150,22 +167,35 @@ class FakeObjectService {
  *
  * @covers \OCA\Dossiq\Service\BeschikkingService
  *
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingDelivery
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDelivery
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\Beschikking\AuditPacketBuilder
+ * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
+ * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
+ * @uses \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder
  * @uses \OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer
  * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Beschikking\BeschikkingRepository
- * @uses \OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler
- * @uses \OCA\Dossiq\Service\Beschikking\MandaatVerifier
- * @uses \OCA\Dossiq\Service\Beschikking\MockSigningAdapter
- * @uses \OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter
- * @uses \OCA\Dossiq\Service\Beschikking\OpenRegisterArchivalAdapter
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
+ * @uses \OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler
+ * @uses \OCA\Dossiq\Service\DecisionDocument\MandaatVerifier
+ * @uses \OCA\Dossiq\Service\Signing\DocumentSigningRequester
+ * @uses \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
+ * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
+ * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
  * @uses \OCA\Dossiq\Service\StateMachineService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRecorder
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun
+ * @uses \OCA\Dossiq\Service\DecisionDocument\SuccessorRequest
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDispatch
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionObjectionTerm
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class BeschikkingServiceTest extends TestCase {
 
@@ -198,6 +228,27 @@ class BeschikkingServiceTest extends TestCase {
 	private BeschikkingService $service;
 
 	/**
+	 * The signing requests filinq took, in order.
+	 *
+	 * @var list<DocumentSigningRequestedEvent>
+	 */
+	private array $signingRequests = [];
+
+	/**
+	 * Whether filinq takes a signing request (false: filinq absent or refusing).
+	 *
+	 * @var bool
+	 */
+	private bool $filinqTakesRequests = true;
+
+	/**
+	 * Records filinq's conclusion, over the same repository and state machine.
+	 *
+	 * @var SigningConclusionRecorder
+	 */
+	private SigningConclusionRecorder $recorder;
+
+	/**
 	 * The settings double the graph reads its keys from.
 	 *
 	 * @var SettingsService&MockObject
@@ -207,9 +258,9 @@ class BeschikkingServiceTest extends TestCase {
 	/**
 	 * The repository over the in-memory store.
 	 *
-	 * @var BeschikkingRepository
+	 * @var DecisionDocumentRepository
 	 */
-	private BeschikkingRepository $repository;
+	private DecisionDocumentRepository $repository;
 
 	/**
 	 * The remedy the case's decisions carry, driven per test.
@@ -296,25 +347,63 @@ class BeschikkingServiceTest extends TestCase {
 		);
 		$cases = $this->createMock(CaseStatusStore::class);
 		$cases->method('loadCase')->willReturn(['id' => 'zaak-2026-wmo-1', 'identifier' => 'ZAAK-2026-1']);
-		$delivery = new BeschikkingDelivery(
-			new RequesterNoticeSender(email: $this->createMock(TermNoticeSender::class), digitalPost: $post),
-			$cases,
+		$delivery = new DecisionDocumentDelivery(
+			sender: new RequesterNoticeSender(email: $this->createMock(originalClassName: TermNoticeSender::class), digitalPost: $post),
+			cases: $cases,
 		);
 
-		$signingAdapter = new MockSigningAdapter();
+		// Filinq's side of the signing request: a dispatcher that takes the
+		// request event the way filinq's listener does (an id written back,
+		// handled), unless a test says filinq is not there.
+		$this->signingRequests = [];
+		$this->filinqTakesRequests = true;
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			function (object $event): void {
+				if ($event instanceof DocumentSigningRequestedEvent === false || $this->filinqTakesRequests === false) {
+					return;
+				}
 
+				$this->signingRequests[] = $event;
+				$event->setSigningRequestId('sr-' . count($this->signingRequests));
+				$event->setHandled(true);
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === DocumentSigningRequester::LEVEL_KEY ? 'QES' : $default
+		);
+
+		$this->repository = new DecisionDocumentRepository(settingsService: $settings, logger: $logger);
 		$this->service = new BeschikkingService(
 			$stateMachine,
-			$delivery,
+			new DecisionDocumentSending(
+				stateMachine: $stateMachine,
+				repository: $this->repository,
+				dispatch: new DecisionDocumentDispatch(delivery: $delivery, timeline: $this->timeline),
+				objectionTerm: new DecisionObjectionTerm(
+					bezwaarScheduler: new ObjectionTermScheduler(settingsService: $settings, logger: $logger),
+					remedy: $this->remedy,
+				),
+			),
+			new DecisionSignatureRequest(
+				stateMachine: $stateMachine,
+				repository: $this->repository,
+				coordinator: $this->createMock(originalClassName: CoordinatorRequirement::class),
+				signingRequester: new DocumentSigningRequester(dispatcher: $dispatcher, appConfig: $appConfig, logger: $logger),
+			),
+			new DecisionDocumentArchive(
+				stateMachine: $stateMachine,
+				repository: $this->repository,
+				archivalAdapter: new OpenRegisterArchivalAdapter(
+					container: $this->createMock(originalClassName: ContainerInterface::class),
+					logger: $logger,
+				),
+				auditPacket: new AuditPacketBuilder(settingsService: $settings, logger: $logger),
+			),
 			new MockTemplateEngineAdapter(),
-			$signingAdapter,
-			new OpenRegisterArchivalAdapter($this->createMock(ContainerInterface::class), $logger),
-			$this->repository = new BeschikkingRepository($settings, $logger),
+			$this->repository,
 			new MandaatVerifier($settings, $logger),
-			new AuditPacketBuilder($settings, $signingAdapter, $logger),
-			new BezwaarTermijnScheduler($settings, $logger),
-			$this->createMock(CoordinatorRequirement::class),
-			$this->timeline,
 			$this->remedy,
 			new DocumentSeriesNumberer(
 				$this->createMock(CaseStatusStore::class),
@@ -324,10 +413,10 @@ class BeschikkingServiceTest extends TestCase {
 			),
 		);
 
+		$this->recorder = new SigningConclusionRecorder($this->repository, $stateMachine);
+
 		// Seed a WMO mandaatregeling covering the afdelingsmanager level.
 		$this->objects->saveObject(
-			'dossiq',
-			'mandaatRegeling',
 			[
 				'id' => 'mr-2024-007-wmo',
 				'name' => 'Mandaatregeling WMO',
@@ -335,7 +424,8 @@ class BeschikkingServiceTest extends TestCase {
 					['level' => 'consulent', 'to_amount' => 5000, 'caseTypes' => ['wmo-melding'], 'decisionTypes' => ['toekenning']],
 					['level' => 'afdelingsmanager', 'to_amount' => 25000, 'caseTypes' => ['wmo-melding'], 'decisionTypes' => ['toekenning', 'rejection']],
 				],
-			]
+			],
+			new ObjectSaveOptions(target: new ObjectFindTarget(register: 'dossiq', schema: 'mandaatRegeling'))
 		);
 	}//end setUp()
 
@@ -362,7 +452,10 @@ class BeschikkingServiceTest extends TestCase {
 			 *
 			 * @return int The reserved value.
 			 */
-			public function reserveNext(int $registerId, int $schemaId, string $scopeKey): int {
+			public function reserveNext(object $sequence): int {
+				$registerId = $sequence->registerId;
+				$schemaId = $sequence->schemaId;
+				$scopeKey = $sequence->scopeKey;
 				$value = ($this->next[$scopeKey] ?? 1);
 				$this->next[$scopeKey] = ($value + 1);
 
@@ -565,7 +658,7 @@ class BeschikkingServiceTest extends TestCase {
 
 		$id = $this->composeWmo()['id'];
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 		$sent = $this->service->verzend($id, 'afdelingsmanager-wmo-15');
 
 		// The stored end is the declared 28 days, not the scheduler's six
@@ -574,6 +667,23 @@ class BeschikkingServiceTest extends TestCase {
 			->modify('+28 days')->format('Y-m-d');
 		$this->assertSame(expected: $expected, actual: $sent['objectionTermEndDate']);
 	}//end testSendingBindsTheRemedyTermOnTheDeclaredDays()
+
+	/**
+	 * Sending the besluit writes the day it went out on its case (REQ-CAP-001).
+	 *
+	 * @return void
+	 */
+	public function testSendingRecordsTheDaySentOnTheCase(): void {
+		$this->remedy->expects($this->once())->method('recordSent')->with(
+			'zaak-2026-wmo-1',
+			$this->callback(static fn (\DateTimeImmutable $sentOn): bool => $sentOn->format('Y-m-d') === (new \DateTimeImmutable())->format('Y-m-d')),
+		);
+
+		$id = $this->composeWmo()['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
+		$this->service->verzend($id, 'afdelingsmanager-wmo-15');
+	}//end testSendingRecordsTheDaySentOnTheCase()
 
 	/**
 	 * The full lifecycle reaches gearchiveerd with all evidence recorded. [V01]
@@ -590,9 +700,10 @@ class BeschikkingServiceTest extends TestCase {
 		// deliberately left Dutch until the JSON-rewrite migration.
 		$this->assertSame('afdelingsmanager', $afterApproved['mandateGranted']['mandateLevel']);
 
-		$afterSign = $this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$afterSign = $this->sign(id: $id);
 		$this->assertSame('signed', $afterSign['currentStatus']);
-		$this->assertNotEmpty($afterSign['signature']['validationRapportId']);
+		$this->assertSame('sr-1', $afterSign['signature']['signingRequestId']);
+		$this->assertSame('gekwalificeerde-elektronische-handtekening', $afterSign['signature']['kind']);
 
 		$afterSend = $this->service->verzend($id, 'afdelingsmanager-wmo-15');
 		$this->assertSame('sent', $afterSend['currentStatus']);
@@ -632,7 +743,7 @@ class BeschikkingServiceTest extends TestCase {
 		$id = $decision['id'];
 
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 		$this->service->verzend($id, 'afdelingsmanager-wmo-15');
 
 		$delivered = array_values(
@@ -663,13 +774,13 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
 	public function testABeschikkingNoTransportTookIsNotMarkedSent(): void {
 		// Addressed to a burger with no BSN, on a case with no address.
 		$id = $this->composeWmo(['type' => 'burger', 'name' => 'M. Jansen'])['id'];
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 
 		$refused = null;
 		try {
@@ -698,14 +809,14 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
 	public function testABeschikkingDigitalPostRefusedStaysSigned(): void {
 		$this->postAnswer = ['refused' => true, 'code' => 'no-message-box', 'error' => 'This person has no MijnOverheid message box.'];
 
 		$id = $this->composeWmo()['id'];
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 
 		try {
 			$this->service->verzend($id, 'afdelingsmanager-wmo-15');
@@ -728,12 +839,12 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 */
 	public function testASentBeschikkingCarriesTheTransportsMessageId(): void {
 		$id = $this->composeWmo()['id'];
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 		$sent = $this->service->verzend($id, 'afdelingsmanager-wmo-15');
 
 		$this->assertSame('sent', $sent['currentStatus']);
@@ -772,7 +883,7 @@ class BeschikkingServiceTest extends TestCase {
 		$id = $decision['id'];
 
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('immutable');
@@ -805,7 +916,7 @@ class BeschikkingServiceTest extends TestCase {
 		$id = $decision['id'];
 
 		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
-		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
 
 		$zip = $this->service->exportAuditPacket($id);
 
@@ -813,4 +924,299 @@ class BeschikkingServiceTest extends TestCase {
 		$this->assertSame("PK\x03\x04", substr($zip, 0, 4));
 		$this->assertGreaterThan(100, strlen($zip));
 	}//end testAuditPacketIsZip()
+	/**
+	 * Ask for the signature and let filinq conclude it signed.
+	 *
+	 * @param string $id The beschikking id.
+	 *
+	 * @return array<string, mixed> The beschikking after the conclusion.
+	 */
+	private function sign(string $id): array {
+		$waiting = $this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+		$this->assertTrue(
+			$this->recorder->record(
+				new SigningConclusion(
+					decisionId: $id,
+					requestId: (string)$waiting['signing']['requestId'],
+					status: 'signed',
+					signedDocumentRef: '9001',
+					signedAt: '2026-10-14T10:00:00+02:00',
+				)
+			)
+		);
+
+		return (array)$this->repository->find(decisionId: $id);
+	}//end sign()
+
+	/**
+	 * Asking for the signature signs nothing: the decision waits, visibly, on filinq. [T08]
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 */
+	public function testAskingForTheSignatureLeavesTheDecisionWaiting(): void {
+		$id = $this->composeWmo()['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+
+		$waiting = $this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+
+		$this->assertSame('approved-mandate', $waiting['currentStatus']);
+		$this->assertSame('requested', $waiting['signing']['state']);
+		$this->assertSame('sr-1', $waiting['signing']['requestId']);
+		$this->assertArrayNotHasKey('signature', $waiting);
+		$this->assertCount(1, $this->signingRequests);
+		$request = $this->signingRequests[0];
+		$this->assertSame('dossiq', $request->getSourceApp());
+		$this->assertSame($id, $request->getSubjectId());
+		$this->assertSame([['userId' => 'afdelingsmanager-wmo-15']], $request->getSigners());
+		$this->assertSame('QES', $request->getSignatureLevel());
+
+		try {
+			$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+			$this->fail('A second request while one is open must be refused.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('signing_in_progress', $e->getMessage());
+		}
+
+		$this->assertCount(1, $this->signingRequests);
+	}//end testAskingForTheSignatureLeavesTheDecisionWaiting()
+
+	/**
+	 * Without filinq taking the request, nothing is signed and nothing is pretended.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 */
+	public function testWithoutFilinqTheSignatureIsRefused(): void {
+		$id = $this->composeWmo()['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->filinqTakesRequests = false;
+
+		try {
+			$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+			$this->fail('A request filinq did not take must be refused.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('signing_unavailable', $e->getMessage());
+		}
+
+		$stored = (array)$this->repository->find(decisionId: $id);
+		$this->assertSame('approved-mandate', $stored['currentStatus']);
+		$this->assertArrayNotHasKey('signing', $stored);
+	}//end testWithoutFilinqTheSignatureIsRefused()
+
+	/**
+	 * A request filinq ends unsigned is shown as not concluded, and can be asked again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 */
+	public function testARequestThatEndsUnsignedIsShownAsNotConcluded(): void {
+		foreach (['expired', 'declined', 'cancelled'] as $status) {
+			$this->setUp();
+			$id = $this->composeWmo()['id'];
+			$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+			$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+
+			$this->assertTrue($this->recorder->record(new SigningConclusion(decisionId: $id, requestId: 'sr-1', status: $status, signedDocumentRef: null, signedAt: null)));
+
+			$stored = (array)$this->repository->find(decisionId: $id);
+			$this->assertSame('not-concluded', $stored['signing']['state'], $status);
+			$this->assertSame($status, $stored['signing']['outcome'], $status);
+			$this->assertSame('approved-mandate', $stored['currentStatus'], $status);
+			$this->assertArrayNotHasKey('signature', $stored, $status);
+
+			$again = $this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+			$this->assertSame('requested', $again['signing']['state'], $status);
+			$this->assertSame('sr-2', $again['signing']['requestId'], $status);
+		}
+	}//end testARequestThatEndsUnsignedIsShownAsNotConcluded()
+
+	/**
+	 * A conclusion for a request the decision is not waiting on changes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-signing-request-that-ends-unsigned-is-shown-as-not-concluded
+	 */
+	public function testAConclusionForAnotherRequestChangesNothing(): void {
+		$id = $this->composeWmo()['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->service->onderteken($id, 'kpn-gekwalificeerde-handtekening', 'afdelingsmanager-wmo-15');
+
+		$this->assertFalse($this->recorder->record(new SigningConclusion(decisionId: $id, requestId: 'sr-other', status: 'signed', signedDocumentRef: '1', signedAt: null)));
+		$this->assertFalse($this->recorder->record(new SigningConclusion(decisionId: 'no-such-decision', requestId: 'sr-1', status: 'signed', signedDocumentRef: '1', signedAt: null)));
+
+		$stored = (array)$this->repository->find(decisionId: $id);
+		$this->assertSame('requested', $stored['signing']['state']);
+		$this->assertSame('approved-mandate', $stored['currentStatus']);
+	}//end testAConclusionForAnotherRequestChangesNothing()
+
+	/**
+	 * The audit packet says no validation report is available, rather than vouching for one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-the-audit-packet-says-when-no-validation-report-is-available
+	 */
+	public function testTheAuditPacketSaysNoValidationReportIsAvailable(): void {
+		$id = $this->composeWmo()['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
+
+		$path = tempnam(sys_get_temp_dir(), 'audit');
+		file_put_contents($path, $this->service->exportAuditPacket($id));
+		$zip = new \ZipArchive();
+		$this->assertTrue($zip->open($path));
+		$report = json_decode((string)$zip->getFromName('validatierapport.json'), true);
+		$zip->close();
+		unlink($path);
+
+		$this->assertFalse($report['available']);
+		$this->assertSame('sr-1', $report['signingRequestId']);
+		$this->assertStringContainsString('No validation report is available', $report['reason']);
+	}//end testTheAuditPacketSaysNoValidationReportIsAvailable()
+
+	/**
+	 * Sending writes the delivered line, the trigger and the transition with
+	 * exactly these fields, after the dispatch the transport answered.
+	 *
+	 * @return void
+	 */
+	public function testTheSentLineTriggerAndTransitionCarryTheseFields(): void {
+		$id = $this->composeWmo()['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
+		$this->entries = [];
+
+		$sent = $this->service->verzend($id, 'afdelingsmanager-wmo-15');
+
+		$this->assertCount(1, $this->entries);
+		$this->assertSame(
+			[
+				'caseId' => 'zaak-2026-wmo-1',
+				'kind' => 'beschikking-verzonden',
+				'message' => 'Beschikking verzonden',
+				'fields' => [
+					'channel' => 'digital-post',
+					'sentOn' => $sent['announcementDate'],
+					'decisionType' => 'toekenning',
+					'reference' => (string)($sent['reference'] ?? ''),
+					'beschikkingId' => $id,
+				],
+				'visibility' => 'public',
+			],
+			$this->entries[0]
+		);
+		$this->assertSame(['notificationChannel', 'messageId', 'sentAt'], array_keys($sent['dispatch']));
+		$this->assertCount(1, $this->objects->searchObjectsBySlug('dossiq', 'bezwaarTrigger', ['decisionId' => $id]));
+
+		$transitions = array_column($this->objects->searchObjectsBySlug('dossiq', 'stateMachineLog', ['decisionId' => $id]), 'overgang');
+		$last = end($transitions);
+		$this->assertSame(['signed', 'sent', 'afdelingsmanager-wmo-15', 'employee', 'manual'], [$last['van'], $last['to'], $last['actor'], $last['actorType'], $last['trigger']]);
+	}//end testTheSentLineTriggerAndTransitionCarryTheseFields()
+
+	/**
+	 * The not-sent line carries the reason, the channels tried and the reference,
+	 * and the no-address refusal its sentence and status.
+	 *
+	 * @return void
+	 */
+	public function testTheNotSentLineAndTheNoAddressRefusal(): void {
+		$id = $this->composeWmo(['type' => 'burger', 'name' => 'M. Jansen'])['id'];
+		$this->service->akkoord($id, 'afdelingsmanager-wmo-15');
+		$this->sign(id: $id);
+		$this->entries = [];
+		$decision = $this->service->find($id);
+
+		try {
+			$this->service->verzend($id, 'afdelingsmanager-wmo-15');
+			$this->fail('verzend() must refuse');
+		} catch (RefusedException $e) {
+			$this->assertSame(
+				'This case has no address for the requester, so the beschikking was not sent. Add an address, then send it again.',
+				$e->getSentence()
+			);
+			$this->assertSame(RefusedException::STATUS_UNPROCESSABLE, $e->getStatus());
+		}
+
+		$this->assertCount(1, $this->entries);
+		$fields = $this->entries[0]['fields'];
+		$this->assertSame(['reasonCode', 'reason', 'channelsTried', 'reference', 'beschikkingId'], array_keys($fields));
+		$this->assertSame('no-channel', $fields['reasonCode']);
+		$this->assertIsString($fields['reason']);
+		$this->assertNotSame('', $fields['reason']);
+		$this->assertIsInt($fields['channelsTried']);
+		$this->assertSame((string)($decision['reference'] ?? ''), $fields['reference']);
+		$this->assertSame($id, $fields['beschikkingId']);
+		$this->assertSame('zaak-2026-wmo-1', $this->entries[0]['caseId']);
+	}//end testTheNotSentLineAndTheNoAddressRefusal()
+	/**
+	 * A successor takes the addressee, rationale and decision the handler wrote,
+	 * and the refusals carry their sentences and statuses.
+	 *
+	 * @return void
+	 */
+	public function testASuccessorTakesTheWrittenFieldsAndTheRefusalsTheirSentences(): void {
+		$original = $this->composeWmo();
+		try {
+			$this->service->issueSuccessor($original['id'], 'toekenning');
+			self::fail('An unknown kind must be refused.');
+		} catch (RefusedException $refusal) {
+			self::assertSame('A correction is either a wijzigingsbeschikking or an intrekkingsbeschikking.', $refusal->getSentence());
+			self::assertSame(RefusedException::STATUS_UNPROCESSABLE, $refusal->getStatus());
+		}
+
+		try {
+			$this->service->issueSuccessor($original['id'], 'amendment');
+			self::fail('A draft must be refused.');
+		} catch (RefusedException $refusal) {
+			self::assertSame('This beschikking has not been signed yet. Change the draft instead of issuing a correction.', $refusal->getSentence());
+		}
+
+		$this->objects->store['beschikking'][$original['id']]['currentStatus'] = 'sent';
+		$addressee = ['type' => 'burger', 'bsn' => '987654321', 'name' => 'P. de Vries', 'messageBoxConfirmed' => true];
+		$successor = $this->service->issueSuccessor(
+			$original['id'],
+			'amendment',
+			['addressee' => $addressee, 'rationale' => 'Herzien na bezwaar.', 'decision' => 'Gedeeltelijk toegekend.'],
+			'tpl-wmo-v1'
+		);
+
+		self::assertSame('amendment', $successor['decisionType']);
+		self::assertSame($original['id'], $successor['supersedes']);
+		self::assertSame($addressee, $successor['addressee']);
+		self::assertSame('Herzien na bezwaar.', $successor['rationale']);
+		self::assertSame(['Gedeeltelijk toegekend.'], $successor['decision']);
+		self::assertSame($original['caseId'], $successor['caseId']);
+	}//end testASuccessorTakesTheWrittenFieldsAndTheRefusalsTheirSentences()
+
+	/**
+	 * A successor is written from the original's template unless the handler
+	 * names another, and from the default template when the original names none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testASuccessorIsWrittenFromTheOriginalsTemplate(): void {
+		$original = $this->composeWmo();
+		$this->objects->store['beschikking'][$original['id']]['currentStatus'] = 'sent';
+		$successor = $this->service->issueSuccessor($original['id'], 'amendment');
+		self::assertSame(expected: 'tpl-wmo-v1', actual: $successor['templateId'], message: 'The original\'s template.');
+
+		$this->objects->store['beschikking'][$successor['id']]['currentStatus'] = 'sent';
+		$named = $this->service->issueSuccessor($successor['id'], 'withdrawal', [], 'tpl-other');
+		self::assertSame(expected: 'tpl-other', actual: $named['templateId'], message: 'The template the handler named.');
+
+		$second = $this->composeWmo();
+		$this->objects->store['beschikking'][$second['id']]['currentStatus'] = 'sent';
+		$this->objects->store['beschikking'][$second['id']]['templateId'] = '  ';
+		$fallback = $this->service->issueSuccessor($second['id'], 'withdrawal', ['decision' => ['text' => 'Ingetrokken.']]);
+		self::assertSame(expected: 'tpl-default', actual: $fallback['templateId'], message: 'No template on the original: compose chooses.');
+		self::assertSame(expected: ['text' => 'Ingetrokken.'], actual: $fallback['decision']);
+		self::assertNull(actual: $fallback['rationale'] ?? null, message: 'A rationale the handler did not write is not carried.');
+	}//end testASuccessorIsWrittenFromTheOriginalsTemplate()
 }//end class

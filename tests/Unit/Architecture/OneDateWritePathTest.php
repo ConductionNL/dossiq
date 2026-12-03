@@ -71,9 +71,9 @@ class OneDateWritePathTest extends TestCase {
 	private const RETIRED_NORMALISERS = [
 		'Service/Doorlooptijd/CaseEnricher.php' => 'normaliseDate',
 		'Controller/PayoutCallbackController.php' => 'parseDate',
-		'Service/WOODeadlineService.php' => 'parseIsoDate',
+		'Service/DisclosureDeadlineService.php' => 'parseIsoDate',
 		'Service/WorkQueueService.php' => 'parseDateOnly',
-		'Service/TermijnTimerService.php' => 'dateOrNull',
+		'Service/TermTimerService.php' => 'dateOrNull',
 		'Service/ProcessMiningService.php' => 'parseDate',
 		'Service/ProcessMining/DwellTimeAnalyzer.php' => 'parseDate',
 		'Service/ProcessMining/ThroughputTrendCalculator.php' => 'parseDate',
@@ -110,11 +110,13 @@ class OneDateWritePathTest extends TestCase {
 		],
 		'AdviceController' => [
 			'Controller/AdviceController.php',
+			// The advice writes moved here in method-decomposition 8dp.
+			'Controller/Support/AdviceWrites.php',
 			'Service/AdviceService.php',
 		],
 		'WOOAssessmentController' => [
 			'Controller/WOOAssessmentController.php',
-			'Service/WOODeadlineService.php',
+			'Service/DisclosureDeadlineService.php',
 		],
 		'ContactMomentController' => [
 			'Controller/ContactMomentController.php',
@@ -124,12 +126,14 @@ class OneDateWritePathTest extends TestCase {
 			// The timestamps moved here in method-decomposition slice 8a.
 			'Service/Kcc/ContactMomentPayload.php',
 		],
-		'DwangsomController' => [
-			'Controller/DwangsomController.php',
+		'AccruingAmountController' => [
+			'Controller/AccruingAmountController.php',
 			'Service/Money/AccruingAmountSettler.php',
 		],
 		'PayoutCallbackController' => [
 			'Controller/PayoutCallbackController.php',
+			// The payment date parse moved here in method-decomposition slice 8.
+			'Controller/PayoutCallbackFields.php',
 			'Service/Money/PayoutService.php',
 		],
 	];
@@ -146,11 +150,9 @@ class OneDateWritePathTest extends TestCase {
 	private const PARSER_ALLOWLIST = [
 		'Repair/ArmTermijnEngineTimers.php::dateOrNull' => 'one-shot repair step arming engine timers; it reads stored values rather'
 			. ' than writing a case date, and it retires with the repair step itself',
-		'Service/Beschikking/OpenRegisterArchivalAdapter.php::computeDestructionDate' => 'archival retention arithmetic, not a case'
+		'Service/DecisionDocument/OpenRegisterArchivalAdapter.php::computeDestructionDate' => 'archival retention arithmetic, not a case'
 			. ' date write; belongs to the archival capability and its own change',
-		'Service/Bezwaar/BeroepService.php::shiftDate' => 'beroep term arithmetic on an already normalised value; moves with'
-			. ' openspec/changes/terms-on-the-engine-calendar',
-		'Service/CaseLifecycleService.php::requireLaterDate' => 'a comparison guard, not a writer: it refuses an earlier date and stores nothing itself',
+		'Service/Lifecycle/ExtensionEndDate.php::requireLaterDate' => 'a comparison guard, not a writer: it refuses an earlier date and stores nothing itself',
 		'Portal/CaseSteps.php::asDate' => 'a read for display: it cuts a stored moment down to the day a resident'
 			. ' reads beside a step, writes nothing and resolves no zone (gmdate on a stored ATOM value). The folding'
 			. ' it belongs to is deliberately dependency-free so the rule can be asserted without a store, which is'
@@ -169,6 +171,23 @@ class OneDateWritePathTest extends TestCase {
 	 */
 	private const ZONE_LITERAL_EXEMPT = [
 		'Service/TenantConfigurationService.php',
+	];
+
+	/**
+	 * Files allowed to resolve an ADMINISTERED zone by its identifier, each
+	 * with the reason and the change that retires it.
+	 *
+	 * Only the `new DateTimeZone(...)` check is lifted: an IANA literal stays
+	 * forbidden in these files. An empty reason fails, because the entry IS
+	 * the debt record.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ZONE_RESOLUTION_ALLOWLIST = [
+		'Service/Term/CalendarDay.php' => 'reads the zone the engine calendar itself reports (getTimezone() on the'
+			. ' calendar a term was asked on, which an administrator set), to name the day the engine meant (#7276);'
+			. ' it names no zone and falls back to the asker\'s. Moves into CaseDateNormaliser once WorkingDayRoll'
+			. ' and TermEndRoll take the normaliser by injection',
 	];
 
 	/**
@@ -258,7 +277,7 @@ class OneDateWritePathTest extends TestCase {
 	 * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
 	 */
 	public function testEveryAllowlistEntryCarriesAReason(): void {
-		foreach (self::PARSER_ALLOWLIST as $key => $reason) {
+		foreach ([...self::PARSER_ALLOWLIST, ...self::ZONE_RESOLUTION_ALLOWLIST] as $key => $reason) {
 			self::assertNotSame(expected: '', actual: trim($reason), message: 'Allowlist entry ' . $key . ' needs a reason.');
 			[$file] = explode('::', $key);
 			self::assertFileExists(
@@ -284,7 +303,9 @@ class OneDateWritePathTest extends TestCase {
 				continue;
 			}
 
-			if (preg_match_all('/new\s+\\\\?DateTimeZone\s*\(/i', $source, $matches) > 0) {
+			if (array_key_exists($relative, self::ZONE_RESOLUTION_ALLOWLIST) === false
+				&& preg_match_all('/new\s+\\\\?DateTimeZone\s*\(/i', $source, $matches) > 0
+			) {
 				$violations[] = $relative . ' constructs a DateTimeZone';
 			}
 

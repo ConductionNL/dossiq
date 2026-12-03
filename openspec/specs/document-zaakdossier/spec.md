@@ -24,7 +24,7 @@ document can be linked to multiple cases while its file lives in one case's fold
 
 #### Scenario: REQ-ZAK-001a Upload creates informatieobject and zaakinformatieobject
 - **GIVEN** zaak `vergunning-2026-0042` exists in register `Vergunningen`
-- **WHEN** a user uploads `aanvraagformulier.pdf` into the case through the Files tab or through `ZaakdossierService.uploadDocument()`
+- **WHEN** a user uploads `aanvraagformulier.pdf` into the case through the Files tab or through `CaseDocumentsService.uploadDocument()`
 - **THEN** the file MUST be stored at `Open Registers/Vergunningen Register/{caseUuid}/aanvraagformulier.pdf`, attached to the case object
 - **AND** an `informatieobject` register object MUST exist with `titel`, `bestandsnaam`,
   `formaat`, `auteur`, `creatiedatum`, `bronorganisatie`, `taal` (`nld`) and `fileId` populated
@@ -43,7 +43,7 @@ document can be linked to multiple cases while its file lives in one case's fold
 
 ### Requirement: REQ-ZAK-002 Informatieobjecten MUST follow the ZGW status lifecycle concept → definitief → gearchiveerd
 
-The `status` field MUST enforce a one-way, forward-only lifecycle. `ZaakdossierService.transitionStatus()`
+The `status` field MUST enforce a one-way, forward-only lifecycle. `CaseDocumentsService.transitionStatus()`
 MUST validate each transition and:
 - Set `vergrendeldOp` to the current timestamp when status transitions to `definitief`
 - Block `CreateFileHandler.saveFile()` upsert (new version upload) when status = `definitief`
@@ -53,13 +53,13 @@ MUST validate each transition and:
 #### Scenario: REQ-ZAK-002a Transition concept → definitief locks the file
 
 - **GIVEN** informatieobject `besluit.pdf` with `status` = `concept`
-- **WHEN** `ZaakdossierService.transitionStatus(id, 'definitief')` is called
+- **WHEN** `CaseDocumentsService.transitionStatus(id, 'definitief')` is called
 - **THEN** `status` MUST change to `definitief`
 - **AND** `vergrendeldOp` MUST be set to the current datetime
 - **AND** a subsequent upload of a new version MUST return HTTP 409 with message
   "Definitieve documenten kunnen niet worden gewijzigd"
 
-@e2e exclude Status-lifecycle enforcement and the HTTP 409 on re-upload are server contracts asserted in tests/Unit/Service/ZaakdossierServiceTest and in the Newman collection; the UI has no control that can attempt a blocked version upload.
+@e2e exclude Status-lifecycle enforcement and the HTTP 409 on re-upload are server contracts asserted in tests/Unit/Service/CaseDocumentsServiceTest and in the Newman collection; the UI has no control that can attempt a blocked version upload.
 
 #### Scenario: REQ-ZAK-002b Reverse transition definitief → concept is rejected
 
@@ -78,7 +78,7 @@ MUST validate each transition and:
 - **THEN** the deletion MUST be rejected with HTTP 409 Conflict
 - **AND** the informatieobject record MUST remain intact
 
-@e2e exclude HTTP 409 from `DeleteFileHandler` for definitief documents is a backend guard asserted in tests/Unit/Service/ZaakdossierServiceTest + Newman; the guard must hold regardless of whether the UI renders a delete affordance.
+@e2e exclude HTTP 409 from `DeleteFileHandler` for definitief documents is a backend guard asserted in tests/Unit/Service/CaseDocumentsServiceTest + Newman; the guard must hold regardless of whether the UI renders a delete affordance.
 
 #### Scenario: REQ-ZAK-002d Transition definitief → gearchiveerd is permitted
 
@@ -87,7 +87,7 @@ MUST validate each transition and:
 - **THEN** the status MUST update to `gearchiveerd`
 - **AND** the transition MUST be recorded in the OpenRegister audit trail
 
-@e2e exclude Archival transition is driven by a background/archival process, not a UI control, and the audit-trail write is an OpenRegister side effect; asserted in tests/Unit/Service/ZaakdossierServiceTest.
+@e2e exclude Archival transition is driven by a background/archival process, not a UI control, and the audit-trail write is an OpenRegister side effect; asserted in tests/Unit/Service/CaseDocumentsServiceTest.
 
 ---
 
@@ -136,13 +136,13 @@ and download operation. Guards MUST be checked at the service layer, not only in
 - **THEN** the informatieobject MUST receive `vertrouwelijkheidaanduiding` = `intern`
 - **AND** the user MAY override to a more restrictive level but NOT to a less restrictive one
 
-@e2e exclude Default-classification inheritance from informatieobjecttype and the one-way override rule are resolved server-side on create; asserted in tests/Unit/Service/ZaakdossierServiceTest + Newman.
+@e2e exclude Default-classification inheritance from informatieobjecttype and the one-way override rule are resolved server-side on create; asserted in tests/Unit/Service/CaseDocumentsServiceTest + Newman.
 
 ---
 
 ### Requirement: REQ-ZAK-004 The zaakdossier view MUST render documents grouped by informatieobjecttype
 
-> Retired from the case page on 2026-09-13 (Ruben): the Files tab holds the case folder as a files browser on the Files app's primitives, and the dossier list, its upload dialog and their e2e suite left the page with it. The informatieobject API, the register and `ZaakdossierController` stay. Since `documents-live-on-the-case` the documents ARE the files in that browser: each row is a document, its Document properties action edits the record, and a document joined from another case renders as a linked row. The grouped dossier view described below is no longer rendered anywhere; the scenarios are kept as the record of it and the Files tab answers to `case-dashboard-view` and `document-projection` instead.
+> Retired from the case page on 2026-09-13 (Ruben): the Files tab holds the case folder as a files browser on the Files app's primitives, and the dossier list, its upload dialog and their e2e suite left the page with it. The informatieobject API, the register and `CaseDocumentsController` stay. Since `documents-live-on-the-case` the documents ARE the files in that browser: each row is a document, its Document properties action edits the record, and a document joined from another case renders as a linked row. The grouped dossier view described below is no longer rendered anywhere; the scenarios are kept as the record of it and the Files tab answers to `case-dashboard-view` and `document-projection` instead.
 
 `DossierTab.vue` MUST render the complete dossier for a zaak, grouping documents in collapsible
 sections per `informatieobjecttype` via `DossierGroup.vue`. `DocumentRow.vue` MUST display
@@ -179,7 +179,7 @@ Since `documents-live-on-the-case` a drop in the Files tab stores the file at on
 derived defaults of `document-projection` REQ-DPR-001; the metadata dialog is the Document
 properties action on the row, where `informatieobjecttype` and `vertrouwelijkheidaanduiding` MUST
 be present before the record can leave `concept`. The dialog MUST still be the surface that sets
-both, and `ZaakdossierService.uploadDocument()` MUST still require both when called with a
+both, and `CaseDocumentsService.uploadDocument()` MUST still require both when called with a
 metadata payload.
 
 #### Scenario: REQ-ZAK-005a Drag-drop triggers metadata dialog before upload
@@ -244,7 +244,7 @@ metadata search MUST be supported via `FileSearchController`.
 - **AND** the document MUST become full-text searchable once extraction completes
 - **AND** the upload response MUST not wait for extraction to finish
 
-@e2e exclude Asynchronous job scheduling (`FileTextExtractionJob`) completes outside the request the browser observes; asserted in tests/Unit/Service/ZaakdossierServiceTest and by the background-job unit tests.
+@e2e exclude Asynchronous job scheduling (`FileTextExtractionJob`) completes outside the request the browser observes; asserted in tests/Unit/Service/CaseDocumentsServiceTest and by the background-job unit tests.
 
 #### Scenario: REQ-ZAK-007b Dossier search returns only matching documents
 
@@ -288,7 +288,7 @@ informatieobjecttype sub-folders plus a `manifest.csv` with columns:
 
 - **GIVEN** the user selects 5 concept documents and clicks "Markeer als definitief"
 - **WHEN** `POST /api/informatieobjecten/bulk/status` is called with all 5 IDs and `definitief`
-- **THEN** `ZaakdossierService.bulkTransitionStatus()` MUST return a per-ID success/failure list
+- **THEN** `CaseDocumentsService.bulkTransitionStatus()` MUST return a per-ID success/failure list
 - **AND** the UI MUST display which transitions succeeded and which failed with reasons
 
 ---
@@ -460,7 +460,7 @@ Files tab offers on every file row (`src/modals/DocumentMetadataDialog.vue`,
 opened by the `rowActions` of the CaseDetail Files tab in `src/manifest.json`).
 The dialog SHALL trim each keyword, drop empty and duplicate entries, cut each
 to 64 characters and send plain strings, whether the person typed the keyword
-or picked it. The metadata endpoint (`ZaakdossierController`, the `keywords`
+or picked it. The metadata endpoint (`CaseDocumentsController`, the `keywords`
 parameter) SHALL store the list on the record and SHALL leave it untouched when
 the request carries no `keywords`. A document written before the property
 existed SHALL read as carrying no keywords, never as an error
@@ -472,7 +472,7 @@ offers no keyword filter. The helpers that did both (`collectKeywords()`,
 retired on 2026-09-13.
 
 #### Scenario: A handler tags a document from its row
-@e2e exclude no e2e drives the Document properties dialog yet; the write is covered by tests/Unit/Service/Zaakdossier/InformatieobjectMetadataWriteTest.php
+@e2e exclude no e2e drives the Document properties dialog yet; the write is covered by tests/Unit/Service/CaseDocuments/InformatieobjectMetadataWriteTest.php
 
 - **GIVEN** a case with a file in its Files tab
 - **WHEN** the handler opens Document properties on that row, types `bouwtekening` and ` bezwaar ` and saves
@@ -603,3 +603,137 @@ absent scanner SHALL read as not scanned.
 - **GIVEN** `files_antivirus` is not installed
 - **WHEN** you open a document's properties
 - **THEN** Scan SHALL read not scanned
+
+### Requirement: REQ-ZAK-011 The case page MUST list the dossier in a Documents tab
+
+You see the documents of the case without leaving it. The `case-panels`
+tabs widget on `CaseDetail` SHALL carry a tab Documents that renders widget
+`case-documents` over the `zaakinformatieobject` rows of the case
+(`case = @objectId`), newest registration first, with the columns Title,
+Type, Status, Direction, Date and Author read from the linked
+`informatieobject`. The tab SHALL sit before Files. The tab SHALL take a
+dropped file through the metadata dialog and write an `informatieobject` and
+a `zaakinformatieobject` for the case. Each row SHALL offer a Versions action
+that opens the version history panel. The tab SHALL show the empty state
+"No documents yet" when the case has no rows. The Files tab SHALL stay for
+loose files.
+
+#### Scenario: Documents visible on the case
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** a case with two linked informatieobjecten of different types
+- **WHEN** you open the case page and pick the Documents tab
+- **THEN** the list SHALL show both rows with title, type, status, direction, date and author
+- **AND** the tab SHALL be reachable by its id `case-documents`
+
+#### Scenario: A case without documents says so
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** a case with no zaakinformatieobject rows
+- **WHEN** you open the Documents tab
+- **THEN** the list SHALL show the empty state and the upload button
+
+#### Scenario: Drop a file onto the tab
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** an open case on the Documents tab
+- **WHEN** you drop a PDF, pick a type and confirm the metadata dialog
+- **THEN** a new row SHALL appear with the file's title and the chosen type
+- **AND** the saved zaakinformatieobject SHALL reference the case you were on
+
+#### Scenario: Versions on a row
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** a document with two file versions on the case
+- **WHEN** you open Versions on its row
+- **THEN** the panel SHALL list both versions with a download action
+- **AND** restore SHALL be disabled when the document status is final
+
+### Requirement: REQ-ZAK-012 An informatieobject MUST carry keywords you can filter on
+
+You tag a document and find it again. `informatieobject` SHALL carry
+`keywords`, an array of strings of at most 64 characters each, optional,
+facetable, edited through a tags widget in the metadata dialog and the data
+form. The English property name is fixed by decisions D13; the Dutch label
+Trefwoorden lives in `nl.json` only. The Documents tab SHALL offer a keyword
+filter that narrows the list to rows whose linked `informatieobject` carries
+the chosen keyword.
+
+#### Scenario: Tag a document on upload
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** an open case on the Documents tab
+- **WHEN** you upload a file and add the keywords bezwaar and bouwtekening
+- **THEN** the saved informatieobject SHALL carry both keywords
+- **AND** the row SHALL show them as chips
+
+#### Scenario: Filter the list on a keyword
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** a case with one document tagged bezwaar and one without keywords
+- **WHEN** you pick the keyword filter bezwaar
+- **THEN** the list SHALL show only the tagged document
+- **AND** clearing the filter SHALL show both
+
+#### Scenario: The keyword property is English
+@e2e exclude Schema property naming is checked by a PHPUnit test over the register JSON, not by a browser.
+
+- **GIVEN** the imported `informatieobject` schema
+- **WHEN** you read its properties
+- **THEN** it SHALL carry `keywords` and SHALL NOT carry `trefwoorden`
+
+### Requirement: REQ-ZAK-013 An informatieobject MUST carry a direction
+
+You see whether a document came in, went out or stayed internal.
+`informatieobject` SHALL carry `direction`, an enum of `incoming`,
+`outgoing` and `internal`, optional, default `internal`, facetable, offered
+in the metadata dialog beside the type. The Documents tab SHALL render it as
+a column.
+
+#### Scenario: Direction chosen on upload
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** an open case on the Documents tab
+- **WHEN** you upload a file and pick the direction Incoming
+- **THEN** the row SHALL show Incoming in the Direction column
+
+#### Scenario: Direction defaults to internal
+@e2e exclude The default of a schema property is asserted by a PHPUnit test over the register JSON.
+
+- **GIVEN** an informatieobject saved without a direction
+- **WHEN** you read it back
+- **THEN** its direction SHALL be `internal`
+
+### Requirement: The case files list shows the document columns of the board (REQ-ZAK-COL-01)
+
+The Files tab on a case SHALL offer, next to the name, the columns board DqCaseDocuments names: document type, direction (incoming or outgoing), sender or recipient, and the review verdict. Document type, direction and sender or recipient SHALL sit in the Columns chooser: on by default on a case type that reviews its documents (board DqCaseDocuments draws Document, Type, Richting, Auteur, Beoordeling there, with scan result and visibility off), off until the handler turns them on elsewhere. The review verdict SHALL show only on a case type that reviews its documents. Values that are not on the file node SHALL come from the case's dossier listing, fetched once per folder, and an empty value SHALL show an empty cell.
+
+#### Scenario: A received letter shows its sender and type
+
+- **GIVEN** a case with a scanned letter whose listing says type "Aanvraag", direction incoming, sender "J. de Vries"
+- **WHEN** the handler opens the Files tab and turns on Document type, Direction and Sender or recipient in the Columns chooser
+- **THEN** the row SHALL show "Aanvraag", "Inkomend" and "J. de Vries" in their columns
+- @e2e tests/e2e/case-files-columns.spec.ts
+
+#### Scenario: One listing request per folder
+
+- **GIVEN** a case folder with 40 files
+- **WHEN** the Files tab renders
+- **THEN** dossiq SHALL fetch the dossier listing for those files in one request
+- @e2e exclude one request per folder is the `rowDataUrl` contract of nextcloud-vue CnFilesTab, tested there; dossiq's half (the declared url and the type catalogue read once) is asserted in vitest and PHPUnit
+
+### Requirement: The Viewer loads with an object's page, not with every page
+
+A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surfaces page SHALL dispatch it beside the Files app's additional-scripts event, so the Viewer reaches the page once the bundle opens an object's page. A file opened before the Viewer has loaded SHALL open through the library's fallback (in-page preview, a new tab or the Files app).
+
+#### Scenario: A list page carries no viewer scripts
+- **GIVEN** the Cases list
+- **WHEN** it loads
+- **THEN** the page SHALL NOT carry the viewer, text viewer or PDF viewer scripts
+
+#### Scenario: A case page gets the Viewer
+- **GIVEN** a case's page with a files tab
+- **WHEN** the bundle has fetched the files surfaces
+- **THEN** the Viewer's scripts SHALL be on the page and a PDF SHALL open in the Viewer
+
+@e2e exclude The dispatch is asserted in tests/Unit/Controller/Support/SurfaceLoadEventsTest.php; the late Viewer was checked on the sandbox reference stack.

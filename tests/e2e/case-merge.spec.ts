@@ -67,14 +67,22 @@ test.describe('Merge two cases into one', () => {
 		await seed('decided', { besluitDocument: `${RUN_PREFIX}-besluit` })
 
 		// A party on each half, so the merge has something to move and the
-		// survivor's own rows can be shown to be left alone.
+		// survivor's own rows can be shown to be left alone. The role schema
+		// requires a participant and a role type, so the first role type this
+		// instance declares is borrowed.
+		const roleType = (await listObjects(api, 'roleType'))[0]
+		expect(roleType, 'the instance must declare at least one role type').toBeTruthy()
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager duplicaat`,
 			case: cases.duplicate,
+			roleType: objectId(roleType),
+			participant: `${RUN_PREFIX}-duplicaat`,
 		})
 		await createObject(api, token, 'role', {
 			name: `${RUN_PREFIX} Aanvrager overlevende`,
 			case: cases.survivor,
+			roleType: objectId(roleType),
+			participant: `${RUN_PREFIX}-overlevende`,
 		})
 
 		await api.dispose()
@@ -113,25 +121,29 @@ test.describe('Merge two cases into one', () => {
 		})
 
 		await clickHeaderAction(page, 'cn-action-case-merge')
-		await expect(page.getByTestId('case-merge-dialog')).toBeVisible({
-			timeout: 30_000,
-		})
+		const dialog = page.getByTestId('cn-action-dialog')
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
 
 		// The survivor is searched for and picked. Nothing is preselected, so a
 		// confirm without a pick is refused by the button itself.
-		await expect(page.getByTestId('case-merge-confirm')).toBeDisabled()
-		await page
-			.getByTestId('case-merge-search')
+		await expect(dialog.getByTestId('cn-action-dialog-confirm')).toBeDisabled()
+		await dialog
+			.getByTestId('cn-action-dialog-field-into')
 			.locator('input')
+			.first()
 			.fill(`${RUN_PREFIX} Merge survivor`)
 		await page
-			.getByTestId(`case-merge-option-${cases.survivor}`)
+			.getByRole('option')
+			.filter({ hasText: `${RUN_PREFIX} Merge survivor` })
+			.first()
 			.click({ timeout: 30_000 })
-		await page
-			.getByTestId('case-merge-reason')
+		// The reason is the dialog's only text area.
+		await dialog
 			.locator('textarea')
+			.first()
 			.fill('Dezelfde aanvraag, twee keer ingediend.')
-		await page.getByTestId('case-merge-confirm').click()
+		await dialog.getByTestId('cn-action-dialog-confirm').click()
+		await expect(dialog.getByTestId('cn-action-dialog-done')).toBeVisible({ timeout: 30_000 })
 
 		const api = await playwright.request.newContext({ baseURL })
 

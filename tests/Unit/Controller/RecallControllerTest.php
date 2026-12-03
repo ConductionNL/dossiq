@@ -28,13 +28,14 @@ use OCA\Dossiq\Review\ReviewConfiguration;
 use OCA\Dossiq\Review\ReviewDepth;
 use OCA\Dossiq\Review\StoppingRuleMet;
 use OCA\Dossiq\Review\StoppingRules;
+use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\RecallEstimator;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -49,18 +50,20 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\RecallController
  * @uses \OCA\Dossiq\Review\RecallSamples
+ * @uses \OCA\Dossiq\Review\RecallSampleStore
  * @uses \OCA\Dossiq\Review\StoppingRules
  * @uses \OCA\Dossiq\Review\StoppingRuleMet
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\ReviewBatches
+ * @uses \OCA\Dossiq\Review\ReviewBatchStore
  * @uses \OCA\Dossiq\Review\ReviewConfiguration
  * @uses \OCA\Dossiq\Review\ReviewDepth
  * @uses \OCA\Dossiq\Review\RecallEstimator
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 class RecallControllerTest extends TestCase {
 
@@ -123,8 +126,17 @@ class RecallControllerTest extends TestCase {
 		$userManager->method('userExists')->willReturn(true);
 
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
-		$caseDocuments = new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
-		$rules = new StoppingRules(settingsService: $settings, reviews: $reviews, logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $logger
+		);
+		$rules = new StoppingRules(
+			settingsService: $settings,
+			reviews: $reviews,
+			logger: $logger,
+			writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+		);
 		$batches = new ReviewBatches(
 			settingsService: $settings,
 			reviews: $reviews,

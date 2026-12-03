@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/seeded-case-types-start-their-terms/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Exception\NoTermijnDefinitieException;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\Term\TermResolution;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -37,6 +37,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Service\Term\TermResolution
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses \OCA\Dossiq\Service\Term\TermAsk
+ * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
+ * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 
@@ -62,13 +66,13 @@ class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 	 * @return DeadlineCaseCreatedListener The listener.
 	 */
 	private function listener(array $rows): DeadlineCaseCreatedListener {
-		$terms = $this->createMock(TermijnService::class);
+		$terms = $this->createMock(originalClassName: TermService::class);
 		$terms->method('definitionsFor')->willReturn($rows);
 		$terms->method('createTermijnInstance')->willReturnCallback(
 			function (string $caseId, string $caseType, ?DateTimeImmutable $start = null, ?array $resolution = null): array {
 				$this->statutoryResolutions[] = $resolution;
 				if ($resolution === null) {
-					throw new NoTermijnDefinitieException(message: 'none');
+					throw new NoTermDefinitionException(message: 'none');
 				}
 
 				return ['id' => 't1'];

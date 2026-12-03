@@ -178,6 +178,10 @@ may be performed. While an approval is outstanding, those acts SHALL be
 refused with a 4xx carrying `{message, error}` naming the approval, and the
 case SHALL show what it is waiting for and on whom. dossiq SHALL read the
 outcome from decidiq and SHALL NOT compute an approval outcome of its own.
+Each gate SHALL name the decidiq governance body whose domain decides the
+approval, and dossiq SHALL send that body with the request; a gate that
+names none SHALL be refused when asked for, with the missing body named
+(decision 30 Nov 2026).
 
 #### Scenario: the case waits for the signatures
 @e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
@@ -200,6 +204,14 @@ outcome from decidiq and SHALL NOT compute an approval outcome of its own.
 - **GIVEN** an approval decidiq reports as granted
 - **WHEN** a handler sends the besluit
 - **THEN** it SHALL be sent
+
+#### Scenario: a gate that names no governance body is refused
+@e2e tests/e2e/decision-outcomes-on-the-case.spec.ts
+
+- **GIVEN** a case type whose approval gate names no governance body
+- **WHEN** a handler asks for the approval
+- **THEN** it SHALL be refused with a 422
+- **AND** the refusal SHALL name the missing governance body
 
 #### Scenario: an unreadable outcome blocks rather than passes
 

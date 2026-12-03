@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/termijnbewaking-op-engine-timers/tasks.md
+ * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
  */
 
 declare(strict_types=1);
@@ -170,6 +170,20 @@ class AdviceTimerListenerTest extends TestCase {
 			event: new ObjectCreatedEvent($this->entity(data: ['status' => 'requested', 'deadline' => '2026-10-20'], schema: '7'))
 		);
 	}//end testAnotherSchemaIsLeftAlone()
+
+	/**
+	 * Another schema's object is turned away before it is serialised.
+	 *
+	 * @return void
+	 */
+	public function testAnotherSchemaIsNotSerialised(): void {
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity->method('getSchema')->willReturn('7');
+		$entity->expects($this->never())->method('jsonSerialize');
+		$this->timer->expects($this->never())->method('sync');
+
+		$this->listener()->handle(event: new ObjectCreatedEvent($entity));
+	}//end testAnotherSchemaIsNotSerialised()
 
 	/**
 	 * A request saved with a deadline already past is expired now.

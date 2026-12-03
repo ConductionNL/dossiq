@@ -168,6 +168,11 @@ class RealSchemaValidator {
 			}
 		}
 
+		// OpenRegister stores a translatable text as a language map ({"nl": ..., "en": ...}) as well.
+		if (($property['translatable'] ?? false) === true && ($out['type'] ?? null) === 'string') {
+			$out['type'] = ['string', 'object'];
+		}
+
 		if (isset($property['items']) === true && is_array($property['items']) === true) {
 			$out['items'] = $this->property(property: $property['items']);
 		}
@@ -175,7 +180,12 @@ class RealSchemaValidator {
 		if (isset($property['properties']) === true && is_array($property['properties']) === true) {
 			$out['properties'] = [];
 			foreach ($property['properties'] as $name => $nested) {
-				$out['properties'][$name] = $this->property(property: (array)$nested);
+				// A property that declares no type (a string or a language map) accepts anything: {} in JSON, not [].
+				$nestedSchema = $this->property(property: (array)$nested);
+				$out['properties'][$name] = $nestedSchema;
+				if ($nestedSchema === []) {
+					$out['properties'][$name] = new \stdClass();
+				}
 			}
 		}
 

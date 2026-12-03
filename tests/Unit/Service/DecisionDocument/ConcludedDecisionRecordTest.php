@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
-use OCA\Dossiq\Service\Bezwaar\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException;
+use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
+use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
 use OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
- * @uses   \OCA\Dossiq\Service\Bezwaar\BezwaarEntryNotWrittenException
+ * @uses   \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
  */
 class ConcludedDecisionRecordTest extends TestCase {
 
@@ -134,7 +134,7 @@ class ConcludedDecisionRecordTest extends TestCase {
 	 */
 	public function testAnEntryThatIsNotWrittenIsLogged(): void {
 		$this->bac->method('recordCouncilDeviation')->willThrowException(
-			new BezwaarEntryNotWrittenException(action: 'deviation', objectUuid: 'advice-1', entry: ['a' => 1], reason: 'refused')
+			new ObjectionEntryNotWrittenException(action: 'deviation', objectUuid: 'advice-1', entry: ['a' => 1], reason: 'refused')
 		);
 		$this->logger->expects(self::once())->method('error');
 

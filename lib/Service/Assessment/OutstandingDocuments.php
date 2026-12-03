@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,28 +29,29 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Assessment;
 
+use OCA\Dossiq\Kernel\Contracts\OutstandingDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 
 /**
  * Names the documents of a case that still wait for an assessment.
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
  */
-class OutstandingDocuments {
+class OutstandingDocuments implements OutstandingDocumentsInterface {
 	use SearchesObjects;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param WOODocumentAssessmentService $assessments Knows which documents have no assessment yet.
+	 * @param DisclosureDocumentAssessmentService $assessments Knows which documents have no assessment yet.
 	 * @param DocumentRecordStore          $records     Reads a document record of the case file.
 	 * @param SettingsService              $settings    The register and the schema of documents filed before the case file.
 	 */
 	public function __construct(
-		private readonly WOODocumentAssessmentService $assessments,
+		private readonly DisclosureDocumentAssessmentService $assessments,
 		private readonly DocumentRecordStore $records,
 		private readonly SettingsService $settings,
 	) {
@@ -63,7 +64,7 @@ class OutstandingDocuments {
 	 *
 	 * @return array{count: int, documents: array<int, array{id: string, title: string}>}
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
 	public function forCase(string $caseId): array {
 		$outstanding = $this->assessments->getOutstanding(caseId: $caseId);
@@ -94,7 +95,7 @@ class OutstandingDocuments {
 	 *
 	 * @return string The title, the file name when there is no title, or ''.
 	 *
-	 * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
+	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
 	public function titleOf(string $documentId): string {
 		$row = $this->records->findRecord(recordId: $documentId);

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-term-engine/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -15,8 +15,8 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -24,8 +24,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Repair\ReconcileCaseDeadlinesWithTerms
- * @uses   \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses   \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses   \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  */
 class ReconcileCaseDeadlinesWithTermsTest extends TestCase {
@@ -120,7 +120,7 @@ class ReconcileCaseDeadlinesWithTermsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-term-engine/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
 	 */
 	public function testWithoutOpenRegisterTheStepSkips(): void {
 		$settings = $this->createMock(SettingsService::class);
@@ -147,7 +147,7 @@ class ReconcileCaseDeadlinesWithTermsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-term-engine/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
 	 */
 	public function testAnUnreadableTermListSkipsWithAWarning(): void {
 		$broken = new class extends FakeTermijnStore {

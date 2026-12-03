@@ -30,11 +30,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\CaseToolsInterface;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -46,9 +49,12 @@ use RuntimeException;
  *
  * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
-class CaseTools {
+class CaseTools implements CaseToolsInterface {
 
 	use ToolEnvelopes;
+	use ReadsLooseValues {
+		blankAsNull as private orNull;
+	}
 
 	/**
 	 * Constructor.
@@ -140,13 +146,37 @@ class CaseTools {
 			return $this->error(code: 'transition_required', message: 'Name the transition to make.');
 		}
 
+		return $this->transitioned(
+			user: $user,
+			move: ['caseId' => $caseId, 'transitionId' => $transitionId, 'comment' => $comment, 'resultTypeId' => $resultTypeId]
+		);
+	}//end transitionCase()
+
+	/**
+	 * Make the transition as the user, translating a blocked or refused move into an error envelope.
+	 *
+	 * The move runs as the user who confirmed it, with their rights, and is
+	 * recorded as made through the assistant (REQ-CRS-24).
+	 *
+	 * @param IUser                 $user The user the move is made as.
+	 * @param array<string, string> $move The `caseId`, `transitionId`, `comment` and `resultTypeId` as the tool received them.
+	 *
+	 * @return array<string, mixed> The engine's answer, or an error envelope.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 */
+	private function transitioned(IUser $user, array $move): array {
 		try {
-			return $this->transitions->execute(
-				caseId: $caseId,
-				transitionId: $transitionId,
-				comment: $this->orNull(value: $comment),
+			$ask = new TransitionAsk(
+				caseId: $move['caseId'],
+				transitionId: $move['transitionId'],
 				userId: $user->getUID(),
-				resultTypeId: $this->orNull(value: $resultTypeId),
+				resultTypeId: $this->orNull(value: $move['resultTypeId']),
+			);
+
+			return $this->transitions->executeAsked(
+				ask: $ask->withVia(via: TransitionAsk::VIA_ASSISTANT),
+				comment: $this->orNull(value: $move['comment']),
 			);
 		} catch (GuardFailedException $e) {
 			return [
@@ -157,7 +187,7 @@ class CaseTools {
 		} catch (RefusedException | RuntimeException $e) {
 			return $this->refusal(e: $e);
 		}
-	}//end transitionCase()
+	}//end transitioned()
 
 	/**
 	 * Hand a case to another handler.
@@ -236,7 +266,21 @@ class CaseTools {
 			return $this->error(code: 'task_not_found', message: 'That task could not be found on a case.');
 		}
 
-		$user = $this->mutator(caseId: $caseId);
+		return $this->completeAsMutator(task: $task, outcome: $outcome);
+	}//end completeTask()
+
+	/**
+	 * Complete a task on a case as the caller, when they may change the case.
+	 *
+	 * @param array<string, mixed> $task    The task, on the case its `objectUuid` names.
+	 * @param string               $outcome The outcome to complete with, `done` when blank.
+	 *
+	 * @return array<string, mixed> The completed task, or an error envelope.
+	 *
+	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 */
+	private function completeAsMutator(array $task, string $outcome): array {
+		$user = $this->mutator(caseId: (string)($task['objectUuid'] ?? ''));
 		if (is_array($user) === true) {
 			return $user;
 		}
@@ -246,31 +290,11 @@ class CaseTools {
 		}
 
 		try {
-			return $this->tasks->complete(
-				taskId: (string)$task['id'],
-				data: [],
-				outcome: $outcome,
-				actor: $user->getUID(),
-			);
+			return $this->tasks->complete(taskId: (string)$task['id'], data: [], outcome: $outcome, actor: $user->getUID());
 		} catch (RuntimeException $e) {
 			return $this->refusal(e: $e);
 		}
-	}//end completeTask()
-
-	/**
-	 * An optional tool argument as the service expects it: null when empty.
-	 *
-	 * @param string $value The argument.
-	 *
-	 * @return string|null
-	 */
-	private function orNull(string $value): ?string {
-		if (trim($value) === '') {
-			return null;
-		}
-
-		return $value;
-	}//end orNull()
+	}//end completeAsMutator()
 
 	/**
 	 * The signed-in user when they may change the case, otherwise the refusal.

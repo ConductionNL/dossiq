@@ -1,0 +1,32 @@
+{
+  "_note": "complaints-are-a-case-type 4.2 (board DqComplaints 'Wat nu? Stap 3: hoorgesprek': Hoorgesprek gepland, Leg het verslag van het hoorgesprek vast). A session is a record of its own, so nothing on the case said a hearing was planned or its minutes recorded and the case's checklist could not tick either. CaseSessionMarks writes both when a session is planned (SessionService::schedule) and when its minutes are recorded (SessionService::addMinutes). case 1.69.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.69.0",
+        "properties": {
+          "sessionPlannedFor": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session planned for",
+            "description": "When the case's last planned session takes place. Written when a session is planned.",
+            "facetable": false,
+            "visible": false
+          },
+          "sessionMinutesAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session minutes recorded",
+            "description": "When the minutes of the case's last session were recorded. Written when the minutes are recorded.",
+            "facetable": false,
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

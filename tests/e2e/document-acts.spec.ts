@@ -20,8 +20,7 @@
  * registry orphan check is a comparison of two source files and is a unit
  * test. All three are excluded by name in the spec.
  *
- * ⚠️ NOT RUN LOCALLY. There is no Playwright run on this box and no instance
- * to run against, so this is written and tagged, not executed.
+ * Run live on Nextcloud 34 with OpenRegister main and ci-seed.sh: 4/4.
  */
 
 import { expect, test } from '@playwright/test'
@@ -31,11 +30,26 @@ import {
 	ensureCaseType,
 	getRequestToken,
 	objectId,
+	REGISTER,
 	RUN_PREFIX,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
 
 const CASE_TITLE = `${RUN_PREFIX} Documentacties`
+const FILE_NAME = `${RUN_PREFIX}-act.pdf`
+
+/**
+ * The case's own folder on OpenRegister's files API, which the Files tab
+ * reads and writes as the signed-in person (CnFilesBrowser,
+ * openRegisterSource.js). Same seam as case-documents-on-the-case.spec.ts.
+ *
+ * @param caseId The case uuid.
+ * @param suffix The endpoint under the object, such as `/folder/upload`.
+ * @return The url.
+ */
+function folderUrl(caseId: string, suffix: string): string {
+	return `/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}${suffix}`
+}
 
 test.describe('document acts reach a surface', () => {
 	test.setTimeout(300_000)
@@ -54,26 +68,31 @@ test.describe('document acts reach a surface', () => {
 		})
 		caseId = objectId(created)
 		trackCreatedObject('case', caseId)
+
+		// Put one file on the case, so the row tests have a row to act on.
+		// The folder exists only once something asks for the object's files
+		// (the Files tab does on render), so ask first, then drop the file
+		// the way the tab's upload does.
+		const headers = { requesttoken: token, 'OCS-APIRequest': 'true' }
+		const folder = await request.get(folderUrl(caseId, '/files'), { headers })
+		expect(folder.ok(), `the case folder, got ${folder.status()}`).toBeTruthy()
+		const upload = await request.post(folderUrl(caseId, '/folder/upload'), {
+			headers,
+			multipart: {
+				path: '',
+				'files[]': {
+					name: FILE_NAME,
+					mimeType: 'application/pdf',
+					buffer: Buffer.from('%PDF-1.4\n% document acts\n%%EOF\n'),
+				},
+			},
+		})
+		expect(upload.ok(), `the file upload, got ${upload.status()}`).toBeTruthy()
 	})
 
 	test.afterAll(async ({ request }) => {
 		await cleanupRunObjects(request, await getRequestToken(request))
 	})
-
-	// 🔴 THE TWO ROW TESTS BELOW HAVE NO FILE TO CLICK ON YET.
-	//
-	// `beforeAll` creates the CASE and nothing puts a document in its
-	// folder, so `cn-files-browser-row` matches nothing and both row tests
-	// fail on their first assertion. `helpers/fixtures.ts` carries no
-	// upload helper to seed one with; adding one means a multipart POST to
-	// /api/cases/{caseId}/dossier, and it is written by whoever first has a
-	// Playwright run to check it against. This is recorded here rather than
-	// left to be discovered, because four tests in a file read as four
-	// covered scenarios to anyone counting.
-	//
-	// The three LOCATORS are fixed and verified against the pinned library
-	// source. The missing seed is the remaining reason this file has never
-	// been green.
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#versions-opens-on-the-file-the-row-named
 	test('Versions opens on the file the row named', async ({ page }) => {
@@ -119,8 +138,11 @@ test.describe('document acts reach a surface', () => {
 		// A file with no informatieobject record yet REFUSES rather than
 		// reporting that it changed nothing, and either sentence is a real
 		// outcome. What must never appear is a success over an empty act.
+		// The dialog's result line and the toast both say it; either will do.
 		await expect(
-			page.getByText(/document\(s\) updated|No document record was found/),
+			page
+				.getByText(/document\(s\) updated|No document record was found/)
+				.first(),
 		).toBeVisible({ timeout: 30_000 })
 	})
 

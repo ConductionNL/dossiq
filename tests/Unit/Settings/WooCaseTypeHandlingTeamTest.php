@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/resident-start-points-have-a-page/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+ * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
  */
 
 declare(strict_types=1);

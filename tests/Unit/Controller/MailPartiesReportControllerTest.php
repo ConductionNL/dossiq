@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-review-reports/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
+ * @spec openspec/specs/woo-review-reports/spec.md#requirement-the-collection-reported-by-sender-recipient-and-domain-req-wrr-004
  */
 
 declare(strict_types=1);
@@ -25,9 +25,10 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MailPartiesReportController;
 use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\Zaakdossier\MailPartiesReport;
-use OCA\Dossiq\Woo\WooReportSwitches;
+use OCA\Dossiq\Service\CaseDocuments\MailPartiesReport;
+use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\MailPartiesReportController
- * @uses   \OCA\Dossiq\Woo\WooReportSwitches
+ * @uses   \OCA\Dossiq\Disclosure\DisclosureReportSwitches
  */
 class MailPartiesReportControllerTest extends TestCase {
 
@@ -101,7 +102,7 @@ class MailPartiesReportControllerTest extends TestCase {
 
 		return new MailPartiesReportController(
 			request: $request,
-			switches: new WooReportSwitches(appConfig: $appConfig, groupManager: $this->createMock(IGroupManager::class)),
+			switches: new DisclosureReportSwitches(appConfig: $appConfig, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
 			accessGuard: $guard,
 			partiesReport: $this->report,
 			userSession: $session,
@@ -129,7 +130,7 @@ class MailPartiesReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPartiesRefusesWithoutCaseAccess(): void {
-		$this->stored[WooReportSwitches::PARTIES] = 'true';
+		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
 		$this->readableCases = [];
 		$this->report->expects(self::never())->method('forCase');
 
@@ -146,7 +147,7 @@ class MailPartiesReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPartiesAnswersTheReportAndItsCsv(): void {
-		$this->stored[WooReportSwitches::PARTIES] = 'true';
+		$this->stored[DisclosureReportSwitches::PARTIES] = 'true';
 		$report = ['mails' => 1, 'unreadable' => 0, 'senders' => [['address' => 'a@b.nl', 'count' => 1]], 'recipients' => [], 'domains' => []];
 		$this->report->method('forCase')->with('case-x')->willReturn($report);
 		$this->report->method('toCsv')->with($report)->willReturn("kind,party,count\n");
@@ -159,4 +160,14 @@ class MailPartiesReportControllerTest extends TestCase {
 		self::assertInstanceOf(DataDownloadResponse::class, $csv);
 		self::assertSame("kind,party,count\n", $csv->render());
 	}//end testPartiesAnswersTheReportAndItsCsv()
+
+	/**
+	 * The CSV is a plain link on the page, which carries no CSRF token.
+	 *
+	 * @return void
+	 */
+	public function testTheCsvLinkNeedsNoCsrfToken(): void {
+		$attributes = (new \ReflectionMethod(MailPartiesReportController::class, 'show'))->getAttributes(NoCSRFRequired::class);
+		self::assertCount(expectedCount: 1, haystack: $attributes, message: 'a download link answers 412 when show() asks for a CSRF token');
+	}//end testTheCsvLinkNeedsNoCsrfToken()
 }//end class

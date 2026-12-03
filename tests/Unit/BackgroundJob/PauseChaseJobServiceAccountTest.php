@@ -7,7 +7,7 @@
  * OpenRegister refused every write as Anonymous. The letter went out, the
  * count of reminders sent was never stored, and the next run chased again.
  * These tests drive the REAL job, the REAL PauseChaseService and the REAL
- * TermijnService and TermInstanceStore into an object service that refuses
+ * TermService and TermInstanceStore into an object service that refuses
  * an anonymous write the way OpenRegister's PermissionHandler does, and
  * records who wrote what.
  *
@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 
+use OCA\Dossiq\Service\Pause\PauseChaseSources;
 use DateTimeImmutable;
 use OCA\Dossiq\BackgroundJob\PauseChaseJob;
 use OCA\Dossiq\Notification\Notifier;
@@ -37,8 +38,8 @@ use OCA\Dossiq\Service\Pause\PauseReason;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
@@ -59,6 +60,9 @@ use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
 use Stringable;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The reminder job's writes run as the configured account, or not at all.
@@ -66,14 +70,16 @@ use Stringable;
  * @covers \OCA\Dossiq\BackgroundJob\PauseChaseJob
  * @covers \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @covers \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
+ * @covers \OCA\Dossiq\Service\Pause\PauseChaseSources
  * @uses \OCA\Dossiq\Service\Pause\PauseChaseService
- * @uses \OCA\Dossiq\Service\TermijnService
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses \OCA\Dossiq\Service\Pause\ChaseSchedule
  * @uses \OCA\Dossiq\Service\Pause\PauseReason
+ * @uses \OCA\Dossiq\Service\Pause\PauseStep
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  */
@@ -310,7 +316,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willReturnCallback(
 			function (): array {
 				$this->sent++;
@@ -328,10 +334,12 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 		$aanvullingen->method('openFor')->willReturn(['recipient' => 'aanvrager@example.org']);
 
 		$chases = new PauseChaseService(
-			termService: new TermijnService(settingsService: $settings, logger: new NullLogger()),
-			reasons: $reasons,
-			schedule: new ChaseSchedule(calendar: new WorkingDayCalculator(), dates: $this->caseDates()),
-			notifications: $notifications,
+			termService: new TermService(settingsService: $settings, logger: new NullLogger()),
+			chase: new PauseChaseSources(
+				reasons: $reasons,
+				schedule: new ChaseSchedule(calendar: new WorkingDayCalculator(), dates: $this->caseDates()),
+				notifications: $notifications,
+			),
 			timeline: $this->createMock(CaseTimeline::class),
 			settings: $settings,
 			logger: new NullLogger(),
@@ -503,7 +511,9 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			 *
 			 * @return array<string, mixed>|null
 			 */
-			public function find(string $id, int|string $register = '', int|string $schema = ''): ?array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options?->register ?? '';
+				$schema = $options?->schema ?? '';
 				return $this->test->row(id: $id);
 			}
 
@@ -517,7 +527,10 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, int|string $register = '', int|string $schema = '', ?string $uuid = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register ?? '';
+				$schema = $options->target->schema ?? '';
+				$uuid = $options->uuid;
 				return $this->test->write(schema: (string)$schema, object: $object);
 			}
 
@@ -530,8 +543,10 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function patchObject(string $objectId, array $data, mixed ...$rest): array {
-				return $this->test->write(schema: (string)($rest['schema'] ?? ''), object: array_merge(['id' => $objectId], $data));
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true, mixed ...$rest): array {
+				$objectId = $patch->objectId;
+				$data = $patch->data;
+				return $this->test->write(schema: (string)($patch->target->schema ?? ''), object: array_merge(['id' => $objectId], $data));
 			}
 		};
 	}//end objectService()
@@ -585,7 +600,7 @@ class PauseChaseJobServiceAccountTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function reason(): array {
-		return PauseReason::normalise(
+		return (new PauseReason())->normalise(
 			row: [
 				'key' => 'aanvulling-aanvrager',
 				'name' => 'Aanvulling gevraagd',

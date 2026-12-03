@@ -31,105 +31,68 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\AppInfo\Application;
-use OCA\Dossiq\Controller\Support\TranslatesRefusals;
-use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\CaseTypeResolver;
-use OCA\Dossiq\Service\Email\IntakeLog;
-use OCA\Dossiq\Service\Email\IntakePolicy;
-use OCA\Dossiq\Service\Intake\AdmissibilityJudgement;
-use OCA\Dossiq\Service\Intake\AssigneeNarrowing;
-use OCA\Dossiq\Service\Intake\CaseClassification;
-use OCA\Dossiq\Service\Intake\ClassificationSchemes;
-use OCA\Dossiq\Service\Intake\DuplicatePolicy;
-use OCA\Dossiq\Service\Intake\IntakeFanOut;
-use OCA\Dossiq\Service\Intake\IntakeRequirements;
-use OCA\Dossiq\Service\Intake\TriageSleep;
-use OCA\Dossiq\Service\Routing\RefusalOutcome;
+use OCA\Dossiq\Controller\Support\CaseHandlerGate;
+use OCA\Dossiq\Controller\Support\CaseIntakeActs;
+use OCA\Dossiq\Controller\Support\IntakeDeclarationView;
+use OCA\Dossiq\Controller\Support\IntakeRoleGate;
+use OCA\Dossiq\Controller\Support\TriageItemActs;
+use OCA\Dossiq\Controller\Support\TriageQueueView;
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The intake declaration, and the three acts an intake worker performs on it.
  *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) — one surface over six
- *  declarations and three acts; each collaborator is injected so a test can
- *  replace exactly one.
+ * The declaration is IntakeDeclarationView, the queue TriageQueueView, the
+ * acts CaseIntakeActs and TriageItemActs, and the admission CaseHandlerGate and
+ * IntakeRoleGate; each is injected, so a test can still replace exactly one.
  *
- * @SuppressWarnings(PHPMD.ExcessiveParameterList) — same reason: resolving the
- *  collaborators inside the methods would make them untestable in exchange for a
- *  shorter signature.
- *
- * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/specs/semantic-case-intake/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 class IntakeTriageController extends Controller {
-
-	use TranslatesRefusals;
-
-	/**
-	 * How many triage items one page of the queue holds.
-	 */
-	private const PAGE_SIZE = 100;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest              $request          Inbound request.
-	 * @param CaseTypeResolver      $caseTypeResolver The effective case type.
-	 * @param IntakeRequirements    $requirements     What must be answered, and when.
-	 * @param CaseClassification    $classification   The facets and the access rule.
-	 * @param ClassificationSchemes $schemes          The schemes this instance knows.
-	 * @param AssigneeNarrowing     $narrowing        Who may hold the case.
-	 * @param DuplicatePolicy       $duplicates       What this case type does about a case that already exists.
-	 * @param RefusalOutcome        $refusal          Refusal as an outcome of routing.
-	 * @param AdmissibilityJudgement $admissibility   The ontvankelijkheid verdict at intake.
-	 * @param TriageSleep           $sleep            The triage sleep.
-	 * @param IntakeFanOut          $fanOut           One submission, several cases.
-	 * @param IntakeLog             $log              The triage queue.
-	 * @param IntakePolicy          $policy           Who may run intake.
-	 * @param CaseAccessGuard       $caseAccessGuard  Per-case authorization.
-	 * @param IUserSession          $userSession      The caller.
-	 * @param LoggerInterface       $logger           Logger.
+	 * @param IRequest              $request      Inbound request.
+	 * @param IUserSession          $userSession  The caller.
+	 * @param IntakeRoleGate        $roleGate     Who may run intake, and who the caller is.
+	 * @param CaseHandlerGate       $handlerGate  The caller who may change a case, or the refusal.
+	 * @param IntakeDeclarationView $declarations What a case type declares for intake.
+	 * @param TriageQueueView       $queueView    One page of the triage queue.
+	 * @param CaseIntakeActs        $caseActs     Refuse a case, and judge its admissibility.
+	 * @param TriageItemActs        $itemActs     Sleep a triage item, and fan a submission out.
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseTypeResolver $caseTypeResolver,
-		private readonly IntakeRequirements $requirements,
-		private readonly CaseClassification $classification,
-		private readonly ClassificationSchemes $schemes,
-		private readonly AssigneeNarrowing $narrowing,
-		private readonly DuplicatePolicy $duplicates,
-		private readonly RefusalOutcome $refusal,
-		private readonly AdmissibilityJudgement $admissibility,
-		private readonly TriageSleep $sleep,
-		private readonly IntakeFanOut $fanOut,
-		private readonly IntakeLog $log,
-		private readonly IntakePolicy $policy,
-		private readonly CaseAccessGuard $caseAccessGuard,
 		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		private readonly IntakeRoleGate $roleGate,
+		private readonly CaseHandlerGate $handlerGate,
+		private readonly IntakeDeclarationView $declarations,
+		private readonly TriageQueueView $queueView,
+		private readonly CaseIntakeActs $caseActs,
+		private readonly TriageItemActs $itemActs,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -150,8 +113,9 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @return JSONResponse The declaration, or 401 without a session.
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/semantic-case-intake/spec.md
-	 * @spec openspec/changes/duplicate-warning-at-intake/specs/friendly-case-create-form/spec.md
+	 * @spec openspec/specs/semantic-case-intake/spec.md
+	 * @spec openspec/specs/friendly-case-create-form/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function requirements(string $caseTypeId): JSONResponse {
@@ -160,27 +124,12 @@ class IntakeTriageController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$caseType = $this->caseTypeResolver->effectiveCaseType(caseTypeId: $caseTypeId);
-		if ($caseType === []) {
+		$declaration = $this->declarations->declarationOf(caseTypeId: $caseTypeId, user: $user);
+		if ($declaration === null) {
 			return new JSONResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$classification = $this->classification->declarationFor(caseType: $caseType);
-
-		return new JSONResponse(
-			[
-				'caseType' => $caseTypeId,
-				'intakeRequirements' => $this->requirements->declarationFor(caseType: $caseType),
-				'classification' => $classification,
-				'classificationValues' => $this->schemes->valuesOf(scheme: $classification['scheme']),
-				'schemeResolves' => $this->schemes->resolves(scheme: $classification['scheme']),
-				'assigneeNarrowing' => $this->narrowing->declarationFor(caseType: $caseType),
-				'narrowsNothing' => $this->narrowing->narrowsNothing(caseType: $caseType),
-				'refusalDestination' => $this->refusal->destinationFor(caseType: $caseType),
-				'canRefuse' => $this->refusal->canRefuse(caseType: $caseType),
-				'duplicatePolicy' => $this->duplicates->declarationFor(caseType: $caseType, user: $user),
-			]
-		);
+		return new JSONResponse($declaration);
 	}//end requirements()
 
 	/**
@@ -191,40 +140,17 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @return JSONResponse The refusal record, or the refusal of the refusal.
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function refuse(string $caseId, string $reason = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		$user = $this->handlerGate->handlerOf(caseId: $caseId);
+		if ($user instanceof JSONResponse) {
+			return $user;
 		}
 
-		$forbidden = $this->refuseUnauthorized(caseId: $caseId, user: $user);
-		if ($forbidden !== null) {
-			return $forbidden;
-		}
-
-		try {
-			$record = $this->refusal->refuse(
-				caseId: $caseId,
-				reason: $reason,
-				refusedBy: $user->getUID()
-			);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'refuse case ' . $caseId, e: $e);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: refusing case ' . $caseId . ' failed: ' . $e->getMessage()
-			);
-
-			return new JSONResponse(
-				['message' => 'The case was not refused.', 'error' => 'refusal-failed'],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}//end try
-
-		return new JSONResponse($record);
+		return $this->caseActs->refuseCase(caseId: $caseId, reason: $reason, user: $user);
 	}//end refuse()
 
 	/**
@@ -242,73 +168,44 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @return JSONResponse What was recorded, or the refusal.
 	 *
-	 * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function judgeAdmissibility(string $caseId, string $verdict = '', string $reason = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
+		$user = $this->handlerGate->handlerOf(caseId: $caseId);
+		if ($user instanceof JSONResponse) {
+			return $user;
 		}
 
-		$forbidden = $this->refuseUnauthorized(caseId: $caseId, user: $user);
-		if ($forbidden !== null) {
-			return $forbidden;
-		}
-
-		try {
-			$recorded = $this->admissibility->judge(
-				caseId: $caseId,
-				verdict: $verdict,
-				reason: $reason,
-				judgedBy: $user->getUID(),
-			);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'judge admissibility of case ' . $caseId, e: $e);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: judging admissibility of case ' . $caseId . ' failed: ' . $e->getMessage()
-			);
-
-			return new JSONResponse(
-				['message' => 'The verdict was not recorded.', 'error' => 'admissibility-failed'],
-				Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}//end try
-
-		return new JSONResponse($recorded);
+		return $this->caseActs->recordAdmissibility(caseId: $caseId, judgement: ['verdict' => $verdict, 'reason' => $reason, 'user' => $user]);
 	}//end judgeAdmissibility()
 
 	/**
-	 * The triage queue, with its sleeping items taken out.
+	 * The triage queue, with its sleeping items taken out and each item's likely case suggested.
+	 *
+	 * Every item names the channel it came in on (`email` for the mailbox).
+	 * `channels` counts the channels within the asked lens before the channel
+	 * narrows, so the channel facet keeps offering the others while one is
+	 * chosen.
+	 *
+	 * @param string $suggestion `IS NOT NULL` for the items that look like a case, `IS NULL` for the rest, empty for all.
+	 * @param string $channel    One channel, a comma list, or empty or `all` for every channel.
 	 *
 	 * @return JSONResponse The items a handler should see.
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
-	public function queue(): JSONResponse {
+	public function queue(string $suggestion = '', string $channel = ''): JSONResponse {
 		$refusal = $this->requireIntakeRole();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$items = [];
-		foreach (TriageSleep::SLEEPABLE_OUTCOMES as $outcome) {
-			$items = array_merge(
-				$items,
-				$this->log->search(filters: ['outcome' => $outcome, '_limit' => self::PAGE_SIZE])
-			);
-		}
-
-		$awake = $this->sleep->awake(queue: $items);
-
-		return new JSONResponse(
-			[
-				'results' => $awake,
-				'sleeping' => (count($items) - count($awake)),
-			]
-		);
+		return new JSONResponse($this->queueView->page(suggestion: $suggestion, channel: $channel));
 	}//end queue()
 
 	/**
@@ -320,7 +217,8 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @return JSONResponse The sleep record, or the refusal.
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function sleepItem(string $entryId, string $until = '', string $reason = ''): JSONResponse {
@@ -329,18 +227,7 @@ class IntakeTriageController extends Controller {
 			return $refusal;
 		}
 
-		try {
-			$record = $this->sleep->sleep(
-				entryId: $entryId,
-				until: $until,
-				reason: $reason,
-				actorId: $this->callerId()
-			);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'sleep triage item ' . $entryId, e: $e);
-		}
-
-		return new JSONResponse($record);
+		return $this->itemActs->sleepUntil(entryId: $entryId, sleep: ['until' => $until, 'reason' => $reason], actorId: $this->callerId());
 	}//end sleepItem()
 
 	/**
@@ -352,7 +239,8 @@ class IntakeTriageController extends Controller {
 	 *
 	 * @return JSONResponse What was created, and what was not.
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+	 * @spec openspec/specs/kcc-routing/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function fanOut(
@@ -365,39 +253,8 @@ class IntakeTriageController extends Controller {
 			return $refusal;
 		}
 
-		try {
-			$result = $this->fanOut->submit(
-				formCaseTypeId: $caseTypeId,
-				submission: $submission,
-				submissionId: $submissionId
-			);
-		} catch (RefusedException $e) {
-			return $this->refused(op: 'fan out submission ' . $submissionId, e: $e);
-		}
-
-		return new JSONResponse($result);
+		return $this->itemActs->submitFanOut(caseTypeId: $caseTypeId, form: ['submission' => $submission, 'submissionId' => $submissionId]);
 	}//end fanOut()
-
-	/**
-	 * Refuse a caller who may not mutate this case.
-	 *
-	 * @param string $caseId The case.
-	 * @param IUser  $user   The caller.
-	 *
-	 * @return JSONResponse|null A refusal, or null when the caller may proceed.
-	 */
-	private function refuseUnauthorized(string $caseId, IUser $user): ?JSONResponse {
-		try {
-			$this->caseAccessGuard->assertCaseMutationAccess(caseId: $caseId, user: $user);
-		} catch (OCSForbiddenException $e) {
-			return new JSONResponse(
-				['message' => 'You may not refuse this case.', 'error' => 'not-authorized'],
-				Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-	}//end refuseUnauthorized()
 
 	/**
 	 * Refuse a caller who is not the intake role.
@@ -405,16 +262,7 @@ class IntakeTriageController extends Controller {
 	 * @return JSONResponse|null A refusal, or null when the caller may proceed.
 	 */
 	private function requireIntakeRole(): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->policy->mayRunIntake(userId: $user->getUID()) === false) {
-			return new JSONResponse(['message' => 'Not authorized'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
+		return $this->roleGate->refusal();
 	}//end requireIntakeRole()
 
 	/**
@@ -426,11 +274,6 @@ class IntakeTriageController extends Controller {
 	 * @return string The uid, or '' when there is no session.
 	 */
 	private function callerId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return '';
-		}
-
-		return $user->getUID();
+		return $this->roleGate->callerId();
 	}//end callerId()
 }//end class

@@ -14,7 +14,7 @@
  * accepted by the eye; and a `permission` dropped from a split record reopens
  * an admin page at a second address that nobody thought to check.
  *
- * @spec openspec/changes/case-page-and-list-as-a-place/specs/case-management/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-page-and-list-as-a-place/specs/case-management/spec.md
  */
 
 import fs from 'fs'
@@ -30,7 +30,7 @@ const manifest = JSON.parse(
 const STUB = {}
 
 /** The pages a handler triages from, which are the only ones that split. */
-const TRIAGED_FROM = ['Cases', 'Queue']
+const TRIAGED_FROM = ['Cases']
 
 /**
  * One page of the shipped manifest.
@@ -78,6 +78,27 @@ describe('a case opens as its own page', () => {
 		expect(page('CaseDetail').referencePreview).toBe(true)
 	})
 
+	it('lists sub-cases where the library draws their summary', () => {
+		// nextcloud-vue (reference-preview-from-page) previews the first column
+		// of an object list whose rows open one detail page, unless that column
+		// draws itself with a widget or a formatter. A sub-cases list that
+		// routed per row, or led with a badge, would silently lose its card.
+		const related = (page('CaseDetail').config.widgets || []).find((w) => w.id === 'case-related-panel')
+		const subCases = related.content.sections.find((s) => s.widget && s.widget.id === 'case-sub-cases').widget
+		expect(subCases.type).toBe('object-list')
+		expect(subCases.content.rowRoute).toBe('CaseDetail')
+		expect(subCases.content.rowRouteField).toBeUndefined()
+		const first = subCases.content.columns[0]
+		expect(first.key).toBe('title')
+		expect(first.widget).toBeUndefined()
+		expect(first.formatter).toBeUndefined()
+	})
+
+	it('steps to the next and previous case of the list it was opened from', () => {
+		// nextcloud-vue lists navigation only for a detail page that opts in.
+		expect(page('CaseDetail').listNavigation).toBe(true)
+	})
+
 	it('is still a detail page reached at /cases/:id', () => {
 		// The split route is a SIBLING of the list, `/cases/split/:id`, and
 		// vue-router ranks its static segment above the `:id` of this one. If
@@ -120,5 +141,43 @@ describe('the personal layer', () => {
 		// a product where those terms are the point. A person may still choose
 		// relative for themselves; the app default does not choose it for them.
 		expect(manifest.personalisation.dateDisplay).toBe('absolute')
+	})
+})
+
+describe('the retired workflow board address', () => {
+	it('opens the Cases list in board view', async () => {
+		const { createMemoryHistory, createRouter } = await import('vue-router')
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: routesFromManifest(manifest, STUB),
+		})
+		await router.push('/workflow-board')
+		expect(router.currentRoute.value.name).toBe('Cases')
+		expect(router.currentRoute.value.query).toEqual({ _view: 'board' })
+	})
+
+	it('is no page of its own any more', () => {
+		expect((manifest.pages || []).map((entry) => entry.id)).not.toContain(
+			'WorkflowBoard',
+		)
+	})
+})
+
+describe('the retired case map address', () => {
+	it('opens the Cases list in map view', async () => {
+		const { createMemoryHistory, createRouter } = await import('vue-router')
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: routesFromManifest(manifest, STUB),
+		})
+		await router.push('/map')
+		expect(router.currentRoute.value.name).toBe('Cases')
+		expect(router.currentRoute.value.query).toEqual({ _view: 'map' })
+	})
+
+	it('is no page of its own any more', () => {
+		expect((manifest.pages || []).map((entry) => entry.id)).not.toContain(
+			'CaseMap',
+		)
 	})
 })

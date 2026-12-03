@@ -36,6 +36,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openCasePanel } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -167,15 +168,9 @@ test.describe('A planned follow-up that repeats', () => {
 	 * @param page The Playwright page.
 	 */
 	const relatedSection = async (page: any) => {
-		const strip = page.locator('.cn-tabs-widget')
-		await expect(strip).toBeVisible({ timeout: 30_000 })
-		await strip
-			.getByRole('tab', { name: /^(Related|Gerelateerd)/ })
-			.first()
-			.click()
-		return strip.locator(
-			'.cn-tabs__content > [role="tabpanel"]:not([hidden]) [data-testid="case-section-case-related"]',
-		)
+		// Related is not one of the five tabs on the strip (REQ-CDV-16): it
+		// sits under More, which openCasePanel goes through.
+		return await openCasePanel(page, 'relatedCases')
 	}
 
 	// @e2e openspec/specs/workflow-definition-engine/spec.md#a-yearly-inspection-is-planned-once
@@ -195,9 +190,20 @@ test.describe('A planned follow-up that repeats', () => {
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 		await expect(dialog.getByTestId('case-plan-recurrence')).toBeVisible()
 
-		// Ends appears only once a repeat is chosen: "ends after 3" says
-		// nothing about a case that happens once.
-		await expect(dialog.getByTestId('case-plan-end')).toHaveCount(0)
+		// Ends is offered beside Repeat but cannot be set until a repeat is
+		// chosen: "ends after 3" says nothing about a case that happens once.
+		await expect(dialog.getByTestId('case-plan-end').locator('input').first()).toBeDisabled()
+		// Let the dialog finish opening before it is cancelled. NcModal arms
+		// its focus trap on the fade-in's after-enter; a cancel inside that
+		// window unmounts the mask first and the trap throws "`fallbackFocus`
+		// was specified but was not a node" into the console, an @nextcloud/vue
+		// race no person closing a dialog by hand can hit. Focus inside the
+		// dialog is the sign the trap is armed.
+		await expect
+			.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('.modal-mask'))), {
+				timeout: 10_000,
+			})
+			.toBe(true)
 		await page.getByTestId('case-plan-cancel').click()
 		await expect(dialog).toHaveCount(0, { timeout: 20_000 })
 
@@ -332,7 +338,8 @@ test.describe('A planned follow-up that repeats', () => {
 				urgency: 'medium',
 				intakeChannel: 'website',
 				startDate: new Date().toISOString().slice(0, 10),
-				relatedCases: [cases.occurrences],
+				// One related case: `case.relatedCases` is a single reference.
+				relatedCases: cases.occurrences,
 				handoffSource: `planned-series:${flowId}`,
 			})
 			occurrences.push(objectId(row))
@@ -361,11 +368,11 @@ test.describe('A planned follow-up that repeats', () => {
 
 		// Stop series is offered on the series row, and only on a row that
 		// repeats: a single follow-up has nothing to stop.
-		const stop = page.getByTestId(`case-planned-stop-${flowId}`)
+		const stop = page.getByTestId('cn-related-row-action').filter({ hasText: 'Stop series' })
 		await expect(stop).toBeVisible({ timeout: 30_000 })
 		for (const id of occurrences) {
 			await expect(
-				page.getByTestId(`case-planned-occurrence-${id}`),
+				page.locator(`[data-testid="cn-related-children"] a[href*="${id}"]`),
 			).toBeVisible({ timeout: 30_000 })
 		}
 

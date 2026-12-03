@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\TermijnController;
@@ -46,9 +47,9 @@ use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\WOODeadlineService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
@@ -59,6 +60,8 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A capture-only object store for the write paths that persist a payload.
@@ -73,7 +76,7 @@ interface RoundTripObjectStoreStub {
 	 *
 	 * @return mixed
 	 */
-	public function find(int|string $id, mixed $register = null, mixed $schema = null): mixed;
+	public function find(int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed;
 
 	/**
 	 * Persist an object and hand the payload back to the test.
@@ -85,7 +88,7 @@ interface RoundTripObjectStoreStub {
 	 *
 	 * @return array<string,mixed>
 	 */
-	public function saveObject(array $object, string $register, string $schema, ?string $uuid = null): array;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
 /**
@@ -93,13 +96,15 @@ interface RoundTripObjectStoreStub {
  * @covers \OCA\Dossiq\Service\AdviceService
  * @covers \OCA\Dossiq\Service\ComplaintService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @covers \OCA\Dossiq\Service\WOODeadlineService
+ * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
+ * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
  * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class OneDateWritePathRoundTripTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -188,7 +193,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * A Belgian tenant reads the Belgian offset, and a UTC tenant does not.
 	 *
 	 * The WOO deadline is driven here because it is the shortest path from a
-	 * submitted date to a stored one; `WOODeadlineService::calculate()` adds
+	 * submitted date to a stored one; `DisclosureDeadlineService::calculate()` adds
 	 * 28 days, which lands on a different calendar day under a zone that
 	 * reads the submitted instant as the previous evening.
 	 *
@@ -252,7 +257,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			'klacht ontvangstbevestiging (ComplaintService::addWorkingDays)' => fn (string $v): string =>
 				$this->complaints()->addWorkingDays(startDate: $v, days: 0),
 			'advies deadline (AdviceService::requestAdvice)' => fn (string $v): string => $this->adviceDeadline(submitted: $v),
-			'woo expectedResolution (WOODeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
+			'woo expectedResolution (DisclosureDeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
 			'contactmoment startedAt (Kcc\ContactMomentService::create)' => fn (string $v): string => $this->contactMomentStartDay(submitted: $v),
 		];
 	}//end writePaths()
@@ -266,7 +271,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function termijnVoltooiDatum(string $submitted): string {
 		$captured = null;
-		$term = $this->createMock(originalClassName: TermijnService::class);
+		$term = $this->createMock(originalClassName: TermService::class);
 		$term->method('markTermijnCompleted')->willReturnCallback(
 			function (string $id, ?DateTimeImmutable $voltooiDatum = null, string $link = '') use (&$captured): ?array {
 				$captured = $voltooiDatum;
@@ -304,7 +309,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			}
 		);
 
-		$controller = $this->termijnController(term: $this->createMock(originalClassName: TermijnService::class), extension: $extension);
+		$controller = $this->termijnController(term: $this->createMock(originalClassName: TermService::class), extension: $extension);
 		$response = PhpInputStream::with(
 			(string)json_encode(['rationale' => 'Awb 4:14 lid 1', 'newEinddatum' => $submitted]),
 			static fn () => $controller->verleng('instance-1')
@@ -320,12 +325,12 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	/**
 	 * A TermijnController with a signed-in caller and a body the test controls.
 	 *
-	 * @param TermijnService $term The termijn service.
+	 * @param TermService $term The termijn service.
 	 * @param DeadlineExtensionService $extension The extension service.
 	 *
 	 * @return TermijnController
 	 */
-	private function termijnController(TermijnService $term, DeadlineExtensionService $extension): TermijnController {
+	private function termijnController(TermService $term, DeadlineExtensionService $extension): TermijnController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -356,8 +361,11 @@ class OneDateWritePathRoundTripTest extends TestCase {
 		$store = $this->createMock(originalClassName: RoundTripObjectStoreStub::class);
 		$store->method('find')->willReturn(['id' => 'case-1']);
 		$store->method('saveObject')->willReturnCallback(
-			function (array $object, string $register, string $schema, ?string $uuid = null) use (&$captured): array {
-				if ($schema === 'adviceRequest') {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$captured): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
+				if ($schema === 'adviesAanvraag') {
 					$captured = $object;
 				}
 
@@ -378,7 +386,11 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			settingsService: $settings,
 			userSession: $session,
 			logger: $logger,
-			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			filing: new AdviceRequestFiling(
+				delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+				settingsService: $settings,
+				logger: $logger,
+			),
 			repository: new AdviceRepository(settingsService: $settings, logger: $logger),
 			guard: new AdviceAuthorizationGuard(
 				settingsService: $settings,
@@ -402,7 +414,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end adviceDeadline()
 
 	/**
-	 * Drive WOODeadlineService::calculate() and roll its 28 days back off.
+	 * Drive DisclosureDeadlineService::calculate() and roll its 28 days back off.
 	 *
 	 * @param string $submitted The submitted value.
 	 *
@@ -439,7 +451,10 @@ class OneDateWritePathRoundTripTest extends TestCase {
 		$captured = [];
 		$store = $this->createMock(originalClassName: RoundTripObjectStoreStub::class);
 		$store->method('saveObject')->willReturnCallback(
-			function (array $object, string $register, string $schema, ?string $uuid = null) use (&$captured): array {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$captured): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$captured = $object;
 				return $object;
 			}
@@ -480,14 +495,14 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end complaints()
 
 	/**
-	 * A WOODeadlineService bound to a stated tenant zone.
+	 * A DisclosureDeadlineService bound to a stated tenant zone.
 	 *
 	 * @param string $zone The administered zone.
 	 *
-	 * @return WOODeadlineService
+	 * @return DisclosureDeadlineService
 	 */
-	private function woo(string $zone): WOODeadlineService {
-		return new WOODeadlineService(
+	private function woo(string $zone): DisclosureDeadlineService {
+		return new DisclosureDeadlineService(
 			settingsService: $this->createMock(originalClassName: SettingsService::class),
 			notificationManager: $this->createMock(originalClassName: INotificationManager::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),

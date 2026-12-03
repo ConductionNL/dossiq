@@ -14,15 +14,15 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
+ * @spec openspec/specs/case-record-import/spec.md#requirement-an-imported-records-running-term-is-carried-onto-the-case-req-cri-003
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Service\Term\TermCarryOver;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -32,6 +32,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\Term\TermCarryOver
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Service\Term\CarriedTerm
  */
 class TermCarryOverTest extends TestCase {
 
@@ -40,16 +41,16 @@ class TermCarryOverTest extends TestCase {
 	/**
 	 * The term service double.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The timer service double.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * Fresh doubles per test.
@@ -58,8 +59,8 @@ class TermCarryOverTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermijnService::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 	}//end setUp()
 
 	/**
@@ -204,6 +205,65 @@ class TermCarryOverTest extends TestCase {
 
 		self::assertSame(TermCarryOver::CARRIED, $answer['outcome']);
 	}//end testASuspendedRequestIsPausedAndItsTimerSuspended()
+
+	/**
+	 * A paused source has no end date; its extension still moves the fresh end, so
+	 * the case keeps the extended deadline and its suspended timer runs to it.
+	 *
+	 * @return void
+	 */
+	public function testASuspendedRequestWithoutAnEndKeepsItsExtension(): void {
+		$this->terms->method('instancesForCase')->willReturn($this->freshInstances());
+		$this->terms->method('getTermijnDefinitie')->willReturn(null);
+		$patches = [];
+		$this->terms->method('updateTermijnInstance')->willReturnCallback(
+			function (string $termInstanceId, array $patch) use (&$patches): array {
+				$patches[] = $patch;
+				return array_merge($this->freshInstances()[1], $patch);
+			}
+		);
+		$this->timers->expects(self::once())->method('armBeslistermijn')
+			->with(self::callback(callback: static fn (array $instance): bool => $instance['endDateCurrent'] === '2026-03-23'), [])
+			->willReturn('t3');
+		$this->timers->expects(self::once())->method('suspendBeslistermijn')->willReturn(true);
+
+		$mapped = $this->mapped(open: true, suspended: true, deadline: '', extensions: 1);
+		$answer = $this->term()->carry(caseId: 'case-1', term: $mapped, definitionSlug: 'type-a', extensionDays: 14);
+
+		self::assertSame(expected: TermCarryOver::CARRIED, actual: $answer['outcome']);
+		self::assertSame(
+			expected: '2026-03-23',
+			actual: $patches[0]['endDateCurrent'],
+			message: 'The fresh end 2026-03-09 plus the one carried extension of 14 days.'
+		);
+		self::assertSame(expected: 1, actual: $patches[0]['countExtensions']);
+	}//end testASuspendedRequestWithoutAnEndKeepsItsExtension()
+
+	/**
+	 * An extension the instance already counts does not move its end again.
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionAlreadyCountedDoesNotMoveTheEndTwice(): void {
+		$instances = $this->freshInstances();
+		$instances[1] = array_merge($instances[1], ['countExtensions' => 1, 'endDateCurrent' => '2026-03-23', 'engineTimerId' => '']);
+		$this->terms->method('instancesForCase')->willReturn($instances);
+		$this->terms->method('getTermijnDefinitie')->willReturn(null);
+		$patches = [];
+		$this->terms->method('updateTermijnInstance')->willReturnCallback(
+			function (string $termInstanceId, array $patch) use (&$patches, $instances): array {
+				$patches[] = $patch;
+				return array_merge($instances[1], $patch);
+			}
+		);
+		$this->timers->method('armBeslistermijn')->willReturn('t4');
+		$this->timers->method('suspendBeslistermijn')->willReturn(true);
+
+		$mapped = $this->mapped(open: true, suspended: true, deadline: '', extensions: 1);
+		$this->term()->carry(caseId: 'case-1', term: $mapped, definitionSlug: 'type-a', extensionDays: 14);
+
+		self::assertArrayNotHasKey(key: 'endDateCurrent', array: $patches[0], message: 'The end the instance already has is left as it is.');
+	}//end testAnExtensionAlreadyCountedDoesNotMoveTheEndTwice()
 
 	/**
 	 * A decided request completes the fresh term on its decision date; nothing is armed.

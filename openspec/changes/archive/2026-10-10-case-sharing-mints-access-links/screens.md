@@ -1,4 +1,4 @@
 # Screens
 
-- DqZaakSamenwerken https://identity.conduction.nl/screens/board?id=dossiq/DqZaakSamenwerken
-- DqZaakBetrokkenen https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBetrokkenen
+- DqCaseCollaborate https://identity.conduction.nl/screens/board?id=dossiq/DqCaseCollaborate
+- DqCaseParties https://identity.conduction.nl/screens/board?id=dossiq/DqCaseParties

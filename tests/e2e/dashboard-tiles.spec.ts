@@ -18,7 +18,7 @@
  * language of the e2e instance, so no assertion here turns on English chrome:
  * the only text asserted is text this fixture seeded.
  *
- * WHAT THE SEED HAS TO CONTROL. `deadlines` shows ten rows ordered by deadline
+ * WHAT THE SEED HAS TO CONTROL. `deadlines` (Deadline signals) shows ten rows ordered by deadline
  * ascending, and this spec used to reason about them on the assumption that the
  * demo caseload already carried more than ten overdue cases. It does not.
  * `ci-seed.sh` skips the demo dataset deliberately, so the window held two rows
@@ -79,7 +79,7 @@ const ROW_LIMIT = 10
  *     effective rows are the first `limit` of them.
  *
  * So the footer exists only when the fetch comes back with eleven rows, which
- * needs eleven open cases whose deadline is on or before today plus three days.
+ * needs eleven open cases that are late or in the last quarter of their term.
  * Hiding the control when nothing is hidden is correct, so the fixture is what
  * has to change.
  *
@@ -90,11 +90,13 @@ const ROW_LIMIT = 10
  * failing run's snapshot showed this tile holding TWO rows and the Overdue KPI
  * reading "1 action needed".
  *
- * ⚠️ EVERY FILLER SITS AT THE WINDOW'S FAR EDGE, deadline exactly today+3, and
- * that placement is the point rather than an accident. The tile orders by
- * deadline ascending, so fillers sort AFTER every case this spec names and
- * cannot displace `OVERDUE_CASE` or `SOON_CASE` from the rows that render.
- * Move them earlier and the scenarios above start failing on the fixture.
+ * ⚠️ EVERY FILLER SITS AT THE WINDOW'S FAR EDGE, deadline exactly today+2, the
+ * last day a seven-day term is still in its last quarter (REQ-SIG-004: the
+ * signal starts at start + round(7 x 0.75) = start + 5 days). The tile orders
+ * by deadline ascending, so fillers sort no earlier than every case this spec
+ * names and cannot displace `OVERDUE_CASE`; `SOON_CASE` shares their deadline,
+ * which is why the near-deadline scenario reads the tile's own filter when the
+ * table is full.
  */
 const DEADLINE_FILLERS = 9
 
@@ -238,6 +240,18 @@ function widget(page: Page, id: string): Locator {
  */
 function rows(table: Locator): Locator {
 	return table.locator('[data-testid="cn-object-row"]')
+}
+
+/**
+ * The rows of the My work tile. It is the library `tasks` widget
+ * (CnTasksWidget, manifest type `tasks`), not an object-table, so its rows
+ * are `li.cn-tasks-widget__row` rather than `cn-object-row`.
+ *
+ * @param table The widget locator.
+ * @return The row locator.
+ */
+function taskRows(table: Locator): Locator {
+	return table.locator('.cn-tasks-widget__row')
 }
 
 test.describe('Dashboard tiles', () => {
@@ -439,13 +453,13 @@ test.describe('Dashboard tiles', () => {
 
 		// The fillers that truncate the tile. See `DEADLINE_FILLERS` for why
 		// the footer cannot appear without them, and why the deadline is
-		// exactly today+3 rather than anywhere else inside the window.
+		// exactly today+2 rather than anywhere else inside the window.
 		for (let n = 1; n <= DEADLINE_FILLERS; n++) {
 			await seedCase(api, token, {
 				title: FILLER_CASE(n),
 				caseType: caseTypeId,
 				status: objectId(open),
-				startDate: isoDay(3 - PROCESSING_DAYS),
+				startDate: isoDay(2 - PROCESSING_DAYS),
 			})
 		}
 
@@ -582,13 +596,13 @@ test.describe('Dashboard tiles', () => {
 			await openMyWork(page)
 			const table = widget(page, 'my-work')
 			await expect(table).toBeVisible({ timeout: 30_000 })
-			await expect(rows(table).first()).toBeVisible({ timeout: 30_000 })
+			await expect(taskRows(table).first()).toBeVisible({ timeout: 30_000 })
 
 			// ONCE each. This is the whole point of the merge: the two tiles this
 			// table replaces showed seven of these ten rows twice between them.
 			for (const title of [TASK_SOON, TASK_MID, TASK_LATE]) {
 				await expect(
-					rows(table).filter({ hasText: title }),
+					taskRows(table).filter({ hasText: title }),
 					`${title} on My work`,
 				).toHaveCount(1)
 			}
@@ -599,15 +613,15 @@ test.describe('Dashboard tiles', () => {
 			// that is neither of the three is residue an earlier run left on this
 			// account — a finding, not noise.
 			await expect(
-				rows(table),
+				taskRows(table),
 				'My work holds the three seeded tasks and nothing else',
 			).toHaveCount(3)
 
 			// The task due tomorrow reads its distance, not its date. Which phrase
 			// depends on the clock: the seed is 09:00 UTC tomorrow, so a run late
 			// in the day on a machine ahead of UTC can legitimately read "today".
-			const soon = rows(table).filter({ hasText: TASK_SOON })
-			await expect(soon).toContainText(/1 days remaining|Due today/)
+			const soon = taskRows(table).filter({ hasText: TASK_SOON })
+			await expect(soon).toContainText(/Due tomorrow|Morgen|1 days remaining|Due today/)
 
 			// No uuid anywhere in the row. The tile used to carry a Case
 			// column, and the assertion here was that it named the case rather
@@ -674,17 +688,17 @@ test.describe('Dashboard tiles', () => {
 			await openMyWork(page)
 			const table = widget(page, 'my-work')
 			await expect(table).toBeVisible({ timeout: 30_000 })
-			await rows(table).filter({ hasText: TASK_SOON }).first().click()
+			await taskRows(table).filter({ hasText: TASK_SOON }).first().click()
 			await expect(page).toHaveURL(/\/tasks\/[^/]+$/, { timeout: 15_000 })
 			// The view, by its own root, and then the task it resolved. Both:
 			// the root alone renders for an id that resolves to nothing, and
 			// the title alone cannot say which page is printing it.
 			await expect(
-				page.locator('[data-testid="task-detail-page"]'),
+				page.locator('[data-testid="cn-detail-page"]'),
 				'the row must open the task detail view, not a route that merely matches',
 			).toBeVisible({ timeout: 30_000 })
 			await expect(
-				page.locator('[data-testid="task-detail-title"]'),
+				page.locator('.cn-detail-page__title'),
 				'the task detail page must show the task whose row was clicked',
 			).toHaveText(TASK_SOON, { timeout: 30_000 })
 		})
@@ -731,7 +745,7 @@ test.describe('Dashboard tiles', () => {
 			await expect(rows(table).filter({ hasText: SOON_CASE })).toHaveCount(1)
 		} else {
 			const viaFilter = await listObjects(api, 'case', {
-				'deadline[lte]': isoDay(3),
+				'termSignalFrom[lte]': isoDay(0),
 				isFinalStatus: 'false',
 				_limit: '200',
 			})
@@ -794,8 +808,11 @@ test.describe('Dashboard tiles', () => {
 		).toHaveCount(ROW_LIMIT)
 
 		// CnDataTable renders View all as an anchor with no href, so it carries
-		// no link role; match it by its text in either language.
-		const viewAll = table.getByText(/View all|Alles bekijken/, { exact: true })
+		// no link role; match it by its text in either language. The Deadline
+		// signals tile labels it "All deadlines" (manifest viewAllLabel, pinned
+		// in dashboardWorkTables.spec.js).
+		// The header link and the table footer both carry it; either navigates the same.
+		const viewAll = table.getByText(/^(All deadlines|Alle termijnen|View all|Alles bekijken)$/).first()
 		await expect(viewAll).toBeVisible({ timeout: 15_000 })
 		await viewAll.click()
 
@@ -812,7 +829,10 @@ test.describe('Dashboard tiles', () => {
 		// `dateTokenPattern` is the shared helper for exactly this, adopted
 		// here rather than kept as a local copy, so the two spellings are
 		// spelled out in one place.
-		expect(query.get('deadline[lte]')).toMatch(dateTokenPattern('@today+3d'))
+		// The window is the tile's own: a case in the last quarter of its
+		// term or late (termSignalFrom on or before today, REQ-SIG-004), not
+		// the earlier fixed three-day deadline window.
+		expect(query.get('termSignalFrom[lte]')).toMatch(dateTokenPattern('@today'))
 		expect(query.get('isFinalStatus')).toBe('false')
 
 		// The query arriving is not the same as the LIST honouring it, and it

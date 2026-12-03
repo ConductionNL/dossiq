@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 
+import * as ncVue from '@conduction/nextcloud-vue'
 import {
 	buildManifest,
+	CnDashboardPage,
+	CnIndexPage,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	fieldInspectionIntegration,
 	getSharedRegistry,
@@ -23,10 +27,10 @@ import {
 	translate as t,
 } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { createApp, h, markRaw, watch } from 'vue'
+import { computed, createApp, h, markRaw, shallowRef, watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
-import { registerNavCardGrid } from './components/case/registerNavCardGrid.js'
+import { servedLayoutDetailPage } from './components/case/ServedLayoutDetailPage.js'
 import appIcons from './icons.js'
 import logger from './logger.js'
 import bundledManifest from './manifest.json'
@@ -35,19 +39,28 @@ import menuLayoutSimple from './menu-layout.simple.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
 import { installCaseLiveUpdates } from './services/caseLiveUpdates.js'
-import cellWidgets from './services/cellWidgets.js'
+import { installFilesSurfaces } from './services/filesSurfaces.js'
 import formatters from './services/formatters.js'
 import mapFormatters from './services/mapFormatters.js'
+import { installMyTeamNameSource, installMyTeamSource } from './services/myTeamSource.js'
+import { applyOverrides, editBase, loadPersistedOverrides, persistOverrides } from './services/persistedOverrides.js'
+import { installRelatedLabelPrime } from './services/relatedLabelPrime.js'
 import { useObjectStore } from './store/modules/object.js'
-import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
+import { storesReady } from './store/store.js'
+import { withConfigLabels } from './utils/configLabels.js'
+import { withConfiguredLenses } from './utils/configLenses.js'
+import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
+import { followManifestPages, manifestRouteOptions, permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
 import {
 	buildProfiledManifest,
+	OVERLAY_SETTING,
 	resolveStructureProfile,
 	STRUCTURE_FULL,
 	STRUCTURE_SETTING,
+	withProfileOverlay,
 } from './utils/structureProfile.js'
 import {
 	translateBannerCopy,
@@ -58,8 +71,9 @@ import {
 // Must stay first: sets __webpack_public_path__ before any dynamic import()
 // (map/Leaflet, manifest validator) triggers lazy-chunk loading.
 import './publicPath.js'
-// Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
-import '@conduction/nextcloud-vue/css/index.css'
+// Library CSS is not imported here: the build copies it to css/nextcloud-vue.css
+// and each page that loads the -shared-nc-vue chunk links it, so the browser
+// keeps it parsed between loads instead of the bundle inserting ~1.1 MB of text.
 // Global (unscoped) app styles
 import './assets/app.css'
 
@@ -87,10 +101,6 @@ registerIcons(appIcons)
 // way doriath and hermiq do, before the first page renders.
 registerBuiltinDashboardWidgets()
 
-// The `case-sections` container type, which is what lets the case page's tab
-// strip hold six tabs instead of fourteen. See the module for why it goes in
-// the SHARED catalog and not in `registry.js`.
-registerNavCardGrid()
 try {
 	registerTranslations()
 } catch (e) {
@@ -137,31 +147,23 @@ function tryLoadTranslations() {
 // `register()` throws synchronously in dev, aborting this whole script before
 // the app ever mounts. Unregister the generic entry first so dossiq's mapping
 // always wins regardless of bootstrap order. The mapping mirrors
-// `DailySyncService` exactly (fieldInspection / inspectionChecklist /
-// checklistResult, filtered by inspectorRef + scheduledAt).
+// `DailySyncService` for the planning (fieldInspection, filtered by
+// inspectorRef + scheduledAt). Templates and results follow
+// inspection-checklists-onto-task 4.2b: the leaf reads the one template schema
+// (`inspectionChecklistTemplate`, items inside ordered sections) and replays a
+// finished checklist as ONE POST to dossiq's own result endpoint, which stores
+// it as a completed inspection task after the photo and required gates. It no
+// longer writes `checklistResult` objects.
 //
 // @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
+// @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 const sharedIntegrationRegistry = getSharedRegistry()
 if (sharedIntegrationRegistry.has('field-inspection')) {
 	sharedIntegrationRegistry.unregister('field-inspection')
 }
 registerIntegration({
 	...fieldInspectionIntegration,
-	offlineConfig: {
-		// Schema holding today's planned inspections.
-		plannedSchema: 'fieldInspection',
-		// Schema holding the checklist templates referenced by planned items.
-		referenceSchema: 'inspectionChecklist',
-		// Property on a planned item that references its checklist template.
-		templateRefField: 'checklistTemplateRef',
-		// Schema the completed checklist result is written back to.
-		resultSchema: 'checklistResult',
-		// Planning filter: assignee uid property + the scheduled-date field.
-		assigneeField: 'inspectorRef',
-		dateField: 'scheduledAt',
-		// Property on a planned item used as its display title.
-		titleField: 'caseRef',
-	},
+	offlineConfig: DOSSIQ_FIELD_INSPECTION_CONFIG,
 })
 
 // Apply ADR-037 manifest fragments before routes/app consume the manifest.
@@ -203,8 +205,13 @@ const fragments = fragmentCtx
 const structureProfile = resolveStructureProfile(
 	loadState('dossiq', STRUCTURE_SETTING, ''),
 )
-const menuLayout =
-	structureProfile === STRUCTURE_FULL ? menuLayoutFull : menuLayoutSimple
+// The instance's overlay (app config `menu_overlay`, often written by an
+// example set) applies over the profile it picked: its own captions, entries
+// and page narrowing, without a code change.
+const menuLayout = withProfileOverlay(
+	structureProfile === STRUCTURE_FULL ? menuLayoutFull : menuLayoutSimple,
+	loadState('dossiq', OVERLAY_SETTING, null),
+)
 // The simple profile's brand block names the instance through its theming
 // capabilities (`@theming.name`, `@theming.emblem|@theming.logo`), so the
 // navigation shows the municipality the instance belongs to without the app
@@ -215,7 +222,7 @@ const menuLayout =
  * The theming values the simple profile's nav placeholders read.
  *
  * @param {object|null} capabilities `getCapabilities()`.
- * @return {object} Nextcloud's theming block plus `emblem` from thematiq's
+ * @return {object} Nextcloud's theming block, `staffAppName`, and `emblem` from thematiq's
  *   `nldesign.logos.emblem`, or '' when the set ships none.
  *
  * @spec openspec/specs/nav-dedup-and-grouping/spec.md#REQ-PNDG-008
@@ -223,7 +230,12 @@ const menuLayout =
 function navTheming(capabilities) {
 	const theming = capabilities?.theming ?? {}
 	const emblem = capabilities?.nldesign?.logos?.emblem
-	return { ...theming, emblem: typeof emblem === 'string' ? emblem : '' }
+	return {
+		...theming,
+		emblem: typeof emblem === 'string' ? emblem : '',
+		// The name staff know the app by (admin setting `staff_app_name`).
+		staffAppName: String(loadState('dossiq', 'staff_app_name', '') || ''),
+	}
 }
 
 const profiledManifest = {
@@ -243,10 +255,14 @@ const profiledManifest = {
 		},
 	},
 }
+// The app config the pages resolve `@config.<key>` against (DashboardController
+// provides it): the contacts and organisations lists open on the municipality's
+// city. A lens whose setting is empty is left out (utils/configLenses.js).
+const appConfig = loadState('dossiq', 'config', {})
 const builtManifest = markRaw(
 	translateFieldOverrideLabels(
 		translateBannerCopy(
-			translateLensLabels(profiledManifest, (label) => t('dossiq', label)),
+			translateLensLabels(withConfigLabels(withConfiguredLenses(profiledManifest, appConfig), appConfig), (label) => t('dossiq', label)),
 			(label) => t('dossiq', label),
 		),
 		(label) => t('dossiq', label),
@@ -273,6 +289,30 @@ const { manifest: resolvedManifest } = useAppManifest('dossiq', builtManifest, {
 	mergeStrategy: 'delta',
 })
 
+// The page edits an administrator saves in buildiq edit mode (ADR-041,
+// dashboard-layout-is-the-administrators task 6): one shared delta in
+// buildiq's app-override store, applied over the resolved manifest for every
+// user. Not awaited before the mount (speed rule): the pages re-render when it
+// lands, like the `/api/manifest` delta above. Saving writes the delta
+// against a pristine copy of the built manifest (the editor edits the shown
+// one in place), so earlier edits are kept.
+const savedEdits = shallowRef(null)
+const pristineManifest = editBase(builtManifest)
+const savedEditsLanded = loadPersistedOverrides().then((delta) => {
+	savedEdits.value = delta
+})
+const editedManifest = computed(() => applyOverrides(resolvedManifest.value, savedEdits.value))
+
+/**
+ * CnAppRoot's persistManifestDelta: store an edit, then show the stored state.
+ *
+ * @param {object} edit The editor's delta since Edit page.
+ * @return {Promise<void>}
+ */
+async function persistManifestDelta(edit) {
+	savedEdits.value = await persistOverrides(pristineManifest ?? builtManifest, savedEdits.value, edit)
+}
+
 // Shallow-clone CnPageRenderer because the lib's barrel exports are
 // non-extensible (webpack ESM module records). Vue 2's `Vue.extend()`
 // adds an internal `_Ctor` cache to the component definition; mutating
@@ -281,9 +321,9 @@ const { manifest: resolvedManifest } = useAppManifest('dossiq', builtManifest, {
 // component-options object without altering the lib's internals.
 const RoutePageRenderer = { ...CnPageRenderer }
 
-// Routes are built from the built manifest only. The backend delta merely adds
-// menu CHILDREN that point at the existing `Cases` route (via `query.caseType`);
-// it introduces no new pages, so the route table needs no reactive rebuild.
+// Routes are built from the built manifest. The pages an administrator adds in
+// buildiq edit mode arrive with the saved edits, after this; they get their
+// routes from `followManifestPages` below.
 //
 // The base comes from the DOCUMENT'S OWN PATH, not from generateUrl().
 // Nextcloud serves this app under both `/index.php/apps/dossiq/...` and
@@ -293,12 +333,30 @@ const RoutePageRenderer = { ...CnPageRenderer }
 // was redirected to the dashboard — a deep link to a case answered 200 from
 // the server and landed on `/apps/dossiq/` client-side, with only sidebar
 // navigation ever reaching the detail page. See routerBase() for the rule.
+// Lean history: leaving a page saves the scroll without a forced restyle (nc-vue#2453).
 const router = createRouter({
-	history: createWebHistory(
+	history: createLeanWebHistory(
+		createWebHistory,
 		routerBase(window.location.pathname, generateUrl('/apps/dossiq')),
 	),
 	routes: routesFromManifest(builtManifest, RoutePageRenderer),
 })
+
+// Pages added in buildiq get their routes once the saved edits land, and a
+// hard load of one waits for that instead of falling to the catch-all.
+const addPageRoutes = followManifestPages(
+	router,
+	() => editedManifest.value,
+	savedEditsLanded,
+	manifestRouteOptions(RoutePageRenderer),
+	// Only the two hooks it feature-detects: passing the whole namespace makes
+	// webpack keep every library export (the manifest validator, every
+	// component) in the chunk every page loads.
+	{ syncManifestRoutes: ncVue.syncManifestRoutes, holdUnmatchedNavigation: ncVue.holdUnmatchedNavigation },
+)
+if (addPageRoutes) {
+	watch(() => editedManifest.value?.pages, addPageRoutes)
+}
 
 // The route half of the manifest's `permission` field. See
 // `utils/manifestRoutes.js#permissionGuard` for what it enforces, why it
@@ -316,9 +374,9 @@ const retitlePage = installPageTitles(
 	builtManifest,
 	(label) => t('dossiq', label),
 	document,
-	() => resolvedManifest.value?.menu,
+	() => editedManifest.value?.menu,
 )
-watch(() => resolvedManifest.value?.menu, retitlePage)
+watch(() => editedManifest.value?.menu, retitlePage)
 
 // The case page subscribes to the case it is showing (gap register row 2.20).
 // It is wired here rather than in a component because `#CaseDetail` is rendered
@@ -327,6 +385,14 @@ watch(() => resolvedManifest.value?.menu, retitlePage)
 // screen". See src/services/caseLiveUpdates.js for what an event does, and for
 // the one thing it deliberately does not cover.
 installCaseLiveUpdates(router, () => useObjectStore())
+// The files browser's actions load on an object's page only. See `services/filesSurfaces.js`.
+installFilesSurfaces(router)
+// The case list's type and status labels load beside the list. See `services/relatedLabelPrime.js`.
+installRelatedLabelPrime(router, storesReady)
+// The team the team queue opens on (@myTeam). Read through the namespace so
+// a library without the hook does not stop the app from starting.
+installMyTeamSource(ncVue.registerMyTeamSource)
+installMyTeamNameSource(ncVue.registerMyTeamNameSource)
 
 tryLoadTranslations()
 
@@ -336,11 +402,16 @@ tryLoadTranslations()
 // "Cannot add property _Ctor, object is not extensible" against a frozen
 // source map. Cloning here yields extensible objects without changing
 // the values the lib resolves at render time.
-const pageTypesProp = { ...defaultPageTypes }
+// The list and dashboard page types render in the first pass: lazy, their
+// chunk evaluates only after core's DOMContentLoaded handlers, so the page
+// header (the first useful content) painted a frame or more later.
+// The detail page type hears the layout buildiq serves for the record where a
+// page declares `servedLayout`, and passes every other detail page through
+// unchanged (competitor-parity-2026-09 15.2).
+const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }
-const cellWidgetsProp = { ...cellWidgets }
 
 const app = createApp({
 	// This root uses a native Vue-3 render() (h from 'vue'). @vue/compat would
@@ -356,7 +427,7 @@ const app = createApp({
 	// render reading `resolvedManifest.value` does NOT establish this tracking
 	// reliably; a setup-returned ref does.
 	setup() {
-		return { resolvedManifest }
+		return { editedManifest }
 	},
 	render() {
 		return h(App, {
@@ -368,12 +439,12 @@ const app = createApp({
 			// The ref reassignment itself (not deep property tracking)
 			// is what drives the case-type-nav re-render.
 			// Vue 3: props pass FLAT (no `props:` wrapper in the data object).
-			manifest: markRaw(this.resolvedManifest),
+			manifest: markRaw(this.editedManifest),
+			persistManifestDelta,
 			registry: registryProp,
 			pageTypes: pageTypesProp,
 			mapFormatters: mapFormattersProp,
 			formatters: formattersProp,
-			cellWidgets: cellWidgetsProp,
 		})
 	},
 })
@@ -384,6 +455,8 @@ const app = createApp({
 app.config.globalProperties.t = t
 app.config.globalProperties.n = n
 app.config.globalProperties.$mapFormatters = mapFormattersProp
+// Every page reads `@config.<key>` off this (nextcloud-vue `cnAppConfig`).
+app.provide('cnAppConfig', appConfig)
 
 app.use(pinia)
 app.use(router)

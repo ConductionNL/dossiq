@@ -21,14 +21,10 @@
  * @spec openspec/specs/kcc-klantcontact-integratie/spec.md
  */
 
-import fs from 'fs'
-import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { expandedManifest } from './helpers/expandedManifest.js'
 
-const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
-)
+const manifest = expandedManifest()
 
 const PAGES = ['ContactDetail', 'OrganisationDetail']
 
@@ -97,8 +93,9 @@ describe('the contact 360 shows documents', () => {
 		// page for a uuid no case has, which reads as a deleted case rather
 		// than as a bug.
 		expect(content.rowRoute).toBeUndefined()
-		expect(content.rowActions).toHaveLength(1)
-		expect(content.rowActions[0]).toMatchObject({
+		// open-document comes first (REQ-CRS-04); open-case follows it.
+		expect(content.rowActions).toHaveLength(2)
+		expect(content.rowActions[1]).toMatchObject({
 			id: 'open-case',
 			type: 'handler',
 			handler: 'openCaseOfDocument',
@@ -127,7 +124,7 @@ describe('the contact 360 shows documents', () => {
 	})
 
 	it.each(PAGES)('%s reaches the documents through its Files tab', (id) => {
-		// DqContact / DqOrganisatie: the panels are tabs, and the layout holds
+		// DqContact / DqOrganisation: the panels are tabs, and the layout holds
 		// the strip alone. The documents list is a tab, never a grid row of
 		// its own, so there is no gap to leave.
 		const config = page(id).config

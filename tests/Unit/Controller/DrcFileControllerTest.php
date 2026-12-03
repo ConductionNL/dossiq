@@ -1,0 +1,136 @@
+<?php
+
+/**
+ * Dossiq DrcFileController tests
+ *
+ * The routes that act on the file of an enkelvoudiginformatieobject left
+ * DrcController for their own controller (method-decomposition slice 8dr1).
+ * These tests pin that every Documenten route still names a public method of
+ * the controller it points at, and that the file routes stop at the token.
+ *
+ * @category Test
+ * @package  OCA\Dossiq\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Controller;
+
+use OCA\Dossiq\Controller\DrcController;
+use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
+use OCP\IRequest;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionMethod;
+
+/**
+ * @covers \OCA\Dossiq\Controller\DrcFileController
+ * @uses   \OCA\Dossiq\Controller\DrcController
+ * @uses   \OCA\Dossiq\Controller\ZgwController
+ * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ */
+class DrcFileControllerTest extends TestCase {
+
+	/**
+	 * The public methods a class declares itself, constructor excluded.
+	 *
+	 * @param string $class The class name.
+	 *
+	 * @return string[]
+	 */
+	private function ownPublicMethods(string $class): array {
+		$names = [];
+		foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->getDeclaringClass()->getName() === $class && $method->isConstructor() === false) {
+				$names[] = $method->getName();
+			}
+		}
+
+		sort($names);
+
+		return $names;
+	}//end ownPublicMethods()
+
+	/**
+	 * The method names the routes give a controller prefix.
+	 *
+	 * @param string $prefix The route name prefix (e.g. drc).
+	 *
+	 * @return string[]
+	 */
+	private function routedMethods(string $prefix): array {
+		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$names  = [];
+		foreach ($routes['routes'] as $route) {
+			[$controller, $method] = explode('#', $route['name']);
+			if ($controller === $prefix) {
+				$names[] = $method;
+			}
+		}
+
+		$names = array_values(array_unique($names));
+		sort($names);
+
+		return $names;
+	}//end routedMethods()
+
+	/**
+	 * Every Documenten route names a public method of its controller, and every public method is routed.
+	 *
+	 * @return void
+	 */
+	public function testEveryDocumentenRouteReachesAMethodOfItsController(): void {
+		$this->assertSame(
+			expected: ['download', 'lock', 'unlock', 'uploadChunk'],
+			actual: $this->routedMethods(prefix: 'drcFile')
+		);
+		$this->assertSame(
+			expected: $this->routedMethods(prefix: 'drcFile'),
+			actual: $this->ownPublicMethods(class: DrcFileController::class)
+		);
+		$this->assertSame(
+			expected: $this->routedMethods(prefix: 'drc'),
+			actual: $this->ownPublicMethods(class: DrcController::class)
+		);
+	}//end testEveryDocumentenRouteReachesAMethodOfItsController()
+
+	/**
+	 * Every file route answers the token refusal before it reads anything.
+	 *
+	 * @return void
+	 */
+	public function testEveryFileRouteStopsAtTheToken(): void {
+		$refused = new JSONResponse(data: ['code' => 'not_authenticated'], statusCode: 401);
+		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$zgw->method('validateJwtAuth')->willReturn($refused);
+		$zgw->expects($this->never())->method('getObjectService');
+
+		$files = new DrcFileController(
+			appName: 'dossiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			zgwService: $zgw,
+			l10n: $this->createMock(originalClassName: IL10N::class)
+		);
+
+		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));
+		$this->assertSame(expected: $refused, actual: $files->lock(uuid: 'd-1'));
+		$this->assertSame(expected: $refused, actual: $files->unlock(uuid: 'd-1'));
+		$this->assertSame(expected: $refused, actual: $files->uploadChunk(uuid: 'd-1'));
+	}//end testEveryFileRouteStopsAtTheToken()
+}//end class

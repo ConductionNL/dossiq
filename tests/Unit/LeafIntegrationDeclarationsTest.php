@@ -162,12 +162,33 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	}//end allLinkedTypes()
 
 	/**
-	 * Only `case` and `complaint` offer a create-from-email button.
+	 * Every schema as the import merges it: the register, then each fragment's schemas.
+	 * Lists merge by position here; read `linkedTypes` through allLinkedTypes(), which concatenates as the import does.
+	 *
+	 * @return array<string, array<string, mixed>> The schemas by slug.
+	 */
+	private function mergedSchemas(): array {
+		$schemas = $this->register()['components']['schemas'];
+		foreach (glob($this->root() . '/lib/Settings/register.d/*.json') as $file) {
+			$fragment = json_decode((string)file_get_contents($file), true);
+			foreach (($fragment['components']['schemas'] ?? []) as $name => $schema) {
+				$schemas[$name] = array_replace_recursive(($schemas[$name] ?? []), $schema);
+			}
+		}
+
+		return $schemas;
+	}//end mergedSchemas()
+
+	/**
+	 * Only `case` offers a create-from-email button. The work queue is a block
+	 * on the case (`mailBlocks` key `queue`), not a schema of its own: the
+	 * intake log (`mailIntakeEntry`) is no longer offered in the Mail panel
+	 * (Ruben, 24 Nov; register.d/36-case-mail-blocks.json).
 	 *
 	 * @return void
 	 */
-	public function testExactlyTwoSchemasCarryAMailTemplate(): void {
-		$schemas = $this->register()['components']['schemas'];
+	public function testOnlyTheCaseCarriesAMailTemplate(): void {
+		$schemas = $this->mergedSchemas();
 
 		$carrying = [];
 		foreach ($schemas as $name => $schema) {
@@ -178,11 +199,41 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 
 		sort($carrying);
 		$this->assertSame(
-			['case', 'complaint'],
+			['case'],
 			$carrying,
 			'a schema declaring a template gets a create button in the Mail sidebar, so the set is exact'
 		);
-	}//end testExactlyTwoSchemasCarryAMailTemplate()
+	}//end testOnlyTheCaseCarriesAMailTemplate()
+
+	/**
+	 * Every template the Mail panel prefills from: the case's own and each of
+	 * its mail blocks' templates, keyed by a label for the failure message.
+	 *
+	 * @param array<string, mixed> $case The merged case schema.
+	 *
+	 * @return array<string, array<string, mixed>> The templates.
+	 */
+	private function caseMailTemplates(array $case): array {
+		$templates = ['case' => $case['configuration']['mailObjectTemplate']];
+		foreach (($case['configuration']['mailBlocks'] ?? []) as $block) {
+			if (isset($block['template']) === true) {
+				$templates['case block ' . $block['key']] = $block['template'];
+			}
+		}
+
+		return $templates;
+	}//end caseMailTemplates()
+
+	/**
+	 * The case offers the two blocks the decision names: Case and Work queue.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseOffersTheCaseAndWorkQueueBlocks(): void {
+		$blocks = ($this->mergedSchemas()['case']['configuration']['mailBlocks'] ?? []);
+
+		$this->assertSame(expected: ['case', 'queue'], actual: array_column($blocks, 'key'));
+	}//end testTheCaseOffersTheCaseAndWorkQueueBlocks()
 
 	/**
 	 * Every template key is a real property, and every value a scalar.
@@ -190,11 +241,10 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryTemplateKeyIsARealProperty(): void {
-		$schemas = $this->register()['components']['schemas'];
+		$schemas = $this->mergedSchemas();
 
-		foreach (['case', 'complaint'] as $name) {
-			$template = $schemas[$name]['configuration']['mailObjectTemplate'];
-			$properties = $schemas[$name]['properties'];
+		$properties = $schemas['case']['properties'];
+		foreach ($this->caseMailTemplates(case: $schemas['case']) as $name => $template) {
 
 			$this->assertNotSame([], $template, sprintf('%s must declare a template', $name));
 
@@ -220,16 +270,12 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTemplatePrefillsAnIdentity(): void {
-		$schemas = $this->register()['components']['schemas'];
+		$schemas = $this->mergedSchemas();
 
-		$forbidden = [
-			'case' => ['initiatorSourceId', 'initiatorType', 'requester'],
-			'complaint' => ['complainant'],
-		];
+		$forbidden = ['initiatorSourceId', 'initiatorType', 'requester'];
 
-		foreach ($forbidden as $name => $fields) {
-			$template = $schemas[$name]['configuration']['mailObjectTemplate'];
-			foreach ($fields as $field) {
+		foreach ($this->caseMailTemplates(case: $schemas['case']) as $template) {
+			foreach ($forbidden as $field) {
 				$this->assertArrayNotHasKey(
 					$field,
 					$template,
@@ -381,23 +427,23 @@ class LeafIntegrationDeclarationsTest extends TestCase {
 	}//end testNoCodePathLinksTasksToDeck()
 
 	/**
-	 * Both create-from-email schemas carry the Mail sidebar's own sentinel.
+	 * The create-from-email schema carries the Mail sidebar's own sentinel.
 	 *
 	 * 🔴 A TEMPLATE WITHOUT `mail` IN `linkedTypes` IS DARK. The sidebar builds
 	 * its schema list by filtering on `linkedTypes.includes('mail')` and draws
 	 * the create button per schema in THAT list, so a schema declaring a
 	 * template and not the sentinel is offered nothing at all, silently.
-	 * `complaint` was exactly that until this change.
+	 * `complaint` was exactly that once.
 	 *
 	 * @return void
 	 */
 	public function testTheMailTemplatesAreActuallyReachable(): void {
-		$schemas = $this->register()['components']['schemas'];
+		$declared = $this->allLinkedTypes();
 
-		foreach (['case', 'complaint'] as $name) {
+		foreach (['case'] as $name) {
 			$this->assertContains(
 				'mail',
-				($schemas[$name]['configuration']['linkedTypes'] ?? []),
+				($declared[$name] ?? []),
 				sprintf(
 					'%s declares a mailObjectTemplate, so it must also carry the "mail" sentinel '
 					. 'or the Mail sidebar never lists it and the button never appears',

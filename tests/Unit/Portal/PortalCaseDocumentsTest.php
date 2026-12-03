@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\Dossiq\Portal\PortalCaseDocuments;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCA\Dossiq\Service\SettingsService;
@@ -36,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Portal\PortalCaseDocuments
@@ -43,6 +45,9 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Portal\PortalPages
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Service\Support\UnscopedObjectReader
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Portal\PortalCaseReads
  */
 class PortalCaseDocumentsTest extends TestCase {
 	private const CASE_ID = '11111111-1111-4111-8111-111111111111';
@@ -67,6 +72,13 @@ class PortalCaseDocumentsTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $asSystem = false;
+
+	/**
+	 * The `[_rbac, _multitenancy]` of every find.
+	 *
+	 * @var array<int, array{0: bool, 1: bool}>
+	 */
+	private array $findScopes = [];
 
 	/**
 	 * A case with a decision letter, an outgoing letter, a draft, an internal
@@ -117,12 +129,18 @@ class PortalCaseDocumentsTest extends TestCase {
 			$this->asSystem = false;
 			return $result;
 		});
-		$objects->method('searchObjectsBySlug')->willReturnCallback(function (string $register, string $schema, array $filters) {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(function (RegisterSchemaSlugs $target, array $filters) {
+			[$register, $schema] = [$target->register, $target->schema];
 			$this->assertTrue($this->asSystem, 'the portal read runs as the system');
 			$this->assertSame('dossiq', $register);
 			return $this->rows[$schema] ?? [];
 		});
-		$objects->method('find')->willReturnCallback(function ($id) {
+		$objects->method('find')->willReturnCallback(function ($id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true) {
+			$_extend = $options?->extend ?? [];
+			$files = $options?->files ?? false;
+			$register = $options?->register;
+			$schema = $options?->schema;
+			$this->findScopes[] = [$_rbac, $_multitenancy];
 			if (isset($this->documents[$id]) === false) {
 				return null;
 			}
@@ -160,6 +178,21 @@ class PortalCaseDocumentsTest extends TestCase {
 		$this->assertSame('2026-09-02', $byId['doc-decision']['date']);
 		$this->assertSame('document', $byId['doc-letter']['kind']);
 		$this->assertSame('2026-08-20', $byId['doc-letter']['date']);
+	}
+
+	/**
+	 * Each document is read unscoped, so a person signed in as themselves and
+	 * reading the case under a mandate sees the same documents as its party.
+	 *
+	 * @return void
+	 */
+	public function testEachDocumentIsReadUnscoped(): void {
+		$this->service()->forCase(self::CASE_ID);
+
+		$this->assertNotSame([], $this->findScopes);
+		foreach ($this->findScopes as $scope) {
+			$this->assertSame([false, false], $scope);
+		}
 	}
 
 	/**

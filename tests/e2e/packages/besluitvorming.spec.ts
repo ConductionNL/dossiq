@@ -21,7 +21,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, PAGE_LOAD } from '../helpers/nav.ts'
+import { dismissSupportDialog, expectFlowUnderVersions, PAGE_LOAD } from '../helpers/nav.ts'
 
 const CASE_TYPES = [
 	{
@@ -97,8 +97,8 @@ async function caseTypeIds(page: Page, identifier: string): Promise<string[]> {
 }
 
 test.describe('package besluitvorming', () => {
-	// @e2e openspec/changes/besluitvorming-package/specs/besluitvorming-workflow/spec.md#scenario-req-bvw-001-a-an-administrator-installs-the-besluitvorming-package
-	// @e2e openspec/changes/besluitvorming-package/specs/case-types/spec.md#an-on-request-package-installs-through-the-api
+	// @e2e openspec/specs/besluitvorming-workflow/spec.md#scenario-req-bvw-001-a-activate-college-besluit-template
+	// @e2e openspec/specs/case-types/spec.md#an-on-request-package-installs-through-the-api
 	test('an administrator installs besluitvorming and finds the three case types', async ({
 		page,
 	}) => {
@@ -132,9 +132,8 @@ test.describe('package besluitvorming', () => {
 			await expect(
 				detail.getByText(caseType.title, { exact: true }).first(),
 			).toBeVisible()
-			await expect(detail.getByText(caseType.flow).first()).toBeVisible({
-				timeout: 30_000,
-			})
+			// The flow under Versions: the case type is usable, not just stored.
+			await expectFlowUnderVersions(page, ids[0], caseType.flow)
 		}
 
 		const second = await install(page, 'besluitvorming')

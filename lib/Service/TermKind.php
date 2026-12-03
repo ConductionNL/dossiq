@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,12 @@ namespace OCA\Dossiq\Service;
 /**
  * The kind a term instance carries (REQ-TERM-060).
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+ * The constants are the vocabulary; the readings are instance methods on a
+ * class with no state, called as `(new TermKind())->ofInstance(...)`, so no
+ * caller needs a static-access suppression to name a kind (method-decomposition
+ * 8gw, as 8fg and 8gv did for the other stateless readers).
+ *
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 final class TermKind {
 	/**
@@ -114,21 +119,16 @@ final class TermKind {
 	];
 
 	/**
-	 * Private constructor: this is a vocabulary, not an object.
-	 */
-	private function __construct() {
-	}//end __construct()
-
-	/**
 	 * Whether a value is one of the four kinds.
 	 *
 	 * @param string $kind The candidate.
 	 *
 	 * @return bool True when the vocabulary knows it.
 	 *
-	 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function isKnown(string $kind): bool {
+	public function isKnown(string $kind): bool {
 		return in_array($kind, self::ALL, true);
 	}//end isKnown()
 
@@ -144,12 +144,13 @@ final class TermKind {
 	 *
 	 * @return string One of the four kinds.
 	 *
-	 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function ofInstance(array $instance): string {
+	public function ofInstance(array $instance): string {
 		$kind = (string)($instance['kind'] ?? '');
 
-		if (self::isKnown(kind: $kind) === true) {
+		if ($this->isKnown(kind: $kind) === true) {
 			return $kind;
 		}
 
@@ -169,9 +170,10 @@ final class TermKind {
 	 *
 	 * @return bool True only for the statutory term.
 	 *
-	 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function isCitizenVisible(string $kind): bool {
+	public function isCitizenVisible(string $kind): bool {
 		return $kind === self::STATUTORY;
 	}//end isCitizenVisible()
 
@@ -182,13 +184,14 @@ final class TermKind {
 	 *
 	 * @return array<int, array<string, mixed>> The statutory ones, reindexed.
 	 *
-	 * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	public static function citizenVisible(array $terms): array {
+	public function citizenVisible(array $terms): array {
 		$visible = [];
 
 		foreach ($terms as $term) {
-			if (self::isCitizenVisible(kind: self::ofInstance(instance: $term)) === true) {
+			if ($this->isCitizenVisible(kind: $this->ofInstance(instance: $term)) === true) {
 				$visible[] = $term;
 			}
 		}//end foreach

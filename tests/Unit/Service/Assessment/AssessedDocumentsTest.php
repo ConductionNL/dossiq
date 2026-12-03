@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+ * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,10 +25,10 @@ namespace OCA\Dossiq\Tests\Unit\Service\Assessment;
 use OCA\Dossiq\Service\Assessment\AssessedDocuments;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -41,13 +41,16 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\Assessment\AssessedDocuments
  *
  * @uses \OCA\Dossiq\Service\Assessment\OutstandingDocuments
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
+ * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class AssessedDocumentsTest extends TestCase {
 
@@ -134,11 +137,11 @@ class AssessedDocumentsTest extends TestCase {
 			][$key] ?? $default)
 		);
 
-		$assessments = new WOODocumentAssessmentService(
+		$assessments = new DisclosureDocumentAssessmentService(
 			settingsService: $settings,
 			userSession: $this->createMock(IUserSession::class),
 			logger: new NullLogger(),
-			caseDocuments: new WooCaseDocuments(
+			caseDocuments: new DisclosureCaseDocuments(
 				settingsService: $settings,
 				rootFolder: $this->createMock(IRootFolder::class),
 				logger: new NullLogger(),

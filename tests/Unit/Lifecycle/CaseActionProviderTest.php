@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
 use OCA\Dossiq\Lifecycle\CaseActionList;
 use OCA\Dossiq\Lifecycle\CaseActionProvider;
+use OCA\Dossiq\Lifecycle\CaseClaimRule;
 use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
 use OCA\Dossiq\Service\Cases\ExternalHome;
 use OCA\Dossiq\Service\SettingsService;
@@ -67,6 +68,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
  * @uses \OCA\Dossiq\Service\Transitions\CaseMoveLedger
  * @uses \OCA\Dossiq\Lifecycle\CaseActionList
  * @uses \OCA\Dossiq\Service\StatusTransitionService
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  * @uses \OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway
  * @uses \OCA\Dossiq\Service\Cases\ExternalHome
@@ -119,7 +122,7 @@ class CaseActionProviderTest extends TestCase {
 		return new CaseActionProvider(
 			transitionEngine: $engine,
 			grants: $this->createMock(OpenRegisterGrantsGateway::class),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.
@@ -432,7 +435,7 @@ class CaseActionProviderTest extends TestCase {
 		$provider = new CaseActionProvider(
 			transitionEngine: $engine,
 			grants: $this->createMock(OpenRegisterGrantsGateway::class),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.
@@ -474,7 +477,7 @@ class CaseActionProviderTest extends TestCase {
 		$provider = new CaseActionProvider(
 			transitionEngine: $engine,
 			grants: $this->createMock(OpenRegisterGrantsGateway::class),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.
@@ -590,7 +593,7 @@ class CaseActionProviderTest extends TestCase {
 					],
 				]
 			),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.
@@ -646,7 +649,7 @@ class CaseActionProviderTest extends TestCase {
 					'update' => ['action' => 'update', 'granted' => true, 'source' => 'role', 'role' => 'behandelaar'],
 				]
 			),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.
@@ -700,7 +703,7 @@ class CaseActionProviderTest extends TestCase {
 		$provider = new CaseActionProvider(
 			transitionEngine: $engine,
 			grants: $this->grantsAnswering(provenance: null),
-			externalHome: new ExternalHome(),
+			claim: new CaseClaimRule(),
 			// A REAL action list over the SAME doubles the assertions read
 			// through. Only the wiring lines moved when the acts and what
 			// blocks them were split out.

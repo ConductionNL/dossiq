@@ -36,6 +36,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * A case store that records patches.
@@ -59,10 +60,37 @@ class AcceptanceCaseStore {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function patchObject(string $objectId, array $data, string $register = '', string $schema = ''): array {
-		$this->patches[] = ['id' => $objectId, 'data' => $data];
+	public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+		$objectId = $patch->objectId;
+		$data = $patch->data;
+		$register = $patch->target->register ?? '';
+		$schema = $patch->target->schema ?? '';
+		$this->patches[] = ['id' => $objectId, 'data' => $data, 'asSystem' => $this->asSystem];
 		return $data;
 	}//end patchObject()
+
+	/**
+	 * Whether a runAsSystem() operation is running.
+	 *
+	 * @var bool
+	 */
+	private bool $asSystem = false;
+
+	/**
+	 * Run an operation as the system, as OpenRegister's ObjectService does.
+	 *
+	 * @param callable $operation The operation.
+	 *
+	 * @return mixed
+	 */
+	public function runAsSystem(callable $operation): mixed {
+		$this->asSystem = true;
+		try {
+			return $operation();
+		} finally {
+			$this->asSystem = false;
+		}
+	}//end runAsSystem()
 }//end class
 
 /**
@@ -196,6 +224,9 @@ class RoutedCaseAcceptanceListenerTest extends TestCase {
 		);
 
 		$this->assertCount(expectedCount: 1, haystack: $this->store->patches);
+		// `routing` is readOnly on the case schema, so the stamp is a system write.
+		$this->assertTrue($this->store->patches[0]['asSystem']);
+		$this->assertSame(expected: ['routing'], actual: array_keys($this->store->patches[0]['data']));
 	}//end testAnEditByTheAssigneeAccepts()
 
 	/**

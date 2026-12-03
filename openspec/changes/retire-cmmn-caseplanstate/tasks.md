@@ -39,16 +39,27 @@ Built 12 Oct 2026 (lane L7). 4.1: `src/services/cmmnApi.js` and `src/utils/cmmnH
 
 ## 5. E2E coverage
 
-- [ ] 5.1 `tests/e2e/cmmn-retirement.spec.ts`: the retirement journey. Anchors `@e2e openspec/specs/retire-cmmn-caseplanstate/spec.md#a-cmmn-case-shows-the-plan-openregister-holds`, `#working-a-plan-item-through-the-panel` and `#the-old-routes-answer-404-after-removal` (open a CMMN case, work an item through the panel, probe the retired routes for 404).
-- [ ] 5.2 Migration proof in the same spec: seed a case with a populated blob, run the migration, assert the case detail shows the same items in the same states from openregister rows; anchor `#a-drained-case-shows-the-same-plan`.
-- [ ] 5.3 Update `tests/e2e/case-detail-kpis-and-tabs.spec.ts`: remove the `cmmn-plan` 409 allowances from its console and network assertions and anchor `#a-bpmn-case-is-untouched` on the BPMN case-detail assertions.
+- [x] 5.1 `tests/e2e/cmmn-retirement.spec.ts`: the retirement journey. Anchors `@e2e openspec/specs/retire-cmmn-caseplanstate/spec.md#a-cmmn-case-shows-the-plan-openregister-holds`, `#working-a-plan-item-through-the-panel` and `#the-old-routes-answer-404-after-removal` (open a CMMN case, work an item through the panel, probe the retired routes for 404).
+  - Run on the live-pass rig (fresh NC 34 + openregister main, 2026-11-16): passed.
+- [x] 5.2 Migration proof in the same spec: seed a case with a populated blob, run the migration, assert the case detail shows the same items in the same states from openregister rows; anchor `#a-drained-case-shows-the-same-plan`.
+  - Run on the live-pass rig (fresh NC 34 + openregister main, 2026-11-16): passed.
+- [x] 5.3 Update `tests/e2e/case-detail-kpis-and-tabs.spec.ts`: remove the `cmmn-plan` 409 allowances from its console and network assertions and anchor `#a-bpmn-case-is-untouched` on the BPMN case-detail assertions.
+  - Live pass 2026-11-16: case-detail-kpis-and-tabs.spec.ts fails on assertions unrelated to the cmmn-plan allowances (tab names, KPI tiles, More button no longer match the current case page), so the spec needs rework against the case page board before this closes.
+  - Live pass 2026-12-01 (NC 34.0.6 from git + PostgreSQL 16, php -S, OpenRegister main 23b20142, dossiq development aeda51c5e, `tests/e2e/ci-seed.sh`, CI=1, retries 0): 13/13 passed. The spec carries no `cmmn-plan` 409 allowance in its console or network assertions, and `#a-bpmn-case-is-untouched` anchors 'a BPMN case page asks OpenRegister for no case plan' in the identity-row test, which passed. The rework the 2026-11-16 note asked for landed with dossiq#6982 and #7473. Without the ci-seed step the same run is 6/13 (the seeded case type and its header are missing), so seed first.
 
 Written 12 Oct 2026 (lane L7), not run (live pass, decision 139): `tests/e2e/cmmn-retirement.spec.ts` (5.1, 5.2) and the updated `tests/e2e/case-detail-kpis-and-tabs.spec.ts` (5.3). The boxes stay open until the live pass has run them.
 
 ## 6. Quality
 
-- [ ] 6.1 Analyzers green on the touched files: lint, phpcs, psalm, phpstan individually, phpmd per subdir; eslint and vitest for the frontend removals.
-- [ ] 6.2 Hydra gates with `--scope-to-diff` report 0 FAIL on the diff; gate-16 `@spec` tags on every changed method point at `openspec/specs/retire-cmmn-caseplanstate/spec.md`.
+- [x] 6.1 Analyzers green on the touched files: lint, phpcs, psalm, phpstan individually, phpmd per subdir; eslint and vitest for the frontend removals.
+  - Run 29 Nov 2026 on development (help-dossiq-5) over the files this change leaves behind (`lib/Service/CasePlanProjectionService.php`, `lib/Service/CasePlanDrain/`, `lib/Repair/MigrateCmmnCasePlans.php`, `lib/Command/MigrateCasePlansCommand.php`): `php -l`, phpcs, phpstan and phpmd (per subdir) clean. Psalm 7 reported seven `MissingOverrideAttribute`; six are fixed with `#[Override]` on the drain service, its repair step and its occ command. The seventh, `CasePlanProjectionService::projectForCase`, stays as on development: the attribute counts as a dependency and lifts the class's phpmd coupling to 14 (limit 13), a new phpmd finding, so it waits for a split of that class. The frontend removals (4.1) have no files left to lint; `tests/Unit/Service/CmmnRetirementTest.php` and every `Cmmn|CasePlan` unit test pass (123 tests).
+- [x] 6.2 Hydra gates with `--scope-to-diff` report 0 FAIL on the diff; gate-16 `@spec` tags on every changed method point at `openspec/specs/retire-cmmn-caseplanstate/spec.md`.
+  - Run 29 Nov 2026 (hydra `scripts/diff-check.sh --base origin/development`): php -l, phpcs, phpstan, phpmd, phpunit, units and floor PASS with no new findings. Gates 23, 66, 119 and 124 FAIL with the same counts on a clean `origin/development` checkout (AiAuditLog, ApiCredentialResolver, the procedure-file count, the speed budget), so none is on this change's lines. Every method keeps its `@spec` tag on this change's spec; the archive moves them to `openspec/specs/retire-cmmn-caseplanstate/spec.md`.
+
+## 7. CaseModelEngine (decision 400)
+
+- [x] 7.1 Remove dossiq's `lib/Service/Cmmn/CaseModelEngine.php`. Done with the whole of `lib/Service/Cmmn` in 96a5cc44c ("retire the local CMMN runtime"). REQ-CMMN-008, which made it the write path for `casePlanState`, is REMOVED by this change's `specs/cmmn-adaptive-case` delta.
+- [x] 7.2 Drop the remaining "loadable by CaseModelEngine" wording from the `caseType` description in `lib/Settings/register.d/70-cmmn-case-model.json`, `lib/Settings/dossiq_mock_register.json` and the l10n catalogues, so nothing names the removed engine.
 
 ## Re-verified 2026-10-12
 

@@ -19,11 +19,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Term\CaseTermSources;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,10 +34,13 @@ use Psr\Log\NullLogger;
  * REQ-TERM-064: a case type's term is a lead time or a fixed date.
  *
  * @covers \OCA\Dossiq\Service\CaseTermsService
+ * @uses \OCA\Dossiq\Service\Term\TermsByKind
  * @covers \OCA\Dossiq\Service\TermDeclarationReader
+ * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Service\TermKind
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\CaseTermBinding
  */
 class FixedDateTermTest extends TestCase {
 	use BindsTermFixtures;
@@ -44,9 +48,9 @@ class FixedDateTermTest extends TestCase {
 	/**
 	 * The store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $termService;
+	private TermService $termService;
 
 	/**
 	 * The declarations.
@@ -82,9 +86,9 @@ class FixedDateTermTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->termService = $this->createMock(TermijnService::class);
+		$this->termService = $this->createMock(originalClassName: TermService::class);
 		$this->declarations = $this->createMock(TermDeclarationReader::class);
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('rollTermEndFor')->willReturnArgument(0);
 
 		$this->written = [];
@@ -111,9 +115,11 @@ class FixedDateTermTest extends TestCase {
 		);
 
 		$this->service = new CaseTermsService(
-			termService: $this->termService,
-			declarations: $this->declarations,
-			timers: $timers,
+			sources: new CaseTermSources(
+				termService: $this->termService,
+				declarations: $this->declarations,
+				timers: $timers,
+			),
 			logger: new NullLogger(),
 		);
 	}//end setUp()
@@ -136,6 +142,34 @@ class FixedDateTermTest extends TestCase {
 		self::assertSame('2027-03-01', $this->written[1]['endDateCurrent']);
 		self::assertSame(TermKind::STATUTORY, $this->written[0]['kind']);
 	}//end testASubsidyRoundClosesOnADate()
+
+	/**
+	 * Every declared clock is bound and answered in order: statutory, planned, internal; no ids binds nothing.
+	 *
+	 * @return void
+	 */
+	public function testEveryDeclaredClockIsAnsweredInOrder(): void {
+		$this->declarations->method('forCaseType')->willReturn(
+			$this->declared(['fixedEndDate' => '2027-03-01', 'plannedLeadTimeDays' => 10, 'internalTargetDays' => 5])
+		);
+
+		self::assertSame([], $this->service->bindForCase(caseId: '', caseTypeId: 'ct1'));
+		self::assertSame([], $this->service->bindForCase(caseId: 'c1', caseTypeId: ''));
+		self::assertSame([], $this->written);
+
+		$bound = $this->service->bindForCase(
+			caseId: 'c1',
+			caseTypeId: 'ct1',
+			start: new DateTimeImmutable('2027-01-11T09:00:00+00:00'),
+			plannedStart: '2027-01-12',
+		);
+
+		self::assertSame([TermKind::STATUTORY, TermKind::PLANNED, TermKind::INTERNAL], array_column($bound, 'kind'));
+		self::assertSame(['written-0', 'written-1', 'written-2'], array_column($bound, 'id'));
+		self::assertSame('2027-01-12', $bound[1]['plannedStartDate']);
+		self::assertArrayNotHasKey('plannedStartDate', $bound[2]);
+		self::assertSame('2027-01-11T09:00:00+00:00', $bound[2]['startDate']);
+	}//end testEveryDeclaredClockIsAnsweredInOrder()
 
 	/**
 	 * A fixed date already past creates the case with an expired term.
@@ -181,7 +215,7 @@ class FixedDateTermTest extends TestCase {
 	}//end testAnExistingStatutoryTermIsMovedRatherThanDuplicated()
 
 	/**
-	 * A case type declaring only a lead time is left to TermijnService.
+	 * A case type declaring only a lead time is left to TermService.
 	 *
 	 * @return void
 	 */

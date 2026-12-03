@@ -44,6 +44,7 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	showObject,
+	trackedObjects,
 	updateObject,
 } from '../helpers/fixtures.ts'
 import { journeyBudget, navToRoute } from '../helpers/nav.ts'
@@ -77,6 +78,20 @@ test.describe('Complaint-family workflow: bezwaren (objections)', () => {
 	})
 
 	test.afterAll(async () => {
+		// Registering a proceeding puts a legal hold on its case
+		// (BezwaarLegalHoldListener), and only a proceeding that reaches a final
+		// status releases it (decision 29 Nov 2026: Handled, Inadmissible or
+		// Withdrawn). The sweep deleted the open proceedings, so the hold stayed
+		// and the case could never be purged. Withdraw them first. PATCH, not a
+		// full PUT: a read-back holds decoded values the PUT refuses.
+		for (const id of trackedObjects('objectionProceeding')) {
+			await api
+				.patch(`/index.php/apps/openregister/api/objects/dossiq/objectionProceeding/${id}`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+					data: { status: 'Withdrawn' },
+				})
+				.catch(() => {})
+		}
 		await cleanupRunObjects(api, token)
 		if (caseTypeSeeded) await deleteObject(api, token, 'caseType', caseTypeId)
 		await api.dispose()

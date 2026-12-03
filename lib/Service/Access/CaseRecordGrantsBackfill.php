@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,11 +44,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Access;
 
+use OCA\Dossiq\Kernel\Contracts\CaseRecordGrantsBackfillInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -57,9 +59,9 @@ use Throwable;
 /**
  * Walks every case that keeps records private and reconciles their grants.
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
  */
-class CaseRecordGrantsBackfill {
+class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 
 	/**
 	 * Cases per page.
@@ -133,7 +135,7 @@ class CaseRecordGrantsBackfill {
 	 * the special right `grant_manage`; nothing written). `actor` is the account the grants were
 	 * written as.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
 	 */
 	public function run(): array {
 		$answer = $this->blank();
@@ -166,7 +168,7 @@ class CaseRecordGrantsBackfill {
 	 *
 	 * @return array<string, mixed> The same answer as run(), with the caller as `actor`.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
 	 */
 	public function runAsCaller(): array {
 		$answer = $this->blank();
@@ -228,6 +230,22 @@ class CaseRecordGrantsBackfill {
 	 * @return bool False when OpenRegister has no special rights or refused the write.
 	 */
 	private function giveTheGrantRight(array $caseTypes): bool {
+		$schemas = $this->privateSchemas(caseTypes: $caseTypes);
+		if ($schemas === []) {
+			return true;
+		}
+
+		return $this->giveOn(schemas: $schemas);
+	}//end giveTheGrantRight()
+
+	/**
+	 * The configured slugs of the record schemas the case types declare private, sorted.
+	 *
+	 * @param list<string> $caseTypes The declaring case types.
+	 *
+	 * @return list<string> The schema slugs.
+	 */
+	private function privateSchemas(array $caseTypes): array {
 		$schemas = [];
 		foreach ($caseTypes as $caseTypeId) {
 			foreach ($this->access->declarationFor(caseType: $this->resolver->effectiveCaseType(caseTypeId: $caseTypeId))['records'] as $record) {
@@ -240,17 +258,27 @@ class CaseRecordGrantsBackfill {
 
 		$schemas = array_keys($schemas);
 		sort($schemas);
-		if ($schemas === []) {
-			return true;
-		}
 
+		return $schemas;
+	}//end privateSchemas()
+
+	/**
+	 * Give the background service group the special right on these schemas, in every organisation.
+	 *
+	 * @param list<string> $schemas The schema slugs.
+	 *
+	 * @return bool False when OpenRegister has no special rights or refused the write.
+	 */
+	private function giveOn(array $schemas): bool {
 		try {
 			$rights = $this->container->get(self::SPECIAL_RIGHTS);
 			$rights->giveInEveryOrganisation(
-				right: self::GRANT_MANAGE,
-				group: BackgroundServiceAccount::GROUP,
-				register: $this->settingsService->getConfigValue('register'),
-				schemas: $schemas
+				grant: new SpecialRightGrant(
+					right: self::GRANT_MANAGE,
+					group: BackgroundServiceAccount::GROUP,
+					register: $this->settingsService->getConfigValue('register'),
+					schemas: $schemas
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -261,7 +289,7 @@ class CaseRecordGrantsBackfill {
 		}
 
 		return true;
-	}//end giveTheGrantRight()
+	}//end giveOn()
 
 	/**
 	 * Reconcile the cases of one case type, a page at a time.

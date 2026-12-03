@@ -221,7 +221,7 @@ Schema.org annotation: `schema:Offer`.
 | `submittedAt` | datetime | Yes | Auto-set on receipt (may be set by openconnector inbound event) |
 | `submissionRef` | string | No | External system reference (Mercell bid ID, Negometrix submission ID) |
 | `priceAmount` | number | No | Bid price (excl. BTW) where the procedure exposes price |
-| `responses` | object | Yes | Per-criterion supplier responses (free-form by criterion key) |
+| `responses` | object | No | Per-criterion supplier responses (free-form by criterion key); empty when a bid is registered, filled as the answers are entered |
 | `documents` | array | No | docudesk URIs of supplier-uploaded bid documents |
 | `state` | enum | Yes | `received`, `admissible`, `inadmissible`, `excluded`, `evaluated`, `withdrawn` |
 | `admissibilityNotes` | string | No | Operator narrative for the admissibility decision |
@@ -230,13 +230,16 @@ Schema.org annotation: `schema:Offer`.
 `Bid.state` MUST follow a declarative `x-openregister-lifecycle`;
 dossiq MUST NOT author a `BidLifecycleService`.
 
-#### Scenario: A bid arriving after the deadline is rejected
+#### Scenario: A bid arriving after the deadline is kept, marked late
 
-- **GIVEN** a tender's `inschrijvingen-open` state has elapsed and
-  the lifecycle has transitioned to `beoordeling`
+- **GIVEN** a tender's closing date has passed
 - **WHEN** a late `Bid` is POSTed
-- **THEN** the lifecycle MUST set state directly to `inadmissible`
-  with audit context `"laat ingediend"`.
+- **THEN** it MUST be stored in `received` with `timeliness: late` and
+  the closing date (`closedOn`), shown as "laat ingediend", and kept out
+  of the evaluation: it MUST NOT move to `admissible` without an
+  `admissibilityNotes` reason, and MAY be declared `inadmissible`
+  (board DqTender; coordinator decision 3 Dec 2026, which replaces the
+  earlier direct move to `inadmissible`).
 
 ### Requirement: REQ-TND-008 — Tender notifications SHALL be declarative per ADR-031
 

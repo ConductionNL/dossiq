@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * ObjectService stub for the DRC create path.
@@ -51,7 +52,7 @@ interface DrcStampObjectServiceStub {
 	 *
 	 * @return mixed The saved object row.
 	 */
-	public function saveObject(string $register, string $schema, array $object, ?string $uuid = null): mixed;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed;
 }//end interface
 
 /**
@@ -70,6 +71,11 @@ interface DrcStampObjectServiceStub {
  * absent and the write happened to occur anyway.
  *
  * @covers \OCA\Dossiq\Controller\DrcController
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
  *
  * DrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
@@ -177,7 +183,10 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$objectService = $this->createMock(DrcStampObjectServiceStub::class);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (string $register, string $schema, array $object, ?string $uuid = null) use ($stored): array {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($stored): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saved[] = $object;
 				return $stored;
 			}

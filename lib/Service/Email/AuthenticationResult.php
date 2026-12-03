@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Service\Email;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+ * @spec openspec/specs/inbound-mail-filters/spec.md
  */
 final class AuthenticationResult {
 
@@ -85,9 +85,9 @@ final class AuthenticationResult {
 	 *
 	 * @return string One of the four values.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public static function fromToken(string $raw): string {
+	public function fromToken(string $raw): string {
 		$token = strtolower(trim($raw));
 		if ($token === self::PASS || $token === self::FAIL || $token === self::NONE) {
 			return $token;
@@ -112,9 +112,9 @@ final class AuthenticationResult {
 	 *
 	 * @return boolean True when it is a known result.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public static function isKnown(string $value): bool {
+	public function isKnown(string $value): bool {
 		return in_array($value, self::ALL, true);
 	}//end isKnown()
 
@@ -131,9 +131,9 @@ final class AuthenticationResult {
 	 *
 	 * @return boolean True when the check actively failed.
 	 *
-	 * @spec openspec/changes/inbound-mail-filters/specs/inbound-mail-filters/spec.md
+	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
-	public static function isFailure(string $value): bool {
+	public function isFailure(string $value): bool {
 		return $value === self::FAIL;
 	}//end isFailure()
 }//end class

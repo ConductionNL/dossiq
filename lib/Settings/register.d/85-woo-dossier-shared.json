@@ -3,7 +3,7 @@
   "components": {
     "schemas": {
       "aanvullingsverzoek": {
-        "version": "1.3.1",
+        "version": "1.4.0",
         "properties": {
           "kind": {
             "type": "string",
@@ -46,6 +46,14 @@
             "readOnly": true,
             "title": "Decision due on",
             "description": "The day the applicant is told the decision is due: the case deadline, as the term engine keeps it. Empty while the term stands still, because no date is known until it runs again. Set by dossiq on every save of the case, not by hand.",
+            "visible": false
+          },
+          "plannedDecisionDate": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "title": "Decision planned on",
+            "description": "The day the handler plans to decide, as the applicant reads it in the portal: the date part of plannedEndDate. Empty when no end date is planned. Set by dossiq on every save of the case, not by hand.",
             "visible": false
           },
           "resultLink": {

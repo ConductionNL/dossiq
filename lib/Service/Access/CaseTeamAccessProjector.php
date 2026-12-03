@@ -38,17 +38,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-access-by-handling-team/specs/case-access-control/spec.md
+ * @spec openspec/specs/case-access-control/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Access;
 
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -56,9 +60,9 @@ use Throwable;
 /**
  * Writes the handling team rules onto the live case schema.
  *
- * @spec openspec/changes/case-access-by-handling-team/specs/case-access-control/spec.md
+ * @spec openspec/specs/case-access-control/spec.md
  */
-class CaseTeamAccessProjector {
+class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 
 	/**
 	 * The schema the rules are written onto.
@@ -71,6 +75,27 @@ class CaseTeamAccessProjector {
 	private const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
 
 	/**
+	 * OpenRegister's record of what an app shipped for a schema.
+	 */
+	private const BASELINE_STORE = 'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore';
+
+	/**
+	 * OpenRegister's store of the rules an app projects at runtime (REQ-RPG-001).
+	 *
+	 * Its `GroupRightsReconciler` reconciles every app's declared groups against
+	 * the rights the app declared, and strips any other rule for them, after
+	 * any app's import and hourly. The team rules this projector writes are
+	 * not in the register JSON, so unless they are declared here they are
+	 * stripped as soon as the reconciler runs.
+	 */
+	private const RUNTIME_RIGHTS = 'OCA\\OpenRegister\\Kernel\\Contracts\\RuntimeGroupRightsInterface';
+
+	/**
+	 * The app config key that lists every team the projector has written a rule for.
+	 */
+	public const MANAGED_TEAMS_KEY = 'case_team_access_managed_teams';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CaseTypeStore          $store     Reads every case type.
@@ -80,6 +105,7 @@ class CaseTeamAccessProjector {
 	 * @param RegisterFragmentMerger $fragments Folds the register fragments onto the base JSON.
 	 * @param ContainerInterface     $container The DI container, for OpenRegister's SchemaMapper.
 	 * @param LoggerInterface        $logger    The logger.
+	 * @param CaseTeamOnlyClassification $teamOnly Puts the team-only classification scale on the case schema.
 	 */
 	public function __construct(
 		private readonly CaseTypeStore $store,
@@ -89,6 +115,7 @@ class CaseTeamAccessProjector {
 		private readonly RegisterFragmentMerger $fragments,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly CaseTeamOnlyClassification $teamOnly=new CaseTeamOnlyClassification(),
 	) {
 	}//end __construct()
 
@@ -101,7 +128,7 @@ class CaseTeamAccessProjector {
 	 *
 	 * @return bool True when the schema was rewritten.
 	 *
-	 * @spec openspec/changes/case-access-by-handling-team/specs/case-access-control/spec.md
+	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	public function reapply(): bool {
 		// Asked, not caught: an instance without OpenRegister is an ordinary
@@ -123,11 +150,11 @@ class CaseTeamAccessProjector {
 	}//end reapply()
 
 	/**
-	 * Every case type with its handling teams.
+	 * Every case type with its handling teams, and whether only those teams read its cases.
 	 *
-	 * @return array<int, array{id: string, teams: array<int, string>}> The case types.
+	 * @return array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> The case types.
 	 *
-	 * @spec openspec/changes/case-access-by-handling-team/specs/case-access-control/spec.md
+	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	public function caseTypeTeams(): array {
 		$caseTypes = [];
@@ -135,6 +162,7 @@ class CaseTeamAccessProjector {
 			$caseTypes[] = [
 				'id' => $this->store->rowId(row: $row),
 				'teams' => $this->handling->teams(caseType: $row),
+				'teamOnly' => (($row['handlingTeamOnly'] ?? false) === true),
 			];
 		}
 
@@ -150,7 +178,7 @@ class CaseTeamAccessProjector {
 	 *
 	 * @return array<string, mixed> The shipped block.
 	 *
-	 * @spec openspec/changes/case-access-by-handling-team/specs/case-access-control/spec.md
+	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	public function shippedBlock(): array {
 		$configPath = __DIR__ . '/../../Settings/dossiq_register.json';
@@ -177,7 +205,7 @@ class CaseTeamAccessProjector {
 	 *
 	 * @return bool True when the schema was written.
 	 *
-	 * @spec openspec/changes/case-access-by-handling-team/specs/case-access-control/spec.md
+	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	private function writeToSchema(): bool {
 		$schemaMapper = $this->container->get(self::SCHEMA_MAPPER);
@@ -190,20 +218,309 @@ class CaseTeamAccessProjector {
 			return false;
 		}
 
-		$caseTypes = $this->caseTypeTeams();
-		$block = $this->rules->block(shipped: $this->shippedBlock(), caseTypes: $caseTypes);
-		if ($block === $schema->getAuthorization()) {
-			return false;
+		$caseTypes    = $this->caseTypeTeams();
+		$rulesWritten = $this->projectOnto(schemaMapper: $schemaMapper, schema: $schema, caseTypes: $caseTypes);
+		$scaleWritten = $this->teamOnly->apply(
+			schemaMapper: $schemaMapper,
+			schema: $schema,
+			caseTypes: $caseTypes,
+			services: ['container' => $this->container, 'logger' => $this->logger],
+		);
+		return ($rulesWritten === true || $scaleWritten === true);
+	}//end writeToSchema()
+
+	/**
+	 * Merge the team rules into the case schema's block, write it when it changed, and record the baseline.
+	 *
+	 * @param object                                                                   $schemaMapper OpenRegister's schema mapper.
+	 * @param object                                                                   $schema       The case schema.
+	 * @param array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> $caseTypes    Every case type, with its handling teams.
+	 *
+	 * @return bool True when the schema was written.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function projectOnto($schemaMapper, $schema, array $caseTypes): bool {
+		$desired = $this->rules->block(shipped: $this->shippedBlock(), caseTypes: $caseTypes);
+		$this->declareRuntimeRights(block: $desired);
+		$live = ($schema->getAuthorization() ?? []);
+		$managed = $this->managedTeams(current: $caseTypes);
+		$block = $this->mergedBlock(desired: $desired, against: ['live' => $live, 'managed' => $managed]);
+		$changed = ($block !== $live);
+		if ($changed === true) {
+			$this->writeBlock(schemaMapper: $schemaMapper, schema: $schema, block: $block, caseTypes: $caseTypes);
 		}
 
+		$this->alignShippedBaseline(block: $desired);
+		$this->rememberManagedTeams(teams: $managed);
+
+		return $changed;
+	}//end projectOnto()
+
+	/**
+	 * Declare the projected block to OpenRegister as rights dossiq holds at runtime.
+	 *
+	 * Declared before the schema is written and on every projection, also when
+	 * the block on the schema is unchanged, so an instance that was projected
+	 * before OpenRegister had this store gets its declaration on the next run.
+	 * Optional like the other OpenRegister services the projector reads: an
+	 * OpenRegister without the store has no reconciler that strips the rules.
+	 * A store that throws is logged and does not stop the write.
+	 *
+	 * @param array<string, mixed> $block The block the rules ask for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-shipped-woo-request-case-type-names-a-handling-team-req-rsp-002
+	 */
+	private function declareRuntimeRights(array $block): void {
+		// Asked for, not checked with `has()`: OpenRegister binds the contract
+		// in ITS app container, which Nextcloud's container reaches on `get()`
+		// for an `OCA\OpenRegister\` name and does not report on `has()`. Live,
+		// `has()` answered false on an OpenRegister that has the store, so
+		// nothing was declared. A lookup that fails is an OpenRegister without
+		// the store, which has no reconciler to strip the rules either.
+		try {
+			$store = $this->container->get(self::RUNTIME_RIGHTS);
+		} catch (Throwable) {
+			return;
+		}
+
+		if (is_object($store) === false || method_exists($store, 'declare') === false) {
+			return;
+		}
+
+		try {
+			$store->declare(
+				appId: AppIdentity::APP_ID,
+				kind: 'schema',
+				slug: self::CASE_SCHEMA_SLUG,
+				authorization: $block,
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq: could not declare the handling team rules to OpenRegister; its reconciler may strip them',
+				['exception' => $e->getMessage()]
+			);
+		}
+	}//end declareRuntimeRights()
+
+	/**
+	 * The merged authorization block, with kept-local and restored rules reported.
+	 *
+	 * @param array<string, mixed>                                           $desired The block the rules ask for.
+	 * @param array{live: array<string, mixed>, managed: array<int, string>} $against `live` the block on the schema now; `managed` the teams the
+	 *                                                                                projector manages.
+	 *
+	 * @return array<string, mixed> The block to hold.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function mergedBlock(array $desired, array $against): array {
+		[$live, $managed] = [$against['live'], $against['managed']];
+		$merge = (new CaseAuthorizationMerge())->merge(
+			desired: $desired,
+			live: $live,
+			baseline: $this->recordedAuthorization(),
+			managed: $managed,
+		);
+		$this->reportKeptLocal(conflicts: $merge['conflicts']);
+		$this->reportRestored(restored: $merge['restored']);
+
+		return $merge['block'];
+	}//end mergedBlock()
+
+	/**
+	 * Write the block onto the case schema.
+	 *
+	 * @param object $schemaMapper OpenRegister's schema mapper.
+	 * @param object $schema The case schema.
+	 * @param array<string, mixed> $block The block to write.
+	 * @param array<int, array<string, mixed>> $caseTypes The case types and their teams.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function writeBlock($schemaMapper, $schema, array $block, array $caseTypes): void {
 		$schema->setAuthorization($block);
 		$schemaMapper->update($schema);
-
 		$this->logger->info(
 			'Dossiq: wrote the handling team rules onto the case schema',
 			['teams' => count($this->rules->teamEntries(caseTypes: $caseTypes))]
 		);
+	}//end writeBlock()
 
-		return true;
-	}//end writeToSchema()
+	/**
+	 * Every team the projector manages: the teams the case types name now, and every team it wrote a rule for before.
+	 *
+	 * A team rule for one of these is the projector's to rewrite or remove,
+	 * whatever the baseline says, so a team that left every case type loses
+	 * its rule even when the baseline lags.
+	 *
+	 * @param array<int, array{id: string, teams: array<int, string>}> $current Every case type, with its handling teams.
+	 *
+	 * @return array<int, string> The teams, sorted.
+	 */
+	private function managedTeams(array $current): array {
+		$teams = array_column($this->rules->teamEntries(caseTypes: $current), 'group');
+		$stored = json_decode($this->appConfig()->getValueString(app: AppIdentity::APP_ID, key: self::MANAGED_TEAMS_KEY, default: '[]'), true);
+		if (is_array($stored) === true) {
+			$teams = array_merge($teams, array_filter($stored, 'is_string'));
+		}
+
+		$teams = array_values(array_unique(array_map('strval', $teams)));
+		sort($teams, SORT_STRING);
+
+		return $teams;
+	}//end managedTeams()
+
+	/**
+	 * Remember the managed teams, so a team that leaves every case type is still known as the projector's.
+	 *
+	 * @param array<int, string> $teams The managed teams.
+	 *
+	 * @return void
+	 */
+	private function rememberManagedTeams(array $teams): void {
+		$this->appConfig()->setValueString(app: AppIdentity::APP_ID, key: self::MANAGED_TEAMS_KEY, value: (string)json_encode($teams));
+	}//end rememberManagedTeams()
+
+	/**
+	 * The app config, from the container the projector already holds.
+	 *
+	 * @return IAppConfig The app config.
+	 */
+	private function appConfig(): IAppConfig {
+		return $this->container->get(IAppConfig::class);
+	}//end appConfig()
+
+	/**
+	 * The authorization the projector recorded last, as the case schema's shipped baseline.
+	 *
+	 * @return array<string, mixed>|null The block, or null when none was recorded or it cannot be read.
+	 */
+	private function recordedAuthorization(): ?array {
+		if ($this->container->has(self::BASELINE_STORE) === false) {
+			return null;
+		}
+
+		// An unreadable baseline reads as none (null, never an empty baseline).
+		// The merge then keeps every rule that is not a managed team rule, does
+		// not bring back a shipped rule missing from the live block, keeps a map
+		// that differs, and reports each; managed team rules follow the case
+		// types. So it widens nothing an administrator narrowed.
+		try {
+			$baselines = $this->container->get(self::BASELINE_STORE);
+			$baseline = $baselines->read(subject: $baselines->schemaSubject(slug: self::CASE_SCHEMA_SLUG));
+		} catch (Throwable) {
+			$baseline = null;
+		}
+
+		$block = ($baseline['definition']['authorization'] ?? null);
+		if (is_array($block) === false) {
+			return null;
+		}
+
+		return $block;
+	}//end recordedAuthorization()
+
+	/**
+	 * Log the projector rules an administrator changed, which the projector left as they are.
+	 *
+	 * @param array<int, string> $conflicts The `action` or `action[rule]` paths kept local.
+	 *
+	 * @return void
+	 */
+	private function reportKeptLocal(array $conflicts): void {
+		if ($conflicts === []) {
+			return;
+		}
+
+		$this->logger->warning(
+			'Dossiq: the case schema kept local changes to handling team rules; the projector did not overwrite them',
+			['keptLocal' => $conflicts]
+		);
+	}//end reportKeptLocal()
+
+	/**
+	 * Log the handling team rules an administrator edited or added that the projector restored to what the case types grant.
+	 *
+	 * Ruben decided on 3 November 2026 that the case types win for a team
+	 * rule, and that the overwrite is reported, so the edit is not lost in silence.
+	 *
+	 * @param array<int, string> $restored The `action[rule]` paths restored.
+	 *
+	 * @return void
+	 */
+	private function reportRestored(array $restored): void {
+		if ($restored === []) {
+			return;
+		}
+
+		$this->logger->warning(
+			'Dossiq: the case schema had local changes to handling team rules, which were replaced. '
+			. 'These rules follow the case type\'s teams; change the case type instead.',
+			['restored' => $restored]
+		);
+	}//end reportRestored()
+
+	/**
+	 * Record the projector's own block as the case schema's shipped authorization.
+	 *
+	 * OpenRegister keeps what an app shipped beside what the instance runs, and
+	 * on an upgrade it keeps a part the instance changed instead of the newly
+	 * shipped one. Without this, the block written above reads as a local edit,
+	 * so a later shipped change to the case schema's authorization is kept out
+	 * as a conflict. With it, the upgrade applies the shipped change and the
+	 * next reapply puts the team rules back on top of it.
+	 *
+	 * Only an existing baseline is aligned: without one the import has nothing
+	 * to compare against and writes the shipped block anyway. A failure is
+	 * logged and does not undo the schema write.
+	 *
+	 * @param array<string, mixed> $block The block the projector derives: shipped plus team rules, without local rules.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function alignShippedBaseline(array $block): void {
+		if ($this->container->has(self::BASELINE_STORE) === false) {
+			return;
+		}
+
+		try {
+			$recorded = $this->recordAlignedBaseline(block: $block);
+		} catch (Throwable) {
+			$recorded = false;
+		}
+
+		if ($recorded === false) {
+			$this->logger->warning('Dossiq: the case schema\'s shipped baseline was not aligned with the handling team rules');
+		}
+	}//end alignShippedBaseline()
+
+	/**
+	 * Record the shipped baseline with the derived authorization block.
+	 *
+	 * @param array<string, mixed> $block The block the projector derives.
+	 *
+	 * @return bool False when the record failed; true when it succeeded or there was nothing to align.
+	 */
+	private function recordAlignedBaseline(array $block): bool {
+		$baselines = $this->container->get(self::BASELINE_STORE);
+		$subject = $baselines->schemaSubject(slug: self::CASE_SCHEMA_SLUG);
+		$baseline = $baselines->read(subject: $subject);
+		if (is_array($baseline['definition'] ?? null) === false || ($baseline['definition']['authorization'] ?? null) === $block) {
+			return true;
+		}
+
+		$definition = $baseline['definition'];
+		$definition['authorization'] = $block;
+		return $baselines->record(
+			subject: $subject,
+			shipped: new ShippedDefinition(definition: $definition, app: $baseline['app'], appVersion: $baseline['appVersion']),
+		);
+	}//end recordAlignedBaseline()
 }//end class

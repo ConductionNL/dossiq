@@ -39,13 +39,22 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
+use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\WooPublicationService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Publication\OutcomePublisher;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -54,6 +63,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Typed stub for the OpenRegister ObjectService (named-argument safe).
@@ -68,14 +78,23 @@ interface WooCaseObjectServiceStub {
 	 *
 	 * @return mixed
 	 */
-	public function find(int|string $id, mixed $register = null, mixed $schema = null): mixed;
+	public function find(int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed;
 }//end interface
 
 /**
  * Unit tests for WOOAssessmentController per-case authorization.
  *
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  * @covers \OCA\Dossiq\Service\CaseAccessGuard
+ * @covers \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
+ * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
@@ -100,27 +119,27 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $objectService;
 
 	/**
-	 * @var WOODocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $assessmentService;
 
 	/**
-	 * @var WOODeadlineService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDeadlineService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $deadlineService;
 
 	/**
-	 * @var WOODecisionService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureDecisionService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $decisionService;
 
 	/**
-	 * @var WooPublicationService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var OutcomePublisher|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $publicationService;
 
 	/**
-	 * @var WOOAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DisclosureAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $anonymisationAssist;
 
@@ -134,11 +153,11 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$this->assessmentService = $this->createMock(WOODocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(WOODeadlineService::class);
-		$this->decisionService = $this->createMock(WOODecisionService::class);
-		$this->publicationService = $this->createMock(WooPublicationService::class);
-		$this->anonymisationAssist = $this->createMock(WOOAnonymisationAssistService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->deadlineService = $this->createMock(originalClassName: DisclosureDeadlineService::class);
+		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
+		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
+		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
 
 		$this->settingsService->method('getObjectService')->willReturn($this->objectService);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(
@@ -161,7 +180,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	 *
 	 * @return WOOAssessmentController
 	 */
-	private function controllerFor(string $uid, bool $isAdmin = false): WOOAssessmentController {
+	private function controllerFor(string $uid, bool $isAdmin = false, string $publicationStatus = 'ready'): WOOAssessmentController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
@@ -173,18 +192,24 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		return new WOOAssessmentController(
-			appName: 'dossiq',
-			request: $this->createMock(IRequest::class),
-			assessmentService: $this->assessmentService,
-			deadlineService: $this->deadlineService,
-			decisionService: $this->decisionService,
-			publicationService: $this->publicationService,
-			anonymisationAssist: $this->anonymisationAssist,
-			userSession: $this->userSession,
-			caseAccessGuard: $guard,
-			logger: $this->createMock(LoggerInterface::class),
-			l10n: $this->createMock(IL10N::class),
+		$store = $this->createMock(CaseStatusStore::class);
+		$store->method('loadCase')->willReturn(['id' => 'case-1', 'assignee' => 'alice', 'wooPublicationStatus' => $publicationStatus]);
+
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $this->createMock(originalClassName: IRequest::class),
+				'assessmentService' => $this->assessmentService,
+				'deadlineService' => $this->deadlineService,
+				'decisionService' => $this->decisionService,
+				'publicationService' => $this->publicationService,
+				'anonymisationAssist' => $this->anonymisationAssist,
+				'userSession' => $this->userSession,
+				'caseAccessGuard' => $guard,
+				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'handlerActs' => new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
+			]
 		);
 	}//end controllerFor()
 
@@ -204,8 +229,6 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 			'bulkAssess' => ['bulkAssess', ['case-1']],
 			'extendDeadline' => ['extendDeadline', ['case-1']],
 			'createDecision' => ['createDecision', ['case-1']],
-			'publishDecision' => ['publishDecision', ['case-1']],
-			'withdrawPublication' => ['withdrawPublication', ['case-1']],
 			'proposeRedaction' => ['proposeRedaction', ['case-1', 'doc-1']],
 			'reviewRedactionProposal' => ['reviewRedactionProposal', ['case-1', 'doc-1']],
 		];
@@ -238,10 +261,119 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->anonymisationAssist->expects($this->never())->method('proposeSpans');
 		$this->anonymisationAssist->expects($this->never())->method('reviewProposal');
 
-		$this->expectException(OCSForbiddenException::class);
+		// A 403 answer, not the guard's exception: this plain controller rendered that as a 500 page.
+		$response = $controller->$method(...$args);
 
-		$controller->$method(...$args);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $response->getData());
 	}//end testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint()
+
+	/**
+	 * Publishing and withdrawing are refused to a user who is not the case's
+	 * handler, with a 403 in the user's language rather than an exception the
+	 * framework turns into English, and the service is never reached.
+	 *
+	 * @param string $method The controller method under test.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider publicationEndpointProvider
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	public function testANonHandlerIsRefusedPublicationWithA403(string $method): void {
+		$this->publicationService->expects($this->never())->method('publish');
+		$this->publicationService->expects($this->never())->method('withdraw');
+
+		$response = $this->controllerFor('mallory', publicationStatus: 'published')->$method('case-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('not-the-handler', $response->getData()['error']);
+	}//end testANonHandlerIsRefusedPublicationWithA403()
+
+	/**
+	 * The two publication endpoints.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function publicationEndpointProvider(): array {
+		return ['publishDecision' => ['publishDecision'], 'withdrawPublication' => ['withdrawPublication']];
+	}//end publicationEndpointProvider()
+
+	/**
+	 * Control: the case's handler publishes, and the publish runs as the system.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	public function testTheHandlerPublishesAsTheSystem(): void {
+		$inSystem = null;
+		$objects = new class {
+			/** @var bool */
+			public bool $system = false;
+
+			/**
+			 * @param int|string $id       The id.
+			 * @param mixed      $register The register.
+			 * @param mixed      $schema   The schema.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options?->register;
+				$schema = $options?->schema;
+				return ['id' => 'case-1', 'assignee' => 'alice'];
+			}
+
+			/**
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation): mixed {
+				$this->system = true;
+				try {
+					return $operation();
+				} finally {
+					$this->system = false;
+				}
+			}
+		};
+		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->settingsService->method('getObjectService')->willReturn($objects);
+		$this->settingsService->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? ''
+		);
+		$this->publicationService->expects($this->once())->method('publish')->willReturnCallback(
+			function () use ($objects, &$inSystem): array {
+				$inSystem = $objects->system;
+				return ['available' => true, 'publicationId' => 'pub-1'];
+			}
+		);
+
+		$response = $this->controllerFor('alice')->publishDecision('case-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertTrue($inSystem);
+	}//end testTheHandlerPublishesAsTheSystem()
+
+	/**
+	 * The handler is refused with a 422 when the case is not at the
+	 * publication step: no decision ready to publish.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	public function testTheHandlerIsRefusedBeforeThePublicationStep(): void {
+		$this->publicationService->expects($this->never())->method('publish');
+
+		$response = $this->controllerFor('alice', publicationStatus: '')->publishDecision('case-1');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('not-at-this-step', $response->getData()['error']);
+	}//end testTheHandlerIsRefusedBeforeThePublicationStep()
 
 	/**
 	 * Statutory WOO deadline extension is rejected for an unrelated user.
@@ -256,9 +388,9 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		$this->deadlineService->expects($this->never())->method('extendDeadline');
 
-		$this->expectException(OCSForbiddenException::class);
+		$response = $controller->extendDeadline('case-1');
 
-		$controller->extendDeadline('case-1');
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser()
 
 	/**
@@ -279,9 +411,9 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		$controller = $this->controllerFor('mallory');
 
-		$this->expectException(OCSForbiddenException::class);
+		$response = $controller->extendDeadline('case-1');
 
-		$controller->extendDeadline('case-1');
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testAbsentAuthorizationGroupDoesNotGrantAccess()
 
 	/**
@@ -379,4 +511,34 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		$this->assertTrue($guard->hasCaseMutationAccess('case-1', $user));
 	}//end testAdminIsAuthorized()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

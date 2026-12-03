@@ -4,8 +4,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude Workflow template versioning is V1; immutable version management is backend logic covered by PHPUnit.
-
 ## Requirements
 
 ### Requirement: Workflow Template Versioning
@@ -194,7 +192,7 @@ entry for the rebind.
 - **AND** the History tab SHALL show the rebind with the reason and the old type
 
 #### Scenario: The term keeps its start
-@e2e exclude covered by the TermijnService fixture pair in D-2
+@e2e exclude covered by the TermService fixture pair in D-2
 
 - **GIVEN** a 56-day term started 1 June, extended once by 14 days, rebound on 20 June to an 84-day definition
 - **WHEN** the terms are re-armed
@@ -429,3 +427,30 @@ first, because term definitions are keyed by slug and a uuid matches none.
 - GIVEN a rebind onto the case type with uuid `6f1c2a0e-uuid-of-kapvergunning` and slug `kapvergunning`
 - WHEN the terms are re-armed
 - THEN the re-arm is asked for the definitions of `kapvergunning`
+
+### Requirement: The New case picker declares the current-version rule (REQ-ZV-14)
+
+The `case.caseType` property SHALL scope its picker through
+`x-relation-filter` to case types that are not drafts and carry no
+`supersededBy`, so the New case form offers only the current version of a
+versioned case type, whatever its name.
+
+#### Scenario: Evenementenvergunning is offered once
+@e2e exclude the picker's options are a query the schema declares; the declaration is pinned in tests/vitest/newCaseCaseTypePicker.spec.js and the query was checked live on review-check (25 of 26 case types, v1 left out)
+
+- **GIVEN** Evenementenvergunning version 1 carrying `supersededBy` naming version 2
+- **WHEN** somebody opens the New case form
+- **THEN** the case type picker SHALL offer version 2
+- **AND** it SHALL NOT offer version 1
+
+### Requirement: The reader's language is named without loading the catalogue
+
+Resolving a translatable value to the reader's language SHALL NOT load the app's translation catalogue when the language factory is available; the language SHALL be the one Nextcloud's language factory finds for dossiq.
+
+#### Scenario: An English reader's case type title
+- **GIVEN** a case type titled `{"nl": "Kapvergunning", "en": "Felling permit"}` and a reader whose language is English
+- **WHEN** the menu entry reads its title
+- **THEN** it SHALL read "Felling permit"
+- **AND** the translator's language code SHALL NOT be asked
+
+@e2e exclude Asserted in tests/Unit/Service/Support/TranslatedTextReaderLanguageTest.php; the catalogue load was measured with excimer on the sandbox reference stack.

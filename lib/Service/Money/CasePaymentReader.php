@@ -33,31 +33,29 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md
+ * @spec openspec/specs/financial-integration/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Money;
 
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CasePaymentReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
  * Reads a case's payment state from shillinq, or says it could not.
  *
- * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md
+ * @spec openspec/specs/financial-integration/spec.md
  */
-class CasePaymentReader {
-	/**
-	 * The app that holds the money.
-	 *
-	 * @var string
-	 */
-	public const MONEY_APP = 'shillinq';
+class CasePaymentReader implements CasePaymentReaderInterface {
 
 	/**
 	 * The register and schema shillinq's leaf identifies a dossiq case by.
@@ -111,7 +109,7 @@ class CasePaymentReader {
 	 *
 	 * @return array{paymentState: string, paymentStateCheckedAt: string} The projection.
 	 *
-	 * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
 	 */
 	public function stateOf(string $caseId): array {
 		$now = $this->time->getDateTime()->format('c');
@@ -120,7 +118,7 @@ class CasePaymentReader {
 			return $this->states->projection(state: CasePaymentState::STALE, checkedAt: $now);
 		}
 
-		$leaf = $this->leaf();
+		$leaf = $this->paymentLeaf();
 		if ($leaf === null) {
 			// Shillinq is not installed, or does not publish the leaf this app
 			// knows how to read. NOT "nothing is owed": a gemeente that
@@ -128,8 +126,55 @@ class CasePaymentReader {
 			return $this->states->projection(state: CasePaymentState::STALE, checkedAt: $now);
 		}
 
+		return $this->readState(leaf: $leaf, read: ['caseId' => $caseId, 'now' => $now]);
+	}//end stateOf()
+
+	/**
+	 * The leaf's envelope of the requests on the case.
+	 *
+	 * Read as dossiq itself where shillinq offers it (`listAsApp`, REQ-SOPR-012):
+	 * the requests dossiq raises with `createAsApp` are written as the system,
+	 * so the resident's portal (no user) and the projection job (a service
+	 * account outside the request's organisation) do not see them under their
+	 * own rights and would read `notRequired` for a paid case. Where dossiq is
+	 * not granted `payment.request` (403), or shillinq is older, the read
+	 * falls back to the caller's own rights as before.
+	 *
+	 * @param object $leaf   The leaf provider.
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return mixed The envelope.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-fee-pay-action/tasks.md#5-2
+	 */
+	private function requestsOf(object $leaf, string $caseId): mixed {
+		if (method_exists($leaf, 'listAsApp') === true) {
+			try {
+				return $leaf->listAsApp(AppIdentity::APP_ID, self::CASE_REGISTER, self::CASE_SCHEMA, $caseId);
+			} catch (RuntimeException $e) {
+				if (str_starts_with($e->getMessage(), '403') === false) {
+					throw $e;
+				}
+			}
+		}
+
+		return $leaf->list(new ObjectRef(register: self::CASE_REGISTER, schema: self::CASE_SCHEMA, id: $caseId));
+	}//end requestsOf()
+
+	/**
+	 * The case's payment state as the leaf lists it, stale when it cannot be read.
+	 *
+	 * @param object $leaf   The leaf provider.
+	 * @param array{caseId: string, now: string} $read The case uuid and when it is read.
+	 *
+	 * @return array{paymentState: string, paymentStateCheckedAt: string} The projection.
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
+	 */
+	private function readState(object $leaf, array $read): array {
+		['caseId' => $caseId, 'now' => $now] = $read;
 		try {
-			$answer = $leaf->list(self::CASE_REGISTER, self::CASE_SCHEMA, $caseId);
+			$answer = $this->requestsOf(leaf: $leaf, caseId: $caseId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the payment state of a case could not be read from shillinq',
@@ -139,6 +184,20 @@ class CasePaymentReader {
 			return $this->states->projection(state: CasePaymentState::STALE, checkedAt: $now);
 		}
 
+		return $this->stateOfAnswer(answer: $answer, now: $now);
+	}//end readState()
+
+	/**
+	 * The payment state of the leaf's answer, stale when it holds no items.
+	 *
+	 * @param mixed  $answer What the leaf listed.
+	 * @param string $now    When it is read.
+	 *
+	 * @return array{paymentState: string, paymentStateCheckedAt: string} The projection.
+	 *
+	 * @spec openspec/specs/financial-integration/spec.md#requirement-the-payment-state-is-on-the-case-and-read-from-shillinq-req-fee-02
+	 */
+	private function stateOfAnswer($answer, string $now): array {
 		$items = ($answer['items'] ?? null);
 		if (is_array($items) === false) {
 			// An envelope without items is a shape this app does not know how
@@ -151,14 +210,17 @@ class CasePaymentReader {
 			state: $this->states->fromRequests(requests: $items),
 			checkedAt: $now,
 		);
-	}//end stateOf()
+	}//end stateOfAnswer()
 
 	/**
-	 * shillinq's payment leaf, or null when it cannot be had.
+	 * shillinq's payment leaf, or null when it cannot be had. ForfeitInvoiceRaiser
+	 * raises a request through it too.
 	 *
 	 * @return object|null The leaf provider.
+	 *
+	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
-	private function leaf(): ?object {
+	public function paymentLeaf(): ?object {
 		if ($this->appManager->isInstalled(self::MONEY_APP) === false) {
 			return null;
 		}
@@ -185,5 +247,5 @@ class CasePaymentReader {
 		}
 
 		return null;
-	}//end leaf()
+	}//end paymentLeaf()
 }//end class

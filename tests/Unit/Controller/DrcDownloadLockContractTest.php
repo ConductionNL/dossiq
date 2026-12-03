@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
+use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
@@ -56,6 +57,9 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Minimal OpenRegister ObjectService stub for the download/lock contract tests.
@@ -76,7 +80,7 @@ interface DrcDownloadLockObjectServiceStub {
 	 *
 	 * @return mixed The stored object row.
 	 */
-	public function find(int|string $id = '', ?string $register = null, ?string $schema = null): mixed;
+	public function find(int|string $id = '', ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed;
 
 	/**
 	 * Save or update an object.
@@ -88,7 +92,7 @@ interface DrcDownloadLockObjectServiceStub {
 	 *
 	 * @return mixed The saved object row.
 	 */
-	public function saveObject(string $register, string $schema, array $object, ?string $uuid = null): mixed;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed;
 
 	/**
 	 * Take OpenRegister's own lock on an object.
@@ -97,13 +101,19 @@ interface DrcDownloadLockObjectServiceStub {
 	 *
 	 * @return mixed The locked object row.
 	 */
-	public function lockObject(string $identifier): mixed;
+	public function lockObject(LockRequest $request, bool $advisory = false): mixed;
 }//end interface
 
 /**
  * Wire-contract tests for DrcController::download() and ::lock().
  *
  * @covers \OCA\Dossiq\Controller\DrcController
+ * @covers \OCA\Dossiq\Controller\DrcFileController
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
  *
  * DrcController extends ZgwController, which composes NormalisesObjectRows, so
  * exercising it necessarily runs code declared on both. CI runs phpunit.xml
@@ -144,6 +154,13 @@ class DrcDownloadLockContractTest extends TestCase {
 	private DrcController $controller;
 
 	/**
+	 * The file routes over the same collaborators (method-decomposition 8dr1).
+	 *
+	 * @var DrcFileController
+	 */
+	private DrcFileController $files;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -158,6 +175,12 @@ class DrcDownloadLockContractTest extends TestCase {
 		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$this->controller = new DrcController(
+			appName: 'dossiq',
+			request: $this->request,
+			zgwService: $this->zgwService,
+			l10n: $this->l10n,
+		);
+		$this->files = new DrcFileController(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
@@ -215,8 +238,8 @@ class DrcDownloadLockContractTest extends TestCase {
 		$this->zgwService->expects($this->never())->method('getZgwMappingService');
 		$this->zgwService->expects($this->never())->method('getDocumentService');
 
-		$download = $this->controller->download(uuid: 'doc-1');
-		$lock = $this->controller->lock(uuid: 'doc-1');
+		$download = $this->files->download(uuid: 'doc-1');
+		$lock = $this->files->lock(uuid: 'doc-1');
 
 		$this->assertSame($refusal, $download, 'download must return the JWT refusal verbatim');
 		$this->assertSame($refusal, $lock, 'lock must return the JWT refusal verbatim');
@@ -234,8 +257,8 @@ class DrcDownloadLockContractTest extends TestCase {
 		$this->withUnavailableResponse();
 		$this->zgwService->method('getObjectService')->willReturn(null);
 
-		$download = $this->controller->download(uuid: 'doc-1');
-		$lock = $this->controller->lock(uuid: 'doc-1');
+		$download = $this->files->download(uuid: 'doc-1');
+		$lock = $this->files->lock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $download->getStatus());
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $lock->getStatus());
@@ -265,7 +288,7 @@ class DrcDownloadLockContractTest extends TestCase {
 		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
 		$this->zgwService->expects($this->never())->method('getDocumentService');
 
-		$response = $this->controller->download(uuid: 'doc-1');
+		$response = $this->files->download(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['detail' => 'Document mapping not configured'], $response->getData());
@@ -309,7 +332,7 @@ class DrcDownloadLockContractTest extends TestCase {
 		$documentService->expects($this->never())->method('getContent');
 		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
-		$response = $this->controller->download(uuid: 'doc-1');
+		$response = $this->files->download(uuid: 'doc-1');
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
@@ -340,7 +363,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			->with('documenten', 'enkelvoudiginformatieobjecten')
 			->willReturn(['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']);
 
-		$response = $this->controller->lock(uuid: 'doc-1');
+		$response = $this->files->lock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['detail' => 'Document is already locked.'], $response->getData());
@@ -363,19 +386,18 @@ class DrcDownloadLockContractTest extends TestCase {
 		$objectService->expects($this->once())
 			->method('lockObject')
 			->willReturnCallback(
-				static function (string $identifier): array {
+				static function (LockRequest $request): array {
+					$identifier = $request->identifier;
 					return ['id' => $identifier];
 				}
 			);
 		$objectService->expects($this->once())
 			->method('saveObject')
 			->willReturnCallback(
-				static function (
-					string $register,
-					string $schema,
-					array $object,
-					?string $uuid = null,
-				) use (&$saved): array {
+				static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): array {
+					$register = $options->target->register;
+					$schema = $options->target->schema;
+					$uuid = $options->uuid;
 					$saved = ['object' => $object, 'uuid' => $uuid];
 					return $object;
 				}
@@ -385,7 +407,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
 
-		$response = $this->controller->lock(uuid: 'doc-1');
+		$response = $this->files->lock(uuid: 'doc-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertMatchesRegularExpression(
@@ -441,8 +463,8 @@ class DrcDownloadLockContractTest extends TestCase {
 		$documentService->method('fileExists')->willReturn(false);
 		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
-		$download = $this->controller->download(uuid: 'doc-1');
-		$lock = $this->controller->lock(uuid: 'doc-1');
+		$download = $this->files->download(uuid: 'doc-1');
+		$lock = $this->files->lock(uuid: 'doc-1');
 
 		// A scope-less JWT reaches the document logic on both routes: download
 		// gets as far as looking for the file, lock gets as far as locking.

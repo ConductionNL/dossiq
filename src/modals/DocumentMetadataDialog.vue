@@ -46,85 +46,104 @@
 				</li>
 			</ul>
 
-			<NcSelect
-				v-model="selectedType"
-				:inputLabel="t('dossiq', 'Document type')"
-				:options="typeOptions"
-				:reduce="(option) => option.id"
-				label="label"
-				:clearable="false"
-				required />
+			<!-- The upload fields buildiq serves for this case (uploadFields,
+			     REQ-OBPL-009) label, lock or hide a control, give it its
+			     default and put the controls in the served order; the DOM
+			     follows that order, so focus moves as the form is drawn.
+			     Without an answer every control is as below, in this order. -->
+			<template v-for="name in uploadFieldOrder" :key="name">
+				<NcSelect
+					v-if="name === 'documentType' && uploadShown('documentType')"
+					v-model="selectedType"
+					:inputLabel="uploadLabel('documentType', t('dossiq', 'Document type'))"
+					:disabled="uploadLocked('documentType')"
+					:options="typeOptions"
+					:reduce="(option) => option.id"
+					label="label"
+					:clearable="false"
+					required />
 
-			<NcSelect
-				v-model="selectedDirection"
-				data-testid="document-direction"
-				:inputLabel="t('dossiq', 'Direction')"
-				:options="directionOptions"
-				:reduce="(option) => option.id"
-				label="label"
-				:clearable="false" />
+				<NcSelect
+					v-if="name === 'direction' && uploadShown('direction')"
+					v-model="selectedDirection"
+					data-testid="document-direction"
+					:inputLabel="uploadLabel('direction', t('dossiq', 'Direction'))"
+					:disabled="uploadLocked('direction')"
+					:options="directionOptions"
+					:reduce="(option) => option.id"
+					label="label"
+					:clearable="false" />
 
-			<NcSelect
-				v-if="allowed.sender"
-				v-model="sender"
-				data-testid="document-sender"
-				:inputLabel="t('dossiq', 'Sender')"
-				:placeholder="senderPlaceholder"
-				:options="partyOptions"
-				label="label"
-				:disabled="partyOptions.length === 0" />
+				<NcSelect
+					v-if="name === 'sender' && allowed.sender && uploadShown('sender')"
+					v-model="sender"
+					data-testid="document-sender"
+					:inputLabel="uploadLabel('sender', t('dossiq', 'Sender'))"
+					:placeholder="senderPlaceholder"
+					:options="partyOptions"
+					label="label"
+					:disabled="partyOptions.length === 0 || uploadLocked('sender')" />
 
-			<NcSelect
-				v-if="allowed.recipients"
-				v-model="recipients"
-				data-testid="document-recipients"
-				:inputLabel="t('dossiq', 'Recipients')"
-				:placeholder="recipientsPlaceholder"
-				:options="partyOptions"
-				label="label"
-				:disabled="partyOptions.length === 0"
-				multiple />
+				<NcSelect
+					v-if="name === 'recipients' && allowed.recipients && uploadShown('recipients')"
+					v-model="recipients"
+					data-testid="document-recipients"
+					:inputLabel="uploadLabel('recipients', t('dossiq', 'Recipients'))"
+					:placeholder="recipientsPlaceholder"
+					:options="partyOptions"
+					label="label"
+					:disabled="partyOptions.length === 0 || uploadLocked('recipients')"
+					multiple />
 
-			<p
-				v-if="partyOptions.length === 0"
-				class="dossier-metadata-dialog__missing"
-				data-testid="document-no-parties">
-				{{
-					t(
-						'dossiq',
-						'Add a party on the People tab to say who this document is from or to.',
-					)
-				}}
-			</p>
+				<p
+					v-if="name === 'recipients' && partyOptions.length === 0"
+					class="dossier-metadata-dialog__missing"
+					data-testid="document-no-parties">
+					{{
+						t(
+							'dossiq',
+							'Add a party on the People tab to say who this document is from or to.',
+						)
+					}}
+				</p>
 
-			<NcSelect
-				v-model="selectedClassification"
-				:inputLabel="t('dossiq', 'Confidentiality')"
-				:options="classificationOptions"
-				:reduce="(option) => option.id"
-				label="label"
-				:clearable="false"
-				required />
+				<NcSelect
+					v-if="name === 'confidentiality' && uploadShown('confidentiality')"
+					v-model="selectedClassification"
+					:inputLabel="uploadLabel('confidentiality', t('dossiq', 'Confidentiality'))"
+					:disabled="uploadLocked('confidentiality')"
+					:options="classificationOptions"
+					:reduce="(option) => option.id"
+					label="label"
+					:clearable="false"
+					required />
 
-			<NcTextField
-				v-model="title"
-				:label="t('dossiq', 'Title')"
-				:placeholder="t('dossiq', 'Document title')" />
+				<NcTextField
+					v-if="name === 'title' && uploadShown('title')"
+					v-model="title"
+					:label="uploadLabel('title', t('dossiq', 'Title'))"
+					:disabled="uploadLocked('title')"
+					:placeholder="t('dossiq', 'Document title')" />
 
-			<NcSelect
-				v-model="keywords"
-				data-testid="document-keywords"
-				:inputLabel="t('dossiq', 'Keywords')"
-				:placeholder="t('dossiq', 'Type a keyword and press enter')"
-				:options="[]"
-				:taggable="true"
-				:pushTags="true"
-				multiple />
+				<NcSelect
+					v-if="name === 'keywords' && uploadShown('keywords')"
+					v-model="keywords"
+					data-testid="document-keywords"
+					:inputLabel="uploadLabel('keywords', t('dossiq', 'Keywords'))"
+					:disabled="uploadLocked('keywords')"
+					:placeholder="t('dossiq', 'Type a keyword and press enter')"
+					:options="[]"
+					:taggable="true"
+					:pushTags="true"
+					multiple />
 
-			<NcTextArea
-				v-model="description"
-				:label="t('dossiq', 'Description')"
-				:placeholder="t('dossiq', 'Optional description')" />
+				<NcTextArea
+					v-if="name === 'description' && uploadShown('description')"
+					v-model="description"
+					:label="uploadLabel('description', t('dossiq', 'Description'))"
+					:disabled="uploadLocked('description')"
+					:placeholder="t('dossiq', 'Optional description')" />
+			</template>
 
 			<dl
 				v-if="isEdit"
@@ -149,11 +168,16 @@
 				  metadata the same person maintains, which is why it is here
 				  rather than on a tab of its own.
 				-->
-				<ApprovalChainLeafTab
+				<CnIntegrationWidget
+					only="decidiq-approval-chain"
+					surface="detail-page"
+					leafSurface="sidebar-tab"
 					register="dossiq"
 					schema="informatieobject"
 					:objectId="recordId"
-					:title="title" />
+					:objectLabel="title"
+					appName="Decidiq"
+					appIcon="CheckDecagramOutline" />
 			</section>
 
 			<div class="dossier-metadata-dialog__actions">
@@ -173,6 +197,7 @@
 </template>
 
 <script>
+import { CnIntegrationWidget } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
@@ -185,7 +210,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
-import ApprovalChainLeafTab from '../components/tabs/ApprovalChainLeafTab.vue'
+import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { fetchCaseParties } from '../services/caseParties.js'
 import {
 	allowedFor,
@@ -194,6 +219,7 @@ import {
 	selectedOptions,
 } from '../services/documentCorrespondents.js'
 import { scanVerdictLabel } from '../services/scanVerdict.js'
+import { fetchCaseUploadFields } from '../services/servedPageLayout.js'
 import {
 	classificationOptions as buildClassificationOptions,
 	DEFAULT_DIRECTION,
@@ -209,19 +235,26 @@ import {
  * Self-sufficient (documents-on-the-case task 2.2, the CnObjectListWidget
  * swap): opened as a manifest `open-modal` `dropZone`/upload action, which
  * hands it the dropped/picked `File[]` as `props.files` and resolves no
- * other tokens — so, like BeschikkingComposerDialog, this dialog owns
+ * other tokens — so, like GenerateDocumentDialog, this dialog owns
  * fetching the type catalog and performing the upload itself, rather than
  * relying on a parent tab component to do it and pass the results down as
  * props. `caseId` is read the same defensive way: the prop when it does not
  * still hold the unresolved `@objectId` token, the route otherwise.
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
+/**
+ * The controls the upload fields can name, in the order dossiq draws them.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+const UPLOAD_FIELD_NAMES = Object.freeze(['documentType', 'direction', 'sender', 'recipients', 'confidentiality', 'title', 'keywords', 'description'])
+
 export default {
 	name: 'DocumentMetadataDialog',
 	components: {
-		ApprovalChainLeafTab,
+		CnIntegrationWidget,
 		NcButton,
 		NcModal,
 		NcProgressBar,
@@ -230,16 +263,12 @@ export default {
 		NcTextField,
 	},
 
+	mixins: [caseDialogResolved],
+
 	props: {
 		files: {
 			type: Array,
 			default: () => [],
-		},
-
-		// May arrive as the unresolved `@objectId` token; see resolvedCaseId.
-		caseId: {
-			type: String,
-			default: '',
 		},
 
 		/**
@@ -284,6 +313,12 @@ export default {
 			// What files_antivirus recorded for this file, or null until the
 			// read lands. Never defaulted to a clean verdict.
 			scanVerdict: null,
+			/**
+			 * The upload fields buildiq serves for this case, by field name
+			 * (`uploadFieldsOf`); empty without buildiq, in edit mode, or
+			 * until the read lands.
+			 */
+			uploadFields: {},
 		}
 	},
 
@@ -309,7 +344,7 @@ export default {
 		 * What the scanner recorded about this file, as a sentence.
 		 *
 		 * @return {string} The verdict.
-		 * @spec openspec/changes/scan-verdict-on-the-row/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		scanLabel() {
 			return scanVerdictLabel(this.scanVerdict)
@@ -323,7 +358,7 @@ export default {
 		 * whether anyone has checked it.
 		 *
 		 * @return {string} The hash, with its algorithm, or a sentence.
-		 * @spec openspec/changes/scan-verdict-on-the-row/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		hashLabel() {
 			const integrity = this.record?.integrity || {}
@@ -339,7 +374,7 @@ export default {
 		 * Dropdown options for the document type catalog.
 		 *
 		 * @return {Array} The type options.
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
 		 */
 		typeOptions() {
 			return this.types.map((type) => ({
@@ -355,28 +390,10 @@ export default {
 		 * with the bulk confidentiality-change dialog.
 		 *
 		 * @return {Array} The classification options.
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
 		 */
 		classificationOptions() {
 			return buildClassificationOptions(this.t.bind(this))
-		},
-
-		/**
-		 * The case this dialog files documents on.
-		 *
-		 * An `open-modal` action's `props` are forwarded verbatim, so a prop
-		 * still holding an `@` token is not a case id — the route is (mirrors
-		 * BeschikkingComposerDialog.resolvedCaseId).
-		 *
-		 * @return {string} The case id, or empty string.
-		 * @spec openspec/specs/document-zaakdossier/spec.md
-		 */
-		resolvedCaseId() {
-			const fromProp = this.caseId || ''
-			if (fromProp !== '' && !fromProp.startsWith('@')) {
-				return fromProp
-			}
-			return (this.$route && this.$route.params && this.$route.params.id) || ''
 		},
 
 		/**
@@ -426,7 +443,7 @@ export default {
 		 * The parties of the case, each offered once.
 		 *
 		 * @return {Array} The picker options.
-		 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		partyOptions() {
 			return buildPartyOptions(this.parties)
@@ -440,7 +457,7 @@ export default {
 		 * it disappear on save.
 		 *
 		 * @return {object} `{sender, recipients}`.
-		 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		allowed() {
 			return allowedFor(this.selectedDirection)
@@ -450,7 +467,7 @@ export default {
 		 * What the empty sender picker says.
 		 *
 		 * @return {string} The placeholder.
-		 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		senderPlaceholder() {
 			return this.partyOptions.length === 0
@@ -462,7 +479,7 @@ export default {
 		 * What the empty addressees picker says.
 		 *
 		 * @return {string} The placeholder.
-		 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		recipientsPlaceholder() {
 			return this.partyOptions.length === 0
@@ -474,7 +491,7 @@ export default {
 		 * Whether the required fields are filled.
 		 *
 		 * @return {boolean} True when type and classification are selected.
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
 		 */
 		canSubmit() {
 			return this.selectedType !== '' && this.selectedClassification !== ''
@@ -490,6 +507,20 @@ export default {
 		isEdit() {
 			return Number(this.fileId) > 0
 		},
+
+		/**
+		 * The order the controls are drawn in: the fields buildiq serves with
+		 * an `order` first, by that order, then the rest in dossiq's own.
+		 *
+		 * @return {Array<string>} The field names.
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		uploadFieldOrder() {
+			const served = UPLOAD_FIELD_NAMES
+				.filter((name) => Number.isFinite(this.uploadFields[name]?.order))
+				.sort((a, b) => this.uploadFields[a].order - this.uploadFields[b].order)
+			return [...served, ...UPLOAD_FIELD_NAMES.filter((name) => !served.includes(name))]
+		},
 	},
 
 	watch: {
@@ -497,7 +528,7 @@ export default {
 		 * When the type changes, default the classification from the type.
 		 *
 		 * @param {string} newType The newly selected type id.
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
 		 */
 		selectedType(newType) {
 			const match = this.typeOptions.find((option) => option.id === newType)
@@ -510,7 +541,7 @@ export default {
 		 * Pre-fill the title from the first filename when files change.
 		 *
 		 * @param {Array} files The new file list.
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
 		 */
 		files(files) {
 			if (files.length === 1 && this.title === '') {
@@ -531,20 +562,104 @@ export default {
 	 * @spec openspec/specs/document-zaakdossier/spec.md
 	 */
 	created() {
-		this.fetchTypes()
+		this.fetchTypes().then(() => this.applyUploadDefaults())
 		this.loadParties()
 		if (this.isEdit) {
-			this.loadRecord()
-			this.loadScanVerdict()
+			this.loadRecord().then(() => this.loadScanVerdict())
+		} else {
+			this.loadUploadFields()
 		}
 	},
 
 	methods: {
 		/**
+		 * Upload mode: read the upload fields buildiq serves for this case
+		 * (competitor-parity-2026-09 15.3, buildiq REQ-OBPL-009) and fill
+		 * their defaults. Without buildiq or an answer nothing changes.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		async loadUploadFields() {
+			this.uploadFields = await fetchCaseUploadFields(this.resolvedCaseId)
+			this.applyUploadDefaults()
+		},
+
+		/**
+		 * Whether a control is drawn: a served `hidden` field is not, and its
+		 * default is still saved.
+		 *
+		 * @param {string} name The field name buildiq serves.
+		 * @return {boolean}
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		uploadShown(name) {
+			return this.uploadFields[name]?.visibility !== 'hidden'
+		},
+
+		/**
+		 * Whether a control shows its served default and cannot be changed.
+		 *
+		 * @param {string} name The field name buildiq serves.
+		 * @return {boolean}
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		uploadLocked(name) {
+			return this.uploadFields[name]?.visibility === 'readOnly'
+		},
+
+		/**
+		 * A control's label: the served one, else dossiq's own.
+		 *
+		 * @param {string} name The field name buildiq serves.
+		 * @param {string} fallback dossiq's own label.
+		 * @return {string}
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		uploadLabel(name, fallback) {
+			return this.uploadFields[name]?.label || fallback
+		},
+
+		/**
+		 * Fill the served defaults. A locked or hidden field always takes
+		 * its default; an editable one only while it is still empty, so a
+		 * value the handler chose is never overwritten. A default that names
+		 * no option dossiq offers is left out. Runs again when the type
+		 * catalog lands, because a document type default is matched on it.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 */
+		applyUploadDefaults() {
+			const fields = this.uploadFields
+			const fill = (name, current, value) => {
+				const field = fields[name]
+				if (!field || field.default === null || value === undefined) {
+					return current
+				}
+				const empty = current === '' || current === null || (Array.isArray(current) && current.length === 0)
+				return field.visibility !== 'editable' || empty ? value : current
+			}
+			const wanted = (name) => fields[name]?.default ?? null
+			const confidentiality = this.classificationOptions.find((option) => option.id === wanted('confidentiality'))
+			this.selectedClassification = fill('confidentiality', this.selectedClassification, confidentiality?.id)
+			const type = this.typeOptions.find((option) => wanted('documentType') !== null && [option.id, option.label].includes(String(wanted('documentType'))))
+			this.selectedType = fill('documentType', this.selectedType, type?.id)
+			const direction = DOCUMENT_DIRECTIONS.includes(wanted('direction')) ? wanted('direction') : undefined
+			// The direction starts at the schema default, which counts as empty here.
+			const untouched = this.selectedDirection === DEFAULT_DIRECTION ? '' : this.selectedDirection
+			this.selectedDirection = fill('direction', untouched, direction) || this.selectedDirection
+			this.title = fill('title', this.title, wanted('title') === null ? undefined : String(wanted('title')))
+			this.description = fill('description', this.description, wanted('description') === null ? undefined : String(wanted('description')))
+			const keywords = wanted('keywords')
+			this.keywords = fill('keywords', this.keywords, keywords === null ? undefined : [].concat(keywords).map(String))
+		},
+
+		/**
 		 * Fetch the informatieobjecttype catalog for the type picker.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-zaakdossier/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T06
 		 */
 		async fetchTypes() {
 			try {
@@ -569,7 +684,7 @@ export default {
 		 * what this change removes.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		async loadParties() {
 			this.parties = await fetchCaseParties(this.resolvedCaseId)
@@ -584,7 +699,7 @@ export default {
 		 * runs from both rather than from whichever one happens to be slower.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		applyStoredCorrespondents() {
 			if (this.record === null) {
@@ -657,11 +772,20 @@ export default {
 		 * not a cleared file (company ADR-102).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/scan-verdict-on-the-row/specs/document-zaakdossier/spec.md
+		 * @spec openspec/specs/document-zaakdossier/spec.md
 		 */
 		async loadScanVerdict() {
 			this.scanVerdict = null
 			if (!this.fileId) {
+				return
+			}
+			// The dossier row already carries the verdict, read through the
+			// case the caller may see. A case file lives in OpenRegister's
+			// store and not in the caller's own folder, so the per-file
+			// endpoint answers 404 for it; ask it only for a file with no row.
+			const fromRow = this.record?.scanVerdict
+			if (fromRow && typeof fromRow === 'object') {
+				this.scanVerdict = fromRow
 				return
 			}
 			try {

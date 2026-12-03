@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
-use OCA\Dossiq\Woo\WooRefusalGrounds;
+use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -54,7 +54,7 @@ class RefusalGroundsSnapshotTest extends TestCase {
 
 		$byCode = [];
 		foreach ($snapshot['grounds'] as $ground) {
-			$this->assertSame(WooRefusalGrounds::KEYS, array_keys($ground));
+			$this->assertSame(expected: DisclosureRefusalGrounds::KEYS, actual: array_keys($ground));
 			$byCode[$ground['code']] = $ground;
 		}
 
@@ -97,7 +97,7 @@ class RefusalGroundsSnapshotTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusal-grounds-check-test-needs-no-writable-tree/proposal.md
+	 * @spec openspec/changes/archive/2026-10-30-refusal-grounds-check-test-needs-no-writable-tree/proposal.md
 	 */
 	public function testTheCheckNamesAGroundThatDiffers(): void {
 		$root = dirname(__DIR__, 3);

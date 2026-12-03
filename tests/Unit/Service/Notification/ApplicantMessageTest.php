@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
  */
 
 declare(strict_types=1);
@@ -20,9 +20,11 @@ use OCA\Dossiq\Exception\NoticeNotSentException;
 use OCA\Dossiq\Service\CaseTypeAcknowledgement;
 use OCA\Dossiq\Service\Email\CaseContactDirectory;
 use OCA\Dossiq\Service\Notification\ApplicantMessage;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
+use OCA\Dossiq\Service\Timeline\TimelineKinds;
+use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -44,16 +46,16 @@ class ApplicantMessageTest extends TestCase {
 	/**
 	 * The message service over the given notifications and timeline.
 	 *
-	 * @param TermijnNotificationService $notifications The transport.
+	 * @param TermNotificationService $notifications The transport.
 	 * @param CaseTimeline               $timeline      The timeline.
 	 *
 	 * @return ApplicantMessage The service.
 	 */
-	private function messages(TermijnNotificationService $notifications, CaseTimeline $timeline): ApplicantMessage {
+	private function messages(TermNotificationService $notifications, CaseTimeline $timeline): ApplicantMessage {
 		return new ApplicantMessage(
-			moments: new CaseTypeAcknowledgement(),
+			moments: new CaseTypeAcknowledgement(l10n: new SourceL10n()),
 			contacts: new CaseContactDirectory(),
-			terms: $this->createMock(TermijnService::class),
+			terms: $this->createMock(originalClassName: TermService::class),
 			notifications: $notifications,
 			timeline: $timeline,
 			logger: new NullLogger(),
@@ -66,7 +68,7 @@ class ApplicantMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANotSentNoticeIsNotRecordedAsSent(): void {
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->method('sendTermijnNotification')->willThrowException(
 			new NoticeNotSentException(reasonCode: 'mail-failed', reason: 'The mail server did not accept the notice.')
 		);
@@ -92,7 +94,7 @@ class ApplicantMessageTest extends TestCase {
 	 */
 	public function testAPortalOnlyResidentIsHandedToTheSenderWithTheCase(): void {
 		$case = ['id' => 'case-1', 'portalSubject' => 'ps-abc'];
-		$notifications = $this->createMock(TermijnNotificationService::class);
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
 		$notifications->expects(self::once())->method('sendTermijnNotification')
 			->with('niet-ontvankelijk', '', 'ps-abc', self::anything(), $case)
 			->willReturn(['dispatch' => ['status' => 'sent', 'channel' => 'portal-inbox']]);
@@ -103,4 +105,33 @@ class ApplicantMessageTest extends TestCase {
 
 		self::assertTrue($outcome['sent']);
 	}//end testAPortalOnlyResidentIsHandedToTheSenderWithTheCase()
+	/**
+	 * An undeclared moment and a case without address send nothing; a sent message names its case,
+	 * merges the context, and lands on the public timeline.
+	 *
+	 * @return void
+	 */
+	public function testEveryOutcomeOfASend(): void {
+		$notifications = $this->createMock(originalClassName: TermNotificationService::class);
+		$notifications->expects(self::once())->method('sendTermijnNotification')
+			->with('niet-ontvankelijk', '', 'aanvrager@example.nl', ['case' => 'Z-7', 'extra' => 'x'], self::anything())
+			->willReturn([]);
+		$timeline = $this->createMock(CaseTimeline::class);
+		$timeline->expects(self::once())->method('record')->with(
+			'case-1',
+			TimelineKinds::PORTAL_MESSAGE,
+			'Bericht aan de aanvrager verzonden',
+			self::callback(static fn (array $fields): bool => $fields['moment'] === 'case-decided' && $fields['template'] === 'niet-ontvankelijk' && $fields['sentAt'] !== ''),
+			CaseTimeline::PUBLIC_ENTRY
+		)->willReturn('entry-1');
+		$messages = $this->messages($notifications, $timeline);
+
+		self::assertSame('moment-not-declared', $messages->send(['id' => 'case-1'], self::CASE_TYPE, 'case-opened', 'x')['reason']);
+		self::assertSame('no-address', $messages->send(['id' => 'case-1'], self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk')['reason']);
+
+		$outcome = $messages->send(['id' => 'case-1', 'identifier' => 'Z-7', 'email' => 'aanvrager@example.nl'], self::CASE_TYPE, 'case-decided', 'niet-ontvankelijk', ['extra' => 'x']);
+		self::assertTrue($outcome['sent']);
+		self::assertSame(['', 'aanvrager@example.nl', 'niet-ontvankelijk'], [$outcome['reason'], $outcome['recipient'], $outcome['template']]);
+		self::assertNotSame('', $outcome['sentAt']);
+	}//end testEveryOutcomeOfASend()
 }//end class

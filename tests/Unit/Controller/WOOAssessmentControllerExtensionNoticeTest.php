@@ -4,9 +4,9 @@
  * Extending a Woo term tells the requester, with the reason and the new end date.
  *
  * Driven through WOOAssessmentController::extendDeadline(), which tells the
- * requester once the extension stands, over the real WOODeadlineService and term engine (DeadlineExtensionService over
+ * requester once the extension stands, over the real DisclosureDeadlineService and term engine (DeadlineExtensionService over
  * CaseDeadlineMirror and the seeded Woo definition), the real
- * ExtensionNotice, TermijnNotificationService and RequesterNoticeSender, and
+ * ExtensionNotice, TermNotificationService and RequesterNoticeSender, and
  * the real e-mail transport. Only the register is a fake.
  *
  * @category Test
@@ -15,31 +15,39 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/woo-requester-notices-really-go-out/specs/burger-notifications/spec.md#requirement-an-extension-reaches-the-requester-with-its-reason-req-wrn-005
+ * @spec openspec/specs/burger-notifications/spec.md#requirement-an-extension-reaches-the-requester-with-its-reason-req-wrn-005
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Service\Term\TermNoticeSources;
 use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Termijn\CaseDeadlineMirror;
-use OCA\Dossiq\Service\Termijn\ExtensionNotice;
-use OCA\Dossiq\Service\Termijn\TermDefinitions;
-use OCA\Dossiq\Service\Termijn\TermInstanceStore;
-use OCA\Dossiq\Service\TermijnNotificationService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\WooPublicationService;
+use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
+use OCA\Dossiq\Service\Term\ExtensionNotice;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermInstanceStore;
+use OCA\Dossiq\Service\TermNotificationService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
+use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\MakesRealTermNoticeSender;
@@ -57,15 +65,27 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
+ * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
+ * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
+ * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Support\LetterDays
- * @covers \OCA\Dossiq\Service\WOODeadlineService
- * @covers \OCA\Dossiq\Service\Termijn\ExtensionNotice
  * @uses \OCA\Dossiq\Service\CaseAccessGuard
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
- * @uses \OCA\Dossiq\Service\TermijnNotificationService
- * @uses \OCA\Dossiq\Service\Termijn\TermLetters
- * @uses \OCA\Dossiq\Service\Termijn\TermNoticeSender
+ * @uses \OCA\Dossiq\Service\Notification\CaseNoticeLog
+ * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
+ * @uses \OCA\Dossiq\Service\TermNotificationService
+ * @uses \OCA\Dossiq\Service\Term\TermLetters
+ * @uses \OCA\Dossiq\Service\Term\TermLetter
+ * @uses \OCA\Dossiq\Service\Term\TermNoticeSender
  * @uses \OCA\Dossiq\Service\Email\OutboundCaseMail
+ * @uses \OCA\Dossiq\Service\Email\OutboundMailPolicy
  * @uses \OCA\Dossiq\Service\Email\MailTransportPolicy
  * @uses \OCA\Dossiq\Service\Email\SenderIdentity
  * @uses \OCA\Dossiq\Service\Email\IntakeAccount
@@ -74,19 +94,22 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\OptOutGate
  * @uses \OCA\Dossiq\Service\CaseFieldWriter
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\DeadlineExtensionService
- * @uses \OCA\Dossiq\Service\TermijnTimerService
+ * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
- * @uses \OCA\Dossiq\Service\Termijn\CaseDeadlineMirror
- * @uses \OCA\Dossiq\Service\Termijn\TermDefinitions
- * @uses \OCA\Dossiq\Service\Termijn\TermEndRoll
- * @uses \OCA\Dossiq\Service\Termijn\TermInstanceStore
+ * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermEndRoll
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Service\Term\ThresholdShares
+ * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\ExtensionRun
  */
 class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -152,17 +175,19 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		);
 
 		$logger = new NullLogger();
-		$timer = new TermijnTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates(), fallbackCalendar: new WorkingDayCalculator());
+		$timer = new TermTimerService(settingsService: $settings, logger: $logger, dates: $this->caseDates(), fallbackCalendar: new WorkingDayCalculator());
 		$mirror = new CaseDeadlineMirror(settingsService: $settings, store: new TermInstanceStore(settingsService: $settings, logger: $logger), logger: $logger);
-		$terms = new TermijnService($settings, $logger, timerService: $timer, mirror: $mirror);
+		$terms = new TermService(settingsService: $settings, logger: $logger, timerService: $timer, mirror: $mirror);
 
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'portaliq');
 
 		$email = $this->realTermNoticeSender();
-		$notifications = new TermijnNotificationService(
-			termService: $terms,
-			sender: $email,
+		$notifications = new TermNotificationService(
+			notices: new TermNoticeSources(
+				termService: $terms,
+				sender: $email,
+			),
 			logger: $logger,
 			requester: new RequesterNoticeSender(email: $email, settings: $settings, appManager: $apps, writer: new CaseFieldWriter()),
 		);
@@ -175,7 +200,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 			$engineNotice = $notice;
 		}
 
-		$deadlines = new WOODeadlineService(
+		$deadlines = new DisclosureDeadlineService(
 			settingsService: $settings,
 			notificationManager: $this->createMock(INotificationManager::class),
 			logger: $logger,
@@ -193,19 +218,22 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap([['reason', '', $reason]]);
 
-		return new WOOAssessmentController(
-			'dossiq',
-			$request,
-			$this->createMock(WOODocumentAssessmentService::class),
-			$deadlines,
-			$this->createMock(WOODecisionService::class),
-			$this->createMock(WooPublicationService::class),
-			$this->createMock(WOOAnonymisationAssistService::class),
-			$session,
-			new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
-			$logger,
-			$this->createMock(IL10N::class),
-			$notice,
+		return $this->wire(
+			c: [
+				'appName' => 'dossiq',
+				'request' => $request,
+				'assessmentService' => $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
+				'deadlineService' => $deadlines,
+				'decisionService' => $this->createMock(originalClassName: DisclosureDecisionService::class),
+				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
+				'userSession' => $session,
+				'caseAccessGuard' => new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
+				'logger' => $logger,
+				'l10n' => $this->createMock(originalClassName: IL10N::class),
+				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),
+				'extensionNotice' => $notice,
+			]
 		);
 	}//end controller()
 
@@ -281,4 +309,34 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		self::assertSame('no-channel', $records[0]['reasonCode']);
 		self::assertSame([], $this->mailed);
 	}//end testAnUnsentExtensionNoticeIsReportedButTheExtensionStands()
+
+	/**
+	 * The controller over the old collaborators, its helpers built from them.
+	 *
+	 * @param array<string, mixed> $c The collaborators by their former constructor names.
+	 *
+	 * @return WOOAssessmentController
+	 */
+	private function wire(array $c): WOOAssessmentController {
+		return new WOOAssessmentController(
+			appName: $c['appName'],
+			request: $c['request'],
+			userSession: $c['userSession'],
+			changeGate: new CaseChangeGate(caseAccessGuard: $c['caseAccessGuard']),
+			assessments: new AssessmentActs(assessmentService: $c['assessmentService']),
+			termExtension: new TermExtensionActs(deadlineService: $c['deadlineService'], extensionNotice: ($c['extensionNotice'] ?? null)),
+			decisions: new DecisionAssembly(
+				decisionService: $c['decisionService'],
+				l10n: $c['l10n'],
+				logger: $c['logger'],
+				letters: ($c['letters'] ?? null)
+			),
+			publications: new PublicationActs(
+				handlerActs: $c['handlerActs'],
+				publicationService: $c['publicationService'],
+				l10n: $c['l10n']
+			),
+			redactions: new RedactionAssistActs(anonymisationAssist: $c['anonymisationAssist'], logger: $c['logger']),
+		);
+	}//end wire()
 }//end class

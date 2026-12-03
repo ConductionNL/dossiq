@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\AppInfo\Registrar\ObjectListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Dossiq\Listener\CaseFolderNodeListener;
-use OCA\Dossiq\Service\Zaakdossier\DocumentProjectionService;
+use OCA\Dossiq\Service\CaseDocuments\DeferredRecordHoming;
+use OCA\Dossiq\Service\CaseDocuments\DocumentProjectionService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeDeletedEvent;
@@ -240,7 +241,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
 	public function testAFileWrittenWithoutAUserIsProjectedAsTheSystem(): void {
 		$or = $this->objectService();
@@ -263,7 +264,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
 	public function testAFileAUserWritesIsProjectedAsThatUser(): void {
 		$or = $this->objectService();
@@ -283,7 +284,7 @@ class CaseFolderNodeListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
 	public function testAFileOutsideTheTreeIsNeverElevated(): void {
 		$or = $this->objectService();
@@ -293,4 +294,25 @@ class CaseFolderNodeListenerTest extends TestCase {
 
 		$this->assertSame(0, $or->elevations);
 	}//end testAFileOutsideTheTreeIsNeverElevated()
+
+	/**
+	 * A file outside every case folder (a record's own folder) is homed when the process ends; a projected one is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-document-is-homed-when-it-gains-its-file/specs/document-projection/spec.md
+	 */
+	public function testAFileOutsideACaseFolderIsHomedAtTheEnd(): void {
+		$record = $this->file(path: '/openregister/files/Open Registers/Dossiq Register/rec-1/a.docx');
+		$inCase = $this->file(path: self::IN_TREE);
+		$this->projection->method('projectNode')->willReturnCallback(
+			static fn (File $node): ?array => $node === $inCase ? ['id' => 'r'] : null
+		);
+		$deferred = $this->createMock(originalClassName: DeferredRecordHoming::class);
+		$deferred->expects($this->once())->method('homeAtEnd')->with($record);
+		$listener = new CaseFolderNodeListener(projection: $this->projection, logger: $this->logger, deferredHoming: $deferred);
+
+		$listener->handle(event: new NodeCreatedEvent(node: $record));
+		$listener->handle(event: new NodeWrittenEvent(node: $inCase));
+	}//end testAFileOutsideACaseFolderIsHomedAtTheEnd()
 }//end class

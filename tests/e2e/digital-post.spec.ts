@@ -102,7 +102,11 @@ test.describe('digital post reaches integriq, or says why it did not', () => {
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		// The recipient came off the case, not from the handler's memory: a
 		// BSN typed from memory addresses a letter to somebody else.
-		await expect(dialog.locator('input').first()).toHaveValue('123456782')
+		// The dialog shows it MASKED to its last four digits ("Not shown to
+		// anyone"), with the person's name from the case under it.
+		const bsn = dialog.locator('input').first()
+		await expect(bsn).toHaveValue(/^\*+6782$/)
+		await expect(bsn).not.toHaveValue(/123456782/)
 	})
 
 	// @e2e openspec/specs/berichtenbox-integration/spec.md#the-refusal-reaches-the-handler-in-full
@@ -115,13 +119,21 @@ test.describe('digital post reaches integriq, or says why it did not', () => {
 		const dialog = page.locator('.compose-dialog')
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await dialog.locator('textarea').fill('De tekst van de brief')
-		await dialog.locator('input').nth(1).fill('Besluit dakkapel')
-		await page.getByRole('button', { name: /^Send$/ }).click()
+		await dialog.getByRole('textbox', { name: /^(Subject|Onderwerp)/ }).fill('Besluit dakkapel')
+		await page.getByRole('button', { name: /^(Send( the message)?|Verstuur( het bericht)?)$/ }).click()
 
 		// The dialog is STILL OPEN, which is half the assertion: a dialog that
 		// closed would have told the handler the letter went out.
 		await expect(dialog).toBeVisible()
-		const note = dialog.locator('.NcNoteCard, [class*="notecard"]')
+		// The refusal, not the dialog's standing "The message goes through"
+		// note: a refusal is drawn as an error or warning notice, which carries
+		// role="alert" (utils/dialogNotice.js), whether CnDialog draws it in its
+		// notices band or DialogNotice does inside the form. Any note card
+		// matched both, and the info card alone would pass a silent refusal.
+		const note = page
+			.getByRole('dialog', { name: /Berichtenbox/ })
+			.getByRole('alert')
+			.first()
 		await expect(note).toBeVisible({ timeout: 30_000 })
 		// Not the word "failed" on its own: the sentence names what is missing,
 		// which is what a handler can act on.

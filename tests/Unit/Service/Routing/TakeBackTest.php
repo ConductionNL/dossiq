@@ -37,6 +37,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * A case store with the PATCH seam.
@@ -58,6 +60,36 @@ class TakeBackCaseStore {
 	public array $patches = [];
 
 	/**
+	 * The patches written inside runAsSystem().
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $systemPatches = [];
+
+	/**
+	 * Whether a runAsSystem() operation is running.
+	 *
+	 * @var bool
+	 */
+	private bool $asSystem = false;
+
+	/**
+	 * Run an operation as the system, the way OpenRegister's ObjectService does.
+	 *
+	 * @param callable $operation The operation.
+	 *
+	 * @return mixed
+	 */
+	public function runAsSystem(callable $operation): mixed {
+		$this->asSystem = true;
+		try {
+			return $operation();
+		} finally {
+			$this->asSystem = false;
+		}
+	}//end runAsSystem()
+
+	/**
 	 * Read one case.
 	 *
 	 * @param string $id       The id.
@@ -66,7 +98,9 @@ class TakeBackCaseStore {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	public function find(string $id, string $register = '', string $schema = ''): ?array {
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+		$register = $options?->register ?? '';
+		$schema = $options?->schema ?? '';
 		return ($this->cases[$id] ?? null);
 	}//end find()
 
@@ -80,8 +114,16 @@ class TakeBackCaseStore {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function patchObject(string $objectId, array $data, string $register = '', string $schema = ''): array {
+	public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+		$objectId = $patch->objectId;
+		$data = $patch->data;
+		$register = $patch->target->register ?? '';
+		$schema = $patch->target->schema ?? '';
 		$this->patches[]        = $data;
+		if ($this->asSystem === true) {
+			$this->systemPatches[] = $data;
+		}
+
 		$this->cases[$objectId] = array_merge(($this->cases[$objectId] ?? []), $data);
 
 		return $this->cases[$objectId];
@@ -206,6 +248,52 @@ class TakeBackTest extends TestCase {
 	}//end testRoutingWritesTheHolderAndArmsTheWindow()
 
 	/**
+	 * The readOnly routing stamps are written as the system; the assignee is not.
+	 *
+	 * The case schema declares `routing`, `routingTakeBacks` and
+	 * `areaFallbackUsed` readOnly, so OpenRegister refused the routing record
+	 * from the caller and every route answered 500. The assignee stays the
+	 * caller's own write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/role-based-step-routing/spec.md
+	 */
+	public function testOnlyTheReadOnlyStampsAreWrittenAsTheSystem(): void {
+		$this->store->cases['case-1'] = ['id' => 'case-1'];
+		$this->resolver->method('resolve')->willReturn(['aad']);
+
+		$this->router()->route(caseId: 'case-1', rule: self::RULE);
+
+		$this->assertCount(1, $this->store->systemPatches);
+		$this->assertSame(
+			expected: ['areaFallbackUsed', 'routing'],
+			actual: $this->sortedKeys(data: $this->store->systemPatches[0]),
+		);
+		foreach ($this->store->patches as $patch) {
+			if (array_key_exists('assignee', $patch) === true) {
+				$this->assertNotContains(needle: $patch, haystack: $this->store->systemPatches);
+			}
+		}
+
+		$this->assertSame(expected: 'aad', actual: $this->store->cases['case-1']['assignee']);
+	}//end testOnlyTheReadOnlyStampsAreWrittenAsTheSystem()
+
+	/**
+	 * The keys of a patch, sorted.
+	 *
+	 * @param array<string, mixed> $data The patch.
+	 *
+	 * @return array<int, string>
+	 */
+	private function sortedKeys(array $data): array {
+		$keys = array_keys($data);
+		sort($keys);
+
+		return $keys;
+	}//end sortedKeys()
+
+	/**
 	 * A rule that finds nobody writes nothing and says so.
 	 *
 	 * @return void
@@ -318,6 +406,19 @@ class TakeBackTest extends TestCase {
 	}//end testACaseThatMovedOnIsNotTakenBack()
 
 	/**
+	 * A case whose routing record is not a record is not taken back, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutARoutingRecordIsNotTakenBack(): void {
+		$this->store->cases['case-1'] = ['id' => 'case-1', 'assignee' => 'aad', 'routing' => 'aad'];
+		$this->resolver->expects($this->never())->method('resolve');
+
+		$this->assertSame(expected: CaseRouter::NOT_DUE, actual: $this->router()->takeBack(caseId: 'case-1', routedTo: 'aad', routedAt: ''));
+		$this->assertSame(expected: [], actual: $this->store->patches);
+	}//end testACaseWithoutARoutingRecordIsNotTakenBack()
+
+	/**
 	 * A pool with nobody else keeps the case with its holder, and says so.
 	 *
 	 * @return void
@@ -334,4 +435,32 @@ class TakeBackTest extends TestCase {
 		$this->assertSame(expected: CaseRouter::KEPT, actual: $stored['routingTakeBacks'][0]['outcome']);
 		$this->assertSame(expected: 'aad', actual: $stored['routingTakeBacks'][0]['to']);
 	}//end testAPoolOfOneKeepsTheCaseAndSaysSo()
+	/**
+	 * Earlier take-backs stay in front of the new record, and a rule without a window records none.
+	 *
+	 * @return void
+	 */
+	public function testEarlierTakeBacksStayAndARuleWithoutWindowRecordsNone(): void {
+		$earlier = ['from' => 'carla', 'to' => 'aad', 'reason' => CaseRouter::REASON_NOT_ACCEPTED, 'at' => '2026-10-10T09:00:00+02:00', 'outcome' => CaseRouter::TAKEN_BACK];
+		$this->routedToAad(
+			routing: ['rule' => ['strategy' => 'round-robin', 'roleType' => 'behandelaar']],
+			case: ['routingTakeBacks' => ['x' => $earlier]]
+		);
+		$this->resolver->method('resolve')->willReturnOnConsecutiveCalls(['aad'], ['bea']);
+
+		$this->assertSame(expected: CaseRouter::TAKEN_BACK, actual: $this->router()->takeBack(caseId: 'case-1', routedTo: 'aad', routedAt: ''));
+		$this->assertSame(
+			expected: [
+				$earlier,
+				[
+					'from'    => 'aad',
+					'to'      => 'bea',
+					'reason'  => CaseRouter::REASON_NOT_ACCEPTED,
+					'at'      => '2026-10-14T09:00:00+02:00',
+					'outcome' => CaseRouter::TAKEN_BACK,
+				],
+			],
+			actual: $this->store->cases['case-1']['routingTakeBacks']
+		);
+	}//end testEarlierTakeBacksStayAndARuleWithoutWindowRecordsNone()
 }//end class

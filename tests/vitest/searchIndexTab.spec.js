@@ -14,7 +14,7 @@
  * `GET /apps/openregister/api/settings/search-index` on the fetch. A remembered
  * figure is one an administrator can read while the real indexes are missing.
  *
- * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -150,5 +150,18 @@ describe('SearchIndexTab', () => {
 		expect(wrapper.find('[data-testid="search-index-tables"]').exists()).toBe(
 			false,
 		)
+	})
+})
+
+describe('the search index figures, as the board draws them', () => {
+	it('sets label over value at the font leading, a 14px label and a 15px value', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const tab = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/SearchIndexTab.vue'), 'utf8')
+		const rule = (sel) => tab.slice(tab.indexOf(`${sel} {`), tab.indexOf('}', tab.indexOf(`${sel} {`)))
+		expect(rule('.search-index__figures')).toContain('line-height: normal;')
+		expect(rule('.search-index__figures')).toContain('padding: 0;')
+		expect(rule('.search-index__figures dt')).toContain('font-size: 14px;')
+		expect(rule('.search-index__figures dd')).toContain('font-size: 15px;')
 	})
 })

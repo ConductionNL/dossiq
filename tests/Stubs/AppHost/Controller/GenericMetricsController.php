@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
+use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -46,6 +47,7 @@ if (class_exists(GenericMetricsController::class) === false) {
 			IRequest $request,
 			private readonly ManifestLoader $manifestLoader,
 			private readonly MetricsEngine $engine,
+			private readonly ?MetricsAccessGuard $accessGuard = null,
 		) {
 			parent::__construct(appName: $appName, request: $request);
 		}//end __construct()
@@ -59,7 +61,17 @@ if (class_exists(GenericMetricsController::class) === false) {
 		 */
 		#[NoCSRFRequired]
 		public function index(): TextPlainResponse {
-			return new TextPlainResponse('');
+			// As OpenRegister's own: without a guard every request is refused.
+			$status = 403;
+			if ($this->accessGuard !== null) {
+				$status = $this->accessGuard->decide(appId: $this->appName, request: $this->request);
+			}
+
+			if ($status !== 200) {
+				return new TextPlainResponse('Forbidden', $status);
+			}
+
+			return new TextPlainResponse($this->engine->render(manifest: $this->manifestLoader->load(appId: $this->appName)));
 		}//end index()
 	}//end class
 }//end if

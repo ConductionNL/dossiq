@@ -6,7 +6,7 @@
  * WHAT THIS SPEC IS GUARDING, because none of it fails loudly on its own.
  * Two seams in dossiq ship a mock, and both used to say nothing about it.
  * `BerichtenboxService::getAdapter()` built `MockAdapter` inline behind the
- * comment "For MVP, always use mock adapter", and `BeschikkingAdapterRegistrar`
+ * comment "For MVP, always use mock adapter", and `DecisionDocumentAdapterRegistrar`
  * aliased the template engine onto its mock unconditionally. Neither failed.
  * Both SUCCEEDED: a send returned a message id, a render returned a document,
  * and nothing left the instance. A working-looking channel that delivers
@@ -29,11 +29,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\AppInfo\Registrar\ConfiguredAdapter;
-use OCA\Dossiq\AppInfo\Registrar\SubstitutableAdapterRegistrar;
-use OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter;
-use OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter;
-use OCA\Dossiq\Service\Beschikking\TemplateEngineAdapterInterface;
+use OCA\Dossiq\Service\DecisionDocument\DecisionTemplateEngine;
+use OCA\Dossiq\Service\Registrar\ConfiguredAdapter;
+use OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar;
+use OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter;
+use OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter;
+use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\BerichtenboxAdapterInterface;
 use OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter;
 use OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter;
@@ -92,17 +93,17 @@ class NotAnAdapter {
 /**
  * The seam resolves what the admin named, and says so when it cannot.
  *
- * @covers \OCA\Dossiq\AppInfo\Registrar\ConfiguredAdapter
+ * @covers \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
  *
- * @covers \OCA\Dossiq\AppInfo\Registrar\SubstitutableAdapterRegistrar
+ * @covers \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  *
  * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\MockAdapter
- * @uses \OCA\Dossiq\Service\Beschikking\MockTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter
- * @uses \OCA\Dossiq\Service\Beschikking\FilinqTemplateEngineAdapter
- * @uses \OCA\Dossiq\AppInfo\Registrar\ConfiguredAdapter
- * @uses \OCA\Dossiq\Service\Beschikking\TemplateAdapterChoice
+ * @uses \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
+ * @uses \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
+ * @uses \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
  */
 class AdapterHonestyTest extends TestCase {
 
@@ -156,16 +157,18 @@ class AdapterHonestyTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 
 		$settings = $this->createMock(SettingsService::class);
+		$engines = $this->createMock(DecisionTemplateEngine::class);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use (&$container, $appConfig, $appManager, $dispatcher, $l10n, $logger, $settings, $userSession): object {
+			static function (string $id) use (&$container, $appConfig, $appManager, $dispatcher, $engines, $l10n, $logger, $settings, $userSession): object {
 				return match ($id) {
 					FilinqTemplateEngineAdapter::class => new FilinqTemplateEngineAdapter(
 						container: $container,
 						settings: $settings,
 						userSession: $userSession,
 						logger: $logger,
+						engines: $engines,
 					),
 					IAppConfig::class => $appConfig,
 					IAppManager::class => $appManager,
@@ -196,7 +199,7 @@ class AdapterHonestyTest extends TestCase {
 	 * @return object The adapter the seam bound.
 	 */
 	private function resolveBerichtenbox(string $named): object {
-		return ConfiguredAdapter::resolve(
+		return (new ConfiguredAdapter())->resolve(
 			container: $this->container(named: $named),
 			configKey: SubstitutableAdapterRegistrar::BERICHTENBOX_CONFIG_KEY,
 			interface: BerichtenboxAdapterInterface::class,

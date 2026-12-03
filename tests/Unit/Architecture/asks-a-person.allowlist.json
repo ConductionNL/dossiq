@@ -6,8 +6,20 @@
 			"reason": "The recipient is the applicant, the citizen who filed the case. A citizen reads their case in the portal and has no dossiq queue for anything to land on."
 		},
 		{
+			"mechanism": "notification:substitutionRegisteredForAbsentee",
+			"reason": "Tells the absent handler who covers their work and for which period, when someone else registered the cover. It asks the absentee for nothing: they are away, and the work it is about reaches the substitute's queue through CoveredWorkSource, which names notification:substitutionRegisteredForSubstitute."
+		},
+		{
 			"mechanism": "notification:workDigestReady",
 			"reason": "This notification IS the digest. It reports the queue rather than adding to it, and a source for it would put every morning's digest on the queue it summarises."
+		},
+		{
+			"mechanism": "flow:DossiqTxSuspendTermNode",
+			"reason": "Suspends the case term through DeadlinePauseService and asks nobody for anything. In a macro the step after it (dossiq.askPerson) is what asks the handler, and that node is covered by its own queue source."
+		},
+		{
+			"mechanism": "flow:DossiqTxRaiseDecisionNode",
+			"reason": "Hands the case to the decision app as a delegated decision of a configured type. Dossiq asks nobody itself: the decision app's request puts it on the decision maker's queue, and Decidiq's request-decision step carries that mechanism."
 		},
 		{
 			"mechanism": "flow:DossiqTxBesluitvormingPublishNode",
@@ -26,6 +38,10 @@
 			"reason": "A message from the organisation to a supplier is mailed to the supplier at supplierRef.contactEmail (portal-contribution T3, decision 128). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on."
 		},
 		{
+			"mechanism": "notification:qualificationExpiringSupplier",
+			"reason": "A supplier's qualification that is about to end is mailed to the supplier at supplier.contactEmail (REQ-SUP-004, as contractExpiring). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on. The same reminder to the account managers reaches their queue through QualificationRenewalSource."
+		},
+		{
 			"mechanism": "notification:contractExpiring",
 			"reason": "A supplier's contract that is about to end is mailed to the supplier at supplierRef.contactEmail (portal-contribution T3, decision 128). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on."
 		},
@@ -36,6 +52,18 @@
 		{
 			"mechanism": "notification:tenderPublished",
 			"reason": "The award of a tender to a supplier is mailed to the supplier at supplierRef.contactEmail (portal-contribution T3, decision 128). The recipient is a supplier outside the organisation: they have no dossiq queue for anything to land on."
+		},
+		{
+			"mechanism": "flow:DossiqTxSendMessageNode",
+			"reason": "Sends one of the case type's message templates to a role on the case (a case type rule's sendMessage action). The message informs; it asks nobody for anything and puts nothing on a queue."
+		},
+		{
+			"mechanism": "flow:DossiqTxSetCaseAnswerNode",
+			"reason": "Writes a property definition's answer on the case (a case type rule's setField action). It changes data and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqTxWriteObjectNode",
+			"reason": "Writes an object in a register from the case through OpenRegister's object-write node (a transition's writeObject action). It changes data and addresses nobody."
 		}
 	]
 }

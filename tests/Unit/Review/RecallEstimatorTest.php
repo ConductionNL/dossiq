@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Review\RecallEstimator
  *
- * @spec openspec/changes/woo-review-recall-and-stopping/proposal.md
+ * @spec openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping/proposal.md
  */
 class RecallEstimatorTest extends TestCase {
 
@@ -93,6 +93,20 @@ class RecallEstimatorTest extends TestCase {
 		$this->assertGreaterThan(0.01, $large);
 		$this->assertLessThan(0.0135, $large);
 	}//end testTheBoundRisesWithConfidence()
+
+	/**
+	 * Nothing found and nothing seen in the sample reads as full recall, while the bound still allows misses.
+	 *
+	 * @return void
+	 */
+	public function testNothingFoundAndNothingSampledReadsAsFullRecall(): void {
+		$estimate = (new RecallEstimator())->estimate(found: 0, nullSetSize: 100, k: 0, n: 50, confidence: 0.95);
+
+		$this->assertSame(expected: 0, actual: $estimate['elusion'], message: 'no hit in the sample is an elusion of zero');
+		$this->assertSame(expected: 1.0, actual: $estimate['estimate']);
+		$this->assertSame(expected: 0.0, actual: $estimate['lowerBound']);
+		$this->assertGreaterThan(expected: 0.0, actual: $estimate['elusionUpper']);
+	}//end testNothingFoundAndNothingSampledReadsAsFullRecall()
 
 	/**
 	 * Impossible inputs are refused, not estimated.

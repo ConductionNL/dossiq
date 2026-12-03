@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * Dossiq case term listener registrar.
+ *
+ * The two listeners that follow a case's statutory term into its save: the
+ * deadline the term sets, and the applicant's note about that deadline.
+ * Wired by `CaseTypeListenerRegistrar`, after its own save listeners, at the
+ * priorities that registrar declares beside the inherited deadline's, so the
+ * three deadline priorities stay readable in one place.
+ *
+ * @category AppInfo
+ * @package  OCA\Dossiq\Listener\Registrar
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/termijn-binding/spec.md
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Listener\Registrar;
+
+use OCA\Dossiq\Listener\ApplicantTermNoteListener;
+use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
+use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+
+/**
+ * Registers the listeners that write the anchored deadline, the statutory term's deadline and the applicant's term note.
+ *
+ * @spec openspec/specs/termijn-binding/spec.md
+ */
+class CaseTermListenerRegistrar {
+	/**
+	 * Register the term deadline and the applicant's term note listeners.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function register(IRegistrationContext $context): void {
+		// CREATE AND UPDATE: a case type's deadlineRule counts from dates on
+		// the case, so a new case gets its window and a changed date moves it.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: CaseAnchoredDeadlineListener::class,
+				priority: CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY
+			);
+		}
+
+		// UPDATE ONLY. No term exists before the case does; the bind that
+		// follows the create writes the date back through the mirror.
+		$context->registerEventListener(
+			event: ObjectUpdatingEvent::class,
+			listener: CaseDeadlineFollowsTermListener::class,
+			priority: CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY
+		);
+
+		// Create and update: a case created with its dates (an example set,
+		// an import) is never updated, so a create alone must carry them too.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(
+				event: $event,
+				listener: ApplicantTermNoteListener::class,
+				priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
+			);
+		}
+	}//end register()
+}//end class

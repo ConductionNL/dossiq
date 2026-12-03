@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use OCA\Dossiq\Service\Term\TermStatusClock;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,16 +36,16 @@ class TermStatusClockTest extends TestCase {
 	/**
 	 * The term store.
 	 *
-	 * @var TermijnService&MockObject
+	 * @var TermService&MockObject
 	 */
-	private TermijnService $terms;
+	private TermService $terms;
 
 	/**
 	 * The engine's suspend and resume.
 	 *
-	 * @var TermijnTimerService&MockObject
+	 * @var TermTimerService&MockObject
 	 */
-	private TermijnTimerService $timers;
+	private TermTimerService $timers;
 
 	/**
 	 * The patches written on the instance.
@@ -61,8 +61,8 @@ class TermStatusClockTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->terms = $this->createMock(TermijnService::class);
-		$this->timers = $this->createMock(TermijnTimerService::class);
+		$this->terms = $this->createMock(originalClassName: TermService::class);
+		$this->timers = $this->createMock(originalClassName: TermTimerService::class);
 		$this->patches = [];
 
 		$this->terms->method('updateTermijnInstance')->willReturnCallback(

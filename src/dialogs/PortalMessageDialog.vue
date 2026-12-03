@@ -26,6 +26,18 @@
 				rows="8"
 				data-testid="portal-message-content"
 				@update:modelValue="(v) => (form.content = v)" />
+			<div class="portal-message__files">
+				<label for="portal-message-files" class="portal-message__files-label">
+					{{ t('dossiq', 'Attachments') }}
+				</label>
+				<input
+					id="portal-message-files"
+					type="file"
+					multiple
+					:accept="acceptedTypes"
+					data-testid="portal-message-files"
+					@change="pickFiles">
+			</div>
 			<div v-if="error" role="alert">
 				<NcNoteCard type="error">
 					{{ error }}
@@ -50,6 +62,7 @@
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
+import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -59,6 +72,9 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import { caseDialogResolved } from '../mixins/caseDialog.js'
+import { openableDialog } from '../mixins/openable.js'
+import { logContactMoment } from '../services/pipelinqCaseApi.js'
 
 /**
  * The handler writes to the applicant of a case, in the portal.
@@ -77,6 +93,38 @@ import {
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+/**
+ * The file kinds a handler may attach: the same list a resident may send back
+ * (lib/Portal/PortalConversation.php ATTACHMENTS_FIELD).
+ *
+ * @type {Array<string>}
+ */
+const ACCEPTED_TYPES = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.odt']
+
+/**
+ * The portal account a case's messages go to.
+ *
+ * @param {object|null} kase The case.
+ * @return {string} The portal subject, or ''.
+ */
+function portalRecipient(kase) {
+	return String(kase?.portalSubject || '')
+}
+
+/**
+ * The sender fields for the current user.
+ *
+ * @param {object|null} user The current user.
+ * @return {{senderRef: string, senderType: string, senderName: string}} The sender.
+ */
+function senderOf(user) {
+	return {
+		senderRef: user?.uid || '',
+		senderType: 'medewerker',
+		senderName: user?.displayName || user?.uid || '',
+	}
+}
+
 export default {
 	name: 'PortalMessageDialog',
 	components: {
@@ -87,17 +135,15 @@ export default {
 		NcTextField,
 	},
 
+	mixins: [caseDialogResolved, openableDialog],
+
 	props: {
-		/**
-		 * The case the message is about. May arrive as the unresolved
-		 * `@objectId` token: `open-modal` forwards props verbatim, so
-		 * `resolvedCaseId` reads the route then.
-		 */
-		caseId: { type: String, default: '' },
-		/** Whether the dialog is showing. */
-		open: { type: Boolean, default: false },
 		/** The subject of the message being answered, or '' for a new message. */
 		subject: { type: String, default: '' },
+		/** A reply already written elsewhere (the case's conversation thread), to start the message with. */
+		text: { type: String, default: '' },
+		/** Also log the message as an outgoing contact moment on the case (the conversation's reply switch). */
+		logContactMoment: { type: Boolean, default: false },
 	},
 
 	emits: ['close', 'sent'],
@@ -105,10 +151,13 @@ export default {
 		return {
 			form: {
 				subject: this.subject ? `Re: ${this.subject}` : '',
-				content: '',
+				content: this.text,
 			},
 
+			files: [],
+
 			kase: null,
+			caseLoading: null,
 			sending: false,
 			error: '',
 		}
@@ -116,26 +165,14 @@ export default {
 
 	computed: {
 		/**
-		 * The case id, from the prop or else from the route.
+		 * The file kinds a message may carry: the ones the resident may send
+		 * back (PortalConversation::ATTACHMENTS_FIELD), so both directions agree.
 		 *
-		 * @return {string} The case id, or ''.
-		 * @spec openspec/specs/portal-contribution/spec.md
+		 * @return {string} The accept attribute.
+		 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
 		 */
-		resolvedCaseId() {
-			const fromProp = this.caseId || ''
-			if (fromProp !== '' && !fromProp.startsWith('@')) {
-				return fromProp
-			}
-			return this.$route?.params?.id || ''
-		},
-
-		/**
-		 * Whether the dialog is on screen.
-		 *
-		 * @return {boolean}
-		 */
-		isOpen() {
-			return this.open === true
+		acceptedTypes() {
+			return ACCEPTED_TYPES.join(',')
 		},
 	},
 
@@ -151,7 +188,7 @@ export default {
 			 */
 			handler(opened) {
 				if (opened === true) {
-					this.loadCase()
+					this.caseLoading = this.loadCase()
 				}
 			},
 		},
@@ -159,6 +196,52 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Keep the files the handler picked.
+		 *
+		 * @param {Event} event The input's change event.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 */
+		pickFiles(event) {
+			this.files = Array.from(event?.target?.files || [])
+		},
+
+		/**
+		 * Put the picked files in the message's own folder, where portaliq
+		 * serves a message's attachments from (`_files`, design D-2 of
+		 * communication-portal-conversation-on-the-case).
+		 *
+		 * @param {string} messageId The message just written.
+		 * @return {Promise<boolean>} Whether every file was added.
+		 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/specs/portal-contribution/spec.md
+		 */
+		async uploadAttachments(messageId) {
+			const files = Array.isArray(this.files) ? this.files : []
+			if (files.length === 0) {
+				return true
+			}
+			if (messageId === '') {
+				return false
+			}
+			const body = new FormData()
+			for (const file of files) {
+				body.append('files[]', file)
+			}
+			try {
+				await axios.post(
+					generateUrl(
+						`/apps/openregister/api/objects/dossiq/portaalBericht/${encodeURIComponent(messageId)}/files-multipart`,
+					),
+					body,
+				)
+				return true
+			} catch {
+				return false
+			}
+		},
+
 		/**
 		 * Read the case: its portal subject and its reference.
 		 *
@@ -182,48 +265,59 @@ export default {
 		},
 
 		/**
+		 * Log a sent message as an outgoing contact moment on the case,
+		 * visible to the applicant, through the case's own contact route.
+		 *
+		 * @param {object} message The message as it was sent.
+		 * @return {Promise<boolean>} Whether it was logged.
+		 * @spec openspec/specs/portal-contribution/spec.md
+		 */
+		async logAsContactMoment(message) {
+			try {
+				await logContactMoment(this.resolvedCaseId, {
+					notificationChannel: 'webformulier',
+					direction: 'outbound',
+					startTime: message.sentAt,
+					summary: message.content,
+					visibleToApplicant: true,
+				})
+				return true
+			} catch {
+				return false
+			}
+		},
+
+		/**
 		 * Write the message to the applicant's inbox.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/portal-contribution/spec.md
 		 */
 		async send() {
-			this.error = ''
-			if (this.form.content.trim() === '') {
-				this.error = t('dossiq', 'Write a message first.')
+			// The case is read when the dialog opens. A Send pressed before
+			// that read returns must wait for it, not refuse the message as if
+			// the case had no portal account.
+			if (this.caseLoading !== null) {
+				await this.caseLoading
+			}
+			this.error = this.sendRefusal()
+			if (this.error !== '') {
 				return
 			}
-			const recipient = String(this.kase?.portalSubject || '')
-			if (recipient === '') {
-				this.error = t(
-					'dossiq',
-					'This case has no portal account to write to. Nothing was sent.',
-				)
-				return
-			}
-			const user = getCurrentUser()
-			const payload = {
-				caseId: this.resolvedCaseId,
-				caseReference: String(this.kase?.identifier || ''),
-				recipientRef: recipient,
-				senderRef: user?.uid || '',
-				senderType: 'medewerker',
-				senderName: user?.displayName || user?.uid || '',
-				subject: this.form.subject.trim(),
-				content: this.form.content.trim(),
-				direction: 'handler_to_citizen',
-				sentAt: new Date().toISOString(),
-			}
+			await this.sendPayload(this.messagePayload())
+		},
+
+		/**
+		 * Send the message while showing that it is being sent.
+		 *
+		 * @param {object} payload The message.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution/spec.md
+		 */
+		async sendPayload(payload) {
 			this.sending = true
 			try {
-				const { data } = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/objects/dossiq/portaalBericht',
-					),
-					payload,
-				)
-				this.$emit('sent', data)
-				this.$emit('close')
+				await this.postMessage(payload)
 			} catch {
 				this.error = t(
 					'dossiq',
@@ -232,6 +326,91 @@ export default {
 			} finally {
 				this.sending = false
 			}
+		},
+
+		/**
+		 * Why nothing is sent, or '' when the message can go.
+		 *
+		 * @return {string} The sentence.
+		 * @spec openspec/specs/portal-contribution/spec.md
+		 */
+		sendRefusal() {
+			if (this.form.content.trim() === '') {
+				return t('dossiq', 'Write a message first.')
+			}
+			if (portalRecipient(this.kase) === '') {
+				return t(
+					'dossiq',
+					'This case has no portal account to write to. Nothing was sent.',
+				)
+			}
+			return ''
+		},
+
+		/**
+		 * The inbox message the form describes, sent now by the current user.
+		 *
+		 * @return {object} The message.
+		 * @spec openspec/specs/portal-contribution/spec.md
+		 */
+		messagePayload() {
+			return {
+				caseId: this.resolvedCaseId,
+				caseReference: String(this.kase?.identifier || ''),
+				recipientRef: portalRecipient(this.kase),
+				...senderOf(getCurrentUser()),
+				subject: this.form.subject.trim(),
+				content: this.form.content.trim(),
+				direction: 'handler_to_citizen',
+				sentAt: new Date().toISOString(),
+			}
+		},
+
+		/**
+		 * Write the message, then follow it up.
+		 *
+		 * @param {object} payload The message.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution/spec.md
+		 */
+		async postMessage(payload) {
+			const { data } = await axios.post(
+				generateUrl(
+					'/apps/openregister/api/objects/dossiq/portaalBericht',
+				),
+				payload,
+			)
+			if (await this.uploadAttachments(String(data?.id || data?.uuid || '')) === false) {
+				this.$emit('sent', data)
+				this.error = t(
+					'dossiq',
+					'The message was sent, but its attachments could not be added.',
+				)
+				return
+			}
+			await this.afterSent(data, payload)
+		},
+
+		/**
+		 * Tell the page a message was sent, log it when asked to, and close.
+		 *
+		 * @param {object} data What the write answered.
+		 * @param {object} payload The message as it was sent.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution/spec.md
+		 */
+		async afterSent(data, payload) {
+			this.$emit('sent', data)
+			// A reply saved as a draft on this case is now sent (the conversation widget clears it).
+			emit('cn:conversation:reply-sent', { objectId: this.resolvedCaseId })
+			if (this.logContactMoment === true && await this.logAsContactMoment(payload) === false) {
+				this.error = t(
+					'dossiq',
+					'The message was sent, but it could not be logged as a contact moment.',
+				)
+				return
+			}
+			this.$emit('close')
 		},
 	},
 }
@@ -246,6 +425,16 @@ export default {
 
 .portal-message__intro {
 	color: var(--color-text-maxcontrast);
+}
+
+.portal-message__files {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.portal-message__files-label {
+	font-weight: bold;
 }
 
 .portal-message__actions {

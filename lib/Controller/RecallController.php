@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Review\RecallSamples;
-use OCA\Dossiq\Review\StoppingRules;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\RecallSamplesInterface;
+use OCA\Dossiq\Kernel\Contracts\StoppingRulesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  * null set and records their judgements. Every route checks the case through
  * CaseAccessGuard in its body: reading needs read access, the rest mutation access.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 class RecallController extends Controller {
 
@@ -49,9 +49,9 @@ class RecallController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param StoppingRules $rules The stopping rule.
-	 * @param RecallSamples $samples The recall samples.
-	 * @param CaseAccessGuard $caseAccessGuard The per-case access check.
+	 * @param StoppingRulesInterface $rules The stopping rule.
+	 * @param RecallSamplesInterface $samples The recall samples.
+	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case access check.
 	 * @param IUserSession $userSession The session.
 	 * @param IL10N $l10n The translations.
 	 *
@@ -59,13 +59,13 @@ class RecallController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly StoppingRules $rules,
-		private readonly RecallSamples $samples,
-		private readonly CaseAccessGuard $caseAccessGuard,
+		private readonly StoppingRulesInterface $rules,
+		private readonly RecallSamplesInterface $samples,
+		private readonly CaseAccessGuardInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -75,7 +75,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse `{rule, samples}`, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[NoAdminRequired]
 	public function recall(string $id): JSONResponse {
@@ -104,7 +104,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse The rule (201), or the refusal; once review started, 409.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
 	#[NoAdminRequired]
 	public function declareStoppingRule(string $id): JSONResponse {
@@ -134,7 +134,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse The sample (201), or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[NoAdminRequired]
 	public function drawSample(string $id): JSONResponse {
@@ -170,7 +170,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse The sample with its progress and, once complete, its estimate; or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[NoAdminRequired]
 	public function judge(string $id, string $sampleId): JSONResponse {

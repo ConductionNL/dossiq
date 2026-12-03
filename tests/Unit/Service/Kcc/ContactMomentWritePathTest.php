@@ -23,8 +23,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use OCA\Dossiq\Service\Kcc\ContactMomentService;
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,6 +44,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  *
  * @spec openspec/changes/method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  */
 class ContactMomentWritePathTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -70,12 +75,17 @@ class ContactMomentWritePathTest extends TestCase {
 			public array $store = [];
 			public bool $findThrows = false;
 
-			public function saveObject(array $object, string $register, string $schema, ?string $uuid = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid];
 				return $object + ['id' => $uuid ?? 'new-1'];
 			}
 
-			public function find(string $id, string $register, string $schema): mixed {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($this->findThrows === true) {
 					throw new \RuntimeException('gone');
 				}
@@ -232,7 +242,7 @@ class ContactMomentWritePathTest extends TestCase {
 				'endedAt' => '2026-10-12T09:05:00+02:00',
 				'tags' => [1, 'b'],
 			],
-			'agent1'
+			new KccCaller(agentId: 'agent1', seesEveryAgent: false)
 		);
 
 		$expected = [
@@ -261,14 +271,14 @@ class ContactMomentWritePathTest extends TestCase {
 		$this->objects->store['m-1'] = ['id' => 'm-1', 'kccAgentRef' => 'agent1'];
 		$this->objects->store['m-2'] = ['id' => 'm-2', 'kccAgentRef' => 'agent1', 'startedAt' => '2026-10-12T09:00:00+02:00'];
 
-		$service->update('m-1', ['endedAt' => '2026-10-12T09:05:00+02:00'], 'agent1');
+		$service->update('m-1', ['endedAt' => '2026-10-12T09:05:00+02:00'], new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 		$this->assertSame(['id' => 'm-1', 'kccAgentRef' => 'agent1'], $this->objects->saved[0]['object']);
 
-		$service->update('m-2', ['endedAt' => 'yesterday-ish'], 'agent1');
+		$service->update('m-2', ['endedAt' => 'yesterday-ish'], new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 		$this->assertSame('yesterday-ish', $this->objects->saved[1]['object']['endedAt']);
 		$this->assertSame(0, $this->objects->saved[1]['object']['durationSeconds']);
 
-		$service->update('m-2', ['endedAt' => ''], 'agent1');
+		$service->update('m-2', ['endedAt' => ''], new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 		$this->assertArrayNotHasKey('endedAt', $this->objects->saved[2]['object']);
 	}//end testUpdateEndNeedsAStart()
 
@@ -284,7 +294,7 @@ class ContactMomentWritePathTest extends TestCase {
 
 		foreach ([['m-1', ['outcome' => 'banana']], ['m-2', ['subject' => 'x']]] as [$id, $data]) {
 			try {
-				$service->update($id, $data, 'agent1');
+				$service->update($id, $data, new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 				$this->fail('expected a refusal');
 			} catch (OCSBadRequestException $e) {
 				$this->assertSame('Invalid outcome', $e->getMessage());
@@ -305,18 +315,19 @@ class ContactMomentWritePathTest extends TestCase {
 
 		foreach (['m-1', 'missing'] as $id) {
 			try {
-				$service->get($id, 'agent1');
+				$service->get($id, new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 				$this->fail('expected a refusal');
 			} catch (OCSBadRequestException $e) {
 				$this->assertSame('Contact moment not found', $e->getMessage());
 			}
 		}
 
-		$this->assertSame('agent2', $service->get('m-1', 'agent1', true)['kccAgentRef']);
+		$lead = new KccCaller(agentId: 'agent1', seesEveryAgent: true);
+		$this->assertSame(expected: 'agent2', actual: $service->get('m-1', $lead)['kccAgentRef']);
 
 		$this->objects->findThrows = true;
 		$this->expectExceptionMessage('Contact moment not found');
-		$service->update('m-1', [], 'agent2');
+		$service->update('m-1', [], new KccCaller(agentId: 'agent2', seesEveryAgent: false));
 	}//end testOwnershipIsEnforcedWithoutDisclosure()
 
 	/**
@@ -328,8 +339,9 @@ class ContactMomentWritePathTest extends TestCase {
 		$service = $this->service();
 		$this->objects->store['m-1'] = ['id' => 'm-1'];
 
-		$rows = $service->list(['channel' => 'phone', 'outcome' => '', 'assignedTeam' => 'kcc', 'subject' => 'x'], 'agent1');
-		$service->list([], 'agent1', true);
+		$agent = new KccCaller(agentId: 'agent1', seesEveryAgent: false);
+		$rows = $service->list(['channel' => 'phone', 'outcome' => '', 'assignedTeam' => 'kcc', 'subject' => 'x'], $agent);
+		$service->list([], new KccCaller(agentId: 'agent1', seesEveryAgent: true));
 
 		$this->assertSame([['id' => 'm-1']], $rows);
 		$this->assertSame(
@@ -350,10 +362,10 @@ class ContactMomentWritePathTest extends TestCase {
 		$this->objects->store['m-2'] = ['id' => 'm-2', 'kccAgentRef' => 'agent2', 'customerRef' => 'c-1'];
 		$this->objects->store['m-3'] = ['id' => 'm-3', 'kccAgentRef' => 'agent1'];
 
-		$related = $service->related('m-1', 'agent1');
+		$related = $service->related('m-1', new KccCaller(agentId: 'agent1', seesEveryAgent: false));
 
 		$this->assertSame(['m-2', 'm-3'], array_column($related, 'id'));
 		$this->assertSame(['filters' => ['register' => 7, 'schema' => 31, 'customerRef' => 'c-1']], $this->objects->queries[0]);
-		$this->assertSame([], $service->related('m-3', 'agent1'));
+		$this->assertSame(expected: [], actual: $service->related('m-3', new KccCaller(agentId: 'agent1', seesEveryAgent: false)));
 	}//end testRelatedLeavesTheMomentItselfOut()
 }//end class

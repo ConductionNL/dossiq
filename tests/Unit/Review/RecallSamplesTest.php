@@ -30,7 +30,7 @@ use OCA\Dossiq\Review\StoppingRules;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Review\RecallEstimator;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * Drawing from the null set with a seed, judging apart from the marking, and estimating once complete.
  *
  * @covers \OCA\Dossiq\Review\RecallSamples
+ * @covers \OCA\Dossiq\Review\RecallSampleStore
  * @covers \OCA\Dossiq\Review\ReviewDepth
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\StoppingRules
@@ -46,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 class RecallSamplesTest extends TestCase {
 
@@ -84,10 +85,11 @@ class RecallSamplesTest extends TestCase {
 	 * @param int $found In scope.
 	 * @param int $outOfScope Out of scope.
 	 * @param int $unmarked Unmarked.
+	 * @param array<string, string> $overrides Config values that replace the defaults.
 	 *
 	 * @return RecallSamples The service.
 	 */
-	private function samples(int $found = 4, int $outOfScope = 3, int $unmarked = 3): RecallSamples {
+	private function samples(int $found = 4, int $outOfScope = 3, int $unmarked = 3, array $overrides = []): RecallSamples {
 		$this->store = new InMemoryRegister();
 		$this->documents = [];
 		$n = 0;
@@ -100,13 +102,13 @@ class RecallSamplesTest extends TestCase {
 			}
 		}
 
-		$config = ['register' => 'dossiq', 'document_review_schema' => 'documentReview', 'stopping_rule_schema' => 'stoppingRule', 'recall_sample_schema' => 'recallSample'];
+		$config = $overrides + ['register' => 'dossiq', 'document_review_schema' => 'documentReview', 'stopping_rule_schema' => 'stoppingRule', 'recall_sample_schema' => 'recallSample'];
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$caseDocuments = $this->createMock(WooCaseDocuments::class);
+		$caseDocuments = $this->createMock(originalClassName: DisclosureCaseDocuments::class);
 		$caseDocuments->method('idsFor')->willReturn($this->documents);
 		$this->batches = $this->createMock(ReviewBatches::class);
 		$this->batches->method('createSampleBatch')->willReturn(['id' => 'batch-s']);
@@ -120,7 +122,12 @@ class RecallSamplesTest extends TestCase {
 			caseDocuments: $caseDocuments,
 			batches: $this->batches,
 			depth: new ReviewDepth(),
-			rules: new StoppingRules(settingsService: $settings, reviews: $reviews, logger: $logger),
+			rules: new StoppingRules(
+				settingsService: $settings,
+				reviews: $reviews,
+				logger: $logger,
+				writes: $this->createMock(originalClassName: \OCA\Dossiq\Review\ReviewWrites::class)
+			),
 			estimator: new RecallEstimator(),
 			met: $this->met,
 			logger: $logger,
@@ -147,6 +154,19 @@ class RecallSamplesTest extends TestCase {
 		$this->assertSame(42, $sample['seed']);
 		$this->assertSame('batch-s', $sample['batch']);
 	}//end testTheSampleIsDrawnFromTheNullSetOnly()
+
+	/**
+	 * A sample drawn without a seed records one its integer column can store.
+	 *
+	 * @return void
+	 */
+	public function testASampleWithoutASeedRecordsOneThatFitsTheColumn(): void {
+		$sample = $this->samples()->draw(caseId: 'case-x', size: 2, assignee: 'reviewer-a', userId: 'handler-h');
+
+		$this->assertIsInt($sample['seed']);
+		$this->assertGreaterThanOrEqual(1, $sample['seed']);
+		$this->assertLessThanOrEqual(2147483647, $sample['seed']);
+	}//end testASampleWithoutASeedRecordsOneThatFitsTheColumn()
 
 	/**
 	 * The same seed and null set draw the same documents, in any input order.
@@ -234,7 +254,7 @@ class RecallSamplesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function testASampleForAReviewerOutsideTheStaffGroupStoresNothing(): void {
 		$refusal = new RefusedException(rule: 'review-batch-assignee-no-access', sentence: 'Not in the staff group.', status: 422);
@@ -289,4 +309,49 @@ class RecallSamplesTest extends TestCase {
 			$refused
 		);
 	}//end testRefusals()
+
+	/**
+	 * Without a sample schema no sample is listed, and a draw is refused before a batch is made.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASampleSchemaNothingIsListedOrDrawn(): void {
+		$samples = $this->samples(overrides: ['recall_sample_schema' => '']);
+		$this->store->seed(schema: 'recallSample', uuid: 'sample-1', row: ['case' => 'case-x', 'documents' => []]);
+		$this->batches->expects($this->never())->method('createSampleBatch');
+
+		$this->assertSame([], $samples->forCase(caseId: 'case-x'));
+
+		try {
+			$samples->draw(caseId: 'case-x', size: 1, assignee: 'reviewer-a', userId: 'handler-h', seed: 3);
+			$this->fail('A draw without a sample schema must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame('review-recall-sample-unavailable', $e->getRule());
+			$this->assertSame(503, $e->getStatus());
+			$this->assertSame('The Recall sample cannot be stored, so nothing was drawn or judged.', $e->getSentence());
+			$this->assertNull($e->getPrevious());
+		}
+	}//end testWithoutASampleSchemaNothingIsListedOrDrawn()
+
+	/**
+	 * A sample the register refuses to store is refused with the cause, and no batch is made.
+	 *
+	 * @return void
+	 */
+	public function testASampleTheRegisterCannotStoreIsRefused(): void {
+		$samples = $this->samples();
+		$this->store->refusedSchemas = ['recallSample'];
+		$this->batches->expects($this->never())->method('createSampleBatch');
+
+		try {
+			$samples->draw(caseId: 'case-x', size: 2, assignee: 'reviewer-a', userId: 'handler-h', seed: 3);
+			$this->fail('A sample the register refuses must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame('review-recall-sample-unavailable', $e->getRule());
+			$this->assertSame(503, $e->getStatus());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], $this->store->all(schema: 'recallSample'));
+	}//end testASampleTheRegisterCannotStoreIsRefused()
 }//end class

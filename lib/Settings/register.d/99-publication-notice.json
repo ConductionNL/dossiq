@@ -1,0 +1,157 @@
+{
+  "_note": "dossiq-procurement-publication-platform REQ-PPP-001 and REQ-PPP-003; tenders-run-on-the-tender-case-type 4.2 (board DqTender: the TED notices at the foot of the tender, and the figures 'gunning zonder publicatie' and 'op of boven de EU-drempel'). A notice a tender publishes on TED, TenderNed or another platform is its own record, not a field on the tender: one tender has several (aankondiging, rectificatie, gunningsbericht). `publishBy` is the day a notice must be out by (a gunningsbericht 30 days after the final award, Aw 2012 art. 2.130), so the register can count the award notices that are late. The submitted payload, its template and the platform slot (REQ-PPP-002, REQ-PPP-005) come with the publication flow through the platform connector; this fragment records the notice and where it stands.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": ["publicationNotice"]
+      }
+    },
+    "schemas": {
+      "publicationNotice": {
+        "slug": "publicationNotice",
+        "icon": "Bullhorn",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Publication notice",
+        "description": "A notice a tender publishes on a platform such as TED or TenderNed: the contract notice, a corrigendum, the award notice. One tender has several, each with its own state (REQ-PPP-001).",
+        "x-schema-org": "schema:PublicationEvent",
+        "type": "object",
+        "required": ["tender", "noticeType", "targetPlatform", "state"],
+        "authorization": {
+          "read": ["dossiq-medewerkers", "dossiq-background-service"],
+          "create": ["dossiq-medewerkers", "dossiq-background-service"],
+          "update": ["dossiq-medewerkers", "dossiq-background-service"],
+          "delete": ["dossiq-coordinators"]
+        },
+        "configuration": {
+          "objectNameField": "externalRef",
+          "x-openregister-lifecycle": {
+            "field": "state",
+            "initial": "draft",
+            "final": ["superseded"],
+            "transitions": {
+              "submit": {
+                "from": ["draft"],
+                "to": "submitted",
+                "description": "The notice goes to the platform."
+              },
+              "confirm": {
+                "from": ["submitted"],
+                "to": "confirmed",
+                "description": "The platform published the notice under its own reference."
+              },
+              "reject": {
+                "from": ["submitted"],
+                "to": "rejected",
+                "description": "The platform refused the notice."
+              },
+              "redraft": {
+                "from": ["rejected"],
+                "to": "draft",
+                "description": "The refused notice is corrected as a draft."
+              },
+              "supersede": {
+                "from": ["confirmed"],
+                "to": "superseded",
+                "description": "A later notice, such as a corrigendum, takes its place."
+              }
+            }
+          }
+        },
+        "properties": {
+          "tender": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tender",
+            "description": "The tender case the notice is for.",
+            "facetable": true
+          },
+          "award": {
+            "type": "string",
+            "title": "Award decision",
+            "description": "The award decision an award notice announces."
+          },
+          "noticeType": {
+            "type": "string",
+            "title": "Notice type",
+            "description": "What the notice announces.",
+            "enum": ["vooraankondiging", "aankondiging", "rectificatie", "gunningsbericht", "concessieaankondiging", "aankondiging-vrijwillige-transparantie", "wijziging-opdracht"],
+            "oneOf": [
+              { "const": "vooraankondiging", "title": "Prior information notice" },
+              { "const": "aankondiging", "title": "Contract notice" },
+              { "const": "rectificatie", "title": "Corrigendum" },
+              { "const": "gunningsbericht", "title": "Contract award notice" },
+              { "const": "concessieaankondiging", "title": "Concession notice" },
+              { "const": "aankondiging-vrijwillige-transparantie", "title": "Voluntary ex ante transparency notice" },
+              { "const": "wijziging-opdracht", "title": "Contract modification notice" }
+            ],
+            "facetable": true
+          },
+          "targetPlatform": {
+            "type": "string",
+            "title": "Platform",
+            "description": "Where the notice is published.",
+            "enum": ["ted-ojeu", "tenderned", "mercell", "negometrix", "e-procurement-be", "placsp-es", "nationale-bekendmaking-overig"],
+            "oneOf": [
+              { "const": "ted-ojeu", "title": "TED" },
+              { "const": "tenderned", "title": "TenderNed" },
+              { "const": "mercell", "title": "Mercell" },
+              { "const": "negometrix", "title": "Negometrix" },
+              { "const": "e-procurement-be", "title": "e-Procurement (BE)" },
+              { "const": "placsp-es", "title": "PLACSP (ES)" },
+              { "const": "nationale-bekendmaking-overig", "title": "Other national platform" }
+            ],
+            "facetable": true
+          },
+          "eformsCode": {
+            "type": "string",
+            "title": "eForms code",
+            "description": "The TED eForms standard form code of the notice."
+          },
+          "externalRef": {
+            "type": "string",
+            "title": "Reference",
+            "description": "The platform's own reference, such as the TED OJEU number (2026/S 112-345678) or the TenderNed publication number."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published",
+            "description": "When the platform published the notice."
+          },
+          "publishBy": {
+            "type": "string",
+            "format": "date",
+            "title": "Publish by",
+            "description": "The day the notice must be published by, such as an award notice 30 days after the final award (Aw 2012 art. 2.130). Empty when no such day applies.",
+            "facetable": true
+          },
+          "state": {
+            "type": "string",
+            "title": "Status",
+            "description": "Draft, submitted, confirmed (published), rejected or superseded.",
+            "enum": ["draft", "submitted", "confirmed", "rejected", "superseded"],
+            "oneOf": [
+              { "const": "draft", "title": "Draft" },
+              { "const": "submitted", "title": "Submitted" },
+              { "const": "confirmed", "title": "Published" },
+              { "const": "rejected", "title": "Rejected" },
+              { "const": "superseded", "title": "Superseded" }
+            ],
+            "default": "draft",
+            "facetable": true
+          },
+          "supersededBy": {
+            "type": "string",
+            "title": "Superseded by",
+            "description": "The later notice that takes this one's place."
+          }
+        }
+      }
+    }
+  }
+}

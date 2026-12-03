@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Review;
 
-use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\DocumentTextInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -35,14 +36,14 @@ use Throwable;
  * without a file, without extracted text, or on an OpenRegister without the
  * extraction service has no text, and a text condition never matches it.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
-class DocumentText {
+class DocumentText implements DocumentTextInterface {
 
 	/**
 	 * OpenRegister's text extraction service.
 	 */
-	private const EXTRACTION = 'OCA\OpenRegister\Service\TextExtractionService';
+	private const EXTRACTION = 'OCA\OpenRegister\Files\Service\TextExtractionService';
 
 	/**
 	 * Constructor.
@@ -65,7 +66,7 @@ class DocumentText {
 	 *
 	 * @return string|null The text, null when there is no file, no extracted text or no extraction.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function extracted(array $document): ?string {
 		$fileId = $document['fileId'] ?? null;
@@ -83,7 +84,7 @@ class DocumentText {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq: the extracted text of a document could not be read, so no text condition matches it',
-				['app' => Application::APP_ID, 'fileId' => (int)$fileId, 'exception' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'fileId' => (int)$fileId, 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
@@ -110,7 +111,7 @@ class DocumentText {
 		} catch (Throwable $e) {
 			$this->logger->info(
 				'Dossiq: OpenRegister\'s text extraction is not available, so no text condition matches',
-				['app' => Application::APP_ID, 'exception' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'exception' => $e->getMessage()]
 			);
 			return null;
 		}

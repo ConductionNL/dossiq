@@ -21,12 +21,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DocumentReviewController;
+use OCA\Dossiq\Controller\Support\ReviewCaseCaller;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooCaseDocuments;
+use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Review\ReviewBatches;
 use OCA\Dossiq\Review\ReviewConfiguration;
@@ -44,24 +45,30 @@ use Psr\Log\LoggerInterface;
  * Relevance and the summary through the real reviews, summary and assessment service.
  *
  * @covers \OCA\Dossiq\Controller\DocumentReviewController
+ * @uses \OCA\Dossiq\Controller\Support\ReviewCaseCaller
  * @covers \OCA\Dossiq\Review\ReviewSummary
  * @covers \OCA\Dossiq\Review\DocumentRelevance
  * @covers \OCA\Dossiq\Review\ReviewBatches
+ * @uses \OCA\Dossiq\Review\ReviewBatchStore
  * @covers \OCA\Dossiq\Review\PagesSeen
  * @covers \OCA\Dossiq\Review\ReviewConfiguration
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Service\WOODocumentAssessmentService
- * @uses \OCA\Dossiq\Woo\WooCaseDocuments
- * @uses \OCA\Dossiq\Woo\WooRefusalGrounds
+ * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
+ * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
+ * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
+ * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Review\BatchSelection
  * @uses \OCA\Dossiq\Review\ReviewWrites
- * @uses \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance
- * @uses \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore
+ * @uses \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
+ * @uses \OCA\Dossiq\Review\CaseAssessmentRows
+ * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class DocumentReviewControllerTest extends TestCase {
 
@@ -113,7 +120,14 @@ class DocumentReviewControllerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
-		$assessments = new WOODocumentAssessmentService($settings, $this->createMock(IUserSession::class), $logger, null, null, reviews: $reviews);
+		$assessments = new DisclosureDocumentAssessmentService(
+			settingsService: $settings,
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $logger,
+			caseDocuments: null,
+			refusalGrounds: null,
+			reviews: $reviews
+		);
 		$guard = $this->createMock(CaseAccessGuard::class);
 		$guard->method('hasCaseReadAccess')->willReturn($read);
 		$guard->method('hasCaseMutationAccess')->willReturn($mutate);
@@ -125,7 +139,11 @@ class DocumentReviewControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$caseDocuments = new WooCaseDocuments(settingsService: $settings, rootFolder: $this->createMock(IRootFolder::class), logger: $logger);
+		$caseDocuments = new DisclosureCaseDocuments(
+			settingsService: $settings,
+			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			logger: $logger
+		);
 		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->method('mirrorImport')->willReturn('engine-task-1');
 		$access = $this->createConfiguredMock(\OCA\Dossiq\Service\Access\CaseReviewerAccess::class, ['isAdmittedReader' => true]);
@@ -161,13 +179,12 @@ class DocumentReviewControllerTest extends TestCase {
 			),
 			selection: new \OCA\Dossiq\Review\BatchSelection(
 				reviews: $reviews,
-				provenance: new \OCA\Dossiq\Service\Zaakdossier\CaseDocumentProvenance(
-					store: new \OCA\Dossiq\Service\Zaakdossier\DocumentRecordStore(settingsService: $settings),
+				provenance: new \OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance(
+					store: new \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore(settingsService: $settings),
 					caseDocuments: $caseDocuments,
 				),
 			),
-			caseAccessGuard: $guard,
-			userSession: $session,
+			caller: new ReviewCaseCaller(userSession: $session, accessGuard: $guard, l10n: $l10n),
 			l10n: $l10n,
 		);
 	}//end controller()
@@ -339,7 +356,7 @@ class DocumentReviewControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function testAReviewTheCallerCannotReadIsNotMadeTwiceAndStillCounts(): void {
 		$this->store->hiddenFromCaller = ['documentReview'];

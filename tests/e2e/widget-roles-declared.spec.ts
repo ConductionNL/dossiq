@@ -21,16 +21,46 @@
  *
  * Runs against the nightly instance, not in the build loop.
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 import { expect, test } from '@playwright/test'
+import { getRequestToken } from './helpers/addressFixtures.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import { REGISTER } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
-const DASHBOARD_URL = `/apps/${REGISTER}/`
+// The app opens on My work; the Dashboard is its own page (nav "Dashboard").
+const DASHBOARD_URL = `/apps/${REGISTER}/dashboard`
+
+/**
+ * A case handler: signed in, in no dossiq group. The suite's default session
+ * is the admin, who is entitled to every tile, so reading the dashboard as
+ * the admin proves nothing about a restricted one.
+ */
+const HANDLER = 'e2e-wrd-handler'
+const PASSWORD = 'e2e-Wrd-Handler-2026!'
 
 test.describe('a restricted tile is absent, and so is its figure', () => {
+	test.use({ storageState: storageStatePath(HANDLER) })
+
+	test.beforeAll(async ({ browser, playwright, baseURL }) => {
+		const admin = await provisioningContext(playwright, String(baseURL))
+		await ensureUser(admin, await getRequestToken(admin), HANDLER, PASSWORD)
+		await admin.dispose()
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: HANDLER,
+			password: PASSWORD,
+			statePath: storageStatePath(HANDLER),
+		})
+	})
+
 	test('a case handler receives no SLA compliance figure at all', async ({
 		page,
 	}) => {

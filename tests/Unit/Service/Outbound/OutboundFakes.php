@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Outbound;
 
 use OCA\Dossiq\Service\FieldValidator;
-use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Outbound\HostResolver;
 use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use OCA\Dossiq\Service\SettingsService;
@@ -110,52 +109,4 @@ trait OutboundFakes {
 
 		return $rules->fetch(url: $url);
 	}//end zgwFetch()
-
-	/**
-	 * Publish one notification on channel "zaken" to one stored subscription.
-	 *
-	 * @param array $subscription The stored subscription.
-	 * @param OutboundUrlGuard $guard The guard the service asks.
-	 *
-	 * @return void
-	 */
-	private function notify(array $subscription, OutboundUrlGuard $guard): void {
-		$this->sent = new \ArrayObject();
-		$mapping = $this->createMock(ZgwMappingService::class);
-		$mapping->method('getMapping')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
-
-		$service = new class($mapping, $this->createMock(LoggerInterface::class), $guard) extends NotificatieService {
-			public ?\ArrayObject $sent = null;
-
-			protected function httpPost(string $url, array $options): void {
-				$this->sent->append(['url' => $url, 'options' => $options]);
-			}
-		};
-		$service->sent = $this->sent;
-
-		$objects = new class($subscription) {
-			/**
-			 * @param array $subscription The one stored subscription.
-			 */
-			public function __construct(private array $subscription) {
-			}
-
-			public function buildSearchQuery(array $requestParams, string $register, string $schema): array {
-				return [];
-			}
-
-			public function searchObjectsPaginated(array $query): array {
-				return ['results' => [$this->subscription]];
-			}
-		};
-		(new \ReflectionProperty(NotificatieService::class, 'objectService'))->setValue($service, $objects);
-
-		$service->publish(
-			channel: 'zaken',
-			hoofdObject: 'https://zaken.example.com/zaken/1',
-			resource: 'zaak',
-			resourceUrl: 'https://zaken.example.com/zaken/1',
-			action: 'create'
-		);
-	}//end notify()
 }//end trait

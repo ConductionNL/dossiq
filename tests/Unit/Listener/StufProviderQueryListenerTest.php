@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\StufProviderQueryListener;
-use OCA\Dossiq\Service\Deelzaak\CaseObjectReader;
+use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Stuf\StufRegisterAccess;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
@@ -36,11 +36,14 @@ use OCA\Integriq\Event\StufPersonQueryEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Listener\StufProviderQueryListener
- * @uses \OCA\Dossiq\Service\Deelzaak\CaseObjectReader
+ * @uses \OCA\Dossiq\Service\SubCase\CaseObjectReader
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
+ * @uses \OCA\Dossiq\Listener\DependentTermListener
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class StufProviderQueryListenerTest extends TestCase {
 
@@ -250,9 +253,9 @@ class StufProviderQueryListenerTest extends TestCase {
 	private function listener(): StufProviderQueryListener {
 		$register = $this->createMock(StufRegisterAccess::class);
 		$mappings = $this->mappings;
-		$register->method('findOne')->willReturnCallback(
-			static function (string $schema, array $filters) use ($mappings): ?array {
-				if ($schema === StufRegisterAccess::SCHEMA_ENDPOINT && $filters === ['integriqSource' => 'src-9']) {
+		$register->method('endpointOfSource')->willReturnCallback(
+			static function (string $sourceId) use ($mappings): ?array {
+				if ($sourceId === 'src-9') {
 					return ['id' => 'ep-1', 'integriqSource' => 'src-9', 'zaaktypeMappings' => $mappings];
 				}
 
@@ -291,7 +294,9 @@ class StufProviderQueryListenerTest extends TestCase {
 			 *
 			 * @return array|null The case type.
 			 */
-			public function find(string $id, ?string $register=null, ?string $schema=null): ?array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema === 'caseType' && $id === 'ct-uuid-1') {
 					return (['id' => 'ct-uuid-1'] + StufProviderQueryListenerTest::CASE_TYPE);
 				}

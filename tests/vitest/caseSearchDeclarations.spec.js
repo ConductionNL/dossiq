@@ -27,7 +27,7 @@
  * what OpenRegister imports. Asserting the fragment alone would pass while
  * a later fragment overwrote it.
  *
- * @spec openspec/changes/case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
+ * @spec openspec/changes/archive/2026-11-28-case-search-declares-its-fields/specs/case-search-via-or-unified-search/spec.md
  */
 
 import fs from 'fs'
@@ -78,6 +78,7 @@ const SILENT = [
 	'erasureProtected',
 	'geometry',
 	'handoverRecord',
+	'intakeObligations',
 	'intakeRefusal',
 	'majorChannel',
 	'mergeRelinked',
@@ -90,6 +91,7 @@ const SILENT = [
 	'relatedCases',
 	'riskAssessment',
 	'routing',
+	'routingNote',
 	'routingTakeBacks',
 	'selectionListClass',
 	'skippedPhases',
@@ -121,6 +123,10 @@ const SILENT = [
 	// The documents a requester sent with a request (decision 179): a list of
 	// file references the case page shows, never typed into a search box.
 	'attachments',
+	// The subject's BSN and the sensitive answers (social-domain-lookup-over-cases):
+	// only dossiq-sensitive reads them, so no desk list searches or filters on them.
+	'subjectBsn',
+	'sensitiveProperties',
 ]
 
 /**

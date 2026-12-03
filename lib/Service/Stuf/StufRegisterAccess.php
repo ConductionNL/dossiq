@@ -28,10 +28,15 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Stuf;
 
-use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\StufRegisterAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\AppFramework\IAppContainer;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -40,10 +45,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/stuf-zkn-outbound/spec.md#requirement-outbound-audit-log
  */
-class StufRegisterAccess {
-	public const SCHEMA_ENDPOINT = 'stufEndpoint';
-
-	public const SCHEMA_MESSAGE = 'stufMessage';
+class StufRegisterAccess implements StufRegisterAccessInterface {
 
 	public const SCHEMA_MAPPING = 'zaaksysteemMapping';
 
@@ -85,7 +87,7 @@ class StufRegisterAccess {
 		}
 
 		$registerId = $this->getRegisterId();
-		$saved = $service->saveObject($data, [], $registerId, $schema, null);
+		$saved = $service->saveObject($data, new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $schema)));
 		return $this->normalise(value: $saved);
 	}//end saveObject()
 
@@ -112,7 +114,7 @@ class StufRegisterAccess {
 				return null;
 			}
 
-			$object = $service->find(id: $id, register: $this->getRegisterId(), schema: $schema);
+			$object = $service->find(id: $id, options: new ObjectFindOptions(register: $this->getRegisterId(), schema: $schema));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: 'StUF register findById failed: {err}',
@@ -149,6 +151,40 @@ class StufRegisterAccess {
 	}//end findOne()
 
 	/**
+	 * The endpoint configured for an integriq StUF source, or null when none is.
+	 *
+	 * Read without RBAC and without the organisation filter. A StUF provider
+	 * request reaches dossiq through integriq's events with nobody signed in:
+	 * the sender is a case system that integriq authenticated against this
+	 * very source (its WS-Security UsernameToken), not a Nextcloud user. With
+	 * RBAC on, that anonymous request could not read the endpoint row (the
+	 * register admits dossiq staff and the background service only), so every
+	 * provider query and write went unanswered. The row is configuration, the
+	 * lookup key is the authenticated source id, and the case lookups beside it
+	 * already read this way.
+	 *
+	 * @param string $sourceId The integriq source id the event carries.
+	 *
+	 * @return array|null The endpoint as plain array, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	#[Override]
+	public function endpointOfSource(string $sourceId): ?array {
+		if ($sourceId === '') {
+			return null;
+		}
+
+		$rows = $this->rows(
+			schema: self::SCHEMA_ENDPOINT,
+			read: fn (): mixed => $this->readConfiguration(schema: self::SCHEMA_ENDPOINT, filters: ['integriqSource' => $sourceId], limit: 1)
+		);
+
+		return ($rows[0] ?? null);
+	}//end endpointOfSource()
+
+	/**
 	 * Find many objects matching the filter.
 	 *
 	 * @param string $schema The schema slug.
@@ -160,21 +196,28 @@ class StufRegisterAccess {
 	 * @spec openspec/specs/stuf-zkn-outbound/spec.md
 	 */
 	public function findAll(string $schema, array $filters = [], int $limit = 100): array {
-		try {
-			$service = $this->getObjectService();
-			if ($service === null) {
-				// A READ, so an empty list is the honest answer for an absent
-				// register — and it matches what this method already returns when
-				// the lookup throws, two lines below.
-				return [];
-			}
+		return $this->rows(
+			schema: $schema,
+			read: fn (): mixed => $this->readObjects(schema: $schema, filters: $filters, limit: $limit)
+		);
+	}//end findAll()
 
-			$objects = $service->findAll(
-				[
-					'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
-					'limit' => $limit,
-				]
-			);
+	/**
+	 * The rows a read answers, each as a plain array; none when the read fails or answers no list.
+	 *
+	 * The read is a plain callable rather than a `\Closure`: the class name would
+	 * be one more dependency on a class already at the coupling limit.
+	 *
+	 * @param string   $schema The schema slug, for the log.
+	 * @param callable $read   The read.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function rows(string $schema, callable $read): array {
+		try {
+			$objects = $read();
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: 'StUF register findAll failed: {err}',
@@ -187,13 +230,80 @@ class StufRegisterAccess {
 			return [];
 		}
 
+		return $this->normaliseAll(objects: $objects);
+	}//end rows()
+
+	/**
+	 * Read the objects of a schema, or none when the register is absent.
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return mixed The objects the object service answers.
+	 */
+	private function readObjects(string $schema, array $filters, int $limit): mixed {
+		$service = $this->getObjectService();
+		if ($service === null) {
+			// A READ, so an empty list is the honest answer for an absent
+			// register — and it matches what findAll() already returns when
+			// the lookup throws.
+			return [];
+		}
+
+		return $service->findAll($this->query(schema: $schema, filters: $filters, limit: $limit));
+	}//end readObjects()
+
+	/**
+	 * Read configuration rows of a schema without RBAC and the organisation
+	 * filter, or none when the register is absent (endpointOfSource()).
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return mixed The objects the object service answers.
+	 */
+	private function readConfiguration(string $schema, array $filters, int $limit): mixed {
+		$service = $this->getObjectService();
+		if ($service === null) {
+			return [];
+		}
+
+		return $service->findAll($this->query(schema: $schema, filters: $filters, limit: $limit), _rbac: false, _multitenancy: false);
+	}//end readConfiguration()
+
+	/**
+	 * The findAll() query for a schema of the dossiq register.
+	 *
+	 * @param string               $schema  The schema.
+	 * @param array<string, mixed> $filters Extra filters.
+	 * @param int                  $limit   The maximum number of objects.
+	 *
+	 * @return array{filters: array<string, mixed>, limit: int}
+	 */
+	private function query(string $schema, array $filters, int $limit): array {
+		return [
+			'filters' => array_merge(['register' => $this->getRegisterId(), 'schema' => $schema], $filters),
+			'limit' => $limit,
+		];
+	}//end query()
+
+	/**
+	 * Normalise each object to its array form.
+	 *
+	 * @param array<int|string, mixed> $objects The objects.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function normaliseAll(array $objects): array {
 		$result = [];
 		foreach ($objects as $obj) {
 			$result[] = $this->normalise(value: $obj);
 		}
 
 		return $result;
-	}//end findAll()
+	}//end normaliseAll()
 
 	/**
 	 * Resolve the OR register id for dossiq from IAppConfig.
@@ -201,7 +311,7 @@ class StufRegisterAccess {
 	 * @return string The register id.
 	 */
 	private function getRegisterId(): string {
-		return $this->appConfig->getValueString(app: Application::APP_ID, key: 'register', default: '');
+		return $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'register', default: '');
 	}//end getRegisterId()
 
 	/**

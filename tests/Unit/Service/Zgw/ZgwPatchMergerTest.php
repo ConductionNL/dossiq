@@ -125,6 +125,33 @@ class ZgwPatchMergerTest extends TestCase {
 	}//end testStoredArraysComeBackExceptJsonStringFields()
 
 	/**
+	 * A zaak PATCH keeps the case schema's JSON-encoded string properties strings, mapped or not.
+	 *
+	 * OpenRegister reads case.relatedCases back decoded; written back as an array it refused every
+	 * PATCH of a zaak with a related zaak ("relatedCases should be type string or null").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function testAZaakPatchKeepsTheCaseSchemasJsonStringsStrings(): void {
+		$merged = (new ZgwPatchMerger())->merge(
+			existingData: [
+				'title'        => 'Oud',
+				'relatedCases' => [['caseId' => 'b', 'aardRelatie' => 'vervolg']],
+				'tags'         => ['x'],
+			],
+			body: ['omschrijving' => 'Nieuw'],
+			englishData: ['title' => 'Nieuw'],
+			mappingConfig: ['zgwResource' => 'zaak', 'reverseMapping' => ['title' => '{{ omschrijving }}']]
+		);
+
+		$this->assertSame(expected: 'Nieuw', actual: $merged['title']);
+		$this->assertSame(expected: json_encode([['caseId' => 'b', 'aardRelatie' => 'vervolg']]), actual: $merged['relatedCases']);
+		$this->assertSame(expected: ['x'], actual: $merged['tags'], message: 'a real array property still comes back as an array');
+	}//end testAZaakPatchKeepsTheCaseSchemasJsonStringsStrings()
+
+	/**
 	 * A stored array patched with a value that is not JSON keeps the patched value.
 	 *
 	 * @return void
@@ -140,4 +167,21 @@ class ZgwPatchMergerTest extends TestCase {
 		$this->assertSame('Nieuw', $merged['title']);
 
 	}//end testPatchedNonJsonValueIsKept()
+
+	/**
+	 * A stored array patched with a value that is no string (an array, a number) keeps that value as it is.
+	 *
+	 * @return void
+	 */
+	public function testPatchedNonStringValueIsKeptAsItIs(): void {
+		$merged = (new ZgwPatchMerger())->merge(
+			existingData: ['productsOrServices' => ['https://p/1'], 'title' => ['was', 'an', 'array']],
+			body: ['productenOfDiensten' => ['https://p/2'], 'omschrijving' => 7],
+			englishData: ['productsOrServices' => ['https://p/2', 'https://p/3'], 'title' => 7],
+			mappingConfig: self::MAPPING
+		);
+
+		$this->assertSame(expected: ['productsOrServices' => ['https://p/2', 'https://p/3'], 'title' => 7], actual: $merged);
+
+	}//end testPatchedNonStringValueIsKeptAsItIs()
 }//end class

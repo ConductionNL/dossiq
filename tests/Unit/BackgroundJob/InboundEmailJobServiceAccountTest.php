@@ -28,13 +28,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\BackgroundJob;
 
+use OCA\Dossiq\Service\Email\InboundMailFiling;
+use OCA\Dossiq\Service\Email\InboundMailChecks;
 use DateTime;
 use OCA\Dossiq\BackgroundJob\InboundEmailJob;
+use OCA\Dossiq\BackgroundJob\MailIntakeSource;
 use OCA\Dossiq\Service\AssigneeResolver;
 use OCA\Dossiq\Service\Email\AuthenticationVerdict;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
 use OCA\Dossiq\Service\Email\InboundMailIntake;
+use OCA\Dossiq\Service\Email\InboundMessageDocument;
 use OCA\Dossiq\Service\Email\IntakeAccount;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Email\IntakePolicy;
@@ -43,7 +47,7 @@ use OCA\Dossiq\Service\Email\UnmatchedMailIntake;
 use OCA\Dossiq\Service\EmailArchivalService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
-use OCA\Dossiq\Service\Zaakdossier\CorrespondentWriter;
+use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
 use OCA\Dossiq\Tests\Support\FakeMailGateway;
 use OCA\Dossiq\Tests\Support\MakesBackgroundServiceAccount;
@@ -58,6 +62,9 @@ use Psr\Log\NullLogger;
  * Mail intake runs as the configured account, or not at all.
  *
  * @covers \OCA\Dossiq\BackgroundJob\InboundEmailJob
+ * @covers \OCA\Dossiq\BackgroundJob\MailIntakeSource
+ * @covers \OCA\Dossiq\Service\Email\InboundMailChecks
+ * @covers \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses \OCA\Dossiq\Service\Email\InboundMailIntake
  * @uses \OCA\Dossiq\Service\Email\IntakeLog
  * @uses \OCA\Dossiq\Service\Email\UnmatchedMailIntake
@@ -75,6 +82,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\IntakePolicy
  * @uses \OCA\Dossiq\Service\Email\ThreadingCheck
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class InboundEmailJobServiceAccountTest extends TestCase {
 	use MakesBackgroundServiceAccount;
@@ -207,15 +216,20 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 
 		$correspondents = $this->createMock(CorrespondentWriter::class);
 		$correspondents->method('partyHolding')->willReturn('');
+		// The message itself is filed first; the join then links it.
+		$messageDocument = $this->createMock(originalClassName: InboundMessageDocument::class);
+		$messageDocument->method('file')->willReturn('info-1');
 
 		$threading = new ThreadingCheck(gateway: $this->gateway);
 		$logger = new NullLogger();
 
 		$intake = new InboundMailIntake(
 			gateway: $this->gateway,
-			pipeline: new FilterPipeline(logger: $logger),
-			verdicts: new AuthenticationVerdict(gateway: $this->gateway, threading: $threading),
-			threading: $threading,
+			checks: new InboundMailChecks(
+				pipeline: new FilterPipeline(logger: $logger),
+				verdicts: new AuthenticationVerdict(gateway: $this->gateway, threading: $threading),
+				threading: $threading,
+			),
 			policy: new IntakePolicy(
 				settingsService: $settings,
 				appConfig: $appConfig,
@@ -223,17 +237,20 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 				logger: $logger,
 			),
 			log: new IntakeLog(settingsService: $settings, time: $time, logger: $logger, timeline: $timeline),
-			cases: new CaseEmailRepository(settingsService: $settings),
-			unmatched: new UnmatchedMailIntake(
-				settingsService: $settings,
-				assignees: new AssigneeResolver(logger: $logger),
-				appConfig: $appConfig,
-				logger: $logger,
-			),
-			archival: new EmailArchivalService(
-				settingsService: $settings,
-				logger: $logger,
-				correspondents: $correspondents,
+			filing: new InboundMailFiling(
+				cases: new CaseEmailRepository(settingsService: $settings),
+				unmatched: new UnmatchedMailIntake(
+					settingsService: $settings,
+					assignees: new AssigneeResolver(logger: $logger),
+					appConfig: $appConfig,
+					logger: $logger,
+				),
+				archival: new EmailArchivalService(
+					settingsService: $settings,
+					logger: $logger,
+					correspondents: $correspondents,
+					message: $messageDocument,
+				),
 			),
 			logger: $logger,
 		);
@@ -250,6 +267,7 @@ class InboundEmailJobServiceAccountTest extends TestCase {
 				'gateway' => $this->gateway,
 				'account' => new IntakeAccount(appConfig: $appConfig),
 				'intake' => $intake,
+				'mail' => new MailIntakeSource(gateway: $this->gateway, account: new IntakeAccount(appConfig: $appConfig), intake: $intake),
 				'logger' => $logger,
 				'serviceAccount' => $this->backgroundAccount(),
 			]

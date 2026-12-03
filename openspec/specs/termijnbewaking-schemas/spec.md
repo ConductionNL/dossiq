@@ -53,7 +53,7 @@ and `endDateCalculated` SHALL be computed in the same mode, so the two
 agree at day granularity.
 
 #### Scenario: A working-day term skips the weekend
-@e2e exclude covered by the TermijnService fixture pair (D-3); the calendar is seeded, not driven through the UI
+@e2e exclude covered by the TermService fixture pair (D-3); the calendar is seeded, not driven through the UI
 
 - **GIVEN** a definition of 5 `workingDays` and a case started on a Thursday
 - **WHEN** the instance is created
@@ -91,7 +91,7 @@ beside the working weekdays and the opening hours. A default nobody could
 change was the risk; a default somebody administers is a decision.
 
 #### Scenario: A term ending on Koningsdag rolls
-@e2e exclude covered by the TermijnService fixture pair (D-1) on the seeded calendar
+@e2e exclude covered by the TermService fixture pair (D-1) on the seeded calendar
 
 - **GIVEN** a definition with `rollToWorkingDay` true and a term that ends on 27 April
 - **WHEN** the instance is created
@@ -161,13 +161,13 @@ on the page can tell from a correct one.
 
 ### Requirement: Term dates count in the organisation calendar's zone (REQ-TERM-016)
 
-`TermijnService` SHALL build every term date in the organisation
+`TermService` SHALL build every term date in the organisation
 calendar's time zone as answered by the engine, and SHALL NOT read
 `tenantConfiguration.timezone` for it. The zone SHALL be stated in the
 termijn settings.
 
 #### Scenario: The zone is the calendar's
-@e2e exclude covered by TermijnServiceTest::testDatesAreBuiltInCalendarZone with a stubbed calendar answering Europe/Amsterdam
+@e2e exclude covered by TermServiceTest::testDatesAreBuiltInCalendarZone with a stubbed calendar answering Europe/Amsterdam
 
 - **GIVEN** the organisation calendar answers Europe/Amsterdam
 - **WHEN** an instance is created at 23:30 UTC on 1 June
@@ -198,15 +198,14 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
-@e2e exclude unit fixture pair on the seeded calendar; BezwaarTermijnSchedulerTest
+@e2e exclude unit fixture pair on the seeded calendar; ObjectionTermSchedulerTest
 
 - **GIVEN** a bekendmaking six weeks before 27 April
-- **WHEN** `BezwaarTermijnScheduler::computeTermijn()` runs with the roll on
+- **WHEN** `ObjectionTermScheduler::computeTermijn()` runs with the roll on
 - **THEN** the bezwaar term SHALL end on the next ordinary day
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
 #### Scenario: The ingebrekestelling grace ends on a Sunday
-@e2e exclude unit fixture pair; AccrualNoticeServiceTest
 
 - **GIVEN** a receipt date whose grace period of the regime ends on a Sunday
 - **WHEN** `AccrualNoticeService` computes the start of the dwangsom window
@@ -214,7 +213,6 @@ only the day it lands on SHALL be rolled.
 - **AND** the regime's validity rules SHALL be unchanged
 
 #### Scenario: A pause credit lands on a holiday
-@e2e exclude unit fixture pair; DeadlinePauseServiceTest
 
 - **GIVEN** a suspension whose credited days put `endDateCurrent` on Second Christmas Day
 - **WHEN** the pause is resolved
@@ -222,7 +220,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the same SHALL hold when an unused remainder is taken off
 
 #### Scenario: A term without the roll is unchanged
-@e2e exclude `rollToWorkingDay` is not on a definition until `terms-on-the-engine-calendar` lands, so the off half of every fixture pair is a unit case; TermijnTimerRollTest and BezwaarTermijnSchedulerTest
+@e2e exclude `rollToWorkingDay` is not on a definition until `terms-on-the-engine-calendar` lands, so the off half of every fixture pair is a unit case; TermijnTimerRollTest and ObjectionTermSchedulerTest
 
 - **GIVEN** a definition with `rollToWorkingDay` false
 - **WHEN** any of the three paths computes a date
@@ -380,3 +378,84 @@ of the term, and a share SHALL be resolved to a date when the timer is armed.
 - **WHEN** the timer is armed
 - **THEN** both rungs SHALL be armed on the engine ladder
 - **AND** no second escalation mechanism SHALL be introduced
+
+### Requirement: The shipped Omgevingsvergunning starts a statutory term (REQ-TERM-SCHEMA-003)
+
+The app SHALL ship a TermijnDefinitie bound to the register's `omgevingsvergunning`
+case type, with the duration and extension the case type declares (56 days, one
+extension of 42 days, Ow 16.64), so a case of that type filed through the new case
+form starts a statutory term.
+
+#### Scenario: A new Omgevingsvergunning case gets a term
+@e2e exclude the binding is a seed row read by slug; proven by tests/Unit/Repair/ShippedDeadlineDefinitionCoverageTest.php::testTheRegistersOmgevingsvergunningHasATermijnDefinitie
+
+- **GIVEN** the shipped seeds
+- **WHEN** a case of type `omgevingsvergunning` is created
+- **THEN** a shipped TermijnDefinitie SHALL bind to `omgevingsvergunning` with 56 days and an extension capacity of 42 days
+
+### Requirement: Every shipped case type with a processing deadline has a cited term or a named open question (REQ-TERM-SCHEMA-004)
+
+The app SHALL ship, for every case type in its seeds and its register that declares a
+`processingDeadline`, a TermijnDefinitie bound by the key `CaseTypeSlugResolver`
+answers for that case type (its `identifier`, else its slug), whose duration equals the
+declared deadline. A case type whose term depends on a gemeente's own regulation and
+cannot be stated generically SHALL instead be named in the coverage test's list of open
+questions, and SHALL have no definition while it is listed.
+
+#### Scenario: The register's case types are swept by the resolver's key
+@e2e exclude the binding is seed data read by key; proven by tests/Unit/Repair/ShippedDeadlineDefinitionCoverageTest.php::testEveryShippedCaseTypeWithADeadlineHasATermijnDefinitie
+
+- **GIVEN** the shipped seeds and register
+- **WHEN** a case type declares a `processingDeadline` in days or weeks
+- **THEN** a shipped definition SHALL bind to its identifier, or its slug when it has no identifier, with the same number of days
+- **OR** the case type SHALL be named as an open question and have no definition
+
+#### Scenario: The decided terms are shipped as decided
+@e2e exclude seed data; proven by tests/Unit/Repair/ShippedDeadlineDefinitionCoverageTest.php::testEachDecidedCaseTypeCarriesItsDecidedTerm
+
+- **GIVEN** the shipped seeds
+- **THEN** `klacht-behandeling` SHALL carry a statutory term of 42 calendar days with one extension of at most 28 days, citing Awb art. 9:11
+- **AND** `evenementenvergunning-2024` and `evenementenvergunning` SHALL carry a statutory term of 56 calendar days with one extension of at most 56 days, citing model-APV art. 1:2 and Awb art. 4:13
+- **AND** `zaaktype-cultuur-subsidie-2026`, `subsidieaanvraag` and `zaaktype-innovatiefonds-2026` SHALL each carry a statutory term of 56 calendar days citing Awb art. 4:13 and art. 4:14 lid 3, with no fixed extension, and each case type SHALL declare that same deadline
+- **AND** `melding-openbare-ruimte`, `building-permit`, `grant-application`, `citizen-complaint` and `foi-request` SHALL carry a `planned` service norm equal to their processing deadline and no statutory term
+
+### Requirement: A term definition cites its sources (REQ-TERM-SCHEMA-005)
+
+The `deadlineDefinition` schema SHALL declare `legalBasisSources`, a list of citations
+each naming an article and the URL of the text it is read from. Every shipped statutory
+definition this change adds SHALL carry at least one, and each URL SHALL point at an
+official publication.
+
+#### Scenario: A statutory definition names where its rule is written
+@e2e exclude seed data; proven by tests/Unit/Repair/ShippedDeadlineDefinitionCoverageTest.php::testEveryShippedCitationNamesAnArticleAndAnOfficialSource
+
+- **GIVEN** a shipped statutory definition added by this change
+- **THEN** it SHALL list at least one citation with a non-empty article and an https URL on wetten.overheid.nl or vng.nl
+
+### Requirement: Lead times and the work queue count working days on the administered calendar (REQ-OTE-04)
+
+The planned end (`plannedLeadTime`) and the internal target
+(`internalTargetDays`) SHALL be counted in working days on the administered
+calendar through `WorkingDayRoll`, as their schema descriptions say, and then
+rolled. The work queue's days-until-deadline SHALL be counted in working days
+through the same reader. When no calendar answers, the lead times SHALL fall
+back to calendar days and the work queue to Monday to Friday, and each SHALL
+log the fall back. Phase terms, remedies and information requests keep the
+counting their declarations name.
+
+#### Scenario: A ten working day internal target spans a holiday
+@e2e exclude a calendar count with no screen; covered by tests/Unit/Service/CaseTermsServiceTest.php
+
+- **GIVEN** an administered calendar that works Monday to Friday and closes on Monday 2026-12-28
+- **AND** a case type whose `internalTargetDays` is 10
+- **WHEN** a case starting on Monday 2026-12-14 is created
+- **THEN** its internal target SHALL end on Tuesday 2026-12-29
+- **AND** not on Thursday 2026-12-24, which counting calendar days gives
+
+#### Scenario: The work queue skips an administered closure day
+@e2e exclude a scoring computation; covered by tests/Unit/Service/WorkQueueServiceTest.php
+
+- **GIVEN** today is Friday 2027-04-23, the calendar closes on Tuesday 2027-04-27, and a case is due on Wednesday 2027-04-28
+- **WHEN** the work queue scores it
+- **THEN** its days until the deadline SHALL be 2
+

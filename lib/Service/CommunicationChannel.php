@@ -29,29 +29,23 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\AppInfo\Application;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CommunicationChannelInterface;
 use OCP\IAppConfig;
 
 /**
  * Maps every value a channel arrives as onto a channel slug, and back to ZGW.
  *
- * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md
  */
-class CommunicationChannel {
-
-	/**
-	 * The channel slugs, in the order the schema declares them.
-	 *
-	 * @var array<int, string>
-	 */
-	public const SLUGS = ['email', 'portal', 'post', 'website', 'zgw-api'];
+class CommunicationChannel implements CommunicationChannelInterface {
 
 	/**
 	 * The slug for a value that came in through the ZGW API and maps to nothing known.
@@ -111,7 +105,7 @@ class CommunicationChannel {
 	 *
 	 * @return string|null The slug.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function toSlug(mixed $value): ?string {
 		if (is_scalar($value) === false) {
@@ -143,7 +137,7 @@ class CommunicationChannel {
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function normalise(mixed $value): array {
 		if (is_scalar($value) === false || trim((string)$value) === '') {
@@ -168,7 +162,7 @@ class CommunicationChannel {
 	 *
 	 * @return string The URL, or ''.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function toZgwUrl(?string $slug, ?string $source): string {
 		$source = trim((string)$source);
@@ -200,7 +194,7 @@ class CommunicationChannel {
 	 *
 	 * @return array<string, mixed> The case fields, never holding a URL in the channel.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function inbound(array $body, array $mapped): array {
 		$value = ($mapped['communicationChannel'] ?? null);
@@ -230,7 +224,7 @@ class CommunicationChannel {
 	 *
 	 * @return array<string, mixed> The zaak with its `communicatiekanaal`.
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function outbound(array $case, array $mapped): array {
 		$slug = null;
@@ -255,7 +249,7 @@ class CommunicationChannel {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-017
+	 * @spec openspec/changes/archive/2026-11-29-portal-contact-channel-follows-the-resident/specs/portal-contribution/spec.md#requirement-a-case-s-communication-channel-is-a-slug-mapped-at-every-boundary-req-portal-024
 	 */
 	public function isUrl(string $value): bool {
 		$scheme = strtolower((string)parse_url($value, PHP_URL_SCHEME));
@@ -277,7 +271,7 @@ class CommunicationChannel {
 			return $this->map;
 		}
 
-		$decoded = json_decode($this->appConfig->getValueString(Application::APP_ID, self::MAP_KEY, ''), true);
+		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::MAP_KEY, ''), true);
 		if (is_array($decoded) === false) {
 			return $this->map;
 		}

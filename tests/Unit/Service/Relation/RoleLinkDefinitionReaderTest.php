@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
+ * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md
  */
 
 declare(strict_types=1);
@@ -65,4 +65,16 @@ class RoleLinkDefinitionReaderTest extends TestCase {
 	public function testACaseTypeWithoutRolesDeclaresNone(): void {
 		self::assertSame([], (new RoleLinkDefinitionReader())->allOf(caseType: ['title' => 'x']));
 	}//end testACaseTypeWithoutRolesDeclaresNone()
+
+	/**
+	 * A `relations` value that is not a list declares no roles, rather than
+	 * failing on the first entry.
+	 *
+	 * @return void
+	 */
+	public function testARelationsValueThatIsNotAListDeclaresNone(): void {
+		foreach (['follows', 7, null, true] as $relations) {
+			self::assertSame(expected: [], actual: (new RoleLinkDefinitionReader())->allOf(caseType: ['relations' => $relations]));
+		}
+	}//end testARelationsValueThatIsNotAListDeclaresNone()
 }//end class

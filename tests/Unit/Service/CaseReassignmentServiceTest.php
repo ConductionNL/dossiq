@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\CaseReassignmentService
  *
  * @uses \OCA\Dossiq\Service\Support\ReassignmentBatch
+ * @uses \OCA\Dossiq\Service\CaseloadReleaseRun
  */
 class CaseReassignmentServiceTest extends TestCase {
 
@@ -306,6 +307,7 @@ class CaseReassignmentServiceTest extends TestCase {
 			justification: 'Jan left on 1 October',
 			filter: null,
 			actorId: 'coord',
+			commit: false,
 		);
 
 		$this->assertSame(expected: ReassignCasesAction::ID, actual: $seen['actionId']);
@@ -351,6 +353,7 @@ class CaseReassignmentServiceTest extends TestCase {
 			justification: 'Jan left',
 			filter: null,
 			actorId: 'coord',
+			commit: false,
 		);
 	}//end testAReleaseWritesNoCaseItself()
 
@@ -394,6 +397,7 @@ class CaseReassignmentServiceTest extends TestCase {
 			justification: 'Jan left',
 			filter: null,
 			actorId: 'coord',
+			commit: false,
 		);
 
 		$this->assertSame(expected: [], actual: $result['job']);
@@ -414,7 +418,7 @@ class CaseReassignmentServiceTest extends TestCase {
 		$this->handoff->expects($this->never())->method('create');
 		$this->expectException(exception: InvalidArgumentException::class);
 
-		$service->releaseCaseload(fromUser: 'jan', toUser: 'pieter', justification: '   ', actorId: 'coord');
+		$service->releaseCaseload(fromUser: 'jan', toUser: 'pieter', justification: '   ', filter: null, actorId: 'coord', commit: false);
 	}//end testAReleaseWithoutAReasonIsRefused()
 
 

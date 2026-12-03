@@ -25,8 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\SetupCheck;
 
+use OCA\Dossiq\Kernel\Contracts\ServiceAccountInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
-use OCA\Dossiq\Service\ServiceAccount\ServiceAccount;
 use OCP\IL10N;
 use OCP\SetupCheck\ISetupCheck;
 use OCP\SetupCheck\SetupResult;
@@ -77,29 +77,29 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 *
 	 * @return SetupResult The result.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult's named constructors are the only way OCP offers to build one.
-	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function run(): SetupResult {
+		$outcome = new SetupOutcome();
 		$status = $this->serviceAccount->status();
 		if ($status['usable'] === true) {
-			return SetupResult::success(
+			return $outcome->success(
 				$this->l10n->t('The Dossiq background jobs save as %s.', [$status['userId']])
 			);
 		}
 
 		$why = match ($status['reason']) {
-			ServiceAccount::REASON_UNKNOWN => $this->l10n->t('The chosen account does not exist.'),
-			ServiceAccount::REASON_DISABLED => $this->l10n->t('The chosen account is disabled.'),
-			ServiceAccount::REASON_NOT_A_MEMBER => $this->l10n->t(
+			ServiceAccountInterface::REASON_UNKNOWN => $this->l10n->t('The chosen account does not exist.'),
+			ServiceAccountInterface::REASON_DISABLED => $this->l10n->t('The chosen account is disabled.'),
+			ServiceAccountInterface::REASON_NOT_A_MEMBER => $this->l10n->t(
 				'The chosen account is not in the group %s.',
 				[$this->serviceAccount->group()]
 			),
 			default => $this->l10n->t('No account is chosen.'),
 		};
 
-		return SetupResult::warning(
+		return $outcome->warning(
 			$why.' '.$this->l10n->t(
 				'Until you choose one in the Dossiq settings, reminders on suspended terms are not sent and nothing is saved.'
 			)

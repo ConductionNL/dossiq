@@ -34,6 +34,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The `findAll`/`saveObject` seam this test drives.
@@ -65,7 +66,7 @@ interface QuotaWritePathObjectServiceStub {
 	 *
 	 * @return array<string, mixed> The saved object.
 	 */
-	public function saveObject(array $object, string $register, string $schema, ?string $uuid = null): array;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
 /**
@@ -80,6 +81,13 @@ class TenantQuotaWritePathsTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $saves = [];
+
+	/**
+	 * The RBAC and organisation-filter flags of every saveObject() call, in order.
+	 *
+	 * @var array<int, array{rbac: bool, multitenancy: bool}>
+	 */
+	private array $saveAccess = [];
 
 	/**
 	 * Every limit written onto the Organisation, in order.
@@ -103,8 +111,12 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$objectService = $this->createMock(QuotaWritePathObjectServiceStub::class);
 		$objectService->method('findAll')->willReturn($rows);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, string $register, string $schema, ?string $uuid = null): array {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saves[] = $object;
+				$this->saveAccess[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 
 				return $object;
 			}
@@ -141,9 +153,9 @@ class TenantQuotaWritePathsTest extends TestCase {
 	 * Seeding a tier puts each limit in exactly one place.
 	 *
 	 * The whole point of decision 2b, asserted as a partition rather than as
-	 * two separate facts: `storage_gb` and `api_calls_per_hour` go to the
-	 * Organisation and carry NO `limit` on their row, `cases_per_month` and
-	 * `active_users` keep theirs on the row and never reach the Organisation.
+	 * two separate facts: `storage_mb`, `api_calls_per_hour` and `active_users`
+	 * go to the Organisation and carry NO `limit` on their row, `cases_per_month`
+	 * keeps its own on the row and never reaches the Organisation.
 	 * Nothing may appear in both places, which is the drift this removes.
 	 *
 	 * @return void
@@ -163,8 +175,8 @@ class TenantQuotaWritePathsTest extends TestCase {
 			$onTheOrganisation[$write['quotaType']] = $write['limit'];
 		}
 
-		$this->assertSame(['cases_per_month' => 100, 'active_users' => 5], $onTheRow);
-		$this->assertSame(['storage_gb' => 10, 'api_calls_per_hour' => 1000], $onTheOrganisation);
+		$this->assertSame(['cases_per_month' => 100], $onTheRow);
+		$this->assertSame(['storage_mb' => 10240, 'active_users' => 5, 'api_calls_per_hour' => 1000], $onTheOrganisation);
 		$this->assertSame(
 			[],
 			array_intersect_key($onTheRow, $onTheOrganisation),
@@ -189,7 +201,7 @@ class TenantQuotaWritePathsTest extends TestCase {
 		sort($written);
 
 		$this->assertSame(
-			['active_users', 'api_calls_per_hour', 'cases_per_month', 'storage_gb'],
+			['active_users', 'api_calls_per_hour', 'cases_per_month', 'storage_mb'],
 			$written
 		);
 
@@ -218,9 +230,11 @@ class TenantQuotaWritePathsTest extends TestCase {
 			$byType[$write['quotaType']] = $write['limit'];
 		}
 
-		$this->assertArrayHasKey('storage_gb', $byType);
+		$this->assertArrayHasKey('storage_mb', $byType);
 		$this->assertArrayHasKey('api_calls_per_hour', $byType);
-		$this->assertNull($byType['storage_gb']);
+		$this->assertArrayHasKey('active_users', $byType);
+		$this->assertNull($byType['storage_mb']);
+		$this->assertNull($byType['active_users']);
 		$this->assertNull($byType['api_calls_per_hour']);
 	}
 
@@ -271,6 +285,50 @@ class TenantQuotaWritePathsTest extends TestCase {
 		$this->assertSame([], $this->organisationWrites, 'an unmapped type has no column to write to');
 		$this->assertCount(1, $this->saves);
 		$this->assertSame(99, $this->saves[0]['limit']);
+	}
+
+	/**
+	 * A consumed case is counted on the tenant's row, whichever organisation wrote it.
+	 *
+	 * The member creating a case works with the tenant organisation active,
+	 * and the row usually carries the default organisation of the
+	 * administrator who set the quota. OpenRegister refused that write ("You
+	 * may not change this object"), so the usage never rose and the limit
+	 * never bit. The write keeps RBAC and drops only the organisation filter.
+	 *
+	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAConsumedCaseIsCountedPastTheOrganisationFilterAndPastRbac(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-3');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 500, 'currentUsage' => 499, 'enforcement' => 'block']);
+
+		$result = $this->quotaService(rows: [$row])
+			->consume(tenantId: 'tenant-a', quotaType: 'cases_per_month');
+
+		$this->assertSame(500, $result['currentUsage']);
+		$this->assertCount(1, $this->saves);
+		$this->assertSame(500, $this->saves[0]['currentUsage']);
+		// The usage counter is the system's bookkeeping: a member who may create a case cannot
+		// update the quota row, and was never counted (decision 3 Dec 2026, REQ-TQ-ENF-01 (a)).
+		$this->assertSame([['rbac' => false, 'multitenancy' => false]], $this->saveAccess);
+	}
+
+	/**
+	 * A limit is still written under the caller's rights: only the counter is the system's.
+	 *
+	 * @return void
+	 */
+	public function testALimitIsWrittenUnderTheCallersRights(): void {
+		$row = new ObjectEntity();
+		$row->setUuid('quota-4');
+		$row->setObject(['tenantRef' => 'tenant-a', 'quotaType' => 'cases_per_month', 'limit' => 500, 'currentUsage' => 10, 'enforcement' => 'block']);
+
+		$this->quotaService(rows: [$row])->setLimit(tenantId: 'tenant-a', quotaType: 'cases_per_month', limit: 800);
+
+		$this->assertSame([['rbac' => true, 'multitenancy' => false]], $this->saveAccess);
 	}
 
 	/**

@@ -153,9 +153,9 @@ class StufProviderWriteListenerTest extends TestCase {
 	 */
 	private function listener(): StufProviderWriteListener {
 		$register = $this->createMock(StufRegisterAccess::class);
-		$register->method('findOne')->willReturnCallback(
-			static function (string $schema, array $filters): ?array {
-				if ($schema === StufRegisterAccess::SCHEMA_ENDPOINT && $filters === ['integriqSource' => 'src-9']) {
+		$register->method('endpointOfSource')->willReturnCallback(
+			static function (string $sourceId): ?array {
+				if ($sourceId === 'src-9') {
 					return [
 						'id' => 'ep-1',
 						'integriqSource' => 'src-9',

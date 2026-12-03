@@ -125,14 +125,31 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		await seed('derived', bezwaarType, { impact: 'medium', urgency: 'medium' })
 		await seed('override', bezwaarType, { impact: 'medium', urgency: 'medium' })
 		await seed('clear', bezwaarType, { impact: 'medium', urgency: 'medium' })
-		await seed('raised', bezwaarType, { impact: 'medium', urgency: 'medium' })
-		await seed('extended', bezwaarType, { impact: 'medium', urgency: 'medium' })
+		// `priorityFloor` and `priorityRaisedBy` are readOnly on the case: only
+		// the term rule (CasePriorityRaiseService, run by OpenRegister's
+		// escalation engine) writes them, and OpenRegister refuses them on an
+		// update ('Cannot modify readOnly properties'). A create may still carry
+		// them, so these two cases are seeded the way the rule leaves them.
+		await seed('raised', bezwaarType, {
+			impact: 'medium',
+			urgency: 'medium',
+			priorityFloor: 'high',
+			priorityRaisedBy: 'case-priority-term-raise',
+		})
+		await seed('extended', bezwaarType, {
+			impact: 'medium',
+			urgency: 'medium',
+			priorityFloor: 'urgent',
+			priorityRaisedBy: 'case-priority-term-raise',
+		})
 		await seed('escalated', bezwaarType, { impact: 'high', urgency: 'high' })
 		await seed('bezwaarCell', bezwaarType, { impact: 'high', urgency: 'low' })
 		await seed('meldingCell', meldingType, { impact: 'high', urgency: 'low' })
 		// Deliberately says nothing at all, so the case type's declared
 		// defaults are the only thing that can answer.
-		await seed('intake', meldingType)
+		// `seedCase` fills impact and urgency with medium by default, so they
+		// are cleared here (undefined drops out of the JSON body).
+		await seed('intake', meldingType, { impact: undefined, urgency: undefined })
 		await seed('sortLow', bezwaarType, { impact: 'medium', urgency: 'low' })
 		await seed('sortUrgent', bezwaarType, { impact: 'high', urgency: 'high' })
 
@@ -352,25 +369,30 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		baseURL,
 	}) => {
 		const api = await playwright.request.newContext({ baseURL })
-		const token = await getRequestToken(api)
 
-		expect((await showObject(api, 'case', cases.raised)).priority).toBe('normal')
-
-		// What OpenRegister's engine hands dossiq when the 2-day rung fires:
-		// the declared floor, and the rule that asked for it. dossiq evaluates
-		// no condition and owns no clock here, so driving the floor IS driving
-		// dossiq's half of the rule.
-		await updateObject(api, token, 'case', cases.raised, {
-			priorityFloor: 'high',
-			priorityRaisedBy: 'case-priority-term-raise',
-		})
-
+		// The case was seeded with what OpenRegister's engine hands dossiq when
+		// the 2-day rung fires: the declared floor, and the rule that asked for
+		// it. dossiq evaluates no condition and owns no clock here, so carrying
+		// the floor IS dossiq's half of the rule. A person cannot write it: the
+		// fields are readOnly, which the last assertion pins.
 		const after = await showObject(api, 'case', cases.raised)
 		expect(after.priority, 'the case rose').toBe('high')
 		expect(after.priorityDerived, 'the matrix still says normal').toBe('normal')
 		expect(after.priorityRaisedBy, 'and the case records the rule').toBe(
 			'case-priority-term-raise',
 		)
+
+		// Nobody types the floor: an update that moves it is refused.
+		const token = await getRequestToken(api)
+		const typed = await api.put(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.raised}`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				data: { ...after, priorityFloor: 'urgent' },
+			},
+		)
+		expect(typed.status(), 'a typed floor is refused').toBe(400)
+		expect(await typed.text()).toContain('priorityFloor')
 
 		await api.dispose()
 	})
@@ -383,10 +405,6 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
-		await updateObject(api, token, 'case', cases.extended, {
-			priorityFloor: 'urgent',
-			priorityRaisedBy: 'case-priority-term-raise',
-		})
 		expect((await showObject(api, 'case', cases.extended)).priority).toBe(
 			'urgent',
 		)
@@ -434,21 +452,37 @@ test.describe('A case carries a priority it did not have to be told', () => {
 	}) => {
 		await page.goto(`/apps/${REGISTER}/cases`, PAGE_LOAD)
 
-		const badges = page.locator('[data-testid="priority-badge"]')
-		await expect(badges.first()).toBeVisible({ timeout: 30_000 })
+		// The Priority column is the manifest's `priorityOrder` badge column
+		// (valueField `priority`): the server sorts on the declared order, the
+		// cell shows the word's `x-enum-labels` label. There is no
+		// `priority-badge` test id any more, so the cells are read by the
+		// column's position under its header.
+		const header = page.getByRole('columnheader', { name: /Priorit/i }).first()
+		await expect(header).toBeVisible({ timeout: 30_000 })
+		const column = await header.evaluate(
+			(cell) => Array.from(cell.parentElement?.children ?? []).indexOf(cell) + 1,
+		)
+		const cells = page.locator(`tbody tr td:nth-child(${column})`)
+		await expect(cells.first()).toBeVisible({ timeout: 30_000 })
 
-		// Sort ascending on the Priority column. The header carries the
-		// column's label; the VALUES are read off `data-priority`, which is the
-		// stored word rather than its translation.
-		await page
-			.getByRole('columnheader', { name: /Priorit/i })
-			.first()
-			.click()
-		await expect(badges.first()).toBeVisible({ timeout: 30_000 })
+		// Sort ascending on the Priority column.
+		await header.click()
+		await expect(cells.first()).toBeVisible({ timeout: 30_000 })
+		await page.waitForLoadState('networkidle').catch(() => {})
 
 		const order = ['low', 'normal', 'high', 'urgent']
-		const shown = await badges.evaluateAll((nodes) =>
-			nodes.map((node) => node.getAttribute('data-priority') ?? ''),
+		const labels: Record<string, string> = {
+			low: 'low',
+			laag: 'low',
+			normal: 'normal',
+			normaal: 'normal',
+			high: 'high',
+			hoog: 'high',
+			urgent: 'urgent',
+			spoed: 'urgent',
+		}
+		const shown = (await cells.allInnerTexts()).map(
+			(text) => labels[text.trim().toLowerCase()] ?? '',
 		)
 		const ranks = shown
 			.filter((value) => order.includes(value))
@@ -474,10 +508,17 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		await openCase(page, 'derived')
 
 		// Shown, never typed: the Core case data section renders `priority`
-		// with `editable: false`, so there is no input bound to it.
-		const field = page.locator('[data-cn-field="priority"]')
+		// with `editable: false`, so there is no input bound to it and no edit
+		// affordance. CnObjectDataWidget gives a cell no per-field attribute,
+		// so the cell is found by its label.
+		const field = page.locator('.cn-object-data-widget__cell').filter({
+			has: page.locator('.cn-object-data-widget__label', {
+				hasText: /^\s*(Priority|Prioriteit)\s*$/,
+			}),
+		})
 		await expect(field.first()).toBeVisible({ timeout: 30_000 })
 		await expect(field.locator('input:not([readonly])')).toHaveCount(0)
 		await expect(field.locator('select')).toHaveCount(0)
+		await expect(field.getByRole('button')).toHaveCount(0)
 	})
 })

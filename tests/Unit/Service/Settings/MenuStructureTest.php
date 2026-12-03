@@ -27,15 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
-use OCA\Dossiq\Controller\DashboardController;
 use OCA\Dossiq\Service\Settings\ConfigKeys;
+use OCA\Dossiq\Service\Settings\MenuLayout;
 use OCA\Dossiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * Tests for the structure setting.
@@ -81,14 +78,14 @@ final class MenuStructureTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use (&$asked): string {
-				$asked = [$app, $key];
+				$asked[] = [$app, $key];
 
 				return $default;
 			}
 		);
 
 		$this->assertSame(MenuStructure::SIMPLE, $this->structureFrom(appConfig: $appConfig));
-		$this->assertSame(['dossiq', MenuStructure::KEY], $asked);
+		$this->assertContains(needle: ['dossiq', MenuStructure::KEY], haystack: $asked);
 	}//end testAnInstanceThatNeverSetTheKeyShowsTheSimpleStructure()
 
 	/**
@@ -137,23 +134,23 @@ final class MenuStructureTest extends TestCase {
 	}//end testBothHalvesSpellTheSettingTheSameWay()
 
 	/**
-	 * Ask the page controller which structure it hands to the frontend.
+	 * Ask the page's menu layout which structure it hands to the frontend.
 	 *
 	 * @param IAppConfig $appConfig The app config to read from.
 	 *
 	 * @return string The structure.
 	 */
 	private function structureFrom(IAppConfig $appConfig): string {
-		$controller = new DashboardController(
-			$this->createMock(IRequest::class),
-			$this->createMock(IInitialState::class),
-			$appConfig,
-			$this->createMock(originalClassName: IEventDispatcher::class),
+		$provided = [];
+		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state->method('provideInitialState')->willReturnCallback(
+			static function (string $key, mixed $data) use (&$provided): void {
+				$provided[$key] = $data;
+			}
 		);
 
-		$method = new ReflectionMethod(DashboardController::class, 'menuStructure');
-		$method->setAccessible(true);
+		(new MenuLayout(appConfig: $appConfig))->provideTo(state: $state);
 
-		return (string)$method->invoke($controller);
+		return (string)$provided[MenuStructure::KEY];
 	}//end structureFrom()
 }//end class

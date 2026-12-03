@@ -6,10 +6,13 @@
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {
-		"type": "basic",
-		"basic": [
-			{"key": "username", "value": "{{admin_user}}", "type": "string"},
-			{"key": "password", "value": "{{admin_pass}}", "type": "string"}
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{zgw_jwt}}",
+				"type": "string"
+			}
 		]
 	},
 	"event": [
@@ -21,7 +24,19 @@
 					"// Stable run-id so cleanup at the end can find what THIS run created.",
 					"if (!pm.collectionVariables.get('run_id')) {",
 					"  pm.collectionVariables.set('run_id', 'NM-' + Date.now().toString(36).toUpperCase());",
-					"}"
+					"}",
+					"",
+					"// dossiq's ZGW API takes a ZGW JWT, an API key or a client certificate, never a",
+					"// Nextcloud login (public-api-access REQ-PAA-02). Sign a short-lived HS256 JWT for",
+					"// the consumer tests/zgw/seed-consumers.sh seeds (client_id / secret override it).",
+					"const b64url = (words) => CryptoJS.enc.Base64.stringify(words).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+					"const clientId = pm.variables.get('client_id') || 'procest-admin';",
+					"const secret = pm.variables.get('secret') || 'procest-admin-secret-key-for-testing';",
+					"const now = Math.floor(Date.now() / 1000);",
+					"const header = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));",
+					"const payload = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify({ iss: clientId, client_id: clientId, iat: now, user_id: pm.variables.get('admin_user') || 'admin', user_representation: 'Newman' })));",
+					"const signature = b64url(CryptoJS.HmacSHA256(header + '.' + payload, secret));",
+					"pm.collectionVariables.set('zgw_jwt', header + '.' + payload + '.' + signature);"
 				]
 			}
 		}
@@ -231,7 +246,7 @@
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('204 No Content or 200 OK', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]) })"
+					"pm.test('a case is archival, never deleted: the delete is refused (cases-are-archival-no-delete)', function () { pm.expect(pm.response.code).to.eql(400); pm.expect(pm.response.text()).to.include('SCHEMA_ARCHIVAL_IMMUTABLE') })"
 				]}}
 			]
 		},
@@ -248,7 +263,7 @@
 			},
 			"event": [
 				{"listen": "test", "script": {"type": "text/javascript", "exec": [
-					"pm.test('204 No Content or 200 OK', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]) })"
+					"pm.test('the zaaktype stays while its case does (destroy_blocked_active_cases), or is deleted', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 409]) })"
 				]}}
 			]
 		}

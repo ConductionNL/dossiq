@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 declare(strict_types=1);
@@ -39,9 +39,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\FirstResponseOutcomeInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\Termijn\WorkingDayRoll;
+use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -49,10 +51,11 @@ use Throwable;
 /**
  * Records and reports the first-response term.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
  */
-class FirstResponseOutcome {
+class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	use SearchesObjects;
+	use ReadsConfiguredSource;
 
 	/**
 	 * The three values the case can carry.
@@ -96,7 +99,7 @@ class FirstResponseOutcome {
 	 *
 	 * @return array{status: string, overrunDays: int} What was recorded.
 	 *
-	 * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	public function record(
 		string $caseId,
@@ -135,7 +138,7 @@ class FirstResponseOutcome {
 	 *
 	 * @return array{missed: int, met: int, averageOverrunDays: float} The report.
 	 *
-	 * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	public function report(array $filters = []): array {
 		$missed = 0;
@@ -177,12 +180,12 @@ class FirstResponseOutcome {
 	 * @return array<int, array<string, mixed>> The cases.
 	 */
 	private function casesWithAnOutcome(array $filters): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('case_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
+		$source = $this->configuredSource(schemaKey: 'case_schema');
+		if ($source === null) {
 			return [];
 		}
+
+		[$objectService, $register, $schema] = $source;
 
 		try {
 			return $this->searchObjectsAsArrays(
@@ -201,27 +204,29 @@ class FirstResponseOutcome {
 	/**
 	 * Write the outcome onto the case.
 	 *
+	 * The three fields (`firstResponseStatus`, `firstResponseOverrunDays`,
+	 * `firstResponseAt`) are `readOnly` on the case schema: only the platform
+	 * produces them, and OpenRegister refuses a readOnly property outside a
+	 * system operation ("Cannot modify readOnly properties"), so a plain patch
+	 * recorded nothing. This service IS their writer, so the patch runs as a
+	 * system operation, as {@see \OCA\Dossiq\Service\Gdpr\DataSubjectRequestCase}
+	 * does for its own platform fields. Only these three fields are written.
+	 *
 	 * @param string               $caseId  The case.
 	 * @param array<string, mixed> $changes The fields to write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
 	private function write(string $caseId, array $changes): void {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('case_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
+		$source = $this->configuredSource(schemaKey: 'case_schema');
+		if ($source === null) {
 			return;
 		}
 
 		try {
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: $changes
-			);
+			$this->patchObjectAsSystem(source: $source, id: $caseId, changes: $changes);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: the first-response outcome of "' . $caseId . '" was not recorded: ' . $e->getMessage()

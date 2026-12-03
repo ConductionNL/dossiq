@@ -205,8 +205,9 @@ also told what to do instead.
 - **GIVEN** a beschikking with status `signed`
 - **WHEN** an attempt is made to modify `rationale` or `decision`
 - **THEN** the system SHALL reject the PATCH with HTTP 409
-- **AND** the response SHALL include a message that a wijzigingsbeschikking or an
-  intrekkingsbeschikking must be created instead
+- **AND** the response SHALL include a message that a correction must be started
+  instead: a wijzigingsbeschikking with its own number, as the board
+  DqCaseDecisions draws "Correctie starten"
 
 #### Scenario: The generic object API is refused the same edit
 
@@ -519,3 +520,84 @@ Who may issue a successor is whoever may change the case the beschikking belongs
 - **WHEN** they request a correction of it
 - **THEN** the request SHALL be refused with HTTP 403
 - **AND** no beschikking SHALL be composed
+
+### Requirement: Generate a document from the case (REQ-BES-012)
+
+You generate a letter without leaving the case. `CaseDetail` SHALL carry a
+header action Generate document that runs `DossiqMergeTemplateNode` with the
+case as subject and a template picked from the library. When the node's
+config names no `targetField`, `MergeTemplateHandler` SHALL store the
+rendered result as an `informatieobject` with status draft, direction
+outgoing, the signed-in user as author and the template name as title, and
+SHALL link it to the case through a `zaakinformatieobject`. On success the
+Documents tab SHALL refresh and show the new row. When `targetField` is
+present the handler SHALL keep writing into the case field, so existing
+flows do not change.
+
+#### Scenario: Generate a letter onto the Documents tab
+@e2e tests/e2e/case-documents.spec.ts
+
+- **GIVEN** an open case and a library template Ontvangstbevestiging
+- **WHEN** you press Generate document, pick Ontvangstbevestiging and confirm
+- **THEN** the Documents tab SHALL show a draft row titled Ontvangstbevestiging with direction Outgoing
+- **AND** the row's author SHALL be you
+
+#### Scenario: A targetField keeps the old behaviour
+@e2e exclude The two handler branches are a PHPUnit test over MergeTemplateHandler; no page exercises targetField.
+
+- **GIVEN** a node config with `templateSlug` and `targetField` set to `motivation`
+- **WHEN** the handler runs for a case
+- **THEN** the case field `motivation` SHALL hold the rendered text
+- **AND** no informatieobject SHALL be created
+
+#### Scenario: A failed render leaves the dossier untouched
+@e2e exclude Rendering failure is a PHPUnit test with a template that references a missing field.
+
+- **GIVEN** a template that references a field the case does not have
+- **WHEN** the handler runs for the case
+- **THEN** it SHALL return a failed ActionResult with the field name
+- **AND** no informatieobject and no zaakinformatieobject SHALL be created
+
+### Requirement: The case shows which beschikking was served (REQ-BES-013)
+
+The case page SHALL list every beschikking of the case in issue order, each with its reference
+number, and SHALL say for each whether it is in force or which beschikking replaced it. A
+beschikking is in force while it names no successor.
+
+**Feature tier**: V1
+
+#### Scenario: The case shows which beschikking was served
+
+@e2e tests/e2e/decision-letter-chain.spec.ts
+
+- **GIVEN** a case with a beschikking and two corrections
+- **WHEN** the case is opened
+- **THEN** all three SHALL be listed in issue order with their reference numbers
+- **AND** each SHALL show whether it is in force or has been replaced
+
+#### Scenario: A correction can be started from a signed beschikking
+
+@e2e tests/e2e/decision-letter-chain.spec.ts
+
+- **GIVEN** a signed beschikking that names no successor
+- **WHEN** a handler with mutation access on the case chooses to correct it
+- **THEN** a wijzigingsbeschikking SHALL be created as a draft with its own number
+- **AND** the list SHALL show the original as replaced by it
+
+### Requirement: A decision template may render through a document vendor (REQ-BG-VENDOR-01)
+
+A decision template SHALL be able to name a vendor engine (SmartDocuments or Xential, as integriq sources), and generating a decision from such a template SHALL send the case data to that vendor through filinq and store the returned document on the case. When the vendor source is unreachable, generation SHALL fail with a message naming the source and SHALL NOT fall back to the mock.
+
+#### Scenario: A decision renders through SmartDocuments
+
+- **GIVEN** a decision template whose engine is `vendor:smartdocuments` and a reachable SmartDocuments source in integriq
+- **WHEN** the handler generates the decision on a case
+- **THEN** the document returned by SmartDocuments SHALL be stored on the case as the decision document
+- @e2e exclude the vendor is an external system; asserted against integriq's mock source in Newman
+
+#### Scenario: An unreachable vendor fails loudly
+
+- **GIVEN** a template on `vendor:xential` and the Xential source down
+- **WHEN** the handler generates the decision
+- **THEN** generation SHALL fail with "Xential is niet bereikbaar" and no document SHALL be stored
+- @e2e exclude the vendor is an external system; asserted in PHPUnit on the adapter

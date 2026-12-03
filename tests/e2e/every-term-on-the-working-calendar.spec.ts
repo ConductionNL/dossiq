@@ -8,7 +8,7 @@
  * DECISION: given an engine calendar, each service asks it for the day its
  * term lands on. What it cannot prove is that the wiring exists, because it
  * builds every service by hand and hands it the bridge itself. A container
- * that never injects `TermijnTimerService` leaves each site's nullsafe call
+ * that never injects `TermTimerService` leaves each site's nullsafe call
  * unevaluated, every unit assertion still passes, and every statutory date in
  * production stays on the Sunday it was computed onto. Only a real POST
  * through the real app shows that the roll is reached.
@@ -22,7 +22,7 @@
  * WHAT THIS SUITE DOES NOT ASSERT. The `rollToWorkingDay` false half of the
  * fixture pairs. That flag is declared by `terms-on-the-engine-calendar` and
  * is not on a definition yet, so the raw half is pinned in
- * `tests/Unit/Service/Beschikking/BezwaarTermijnSchedulerTest.php` and
+ * `tests/Unit/Service/DecisionDocument/ObjectionTermSchedulerTest.php` and
  * `tests/Unit/Service/TermijnTimerRollTest.php` instead, both by name.
  */
 
@@ -125,7 +125,7 @@ test.describe('Every statutory term lands on a working day', () => {
 	test('a pause credit landing on Tweede Kerstdag moves to the next ordinary day', async () => {
 		const termId = await seedTerm('2026-12-12')
 
-		const paused = await post(`/termijn/instances/${termId}/pauze`, {
+		const paused = await post(`/deadlines/instances/${termId}/pause`, {
 			duurDagen: 14,
 			rationale: `${RUN_PREFIX} aanvulling gevraagd`,
 		})
@@ -153,7 +153,7 @@ test.describe('Every statutory term lands on a working day', () => {
 	test('the same credit onto an ordinary end date adds exactly the days asked for', async () => {
 		const termId = await seedTerm('2026-12-14')
 
-		const paused = await post(`/termijn/instances/${termId}/pauze`, {
+		const paused = await post(`/deadlines/instances/${termId}/pause`, {
 			duurDagen: 14,
 			rationale: `${RUN_PREFIX} aanvulling gevraagd`,
 		})
@@ -172,13 +172,13 @@ test.describe('Every statutory term lands on a working day', () => {
 	test('an unused remainder taken off lands on a working day', async () => {
 		const termId = await seedTerm('2027-04-08', 'lopend')
 
-		const paused = await post(`/termijn/instances/${termId}/pauze`, {
+		const paused = await post(`/deadlines/instances/${termId}/pause`, {
 			duurDagen: 14,
 			rationale: `${RUN_PREFIX} aanvulling gevraagd`,
 		})
 		expect(paused.status).toBeLessThan(300)
 
-		const resumed = await post(`/termijn/instances/${termId}/hervat`, {
+		const resumed = await post(`/deadlines/instances/${termId}/resume`, {
 			aanvullingDatum: '2027-03-05',
 		})
 
@@ -190,6 +190,11 @@ test.describe('Every statutory term lands on a working day', () => {
 			String(resumed.body?.endDateCurrent ?? ''),
 			'the recomputed end must be a day the calendar works, never Tweede Paasdag',
 		).not.toBe('2027-03-29')
+		const end = new Date(`${String(resumed.body?.endDateCurrent)}T12:00:00Z`)
+		expect(
+			[0, 6],
+			`the recomputed end ${String(resumed.body?.endDateCurrent)} must not fall in a weekend`,
+		).not.toContain(end.getUTCDay())
 		expect(
 			resumed.body?.status,
 			'the term must be running again, so the date above is a real resume',

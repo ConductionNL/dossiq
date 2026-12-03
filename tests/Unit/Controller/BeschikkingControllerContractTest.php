@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\BeschikkingController
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
+ * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
  */
 class BeschikkingControllerContractTest extends TestCase {
 
@@ -147,7 +148,7 @@ class BeschikkingControllerContractTest extends TestCase {
 	 * that this controller's `catch (\Throwable)` converts into a 500, so any
 	 * assertion on the download headers here would be asserting the
 	 * environment, not the contract. The same limitation already makes
-	 * `ZaakdossierDownloadControllerGuardTest::testCallerWithCaseAccessStillGetsTheArchive`
+	 * `CaseDocumentsDownloadControllerGuardTest::testCallerWithCaseAccessStillGetsTheArchive`
 	 * red on an untouched checkout.
 	 *
 	 * What IS asserted — that an authenticated call reaches `exportAuditPacket`

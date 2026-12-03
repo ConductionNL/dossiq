@@ -31,12 +31,13 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwBrcRulesService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The ObjectService shape the BRC rules call with named arguments.
  */
 interface BrcObjectServiceStub {
-	public function find(string $id, string $register, string $schema): ?array;
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array;
 
 	public function buildSearchQuery(array $requestParams, string $register, string $schema): array;
 
@@ -54,6 +55,7 @@ interface BrcObjectServiceStub {
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules
  * @uses \OCA\Dossiq\Service\Zgw\BrcImmutabilityRules
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class ZgwBrcRulesServiceTest extends TestCase {
 
@@ -94,7 +96,9 @@ class ZgwBrcRulesServiceTest extends TestCase {
 		if ($objects !== null) {
 			$objectService = $this->createMock(BrcObjectServiceStub::class);
 			$objectService->method('find')->willReturnCallback(
-				static function (string $id, string $register, string $schema) use ($objects): ?array {
+				static function (string $id, ?ObjectFindOptions $options = null) use ($objects): ?array {
+					$register = $options?->register;
+					$schema = $options?->schema;
 					return $objects[$id] ?? null;
 				}
 			);
@@ -142,7 +146,7 @@ class ZgwBrcRulesServiceTest extends TestCase {
 			body: array_merge(
 				[
 					'besluittype' => 'https://ztc.example.com/besluittypen/'.self::BT_UUID,
-					'case'        => 'https://zaken.example.com/zaken/'.self::CASE_UUID,
+					'zaak'        => 'https://zaken.example.com/zaken/'.self::CASE_UUID,
 				],
 				$extra
 			)
@@ -324,7 +328,7 @@ class ZgwBrcRulesServiceTest extends TestCase {
 	private function linkDocument(ZgwBrcRulesService $service): array {
 		return $service->rulesBesluitinformatieobjectenCreate(
 			body: [
-				'decision'         => 'https://brc.example.com/besluiten/'.self::DECISION_UUID,
+				'besluit'          => 'https://brc.example.com/besluiten/'.self::DECISION_UUID,
 				'informatieobject' => 'https://drc.example.com/enkelvoudiginformatieobjecten/'.self::IO_UUID,
 			]
 		);
@@ -655,7 +659,7 @@ class ZgwBrcRulesServiceTest extends TestCase {
 	public function testUnknownInformatieobjectWithoutUuidIsRefused(): void {
 		$service = $this->buildService(objects: $this->bioWorld(documentTypes: ['Brief'], docTypeName: 'Brief'));
 		$result  = $service->rulesBesluitinformatieobjectenCreate(
-			body: ['decision' => 'https://brc.example.com/besluiten/'.self::DECISION_UUID, 'informatieobject' => 'https://drc.example.com/geen-uuid']
+			body: ['besluit' => 'https://brc.example.com/besluiten/'.self::DECISION_UUID, 'informatieobject' => 'https://drc.example.com/geen-uuid']
 		);
 
 		$this->assertFalse($result['valid']);
@@ -676,8 +680,8 @@ class ZgwBrcRulesServiceTest extends TestCase {
 			$this->buildService(objects: null)->rulesBesluitinformatieobjectenCreate(body: ['informatieobject' => 'https://drc.example.com/geen-uuid'])['enrichedBody']
 		);
 		$this->assertSame(
-			['decision' => 'x', 'natureRelationshipDisplay' => $text],
-			$this->buildService(objects: [])->rulesBesluitinformatieobjectenCreate(body: ['decision' => 'x'])['enrichedBody']
+			['besluit' => 'x', 'natureRelationshipDisplay' => $text],
+			$this->buildService(objects: [])->rulesBesluitinformatieobjectenCreate(body: ['besluit' => 'x'])['enrichedBody']
 		);
 
 	}//end testLinkWithoutContextOrDocumentOnlyGetsTheRelationText()

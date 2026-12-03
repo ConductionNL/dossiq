@@ -47,6 +47,27 @@ describe('the readiness declaration', () => {
 		}
 	})
 
+	it('leads every item to a screen that exists, on the tab that satisfies it', () => {
+		// The admin page keeps its open tab in the fragment (tabInFragment), so
+		// `/index.php/settings/admin/dossiq#<tab>` must name a declared tab.
+		// `/settings#case-email` named none and landed on personal settings.
+		const tabIds = [...adminRoot.matchAll(/\{ id: '([a-z-]+)', label: this\.t\('dossiq'/g)].map((m) => m[1])
+		expect(tabIds).toContain('general')
+		for (const item of readiness.items) {
+			expect(item.screen, `${item.id} is not an /index.php address`).toMatch(/^\/index\.php\//)
+			const own = item.screen.match(/^\/index\.php\/settings\/admin\/dossiq#(.+)$/)
+			if (own) {
+				expect(tabIds, `${item.id} names tab #${own[1]}, which the admin page does not declare`).toContain(own[1])
+			}
+		}
+		const screens = Object.fromEntries(readiness.items.map((item) => [item.id, item.screen]))
+		expect(screens['mail-account']).toBe('/index.php/settings/admin/dossiq#system')
+		expect(adminRoot.indexOf('id="section-mailbox"')).toBeGreaterThan(adminRoot.indexOf('<template #tab-system>'))
+		expect(adminRoot.indexOf('id="section-mailbox"')).toBeLessThan(adminRoot.indexOf('<template #tab-integrations>'))
+		expect(adminRoot.indexOf('id="section-role-acts"')).toBeGreaterThan(adminRoot.indexOf('<template #tab-advanced>'))
+		expect(adminRoot.indexOf('id="section-working-days"')).toBeLessThan(adminRoot.indexOf('<template #tab-system>'))
+	})
+
 	it('lives outside the manifest, because the v2 schema forbids the key', () => {
 		// additionalProperties:false holds at the top level and on `setup`, in
 		// all three copies that matter. A readiness block in the manifest would
@@ -94,8 +115,8 @@ describe('nothing in the readiness list gates the app', () => {
 		// And that block reaches the status payload at the top level. Building
 		// it and never merging it is the silent half of this failure: the
 		// method reads correct and the endpoint reports nothing.
-		expect(controller).toContain(
-			'$response = array_merge($response, $this->firstRun())',
+		expect(controller).toMatch(
+			/array_merge\(\s*\$response,[^;]*\$this->firstRun\(\)/,
 		)
 		// Not folded into `steps`: an unreported step is UNKNOWN to CnAppRoot
 		// and a reported one it cannot prompt for is worse.
@@ -108,7 +129,7 @@ describe('the screen an administrator reads it on', () => {
 		expect(adminRoot).toContain('id="section-first-run"')
 		expect(adminRoot).toContain('<FirstRunTab')
 		expect(adminRoot.indexOf('section-first-run')).toBeLessThan(
-			adminRoot.indexOf('<CaseTypeAdmin'),
+			adminRoot.indexOf(':href="caseTypesUrl"'),
 		)
 	})
 
@@ -125,5 +146,16 @@ describe('the screen an administrator reads it on', () => {
 
 	it('links each item to the screen it names', () => {
 		expect(tab).toContain(':href="item.screen"')
+	})
+
+	it('draws each item as the board does: title and hint, the badge at the end, in Dutch', () => {
+		expect(tab).toContain("{{ t('dossiq', item.title) }}")
+		expect(tab).toContain("{{ t('dossiq', item.body) }}")
+		expect(tab.indexOf('first-run-tab__body')).toBeLessThan(tab.indexOf('class="first-run-tab__state"'))
+		const nl = JSON.parse(read('l10n', 'nl.json')).translations
+		for (const item of readiness.items) {
+			expect(nl[item.title], item.id).toBeTruthy()
+			expect(nl[item.body], item.id).toBeTruthy()
+		}
 	})
 })

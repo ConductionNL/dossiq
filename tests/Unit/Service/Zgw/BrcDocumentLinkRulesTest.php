@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
 use OCA\Dossiq\Service\Zgw\BrcDocumentLinkRules;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\FieldValidator
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class BrcDocumentLinkRulesTest extends TestCase {
 	use MakesZrcRuleGroup;
@@ -76,7 +78,7 @@ class BrcDocumentLinkRulesTest extends TestCase {
 	 */
 	private function link(?array $objects, string $document = 'https://drc.example.com/eio/' . self::DOCUMENT): array {
 		return $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $objects)->rulesBesluitinformatieobjectenCreate(
-			body: ['decision' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => $document]
+			body: ['besluit' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => $document]
 		);
 	}//end link()
 
@@ -115,6 +117,40 @@ class BrcDocumentLinkRulesTest extends TestCase {
 			);
 		}
 	}//end testADocumentTypeTheBesluittypeDoesNotAllowIsRefused()
+
+	/**
+	 * A besluit decidiq holds (REQ-BRC-023) is checked against its own besluittype too (brc-008).
+	 *
+	 * @return void
+	 */
+	public function testABesluitDecidiqHoldsIsCheckedAgainstItsBesluittype(): void {
+		$world = $this->world(allowed: ['Notitie']);
+		unset($world[self::BESLUIT . '@schema:decision_schema']);
+
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(true);
+		$records->method('find')->willReturnCallback(
+			static function (string $uuid): ?array {
+				if ($uuid !== self::BESLUIT) {
+					return null;
+				}
+
+				return ['decisionType' => 'https://ztc.example.com/besluittypen/' . self::TYPE];
+			}
+		);
+
+		$rules = $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $world);
+		$rules->readDecidiqBesluiten(records: $records);
+		$refused = $rules->rulesBesluitinformatieobjectenCreate(
+			body: ['besluit' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => 'https://drc.example.com/eio/' . self::DOCUMENT]
+		);
+
+		$this->assertFalse(condition: $refused['valid']);
+		$this->assertSame(expected: 'missing-informatieobjecttype', actual: $refused['invalidParams'][0]['code']);
+
+		// Without decidiq's records the besluit is not found locally, so the check is skipped as before.
+		$this->assertTrue(condition: $this->link(objects: $world)['valid']);
+	}//end testABesluitDecidiqHoldsIsCheckedAgainstItsBesluittype()
 
 	/**
 	 * Brc-003 refuses a URL that is none, or names no document, before anything is looked up.
@@ -160,4 +196,26 @@ class BrcDocumentLinkRulesTest extends TestCase {
 		$this->assertTrue($result['valid']);
 		$this->assertSame(self::TEXT, $result['enrichedBody']['natureRelationshipDisplay']);
 	}//end testWithoutContextOnlyTheRelationTextIsAdded()
+
+	/**
+	 * A stored reference that holds no uuid is not looked up, and skips brc-008.
+	 *
+	 * The besluittype allows only another type, so a check that did run would refuse; the
+	 * documenttype and the besluittype behind a uuid-less reference are never read.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceWithoutAUuidIsNotLookedUpAndSkipsTheTypeCheck(): void {
+		$references = [
+			'documentType' => [self::DOCUMENT . '@schema:document_schema', 'documentType', self::DOCTYPE . '@schema:document_type_schema'],
+			'decisionType' => [self::BESLUIT . '@schema:decision_schema', 'decisionType', self::TYPE . '@schema:decision_type_schema'],
+		];
+		foreach ($references as $name => [$holder, $field, $unread]) {
+			$objects = $this->world(allowed: ['Notitie']);
+			$objects[$holder][$field] = 'https://ztc.example.com/typen/zonder-uuid';
+			$objects[$unread] = new \RuntimeException($unread . ' must not be read');
+
+			$this->assertTrue(condition: $this->link(objects: $objects)['valid'], message: $name);
+		}
+	}//end testAReferenceWithoutAUuidIsNotLookedUpAndSkipsTheTypeCheck()
 }//end class

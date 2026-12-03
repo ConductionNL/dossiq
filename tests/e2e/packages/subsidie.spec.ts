@@ -18,7 +18,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, PAGE_LOAD } from '../helpers/nav.ts'
+import { dismissSupportDialog, expectFlowUnderVersions, PAGE_LOAD } from '../helpers/nav.ts'
 
 const CASE_TYPES = [
 	{
@@ -84,7 +84,7 @@ async function caseTypeIds(page: Page, identifier: string): Promise<string[]> {
 }
 
 test.describe('package subsidie', () => {
-	// @e2e openspec/changes/subsidie-package/specs/subsidieverlening-keten/spec.md#scenario-an-administrator-installs-the-subsidie-package
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-an-administrator-installs-the-subsidie-package
 	test('an administrator installs subsidie and finds the case type with its flow', async ({
 		page,
 	}) => {
@@ -118,9 +118,8 @@ test.describe('package subsidie', () => {
 			await expect(
 				detail.getByText(caseType.title, { exact: true }).first(),
 			).toBeVisible()
-			await expect(detail.getByText(caseType.flow).first()).toBeVisible({
-				timeout: 30_000,
-			})
+			// The flow under Versions: the case type is usable, not just stored.
+			await expectFlowUnderVersions(page, ids[0], caseType.flow)
 		}
 
 		const second = await install(page, 'subsidie')

@@ -1,0 +1,149 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "evaluation"
+  },
+  "rows": [
+    {
+      "id": "c06ba63b-bdf7-5134-8491-3af07b2720bf",
+      "bid": "82c7117d-dfb3-50b1-815e-f4df7fb39b3a",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Sanne Mulder",
+      "criterionScores": {
+        "prijs": 8.8,
+        "planVanAanpak": 7.8,
+        "duurzaamheid": 7.5,
+        "socialReturn": 9.4
+      },
+      "weightedTotal": 8.3,
+      "state": "submitted"
+    },
+    {
+      "id": "bf4c2662-7b90-5eb8-9611-9ff803f3e7fc",
+      "bid": "82c7117d-dfb3-50b1-815e-f4df7fb39b3a",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Joris Vink",
+      "criterionScores": {
+        "prijs": 8.4,
+        "planVanAanpak": 8.2,
+        "duurzaamheid": 7.5,
+        "socialReturn": 8.6
+      },
+      "weightedTotal": 8.18,
+      "state": "submitted"
+    },
+    {
+      "id": "67619fe9-47bd-5ba7-944d-7f543673433d",
+      "bid": "6957c48b-115b-50fc-b329-991f5e6fc7aa",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Sanne Mulder",
+      "criterionScores": {
+        "prijs": 9.2,
+        "planVanAanpak": 7.3,
+        "duurzaamheid": 6.5,
+        "socialReturn": 7.4
+      },
+      "weightedTotal": 7.91,
+      "state": "submitted"
+    },
+    {
+      "id": "3a0fa697-63cc-5541-b1b4-baf694ee19b2",
+      "bid": "6957c48b-115b-50fc-b329-991f5e6fc7aa",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Joris Vink",
+      "criterionScores": {
+        "prijs": 8.8,
+        "planVanAanpak": 7.7,
+        "duurzaamheid": 6.5,
+        "socialReturn": 6.6
+      },
+      "weightedTotal": 7.79,
+      "state": "submitted"
+    },
+    {
+      "id": "0cab417c-cafe-514f-b5b7-fe1115455fbc",
+      "bid": "02a09481-6510-5434-85db-4a63075d8a41",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Sanne Mulder",
+      "criterionScores": {
+        "prijs": 8.0,
+        "planVanAanpak": 7.8,
+        "duurzaamheid": 7.5,
+        "socialReturn": 8.4
+      },
+      "weightedTotal": 7.88,
+      "state": "submitted"
+    },
+    {
+      "id": "9425258b-efde-5432-9177-23dd2edbf4db",
+      "bid": "02a09481-6510-5434-85db-4a63075d8a41",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Joris Vink",
+      "criterionScores": {
+        "prijs": 7.6,
+        "planVanAanpak": 8.2,
+        "duurzaamheid": 7.5,
+        "socialReturn": 7.6
+      },
+      "weightedTotal": 7.76,
+      "state": "submitted"
+    },
+    {
+      "id": "9f00e9ed-d5f1-59d2-bc54-d0aabda0473a",
+      "bid": "ea56c0e8-38b7-56aa-bec5-3665312660b7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Sanne Mulder",
+      "criterionScores": {
+        "prijs": 7.6,
+        "planVanAanpak": 7.3,
+        "duurzaamheid": 7.0,
+        "socialReturn": 6.4
+      },
+      "weightedTotal": 7.27,
+      "state": "submitted"
+    },
+    {
+      "id": "d1b28b32-5181-5368-a25e-80fd61b82fba",
+      "bid": "ea56c0e8-38b7-56aa-bec5-3665312660b7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Joris Vink",
+      "criterionScores": {
+        "prijs": 7.2,
+        "planVanAanpak": 7.7,
+        "duurzaamheid": 7.0,
+        "socialReturn": 5.6
+      },
+      "weightedTotal": 7.15,
+      "state": "submitted"
+    },
+    {
+      "id": "40bc2a4b-c335-5572-b3e3-45973a184bcb",
+      "bid": "556b6fc4-4066-5d93-8057-1cb4750b78e7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Sanne Mulder",
+      "criterionScores": {
+        "prijs": 7.1,
+        "planVanAanpak": 6.3,
+        "duurzaamheid": 6.0,
+        "socialReturn": 5.4
+      },
+      "weightedTotal": 6.47,
+      "state": "submitted"
+    },
+    {
+      "id": "b9ea0ab6-9f7a-5bca-a715-b146d38573a5",
+      "bid": "556b6fc4-4066-5d93-8057-1cb4750b78e7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "evaluator": "Joris Vink",
+      "criterionScores": {
+        "prijs": 6.7,
+        "planVanAanpak": 6.7,
+        "duurzaamheid": 6.0,
+        "socialReturn": 4.6
+      },
+      "weightedTotal": 6.35,
+      "state": "submitted"
+    }
+  ]
+}

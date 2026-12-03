@@ -40,7 +40,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
 /**
  * Dispatches the created event OpenRegister withheld for a system write.
  *
- * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
  */
 class CaseCreationAnnouncer {
 
@@ -93,7 +93,7 @@ class CaseCreationAnnouncer {
 	 *
 	 * @return bool True when the event went out.
 	 *
-	 * @spec openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
 	 */
 	public function announce(object $objectService, mixed $saved): bool {
 		$event = $this->createdEvent(saved: $saved);
@@ -103,16 +103,43 @@ class CaseCreationAnnouncer {
 			return false;
 		}
 
+		$caseId = $this->caseIdOf(saved: $saved);
+
+		return $this->dispatchAsSystem(event: $event, written: ['objectService' => $objectService, 'caseId' => $caseId]);
+	}//end announce()
+
+	/**
+	 * The uuid of the written case, or an empty string when it carries none.
+	 *
+	 * @param mixed $saved What the write returned.
+	 *
+	 * @return string The case uuid.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 */
+	private function caseIdOf(mixed $saved): string {
 		$caseId = '';
 		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
 			$caseId = (string)$saved->getUuid();
 		}
 
-		$dispatch = function () use ($event): bool {
-			$this->dispatcher->dispatchTyped($event);
+		return $caseId;
+	}//end caseIdOf()
 
-			return true;
-		};
+	/**
+	 * Dispatch the event, under the system identity when OpenRegister offers one, logging a failing listener.
+	 *
+	 * @param Event                                        $event   The created event.
+	 * @param array{objectService: object, caseId: string} $written The OpenRegister ObjectService the case was written
+	 *                                                              through, and the case uuid, for the log.
+	 *
+	 * @return bool True when the event went out.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 */
+	private function dispatchAsSystem(Event $event, array $written): bool {
+		[$objectService, $caseId] = [$written['objectService'], $written['caseId']];
+		$dispatch = $this->dispatcherOf(event: $event);
 
 		try {
 			if (method_exists($objectService, 'runAsSystem') === true) {
@@ -128,7 +155,24 @@ class CaseCreationAnnouncer {
 		}
 
 		return false;
-	}//end announce()
+	}//end dispatchAsSystem()
+
+	/**
+	 * A callable that dispatches the event and answers true.
+	 *
+	 * @param Event $event The created event.
+	 *
+	 * @return callable(): bool The dispatch.
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-a-case-the-system-writes-opens-as-a-staff-created-case-does-req-wri-005
+	 */
+	private function dispatcherOf(Event $event): callable {
+		return function () use ($event): bool {
+			$this->dispatcher->dispatchTyped($event);
+
+			return true;
+		};
+	}//end dispatcherOf()
 
 	/**
 	 * The created event for what the write returned, or null when it cannot be built.

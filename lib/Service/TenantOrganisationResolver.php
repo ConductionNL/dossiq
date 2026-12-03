@@ -184,6 +184,8 @@ class TenantOrganisationResolver {
 	 * @return object|null The Organisation entity, or null.
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function findOrganisation(string $uuid): ?object {
 		$mapper = $this->getOrganisationMapper();
@@ -191,12 +193,8 @@ class TenantOrganisationResolver {
 			return null;
 		}
 
-		try {
-			return $mapper->findByUuid($uuid);
-		} catch (Throwable $e) {
-			// DoesNotExistException, and any other lookup failure, reads as absent.
-			return null;
-		}
+		$lookup = new OrganisationLookup(appManager: $this->appManager, container: $this->container);
+		return $lookup->byUuid(mapper: $mapper, uuid: $uuid);
 	}//end findOrganisation()
 
 	/**
@@ -205,19 +203,7 @@ class TenantOrganisationResolver {
 	 * @return object|null The mapper, or null when OpenRegister is unavailable.
 	 */
 	private function getOrganisationMapper(): ?object {
-		$installed = (array)$this->appManager->getInstalledApps();
-		if (in_array('openregister', $installed, true) === false) {
-			return null;
-		}
-
-		try {
-			return $this->container->get('OCA\\OpenRegister\\Db\\OrganisationMapper');
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: could not resolve OrganisationMapper for tenant resolution',
-				['exception' => $e->getMessage()],
-			);
-			return null;
-		}
+		$lookup = new OrganisationLookup(appManager: $this->appManager, container: $this->container);
+		return $lookup->mapper(logger: $this->logger, failureMessage: 'Dossiq: could not resolve OrganisationMapper for tenant resolution');
 	}//end getOrganisationMapper()
 }//end class

@@ -345,6 +345,24 @@ if ! php occ config:app:set dossiq menu_structure --value=full; then
 fi
 echo "[ci-seed] menu_structure=full (the suite's baseline; the simple menu has its own spec)."
 
+# ── 2b'. A sender address for mail that leaves through Nextcloud ────────────
+#
+# A request for information, a term notice and every other letter dossiq sends
+# through Nextcloud's mailer is refused before it leaves when no sender address
+# is set ("No sender address is set for mail that leaves through Nextcloud's
+# mailer"), and the action answers 503 aanvullingsverzoek-not-sent. A fresh CI
+# instance has none, so every spec that sends a letter would fail on the
+# instance's mail settings rather than on dossiq. An address an administrator
+# set is kept. A missing key reads as the empty default instead of an error, so
+# nothing here has to discard occ's output.
+if [ -z "$(php occ config:app:get dossiq email_from_address --default-value='')" ]; then
+	if ! php occ config:app:set dossiq email_from_address --value="${DOSSIQ_E2E_SENDER:-noreply@example.org}"; then
+		echo "::error::could not set dossiq email_from_address. Every spec that sends a letter (handler-asks-for-missing-information, the Woo pause specs) would answer 503 aanvullingsverzoek-not-sent."
+		exit 1
+	fi
+fi
+echo "[ci-seed] email_from_address=$(php occ config:app:get dossiq email_from_address)"
+
 # ── 2c. A user who is NOT an admin ───────────────────────────────────────────
 # `integrations-page.spec.ts` asserts that the Integrations entry and its rows
 # are invisible to an ordinary user. Asserted from the admin session that is
@@ -388,6 +406,23 @@ if ! printf '%s' "$e2e_user_json" \
 	exit 1
 fi
 echo "[ci-seed] ${E2E_USER_NAME:-e2euser} holds no admin group membership."
+
+# Queued dossiq jobs (the acknowledgement of receipt among them) run as the
+# background service account and requeue themselves, writing nothing, while
+# none is set. woo-requester-notices.spec.ts waits on such a job.
+# The group comes with the register import; a missing group fails the adduser
+# below, loudly.
+BG_USER="${DOSSIQ_BG_USER:-dossiq-bg}"
+if ! php occ user:info "${BG_USER}"; then
+	OC_PASS="${DOSSIQ_BG_PASS:-dossiq-bg-pass-e2e}" php occ user:add --password-from-env \
+		--display-name="Dossiq background" "${BG_USER}"
+fi
+if ! php occ group:adduser dossiq-background-service "${BG_USER}" \
+	|| ! php occ config:app:set dossiq background_service_account --value="${BG_USER}"; then
+	echo "::error::could not set ${BG_USER} as dossiq's background service account. Every queued dossiq job would requeue without running."
+	exit 1
+fi
+echo "[ci-seed] ${BG_USER} is dossiq's background service account."
 
 # ── 3. Warm the SPA so the first spec doesn't pay the cold start ─────────────
 # The shared workflow serves Nextcloud with `php -S 0.0.0.0:8080`. It sets

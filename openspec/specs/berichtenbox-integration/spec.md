@@ -203,7 +203,6 @@ while it is the fallback.
 - **AND** the case timeline SHALL show it
 
 #### Scenario: A refusal is never recorded as a delivery
-@e2e exclude the same cross-app dispatch; covered by the same test with a refusing result
 
 - **GIVEN** an instance whose digital post provider is not configured
 - **WHEN** a handler sends a letter
@@ -282,3 +281,15 @@ flight and a letter received are different answers to what a citizen knows.
 - **WHEN** integriq reports its status as failed
 - **THEN** the case SHALL show it as failed
 - **AND** the status SHALL NOT be dropped for being a status nobody wanted
+
+### Requirement: A send without a provider says so by code
+
+A Berichtenbox send SHALL answer HTTP 400 with `code: provider-not-configured` when no digital post provider is set up
+(integriq missing, without the seam, or without a source), and SHALL record the message as not sent. It SHALL never
+simulate a send.
+
+#### Scenario: No source
+
+- **GIVEN** no integriq digital post source is set
+- **WHEN** a handler sends a message
+- **THEN** the answer is 400 with `code: provider-not-configured`

@@ -35,9 +35,10 @@
  * selected by a filter broader than the run prefix.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -53,6 +54,7 @@ import {
 	seedSuspendableCaseType,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
+import { orApiPattern } from './helpers/orApiPath.ts'
 
 /** OpenRegister's own API, which owns the timeline. */
 const OR = '/index.php/apps/openregister/api'
@@ -387,23 +389,25 @@ test.describe('REQ-TL-10 the case carries one timeline', () => {
 		)
 		expect(patched.ok()).toBeTruthy()
 
-		await openTimelineTab(page, caseId)
+		const timeline = await openTimelineTab(page, caseId)
 
-		const entries = page.getByTestId('case-timeline-entry')
+		const entries = timeline.getByTestId('cn-timeline-entry')
 		await expect(entries.first()).toContainText('pin me')
 	})
 
 	test('a read that fails says so rather than showing an empty case', async ({
 		page,
 	}) => {
-		await page.route(`**${OR}/objects/**/timeline*`, (route) =>
+		// Without `/index.php`: an instance with pretty URLs serves the page's
+		// requests without it, so a route that requires it intercepts nothing.
+		await page.route(orApiPattern('objects/.+/timeline'), (route) =>
 			route.fulfill({ status: 500, body: '{"message":"no"}' }),
 		)
 
-		await openTimelineTab(page, caseId)
+		const timeline = await openTimelineTab(page, caseId)
 
-		await expect(page.getByTestId('case-timeline-error')).toBeVisible()
-		await expect(page.getByTestId('case-timeline-empty')).toHaveCount(0)
+		await expect(timeline.getByTestId('cn-timeline-error')).toBeVisible()
+		await expect(timeline.getByTestId('cn-timeline-empty')).toHaveCount(0)
 	})
 
 	test('the kind filter narrows the list to one kind', async ({
@@ -417,15 +421,17 @@ test.describe('REQ-TL-10 the case carries one timeline', () => {
 			fields: { channel: 'email' },
 		})
 
-		await openTimelineTab(page, caseId)
+		const timeline = await openTimelineTab(page, caseId)
 
-		const before = await page.getByTestId('case-timeline-entry').count()
-		expect(before).toBeGreaterThan(1)
+		// The list fills after the tab mounts, so the count is polled.
+		await expect
+			.poll(() => timeline.getByTestId('cn-timeline-entry').count(), PAGE_LOAD)
+			.toBeGreaterThan(1)
 
-		await page.getByTestId('case-timeline-kind-filter').click()
-		await page.getByRole('option', { name: 'Ontvangstbevestiging' }).click()
+		// The kind filter is a row of chips, one per kind on the case.
+		await timeline.getByTestId('cn-timeline-chip-ontvangstbevestiging').click()
 
-		await expect(page.getByTestId('case-timeline-entry')).toHaveCount(1)
+		await expect(timeline.getByTestId('cn-timeline-entry')).toHaveCount(1)
 	})
 
 	test('a follow-up is closed from the tab', async ({ page, request }) => {
@@ -435,38 +441,45 @@ test.describe('REQ-TL-10 the case carries one timeline', () => {
 			fields: { sender: 'burger@example.org', subject: 'Vraag' },
 		})
 
-		await openTimelineTab(page, caseId)
+		const timeline = await openTimelineTab(page, caseId)
 
-		const open = page
-			.getByTestId('case-timeline-entry')
+		const open = timeline
+			.getByTestId('cn-timeline-entry')
 			.filter({ hasText: 'answer me' })
 			.first()
-		await expect(open.getByTestId('case-timeline-followup-open')).toBeVisible()
+		await expect(open.getByTestId('cn-timeline-followup-open')).toBeVisible()
 
-		await open.getByTestId(/^case-timeline-followup-/).click()
+		await open.getByRole('button', { name: 'Mark as answered' }).click()
 
 		await expect(
-			page
-				.getByTestId('case-timeline-entry')
+			timeline
+				.getByTestId('cn-timeline-entry')
 				.filter({ hasText: 'answer me' })
 				.first()
-				.getByTestId('case-timeline-followup-open'),
+				.getByTestId('cn-timeline-followup-open'),
 		).toHaveCount(0)
 	})
 })
 
 /**
- * Open a case's Timeline tab.
+ * Open a case's Timeline tab: the strip's History tab, the library
+ * `timeline` widget in manage mode (CnTimelineManage, `cn-timeline-*` ids).
  *
  * @param page The page.
  * @param id   The case uuid.
  *
- * @return Resolves once the tab has rendered.
+ * @return The timeline list, once the tab has rendered.
  */
-async function openTimelineTab(page: Page, id: string): Promise<void> {
+async function openTimelineTab(page: Page, id: string): Promise<Locator> {
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
-	await page.getByRole('tab', { name: 'Timeline' }).click()
-	await expect(page.getByTestId('case-timeline')).toBeVisible(PAGE_LOAD)
+	await openCaseTab(page, /^(History|Historie)\b/)
+	// The tab holds the timeline list and, in the case-note card, a
+	// composer-only instance of the same widget; the list is the one asserted.
+	const list = page.locator(
+		'[data-testid="cn-timeline-manage"]:not(.cn-timeline-manage--composer-only)',
+	)
+	await expect(list).toBeVisible(PAGE_LOAD)
+	return list
 }
 
 test.describe('REQ-TL-15 every status move records itself on the timeline', () => {
@@ -552,7 +565,7 @@ test.describe('REQ-TL-16 every term event records itself on the timeline', () =>
 		seededTerms.push(termId)
 
 		const paused = await request.post(
-			`${APP}/termijn/instances/${termId}/pauze`,
+			`${APP}/deadlines/instances/${termId}/pause`,
 			{
 				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 				data: {

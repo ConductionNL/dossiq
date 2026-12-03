@@ -1,0 +1,141 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "tenderQuestion"
+  },
+  "rows": [
+    {
+      "id": "97c28104-50da-569e-8043-bb2c42ce56ae",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Groenwerk Zuid B.V.",
+      "submittedAt": "{{datetime:-58 09:15}}",
+      "question": "Valt het onderhoud van de bomen langs de provinciale weg binnen de opdracht?",
+      "answer": "Nee. Alleen bomen in beheer van de gemeente vallen binnen de opdracht; de bijlage met beheerobjecten is leidend.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "cb4f2be3-6541-5277-ab25-c01a48de06cf",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Hoveniersbedrijf De Linde",
+      "submittedAt": "{{datetime:-58 11:15}}",
+      "question": "Mag het plan van aanpak langer zijn dan acht pagina's?",
+      "answer": "Nee. Pagina's na de achtste worden niet beoordeeld.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "0abd3b50-cfcd-5d58-9c95-73f50938e446",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Stadsgroen Coöperatie",
+      "submittedAt": "{{datetime:-58 13:15}}",
+      "question": "Hoe wordt social return gemeten?",
+      "answer": "Als percentage van de opdrachtwaarde dat wordt besteed aan mensen met een afstand tot de arbeidsmarkt, volgens de prestatieladder in bijlage D.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "f7892870-ab9a-5ab0-8a5d-2f6e30b35cf0",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Terra Buitenruimte",
+      "submittedAt": "{{datetime:-58 15:15}}",
+      "question": "Moeten elektrische machines vanaf de eerste dag worden ingezet?",
+      "answer": "Vanaf 1 januari 2028 voor handgereedschap; voor grotere machines geldt een ingroeipad dat u in uw duurzaamheidsplan beschrijft.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "50f53bf4-401c-582f-9706-4a74b0e54709",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Van Dijk Groenvoorziening",
+      "submittedAt": "{{datetime:-57 09:15}}",
+      "question": "Is onderaanneming toegestaan?",
+      "answer": "Ja, mits u de onderaannemer in de UEA noemt en die aan dezelfde uitsluitingsgronden voldoet.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "a635eef5-6551-5971-976e-9a475f1e60c9",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Groenwerk Zuid B.V.",
+      "submittedAt": "{{datetime:-57 11:15}}",
+      "question": "Hoe vaak moet het gras in parken worden gemaaid?",
+      "answer": "Volgens beeldkwaliteit B uit de CROW-systematiek; er is geen vast aantal maaibeurten.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "3d94b743-1fb1-5ff9-9e4a-d69d6a9a6f86",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Hoveniersbedrijf De Linde",
+      "submittedAt": "{{datetime:-57 13:15}}",
+      "question": "Worden de hoeveelheden in de prijsbijlage gegarandeerd?",
+      "answer": "Nee. De hoeveelheden zijn een raming; verrekening vindt plaats op basis van de eenheidsprijzen.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "542edfcd-9dd2-5eaf-b29c-fb7747285b83",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Stadsgroen Coöperatie",
+      "submittedAt": "{{datetime:-57 15:15}}",
+      "question": "Valt zwerfafval prikken in groenvakken binnen de opdracht?",
+      "answer": "Ja, in de groenvakken zelf. Prullenbakken legen valt erbuiten.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "39b177c8-8237-50b7-a190-8a9cf5075389",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Terra Buitenruimte",
+      "submittedAt": "{{datetime:-56 09:15}}",
+      "question": "Kan de ingangsdatum verschuiven als de gunning later valt?",
+      "answer": "De ingangsdatum is 1 januari 2027. Bij vertraging spreken opdrachtgever en opdrachtnemer een nieuwe datum af.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "22fb7d10-e9f6-50ab-a6bd-dc25318f8dbc",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Van Dijk Groenvoorziening",
+      "submittedAt": "{{datetime:-56 11:15}}",
+      "question": "Moet de inschrijver een eigen steunpunt in de gemeente hebben?",
+      "answer": "Nee. Wel moet een ploeg binnen twee uur na een melding ter plaatse kunnen zijn.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "dd7ffde9-0c69-5c48-892e-1b6ace2eb849",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Groenwerk Zuid B.V.",
+      "submittedAt": "{{datetime:-56 13:15}}",
+      "question": "Wordt de beoordeling van het plan van aanpak gedaan door een commissie?",
+      "answer": "Ja, door drie beoordelaars die eerst individueel scoren en daarna in een consensusoverleg.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    },
+    {
+      "id": "0c78c7e8-7300-59f1-899d-60f2de01c2b7",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "submittedBy": "Hoveniersbedrijf De Linde",
+      "submittedAt": "{{datetime:-56 15:15}}",
+      "question": "Wanneer verschijnt de nota van inlichtingen?",
+      "answer": "Op de datum die de planning noemt; alle vragen en antwoorden staan erin, geanonimiseerd.",
+      "publishedAt": "{{datetime:-48 10:00}}",
+      "noi": "Nota van inlichtingen 1",
+      "state": "published"
+    }
+  ]
+}

@@ -295,8 +295,11 @@ test.describe('Demo caseload surfaces', () => {
 		// to the other store".
 		await navToRoute(page, `/tasks/${engineTaskUuid}`)
 
+		// The page heading, not the first text match: the Nextcloud
+		// notifications menu carries a hidden "Assigned to you: <task>" entry
+		// for the same task, and `.first()` landed on it (30 Nov 2026).
 		await expect(
-			page.getByText(OPEN_TASK, { exact: false }).first(),
+			page.getByRole('heading', { name: OPEN_TASK }),
 			'the task detail page must show the seeded engine task',
 		).toBeVisible({ timeout: 20000 })
 	})

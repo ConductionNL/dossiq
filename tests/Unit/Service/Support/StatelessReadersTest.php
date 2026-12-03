@@ -1,0 +1,149 @@
+<?php
+
+/**
+ * The stateless readers are instances, so no caller reaches them statically
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Support;
+
+use OCA\Dossiq\Controller\Support\SignedIn;
+use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\Dossiq\Listener\Support\SerialisedObject;
+use OCA\Dossiq\Middleware\Support\ApiPathAliases;
+use OCA\Dossiq\Middleware\Support\StandardProtocolPaths;
+use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
+use OCA\Dossiq\Service\Email\AuthenticationResult;
+use OCA\Dossiq\Service\Email\Filters\FilterOutcome;
+use OCA\Dossiq\Service\Email\Filters\FilterVerdict;
+use OCA\Dossiq\Service\Email\InboundMessageRow;
+use OCA\Dossiq\Service\Email\MailAddress;
+use OCA\Dossiq\Service\Flow\FlowMigrationSummary;
+use OCA\Dossiq\Service\FrozenRecord\CanonicalValue;
+use OCA\Dossiq\Service\Kcc\RoutingRuleOrder;
+use OCA\Dossiq\Service\Pause\PauseReason;
+use OCA\Dossiq\Service\Queue\JsonPreference;
+use OCA\Dossiq\Service\Registrar\ConfiguredAdapter;
+use OCA\Dossiq\Service\Routing\RoutingNote;
+use OCA\Dossiq\Service\Support\FilledValue;
+use OCA\Dossiq\Service\Support\ReferencedUuid;
+use OCA\Dossiq\Service\Support\RowList;
+use OCA\Dossiq\Service\Support\StoredArray;
+use OCA\Dossiq\Service\TermKind;
+use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
+use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
+use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * @covers \OCA\Dossiq\Service\Support\StoredArray
+ * @covers \OCA\Dossiq\Service\Support\RowList
+ * @covers \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @covers \OCA\Dossiq\Service\Flow\FlowMigrationSummary
+ * @covers \OCA\Dossiq\Service\Kcc\RoutingRuleOrder
+ * @covers \OCA\Dossiq\Service\Routing\RoutingNote
+ * @covers \OCA\Dossiq\Listener\Support\SerialisedObject
+ * @covers \OCA\Dossiq\Controller\Support\SignedIn
+ * @covers \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @covers \OCA\Dossiq\Service\Support\FilledValue
+ * @covers \OCA\Dossiq\Service\Queue\JsonPreference
+ * @covers \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
+ * @covers \OCA\Dossiq\Service\Transitions\StatusPublicLabels
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+final class StatelessReadersTest extends TestCase {
+
+	/**
+	 * A stored value reads as its array: a JSON string decoded, an array kept, anything else empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAStoredValueReadsAsItsArray(): void {
+		$reader = new StoredArray();
+
+		$this->assertSame(expected: ['a' => 1], actual: $reader->from(value: '{"a":1}'));
+		$this->assertSame(expected: ['b' => 2], actual: $reader->from(value: ['b' => 2]));
+		$this->assertSame(expected: [], actual: $reader->from(value: 'not json'));
+		$this->assertSame(expected: [], actual: $reader->from(value: 7));
+	}//end testAStoredValueReadsAsItsArray()
+
+	/**
+	 * A stored list reads as its rows, re-indexed, with anything that is no row left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAStoredListReadsAsItsRows(): void {
+		$reader = new RowList();
+
+		$this->assertSame(expected: [['id' => 'a'], ['id' => 'b']], actual: $reader->from(value: '[{"id":"a"},"x",{"id":"b"}]'));
+		$this->assertSame(expected: [['id' => 'c']], actual: $reader->from(value: ['k' => ['id' => 'c'], 'l' => 3]));
+		$this->assertSame(expected: [], actual: $reader->from(value: null));
+	}//end testAStoredListReadsAsItsRows()
+
+	/**
+	 * No method of the stateless readers is static, so no caller reaches them statically.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testNoReaderMethodIsStatic(): void {
+		$classes = [
+			StoredArray::class,
+			RowList::class,
+			ReferencedUuid::class,
+			SchemaMembership::class,
+			FlowMigrationSummary::class,
+			RoutingRuleOrder::class,
+			RoutingNote::class,
+			SerialisedObject::class,
+			SignedIn::class,
+			StandardProtocolPaths::class,
+			FilledValue::class,
+			JsonPreference::class,
+			CanonicalValue::class,
+			StatusPublicLabels::class,
+			AuthenticationResult::class,
+			FilterOutcome::class,
+			FilterVerdict::class,
+			MailAddress::class,
+			InboundMessageRow::class,
+			PauseReason::class,
+			DisclosurePublicationSummary::class,
+			ApprovalGateDeclaration::class,
+			ApiPathAliases::class,
+			ConfiguredAdapter::class,
+			TermKind::class,
+			ZgwSearchScope::class,
+			ZgwSearchScopes::class,
+		];
+		foreach ($classes as $class) {
+			foreach ((new ReflectionClass(objectOrClass: $class))->getMethods() as $method) {
+				$this->assertFalse(condition: $method->isStatic(), message: $class.'::'.$method->getName().' is static');
+			}
+		}
+	}//end testNoReaderMethodIsStatic()
+}//end class

@@ -29,6 +29,8 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineInboxQuery;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Task\TaskAnswer;
 
 /**
  * Tests for {@see InspectionRunService}.
@@ -92,13 +94,14 @@ final class InspectionRunServiceTest extends TestCase {
 		$completed = $this->tasks->completed[0];
 		$this->assertSame('partly_conform', $completed['outcome']);
 		$this->assertSame('scheur in fundering', $completed['comment']);
-		$this->assertSame(['77'], $completed['evidence']);
-		$this->assertSame('nee', $completed['responses'][0]['value']);
+		$this->assertSame(expected: [['file' => '77']], actual: $completed['evidence'], message: 'evidence goes to OpenRegister as file references');
+		$this->assertSame(expected: 'nee', actual: $completed['responses']['q1']['value'], message: 'responses go to OpenRegister keyed by item');
 
 		$this->assertSame('partly_conform', $run['result']);
 		$this->assertSame(1, $run['failedItems']);
 		$this->assertSame('fail', $run['items'][0]['result']);
 		$this->assertSame('inspecteur-a', $run['inspector']);
+		$this->assertSame(expected: [['file' => '77']], actual: $run['photos']);
 	}//end testASubmittedRunIsOneCompletedTask()
 
 	/**
@@ -174,22 +177,123 @@ final class InspectionRunServiceTest extends TestCase {
 	}//end testACasesRunsAreItsInspectionTasks()
 
 	/**
+	 * Without the object service there is no template to fill, so the run is refused.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutTheObjectServiceIsRefused(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$settings->method('getConfigValue')->willReturn('7');
+		$settings->expects($this->never())->method('getOpenRegisterClass');
+		$service = new InspectionRunService($settings, $this->createMock(EngineInboxQuery::class));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister is not available');
+		$service->submit(caseId: 'case-1', templateId: 't-1', payload: [], actor: 'inspecteur-a');
+	}//end testARunWithoutTheObjectServiceIsRefused()
+
+	/**
+	 * Without a configured register there is no template to fill, so the run is refused.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutARegisterIsRefused(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getConfigValue')->willReturnMap([['register', '', '']]);
+		$service = new InspectionRunService($settings, $this->createMock(EngineInboxQuery::class));
+
+		try {
+			$service->submit(caseId: 'case-1', templateId: 't-1', payload: [], actor: 'inspecteur-a');
+			$this->fail('a run without a register must be refused');
+		} catch (RuntimeException $e) {
+			$this->assertSame('OpenRegister is not available', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->tasks->created);
+	}//end testARunWithoutARegisterIsRefused()
+
+	/**
+	 * A valid run without the task layer is refused and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutTheTaskLayerIsRefused(): void {
+		$service = new InspectionRunService($this->settings(templates: ['t-1' => self::template()], taskLayer: false), $this->createMock(EngineInboxQuery::class));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The OpenRegister task layer is not available');
+		$service->submit(caseId: 'case-1', templateId: 't-1', payload: ['items' => [['itemId' => 'q1', 'result' => 'pass']]], actor: 'inspecteur-a');
+	}//end testARunWithoutTheTaskLayerIsRefused()
+
+	/**
+	 * The template is read unscoped: the case's assignee need not be able to read templates.
+	 *
+	 * Live pass of inspection-checklists-onto-task 4.4: an inspector outside
+	 * every group, assigned to the case, was told "Unknown checklist template"
+	 * because the lookup ran under their rights.
+	 *
+	 * @return void
+	 */
+	public function testTheTemplateIsReadWithoutTheCallersRights(): void {
+		$settings = $this->settings(templates: [], folded: ['inspectieChecklist/old-3' => self::template()]);
+		$service = new InspectionRunService(settingsService: $settings, inbox: $this->createMock(originalClassName: EngineInboxQuery::class));
+
+		$service->templateFor(templateId: 'old-3');
+
+		$this->assertSame(
+			expected: [[false, false], [false, false]],
+			actual: $settings->getObjectService()->scopes,
+			message: 'the uuid find and the folded-template search both read unscoped'
+		);
+	}//end testTheTemplateIsReadWithoutTheCallersRights()
+
+	/**
+	 * A uuid lookup that throws falls through to the older-checklist lookup.
+	 *
+	 * @return void
+	 */
+	public function testAFailingUuidLookupFallsBackToTheFoldedTemplate(): void {
+		$service = new InspectionRunService(
+			$this->settings(templates: [], folded: ['inspectieChecklist/old-2' => self::template()], findThrows: true),
+			$this->createMock(EngineInboxQuery::class)
+		);
+
+		$run = $service->submit(caseId: 'case-1', templateId: 'old-2', payload: ['items' => [['itemId' => 'q1', 'result' => 'pass']]], actor: 'inspecteur-a');
+
+		$this->assertSame('t-1', $this->tasks->created[0]['data']['templateId']);
+		$this->assertSame(0, $run['failedItems']);
+		$this->assertSame('inspecteur-a', $run['inspector']);
+	}//end testAFailingUuidLookupFallsBackToTheFoldedTemplate()
+
+	/**
 	 * Settings over in-memory templates and the task layer.
 	 *
 	 * @param array<string, array<string, mixed>> $templates Templates by uuid.
-	 * @param array<string, array<string, mixed>> $folded    Templates by legacyRef.
+	 * @param array<string, array<string, mixed>> $folded     Templates by legacyRef.
+	 * @param bool                                $taskLayer  Whether the task layer is available.
+	 * @param bool                                $findThrows Whether a uuid lookup throws.
 	 *
 	 * @return SettingsService The stub.
 	 */
-	private function settings(array $templates, array $folded = []): SettingsService {
-		$objects = new class($templates, $folded) {
+	private function settings(array $templates, array $folded = [], bool $taskLayer = true, bool $findThrows = false): SettingsService {
+		$objects = new class($templates, $folded, $findThrows) {
 			/**
 			 * Hold the templates.
 			 *
 			 * @param array<string, array<string, mixed>> $templates By uuid.
-			 * @param array<string, array<string, mixed>> $folded    By legacyRef.
+			 * @param array<string, array<string, mixed>> $folded     By legacyRef.
+			 * @param bool                                $findThrows Whether find throws.
 			 */
-			public function __construct(private readonly array $templates, private readonly array $folded) {
+			/**
+			 * The rbac and multitenancy flags of every read, in order.
+			 *
+			 * @var array<int, array{0: bool, 1: bool}>
+			 */
+			public array $scopes = [];
+
+			public function __construct(private readonly array $templates, private readonly array $folded, private readonly bool $findThrows) {
 			}//end __construct()
 
 			/**
@@ -201,8 +305,14 @@ final class InspectionRunServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>|null The template.
 			 */
-			public function find(string $id, int|string $register, int|string $schema): ?array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				unset($register, $schema);
+				$this->scopes[] = [$_rbac, $_multitenancy];
+				if ($this->findThrows === true) {
+					throw new RuntimeException('not a template uuid: ' . $id);
+				}
 
 				return ($this->templates[$id] ?? null);
 			}
@@ -213,11 +323,14 @@ final class InspectionRunServiceTest extends TestCase {
 			 * @param string               $register The register.
 			 * @param string               $schema   The schema.
 			 * @param array<string, mixed> $filters  The filters.
+			 * @param bool                 $_rbac         Whether rights apply.
+			 * @param bool                 $_multitenancy Whether the organisation applies.
 			 *
 			 * @return array<int, array<string, mixed>> The hits.
 			 */
-			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				unset($register, $schema);
+				$this->scopes[] = [$_rbac, $_multitenancy];
 				$hit = ($this->folded[$filters['legacyRef'] ?? ''] ?? null);
 
 				return $hit === null ? [] : [$hit];
@@ -226,7 +339,7 @@ final class InspectionRunServiceTest extends TestCase {
 
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objects);
-		$settings->method('getOpenRegisterClass')->willReturn($this->tasks);
+		$settings->method('getOpenRegisterClass')->willReturn($taskLayer === true ? $this->tasks : null);
 		$settings->method('getConfigValue')->willReturnMap([['register', '', '7'], ['case_schema', '', '11']]);
 
 		return $settings;
@@ -291,17 +404,20 @@ final class InspectionRunServiceTest extends TestCase {
 			/**
 			 * Record a complete.
 			 *
-			 * @param string                                $uuid       The task.
-			 * @param string                                $outcome    The outcome.
-			 * @param string|null                           $resultText The result text.
-			 * @param string|null                           $comment    The comment.
-			 * @param string|null                           $actor      The actor.
-			 * @param array<int, array<string, mixed>>|null $responses  The answers.
-			 * @param array<int, string>|null               $evidence   The file ids.
+			 * The current OpenRegister completion verb: one TaskAnswer.
+			 *
+			 * @param string      $uuid   The task.
+			 * @param TaskAnswer  $answer The outcome, comment, responses and evidence.
+			 * @param string|null $actor  The actor.
 			 *
 			 * @return object The task.
 			 */
-			public function complete(string $uuid, string $outcome, ?string $resultText, ?string $comment, ?string $actor, ?array $responses = null, ?array $evidence = null): object {
+			public function completeWithAnswer(string $uuid, TaskAnswer $answer, ?string $actor): object {
+				$outcome = $answer->outcome;
+				$resultText = $answer->resultText;
+				$comment = $answer->comment;
+				$responses = $answer->payload->responses;
+				$evidence = $answer->payload->evidence;
 				$this->completed[] = compact('uuid', 'outcome', 'resultText', 'comment', 'actor', 'responses', 'evidence');
 				$row = ['uuid' => $uuid, 'objectUuid' => $this->created[0]['data']['objectUuid'], 'templateId' => $this->created[0]['data']['templateId'], 'state' => 'completed', 'completedBy' => $actor, 'completedAt' => '2026-10-10T12:00:00+00:00', 'outcome' => $outcome, 'comment' => $comment, 'responses' => $responses, 'evidence' => $evidence];
 

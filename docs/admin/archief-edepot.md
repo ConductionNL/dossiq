@@ -87,7 +87,7 @@ voeg je toe onder `tmloDefaults` op het schema.
 ## 3. Bezwaar/beroep → legal hold
 
 Zolang een Awb-procedure loopt mag een zaak niet worden overgebracht of
-vernietigd. Dossiq regelt dit via `BezwaarLegalHoldListener`:
+vernietigd. Dossiq regelt dit via `ObjectionLegalHoldListener`:
 
 - **Bezwaar geregistreerd** (`objection` aangemaakt) → dossiq plaatst een
   OpenRegister *legal hold* op de zaak. OR's retention-evaluator en

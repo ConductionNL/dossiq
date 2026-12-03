@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -121,9 +122,9 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 	 */
 	private function handler(): BrcDocumentLinkHandler {
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
-		$rules->method('validate')->willReturnCallback(
+		$rules->method('validate')->willReturnCallback(ZgwWriteCheckArguments::spread(callback:
 			fn (...$arguments): array => ($this->ruleResult ?? ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $arguments[3]])
-		);
+		));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
@@ -203,7 +204,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateStoresMirrorsAndAnnounces(): void {
-		$this->body = ['decision' => 'b-url', 'informatieobject' => 'io-url'];
+		$this->body = ['besluit' => 'b-url', 'informatieobject' => 'io-url'];
 		$this->store->saved = ['id' => self::BIO];
 
 		$response = $this->handler()->create(request: $this->request);
@@ -216,13 +217,34 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 	}//end testACreateStoresMirrorsAndAnnounces()
 
 	/**
+	 * A create stores and mirrors the body the business rules enriched, not the
+	 * raw request, and announces the record under its `@self` id when the stored
+	 * row has no top-level id.
+	 *
+	 * @return void
+	 */
+	public function testACreateUsesTheEnrichedBodyAndTheSelfId(): void {
+		$this->body = ['besluit' => 'raw'];
+		$enriched = ['besluit' => 'b-enriched', 'informatieobject' => 'io-enriched'];
+		$this->ruleResult = ['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => $enriched];
+		$this->store->saved = ['@self' => ['id' => self::BIO]];
+
+		$response = $this->handler()->create(request: $this->request);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame([['7', '71', ['in' => $enriched]]], $this->store->callsOf('saveObject'));
+		$this->assertSame([['createOioInDrc', 'b-enriched', 'io-enriched']], $this->synced);
+		$this->assertSame([['besluitinformatieobjecten', self::BASE . 'besluitinformatieobjecten/' . self::BIO, 'create']], $this->notifications);
+	}//end testACreateUsesTheEnrichedBodyAndTheSelfId()
+
+	/**
 	 * A create asks for no mirror without both URLs, stores nothing when the rules refuse, and
 	 * answers 400 with the cause when the store fails.
 	 *
 	 * @return void
 	 */
 	public function testACreateThatIsIncompleteRefusedOrFailing(): void {
-		$this->body = ['decision' => 'b-url'];
+		$this->body = ['besluit' => 'b-url'];
 		$this->assertSame(201, $this->handler()->create(request: $this->request)->getStatus());
 		$this->assertSame([], $this->synced);
 

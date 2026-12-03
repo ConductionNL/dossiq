@@ -19,7 +19,7 @@
   they mark documents as, and how many documents each decided; the server
   applies them and never touches a document a reviewer marked.
 
-  @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+  @spec openspec/specs/document-review/spec.md
 -->
 <template>
 	<div class="document-review" data-testid="document-review">
@@ -195,7 +195,7 @@
 							})
 						}}</strong>
 						<span
-							class="document-review__pill"
+							class="document-review__pill cn-status-badge cn-status-badge--default"
 							data-testid="document-review-sample-state"
 							>{{ sampleState(sample) }}</span
 						>
@@ -304,7 +304,7 @@
 								>{{ conditionLine(triageRule.conditions) }}</span
 							>
 						</span>
-						<span class="document-review__pill">{{
+						<span class="document-review__pill cn-status-badge cn-status-badge--default">{{
 							triageRule.effect === 'in-scope'
 								? t('dossiq', 'Relevant')
 								: t('dossiq', 'Not relevant')
@@ -345,6 +345,15 @@
 								})
 							">
 							<NcActionButton
+								data-testid="document-review-rule-documents-toggle"
+								@click="toggleRuleDocuments(triageRule)">
+								{{
+									openRule === triageRule.name
+										? t('dossiq', 'Hide its documents')
+										: t('dossiq', 'Show its documents')
+								}}
+							</NcActionButton>
+							<NcActionButton
 								data-testid="document-review-rule-edit"
 								@click="editRule(triageRule)">
 								{{ t('dossiq', 'Change') }}
@@ -364,6 +373,40 @@
 								{{ t('dossiq', 'Delete') }}
 							</NcActionButton>
 						</NcActions>
+						<div
+							v-if="openRule === triageRule.name"
+							class="document-review__rule-documents"
+							data-testid="document-review-rule-documents">
+							<p v-if="ruleDocumentsError" role="alert" class="document-review__refusal">
+								{{ ruleDocumentsError }}
+							</p>
+							<p v-else-if="ruleDocumentsLoading" role="status">
+								{{ t('dossiq', 'Loading…') }}
+							</p>
+							<p v-else-if="ruleDocuments.length === 0" class="document-review__meta">
+								{{ t('dossiq', 'The rule holds no document now: a reviewer marked every one it decided.') }}
+							</p>
+							<ul v-else>
+								<li v-for="ref in ruleDocuments" :key="ref" :data-document="ref">
+									<NcButton
+										variant="tertiary"
+										:data-testid="'document-review-rule-document-' + ref"
+										@click="openDocument(ref, triageRule.name)">
+										{{ titles[ref] || ref }}
+									</NcButton>
+								</li>
+							</ul>
+							<p
+								v-if="ruleDocumentsTotal > ruleDocuments.length"
+								class="document-review__meta">
+								{{
+									t('dossiq', 'The first {shown} of {total} are listed.', {
+										shown: ruleDocuments.length,
+										total: ruleDocumentsTotal,
+									})
+								}}
+							</p>
+						</div>
 					</li>
 				</ol>
 				<p
@@ -445,8 +488,14 @@
 					<li
 						v-for="ref in outstanding"
 						:key="ref"
+						:data-document="ref"
 						data-testid="document-review-open-document">
-						<span>{{ ref }}</span>
+						<NcButton
+							variant="tertiary"
+							:data-testid="'document-review-read-' + ref"
+							@click="openDocument(ref)">
+							{{ titles[ref] || ref }}
+						</NcButton>
 						<span v-if="unseen[ref]" class="document-review__meta">
 							{{
 								t('dossiq', 'Pages still to see: {pages}', {
@@ -471,6 +520,14 @@
 			:rule="editingRule"
 			@close="showRuleDialog = false"
 			@saved="onChanged" />
+		<ReviewDocumentDialog
+			v-if="reading"
+			:caseId="objectId"
+			:documentRef="reading.ref"
+			:title="titles[reading.ref] || ''"
+			:ruleName="reading.rule"
+			@close="reading = null"
+			@marked="onMarked" />
 		<ReviewBatchDialog
 			v-if="showBatchDialog"
 			:caseId="objectId"
@@ -492,7 +549,11 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import RecallSampleDialog from '../../dialogs/RecallSampleDialog.vue'
 import ReviewBatchDialog from '../../dialogs/ReviewBatchDialog.vue'
+import ReviewDocumentDialog from '../../dialogs/ReviewDocumentDialog.vue'
 import TriageRuleDialog from '../../dialogs/TriageRuleDialog.vue'
+import { caseTab } from '../../mixins/caseTab.js'
+import { loadOnMount } from '../../mixins/loadOnMount.js'
+import { documentTitles, ruleDocuments } from '../../services/reviewDocuments.js'
 
 /**
  * A share as a percentage with one decimal, Dutch style.
@@ -503,6 +564,69 @@ import TriageRuleDialog from '../../dialogs/TriageRuleDialog.vue'
 function percent(value) {
 	return (Math.round(Number(value) * 1000) / 10).toLocaleString('nl-NL')
 }
+
+/**
+ * A count the summary may leave out, as a number.
+ *
+ * @param {number|null|undefined} value The count.
+ * @return {number} The count, or 0.
+ */
+function countOf(value) {
+	return value ?? 0
+}
+
+/**
+ * The list in a list answer, or none when the answer carries no list.
+ *
+ * @param {object} response The axios response.
+ * @return {Array<object>} The results.
+ */
+function resultsOf(response) {
+	return Array.isArray(response.data?.results) ? response.data.results : []
+}
+
+/**
+ * Why the review could not be read: the server's message, or a plain sentence.
+ *
+ * @param {object} error The failure.
+ * @return {string} The sentence to show.
+ */
+function loadFailure(error) {
+	return error?.response?.data?.message
+		|| t('dossiq', 'The document review could not be read.')
+}
+
+/**
+ * The four tiles of the board, each reading its count from the summary.
+ *
+ * @type {Array<object>}
+ */
+const REVIEW_TILES = [
+	{
+		key: 'in-scope',
+		label: () => t('dossiq', 'Relevant'),
+		value: (summary) => countOf(summary?.relevance?.inScope),
+		note: (summary) => t('dossiq', '{count} with a verdict', { count: countOf(summary?.verdicts?.total) }),
+	},
+	{
+		key: 'out-of-scope',
+		label: () => t('dossiq', 'Not relevant'),
+		value: (summary) => countOf(summary?.relevance?.outOfScope),
+		note: () => t('dossiq', 'no verdict needed'),
+	},
+	{
+		key: 'unmarked',
+		label: () => t('dossiq', 'Not marked yet'),
+		value: (summary) => countOf(summary?.relevance?.unmarked),
+		note: () => t('dossiq', 'waiting for a rule or a reviewer'),
+	},
+	{
+		key: 'outstanding',
+		label: () => t('dossiq', 'Still to assess'),
+		value: (summary) => countOf(summary?.outstanding?.count),
+		note: () => t('dossiq', 'relevant without a verdict, and unmarked'),
+	},
+]
 
 export default {
 	name: 'DocumentReviewPanel',
@@ -516,18 +640,11 @@ export default {
 		NcLoadingIcon,
 		RecallSampleDialog,
 		ReviewBatchDialog,
+		ReviewDocumentDialog,
 		TriageRuleDialog,
 	},
 
-	props: {
-		/**
-		 * The case uuid, bound by CnDetailWidgetHost.
-		 */
-		objectId: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [caseTab, loadOnMount],
 
 	data() {
 		return {
@@ -547,6 +664,13 @@ export default {
 			applied: null,
 			showRuleDialog: false,
 			editingRule: null,
+			titles: {},
+			reading: null,
+			openRule: '',
+			ruleDocuments: [],
+			ruleDocumentsTotal: 0,
+			ruleDocumentsLoading: false,
+			ruleDocumentsError: '',
 		}
 	},
 
@@ -556,7 +680,7 @@ export default {
 		 *
 		 * @return {boolean} True when on.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md#requirement-the-woo-verzoek-case-type-enables-document-review-req-wrt-w01
+		 * @spec openspec/specs/woo-review-triage/spec.md#requirement-the-woo-verzoek-case-type-enables-document-review-req-wrt-w01
 		 */
 		enabled() {
 			return this.summary?.enabled === true
@@ -567,38 +691,15 @@ export default {
 		 *
 		 * @return {Array<object>} The tiles.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 		 */
 		tiles() {
-			const relevance = this.summary?.relevance ?? {}
-			const verdicts = this.summary?.verdicts?.total ?? 0
-			const open = this.summary?.outstanding?.count ?? 0
-			return [
-				{
-					key: 'in-scope',
-					label: t('dossiq', 'Relevant'),
-					value: relevance.inScope ?? 0,
-					note: t('dossiq', '{count} with a verdict', { count: verdicts }),
-				},
-				{
-					key: 'out-of-scope',
-					label: t('dossiq', 'Not relevant'),
-					value: relevance.outOfScope ?? 0,
-					note: t('dossiq', 'no verdict needed'),
-				},
-				{
-					key: 'unmarked',
-					label: t('dossiq', 'Not marked yet'),
-					value: relevance.unmarked ?? 0,
-					note: t('dossiq', 'waiting for a rule or a reviewer'),
-				},
-				{
-					key: 'outstanding',
-					label: t('dossiq', 'Still to assess'),
-					value: open,
-					note: t('dossiq', 'relevant without a verdict, and unmarked'),
-				},
-			]
+			return REVIEW_TILES.map((tile) => ({
+				key: tile.key,
+				label: tile.label(),
+				value: tile.value(this.summary),
+				note: tile.note(this.summary),
+			}))
 		},
 
 		/**
@@ -702,10 +803,6 @@ export default {
 		objectId: 'load',
 	},
 
-	async mounted() {
-		await this.load()
-	},
-
 	methods: {
 		t,
 		n,
@@ -727,7 +824,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+		 * @spec openspec/specs/document-review/spec.md
 		 */
 		async load() {
 			if (!this.objectId) {
@@ -737,34 +834,140 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const { data } = await axios.get(this.url('/summary'))
-				this.summary = data ?? null
-				if (this.enabled) {
-					const [batches, recall, rules] = await Promise.all([
-						axios.get(this.url('/batches')),
-						axios.get(this.url('/recall')),
-						axios.get(this.url('/triage/rules')),
-					])
-					this.batches = Array.isArray(batches.data?.results)
-						? batches.data.results
-						: []
-					this.rules = Array.isArray(rules.data?.results)
-						? rules.data.results
-						: []
-					this.rule = recall.data?.rule ?? null
-					this.reviewStarted = recall.data?.reviewStarted === true
-					this.samples = Array.isArray(recall.data?.samples)
-						? recall.data.samples
-						: []
-				}
+				await this.readSummary()
 			} catch (e) {
 				// Fails closed: an unreadable review and an empty one look the same, and only one is safe to decide on.
-				this.error =
-					e?.response?.data?.message
-					|| t('dossiq', 'The document review could not be read.')
+				this.error = loadFailure(e)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Read the summary, and when review is on, the rest of the review.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async readSummary() {
+			const { data } = await axios.get(this.url('/summary'))
+			this.summary = data ?? null
+			if (this.enabled) {
+				await this.loadReview()
+			}
+		},
+
+		/**
+		 * Read the batches, the recall and the rules of a case that reviews its documents.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async loadReview() {
+			const [batches, recall, rules] = await Promise.all([
+				axios.get(this.url('/batches')),
+				axios.get(this.url('/recall')),
+				axios.get(this.url('/triage/rules')),
+			])
+			this.batches = resultsOf(batches)
+			this.rules = resultsOf(rules)
+			this.keepRecall(recall.data)
+			await this.readTitles(this.outstanding)
+		},
+
+		/**
+		 * Learn the titles of documents the panel lists; a list without them still shows their references.
+		 *
+		 * @param {Array<string>} refs The documents.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 */
+		async readTitles(refs) {
+			const unknown = refs.filter((ref) => !(ref in this.titles))
+			if (unknown.length === 0) {
+				return
+			}
+			try {
+				this.titles = { ...this.titles, ...(await documentTitles(unknown)) }
+			} catch {
+				// Titles are a courtesy: the references stand in.
+			}
+		},
+
+		/**
+		 * Open one document to read and mark it.
+		 *
+		 * @param {string} ref  The document.
+		 * @param {string} [rule] The rule that marked it, when it is listed under one.
+		 * @return {void}
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 */
+		openDocument(ref, rule = '') {
+			this.reading = { ref, rule }
+		},
+
+		/**
+		 * A reviewer marked the document: read the review again, and the rule's list if it is open.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 */
+		async onMarked() {
+			this.reading = null
+			await this.load()
+			if (this.openRule !== '') {
+				await this.readRuleDocuments(this.openRule)
+			}
+		},
+
+		/**
+		 * Show or hide the documents a rule decided.
+		 *
+		 * @param {{name: string}} triageRule The rule.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 */
+		async toggleRuleDocuments(triageRule) {
+			if (this.openRule === triageRule.name) {
+				this.openRule = ''
+				return
+			}
+			this.openRule = triageRule.name
+			await this.readRuleDocuments(triageRule.name)
+		},
+
+		/**
+		 * Read the documents a rule still holds, with their titles.
+		 *
+		 * @param {string} name The rule's name.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 */
+		async readRuleDocuments(name) {
+			this.ruleDocumentsLoading = true
+			this.ruleDocumentsError = ''
+			try {
+				const { refs, total } = await ruleDocuments(this.objectId, name)
+				this.ruleDocuments = refs
+				this.ruleDocumentsTotal = total
+				await this.readTitles(refs)
+			} catch {
+				this.ruleDocuments = []
+				this.ruleDocumentsTotal = 0
+				this.ruleDocumentsError = t('dossiq', 'The documents of this rule could not be read.')
+			} finally {
+				this.ruleDocumentsLoading = false
+			}
+		},
+
+		/**
+		 * Keep the stopping rule, whether review started, and the samples.
+		 *
+		 * @param {object|undefined} recall The recall answer.
+		 * @return {void}
+		 */
+		keepRecall(recall) {
+			this.rule = recall?.rule ?? null
+			this.reviewStarted = recall?.reviewStarted === true
+			this.samples = Array.isArray(recall?.samples) ? recall.samples : []
 		},
 
 		/**
@@ -772,7 +975,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 		 */
 		async declareRule() {
 			this.saving = true
@@ -819,7 +1022,7 @@ export default {
 		 * @param {boolean} inScope Relevant after all.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 		 */
 		async judge(sample, ref, inScope) {
 			this.saving = true
@@ -875,7 +1078,7 @@ export default {
 		 * @param {object} conditions The conditions.
 		 * @return {string} The sentence.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		conditionLine(conditions) {
 			const words = {
@@ -937,7 +1140,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async applyRules() {
 			this.saving = true
@@ -964,7 +1167,7 @@ export default {
 		 * @param {object} rule The rule.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async toggleRule(rule) {
 			await this.changeRule(() =>
@@ -980,7 +1183,7 @@ export default {
 		 * @param {object} rule The rule.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async deleteRule(rule) {
 			await this.changeRule(() =>
@@ -1036,13 +1239,13 @@ export default {
 		 * @param {object} sample The sample.
 		 * @return {string} The state.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+		 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 		 */
 		sampleState(sample) {
 			if (sample.recallLowerBound === undefined) {
 				return t('dossiq', '{judged} of {total} judged', {
-					judged: sample.progress?.judged ?? 0,
-					total: sample.progress?.total ?? 0,
+					judged: countOf(sample.progress?.judged),
+					total: countOf(sample.progress?.total),
 				})
 			}
 			if (sample.stoppingRuleMetAt) {
@@ -1059,7 +1262,7 @@ export default {
 		 * @param {object} sample The sample.
 		 * @return {string} The line.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 		 */
 		sampleLine(sample) {
 			if (sample.recallLowerBound === undefined) {
@@ -1090,7 +1293,7 @@ export default {
 		 * @param {object} sample The sample.
 		 * @return {string} The line.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 		 */
 		sampleMeta(sample) {
 			return t(
@@ -1187,10 +1390,7 @@ export default {
 
 .document-review__pill {
 	align-self: flex-start;
-	padding: 0 calc(var(--default-grid-baseline) * 2);
-	border-radius: var(--border-radius-pill);
 	background: var(--color-background-dark);
-	font-weight: 600;
 }
 
 .document-review__buttons {
@@ -1217,6 +1417,23 @@ export default {
 
 .document-review__rules li + li {
 	border-top: 1px solid var(--color-border);
+}
+
+/* A rule's documents open under its row, across the whole row. */
+.document-review__rule-documents {
+	grid-column: 1 / -1;
+}
+
+.document-review__rule-documents ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.document-review__rules .document-review__rule-documents li {
+	display: block;
+	padding: 0;
+	border-top: none;
 }
 
 .document-review__rule--off {

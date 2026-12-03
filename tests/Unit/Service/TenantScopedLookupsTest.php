@@ -50,6 +50,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The named-argument-free `findAll()` signature the lookups call.
@@ -79,11 +80,12 @@ interface TenantLookupObjectServiceStub {
 	 *
 	 * @return array<string, mixed> The saved object.
 	 */
-	public function saveObject(array $object, string $register, string $schema, ?string $uuid = null): array;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
 /**
  * @covers \OCA\Dossiq\Service\TenantAuthenticationService
+ * @uses \OCA\Dossiq\Service\Tenant\MandateMatrix
  * @covers \OCA\Dossiq\Service\TenantQuotaService
  *
  * @uses \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
@@ -95,6 +97,13 @@ class TenantScopedLookupsTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $queries = [];
+
+	/**
+	 * The RBAC and organisation-filter flags of every `findAll()` call, in order.
+	 *
+	 * @var array<int, array{rbac: bool, multitenancy: bool}>
+	 */
+	private array $access = [];
 
 	/**
 	 * Every `saveObject()` call, in order.
@@ -130,15 +139,19 @@ class TenantScopedLookupsTest extends TestCase {
 	private function openRegisterAnswering(array $rows, array $rowsBySchema = []): array {
 		$objectService = $this->createMock(TenantLookupObjectServiceStub::class);
 		$objectService->method('findAll')->willReturnCallback(
-			function (array $config) use ($rows, $rowsBySchema): array {
+			function (array $config, bool $_rbac = true, bool $_multitenancy = true) use ($rows, $rowsBySchema): array {
 				$this->queries[] = $config;
+				$this->access[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				$schema = (string)($config['filters']['schema'] ?? '');
 
 				return ($rowsBySchema[$schema] ?? $rows);
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, string $register, string $schema, ?string $uuid = null): array {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saves[] = ['object' => $object, 'schema' => $schema, 'uuid' => $uuid];
 
 				return $object;
@@ -196,13 +209,17 @@ class TenantScopedLookupsTest extends TestCase {
 					return null;
 				}
 
-				if ($quotaType === 'storage_gb') {
+				if ($quotaType === 'storage_mb') {
 					$bytes = $organisation->getStorageQuota();
 					if ($bytes === null) {
 						return null;
 					}
 
-					return intdiv((int)$bytes, 1073741824);
+					return intdiv((int)$bytes, 1048576);
+				}
+
+				if ($quotaType === 'active_users') {
+					return $organisation->getUserQuota();
 				}
 
 				$requests = $organisation->getRequestQuota();
@@ -299,6 +316,40 @@ class TenantScopedLookupsTest extends TestCase {
 		$this->assertSame('tenant-a', $filters['tenantRef']);
 		$this->assertSame('cases_per_month', $filters['quotaType']);
 	}
+
+	/**
+	 * A member's own membership, role and mandate rows are system reads; the quota keeps RBAC.
+	 *
+	 * A tenantUser, tenantMandate or tenantQuota row carries the organisation
+	 * of whoever wrote it, usually an administrator in the default
+	 * organisation, while the member works with the tenant organisation
+	 * active, so every tenant lookup reads past the organisation filter.
+	 * The tenantUser and tenantMandate rows also carry no authorization block
+	 * naming the member, so under RBAC a handler could not read the rows about
+	 * themself and no tenant ever bound (dossiq#7269): those lookups read
+	 * past RBAC too, filtered on the tenant and the signed-in uid (decided
+	 * 29 Nov 2026, option a). `tenantRef` decides which tenant a row is about.
+	 *
+	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTenantLookupsReadTheMembersOwnRowsAsTheSystem(): void {
+		$this->authAnswering(rows: [])->listTenantsForUser(userId: 'alice');
+		$this->authAnswering(rows: [])->resolveUserRole(tenantId: 'tenant-a', userId: 'alice');
+		$this->authAnswering(rows: [])->loadActiveMatrix(tenantId: 'tenant-a');
+		$this->quotaAnswering(rows: [])->getQuota(tenantId: 'tenant-a', quotaType: 'cases_per_month');
+
+		$this->assertCount(expectedCount: 4, haystack: $this->access);
+		[$membership, $role, $mandate, $quota] = $this->access;
+		foreach (['membership' => $membership, 'role' => $role, 'mandate' => $mandate] as $lookup => $flags) {
+			$this->assertFalse(condition: $flags['rbac'], message: "the $lookup lookup is a system read");
+			$this->assertFalse(condition: $flags['multitenancy'], message: "the $lookup lookup reads past the organisation filter");
+		}
+
+		$this->assertTrue(condition: $quota['rbac'], message: 'the quota lookup keeps RBAC');
+		$this->assertFalse(condition: $quota['multitenancy'], message: 'the quota lookup reads past the organisation filter');
+	}//end testTheTenantLookupsReadTheMembersOwnRowsAsTheSystem()
 
 	/**
 	 * No membership means no membership, whatever tenant is asked about.
@@ -560,36 +611,61 @@ class TenantScopedLookupsTest extends TestCase {
 	/**
 	 * The storage limit is converted, not compared across units.
 	 *
-	 * `storage_gb` counts gigabytes and `storageQuota` stores bytes. Read
-	 * straight through, a 10 GB limit would read as 10737418240 and a tenant
-	 * would have roughly a billion times the headroom it was given.
+	 * `storage_mb` counts megabytes and `storageQuota` stores bytes. Read
+	 * straight through, a 10 MB limit would read as 10485760 and a tenant
+	 * would have roughly a million times the headroom it was given.
 	 *
 	 * @return void
 	 */
-	public function testTheStorageLimitIsReadBackInGigabytesNotBytes(): void {
+	public function testTheStorageLimitIsReadBackInMegabytesNotBytes(): void {
 		$organisation = new Organisation();
 		$organisation->setUuid('tenant-a');
-		$organisation->setStorageQuota((10 * 1073741824));
+		$organisation->setStorageQuota((10 * 1048576));
 
 		$row = $this->entity(
-			object: ['tenantRef' => 'tenant-a', 'quotaType' => 'storage_gb', 'currentUsage' => 0],
+			object: ['tenantRef' => 'tenant-a', 'quotaType' => 'storage_mb', 'currentUsage' => 0],
 			uuid: 'quota-2',
 		);
 
 		$quota = $this->quotaAnswering(rows: [$row], organisation: $organisation)
-			->getQuota(tenantId: 'tenant-a', quotaType: 'storage_gb');
+			->getQuota(tenantId: 'tenant-a', quotaType: 'storage_mb');
 
 		$this->assertNotNull($quota);
 		$this->assertSame(10, $quota['limit']);
 	}
 
 	/**
-	 * The two types with no column keep their own limit on the row.
+	 * The user limit is the Organisation's userQuota, whatever an old row says.
 	 *
-	 * `cases_per_month` and `active_users` have no Organisation column, so
-	 * decision 2b leaves them exactly as they are. An overlay that reached
-	 * them would blank a limit nothing else carries, and `decide()` reads a
-	 * null limit as unlimited, so the quota would fail OPEN.
+	 * The organisation page's quota card reads `userQuota`; a refusal reading
+	 * a different number off the row would name a limit the card does not show.
+	 *
+	 * @return void
+	 */
+	public function testTheUserLimitIsTheOrganisationUserQuota(): void {
+		$organisation = new Organisation();
+		$organisation->setUuid('tenant-a');
+		$organisation->setUserQuota(50);
+
+		$row = $this->entity(
+			object: ['tenantRef' => 'tenant-a', 'quotaType' => 'active_users', 'limit' => 5, 'currentUsage' => 3],
+			uuid: 'quota-4',
+		);
+
+		$quota = $this->quotaAnswering(rows: [$row], organisation: $organisation)
+			->getQuota(tenantId: 'tenant-a', quotaType: 'active_users');
+
+		$this->assertNotNull($quota);
+		$this->assertSame(50, $quota['limit']);
+	}
+
+	/**
+	 * The monthly count keeps its own limit on the row.
+	 *
+	 * `cases_per_month` has no Organisation column, so it stays exactly as it
+	 * is. An overlay that reached it would blank a limit nothing else carries,
+	 * and `decide()` reads a null limit as unlimited, so the quota would fail
+	 * OPEN.
 	 *
 	 * @return void
 	 */

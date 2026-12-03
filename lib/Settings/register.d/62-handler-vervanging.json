@@ -11,9 +11,24 @@
       "substitution": {
         "slug": "substitution",
         "icon": "AccountSwitchOutline",
-        "version": "1.0.1",
+        "version": "1.0.3",
         "searchable": false,
         "title": "Substitution",
+        "authorization": {
+          "create": ["dossiq-medewerkers", "dossiq-background-service"],
+          "read": [
+            {"group": "authenticated", "match": {"absentee": "$userId"}},
+            {"group": "authenticated", "match": {"substitute": "$userId"}},
+            {"group": "authenticated", "match": {"createdBy": "$userId"}},
+            "dossiq-background-service"
+          ],
+          "update": [
+            {"group": "authenticated", "match": {"absentee": "$userId"}},
+            {"group": "authenticated", "match": {"substitute": "$userId"}},
+            {"group": "authenticated", "match": {"createdBy": "$userId"}},
+            "dossiq-background-service"
+          ]
+        },
         "description": "Vervanging/waarneming registration: who covers an absent handler's workload, when, and for what scope. Domain data on top of OpenRegister RBAC; grants no permissions of its own (handler-vervanging-waarneming spec).",
         "type": "object",
         "required": ["absentee", "substitute", "startDate", "endDate", "scope", "reason", "status"],
@@ -40,6 +55,19 @@
             "subject": {
               "nl": "Je bent geregistreerd als waarnemer voor {{absentee}}",
               "en": "You have been registered as waarnemer for {{absentee}}"
+            }
+          },
+          "substitutionRegisteredForAbsentee": {
+            "_note": "A coordinator who registers a waarnemer for an absent handler tells both (handler-vervanging-waarneming, 'Coordinator registers a substitution on behalf of an absent handler'). The rule above reaches the substitute; this one reaches the absentee, and RegisteredOnBehalfRecipients names them only when createdBy is someone else, so a handler registering their own cover is not told what they just did.",
+            "trigger": {"type": "created"},
+            "enabled": true,
+            "channels": ["nc-notification"],
+            "recipients": [
+              {"kind": "expression", "resolver": "OCA\\Dossiq\\Service\\Substitution\\RegisteredOnBehalfRecipients"}
+            ],
+            "subject": {
+              "nl": "{{substitute}} neemt je werk waar van {{startDate}} tot en met {{endDate}}",
+              "en": "{{substitute}} stands in for you from {{startDate}} to {{endDate}}"
             }
           }
         }
