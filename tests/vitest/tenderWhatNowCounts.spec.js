@@ -6,7 +6,7 @@
  * voor de sluiting op 13 okt" and "2 van de 3 beoordelaars hebben hun scores
  * ingevuld". The counts are not fields of the tender: the evaluation and
  * submission stages read them from the evaluation matrix (`received`,
- * `closesAt`, `evaluators`, `expectedEvaluators`, `awaitingEvaluators`),
+ * `closesOn`, `evaluators`, `expectedEvaluators`, `awaitingEvaluators`),
  * which the case page puts under `@source` (nextcloud-vue
  * next-step-checklist-tokens). Each item ends on the plain text, which shows
  * while the matrix reads or when it cannot be read.
@@ -31,7 +31,7 @@ describe('the tender What now? counts', () => {
 	it('names the bids received and the closing day, ticking once a bid is in', () => {
 		for (const stage of ['inschrijving', 'beoordeling']) {
 			const item = stages[stage].checklist[0]
-			expect(item.label[0]).toBe('{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesAt|date}')
+			expect(item.label[0]).toBe('{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesOn|date}')
 			expect(item.label.at(-1)).toBe('De inschrijvingen zijn ontvangen voor de sluiting')
 			expect(item.doneWhen).toEqual({ field: '@source.received', op: 'gt', value: 0 })
 		}

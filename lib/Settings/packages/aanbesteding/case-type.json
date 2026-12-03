@@ -117,7 +117,7 @@
             "checklist": [
               {
                 "label": [
-                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesAt|date}",
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesOn|date}",
                   "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting",
                   "De inschrijvingen zijn ontvangen voor de sluiting"
                 ],
@@ -141,7 +141,7 @@
             "checklist": [
               {
                 "label": [
-                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesAt|date}",
+                  "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting op {@source.closesOn|date}",
                   "{@source.received|plural:inschrijving:inschrijvingen} ontvangen voor de sluiting",
                   "De inschrijvingen zijn ontvangen voor de sluiting"
                 ],

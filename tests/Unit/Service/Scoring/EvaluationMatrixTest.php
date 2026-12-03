@@ -198,6 +198,7 @@ class EvaluationMatrixTest extends TestCase {
 		$this->assertSame(5, $matrix['received']);
 		$this->assertSame(1, $matrix['late']);
 		$this->assertSame('2026-10-13', $matrix['closesAt']);
+		$this->assertSame('2026-10-13', $matrix['closesOn']);
 		$this->assertCount(5, $matrix['rows']);
 	}//end testTheMatrixCountsTheBidsReceivedBeforeTheClosingDay()
 
@@ -207,6 +208,27 @@ class EvaluationMatrixTest extends TestCase {
 	 * @return void
 	 */
 	public function testATenderWithoutAClosingDayAnswersNone(): void {
-		$this->assertNull($this->matrix(evaluations: [])['closesAt']);
+		$matrix = $this->matrix(evaluations: []);
+		$this->assertNull($matrix['closesAt']);
+		$this->assertNull($matrix['closesOn']);
 	}//end testATenderWithoutAClosingDayAnswersNone()
+
+	/**
+	 * The board tender holds its closing day as text ("13 okt 2026, 12:00");
+	 * the matrix reads the day out of it, and out of a date-time.
+	 *
+	 * @return void
+	 */
+	public function testTheClosingDayIsReadFromDutchTextAndFromADateTime(): void {
+		$read = fn (string $value): ?string => $this->matrix(
+			evaluations: [],
+			properties: [['name' => EvaluationMatrix::CLOSING_FIELD, 'value' => $value]]
+		)['closesOn'];
+
+		$this->assertSame('2026-10-13', $read('13 okt 2026, 12:00'));
+		$this->assertSame('2026-03-02', $read('2 mrt. 2026'));
+		$this->assertSame('2026-10-13', $read('2026-10-13T12:00:00+02:00'));
+		$this->assertNull($read('volgende week'));
+		$this->assertNull($read('31 feb 2026'));
+	}//end testTheClosingDayIsReadFromDutchTextAndFromADateTime()
 }//end class
