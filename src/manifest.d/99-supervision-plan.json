@@ -14,6 +14,15 @@
 			"title": "Supervision plan",
 			"config": {
 				"description": "Planned, completed and cancelled inspections per category, counted from the inspections",
+				"titleWhen": [
+					{
+						"when": {
+							"workspace": "year",
+							"op": "notEmpty"
+						},
+						"title": "Supervision plan {workspace.year}"
+					}
+				],
 				"allowEdit": false,
 				"showActionsMenu": false,
 				"showWidgetActions": false,
@@ -112,7 +121,7 @@
 						"type": "record-list",
 						"title": "Planned and completed per category",
 						"subtitle": "Completed inspections against the number in the plan, per category",
-						"_note": "Board DqSupervisionPlan: one row per category, its name, a bar of completed against planned, the cancelled and still-to-do line under it and 'N of M · P%' at the end.",
+						"_note": "Board DqSupervisionPlan: one row per category, its name, a bar of completed against planned, the cancelled and still-to-do line under it and 'N of M · P%' at the end; the line names how many people inspect the category (distinct inspectorRef), left out while none is assigned.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
@@ -120,7 +129,27 @@
 							},
 							"presentation": "rows",
 							"title": "{name}",
-							"meta": "{cancelled} cancelled · {remaining} still to do",
+							"meta": {
+								"cases": [
+									{
+										"when": {
+											"field": "inspectors",
+											"op": "eq",
+											"value": 0
+										},
+										"text": "{cancelled} cancelled · {remaining} still to do"
+									},
+									{
+										"when": {
+											"field": "inspectors",
+											"op": "eq",
+											"value": 1
+										},
+										"text": "{cancelled} cancelled · {remaining} still to do · 1 inspector"
+									}
+								],
+								"text": "{cancelled} cancelled · {remaining} still to do · {inspectors} inspectors"
+							},
 							"trailing": "{completed} of {planned} · {completion}%",
 							"bar": {
 								"valueField": "completed",
@@ -131,45 +160,50 @@
 					},
 					{
 						"id": "supervision-plan-quarters",
-						"type": "object-table",
+						"type": "stat-grid",
 						"title": "Quarterly overview",
+						"subtitle": "The current quarter · scheduled, completed, cancelled and remaining",
+						"_note": "Board DqSupervisionPlan: four boxed tiles for the quarter the reader is in (a past year's last quarter, a coming year's first), read from `quarter` of the progress answer. The forecast notice under them is not built: a notice widget cannot read an endpoint yet.",
 						"content": {
+							"columns": 4,
+							"tiles": "box",
 							"endpointSource": {
-								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
-								"responsePath": "quarters"
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
 							},
-							"columns": [
+							"cells": [
 								{
-									"key": "quarter",
-									"label": "Quarter"
-								},
-								{
-									"key": "scheduled",
 									"label": "Scheduled",
-									"class": "cn-table-col--end"
+									"valueField": "quarter.scheduled",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
 								},
 								{
-									"key": "completed",
 									"label": "Completed",
-									"class": "cn-table-col--end"
+									"valueField": "quarter.completed",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
 								},
 								{
-									"key": "cancelled",
 									"label": "Cancelled",
-									"class": "cn-table-col--end"
+									"valueField": "quarter.cancelled",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
 								},
 								{
-									"key": "remaining",
 									"label": "Remaining",
-									"class": "cn-table-col--end"
-								},
-								{
-									"key": "forecast",
-									"label": "Forecast",
-									"class": "cn-table-col--end"
+									"valueField": "quarter.remaining",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
 								}
-							],
-							"emptyText": "No inspections scheduled in this year"
+							]
 						}
 					},
 					{
@@ -214,49 +248,57 @@
 					},
 					{
 						"id": "supervision-plan-risk",
-						"type": "object-table",
+						"type": "record-list",
 						"title": "Frequency by risk",
+						"subtitle": "An object's risk profile follows from its earlier inspections and sets how often it returns in the plan",
+						"_note": "Board DqSupervisionPlan: one row per risk profile across the categories, high first, with the frequency in words and the objects; read from `riskProfiles` of the progress answer. The board's 'Next inspection' column waits on a next-visit date per object, which the records do not hold; the inspections a year stand in its place.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
-								"responsePath": "risk"
+								"responsePath": "riskProfiles"
+							},
+							"presentation": "table",
+							"valueLabels": {
+								"profile": {
+									"high": "High",
+									"medium": "Medium",
+									"low": "Low"
+								},
+								"yearly": {
+									"true": "Yearly"
+								}
 							},
 							"columns": [
 								{
-									"key": "category",
-									"label": "Category",
-									"cellClass": "cn-cell--wrap"
-								},
-								{
-									"key": "profile",
-									"label": "Risk profile",
-									"widget": "badge",
-									"widgetProps": {
-										"colorMap": {
+									"label": "Risk",
+									"value": "{profile}",
+									"tone": {
+										"field": "profile",
+										"map": {
 											"high": "error",
 											"medium": "warning",
 											"low": "success"
-										}
+										},
+										"default": "default"
 									}
 								},
 								{
-									"key": "objects",
+									"label": "Frequency",
+									"value": [
+										"Every {everyMonths} months",
+										"Every {everyYears} years",
+										"{yearly}"
+									]
+								},
+								{
 									"label": "Objects",
-									"class": "cn-table-col--end"
+									"value": "{objects}",
+									"align": "end"
 								},
 								{
-									"key": "visitsPerYear",
-									"label": "Visits per year",
-									"class": "cn-table-col--end",
-									"format": {
-										"style": "decimal",
-										"decimals": 1
-									}
-								},
-								{
-									"key": "demand",
-									"label": "Inspections",
-									"class": "cn-table-col--end"
+									"label": "Inspections a year",
+									"value": "{demand}",
+									"align": "end"
 								}
 							],
 							"emptyText": "No risk frequency recorded for this plan"
