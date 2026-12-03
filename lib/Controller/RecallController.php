@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  * null set and records their judgements. Every route checks the case through
  * CaseAccessGuard in its body: reading needs read access, the rest mutation access.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 class RecallController extends Controller {
 
@@ -75,7 +75,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse `{rule, samples}`, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[NoAdminRequired]
 	public function recall(string $id): JSONResponse {
@@ -104,7 +104,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse The rule (201), or the refusal; once review started, 409.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
 	#[NoAdminRequired]
 	public function declareStoppingRule(string $id): JSONResponse {
@@ -134,7 +134,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse The sample (201), or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[NoAdminRequired]
 	public function drawSample(string $id): JSONResponse {
@@ -170,7 +170,7 @@ class RecallController extends Controller {
 	 *
 	 * @return JSONResponse The sample with its progress and, once complete, its estimate; or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	#[NoAdminRequired]
 	public function judge(string $id, string $sampleId): JSONResponse {

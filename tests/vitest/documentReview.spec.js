@@ -6,7 +6,7 @@
  * Document review on the case (board DqWooReview), and the pages-seen reporter
  * a review viewer calls as pages come into view.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'

@@ -13,7 +13,7 @@
   GENERIC (decision 182). Any case type that reviews its documents opens it
   from the review panel.
 
-  @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+  @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 -->
 <template>
 	<NcDialog
@@ -123,7 +123,7 @@ export default {
 		 *
 		 * @param {'in-scope'|'out-of-scope'} relevance The marking.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 		 */
 		async mark(relevance) {
 			this.busy = true

@@ -14,7 +14,7 @@
  * (`CaseDocumentsDownloadController::downloadFile`), so a reviewer who may not
  * read the document gets the refusal, never the content.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -28,7 +28,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {string} documentRef The document.
  * @return {string} The url.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function documentFileUrl(documentRef) {
 	return generateUrl(
@@ -42,7 +42,7 @@ export function documentFileUrl(documentRef) {
  * @param {string} contentType The file's media type, parameters allowed.
  * @return {'pdf'|'image'|null} The kind, or null when it has no pages to show.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function pagedKindOf(contentType) {
 	const type = String(contentType || '')
@@ -64,7 +64,7 @@ export function pagedKindOf(contentType) {
  * @param {string} documentRef The document.
  * @return {Promise<{kind: 'pdf'|'image'|null, contentType: string, data: ArrayBuffer}>} The file and how to show it.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export async function readDocumentFile(documentRef) {
 	const response = await axios.get(documentFileUrl(documentRef), {
@@ -85,7 +85,7 @@ let pdfjsLoad = null
  *
  * @return {Promise<object>} The pdf.js module.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function loadPdfjs() {
 	if (pdfjsLoad === null) {
@@ -111,7 +111,7 @@ export function loadPdfjs() {
  * @param {ArrayBuffer} data The file.
  * @return {Promise<object>} pdf.js' document proxy (`numPages`, `getPage(n)`, `destroy()`).
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export async function openPdf(data) {
 	const pdfjs = await loadPdfjs()
@@ -126,7 +126,7 @@ export async function openPdf(data) {
  * @param {{intersectionRect: {height: number}, boundingClientRect: {height: number}, rootBounds: ({height: number}|null)}} entry An intersection observer entry.
  * @return {number} Between 0 and 1.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function shareInView(entry) {
 	const page = Number(entry?.boundingClientRect?.height) || 0
@@ -151,7 +151,7 @@ export function shareInView(entry) {
  * @param {{share?: number, margin?: string}} [options] The share of a page that must be in view, and a margin around the area.
  * @return {{observe: (element: Element) => void, disconnect: () => void}} The watcher.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 export function watchPages(root, onDisplayed, { share = 0.5, margin = '0px' } = {}) {
 	if (typeof IntersectionObserver === 'undefined') {
