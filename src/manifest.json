@@ -6743,7 +6743,13 @@
 							},
 							"objectType": {
 								"description": "",
-								"order": 1
+								"order": 1,
+								"optionsFrom": {
+									"url": "/apps/dossiq/api/case-objects/types",
+									"responsePath": "results",
+									"valueField": "value",
+									"labelField": "label"
+								}
 							},
 							"objectIdentification": {
 								"description": "",
