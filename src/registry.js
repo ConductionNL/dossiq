@@ -189,6 +189,7 @@ const SubCaseCreateModal = lazyComponent(() => import('./modals/SubCaseCreateMod
 const DocumentMetadataDialog = lazyComponent(() => import('./modals/DocumentMetadataDialog.vue'), 'DocumentMetadataDialog')
 const DossierExportPanel = lazyComponent(() => import('./modals/DossierExportPanel.vue'), 'DossierExportPanel')
 const FileRequestDialog = lazyComponent(() => import('./modals/FileRequestDialog.vue'), 'FileRequestDialog')
+const CaseStartingDocumentDialog = lazyComponent(() => import('./modals/CaseStartingDocumentDialog.vue'), 'CaseStartingDocumentDialog')
 const LinkToCaseDialog = lazyComponent(() => import('./modals/LinkToCaseDialog.vue'), 'LinkToCaseDialog')
 const NewCaseFromMessageDialog = lazyComponent(() => import('./modals/NewCaseFromMessageDialog.vue'), 'NewCaseFromMessageDialog')
 const VersionHistoryPanel = lazyComponent(() => import('./modals/VersionHistoryPanel.vue'), 'VersionHistoryPanel')
@@ -915,6 +916,13 @@ const registry = {
 		component: NewCaseFromMessageDialog,
 		propsSchema: {},
 		_note: 'Opened by the inbox row action `new-case-from-message` (`type: open-modal`) with the row as `object` and the intake log entry as `objectId`: the New case dialog seeded from the message, which files the message on the case it makes.',
+	},
+	// @spec openspec/specs/case-management/spec.md
+	CaseStartingDocumentDialog: {
+		kind: 'modal',
+		component: CaseStartingDocumentDialog,
+		propsSchema: {},
+		_note: "New document on a case from a document type's starting file (documentType.startingFile, configuration in a package or an example set). Opened by the Files tab's `headerActions` entry `new-document` as `type: open-modal`; it reads the case from `caseId` or the route, lists the types the case type offers, and follows the editor link the server answers after filing the copy on the case.",
 	},
 	FileRequestDialog: {
 		kind: 'modal',

@@ -9144,6 +9144,105 @@
                 }
             }
         },
+        "/cases/{caseId}/starting-documents": {
+            "get": {
+                "operationId": "case-starting-document-index",
+                "summary": "The document types this case can start a document from",
+                "description": "The document types of the case's case type that name a starting file (`documentType.startingFile`). Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-starting-document"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/starting-documents/{documentTypeId}": {
+            "post": {
+                "operationId": "case-starting-document-create",
+                "summary": "Make a document of this type on the case and answer with the link that opens it",
+                "description": "Copies the document type's starting file onto the case as a new document of that type, shares that file with the caller for editing and answers `{fileId, url}`. Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-starting-document"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentTypeId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document type to start from.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/files/{fileId}/versions": {
             "get": {
                 "operationId": "case-file-versions-index",
