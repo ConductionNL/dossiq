@@ -47,6 +47,60 @@
 				],
 				"_headerMetaNote": "Board DqContracts: '38 contracten bij 21 leveranciers', every contract and every supplier, not the filtered list's total.",
 				"headerMeta": "{count:contracts} contracts with {count:suppliers} suppliers",
+				"_afterListNote": "Board DqContracts draws the Leveranciers section under the contracts table; the supplier list is its first part.",
+				"afterList": [
+					{
+						"id": "contracts-supplier-list",
+						"type": "record-list",
+						"title": "Supplier list",
+						"_note": "Board DqContracts Leveranciers, Leverancierslijst: the supplier register under the contracts, each supplier with its qualification standing (the level, or expired once the qualification lapsed: supplier.qualificationStanding) and its status as a pill, and a way to add a supplier. The board's last delivery and the qualification and performance panels wait on the deliveries and qualification registers (REQ-SUP-004, REQ-SUP-005).",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplier",
+							"filter": {},
+							"sort": {
+								"field": "legalName",
+								"dir": "asc"
+							},
+							"limit": 5,
+							"presentation": "rows",
+							"density": "compact",
+							"title": "{legalName}",
+							"meta": "Qualification level: {qualificationStanding}",
+							"valueLabels": {
+								"qualificationStanding": {
+									"unqualified": "not qualified",
+									"provisional": "basic",
+									"qualified": "full",
+									"preferred": "preferred",
+									"excluded": "excluded",
+									"expired": "expired"
+								}
+							},
+							"pill": {
+								"field": "status",
+								"labels": {
+									"active": "Active",
+									"inactive": "Inactive",
+									"blacklisted": "Excluded",
+									"suspended": "Suspended"
+								},
+								"colorMap": {
+									"active": "success",
+									"suspended": "warning",
+									"blacklisted": "error"
+								}
+							},
+							"emptyText": "No suppliers yet",
+							"footerAction": {
+								"label": "Add supplier",
+								"type": "navigate",
+								"target": "/procurement/suppliers",
+								"variant": "tertiary"
+							}
+						}
+					}
+				],
 				"headerMetaCounts": {
 					"contracts": { "register": "dossiq", "schema": "supplierContract" },
 					"suppliers": { "register": "dossiq", "schema": "supplier" }
