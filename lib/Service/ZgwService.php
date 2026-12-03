@@ -814,29 +814,11 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		if (($mappingConfig['enabled'] ?? true) === false) {
-			return new JSONResponse(
-				data: ['detail' => "ZGW mapping for {$zgwApi}/{$resource} is disabled"],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		try {
-			return $this->resourceList()->page(
-				route: $route,
-				mappingConfig: $mappingConfig,
-				records: $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW list error: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return new JSONResponse(
-				data: ['detail' => 'Internal server error'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}//end try
+		return $this->resourceList()->answer(
+			route: $route,
+			mappingConfig: $mappingConfig,
+			records: fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
+		);
 	}//end handleIndex()
 
 	/**
