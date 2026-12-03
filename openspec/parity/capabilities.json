@@ -13863,8 +13863,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "only the supplier* schemas are in the register; the case Contract tab is shillinq's; a contract decision is delegated to decidiq (lib/Service/ContractDecisionDelegationService.php:195, ApprovalGate.php:110); no tender, bid, evaluation, award, eForms/TED or threshold schema or page; the ContractController and ScanExpiringContractsJob the specs name do not exist",
+				"state": "built",
+				"evidence": "A tender is a case of the aanbesteding package's tender case type (lib/Settings/packages/aanbesteding): bid, tenderQuestion, evaluation and scoringFormula schemas, the flow from Voorbereiding to Gegund, award and refusal decision types, question and standstill terms. The case page (board DqTender) carries the stage bar, the evaluation matrix, award and procedure cards, Termijnen, Wie, the confidentiality notice, Contract, UEA self-declarations, the procurement figures, TED notices (publicationNotice) and late bids kept and marked; header actions publish an answer, register and score a bid and record the award, handed to shillinq and decidiq (ContractDecisionDelegationService). The Contracts page (DqContracts) lists contracts and suppliers with qualification, Kwalificatie, Prestaties over supplierDelivery and the renewal reminder. Live 29 Nov-3 Dec 2026 on NC 34 + PostgreSQL 16: tests/e2e/tender-case.spec.ts 4/4, Newman aanbesteding collection.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dossiq-procurement-tender-management",
@@ -13884,9 +13884,9 @@
 						"DqContracts"
 					]
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "case Contract tab (shillinq) and the contract decision raised in decidiq",
-				"note": "Partial covers suppliers and the contract hand-offs only; the tender suite itself (publication, bids, evaluation, award) is not built. Missing: tenders, bids, evaluation, award, eForms/TED, thresholds and supplier pages.",
+				"readOn": "2026-12-03",
+				"reachedOn": "a case of the tender case type, its case page (simple layout); Procurement > Contracts and Suppliers",
+				"note": "Built per tenders-run-on-the-tender-case-type 4.3 (groups 1 to 3 live). The competitor rating stays as audited on 7 Oct; re-rating moves the audit tallies with it. Still open on the board (4.2): the material change after publication (REQ-PPP-004), SLA and complaints in Prestaties.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/tenders-run-on-the-tender-case-type",
