@@ -40,3 +40,14 @@ When portaliq stores a report naming a case type that declares it takes reports,
 - WHEN the report is heard again
 - THEN no second case is opened
 - @e2e exclude an event delivered twice cannot be staged from a browser; covered by PHPUnit `PortalReportCaseTest::testAReportHeardTwiceOpensOneCase`
+
+### Requirement: The report case types are offered to portaliq's report block (REQ-RWA-CT-003)
+
+The citizen contribution SHALL declare, in `reportCaseTypes` (portaliq REQ-RWA-008), every current case type whose `portalReportDeclaration` names a custodian group, each as `{id, label, register, schema}`: the uuid of the version nothing supersedes, its title, and the register and schema the case type lives in. A case type without the declaration, and a superseded version, SHALL NOT be offered. The case type catalogue SHALL be read once per manifest, shared with the startable case types and the joint filings.
+
+#### Scenario: An author places a report block
+- GIVEN the case type "Melding van een vermoeden van een misstand" declares it takes reports, in versions 1 and 2 of which 2 is current
+- AND "Omgevingsvergunning" declares nothing about reports
+- WHEN portaliq reads dossiq's contribution
+- THEN `reportCaseTypes` holds one entry, version 2 of "Melding van een vermoeden van een misstand" with dossiq's register and case type schema
+- @e2e exclude a declaration read by portaliq's page designer; covered by PHPUnit `IntakeCaseTypesReportableTest::testOnlyTheCurrentDeclaringVersionIsOffered` and `PortalContributionProviderTest::testTheCitizenContributionOffersTheReportCaseTypes`
