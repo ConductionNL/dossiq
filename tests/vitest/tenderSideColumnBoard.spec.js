@@ -60,7 +60,7 @@ describe('DqTender side column', () => {
 		expect(notices.content).toMatchObject({ register: 'dossiq', schema: 'publicationNotice', filter: { tender: '@objectId', targetPlatform: 'ted-ojeu' } })
 		expect(nl[notices.content.columns[0].enumLabels.gunningsbericht]).toBe('Aankondiging van een gegunde opdracht')
 		expect(nl[notices.content.columns[3].enumLabels.confirmed]).toBe('Gepubliceerd')
-		expect(tenderType.overviewCards).toEqual(['case-tender-ranking', 'case-overview-sections', 'case-tender-notices'])
+		expect(tenderType.overviewCards).toEqual(['case-tender-ranking', 'case-overview-sections', 'case-tender-material-change', 'case-tender-notices'])
 	})
 
 	it('gives the board tender the board\'s three TED notices, the award notice still a draft', () => {
