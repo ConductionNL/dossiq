@@ -143,6 +143,10 @@ are where local stubs lie).
     only scans `type: string` properties (`MagicSearchHandler::isSubstringSearchable`), so the array
     `formerReferences` is never read, and a parsed term (`WOO-2026-X*`) answers 500 on PostgreSQL
     (`COALESCE(t."former_references", '')` is invalid json). Queued for the OpenRegister fix lanes.
+    Built in OpenRegister as openregister#11623 (a list property that declares a match type joins the
+    free-text scan, `exact` matching a whole element; json columns compared as text): with it the spec is
+    2/2 green live (NC 34 + PostgreSQL 16 with pg_trgm). The spec skips, with its reason, once opencatalogi
+    is read-only after the handover (`woo_requests_read_only`), since it can no longer seed a request.
 
 ## 5. Drafting through filinq
 
