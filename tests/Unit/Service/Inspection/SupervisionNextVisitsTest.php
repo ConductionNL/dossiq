@@ -31,7 +31,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAProfileVisitedMoreThanOnceAYearIsReadPerMonth(): void {
-		$rows = (new SupervisionNextVisits())->of(objects: 34, visitsPerYear: 2.0, today: new DateTimeImmutable('2026-10-15'));
+		$rows = (new SupervisionNextVisits())->forProfile(objects: 34, visitsPerYear: 2.0, today: new DateTimeImmutable('2026-10-15'));
 
 		$this->assertSame(expected: [['count' => 6, 'month' => '2026-11'], ['count' => 5, 'month' => '2026-12']], actual: $rows);
 	}//end testAProfileVisitedMoreThanOnceAYearIsReadPerMonth()
@@ -42,7 +42,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAYearlyProfileIsReadPerYear(): void {
-		$rows = (new SupervisionNextVisits())->of(objects: 118, visitsPerYear: 1.0, today: new DateTimeImmutable('2026-10-15'));
+		$rows = (new SupervisionNextVisits())->forProfile(objects: 118, visitsPerYear: 1.0, today: new DateTimeImmutable('2026-10-15'));
 
 		$this->assertSame(expected: [['count' => 20, 'years' => [2026]], ['count' => 98, 'years' => [2027]]], actual: $rows);
 	}//end testAYearlyProfileIsReadPerYear()
@@ -53,7 +53,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAProfileVisitedEveryTwoYearsSpansTheYearsAfter(): void {
-		$rows = (new SupervisionNextVisits())->of(objects: 206, visitsPerYear: 0.5, today: new DateTimeImmutable('2026-10-15'));
+		$rows = (new SupervisionNextVisits())->forProfile(objects: 206, visitsPerYear: 0.5, today: new DateTimeImmutable('2026-10-15'));
 
 		$this->assertSame(expected: [['count' => 17, 'years' => [2026]], ['count' => 189, 'years' => [2027, 2028]]], actual: $rows);
 	}//end testAProfileVisitedEveryTwoYearsSpansTheYearsAfter()
@@ -64,7 +64,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testInDecemberEveryVisitFallsNextYear(): void {
-		$rows = (new SupervisionNextVisits())->of(objects: 120, visitsPerYear: 1.0, today: new DateTimeImmutable('2026-12-10'));
+		$rows = (new SupervisionNextVisits())->forProfile(objects: 120, visitsPerYear: 1.0, today: new DateTimeImmutable('2026-12-10'));
 
 		$this->assertSame(expected: [['count' => 120, 'years' => [2027]]], actual: $rows);
 	}//end testInDecemberEveryVisitFallsNextYear()
@@ -77,8 +77,8 @@ class SupervisionNextVisitsTest extends TestCase {
 	public function testNothingComesUpWithoutObjectsOrVisits(): void {
 		$next = new SupervisionNextVisits();
 
-		$this->assertSame(expected: [], actual: $next->of(objects: 0, visitsPerYear: 2.0, today: new DateTimeImmutable('2026-10-15')));
-		$this->assertSame(expected: [], actual: $next->of(objects: 10, visitsPerYear: 0.0, today: new DateTimeImmutable('2026-10-15')));
+		$this->assertSame(expected: [], actual: $next->forProfile(objects: 0, visitsPerYear: 2.0, today: new DateTimeImmutable('2026-10-15')));
+		$this->assertSame(expected: [], actual: $next->forProfile(objects: 10, visitsPerYear: 0.0, today: new DateTimeImmutable('2026-10-15')));
 	}//end testNothingComesUpWithoutObjectsOrVisits()
 
 	/**
@@ -87,7 +87,7 @@ class SupervisionNextVisitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRowsReadAsTheBoardsCell(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, $params=[]): string => vsprintf(str_replace('%1$s and %2$s', '%1$s en %2$s', $text), (array)$params)
 		);

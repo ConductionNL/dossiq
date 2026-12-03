@@ -47,6 +47,25 @@ final class SupervisionNextVisits {
 	private const MONTHS_SHOWN = 2;
 
 	/**
+	 * Each risk profile row with when its objects come up next (`nextVisits`), as the board's "Next inspection" column.
+	 *
+	 * @param list<array<string, mixed>> $rows  The rows of SupervisionPlanProgress::riskProfiles().
+	 * @param DateTimeImmutable          $today The day the plan is read on.
+	 *
+	 * @return list<array<string, mixed>> The rows, each with `nextVisits` (see forProfile()).
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function addTo(array $rows, DateTimeImmutable $today): array {
+		return array_map(
+			fn (array $row): array => $row + [
+				'nextVisits' => $this->forProfile(objects: (int)($row['objects'] ?? 0), visitsPerYear: (float)($row['visitsPerYear'] ?? 0), today: $today),
+			],
+			$rows
+		);
+	}//end addTo()
+
+	/**
 	 * The next visits of one risk profile row.
 	 *
 	 * @param int               $objects       The profile's objects.
@@ -58,7 +77,7 @@ final class SupervisionNextVisits {
 	 *
 	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
 	 */
-	public function of(int $objects, float $visitsPerYear, DateTimeImmutable $today): array {
+	public function forProfile(int $objects, float $visitsPerYear, DateTimeImmutable $today): array {
 		if ($objects <= 0 || $visitsPerYear <= 0.0) {
 			return [];
 		}
@@ -69,7 +88,7 @@ final class SupervisionNextVisits {
 		}
 
 		return $this->perYear(objects: $objects, interval: $interval, today: $today);
-	}//end of()
+	}//end forProfile()
 
 	/**
 	 * The visits in each of the coming months, for a profile visited more than once a year.
@@ -84,8 +103,10 @@ final class SupervisionNextVisits {
 		$rows  = [];
 		$first = $today->modify('first day of next month');
 		for ($month = 1; $month <= min(self::MONTHS_SHOWN, $interval); $month++) {
+			$upTo   = self::share(objects: $objects, upTo: $month, interval: $interval);
+			$before = self::share(objects: $objects, upTo: ($month - 1), interval: $interval);
 			$rows[] = [
-				'count' => self::share(objects: $objects, upTo: $month, interval: $interval) - self::share(objects: $objects, upTo: ($month - 1), interval: $interval),
+				'count' => ($upTo - $before),
 				'month' => $first->modify('+'.($month - 1).' months')->format('Y-m'),
 			];
 		}
@@ -103,9 +124,9 @@ final class SupervisionNextVisits {
 	 * @return list<array{count: int, years: list<int>}> This year's row (when months are left in it), then the rest.
 	 */
 	private function perYear(int $objects, int $interval, DateTimeImmutable $today): array {
-		$year     = (int)$today->format('Y');
+		$year       = (int)$today->format('Y');
 		$monthsLeft = min($interval, 12 - (int)$today->format('n'));
-		$thisYear = self::share(objects: $objects, upTo: $monthsLeft, interval: $interval);
+		$thisYear   = self::share(objects: $objects, upTo: $monthsLeft, interval: $interval);
 
 		$rows = [];
 		if ($monthsLeft > 0) {

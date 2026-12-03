@@ -88,7 +88,10 @@ final class SupervisionPlanProgress {
 				today: $today
 			),
 			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
-			'riskProfiles'  => self::withNextVisits(rows: $this->riskProfiles(categories: $categories), today: ($today ?? new DateTimeImmutable())),
+			'riskProfiles'  => (new SupervisionNextVisits())->addTo(
+				rows: $this->riskProfiles(categories: $categories),
+				today: ($today ?? new DateTimeImmutable())
+			),
 			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
 				categories: $categories,
 				capacity: $capacity,
@@ -187,27 +190,6 @@ final class SupervisionPlanProgress {
 
 		return array_map(static fn (array $row): array => array_merge($row, self::rateInWords(visitsPerYear: $row['visitsPerYear'])), $rows);
 	}//end riskProfiles()
-
-	/**
-	 * Each risk profile row with when its objects come up next (`nextVisits`), as the board's "Next inspection" column.
-	 *
-	 * @param list<array<string, mixed>> $rows  The rows of riskProfiles().
-	 * @param DateTimeImmutable          $today The day the plan is read on.
-	 *
-	 * @return list<array<string, mixed>> The rows, each with `nextVisits` (see SupervisionNextVisits).
-	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
-	 */
-	private static function withNextVisits(array $rows, DateTimeImmutable $today): array {
-		$next = new SupervisionNextVisits();
-
-		return array_map(
-			static fn (array $row): array => $row + [
-				'nextVisits' => $next->of(objects: (int)$row['objects'], visitsPerYear: (float)$row['visitsPerYear'], today: $today),
-			],
-			$rows
-		);
-	}//end withNextVisits()
 
 	/**
 	 * A visit rate's words' parts: every N months, every N years, or yearly.

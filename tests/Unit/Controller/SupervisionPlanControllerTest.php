@@ -67,7 +67,13 @@ class SupervisionPlanControllerTest extends TestCase {
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
-			static fn (string $text, $params=[]): string => ($params === [] ? str_replace('%%', '%', $text) : vsprintf($text, (array)$params))
+			static function (string $text, $params=[]): string {
+				if ($params === []) {
+					return str_replace('%%', '%', $text);
+				}
+
+				return vsprintf($text, (array)$params);
+			}
 		);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('getLocaleCode')->willReturn('en_GB');
