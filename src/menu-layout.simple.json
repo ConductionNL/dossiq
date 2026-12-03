@@ -10097,12 +10097,31 @@
 						"width": "439px",
 						"cellClass": "cn-cell--strong cn-cell--wrap",
 						"_cellClassNote": "DqCaseTypes draws this column 439px wide and prints the whole name and its subline, wrapping only where they are still too long. Without a width the board look's fixed table gave it 18% and spread the rest over the sized columns, so names and sublines were cut ('Omgevingsvergunning bouwactivi...', 'Meegeleverd · Omgevi...'; vth-cases-run-end-to-end 4.3).",
-						"secondary": "{@self.owner} · {subject}",
-						"_secondaryNote": "DqCaseTypes: \"Meegeleverd · Woo\" under a case type dossiq shipped (owner __system__, as the Shipped lens), \"Eigen zaaktype · ...\" under one an organisation made. Needs nextcloud-vue feat/column-secondary-value-labels; before it the owner shows as stored.",
+						"secondary": "{@self.owner} · {subject} · {own.openCases}",
+						"_secondaryNote": "DqCaseTypes: \"Meegeleverd · Omgevingsvergunning · 19 lopende zaken\" under a case type dossiq shipped (owner __system__, as the Shipped lens), \"Eigen zaaktype · ...\" under one an organisation made. The open cases are counted over the rows in one request (nextcloud-vue secondaryRefs `self: true`); a count that cannot be read leaves the line without it.",
 						"secondaryLabels": {
 							"@self.owner": {
 								"__system__": "Shipped",
 								"*": "Own case type"
+							},
+							"own.openCases": {
+								"1": "One open case",
+								"*": "{n} open cases"
+							}
+						},
+						"secondaryRefs": {
+							"own": {
+								"self": true,
+								"counts": {
+									"openCases": {
+										"register": "dossiq",
+										"schema": "case",
+										"where": {
+											"caseType": "@self.id",
+											"isFinalStatus": false
+										}
+									}
+								}
 							}
 						}
 					},
