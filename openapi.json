@@ -11605,6 +11605,56 @@
                 }
             }
         },
+        "/cases/{caseId}/related-facts": {
+            "get": {
+                "operationId": "case-related-facts-index",
+                "summary": "The fact lines a case type declares above a case's related cases",
+                "description": "The lines the case's type declares in `relatedFacts`, read against this case, as `{ title, meta }` rows: a field of the case with its note (what a complaint is about), or how many other cases of the type started this calendar year hold the same value of a field (earlier complaints about the same department). A fact the case gives nothing to say writes no row; a type that declares none answers an empty list. The count reads the other cases as the caller. Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-relation"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`{ results: [{ title, meta }] }`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "description": "OpenRegister could not read the case, its type or the cases counted.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/relations/{targetId}/{natureRelationship}": {
             "delete": {
                 "operationId": "case-relation-destroy",

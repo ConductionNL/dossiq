@@ -32,10 +32,15 @@ describe('DqComplaints side column', () => {
 		expect(who.visibleWhen.any).toContainEqual({ field: '@context.caseType.sideCards', op: 'contains', value: 'side-social-people' })
 	})
 
-	it('shows Related only on a case whose type lists it, with Escalate to a case under its rows', () => {
+	it('shows Related only on a case whose type lists it, its type\'s fact lines above its cases and Escalate to a case under them', () => {
 		const related = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-related-cases')
 		expect(related.visibleWhen).toEqual({ field: '@context.caseType.sideCards', op: 'contains', value: 'side-related-cases' })
-		expect(related.content.endpointSource.url).toBe('/apps/dossiq/api/cases/@objectId/relations')
+		const [facts, cases] = related.content.sections
+		// The case type's own lines first (Melding 2026-1187, 3 eerdere klachten), silent when it declares none.
+		expect(facts.endpointSource.url).toBe('/apps/dossiq/api/cases/@objectId/related-facts')
+		expect(facts.emptyText).toBe('')
+		expect(cases.endpointSource.url).toBe('/apps/dossiq/api/cases/@objectId/relations')
+		expect(cases.emptyText).toBe('No related cases yet')
 		const escalate = related.content.footerAction
 		expect(escalate.label).toBe('Escalate to a case')
 		expect(escalate.props.config.confirm.request).toEqual({ method: 'POST', url: '/apps/dossiq/api/cases/@objectId/related-case' })
