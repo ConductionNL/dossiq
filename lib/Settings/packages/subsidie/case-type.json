@@ -214,28 +214,20 @@
             "template": [
               "{executions.0.status}",
               {
+                "nl": "Uiterlijk {granting.termEnd|date+13w}",
+                "en": "By {granting.termEnd|date+13w}"
+              },
+              {
                 "nl": "Nog niet ingediend",
                 "en": "Not submitted yet"
               }
             ],
             "maps": {
               "executions.0.status": {
-                "granted": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
-                "in_execution": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
-                "interim_report_received": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
-                "interim_report_assessed": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
+                "granted": false,
+                "in_execution": false,
+                "interim_report_received": false,
+                "interim_report_assessed": false,
                 "determination_requested": {
                   "nl": "Ingediend, vaststelling gevraagd",
                   "en": "Submitted, settlement requested"
