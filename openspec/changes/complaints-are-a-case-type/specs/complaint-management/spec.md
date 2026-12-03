@@ -162,3 +162,22 @@ count of zero) MUST write no line, and a type that declares none MUST draw nothi
 - **GIVEN** the only complaint against Vergunningen this year
 - **WHEN** the handler opens it
 - **THEN** Gerelateerd reads the subject line and no count line
+
+### Requirement: The acknowledgement row names the acknowledgement's own term (REQ-CMP-CT-10)
+
+A case type MAY declare `acknowledgementTerm`, an ISO 8601 duration within which a case of its type acknowledges
+receipt (the complaint type: P3D). The case MUST carry it as `acknowledgementTerm`, materialised from its type, and
+the complaint's Termijn card MUST lead its acknowledgement row with it (board DqComplaints: "Binnen 3 dagen, verstuurd
+14 okt per e-mail"). A type without one keeps the row as it was.
+
+#### Scenario: The acknowledgement went out by e-mail
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint whose acknowledgement went out by e-mail on 2 December
+- **WHEN** the handler opens it
+- **THEN** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 2 dec per e-mail"
+
+#### Scenario: The acknowledgement has not gone out yet
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint just received
+- **WHEN** the handler opens it
+- **THEN** the row reads "Binnen 3 dagen, nog niet verstuurd"

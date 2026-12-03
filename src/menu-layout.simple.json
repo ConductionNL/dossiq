@@ -2475,10 +2475,13 @@
 								{
 									"label": "Acknowledgement of receipt",
 									"cases": [
-										{ "when": { "field": "acknowledgementDuty.status", "value": "unmet" }, "text": "Not sent: every attempt failed" }
+										{ "when": { "field": "acknowledgementDuty.status", "value": "unmet" }, "text": "Not sent: every attempt failed" },
+										{ "when": { "field": "acknowledgementDuty.channel", "value": "email" }, "text": ["Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail", "Sent {acknowledgementDuty.sentAt|date} by e-mail"] }
 									],
 									"text": [
+										"Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date}",
 										"Sent {acknowledgementDuty.sentAt|date}",
+										"Within {acknowledgementTerm|termDuration}, not sent yet",
 										"Not sent yet"
 									],
 									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }

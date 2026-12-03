@@ -74,5 +74,17 @@ describe('DqComplaints side column', () => {
 		expect(facts[0].text).toBe('{statutoryTerm|termDuration}, until {statutoryDeadline|date}')
 		expect(facts[1].cases[0].when).toEqual({ field: 'extensionCount', op: 'gt', value: 0 })
 		expect(facts[2].text[facts[2].text.length - 1]).toBe('Not sent yet')
+		// The acknowledgement's own term leads when the case type names one (board: Binnen 3 dagen, verstuurd 14 okt per e-mail).
+		expect(facts[2].text[0]).toBe('Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date}')
+		expect(facts[2].text).toContain('Within {acknowledgementTerm|termDuration}, not sent yet')
+		const byEmail = facts[2].cases.find((entry) => entry.when.field === 'acknowledgementDuty.channel')
+		expect(byEmail.when.value).toBe('email')
+		expect(byEmail.text[0]).toBe('Within {acknowledgementTerm|termDuration}, sent {acknowledgementDuty.sentAt|date} by e-mail')
+		expect(complaintType.acknowledgementTerm).toBe('P3D')
+		// The case carries its type's term, materialised as statutoryTerm is, because a facts row reads the case only.
+		const fragment = readJson('lib', 'Settings', 'register.d', '99-case-acknowledgement-term.json').components.schemas
+		expect(fragment.caseType.properties.acknowledgementTerm.type).toBe('string')
+		const calculation = fragment.case.configuration['x-openregister-calculations'].acknowledgementTerm
+		expect(calculation).toMatchObject({ materialise: true, expression: { prop: '@ref.caseType.acknowledgementTerm' } })
 	})
 })
