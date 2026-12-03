@@ -977,7 +977,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$actions = $manifest->actions();
 
 		return [
-			'label' => $group,
+			// The menu group in the portal's language (it is written in Dutch).
+			'label' => $this->pages->words->sayWritten(written: $group),
 			'collections' => $collections,
 			'actions' => $actions,
 			// THE FOUR PAGES OF THE DESIGN, not one page per collection: an
