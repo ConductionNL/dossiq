@@ -59,26 +59,39 @@ describe('the Supervision plan page', () => {
 		expect(widget('supervision-plan-capacity').content.caption).toContain('{demandHours}')
 	})
 
-	it('draws a bar row per category with its "15 of 40 · 38%", the quarters and the risk rows', () => {
+	it('draws a bar row per category with its "15 of 40 · 38%", the quarter tiles and the risk rows', () => {
 		const rows = widget('supervision-plan-per-category')
 		expect(rows.type).toBe('record-list')
 		expect(rows.content).toMatchObject({
 			presentation: 'rows',
 			title: '{name}',
-			meta: '{cancelled} cancelled · {remaining} still to do',
 			trailing: '{completed} of {planned} · {completion}%',
 			bar: { valueField: 'completed', maxField: 'planned' },
 		})
+		// "3 cancelled · 22 still to do · 2 inspectors", the inspectors left out while none is assigned.
+		expect(rows.content.meta.text).toBe('{cancelled} cancelled · {remaining} still to do · {inspectors} inspectors')
+		expect(rows.content.meta.cases.map((c) => [c.when.value, c.text])).toEqual([
+			[0, '{cancelled} cancelled · {remaining} still to do'],
+			[1, '{cancelled} cancelled · {remaining} still to do · 1 inspector'],
+		])
 		expect(rows.content.endpointSource.responsePath).toBe('categories')
 		expect(widget('supervision-plan-categories')).toBeUndefined()
 
-		const keys = (id) => widget(id).content.columns.map((c) => c.key)
-		expect(widget('supervision-plan-quarters').content.endpointSource.responsePath).toBe('quarters')
-		expect(keys('supervision-plan-quarters')).toEqual(['quarter', 'scheduled', 'completed', 'cancelled', 'remaining', 'forecast'])
-		expect(widget('supervision-plan-risk').content.endpointSource.responsePath).toBe('risk')
-		expect(keys('supervision-plan-risk')).toEqual(['category', 'profile', 'objects', 'visitsPerYear', 'demand'])
-		const profile = widget('supervision-plan-risk').content.columns.find((c) => c.key === 'profile')
-		expect(profile).toMatchObject({ widget: 'badge', widgetProps: { colorMap: { high: 'error', medium: 'warning', low: 'success' } } })
+		const quarters = widget('supervision-plan-quarters')
+		expect(quarters).toMatchObject({ type: 'stat-grid', content: { columns: 4, tiles: 'box' } })
+		expect(quarters.content.cells.map((c) => c.valueField)).toEqual(['quarter.scheduled', 'quarter.completed', 'quarter.cancelled', 'quarter.remaining'])
+
+		const risk = widget('supervision-plan-risk')
+		expect(risk).toMatchObject({ type: 'record-list', content: { presentation: 'table' } })
+		expect(risk.content.endpointSource.responsePath).toBe('riskProfiles')
+		expect(risk.content.columns.map((c) => c.label)).toEqual(['Risk', 'Frequency', 'Objects', 'Inspections a year'])
+		expect(risk.content.columns[0].tone.map).toEqual({ high: 'error', medium: 'warning', low: 'success' })
+		expect(risk.content.columns[1].value).toEqual(['Every {everyMonths} months', 'Every {everyYears} years', '{yearly}'])
+		expect(risk.content.valueLabels).toEqual({ profile: { high: 'High', medium: 'Medium', low: 'Low' }, yearly: { true: 'Yearly' } })
+	})
+
+	it('names the year in its title once one is chosen', () => {
+		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
 	})
 
 	it('shows the suggested schedule per category from the year proposal endpoint, which writes nothing', () => {
@@ -103,14 +116,24 @@ describe('the Supervision plan page', () => {
 
 	it('has an English source and a Dutch translation for every label it shows', () => {
 		const card = manifest.pages.find((p) => p.id === 'Reports').config.cards.find((c) => c.id === 'SupervisionPlan')
-		const texts = new Set([page.title, page.config.description, card.label, card.description, card.meta])
+		const texts = new Set([page.title, page.config.description, card.label, card.description, card.meta, ...page.config.titleWhen.map((e) => e.title)])
 		for (const w of page.config.widgets) {
 			texts.add(w.title)
 			if (w.subtitle) texts.add(w.subtitle)
 			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing']) {
-				if (w.content[key]) texts.add(w.content[key])
+				if (typeof w.content[key] === 'string') texts.add(w.content[key])
 			}
-			for (const c of w.content.columns || []) texts.add(c.label)
+			for (const meta of [w.content.meta?.text, ...(w.content.meta?.cases || []).map((c) => c.text)]) {
+				if (meta) texts.add(meta)
+			}
+			for (const c of Array.isArray(w.content.columns) ? w.content.columns : []) {
+				if (c.label) texts.add(c.label)
+				for (const v of Array.isArray(c.value) ? c.value : []) texts.add(v)
+			}
+			for (const c of w.content.cells || []) texts.add(c.label)
+			for (const labels of Object.values(w.content.valueLabels || {})) {
+				for (const label of Object.values(labels)) texts.add(label)
+			}
 			for (const s of w.content.endpointSource?.series || []) texts.add(s.name)
 		}
 		for (const text of texts) {

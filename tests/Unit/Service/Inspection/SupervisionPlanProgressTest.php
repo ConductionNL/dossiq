@@ -220,4 +220,104 @@ class SupervisionPlanProgressTest extends TestCase {
 		);
 		$this->assertSame(expected: [['category' => 'B', 'profile' => 'mid', 'objects' => 0, 'visitsPerYear' => 0.0, 'demand' => 0]], actual: $odd);
 	}//end testTheRiskFrequencyRows()
+
+	/**
+	 * Board DqSupervisionPlan "Frequency by risk": one row per profile across the categories, high first, the rate in words' parts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function testTheFrequencyPerRiskProfile(): void {
+		$categories = [
+			[
+				'id'            => 'a',
+				'name'          => 'A',
+				'riskFrequency' => [['profile' => 'low', 'objects' => 100, 'visitsPerYear' => 0.5], ['profile' => 'high', 'objects' => 20, 'visitsPerYear' => 2]],
+			],
+			[
+				'id'            => 'b',
+				'name'          => 'B',
+				'riskFrequency' => [
+					['profile' => 'high', 'objects' => 14, 'visitsPerYear' => 2],
+					['profile' => 'medium', 'objects' => 118, 'visitsPerYear' => 1],
+				],
+			],
+		];
+
+		$rows = (new SupervisionPlanProgress())->riskProfiles(categories: $categories);
+
+		$this->assertSame(
+			expected: [
+				['profile' => 'high', 'objects' => 34, 'visitsPerYear' => 2.0, 'demand' => 68, 'everyMonths' => 6],
+				['profile' => 'medium', 'objects' => 118, 'visitsPerYear' => 1.0, 'demand' => 118, 'yearly' => true],
+				['profile' => 'low', 'objects' => 100, 'visitsPerYear' => 0.5, 'demand' => 50, 'everyYears' => 2],
+			],
+			actual: $rows
+		);
+	}//end testTheFrequencyPerRiskProfile()
+
+	/**
+	 * A category names how many people inspect it, each inspector once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function testACategoryCountsItsInspectors(): void {
+		$inspections = [
+			['planCategory' => 'hos', 'inspectorRef' => 'anna'],
+			['planCategory' => 'hos', 'inspectorRef' => 'anna'],
+			['planCategory' => 'hos', 'inspectorRef' => 'bas'],
+			['planCategory' => 'hos'],
+			['planCategory' => 'con', 'inspectorRef' => ' '],
+		];
+
+		$figures = $this->measure(inspections: $inspections);
+
+		$this->assertSame(expected: [2, 0, 0], actual: array_column($figures['categories'], 'inspectors'));
+	}//end testACategoryCountsItsInspectors()
+
+	/**
+	 * The four tiles read the reader's quarter in the plan's year; a past year its last quarter, a coming year its first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	public function testTheTilesReadTheCurrentQuarter(): void {
+		$inspections = array_merge(
+			$this->inspections(category: 'hos', completed: 4, cancelled: 1, open: 7, scheduled: '2026-11-03'),
+			$this->inspections(category: 'hos', completed: 2, scheduled: '2026-02-03')
+		);
+		$progress    = new SupervisionPlanProgress();
+		$categories  = $this->categories();
+
+		$now = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2026-10-15')
+		);
+		$this->assertSame(
+			expected: ['quarter' => 4, 'scheduled' => 12, 'completed' => 4, 'cancelled' => 1, 'remaining' => 7, 'forecast' => 11, 'year' => 2026],
+			actual: $now['quarter']
+		);
+
+		$past = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2027-03-01')
+		);
+		$this->assertSame(expected: 4, actual: $past['quarter']['quarter']);
+
+		$coming = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2025-12-01')
+		);
+		$this->assertSame(expected: ['quarter' => 1, 'scheduled' => 2, 'completed' => 2], actual: array_slice($coming['quarter'], 0, 3));
+	}//end testTheTilesReadTheCurrentQuarter()
 }//end class
