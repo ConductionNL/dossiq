@@ -478,6 +478,9 @@ class CitizenManifest implements CitizenManifestInterface {
 				// What the answering button says (Betalen, Ondertekenen);
 				// empty keeps the task card's own label.
 				'actionLabel',
+				// What a payment request asks, in euros, for the theme
+				// page's task line ("€ 38,50").
+				'amountDue',
 			],
 			// HOW A TASK READS WHEREVER THE PORTAL LISTS IT, the theme page
 			// included: the summary as its title, its case under it. The

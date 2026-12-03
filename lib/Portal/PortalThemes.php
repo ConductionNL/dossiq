@@ -81,20 +81,24 @@ final class PortalThemes {
 	}//end collections()
 
 	/**
-	 * A theme task names its case by title and number under it, as board
-	 * ThemeOverview writes it: "Parkeervergunning Lindelaan, zaak 2026-0061".
-	 * Portaliq joins the subtitle fields with a comma and writes a field
-	 * inside its `template`.
+	 * A theme task names its case by title and number under it, and a payment
+	 * what it asks, as board ThemeOverview writes it: "Parkeervergunning
+	 * Lindelaan, zaak 2026-0061, € 38,50". Portaliq joins the subtitle fields
+	 * that hold a value with a comma, writes a field inside its `template`
+	 * and an amount in euros by its `format`.
 	 *
 	 * @param array<string, mixed> $collection The narrowed requests collection.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function taskLine(array $collection): array {
-		$collection['subtitleFields'] = ['caseTitle', 'caseIdentifier'];
+		$collection['subtitleFields'] = ['caseTitle', 'caseIdentifier', 'amountDue'];
 		$collection['fieldConfigs'] = array_merge(
 			(array)($collection['fieldConfigs'] ?? []),
-			['caseIdentifier' => ['label' => 'Zaak', 'template' => 'zaak {value}']]
+			[
+				'caseIdentifier' => ['label' => 'Zaak', 'template' => 'zaak {value}'],
+				'amountDue'      => ['label' => 'Te betalen', 'format' => 'eur'],
+			]
 		);
 
 		return $collection;

@@ -80,8 +80,11 @@ class PortalThemesTest extends TestCase {
 		$tasks = $this->collections()['parkerenTaken'];
 
 		$this->assertContains(needle: 'caseIdentifier', haystack: $tasks['fields']);
-		$this->assertSame(expected: ['caseTitle', 'caseIdentifier'], actual: $tasks['subtitleFields']);
+		$this->assertSame(expected: ['caseTitle', 'caseIdentifier', 'amountDue'], actual: $tasks['subtitleFields']);
 		$this->assertSame(expected: 'zaak {value}', actual: $tasks['fieldConfigs']['caseIdentifier']['template']);
+		// A payment names its amount, written in euros ("€ 38,50").
+		$this->assertContains(needle: 'amountDue', haystack: $tasks['fields']);
+		$this->assertSame(expected: 'eur', actual: $tasks['fieldConfigs']['amountDue']['format']);
 		// The overview's own task line stays the case title alone.
 		$this->assertSame(expected: ['caseTitle'], actual: $this->collections()['vragenAanU']['subtitleFields']);
 	}//end testAParkingTaskNamesItsCaseByTitleAndNumber()
