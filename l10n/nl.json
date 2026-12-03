@@ -278,6 +278,10 @@
             "Een verplicht veld ontbreekt: {fields}. Het concept blijft in Ontwerp tot u het hebt ingevuld; akkoord geven kan pas daarna.",
             "Verplichte velden ontbreken: {fields}. Het concept blijft in Ontwerp tot u ze hebt ingevuld; akkoord geven kan pas daarna."
         ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Jaarplan voor toezicht: %n inspectie over %s",
+            "Jaarplan voor toezicht: %n inspecties over %s"
+        ],
         "_Average of %n evaluator, scores 0 to 10 per criterion_::_Average of %n evaluators, scores 0 to 10 per criterion_": [
             "Gemiddelde van %n beoordelaar, scores 0 tot 10 per criterium",
             "Gemiddelde van %n beoordelaars, scores 0 tot 10 per criterium"
@@ -1239,6 +1243,7 @@
         "Article": "Artikel",
         "As a push message": "Als pushbericht",
         "As long as an advice is open, the case cannot be closed.": "Zolang een advies open staat, kan de zaak niet worden afgerond.",
+        "as of %s": "stand van %s",
         "Ascending or descending.": "Oplopend of aflopend.",
         "Ask": "Vragen",
         "Ask a partner": "Een partner vragen",
