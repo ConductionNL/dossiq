@@ -1010,6 +1010,13 @@ The rule SHALL read the declaration only; no code names a procedure.
 - **WHEN** the resident pages are declared
 - **THEN** it SHALL get no page of its own and no tile on the overview
 
+#### Scenario: A start tile draws its icon
+@e2e exclude A declaration rule over the manifest, asserted in tests/Unit/Portal/ResidentStartPointsTest.php and PortalStartsTest.php; drawn by portaliq (tests/tiles-heading.spec.mjs).
+- **GIVEN** a start action that carries `icon` or `iconPath`, from the case type's `portalStart` or, for the general Woo request, the board's page-with-a-pen
+- **WHEN** the overview's tiles are declared
+- **THEN** its tile under "Wat kan ik regelen" SHALL carry that `icon` or `iconPath`, as board zuiddrecht/MyOverview draws an icon before each label
+- **AND** its start page SHALL carry neither key
+
 ### Requirement: A resident's contact channel from the portal reaches their running cases (REQ-PORTAL-016)
 When portaliq raises `PortalContactDetailsChangedEvent`, dossiq MUST set
 `communicationChannel` on every case of that portal subject that has not

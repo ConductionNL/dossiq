@@ -53,6 +53,15 @@ class CitizenManifest implements CitizenManifestInterface {
 	public const ANSWER_ACTION = 'beantwoordVraag';
 
 	/**
+	 * The icon of the Woo request's start tile: board zuiddrecht/MyOverview's
+	 * "Woo-verzoek indienen" (a page with a pen), a path on the 24 grid.
+	 */
+	private const WOO_TILE_ICON = 'M8,12H16V14H8V12M10,20H6V4H13V9H18V12.1L20,10.1V8L14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H10V20'
+		.'M8,18H12.1L13,17.1V16H8V18'
+		.'M20.2,13C20.3,13 20.5,13.1 20.6,13.2L21.9,14.5C22.1,14.7 22.1,15.1 21.9,15.3L20.9,16.3L18.8,14.2L19.8,13.2C19.9,13.1 20,13 20.2,13'
+		.'M20.2,16.9L14.1,23H12V20.9L18.1,14.8L20.2,16.9Z';
+
+	/**
 	 * The pay action a case type names as its `portalFee.payAction`.
 	 *
 	 * @var string
@@ -750,6 +759,9 @@ class CitizenManifest implements CitizenManifestInterface {
 		return [
 			'id' => 'startWooVerzoekAlgemeen',
 			'label' => 'Informatie opvragen (Woo-verzoek)',
+			// The icon its tile draws under "Wat kan ik regelen", as board
+			// MyOverview draws "Woo-verzoek indienen" (a page with a pen).
+			'iconPath' => self::WOO_TILE_ICON,
 			// The sentence the home tile reads. The mockup's "binnen vijf
 			// werkdagen belt een medewerker u" is a service promise dossiq
 			// cannot know holds for an instance, so an editor adds that on the

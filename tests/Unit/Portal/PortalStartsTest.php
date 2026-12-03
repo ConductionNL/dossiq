@@ -67,6 +67,9 @@ class PortalStartsTest extends TestCase {
 		$this->assertSame(expected: ['caseType' => '5e7a1000-0000-4000-a000-000000000001', 'intakeChannel' => 'website'], actual: $apply['defaults']);
 		$this->assertSame(expected: 'Bezoekersuren kopen', actual: $actions['startBezoekersurenKopen']['label']);
 		$this->assertSame(expected: 'parkeren', actual: $actions['startBezoekersurenKopen']['theme']);
+		// The tiles draw the board's car and clock before their labels.
+		$this->assertStringStartsWith(prefix: 'M5,11L6.5,6.5H17.5L19,11', string: $apply['iconPath']);
+		$this->assertStringStartsWith(prefix: 'M12,20A8,8', string: $actions['startBezoekersurenKopen']['iconPath']);
 	}//end testTheShippedParkingTypesStartFromTheParkingPage()
 
 	/**
@@ -86,6 +89,7 @@ class PortalStartsTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $actions);
 		$this->assertSame(expected: 'startMeldingOpenbareRuimte', actual: $actions[0]['id']);
 		$this->assertArrayNotHasKey(key: 'theme', array: $actions[0]);
+		$this->assertArrayNotHasKey(key: 'iconPath', array: $actions[0]);
 		$this->assertSame(expected: 'Waar gaat het over?', actual: $actions[0]['fieldConfigs']['title']['label']);
 	}//end testOnlyACompleteStartIsOffered()
 

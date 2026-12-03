@@ -873,9 +873,11 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('Wat u nog moet doen', $pages[0]['blocks'][1]['label']);
 		// What the resident can arrange comes next: a tile to the page of the
 		// one start point, not its form (resident-start-points-have-a-page).
+		$tile = $pages[0]['blocks'][2];
+		unset($tile['iconPath']);
 		$this->assertSame(
 			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'],
-			$pages[0]['blocks'][2]
+			$tile
 		);
 		$this->assertSame(
 			['Lopende zaken', 'Nieuwe berichten'],
