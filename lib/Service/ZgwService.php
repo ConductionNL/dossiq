@@ -28,8 +28,6 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
-use OCA\Dossiq\Service\Zgw\ConsumerScopes;
-use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
@@ -38,6 +36,7 @@ use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
@@ -150,11 +149,11 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwAuditTrail $auditTrail = null;
 
 	/**
-	 * The consumer scope reader, built on first use.
+	 * The caller's credential check and scope reader, built on first use.
 	 *
-	 * @var ConsumerScopes|null
+	 * @var ZgwCallerAuth|null
 	 */
-	private ?ConsumerScopes $consumerScopes = null;
+	private ?ZgwCallerAuth $callerAuth = null;
 
 	/**
 	 * The field mapper, built on first use.
@@ -659,59 +658,8 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function validateJwtAuth(IRequest $request): ?JSONResponse {
-		return $this->credentialRefusal(request: $request);
+		return $this->callerAuth()->refusal(request: $request);
 	}//end validateJwtAuth()
-
-	/**
-	 * The 401 answer for a request whose caller does not resolve, or null when
-	 * it resolves.
-	 *
-	 * Asks the same resolver the ZGW middleware asks, so a caller the
-	 * middleware let through with an API key or certificate is accepted here
-	 * too; within one request the consumer is resolved and bound once.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return JSONResponse|null 401 response on failure, null on success
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
-	 */
-	private function credentialRefusal(IRequest $request): ?JSONResponse {
-		try {
-			$consumer = $this->credentials->resolve(request: $request);
-		} catch (\Throwable $e) {
-			$this->logger->warning('ZGW authentication failed: ' . $e->getMessage(), ['app' => 'dossiq']);
-			return self::notAuthenticated(detail: (new CredentialRefusal())->messageFor(failure: $e));
-		}
-
-		if ($consumer === null) {
-			return self::notAuthenticated(detail: 'Authenticatiegegevens zijn niet opgegeven.');
-		}
-
-		return null;
-	}//end credentialRefusal()
-
-	/**
-	 * A 401 answer in the ZGW error shape.
-	 *
-	 * @param string $detail What the caller is told.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
-	 */
-	private static function notAuthenticated(string $detail): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'type' => 'NotAuthenticated',
-				'code' => 'not_authenticated',
-				'title' => 'Authenticatiegegevens zijn niet geldig.',
-				'status' => 401,
-				'detail' => $detail,
-			],
-			statusCode: Http::STATUS_UNAUTHORIZED
-		);
-	}//end notAuthenticated()
 
 	/**
 	 * Check if the current JWT consumer has a specific scope.
@@ -726,7 +674,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		return $this->consumerScopes()->hasScope(request: $request, component: $component, scope: $scope);
+		return $this->callerAuth()->hasScope(request: $request, component: $component, scope: $scope);
 	}//end consumerHasScope()
 
 	/**
@@ -744,23 +692,27 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		return $this->consumerScopes()->authorisaties(request: $request, component: $component);
+		return $this->callerAuth()->authorisaties(request: $request, component: $component);
 	}//end getConsumerAuthorisaties()
 
 	/**
-	 * The scopes of the consumer behind a request, read over the ConsumerMapper; built on first use.
+	 * The credential check and scope reader of the caller; built on first use.
 	 *
-	 * @return ConsumerScopes
+	 * @return ZgwCallerAuth
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function consumerScopes(): ConsumerScopes {
-		if ($this->consumerScopes === null) {
-			$this->consumerScopes = new ConsumerScopes(consumerMapper: $this->consumerMapper, logger: $this->logger);
+	private function callerAuth(): ZgwCallerAuth {
+		if ($this->callerAuth === null) {
+			$this->callerAuth = new ZgwCallerAuth(
+				credentials: $this->credentials,
+				consumerMapper: $this->consumerMapper,
+				logger: $this->logger
+			);
 		}
 
-		return $this->consumerScopes;
-	}//end consumerScopes()
+		return $this->callerAuth;
+	}//end callerAuth()
 
 	/**
 	 * Publish a ZGW notification (non-blocking).
@@ -862,29 +814,11 @@ class ZgwService implements ZgwServiceInterface {
 			return $mappingConfig;
 		}
 
-		if (($mappingConfig['enabled'] ?? true) === false) {
-			return new JSONResponse(
-				data: ['detail' => "ZGW mapping for {$zgwApi}/{$resource} is disabled"],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		try {
-			return $this->resourceList()->page(
-				route: $route,
-				mappingConfig: $mappingConfig,
-				records: $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW list error: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return new JSONResponse(
-				data: ['detail' => 'Internal server error'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}//end try
+		return $this->resourceList()->answer(
+			route: $route,
+			mappingConfig: $mappingConfig,
+			records: fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
+		);
 	}//end handleIndex()
 
 	/**
