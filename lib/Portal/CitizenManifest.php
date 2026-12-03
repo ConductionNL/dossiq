@@ -464,6 +464,8 @@ class CitizenManifest implements CitizenManifestInterface {
 				// The case's name for the task's case line, copied onto the
 				// row because the portal cannot follow `case` to it.
 				'caseTitle',
+				// The case's number, for the theme page's task line.
+				'caseIdentifier',
 				'summary',
 				'missingItems',
 				'hersteltermijn',

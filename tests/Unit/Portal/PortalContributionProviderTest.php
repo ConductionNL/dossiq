@@ -110,7 +110,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'caseTitle', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind', 'actionLabel'],
+			['case', 'caseTitle', 'caseIdentifier', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind', 'actionLabel'],
 			$collection['fields']
 		);
 		// A task reads the same on every page that lists it, a theme page included.
@@ -119,6 +119,7 @@ class PortalContributionProviderTest extends TestCase {
 		// The answering button's label comes from the request itself, and the
 		// field it reads is a property of the schema.
 		$this->assertArrayHasKey('actionLabel', $this->schemas['aanvullingsverzoek']['properties']);
+		$this->assertArrayHasKey(key: 'caseIdentifier', array: $this->schemas['aanvullingsverzoek']['properties']);
 		// The banner on the case page names the day the request asks the answer by.
 		$this->assertSame(expected: 'hersteltermijn', actual: $collection['dueField']);
 		// Written for a colleague, so never handed to the applicant.
