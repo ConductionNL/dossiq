@@ -130,10 +130,14 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 		}
 
 		if ($this->resolved[$reference] === '') {
-			$this->logger->warning(
-				'Dossiq intake: no case type answers to the configured reference',
-				['setting' => self::SETTING, 'path' => $path, 'reference' => $reference]
-			);
+			// The shipped default names dossiq's own case types; an instance that does not
+			// install one of them (a register of companies has no Woo) is not misconfigured.
+			$context = ['setting' => self::SETTING, 'path' => $path, 'reference' => $reference];
+			if ($this->usesShippedDefault() === true) {
+				$this->logger->debug('Dossiq intake: no case type answers to the shipped reference', $context);
+			} else {
+				$this->logger->warning('Dossiq intake: no case type answers to the configured reference', $context);
+			}
 		}
 
 		return $this->resolved[$reference];
@@ -214,7 +218,7 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 	 * @return array<string, string> Path key to reference.
 	 */
 	private function configured(): array {
-		$raw = trim($this->settingsService->getConfigValue(self::SETTING, self::SHIPPED));
+		$raw = $this->rawSetting();
 		if ($raw === '') {
 			$raw = self::SHIPPED;
 		}
@@ -234,6 +238,27 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 
 		return $configured;
 	}//end configured()
+
+	/**
+	 * The setting as the instance set it, trimmed; empty when it set nothing.
+	 *
+	 * @return string The raw setting.
+	 */
+	private function rawSetting(): string {
+		return trim($this->settingsService->getConfigValue(self::SETTING, self::SHIPPED));
+	}//end rawSetting()
+
+	/**
+	 * Whether the paths come from the shipped default rather than the instance's own setting.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/intake-shipped-default-is-quiet/specs/case-intake-destination/spec.md
+	 */
+	private function usesShippedDefault(): bool {
+		$raw = $this->rawSetting();
+		return ($raw === '' || $raw === self::SHIPPED);
+	}//end usesShippedDefault()
 
 	/**
 	 * Find a case type by uuid, or by its identifier.

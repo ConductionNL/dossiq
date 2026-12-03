@@ -38,7 +38,6 @@
     "initialStatus": "b3c1a000-0000-4000-a000-00005ab50001",
     "overviewCards": [
       "case-overview-sections",
-      "case-grant-evidence",
       "case-payment-schedule"
     ],
     "tabs": [
@@ -314,6 +313,136 @@
                 }
               }
             }
+          }
+        ],
+        "table": {
+          "title": {
+            "nl": "Bewijsstukken",
+            "en": "Evidence"
+          },
+          "source": "grant-accountability",
+          "path": "evidence",
+          "columns": [
+            {
+              "label": {
+                "nl": "Bestand",
+                "en": "File"
+              },
+              "value": [
+                "{title}",
+                {
+                  "nl": "Zonder titel",
+                  "en": "Untitled"
+                }
+              ]
+            },
+            {
+              "label": {
+                "nl": "Soort",
+                "en": "Kind"
+              },
+              "value": "{kind}"
+            },
+            {
+              "label": {
+                "nl": "Bewaren tot",
+                "en": "Keep until"
+              },
+              "value": [
+                "{keepUntil|date}",
+                {
+                  "nl": "Niet ingesteld",
+                  "en": "Not set"
+                }
+              ]
+            },
+            {
+              "label": {
+                "nl": "Archief",
+                "en": "Archive"
+              },
+              "value": "{archiveStatus}"
+            }
+          ],
+          "maps": {
+            "kind": {
+              "aanvraagdocument": {
+                "nl": "Aanvraagdocument",
+                "en": "Application document"
+              },
+              "budget": {
+                "nl": "Begroting",
+                "en": "Budget"
+              },
+              "projectplan": {
+                "nl": "Projectplan",
+                "en": "Project plan"
+              },
+              "cofinancieringsverklaring": {
+                "nl": "Cofinancieringsverklaring",
+                "en": "Co-financing statement"
+              },
+              "voortgangsrapport": {
+                "nl": "Tussenrapportage",
+                "en": "Progress report"
+              },
+              "timesheet": {
+                "nl": "Urenstaat",
+                "en": "Timesheet"
+              },
+              "invoice": {
+                "nl": "Kostenbewijs",
+                "en": "Cost evidence"
+              },
+              "bankafschrift": {
+                "nl": "Bankafschrift",
+                "en": "Bank statement"
+              },
+              "auditorsStatement": {
+                "nl": "Accountantsverklaring",
+                "en": "Auditor's statement"
+              },
+              "eindrapport": {
+                "nl": "Eindverslag",
+                "en": "Final report"
+              },
+              "deelnemerslijst": {
+                "nl": "Deelnemerslijst",
+                "en": "List of participants"
+              },
+              "ander": {
+                "nl": "Anders",
+                "en": "Other"
+              }
+            },
+            "archiveStatus": {
+              "active": {
+                "nl": "Actief",
+                "en": "Active"
+              },
+              "archived": {
+                "nl": "Gearchiveerd",
+                "en": "Archived"
+              },
+              "verwijderd": {
+                "nl": "Vernietigd",
+                "en": "Destroyed"
+              }
+            }
+          },
+          "emptyText": {
+            "nl": "Nog geen bewijsstukken op deze zaak",
+            "en": "No evidence on this case yet"
+          }
+        },
+        "notes": [
+          {
+            "nl": "De soort wordt herkend bij het uploaden of uit een lijst gekozen; de bewaartermijn komt uit de regeling. Is de zaak afgerond en elke termijn bereikt, dan bundelt de nachtelijke archiefstap de stukken als PDF/A en draagt ze over aan filinq met de bewaarcode. Een stuk dat aan de vaststelling hangt staat vast; elke inzage wordt gelogd.",
+            "en": "The kind is recognised on upload or picked from a list; the retention term comes from the scheme. Once the case is closed and every term has passed, the nightly archive step bundles the documents as PDF/A and hands them to filinq with their retention code. A document tied to the settlement is fixed; every view is logged."
+          },
+          {
+            "nl": "Bij de vaststelling vergelijk je de werkelijke kosten met het verleende bedrag. Is er te veel betaald, dan stelt dossiq een terugvordering voor op deze zaak, die een manager eerst goedkeurt.",
+            "en": "At the settlement you compare the actual costs with the granted amount. If too much was paid, dossiq proposes a recovery on this case, which a manager approves first."
           }
         ]
       }

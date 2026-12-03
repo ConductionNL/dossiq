@@ -334,7 +334,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.4
 	 */
 	public function testEachVendorCardProbesTheSourceItsEngineNames(): void {
 		$connections = $this->connectionsByKey();

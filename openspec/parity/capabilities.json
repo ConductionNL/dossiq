@@ -13816,16 +13816,16 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "lib/Service/ComplaintService.php:154,309,343,387 registers a complaint, runs the Awb 9 deadlines, the hearing and the disposition; appinfo/routes.php:898-925 route them; no file under src/ calls those routes and no page or menu entry starts a complaint",
+				"state": "built",
+				"evidence": "The case type: klacht-behandeling, shipped in lib/Settings/dossiq_register.json with the Awb 9:11 terms (six weeks, ten with a committee through statutoryTermDefinition, one verdaging of four weeks), the hearing as the declared session hoorgesprek (sessions[], GET/POST /api/cases/{caseId}/sessions), its own stages and Wat nu? per step (statusStage), the Termijn and Wie side cards, Gerelateerd with relatedFacts and escalation, the at-risk block and the overdue escalation to the Klachtencoordinator; old complaint records move onto cases through its recordImports. The view: the Cases list's saved view default:complaints ('Klachten' breadcrumb on a complaint). tests/e2e/complaint-case-type.spec.ts 2/2 live (29 Nov 2026) and the live passes of 4.2 against DqComplaints.",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/complaint-management",
 				"screen": {
 					"canvas": "design-system",
 					"board": "DqComplaints"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "none: no page, menu entry or action reaches the complaint routes",
+				"readOn": "2026-12-03",
+				"reachedOn": "Cases > the complaints view; a klacht-behandeling case page",
 				"note": "Rated no rather than the partial the reader proposed: the backend is complete and nothing a user can open reaches it, which is the rule this file applied to fourteen rows on 2026-09-25. Missing: a complaint page or case-type entry that starts and works a complaint.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -13835,7 +13835,8 @@
 				"requirement": [
 					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
 					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
-				]
+				],
+				"change": "complaints-are-a-case-type"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -20549,8 +20550,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "VTH case types and workflows are seeded (appinfo/info.xml:384-385, lib/Settings/vth-templates); the ChecklistsTab admin section works; the LhsRecommendations page has no menu entry; the VTH CaseDetail panels are registered (src/registry.js:1242-1255) and never placed",
+				"state": "built",
+				"evidence": "Package admin tab: the vth package's adminTab (case types, flows, fee rules, templates, connections, checklists) is a tab of the admin settings, each row opening its editor (AdminRoot.vue; tests/e2e/package-admin-tab.spec.ts 2/2 live 29-30 Nov 2026). DSO on the case: header actions dso-forward and dso-collaborate on a case that came in through DSO (DsoForwardDialog, DsoCollaborationDialog; Newman 13/13 for the DSO acts live 29 Nov). Inspection: the supervision case types name their inspectionChecklist and the case page places the checklist widget for them (inspection run live through inspection-checklists-onto-task 4.4). The case types list reads as DqCaseTypes, open cases counted per type (dossiq#7889).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/vth-module",
@@ -20568,8 +20569,8 @@
 						"DqInspection"
 					]
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > Checklists; VTH case types available after install",
+				"readOn": "2026-12-03",
+				"reachedOn": "Admin settings > VTH tab; a VTH case page (DSO actions, inspection checklist); Settings > Case types",
 				"note": "Missing: the VTH admin page (workflows, leges, beschikking templates, DSO), placing the VTH panels on the case, and callers for the VTH template and DSO intake.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -20579,7 +20580,8 @@
 				"requirement": [
 					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
 					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
-				]
+				],
+				"change": "vth-cases-run-end-to-end"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -21060,29 +21062,42 @@
 			"feature": "document-editing-and-signing",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"change": "beschikking-renders-through-filinq-when-installed",
+				"state": "built",
+				"change": "decision-templates-render-through-a-vendor",
 				"prs": [
 					{
 						"repo": "integriq",
 						"number": 2080,
 						"sha": "472b0721",
 						"mergedAt": "2026-09-19T06:45:00Z"
+					},
+					{
+						"repo": "filinq",
+						"number": 2175
+					},
+					{
+						"repo": "filinq",
+						"number": 2600
+					},
+					{
+						"repo": "integriq",
+						"number": 4211
 					}
 				],
-				"evidence": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php renders through filinq when beschikking_template_adapter names it (lib/Settings/connections.json:98-102), otherwise MockTemplateEngineAdapter answers; integriq document-generation-vendor-adapter (archived 2026-09-28, integriq#2080) ships the SmartDocuments and Xential bindings",
+				"evidence": "A decision template names its engine (filinq, or vendor:<sourceSlug>); FilinqTemplateEngineAdapter passes it to filinq, whose vendor engine renders through integriq's SmartDocuments or Xential source (filinq#2175, #2600; integriq#2080, #4211) and refuses naming the source on a vendor failure; the case type's Decisions section offers the engines filinq reports (GET /apps/filinq/api/templates/engines); a clean install with filinq binds filinq's adapter. Live 30 Nov 2026: Newman vendor-decision (compose and settled) 22/22 against integriq's mock source; the adapter binding checked with filinq enabled, disabled and re-enabled.",
 				"owner": "ConductionNL/integriq",
-				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands.",
+				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands. 3 Dec 2026: built (decision-templates-render-through-a-vendor groups 1 and 2, live 30 Nov): filinq's vendor engine landed and dossiq binds filinq's adapter when filinq is enabled.",
 				"screen": {
 					"board": null,
 					"reason": "backend: document generation vendor adapter"
 				},
-				"readOn": "2026-10-07",
-				"plan": "openspec/changes/decision-templates-render-through-a-vendor",
+				"readOn": "2026-12-03",
+				"plan": "openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor",
 				"requirement": [
 					"openspec/specs/beschikking-generatie :: The template seam SHALL say whether a real renderer is behind it",
-					"openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
-				]
+					"openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
+				],
+				"reachedOn": "Case type > Decisions (Rendered with); a decision generated on a case"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/TemplateMergeService.php merges DOCX, XLSX and ODT templates locally; no SmartDocuments or Xential client | round 2 drive: procest/opencase/round2/code-census.md:110 \"Document generation: DOCX/XLSX/ODT template merge (`lib/Service/TemplateMergeService.php`\"",
@@ -22390,8 +22405,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Settings/register.d/50-sociaal-domein.json declares 13 schemas; pages for needs assessments, MDO, re-integration and the data breach register; the family-plan widget and CrossDomainLookupDialog",
+				"state": "built",
+				"evidence": "Consent: ConsentRecordDialog writes a toestemming on the case (widget consents, revoke as row action) and ConsentCheck/CaseTransferConsentGate refuse sharing without it (409). Classification: every case create form asks gdprClassification where the case type requires it, the intake refuses without, the case page shows it. Team-only: x-openregister-classification on case.caseType keeps administrators outside the handling team out (OpenRegister #11485/#11511). Anonymised export: POST /api/cases/anonymised-export, the Cases list's Export anonymised. Seeded jeugdwet, wmo-melding, bijstandsaanvraag and re-integratietraject packages; the jeugdwet case page draws DqSocialDomain's tabs and meeting panel (dossiq#7894). Live 29 Nov-3 Dec 2026 on NC 34: tests/e2e/social-domain-consent.spec.ts passed incl. team-only (2 Dec).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dossiq-sociaal-domein-wmo",
@@ -22403,8 +22418,8 @@
 					"canvas": "design-system",
 					"board": "DqSocialDomain"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "needs assessment, MDO, re-integration and data breach register pages; family-plan widget",
+				"readOn": "2026-12-03",
+				"reachedOn": "a Melding Jeugdwet case page; the case create forms; the Cases list bulk action",
 				"note": "Missing: the consent and classification UI, wijkteam-only access, seeded Wmo, Jeugdwet and Participatiewet case types, and the anonymised export.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -22420,7 +22435,8 @@
 					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: Consent is recorded and revoked on the case (REQ-SDC-CONSENT-01)",
 					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case type can require a special-category classification and keep cases to its team (REQ-SDC-SAFE-01)",
 					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case list can be exported anonymised (REQ-SDC-ANON-01)"
-				]
+				],
+				"change": "social-domain-consent-and-safeguards"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -22447,8 +22463,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Controller/SubsidieController.php and lib/Service/Grant with 9 schemas; no page and no caller in src/; VaststellingService no longer appends kosten (ADR-081); decision 258 keeps it that way and subsidie-settlement-appends-no-case-costs moves the spec to the code",
+				"state": "built",
+				"evidence": "The subsidie case type (package subsidie, grantChain) runs a grant from its case page: header actions Voorschot betalen and Vaststellen (pay-advance, grant-settle), interim-report-record/-assess and grant-recover; Verlening and Verantwoording en vaststelling read the chain through GET /api/cases/{caseId}/grant-chain, /grant-accountability, /settlements and /payment-schedule (lib/Service/Money/GrantingSummary.php, SettlementOverview.php); the Reports tab holds the interim reports, settlement and recovery, the Bewijsstukken table stands in the Verantwoording card (dossiq#7882, #7899). Live 29 Nov-3 Dec 2026 on NC 34 + PostgreSQL 16: tests/e2e/grant-case.spec.ts 4/4.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/subsidieverlening-keten",
@@ -22458,8 +22474,8 @@
 					"canvas": "design-system",
 					"board": "DqGrant"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "none: no page or caller reaches the subsidy routes",
+				"readOn": "2026-12-03",
+				"reachedOn": "a case of the subsidie case type, its case page (simple layout)",
 				"note": "Rated no rather than the partial the reader proposed: nothing a user opens reaches the subsidy backend (same rule as the 2026-09-25 rows). Decision 258 (30 Oct): ADR-081 wins, settlement appends no case costs (subsidie-settlement-appends-no-case-costs).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": "openspec/changes/grant-cases-from-application-to-settlement",
@@ -22468,6 +22484,17 @@
 					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
 					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
 					"openspec/specs/subsidie-settlement-case-costs :: Settling a grant records the settled amount on the vaststelling and writes nothing to the linked case (REQ-SSC-005)"
+				],
+				"change": "grant-cases-from-application-to-settlement",
+				"prs": [
+					{
+						"repo": "dossiq",
+						"number": 7882
+					},
+					{
+						"repo": "dossiq",
+						"number": 7899
+					}
 				]
 			},
 			"evidence": {
