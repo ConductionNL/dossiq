@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\PrimaryTeamServiceInterface;
+use OCA\Dossiq\Service\Team\PrimaryTeamService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -87,7 +88,7 @@ class MyTeamController extends Controller {
 			data: [
 				'groupId'  => $primary['groupId'] ?? null,
 				'name'     => $primary['name'] ?? null,
-				'groupIds' => array_column($teams, 'groupId'),
+				'groupIds' => PrimaryTeamService::queueGroupIdsOfTeams(teams: $teams),
 				'names'    => array_column($teams, 'name'),
 			]
 		);

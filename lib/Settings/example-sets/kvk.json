@@ -167,6 +167,102 @@
 	],
 	"objects": [
 		{
+			"key": "team-registratie",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team registratie",
+				"description": "inschrijvingen, wijzigingen en uitschrijvingen in het Handelsregister",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-registratie",
+				"teamLead": "{{cast:ruud.uid}}",
+				"queueIncludesSubTeams": true
+			}
+		},
+		{
+			"key": "team-ubo-register",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "UBO-register",
+				"description": "UBO-opgaven en onderzoek",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-ubo-register",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-kwaliteit",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Kwaliteit Handelsregister",
+				"description": "terugmeldingen en kwaliteitsonderzoek",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-kwaliteit",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-handhaving",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Handhaving Handelsregister",
+				"description": "deregistratie, ontbinding en bestuursverboden",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-handhaving",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-juridische-zaken",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Juridische zaken",
+				"description": "bezwaar en beroep",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-juridische-zaken",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-afscherming",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Afscherming en privacy",
+				"description": "afscherming van adressen",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-afscherming",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-deponeringen",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Deponeringen",
+				"description": "jaarrekeningen en andere deponeringen",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-deponeringen",
+				"parentRoleId": "{{object:team-registratie.id}}"
+			}
+		},
+		{
+			"key": "team-kcc",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Klantcontactcentrum",
+				"description": "vragen van ondernemers aan de balie, telefoon en chat",
+				"roleType": "ambtelijk",
+				"ncGroupId": "kvk-kcc"
+			}
+		},
+		{
 			"key": "persoon-fenna",
 			"register": "dossiq",
 			"schema": "brpPerson",
