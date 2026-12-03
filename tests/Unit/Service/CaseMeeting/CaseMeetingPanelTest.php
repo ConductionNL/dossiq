@@ -89,8 +89,35 @@ class CaseMeetingPanelTest extends TestCase {
 		$panel = CaseMeetingPanel::panel(meeting: self::meeting(), l10n: $this->dutch());
 
 		self::assertSame([['organisation' => 'Scholengemeenschap De Linde']], $panel['withoutConsent']);
-		self::assertSame([['organisation' => 'GGD']], $panel['withConsent']);
+		self::assertSame([['organisation' => 'GGD', 'consentText' => 'GGD: consent present.', 'sharedText' => '']], $panel['withConsent']);
 	}//end testEachExternalPartyIsListedByItsConsent()
+
+	/**
+	 * A party with consent reads until when it holds and what was shared, from the client's consent naming it
+	 * (board DqSocialDomain: "GGD: consent present, valid until 1 May 2027"). A withdrawn consent names nobody.
+	 *
+	 * @return void
+	 */
+	public function testAConsentingPartyReadsItsConsentsEndAndWhatWasShared(): void {
+		$l10n = $this->dutch();
+		$l10n->method('l')->willReturnCallback(
+			static fn (string $type, mixed $data): string => ($data instanceof \DateTimeInterface) ? $data->format('j F Y') : ''
+		);
+		$consents = [
+			['recipientParties' => ['GGD Hollands Noorden'], 'validTo' => '2027-01-01', 'tegegevens' => ['oud'], 'withdrawn' => true],
+			['recipientParties' => ['Scholengemeenschap De Linde'], 'validTo' => '2027-06-01'],
+			['recipientParties' => ['GGD Hollands Noorden', 'huisarts'], 'validTo' => '2027-05-01', 'tegegevens' => ['school absence', 'support plan']],
+		];
+
+		$panel = CaseMeetingPanel::panel(meeting: self::meeting(), l10n: $l10n, consents: $consents);
+
+		self::assertSame(
+			[['organisation' => 'GGD', 'consentText' => 'GGD: consent present, valid until 1 May 2027.', 'sharedText' => 'Shared: school absence and support plan.']],
+			$panel['withConsent']
+		);
+		self::assertSame([['organisation' => 'Scholengemeenschap De Linde']], $panel['withoutConsent']);
+		self::assertNull(CaseMeetingPanel::consentFor(party: 'Politie', consents: $consents));
+	}//end testAConsentingPartyReadsItsConsentsEndAndWhatWasShared()
 
 	/**
 	 * The report goes under the anonymised heading only when only a summary was shared.

@@ -161,6 +161,7 @@
         "Registry",
         "E-mail",
         "Thematiq",
-        "{order} · {label}"
+        "{order} · {label}",
+        "{consentText} {sharedText}"
     ]
 }
