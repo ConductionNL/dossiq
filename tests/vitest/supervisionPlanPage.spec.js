@@ -33,6 +33,20 @@ describe('the Supervision plan page', () => {
 		expect(page.config.allowEdit).toBe(false)
 	})
 
+	it('offers the board\'s Download and Suggest a schedule as CSV links for the year on the page, which write nothing', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const actions = page.config.headerActions
+		expect(actions.map((a) => a.label)).toEqual(['Download', 'Suggest a schedule'])
+		expect(actions[0].href).toBe(`${PROGRESS}?format=csv`)
+		expect(actions[1].href).toBe('/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv')
+		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/schedule-proposal'")
+		for (const a of actions) {
+			expect(a.type, a.id).toBeUndefined()
+			expect(en.translations[a.label], a.label).toBe(a.label)
+			expect(nl.translations[a.label], a.label).toBeTruthy()
+		}
+	})
+
 	it('opens on a year the reader can change, written to @workspace.year', () => {
 		expect(widget('supervision-plan-year')).toMatchObject({
 			type: 'workspace-filter',
@@ -114,7 +128,8 @@ describe('the Supervision plan page', () => {
 		})
 		expect(proposal.columns.map((c) => c.key)).toEqual(['name', 'demand', 'proposed', 'firstDate', 'lastDate'])
 		expect(proposal.columns.filter((c) => c.formatter === 'date').map((c) => c.key)).toEqual(['firstDate', 'lastDate'])
-		expect(page.config.headerActions ?? []).toEqual([])
+		// Accepting a proposal is not built: the page's header actions are links that read, none dispatches a write.
+		expect((page.config.headerActions ?? []).every((a) => typeof a.href === 'string' && a.type === undefined)).toBe(true)
 	})
 
 	it('places every widget exactly once, and nothing that is not declared', () => {

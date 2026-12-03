@@ -31,6 +31,7 @@ OC.L10N.register(
         "_%s, %n day overdue_::_%s, %n days overdue_": ["%s, %n day overdue","%s, %n days overdue"],
         "_%s, deadline in %n day_::_%s, deadline in %n days_": ["%s, deadline in %n day","%s, deadline in %n days"],
         "_A required field is missing: {fields}. The draft stays in Draft until you have filled it in; approval can only come after that._::_Required fields are missing: {fields}. The draft stays in Draft until you have filled them in; approval can only come after that._": ["A required field is missing: {fields}. The draft stays in Draft until you have filled it in; approval can only come after that.","Required fields are missing: {fields}. The draft stays in Draft until you have filled them in; approval can only come after that."],
+        "_Average of %n evaluator, scores 0 to 10 per criterion_::_Average of %n evaluators, scores 0 to 10 per criterion_": ["Average of %n evaluator, scores 0 to 10 per criterion","Average of %n evaluators, scores 0 to 10 per criterion"],
         "_Exported %n case anonymised_::_Exported %n cases anonymised_": ["Exported %n case anonymised","Exported %n cases anonymised"],
         "_Link to %n document_::_Link to %n documents_": ["Link to %n document","Link to %n documents"],
         "_Not linked yet: %n request waiting_::_Not linked yet: %n requests waiting_": ["Not linked yet: %n request waiting","Not linked yet: %n requests waiting"],
