@@ -9,6 +9,7 @@ The portal SHALL offer login with eIDAS next to DigiD and eHerkenning when a bro
 Rows: `12.8` (dossiq matrix).
 
 #### Scenario: A low assurance login
+@e2e exclude not built: task 1.21 waits on integriq's eIDAS broker
 - **GIVEN** a resident logging in with an eIDAS means at assurance level low
 - **WHEN** the broker returns the login
 - **THEN** the portal refuses it and says a higher level is needed

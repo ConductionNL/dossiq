@@ -57,7 +57,6 @@ class DossiqScannableServicesTest extends TestCase {
 		'getKpiOverview',
 		'getWorkload',
 		'listAvailableTransitions',
-		'listOverdueComplaints',
 		'requestCatalogue',
 	];
 
@@ -74,7 +73,6 @@ class DossiqScannableServicesTest extends TestCase {
 		'getKpiOverview' => 'user',
 		'getWorkload' => 'user',
 		'listAvailableTransitions' => 'user',
-		'listOverdueComplaints' => 'user',
 		'transitionCase' => 'instance',
 		'reassignCase' => 'instance',
 		'completeTask' => 'instance',

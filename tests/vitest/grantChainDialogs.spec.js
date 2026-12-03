@@ -9,7 +9,7 @@
  * keeps a refusal in the dialog. Also checks that the case page offers the
  * three actions on a grant case type only, and that the registry knows them.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

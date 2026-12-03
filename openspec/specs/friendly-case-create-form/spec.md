@@ -159,7 +159,7 @@ the platform's matches as a warning with links before save.
 
 ### Requirement: REQ-FCF-011 the same New case dialog from a mail
 
-When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open dossiq's own New case dialog: the `new-case` open-form action of dossiq's pages, with the case type questions, the requester picker (person, organisation or contact) and the duplicate check, seeded with the values OpenRegister filled from the mail over the action's own seeds. Dossiq offers the dialog through OpenRegister's extension point for an app's own create dialog (`window.OCA.OpenRegister.mailCreateDialogs`, from a small script dossiq loads on Mail's page for a signed-in user); the dialog's code loads only when the button is pressed. The dialog resolves with the created case, which the panel then connects to the mail, or with null when it closes without a case. Without dossiq, the panel's generic form stays.
+When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open dossiq's own New case dialog: the `new-case` open-form action of dossiq's pages, with the case type questions, the requester picker (person, organisation or contact) and the duplicate check, seeded with the values OpenRegister filled from the mail over the action's own seeds. Dossiq offers the dialog through OpenRegister's extension point for an app's own create dialog (`window.OCA.OpenRegister.mailCreateDialogs`, from a small script dossiq loads on Mail's page for a signed-in user); the dialog's code loads only when the button is pressed. The dialog resolves with the created case, which the panel then connects to the mail, or with null when it closes without a case. Without dossiq, the panel's generic form stays. The offered dialog SHALL carry the case schema's name in the reader's language as its `title`, which the panel uses to title the case section.
 
 #### Scenario: New case from a mail opens dossiq's dialog
 - **GIVEN** a signed-in user on Mail's page with dossiq installed
@@ -177,6 +177,11 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **GIVEN** dossiq's dialog opened from a mail
 - **WHEN** the person closes it without saving
 - **THEN** nothing MUST be created or connected
+
+#### Scenario: The case section reads in the reader's language
+- **GIVEN** a person whose Nextcloud language is Dutch, on Mail's page with dossiq installed
+- **WHEN** the person opens OpenRegister's panel on a mail
+- **THEN** the case section MUST be titled "Zaak", not the case schema's stored English title
 
 #### Scenario: Dossiq offers nothing on other pages
 - **GIVEN** a page of any app other than Mail, or Mail's page without a signed-in user

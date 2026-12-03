@@ -189,7 +189,7 @@ final class SessionDefinition {
 	 *
 	 * @return string|null The invited status, or null.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	public function statusBeforeHeld(array $session): ?string {
 		$planned = $this->status(step: 'planned');
