@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 
 declare(strict_types=1);
@@ -24,7 +24,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 class CaseMeetingPanelTest extends TestCase {
 	/**
@@ -149,6 +149,30 @@ class CaseMeetingPanelTest extends TestCase {
 		self::assertSame([], $panel['anonymisedReport']);
 		self::assertCount(1, $panel['meeting']);
 	}//end testAMeetingReadWithoutItsReportShowsNoReport()
+
+	/**
+	 * A meeting with its time is drawn at that time, as board DqSocialDomain
+	 * writes it ("12 nov 2026, 10:00"); without one it stays a day, and the
+	 * later time of one day is the latest meeting.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithItsTimeIsDrawnAtThatTime(): void {
+		self::assertSame('2026-11-12T10:00', CaseMeetingPanel::when(meeting: ['consultationDate' => '2026-11-12', 'consultationTime' => '10:00']));
+		self::assertSame('2026-11-12', CaseMeetingPanel::when(meeting: ['consultationDate' => '2026-11-12']));
+		self::assertSame('2026-11-12', CaseMeetingPanel::when(meeting: ['consultationDate' => '2026-11-12', 'consultationTime' => 'morning']));
+
+		$panel = CaseMeetingPanel::panel(meeting: ['id' => 'm', 'consultationDate' => '2026-11-12', 'consultationTime' => '10:00'], l10n: $this->dutch());
+		self::assertSame('2026-11-12T10:00', $panel['meeting'][0]['consultationDate']);
+
+		$latest = CaseMeetingPanel::latest(
+			meetings: [
+				['id' => 'morning', 'consultationDate' => '2026-11-12', 'consultationTime' => '09:00'],
+				['id' => 'afternoon', 'consultationDate' => '2026-11-12', 'consultationTime' => '14:30'],
+			]
+		);
+		self::assertSame('afternoon', $latest['id'] ?? null);
+	}//end testAMeetingWithItsTimeIsDrawnAtThatTime()
 
 	/**
 	 * The latest meeting by date is the one drawn; no meeting is an empty panel.

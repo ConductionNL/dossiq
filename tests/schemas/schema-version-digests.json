@@ -1156,7 +1156,7 @@
         "digest": "94a9d3ea607649eee74f71e3063a20a8fb7d6acdf818fa8f30c43ec11979ad37"
     },
     "lib/Settings/register.d/50-sociaal-domein.json::mdoOverleg": {
-        "version": "1.2.1",
+        "version": "1.3.0",
         "digest": "564570c26f8253afa0bf2c9947d7cba4043091feba941288be89f1afb86b1ac9"
     },
     "lib/Settings/register.d/50-sociaal-domein.json::participatiewetZaak": {

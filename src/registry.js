@@ -787,7 +787,7 @@ const registry = {
 	},
 
 	// --- Record a consent on the case (social-domain-consent-and-safeguards 2.1). ---
-	// @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	ConsentRecordDialog: {
 		kind: 'modal',
 		component: ConsentRecordDialog,
@@ -1267,7 +1267,7 @@ const registry = {
 		_note: "The Queue's and Cases' follow row action, which replaced the star (one-follow-control). ONE entry rather than a follow and an unfollow, because `@self.watching` rides every row so the click knows which way to go. The gesture is PUT to follow and DELETE to stop on one path, and no declarative write takes two methods.",
 	},
 	// The anonymised export of the selected cases (social-domain-consent-and-safeguards 4.1).
-	// @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	exportAnonymisedSelection: {
 		kind: 'handler',
 		handler: exportAnonymisedSelection,

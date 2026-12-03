@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * GET /api/cases/{caseId}/case-meeting: the latest meeting of a case the user may read.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 class CaseMeetingController extends Controller {
 	/**
@@ -63,7 +63,7 @@ class CaseMeetingController extends Controller {
 	 *
 	 * @return JSONResponse The panel; 403 for a case the user may not read.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	#[NoAdminRequired]
 	public function show(string $caseId): JSONResponse {

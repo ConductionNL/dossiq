@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * The meeting is read as the reader may read it: a reader outside the group
  * that may read the report gets the meeting without its report.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 class CaseMeetingPanel {
 	use SearchesObjects;
@@ -73,7 +73,7 @@ class CaseMeetingPanel {
 	 *
 	 * @return array<string, list<array<string, mixed>>> The panel's lists: meeting, report, anonymisedReport, withoutConsent, withConsent.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	public function describe(string $caseId): array {
 		$objects = $this->settingsService->getObjectService();
@@ -105,7 +105,7 @@ class CaseMeetingPanel {
 	 *
 	 * @return array<string, mixed>|null The latest, or null when there is none.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	public static function latest(array $meetings): ?array {
 		$latest = null;
@@ -114,13 +114,34 @@ class CaseMeetingPanel {
 				continue;
 			}
 
-			if ($latest === null || (string)($meeting['consultationDate'] ?? '') > (string)($latest['consultationDate'] ?? '')) {
+			if ($latest === null || self::when(meeting: $meeting) > self::when(meeting: $latest)) {
 				$latest = $meeting;
 			}
 		}
 
 		return $latest;
 	}//end latest()
+
+	/**
+	 * When a meeting is held: its day with its time as "2026-11-27T10:00"
+	 * when it has one (board DqSocialDomain writes "12 nov 2026, 10:00"),
+	 * else the day alone. A day that already carries a time is kept.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string The moment.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
+	 */
+	public static function when(array $meeting): string {
+		$day    = (string)($meeting['consultationDate'] ?? '');
+		$moment = $day.'T'.(string)($meeting['consultationTime'] ?? '');
+		if (preg_match('/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/', $moment) === 1) {
+			return $moment;
+		}
+
+		return $day;
+	}//end when()
 
 	/**
 	 * The panel for one meeting, or the empty panel.
@@ -131,7 +152,7 @@ class CaseMeetingPanel {
 	 *
 	 * @return array<string, list<array<string, mixed>>> The panel's lists: meeting, report, anonymisedReport, withoutConsent, withConsent.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	public static function panel(?array $meeting, IL10N $l10n, array $consents = []): array {
 		$panel = ['meeting' => [], 'report' => [], 'anonymisedReport' => [], 'withoutConsent' => [], 'withConsent' => []];
@@ -146,7 +167,7 @@ class CaseMeetingPanel {
 
 		$panel['meeting'][] = [
 			'id'               => (string)($meeting['id'] ?? ''),
-			'consultationDate' => (string)($meeting['consultationDate'] ?? ''),
+			'consultationDate' => self::when(meeting: $meeting),
 			'participantsLine' => self::participantsLine(participants: $participants, l10n: $l10n),
 		];
 
@@ -194,7 +215,7 @@ class CaseMeetingPanel {
 	 *
 	 * @return array{organisation: string, consentText: string, sharedText: string} The entry.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	private static function withConsent(string $organisation, ?array $consent, IL10N $l10n): array {
 		$validTo = trim((string)($consent['validTo'] ?? ''));
@@ -220,7 +241,7 @@ class CaseMeetingPanel {
 	 *
 	 * @return array<string, mixed>|null The consent.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	public static function consentFor(string $party, array $consents): ?array {
 		$wanted = mb_strtolower(trim($party));
@@ -300,7 +321,7 @@ class CaseMeetingPanel {
 	 *
 	 * @return string The line; '' without participants.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	public static function participantsLine(array $participants, IL10N $l10n): string {
 		$parts = [];

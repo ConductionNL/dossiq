@@ -22423,7 +22423,7 @@
 				"note": "Missing: the consent and classification UI, wijkteam-only access, seeded Wmo, Jeugdwet and Participatiewet case types, and the anonymised export.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/social-domain-consent-and-safeguards",
+					"openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards",
 					"openspec/changes/archive/2026-11-26-example-set-pieter-reads-the-household",
 					"openspec/changes/archive/2026-11-26-family-plan-by-case",
 					"openspec/changes/investigation-steps-in-the-case-type",
@@ -22432,9 +22432,9 @@
 					"openspec/changes/social-people-stacked"
 				],
 				"requirement": [
-					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: Consent is recorded and revoked on the case (REQ-SDC-CONSENT-01)",
-					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case type can require a special-category classification and keep cases to its team (REQ-SDC-SAFE-01)",
-					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case list can be exported anonymised (REQ-SDC-ANON-01)"
+					"openspec/specs/dossiq-sociaal-domein-avg-consent :: Consent is recorded and revoked on the case (REQ-SDC-CONSENT-01)",
+					"openspec/specs/dossiq-sociaal-domein-avg-consent :: A case type can require a special-category classification and keep cases to its team (REQ-SDC-SAFE-01)",
+					"openspec/specs/dossiq-sociaal-domein-avg-consent :: A case list can be exported anonymised (REQ-SDC-ANON-01)"
 				],
 				"change": "social-domain-consent-and-safeguards"
 			},

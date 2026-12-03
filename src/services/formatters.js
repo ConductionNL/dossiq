@@ -588,7 +588,7 @@ export default {
 	 *
 	 * @param {unknown} value The code (`health`, `ethnicity`, `religion`, `politicalOpinion`, `criminal`).
 	 * @return {string}
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
 	 */
 	specialCategory: (value) => {
 		const labels = {
