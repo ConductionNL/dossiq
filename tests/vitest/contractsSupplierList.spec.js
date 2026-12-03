@@ -77,4 +77,17 @@ describe('DqContracts supplier list', () => {
 		const objects = readJson('lib', 'Settings', 'example-sets', 'zuiddrecht.json').objects.filter((o) => o.schema === 'supplierQualification')
 		expect(objects.map((o) => [o.data.questionnaire, o.data.validUntil])).toEqual([['kyc-financial-health', '{{date:100}}'], ['certificates', '{{date:26}}']])
 	})
+
+	it('reminds the supplier and the account managers of its contracts within 90 days of a qualification\'s end', () => {
+		const qualification = readJson('lib', 'Settings', 'register.d', '99-supplier-qualification.json').components.schemas.supplierQualification
+		expect(qualification.version).toBe('1.1.0')
+		expect(qualification.properties.supplier.$ref).toBe('supplier')
+		const rules = qualification['x-openregister-notifications']
+		for (const rule of Object.values(rules)) {
+			expect(rule.trigger).toMatchObject({ type: 'scheduled', filter: { validUntil: { operator: 'withinNext', value: 'P90D' } } })
+			expect(Object.keys(rule.subject).sort()).toEqual(['en', 'nl'])
+		}
+		expect(rules.qualificationExpiringSupplier.recipients).toEqual([{ kind: 'email', field: 'supplier.contactEmail' }])
+		expect(rules.qualificationExpiringOfficers.recipients[0]).toMatchObject({ kind: 'referrers', of: 'supplier', schema: 'supplierContract', property: 'supplierRef', recipients: [{ kind: 'field', field: 'accountManager' }] })
+	})
 })

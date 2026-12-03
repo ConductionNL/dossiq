@@ -2132,8 +2132,8 @@
         "digest": "ff4d165baf974299ff990e303a337f32b575576206e3a8410ade27d5a2753660"
     },
     "lib/Settings/register.d/99-supplier-qualification.json::supplierQualification": {
-        "version": "1.0.0",
-        "digest": "ef703088606f4b434fb8ad4626eaf2397d4e8a104d435ae649a67657e81a0964"
+        "version": "1.1.0",
+        "digest": "82da27afa603c125d60bcb118eff4509e6c3a2c76a923d389a143fc529eae924"
     },
     "lib/Settings/register.d/99-template-category.json::workflowTemplate": {
         "version": "",
