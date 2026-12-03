@@ -119,5 +119,18 @@ class VoorbeeldzakenCaseHistoryTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 		$this->assertTrue(condition: $documents->isPublished(document: $document['data'], isDecision: false));
+
+		// The portal lists a document only when it names its file; a change runs after the file is attached.
+		$changes = array_values(
+			array_filter(
+				($this->set()['changes'] ?? []),
+				static fn (array $change): bool => $change['object'] === 'mvz-servicepunt-doc-ontvangstbevestiging'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $changes);
+		$this->assertSame(
+			expected: ['fileId' => '{{file:mvz-servicepunt-doc-ontvangstbevestiging.0}}'],
+			actual: $changes[0]['set']
+		);
 	}//end testTheAcknowledgementLetterIsAPublishedDocumentOfTheCase()
 }//end class
