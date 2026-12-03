@@ -137,6 +137,12 @@ are where local stubs lie).
     the import again expecting 0 imported. It skips on a shared instance (the import reads every
     wooRequest) and when opencatalogi is absent. The run is owed to the live pass (decision 139).
   - Written, runs in nightly (ticked 24 Nov 2026; no `test.fixme` in the spec).
+  - Live run 3 Dec 2026 (NC 34 + PostgreSQL 16, OpenRegister main): the import, the case, its old number
+    and the second run are right (the spec's case type and status constants now name the current Woo case
+    type, version 2, `...a002` / `...b011`), but the search step is RED, in OpenRegister: a plain `_search`
+    only scans `type: string` properties (`MagicSearchHandler::isSubstringSearchable`), so the array
+    `formerReferences` is never read, and a parsed term (`WOO-2026-X*`) answers 500 on PostgreSQL
+    (`COALESCE(t."former_references", '')` is invalid json). Queued for the OpenRegister fix lanes.
 
 ## 5. Drafting through filinq
 
@@ -161,7 +167,7 @@ are where local stubs lie).
 
 ## 6. End to end and live
 
-- [ ] 6.1 `tests/e2e/woo-takeover.spec.ts` also: call the portal form path through portaliq's
+- [x] 6.1 `tests/e2e/woo-takeover.spec.ts` also: call the portal form path through portaliq's
   delivery job on the dev instance (or the provider method through a test route if portaliq is not
   installed in CI) and read the case back with its `deadline`. Cite REQ-WTO-001 and REQ-WTO-002.
   - blocked (11 Oct): portaliq's `PortalWooRequestDelivery` (development) delivers a Woo form only to
@@ -181,6 +187,18 @@ are where local stubs lie).
     save (statutory term, case plan), not this publish check. Queued for Ruben in COORDINATOR-QUEUE.md
     (28 Nov, b-humaniq). Until then no portal form can reach a dossiq case on a stock install, so the
     deadline cannot be read back; the e2e is not written against a path that cannot be published.
+  - done (3 Dec 2026, live NC 34.0.6 + PostgreSQL 16, OpenRegister main, dossiq, portaliq, buildiq and
+    opencatalogi development, `occ openregister:example-set:install zuiddrecht`): the publish blocker is gone
+    (portaliq#3356: the Zuiddrecht site's public Woo form binds `dossiq/case` under case type
+    `woo-verzoek-site`). The e2e `an anonymous portal submit files the case and arms its statutory term`
+    submits that form without a session and reads the case back: identifier, title, intakeChannel
+    `website`, startDate on `receivedAt`, `deadline` as answered, and one running statutory term ending on it.
+    FIRST RED: the case had NO term and no FlowTimer. `woo-verzoek-site` derives from `woo-verzoek`
+    (`parentCaseType`) and declares no term; term definitions bind by slug, so the child's slug found none.
+    Fixed generically: `TermResolution` falls back to the nearest ancestor's definitions through
+    `CaseTypeResolverInterface::chainFor()` when a case type declares none (a child's own term still wins);
+    `TermResolutionTest::testADerivedCaseTypeRunsOnItsParentsTerm` and `testAChildsOwnTermWinsOverItsParents`.
+    Green after the fix: term `lopend`, FlowTimer `armed`, end 2026-12-31 = case deadline.
 - [x] 6.2 Live check after merge on the dev instance: create two opencatalogi `wooRequest` objects
   (one running, one suspended), run `occ dossiq:case:import-records woo-verzoek`, and record the output,
   the two cases' `deadline`, the two FlowTimers' fire moments and the sources' `migratedTo`. Run it

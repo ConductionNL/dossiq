@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Term;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
@@ -79,10 +80,12 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @param TermService             $terms        The store of term definitions.
 	 * @param TermDeclarationReader|null $declarations Reads the second statutory term a case type picks.
+	 * @param CaseTypeResolverInterface|null $types Walks a derived case type up to the parent whose term it keeps.
 	 */
 	public function __construct(
 		private readonly TermService $terms,
 		private readonly ?TermDeclarationReader $declarations = null,
+		private readonly ?CaseTypeResolverInterface $types = null,
 	) {
 	}//end __construct()
 
@@ -105,6 +108,10 @@ class TermResolution implements TermResolutionInterface {
 	 */
 	public function resolve(string $caseType, array $context, string $kind = TermKind::STATUTORY): ?array {
 		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
+		if ($candidates === []) {
+			$candidates = $this->inherited(caseTypeId: trim((string)($context['caseTypeId'] ?? '')), kind: $kind);
+		}
+
 		if ($candidates === []) {
 			return null;
 		}
@@ -142,6 +149,40 @@ class TermResolution implements TermResolutionInterface {
 
 		return ($resolved['definition'] ?? null);
 	}//end plannedDefinitionFor()
+
+	/**
+	 * The term definitions of the nearest ancestor that declares any, for a case type that declares none.
+	 *
+	 * A derived case type keeps its parent's term (`parentCaseType`); its definitions bind by the
+	 * parent's slug, so the child's own slug finds nothing.
+	 *
+	 * @param string $caseTypeId The case type UUID, or ''.
+	 * @param string $kind       The term kind.
+	 *
+	 * @return array<int, array<string, mixed>> The ancestor's definitions of that kind, or [].
+	 *
+	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 */
+	private function inherited(string $caseTypeId, string $kind): array {
+		if ($caseTypeId === '' || $this->types === null) {
+			return [];
+		}
+
+		$ancestors = array_slice($this->types->chainFor(caseTypeId: $caseTypeId), 1);
+		foreach ($ancestors as $ancestor) {
+			$slug = trim((string)($ancestor['identifier'] ?? ($ancestor['slug'] ?? '')));
+			if ($slug === '') {
+				continue;
+			}
+
+			$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $slug), kind: $kind);
+			if ($candidates !== []) {
+				return $candidates;
+			}
+		}
+
+		return [];
+	}//end inherited()
 
 	/**
 	 * The definitions of one kind. An absent kind reads as statutory, because

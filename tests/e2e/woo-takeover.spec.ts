@@ -22,16 +22,21 @@ import {
 	getRequestToken,
 	listObjects,
 	objectId,
+	REGISTER,
 	RUN_PREFIX,
+	showObject,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
 import { occRun } from './helpers/occ.ts'
 
-/** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
-const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
+/**
+ * The current Woo request case type, version 2 (register.d/81-woo-verzoek-version-2.json):
+ * its `recordImports` declaration is the one the import runs.
+ */
+const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a002'
 
-/** The status the import maps opencatalogi's `received` onto ("Ontvangst"). */
-const STATUS_RECEIVED = '3c0f5a00-0000-4000-a000-00000000b001'
+/** The status version 2 maps opencatalogi's `received` onto. */
+const STATUS_RECEIVED = '3c0f5a00-0000-4000-a000-00000000b011'
 
 /** Where opencatalogi keeps its Woo requests. */
 const SOURCE = '/index.php/apps/openregister/api/objects/publication/wooRequest'
@@ -149,5 +154,82 @@ test.describe('A Woo request moves from opencatalogi to a dossiq case', () => {
 				'wooRequest.originReference': sourceId,
 			}),
 		).toHaveLength(1)
+	})
+})
+
+/** The portal form the Zuiddrecht example site places at /woo-verzoek-indienen (public, no sign-in). */
+const PORTAL_SUBMIT =
+	'/index.php/apps/portaliq/portal/api/intake/submit?portal=zuiddrecht'
+
+test.describe('A Woo request from the portal form is a case with a running term', () => {
+	test.afterAll(async ({ request }) => {
+		await cleanupRunObjects(request, await getRequestToken(request))
+	})
+
+	// Since decision 179 the portal form writes the case itself into the
+	// destination its binding names (dossiq/case, case type woo-verzoek-site,
+	// derived from woo-verzoek). That direct write is the portal form path
+	// task 6.1 means; receiveWooRequest() is covered by the unit tests.
+	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-an-anonymous-portal-form-becomes-a-woo-case
+	// @e2e openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#scenario-the-term-counts-from-the-moment-the-requester-sent-it
+	test('an anonymous portal submit files the case and arms its statutory term (REQ-WTO-001, REQ-WTO-002)', async ({
+		playwright,
+		baseURL,
+		request,
+	}) => {
+		// A visitor without a session: no stored login, no cookies.
+		const visitor = await playwright.request.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		})
+		const subject = `${RUN_PREFIX} Alle stukken over het fietspad langs de Dijkweg`
+		const sent = await visitor.post(PORTAL_SUBMIT, {
+			headers: { 'Content-Type': 'application/json' },
+			data: {
+				route: '/woo-verzoek-indienen',
+				answers: {
+					onderwerp: subject,
+					periode: '2025',
+					email: 'woo-e2e@example.com',
+				},
+			},
+		})
+		const sentBody = await sent.text()
+		await visitor.dispose()
+		test.skip(
+			sent.status() === 404,
+			'portaliq with the Zuiddrecht example set (occ openregister:example-set:install zuiddrecht) is not on this instance.',
+		)
+		expect(sent.ok(), `submit -> ${sent.status()} ${sentBody}`).toBeTruthy()
+		const answer = JSON.parse(sentBody)
+		expect(answer.state).toBe('registered')
+		expect(answer.id).toMatch(/^[0-9a-f-]{36}$/)
+		expect(answer.reference).toBe(answer.identifier)
+		trackCreatedObject('case', answer.id)
+
+		// The case is the Woo request, received now and due four weeks later.
+		const filed = await showObject(request, 'case', answer.id)
+		expect(filed.identifier).toBe(answer.reference)
+		expect(filed.title).toBe(subject)
+		expect(filed.intakeChannel).toBe('website')
+		expect(filed.intakeAnswers.email).toBe('woo-e2e@example.com')
+		expect(String(filed.startDate).slice(0, 10)).toBe(
+			String(answer.receivedAt).slice(0, 10),
+		)
+		expect(String(filed.deadline).slice(0, 10)).toBe(answer.deadline)
+
+		// armed means a term runs: one statutory term, running, ending on the
+		// case's deadline. A derived case type runs on its parent's term.
+		const terms = await request.get(
+			`/index.php/apps/${REGISTER}/api/cases/${answer.id}/terms`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		expect(terms.ok(), `terms -> ${terms.status()}`).toBeTruthy()
+		const statutory = (await terms.json()).terms.filter(
+			(term: any) => term.kind === 'statutory',
+		)
+		expect(statutory).toHaveLength(1)
+		expect(statutory[0].status).toBe('lopend')
+		expect(statutory[0].endDate).toBe(answer.deadline)
 	})
 })
