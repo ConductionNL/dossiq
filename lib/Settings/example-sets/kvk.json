@@ -3315,7 +3315,9 @@
 						"name": "bewaarder",
 						"value": "{{cast:bram.displayName}}"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-3 10:20}}"
 			}
 		},
 		{
@@ -3819,7 +3821,9 @@
 						"name": "uiterlijkeAanvullingsdatum",
 						"value": "{{date:10}}"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-4 11:00}}"
 			}
 		},
 		{
@@ -4351,7 +4355,9 @@
 						"name": "nieuweWaarde",
 						"value": "Tim Bos Klus & Onderhoud"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-7 09:40}}"
 			}
 		},
 		{
@@ -4655,7 +4661,9 @@
 						"name": "handelsnaam",
 						"value": "Schildersbedrijf Kleurrijk VOF"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-4 09:13}}"
 			}
 		},
 		{
@@ -6021,7 +6029,9 @@
 						"name": "handelsnaam",
 						"value": "Autobedrijf Vechtzicht"
 					}
-				]
+				],
+				"pauseWaitingOn": "applicant",
+				"waitingSince": "{{datetime:-9 09:31}}"
 			}
 		},
 		{
@@ -9661,7 +9671,8 @@
 				"endDateCalculated": "{{date:14}}",
 				"endDateCurrent": "{{date:14}}",
 				"status": "paused",
-				"pauzeStartDatum": "{{date:-3}}"
+				"pauzeStartDatum": "{{date:-3}}",
+				"pauseWaitingOn": "applicant"
 			}
 		},
 		{
@@ -9675,7 +9686,8 @@
 				"endDateCalculated": "{{date:6}}",
 				"endDateCurrent": "{{date:6}}",
 				"status": "paused",
-				"pauzeStartDatum": "{{date:-4}}"
+				"pauzeStartDatum": "{{date:-4}}",
+				"pauseWaitingOn": "applicant"
 			}
 		},
 		{
@@ -9689,7 +9701,8 @@
 				"endDateCalculated": "{{date:8}}",
 				"endDateCurrent": "{{date:8}}",
 				"status": "paused",
-				"pauzeStartDatum": "{{date:-7}}"
+				"pauzeStartDatum": "{{date:-7}}",
+				"pauseWaitingOn": "applicant"
 			}
 		},
 		{
@@ -9703,7 +9716,8 @@
 				"endDateCalculated": "{{date:10}}",
 				"endDateCurrent": "{{date:10}}",
 				"status": "paused",
-				"pauzeStartDatum": "{{date:-4}}"
+				"pauzeStartDatum": "{{date:-4}}",
+				"pauseWaitingOn": "applicant"
 			}
 		},
 		{
@@ -9717,7 +9731,8 @@
 				"endDateCalculated": "{{date:47}}",
 				"endDateCurrent": "{{date:47}}",
 				"status": "paused",
-				"pauzeStartDatum": "{{date:-9}}"
+				"pauzeStartDatum": "{{date:-9}}",
+				"pauseWaitingOn": "applicant"
 			}
 		}
 	],
