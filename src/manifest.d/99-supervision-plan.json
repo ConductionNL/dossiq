@@ -357,32 +357,32 @@
 						"gridX": 0,
 						"gridY": 3,
 						"gridWidth": 12,
-						"gridHeight": 3,
+						"gridHeight": 2,
 						"sizeToContent": true
 					},
 					{
 						"id": 7,
 						"widgetId": "supervision-plan-quarters",
 						"gridX": 0,
-						"gridY": 6,
+						"gridY": 5,
 						"gridWidth": 6,
-						"gridHeight": 5,
+						"gridHeight": 3,
 						"sizeToContent": true
 					},
 					{
 						"id": 9,
 						"widgetId": "supervision-plan-risk",
 						"gridX": 6,
-						"gridY": 6,
+						"gridY": 5,
 						"gridWidth": 6,
-						"gridHeight": 5,
+						"gridHeight": 3,
 						"sizeToContent": true
 					},
 					{
 						"id": 10,
 						"widgetId": "supervision-plan-proposal",
 						"gridX": 0,
-						"gridY": 11,
+						"gridY": 8,
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true

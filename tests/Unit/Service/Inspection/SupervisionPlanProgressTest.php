@@ -230,8 +230,19 @@ class SupervisionPlanProgressTest extends TestCase {
 	 */
 	public function testTheFrequencyPerRiskProfile(): void {
 		$categories = [
-			['id' => 'a', 'name' => 'A', 'riskFrequency' => [['profile' => 'low', 'objects' => 100, 'visitsPerYear' => 0.5], ['profile' => 'high', 'objects' => 20, 'visitsPerYear' => 2]]],
-			['id' => 'b', 'name' => 'B', 'riskFrequency' => [['profile' => 'high', 'objects' => 14, 'visitsPerYear' => 2], ['profile' => 'medium', 'objects' => 118, 'visitsPerYear' => 1]]],
+			[
+				'id'            => 'a',
+				'name'          => 'A',
+				'riskFrequency' => [['profile' => 'low', 'objects' => 100, 'visitsPerYear' => 0.5], ['profile' => 'high', 'objects' => 20, 'visitsPerYear' => 2]],
+			],
+			[
+				'id'            => 'b',
+				'name'          => 'B',
+				'riskFrequency' => [
+					['profile' => 'high', 'objects' => 14, 'visitsPerYear' => 2],
+					['profile' => 'medium', 'objects' => 118, 'visitsPerYear' => 1],
+				],
+			],
 		];
 
 		$rows = (new SupervisionPlanProgress())->riskProfiles(categories: $categories);
@@ -282,16 +293,31 @@ class SupervisionPlanProgressTest extends TestCase {
 		$progress    = new SupervisionPlanProgress();
 		$categories  = $this->categories();
 
-		$now = $progress->measure(plan: ['year' => 2026], categories: $categories, inspections: $inspections, today: new \DateTimeImmutable('2026-10-15'));
+		$now = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2026-10-15')
+		);
 		$this->assertSame(
 			expected: ['quarter' => 4, 'scheduled' => 12, 'completed' => 4, 'cancelled' => 1, 'remaining' => 7, 'forecast' => 11, 'year' => 2026],
 			actual: $now['quarter']
 		);
 
-		$past = $progress->measure(plan: ['year' => 2026], categories: $categories, inspections: $inspections, today: new \DateTimeImmutable('2027-03-01'));
+		$past = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2027-03-01')
+		);
 		$this->assertSame(expected: 4, actual: $past['quarter']['quarter']);
 
-		$coming = $progress->measure(plan: ['year' => 2026], categories: $categories, inspections: $inspections, today: new \DateTimeImmutable('2025-12-01'));
+		$coming = $progress->measure(
+			plan: ['year' => 2026],
+			categories: $categories,
+			inspections: $inspections,
+			today: new \DateTimeImmutable('2025-12-01')
+		);
 		$this->assertSame(expected: ['quarter' => 1, 'scheduled' => 2, 'completed' => 2], actual: array_slice($coming['quarter'], 0, 3));
 	}//end testTheTilesReadTheCurrentQuarter()
 }//end class
