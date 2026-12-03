@@ -596,7 +596,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @return array<int, array{key: string, label: string, value: string, kind: string}>
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function reportThreadFacts(string $reportId): array {
 		if ($this->reportFacts === null) {

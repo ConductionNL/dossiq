@@ -185,7 +185,7 @@ interface TimelineKindsInterface {
 	 * values. Written for the custodian group alone (a-report-without-an-account-is-a-case-type T04).
 	 *
 	 * @var string
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public const REPORTER_REVEALED = 'melder-onthuld';
 

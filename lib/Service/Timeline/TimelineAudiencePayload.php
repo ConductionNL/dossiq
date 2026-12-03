@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Timeline;
 /**
  * An entry's payload with its audience groups, where OpenRegister keeps them.
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 class TimelineAudiencePayload {
 	/**
@@ -53,7 +53,7 @@ class TimelineAudiencePayload {
 	 *
 	 * @return array<string, mixed>|null The payload, or null.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function withGroups(array $data, array $groups): ?array {
 		if ($groups === []) {

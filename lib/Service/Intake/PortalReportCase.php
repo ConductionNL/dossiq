@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Opens the case for one report filed without an account.
  *
- * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
  */
 class PortalReportCase {
 
@@ -94,7 +94,7 @@ class PortalReportCase {
 	 *
 	 * @return string The case uuid; '' when no case was opened.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function open(array $report): string {
 		$reportId   = trim((string)($report['id'] ?? ''));
@@ -136,7 +136,7 @@ class PortalReportCase {
 	 *
 	 * @return bool True when the declaration names a custodian group.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function declares(array $caseType): bool {
 		$declaration = ($caseType[self::DECLARATION] ?? null);
@@ -157,7 +157,7 @@ class PortalReportCase {
 	 *
 	 * @return array<string, mixed> The case to write.
 	 *
-	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
 	 */
 	public function caseFor(array $report, array $caseType): array {
 		$received = (string)($report['receivedAt'] ?? '');
