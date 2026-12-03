@@ -76,6 +76,20 @@ class ScoringRecords {
 	public const SUPPLIER_SCHEMA = 'supplier';
 
 	/**
+	 * The schema of the roles held on a case.
+	 *
+	 * @var string
+	 */
+	public const ROLE_SCHEMA = 'role';
+
+	/**
+	 * The schema of the role types a role names.
+	 *
+	 * @var string
+	 */
+	public const ROLE_TYPE_SCHEMA = 'roleType';
+
+	/**
 	 * The submission states that can be scored; a bid proposed for the award stays on the sheet.
 	 *
 	 * @var list<string>
@@ -219,6 +233,44 @@ class ScoringRecords {
 
 		return array_values($found);
 	}//end evaluationsOf()
+
+	/**
+	 * The people who hold a role on the case whose role type scores submissions
+	 * (roleType.scoresSubmissions), each counted once.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<int, string> The participants; empty when no role on the case scores.
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function scoringParticipants(string $caseId): array {
+		$roles = array_values(
+			array_filter(
+				$this->rows(filters: ['schema' => self::ROLE_SCHEMA, 'case' => $caseId]),
+				static fn (array $row): bool => (string)($row['case'] ?? '') === $caseId
+			)
+		);
+
+		$scores = [];
+		foreach (array_unique(array_map(static fn (array $role): string => (string)($role['roleType'] ?? ''), $roles)) as $roleType) {
+			foreach ($this->rows(filters: ['schema' => self::ROLE_TYPE_SCHEMA, 'id' => $roleType]) as $type) {
+				if ($this->value->idOf(row: $type) === $roleType) {
+					$scores[$roleType] = (($type['scoresSubmissions'] ?? false) === true);
+				}
+			}
+		}
+
+		$participants = [];
+		foreach ($roles as $role) {
+			$who = trim((string)($role['participant'] ?? ($role['name'] ?? '')));
+			if ($who !== '' && ($scores[(string)($role['roleType'] ?? '')] ?? false) === true) {
+				$participants[$who] = true;
+			}
+		}
+
+		return array_keys($participants);
+	}//end scoringParticipants()
 
 	/**
 	 * The names of the given suppliers.

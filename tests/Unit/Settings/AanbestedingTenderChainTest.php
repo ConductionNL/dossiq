@@ -110,7 +110,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePackageRunsItsCaseTypeOnTheTenderChain(): void {
-		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
+		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'][0];
 
 		$this->assertTrue($caseType['tenderChain']);
 		$this->assertSame(['case-tender-ranking', 'case-overview-sections', 'case-tender-material-change', 'case-tender-notices'], $caseType['overviewCards']);
@@ -133,7 +133,13 @@ class AanbestedingTenderChainTest extends TestCase {
 			$this->assertSame(self::GATE, $widgets[$id]['visibleWhen'], $id);
 			$this->assertSame('object-list', $widgets[$id]['type'], $id);
 			$this->assertSame($schema, $widgets[$id]['content']['schema'], $id);
-			$this->assertSame([$field => '@objectId'], $widgets[$id]['content']['filter'], $id);
+			$expected = [$field => '@objectId'];
+			if ($id === 'case-tender-lots') {
+				// A lot is a sub-case of the tender's own case type; a calibration session is not a lot.
+				$expected['caseType'] = '@object.caseType';
+			}
+
+			$this->assertSame($expected, $widgets[$id]['content']['filter'], $id);
 		}
 
 		$bids = $widgets['case-tender-bids'];
@@ -268,7 +274,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTenderHeaderRowIsTheBoards(): void {
-		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
+		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'][0];
 		$declared = array_column(array: (array)self::caseDetail(path: 'manifest.json')['config']['headerActions'], column_key: 'label', index_key: 'id');
 
 		$this->assertSame(expected: ['tender-answer-publish', 'award-propose'], actual: $caseType['headerActions']);
@@ -285,11 +291,12 @@ class AanbestedingTenderChainTest extends TestCase {
 	 */
 	public function testEveryTenderStepHasItsWhatNowCard(): void {
 		$package  = self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json');
-		$nextStep = $package['caseType']['nextStep'];
+		$nextStep = $package['caseType'][0]['nextStep'];
 
 		$this->assertSame('statusStage', $nextStep['field']);
 		foreach ($package['statusTypes'] as $status) {
-			if ($status['name'] === 'Ingetrokken') {
+			// The withdrawal is off the path; the calibration session's steps are another case type's.
+			if ($status['name'] === 'Ingetrokken' || $status['caseType'] !== $package['caseType'][0]['id']) {
 				continue;
 			}
 
