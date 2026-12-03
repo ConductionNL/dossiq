@@ -125,4 +125,31 @@ class MyTeamControllerTest extends TestCase {
 
 		$this->assertSame(expected: ['groupId' => null, 'name' => null, 'groupIds' => [], 'names' => []], actual: $response->getData());
 	}//end testAUserInNoTeamGetsNulls()
+
+	/**
+	 * A team that includes its sub-teams answers their groups in groupIds;
+	 * names stay the teams' own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	public function testATeamWithSubTeamsAnswersTheirGroups(): void {
+		$teams = $this->createMock(originalClassName: PrimaryTeamService::class);
+		$teams->method('teamsOf')->willReturn([
+			['groupId' => 'kvk-registratie', 'name' => 'Team registratie', 'groupIds' => ['kvk-registratie', 'kvk-ubo-register']],
+		]);
+
+		$response = $this->controller(user: $this->createMock(originalClassName: IUser::class), teams: $teams)->show();
+
+		$this->assertSame(
+			expected: [
+				'groupId'  => 'kvk-registratie',
+				'name'     => 'Team registratie',
+				'groupIds' => ['kvk-registratie', 'kvk-ubo-register'],
+				'names'    => ['Team registratie'],
+			],
+			actual: $response->getData()
+		);
+	}//end testATeamWithSubTeamsAnswersTheirGroups()
 }//end class
