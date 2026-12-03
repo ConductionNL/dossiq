@@ -348,7 +348,8 @@ class FirstRunReadiness implements FirstRunReadinessInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function hasPublishedCaseType(): bool {
-		$rows = $this->search(schemaKey: 'case_type_schema', filters: ['isDraft' => false]);
+		// One published case type answers the question: do not read them all.
+		$rows = $this->search(schemaKey: 'case_type_schema', filters: ['isDraft' => false, '_limit' => 1]);
 
 		return $rows !== [];
 	}//end hasPublishedCaseType()

@@ -14,6 +14,11 @@
 			"title": "Supervision plan",
 			"config": {
 				"description": "Planned, completed and cancelled inspections per category, counted from the inspections",
+				"_descriptionSourceNote": "Board DqSupervisionPlan heads the page with the chosen year's plan and how current it is (Jaarplan voor toezicht: 150 inspecties over horeca, bouw en milieu · stand van oktober 2026): the progress answer's `description`, written from the figures by SupervisionPlanLine. The url names @workspace.year, so the line follows the year control (nextcloud-vue#2755); without it, or for a year without a plan, the description above stands.",
+				"descriptionSource": {
+					"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+					"path": "description"
+				},
 				"titleWhen": [
 					{
 						"when": {
