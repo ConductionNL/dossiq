@@ -1473,6 +1473,17 @@ When portaliq stores a report naming a case type that declares it takes reports,
 - THEN no second case is opened
 - @e2e exclude an event delivered twice cannot be staged from a browser; covered by PHPUnit `PortalReportCaseTest::testAReportHeardTwiceOpensOneCase`
 
+### Requirement: The example report case type ships who may read and handle its cases (REQ-RWA-CT-005)
+
+The package `melding-misstand` SHALL ship the organisation roles `Integriteit` (Nextcloud group `integriteit`) and `Vertrouwenspersonen` (group `vertrouwenspersonen`), and its case type SHALL carry rights rows for them up to confidentiality `zeer_geheim` in every status: `Integriteit` reads, lists, updates and handles the cases and reads and adds their documents; `Vertrouwenspersonen` reads and lists the cases and reads their documents, and changes nothing. Neither needs to be on the case's team, so the `melder-onthuld` entry meant for a custodian reaches them on the case. Deleting a case stays with administrators (REQ-ACC-10). Decided by Ruben, 3 December 2026 (option a).
+
+#### Scenario: The handler group handles and the custodian group reads
+- GIVEN the package `melding-misstand` is installed, `inge` is in `integriteit`, `vera` is in `vertrouwenspersonen` and `otto` is in neither
+- AND a case of that type with confidentiality `zeer_geheim` is assigned to `integriteit`, with none of them on its team
+- WHEN each opens the case, lists the cases and changes the case's title
+- THEN `inge` reads, lists and changes it; `vera` reads and lists it and her change is refused; `otto` neither finds nor changes it
+- @e2e exclude a rights grant checked against the API on a live instance (NC34, PostgreSQL 16, 3 December 2026: inge 200/listed/200, vera 200/listed/403, otto 404/absent/404); covered by PHPUnit `PortalReportPackageTest::testThePackageGrantsTheHandlerAndTheCustodian`
+
 ### Requirement: The report case types are offered to portaliq's report block (REQ-RWA-CT-003)
 
 The citizen contribution SHALL declare, in `reportCaseTypes` (portaliq REQ-RWA-008), every current case type whose `portalReportDeclaration` names a custodian group, each as `{id, label, register, schema}`: the uuid of the version nothing supersedes, its title, and the register and schema the case type lives in. A case type without the declaration, and a superseded version, SHALL NOT be offered. The case type catalogue SHALL be read once per manifest, shared with the startable case types and the joint filings.

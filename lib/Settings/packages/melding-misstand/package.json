@@ -2,11 +2,12 @@
   "id": "melding-misstand",
   "title": "Melding van een vermoeden van een misstand",
   "summary": "Case type that receives reports filed without an account, with a custodian who may reveal the reporter.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "requires": [],
   "parts": [
-    "case-type"
+    "case-type",
+    "seed"
   ],
   "install": "on-request",
-  "description": "An example of a case type that declares portalReportDeclaration (a-report-without-an-account-is-a-case-type): a report filed without an account through portaliq's reporting channel opens a case of this type holding the report reference only. The group vertrouwenspersonen may reveal the reporter, the group integriteit reads and answers the thread, the reporter is shown an acknowledgement term of 7 days and a feedback term of 91 days (Wet bescherming klokkenluiders), and sees on the thread where the case stands (reporterFields: status). Configuration a municipality or a company copies; installed on request: occ dossiq:package:install melding-misstand."
+  "description": "An example of a case type that declares portalReportDeclaration (a-report-without-an-account-is-a-case-type): a report filed without an account through portaliq's reporting channel opens a case of this type holding the report reference only. The group vertrouwenspersonen may reveal the reporter, the group integriteit reads and answers the thread, the reporter is shown an acknowledgement term of 7 days and a feedback term of 91 days (Wet bescherming klokkenluiders), and sees on the thread where the case stands (reporterFields: status). The package ships the two organisation roles bound to those groups and the case type's rights rows (Ruben, 3 Dec 2026): integriteit reads and handles every report, vertrouwenspersonen reads it up to zeer_geheim, so the melder-onthuld entry reaches a custodian without being on the case's team. Configuration a municipality or a company copies; installed on request: occ dossiq:package:install melding-misstand."
 }

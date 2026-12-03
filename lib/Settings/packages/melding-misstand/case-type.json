@@ -28,8 +28,39 @@
       "handlerGroup": "integriteit",
       "acknowledgementDays": 7,
       "feedbackDays": 91,
-      "reporterFields": ["status"]
-    }
+      "reporterFields": [
+        "status"
+      ]
+    },
+    "rightsMatrix": [
+      {
+        "role": "Integriteit",
+        "department": "*",
+        "confidentiality": "zeer_geheim",
+        "actions": [
+          "read",
+          "list",
+          "update",
+          "handle"
+        ],
+        "documentActions": [
+          "read",
+          "add"
+        ]
+      },
+      {
+        "role": "Vertrouwenspersonen",
+        "department": "*",
+        "confidentiality": "zeer_geheim",
+        "actions": [
+          "read",
+          "list"
+        ],
+        "documentActions": [
+          "read"
+        ]
+      }
+    ]
   },
   "statusTypes": [
     {
