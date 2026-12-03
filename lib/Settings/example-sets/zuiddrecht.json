@@ -7134,6 +7134,34 @@
 			}
 		},
 		{
+			"key": "kwalificatie-conduction-kyc",
+			"register": "dossiq",
+			"schema": "supplierQualification",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"questionnaire": "kyc-financial-health",
+				"title": "KYC en financiële gezondheid",
+				"summary": "vragenlijst 2026, goedgekeurd",
+				"outcome": "passed",
+				"reviewedAt": "{{datetime:-265 10:00}}",
+				"validUntil": "{{date:100}}"
+			}
+		},
+		{
+			"key": "kwalificatie-conduction-certificaten",
+			"register": "dossiq",
+			"schema": "supplierQualification",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"questionnaire": "certificates",
+				"title": "ISO 9001 en CO2-prestatieladder trede 3",
+				"summary": "certificaten gecontroleerd",
+				"outcome": "passed",
+				"reviewedAt": "{{datetime:-300 10:00}}",
+				"validUntil": "{{date:26}}"
+			}
+		},
+		{
 			"key": "afdeling-gemeente",
 			"register": "dossiq",
 			"schema": "organisatieRol",

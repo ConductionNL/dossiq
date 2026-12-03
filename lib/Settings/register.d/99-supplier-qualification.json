@@ -1,0 +1,244 @@
+{
+  "_note": "dossiq-procurement-supplier-management REQ-SUP-004; tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Kwalificatie: 'KYC en financiële gezondheid, vragenlijst 2026, goedgekeurd 14 mrt 2026, geldig tot 14 mrt 2027: Geldig'; 'ISO 9001 en CO2-prestatieladder trede 3, certificaten gecontroleerd, geldig tot 30 nov 2026: Verloopt over 26 dagen'). A supplier's qualification activities are their own records, not supplier fields: each names the questionnaire it answers (by key, as a tender names its scoring formula), its outcome, who reviewed it and until when it is valid. validityStanding is a calculation the register materialises (expired once validUntil has passed, expiring within 30 days of it, valid otherwise; the temporal sweep recomputes it), so a list shows Geldig or Verloopt binnenkort without dossiq counting. The two questionnaires the board names ship with the register. The renewal reminder (REQ-SUP-007) is not part of this fragment.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "registers": {
+      "dossiq": {
+        "schemas": ["qualificationQuestionnaire", "supplierQualification"]
+      }
+    },
+    "schemas": {
+      "qualificationQuestionnaire": {
+        "slug": "qualificationQuestionnaire",
+        "icon": "ClipboardCheckOutline",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Qualification questionnaire",
+        "description": "A set of questions a supplier is qualified against, such as KYC and financial health or certificates (REQ-SUP-004). Reused across suppliers; a qualification names it by its key.",
+        "x-schema-org": "schema:Questionnaire",
+        "type": "object",
+        "required": ["key", "title"],
+        "authorization": {
+          "read": ["dossiq-medewerkers", "dossiq-background-service"],
+          "create": ["dossiq-coordinators"],
+          "update": ["dossiq-coordinators"],
+          "delete": ["dossiq-coordinators"]
+        },
+        "configuration": {
+          "objectNameField": "title"
+        },
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The key a qualification names the questionnaire by.",
+            "facetable": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "What the questionnaire assesses."
+          },
+          "edition": {
+            "type": "string",
+            "title": "Edition",
+            "description": "Which edition of the questions this is, such as questionnaire 2026."
+          },
+          "questions": {
+            "type": "array",
+            "title": "Questions",
+            "description": "The questions, each with its key and its text.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Whether new qualifications may use the questionnaire."
+          }
+        }
+      },
+      "supplierQualification": {
+        "slug": "supplierQualification",
+        "icon": "ShieldCheckOutline",
+        "version": "1.0.0",
+        "searchable": false,
+        "title": "Supplier qualification",
+        "description": "One qualification activity of a supplier against a questionnaire, with its outcome and how long it stays valid (REQ-SUP-004).",
+        "x-schema-org": "schema:AssessAction",
+        "type": "object",
+        "required": ["supplier", "questionnaire", "outcome"],
+        "authorization": {
+          "read": ["dossiq-medewerkers", "dossiq-background-service"],
+          "create": ["dossiq-medewerkers", "dossiq-background-service"],
+          "update": ["dossiq-medewerkers", "dossiq-background-service"],
+          "delete": ["dossiq-coordinators"]
+        },
+        "configuration": {
+          "objectNameField": "title",
+          "x-openregister-calculations": {
+            "validityStanding": {
+              "type": "string",
+              "materialise": true,
+              "description": "Expired once validUntil has passed, expiring within 30 days of it, valid otherwise; empty without validUntil. Recomputed when the qualification is saved and by the temporal sweep.",
+              "expression": {
+                "if": [
+                  {
+                    "lt": [
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "validUntil"
+                          },
+                          "9999-12-31"
+                        ]
+                      },
+                      {
+                        "now": []
+                      }
+                    ]
+                  },
+                  "expired",
+                  {
+                    "if": [
+                      {
+                        "lt": [
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "validUntil"
+                              },
+                              "9999-12-31"
+                            ]
+                          },
+                          {
+                            "dateAdd": {
+                              "date": {
+                                "now": []
+                              },
+                              "amount": 30,
+                              "unit": "days"
+                            }
+                          }
+                        ]
+                      },
+                      "expiring",
+                      "valid"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Supplier",
+            "description": "The supplier qualified.",
+            "facetable": true
+          },
+          "questionnaire": {
+            "type": "string",
+            "title": "Questionnaire",
+            "description": "The key of the questionnaire the qualification answers."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "What was assessed, as the questionnaire names it."
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "How it was assessed, such as the questionnaire's edition or certificates checked."
+          },
+          "responses": {
+            "type": "object",
+            "title": "Responses",
+            "description": "The answers, by question key."
+          },
+          "supportingDocuments": {
+            "type": "array",
+            "title": "Supporting documents",
+            "description": "The certificates or statements that support the answers.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome",
+            "description": "Pending, passed, failed or conditional.",
+            "enum": ["pending", "passed", "failed", "conditional"],
+            "facetable": true
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid until",
+            "description": "The day the qualification stops being valid."
+          },
+          "reviewedBy": {
+            "type": "string",
+            "title": "Reviewed by",
+            "description": "The user id of the reviewer."
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reviewed",
+            "description": "When it was reviewed."
+          },
+          "validityStanding": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "Validity",
+            "description": "Valid, expiring within 30 days, or expired, written by the validityStanding calculation. Declared as a property so the materialised value gets a column a list can show.",
+            "enum": ["valid", "expiring", "expired"],
+            "facetable": true
+          }
+        }
+      }
+    },
+    "objects": [
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "qualificationQuestionnaire",
+          "slug": "qualification-questionnaire-kyc-financial-health"
+        },
+        "key": "kyc-financial-health",
+        "title": "KYC and financial health",
+        "edition": "2026",
+        "questions": [
+          { "key": "ubo", "text": "Who are the ultimate beneficial owners?" },
+          { "key": "solvency", "text": "What was the solvency ratio in the last financial year?" },
+          { "key": "tax", "text": "Is there a recent statement of payment behaviour from the tax authority?" }
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "qualificationQuestionnaire",
+          "slug": "qualification-questionnaire-certificates"
+        },
+        "key": "certificates",
+        "title": "Certificates",
+        "edition": "2026",
+        "questions": [
+          { "key": "iso9001", "text": "ISO 9001, with its valid-until date" },
+          { "key": "co2ladder", "text": "CO2 performance ladder, with its step" }
+        ],
+        "active": true
+      }
+    ]
+  }
+}

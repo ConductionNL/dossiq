@@ -54,4 +54,27 @@ describe('DqContracts supplier list', () => {
 		expect(data('leverancier-dijkveld-beveiliging')).toMatchObject({ qualificationLevel: 'provisional' })
 		expect(data('leverancier-grachtzicht-juridisch')).toMatchObject({ status: 'suspended', qualificationValidUntil: '{{date:-40}}' })
 	})
+
+	it('lists a supplier\'s qualifications on its page, each with its validity as a pill', () => {
+		const detail = readJson('src', 'manifest.d', '70-privacy-and-procurement.json').pages.find((page) => page.id === 'SupplierDetail').config
+		const card = detail.widgets.find((widget) => widget.id === 'supplier-qualifications')
+		expect(card.content).toMatchObject({ register: 'dossiq', schema: 'supplierQualification', filter: { supplier: '@objectId' } })
+		expect(nl[card.title]).toBe('Kwalificatie')
+		expect(nl[card.content.meta]).toBe('{summary} · geldig tot {validUntil|date}')
+		expect([nl[card.content.pill.labels.valid], nl[card.content.pill.labels.expiring], nl[card.content.pill.labels.expired]]).toEqual(['Geldig', 'Verloopt binnenkort', 'Verlopen'])
+		expect(detail.layout.some((cell) => cell.widgetId === 'supplier-qualifications')).toBe(true)
+	})
+
+	it('has the register work out a qualification\'s validity, and ships the two questionnaires the board names', () => {
+		const fragment = readJson('lib', 'Settings', 'register.d', '99-supplier-qualification.json').components
+		const qualification = fragment.schemas.supplierQualification
+		expect(qualification.properties.validityStanding.enum).toEqual(['valid', 'expiring', 'expired'])
+		const expression = qualification.configuration['x-openregister-calculations'].validityStanding.expression
+		expect(expression.if[1]).toBe('expired')
+		expect(expression.if[2].if.slice(1)).toEqual(['expiring', 'valid'])
+		expect(expression.if[2].if[0].lt[1].dateAdd).toMatchObject({ amount: 30, unit: 'days' })
+		expect(fragment.objects.map((row) => row.key)).toEqual(['kyc-financial-health', 'certificates'])
+		const objects = readJson('lib', 'Settings', 'example-sets', 'zuiddrecht.json').objects.filter((o) => o.schema === 'supplierQualification')
+		expect(objects.map((o) => [o.data.questionnaire, o.data.validUntil])).toEqual([['kyc-financial-health', '{{date:100}}'], ['certificates', '{{date:26}}']])
+	})
 })
