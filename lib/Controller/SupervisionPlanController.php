@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Csv\CsvWriter;
+use OCA\Dossiq\Service\Inspection\SupervisionNextVisitWords;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
@@ -67,6 +68,7 @@ class SupervisionPlanController extends Controller {
 	 * @param SupervisionPlanProgress     $progress Counts the plan's inspections.
 	 * @param SupervisionScheduleProposal $proposal Proposes the schedule.
 	 * @param IL10N                       $l10n     Translates the download's column labels.
+	 * @param SupervisionNextVisitWords   $next     Words each risk profile's next visits.
 	 * @param CsvWriter                   $csv      Writes the downloads.
 	 *
 	 * @return void
@@ -79,6 +81,7 @@ class SupervisionPlanController extends Controller {
 		private readonly SupervisionPlanProgress $progress,
 		private readonly SupervisionScheduleProposal $proposal,
 		private readonly IL10N $l10n,
+		private readonly SupervisionNextVisitWords $next,
 		private readonly CsvWriter $csv=new CsvWriter(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -110,6 +113,7 @@ class SupervisionPlanController extends Controller {
 			categories: ($read['categories'] ?? []),
 			inspections: ($read['inspections'] ?? [])
 		);
+		$figures['riskProfiles'] = $this->next->addTo(rows: (array)($figures['riskProfiles'] ?? []));
 
 		return new JSONResponse($figures);
 	}//end progress()
