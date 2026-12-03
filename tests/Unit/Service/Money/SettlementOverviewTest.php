@@ -245,7 +245,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	public function testTheChainSaysWhatWasAskedForAndGranted(): void {
 		$this->register->seed(schema: 'caseType', id: 'scheme-1', row: ['title' => 'Subsidieregeling bewonersinitiatieven 2026']);
@@ -295,7 +295,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	public function testBeforeADecisionTheGrantingCarriesTheRequestOnly(): void {
 		$this->register->seed(
@@ -319,7 +319,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testTheAccountabilityListsInterimReportsAndRecoveries(): void {
 		$this->seedChain();
@@ -333,6 +333,7 @@ class SettlementOverviewTest extends TestCase {
 				'status' => 'approved',
 				'beoordelingsoordeel' => 'voldoende',
 				'beoordelingsdatum' => '2026-07-29T10:00:00+00:00',
+				'receivedAt' => '2026-07-15T09:12:00+00:00',
 				'approvedAmount' => '4800',
 			]
 		);
@@ -368,12 +369,14 @@ class SettlementOverviewTest extends TestCase {
 				'status' => 'approved',
 				'opinion' => 'voldoende',
 				'assessed' => true,
+				'receivedOn' => '2026-07-15',
 				'assessedOn' => '2026-07-29',
 				'approvedAmount' => 4800.0,
 			],
 			actual: $result['interimReports'][0]
 		);
 		$this->assertSame(expected: '', actual: $result['interimReports'][1]['assessedOn']);
+		$this->assertSame(expected: '', actual: $result['interimReports'][1]['receivedOn'], message: 'a report without a stamp has no received day');
 		$this->assertNull(actual: $result['interimReports'][1]['approvedAmount']);
 
 		$this->assertSame(expected: ['recovery-1', 'recovery-draft'], actual: array_column(array: $result['recoveries'], column_key: 'id'));
@@ -403,7 +406,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testTheAccountabilityListsTheEvidenceOfTheCase(): void {
 		$this->seedChain();
@@ -470,7 +473,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty(): void {
 		$empty = ['empty' => true, 'interimReports' => [], 'recoveries' => [], 'evidence' => []];

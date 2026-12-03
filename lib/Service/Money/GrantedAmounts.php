@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Money;
 /**
  * Read the granted amount of an execution, or of all of an application's executions.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 final class GrantedAmounts {
 
@@ -42,7 +42,7 @@ final class GrantedAmounts {
 	 *
 	 * @return float|null The amount, or null when no decision names one.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	public function ofExecution(array $execution, array $granted): ?float {
 		$amount = ($granted[(string)($execution['subsidyDecision'] ?? '')] ?? null);
@@ -62,7 +62,7 @@ final class GrantedAmounts {
 	 *
 	 * @return float|null The sum, or null.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 	 */
 	public function add(?float $sum, array $executions, array $granted): ?float {
 		foreach ($executions as $execution) {

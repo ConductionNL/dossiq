@@ -88,7 +88,10 @@ final class SupervisionPlanProgress {
 				today: $today
 			),
 			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
-			'riskProfiles'  => $this->riskProfiles(categories: $categories),
+			'riskProfiles'  => (new SupervisionNextVisits())->addTo(
+				rows: $this->riskProfiles(categories: $categories),
+				today: ($today ?? new DateTimeImmutable())
+			),
 			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
 				categories: $categories,
 				capacity: $capacity,

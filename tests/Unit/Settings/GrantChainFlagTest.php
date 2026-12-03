@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ class GrantChainFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.3
 	 */
 	public function testTheCaseTypeDeclaresTheFlagOffByDefault(): void {
 		$caseType = (array)self::json(path: 'lib/Settings/register.d/99-case-type-grant-chain.json')['components']['schemas']['caseType'];
@@ -92,7 +92,7 @@ class GrantChainFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.3
 	 */
 	public function testTheFragmentRaisesTheCaseTypeVersion(): void {
 		$version = (string)self::json(path: 'lib/Settings/register.d/99-case-type-grant-chain.json')['components']['schemas']['caseType']['version'];
@@ -113,7 +113,7 @@ class GrantChainFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.3
 	 */
 	public function testThePackageRunsItsCaseTypeOnTheGrantChain(): void {
 		$caseType = (array)self::json(path: 'lib/Settings/packages/subsidie/case-type.json')['caseType'];
@@ -131,7 +131,7 @@ class GrantChainFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.3
 	 */
 	public function testOnlyTheSubsidiePackageSetsTheFlag(): void {
 		$setters = [];

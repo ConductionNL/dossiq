@@ -6,7 +6,7 @@
  * (`source`) through templates, so the subsidie case type shows what the
  * application asked for and the decision granted instead of dashes.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 import fs from 'fs'
 import path from 'path'
@@ -91,17 +91,39 @@ describe('the Verantwoording en vaststelling rows', () => {
 			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
 			settlements: { settlements: [{ status: 'determined', determinedAmount: 35000, determinationDate: '2027-05-10' }] },
 			'grant-accountability': {
-				interimReports: [{ periodEnd: '2026-06-30', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
+				interimReports: [{ periodEnd: '2026-06-30', receivedOn: '2026-07-15', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
 				recoveries: [{ amount: 5000, status: 'draft' }],
 			},
 		})
 
 		expect(rows).toEqual({
-			Tussenrapportage: 'Periode tot ' + formatDate('2026-06-30') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'),
+			Tussenrapportage: 'Ontvangen ' + formatDate('2026-07-15') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'),
 			Eindverantwoording: 'Nog niet ingediend',
 			Vaststelling: euro(35000) + ', vastgesteld op ' + formatDate('2027-05-10'),
 			Terugvordering: euro(5000) + ', voorstel, wacht op de manager',
 		})
+	})
+
+	it('name the period for a report that came in before the received day was recorded', () => {
+		const rows = verantwoording({
+			'grant-accountability': {
+				interimReports: [{ periodEnd: '2026-06-30', receivedOn: '', status: 'approved', opinion: 'voldoende', assessedOn: '2026-07-29' }],
+				recoveries: [],
+			},
+		})
+
+		expect(rows.Tussenrapportage).toBe('Periode tot ' + formatDate('2026-06-30') + ', beoordeeld als voldoende op ' + formatDate('2026-07-29'))
+	})
+
+	it('say a submitted report came in on its received day', () => {
+		const rows = verantwoording({
+			'grant-accountability': {
+				interimReports: [{ periodEnd: '2026-06-30', receivedOn: '2026-07-15', status: 'submitted', opinion: '', assessedOn: '' }],
+				recoveries: [],
+			},
+		})
+
+		expect(rows.Tussenrapportage).toBe('Ontvangen ' + formatDate('2026-07-15') + ', ingediend')
 	})
 
 	it('say what has not happened yet once the answers hold nothing', () => {
@@ -121,7 +143,7 @@ describe('the Verantwoording en vaststelling rows', () => {
 	})
 
 	it('say, before anything is settled or recovered, when the settlement comes and below which costs a recovery follows, as board DqGrant', () => {
-		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 		const rows = verantwoording({
 			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
 			settlements: { settlements: [] },
@@ -133,7 +155,7 @@ describe('the Verantwoording en vaststelling rows', () => {
 	})
 
 	it('names the final report\'s deadline, 13 weeks after the term ends, until it is in, as board DqGrant', () => {
-		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 		const chainWith = (status, termEnd) => verantwoording({ 'grant-chain': { executions: [{ status }], granting: { termEnd } } }).Eindverantwoording
 
 		expect(chainWith('in_execution', '2026-12-31')).toBe('Uiterlijk ' + formatDate('2027-04-01'))

@@ -299,7 +299,7 @@
 						"type": "record-list",
 						"title": "Frequency by risk",
 						"subtitle": "An object's risk profile follows from its earlier inspections and sets how often it returns in the plan",
-						"_note": "Board DqSupervisionPlan: one row per risk profile across the categories, high first, with the frequency in words and the objects; read from `riskProfiles` of the progress answer. The board's 'Next inspection' column waits on a next-visit date per object, which the records do not hold; the inspections a year stand in its place.",
+						"_note": "Board DqSupervisionPlan: one row per risk profile across the categories, high first, with the frequency in words and the objects; read from `riskProfiles` of the progress answer. The 'Next inspection' column reads `nextInspections`: the records hold no visit date per object, so the progress answer spreads each profile's objects evenly over one interval from next month on, as the schedule proposal spreads its visits, per month for the coming two months above one visit a year and per calendar year otherwise (SupervisionNextVisits, worded by SupervisionNextVisitWords).",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
@@ -340,13 +340,11 @@
 								},
 								{
 									"label": "Objects",
-									"value": "{objects}",
-									"align": "end"
+									"value": "{objects}"
 								},
 								{
-									"label": "Inspections a year",
-									"value": "{demand}",
-									"align": "end"
+									"label": "Next inspection",
+									"value": "{nextInspections}"
 								}
 							],
 							"emptyText": "No risk frequency recorded for this plan"

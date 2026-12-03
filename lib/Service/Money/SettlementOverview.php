@@ -155,7 +155,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array{empty: bool, executions: list<array<string, mixed>>, granting?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	#[Override]
 	public function chainForCase(string $caseId): array {
@@ -201,7 +201,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array{empty: bool, interimReports: list<array<string,mixed>>, recoveries: list<array<string,mixed>>, evidence: list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	#[Override]
 	public function accountabilityForCase(string $caseId): array {
@@ -257,7 +257,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	private function evidenceFor(array $objectIds): array {
 		$evidence = [];
@@ -277,7 +277,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	private function evidenceOf(array $document): array {
 		return [
@@ -294,18 +294,20 @@ class SettlementOverview implements SettlementOverviewInterface {
 
 	/**
 	 * One interim report as the accountability card shows it: what the
-	 * assess action reads, plus the day it was assessed and the amount approved.
+	 * assess action reads, plus the day it came in (receivedAt, stamped when it
+	 * was first found submitted), the day it was assessed and the amount approved.
 	 *
 	 * @param array<string, mixed> $report The interim report row.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	private function accountedReportOf(array $report): array {
 		return array_merge(
 			$this->reportOf(report: $report),
 			[
+				'receivedOn' => substr((string)($report['receivedAt'] ?? ''), 0, 10),
 				'assessedOn' => substr((string)($report['beoordelingsdatum'] ?? ''), 0, 10),
 				'approvedAmount' => $this->amountOf(value: $report['approvedAmount'] ?? null),
 			]
@@ -319,7 +321,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	private function recoveryOf(array $recovery): array {
 		return [
@@ -343,7 +345,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	private function executionOf(array $execution, array $application, array $granted): array {
 		$executionId   = $this->idOf(row: $execution);
@@ -376,7 +378,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return list<array<string, mixed>> The decisions, or [] without executions.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 	 */
 	private function decisionsFor(array $executions, string $applicationId): array {
 		if ($executions === []) {
@@ -393,7 +395,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array<string, float>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	private function grantedAmounts(array $decisions): array {
 		$granted = [];
@@ -414,7 +416,7 @@ class SettlementOverview implements SettlementOverviewInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	 */
 	private function reportOf(array $report): array {
 		$status = (string)($report['status'] ?? '');

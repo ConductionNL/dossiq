@@ -1,167 +1,192 @@
 {
-  "caseType": {
-    "id": "d2b26387-ec33-533a-bd75-4ded3719a932",
-    "identifier": "aanbesteding",
-    "title": "Aanbesteding",
-    "category": "Inkoop en leveranciers",
-    "description": "Aanbesteding van een opdracht: voorbereiding, publicatie, inschrijving, beoordeling en gunning.",
-    "purpose": "Een opdracht rechtmatig en transparant gunnen aan de inschrijver met de beste prijs-kwaliteitverhouding.",
-    "trigger": "Een inkoopbehoefte boven de drempel voor de gekozen procedure.",
-    "subject": "Aanbesteding",
-    "processingDeadline": "P26W",
-    "extensionAllowed": false,
-    "suspensionAllowed": true,
-    "internalOrExternal": "intern",
-    "publicationRequired": true,
-    "isDraft": false,
-    "confidentiality": "zaakvertrouwelijk",
-    "initialStatus": "775cbdfe-31e7-5ec8-8405-f2ff35d32fa4",
-    "tenderChain": true,
-    "headerActions": [
-      "tender-answer-publish",
-      "award-propose"
-    ],
-    "primaryAction": "award-propose",
-    "sideCards": [
-      "case-tile-deadline",
-      "side-social-people",
-      "side-tender-confidential",
-      "side-case-contract",
-      "side-tender-declarations",
-      "side-procurement-figures",
-      "case-banner-stack"
-    ],
-    "overviewCards": [
-      "case-tender-ranking",
-      "case-overview-sections",
-      "case-tender-material-change",
-      "case-tender-notices"
-    ],
-    "overviewSections": [
-      {
-        "id": "procedure",
-        "title": "Procedure",
-        "columns": 2,
-        "rows": [
-          {
-            "label": "Procedure",
-            "field": "procedureSoort"
-          },
-          {
-            "label": "Geraamde waarde",
-            "field": "geraamdeWaarde"
-          },
-          {
-            "label": "Drempel",
-            "field": "drempel"
-          },
-          {
-            "label": "Percelen",
-            "field": "percelen"
-          },
-          {
-            "label": "Publicatie",
-            "field": "publicatie"
-          },
-          {
-            "label": "Gunningscriterium",
-            "field": "gunningscriterium"
-          },
-          {
-            "label": "Vragenronde",
-            "field": "vragenronde"
-          },
-          {
-            "label": "Sluiting",
-            "field": "sluiting"
-          }
-        ]
-      }
-    ],
-    "nextStep": {
-      "field": "statusStage",
-      "stages": {
-        "voorbereiding": {
-          "title": "Wat nu? Stap 1: voorbereiding",
-          "checklist": [
+  "caseType": [
+    {
+      "id": "d2b26387-ec33-533a-bd75-4ded3719a932",
+      "identifier": "aanbesteding",
+      "title": "Aanbesteding",
+      "category": "Inkoop en leveranciers",
+      "description": "Aanbesteding van een opdracht: voorbereiding, publicatie, inschrijving, beoordeling en gunning.",
+      "purpose": "Een opdracht rechtmatig en transparant gunnen aan de inschrijver met de beste prijs-kwaliteitverhouding.",
+      "trigger": "Een inkoopbehoefte boven de drempel voor de gekozen procedure.",
+      "subject": "Aanbesteding",
+      "processingDeadline": "P26W",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "intern",
+      "publicationRequired": true,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "775cbdfe-31e7-5ec8-8405-f2ff35d32fa4",
+      "tenderChain": true,
+      "headerActions": [
+        "tender-answer-publish",
+        "award-propose"
+      ],
+      "primaryAction": "award-propose",
+      "sideCards": [
+        "case-tile-deadline",
+        "side-social-people",
+        "side-tender-confidential",
+        "side-case-contract",
+        "side-tender-declarations",
+        "side-procurement-figures",
+        "case-banner-stack"
+      ],
+      "overviewCards": [
+        "case-tender-ranking",
+        "case-overview-sections",
+        "case-tender-material-change",
+        "case-tender-notices"
+      ],
+      "overviewSections": [
+        {
+          "id": "procedure",
+          "title": "Procedure",
+          "columns": 2,
+          "rows": [
             {
-              "label": "De opdracht, de raming en de drempel zijn vastgelegd"
+              "label": "Procedure",
+              "field": "procedureSoort"
             },
             {
-              "label": "Selectie- en gunningscriteria met hun weging staan vast"
+              "label": "Geraamde waarde",
+              "field": "geraamdeWaarde"
             },
             {
-              "label": "De aankondiging is opgesteld"
+              "label": "Drempel",
+              "field": "drempel"
+            },
+            {
+              "label": "Percelen",
+              "field": "percelen"
+            },
+            {
+              "label": "Publicatie",
+              "field": "publicatie"
+            },
+            {
+              "label": "Gunningscriterium",
+              "field": "gunningscriterium"
+            },
+            {
+              "label": "Vragenronde",
+              "field": "vragenronde"
+            },
+            {
+              "label": "Sluiting",
+              "field": "sluiting"
             }
-          ],
-          "after": "Daarna: naar stap 2, publicatie"
-        },
-        "publicatie": {
-          "title": "Wat nu? Stap 2: publicatie",
-          "checklist": [
-            {
-              "label": "De aankondiging staat op TenderNed"
-            },
-            {
-              "label": "De vragen van de inschrijvers zijn beantwoord in de nota van inlichtingen"
-            }
-          ],
-          "after": "Daarna: naar stap 4, de inschrijvingen"
-        },
-        "inschrijving": {
-          "title": "Wat nu? Stap 4: inschrijvingen",
-          "checklist": [
-            {
-              "label": "De inschrijvingen zijn ontvangen voor de sluiting"
-            },
-            {
-              "label": "Een te late inschrijving is gemarkeerd"
-            }
-          ],
-          "after": "Daarna: naar stap 5, beoordeling"
-        },
-        "beoordeling": {
-          "title": "Wat nu? Stap 5: beoordeling",
-          "checklist": [
-            {
-              "label": "De inschrijvingen zijn ontvangen voor de sluiting"
-            },
-            {
-              "label": "Uitsluitingsgronden en geschiktheid gecontroleerd"
-            },
-            {
-              "label": "De beoordelaars hebben hun scores ingevuld"
-            }
-          ],
-          "after": "Daarna: naar stap 6, voorlopige gunning"
-        },
-        "gunning": {
-          "title": "Wat nu? Stap 6: voorlopige gunning",
-          "checklist": [
-            {
-              "label": "Het gunningsbesluit is verstuurd aan alle inschrijvers"
-            },
-            {
-              "label": "De standstilltermijn van twintig dagen is verstreken zonder open bezwaar"
-            }
-          ],
-          "after": "Daarna: de definitieve gunning en het contract"
-        },
-        "gegund": {
-          "title": "Wat nu? Contract",
-          "checklist": [
-            {
-              "label": "Het contract staat bij de andere contracten"
-            },
-            {
-              "label": "Het gunningsbericht is gepubliceerd"
-            }
-          ],
-          "after": "Daarna: de zaak afsluiten"
+          ]
         }
-      }
+      ],
+      "nextStep": {
+        "field": "statusStage",
+        "stages": {
+          "voorbereiding": {
+            "title": "Wat nu? Stap 1: voorbereiding",
+            "checklist": [
+              {
+                "label": "De opdracht, de raming en de drempel zijn vastgelegd"
+              },
+              {
+                "label": "Selectie- en gunningscriteria met hun weging staan vast"
+              },
+              {
+                "label": "De aankondiging is opgesteld"
+              }
+            ],
+            "after": "Daarna: naar stap 2, publicatie"
+          },
+          "publicatie": {
+            "title": "Wat nu? Stap 2: publicatie",
+            "checklist": [
+              {
+                "label": "De aankondiging staat op TenderNed"
+              },
+              {
+                "label": "De vragen van de inschrijvers zijn beantwoord in de nota van inlichtingen"
+              }
+            ],
+            "after": "Daarna: naar stap 4, de inschrijvingen"
+          },
+          "inschrijving": {
+            "title": "Wat nu? Stap 4: inschrijvingen",
+            "checklist": [
+              {
+                "label": "De inschrijvingen zijn ontvangen voor de sluiting"
+              },
+              {
+                "label": "Een te late inschrijving is gemarkeerd"
+              }
+            ],
+            "after": "Daarna: naar stap 5, beoordeling"
+          },
+          "beoordeling": {
+            "title": "Wat nu? Stap 5: beoordeling",
+            "checklist": [
+              {
+                "label": "De inschrijvingen zijn ontvangen voor de sluiting"
+              },
+              {
+                "label": "Uitsluitingsgronden en geschiktheid gecontroleerd"
+              },
+              {
+                "label": "De beoordelaars hebben hun scores ingevuld"
+              }
+            ],
+            "after": "Daarna: naar stap 6, voorlopige gunning"
+          },
+          "gunning": {
+            "title": "Wat nu? Stap 6: voorlopige gunning",
+            "checklist": [
+              {
+                "label": "Het gunningsbesluit is verstuurd aan alle inschrijvers"
+              },
+              {
+                "label": "De standstilltermijn van twintig dagen is verstreken zonder open bezwaar"
+              }
+            ],
+            "after": "Daarna: de definitieve gunning en het contract"
+          },
+          "gegund": {
+            "title": "Wat nu? Contract",
+            "checklist": [
+              {
+                "label": "Het contract staat bij de andere contracten"
+              },
+              {
+                "label": "Het gunningsbericht is gepubliceerd"
+              }
+            ],
+            "after": "Daarna: de zaak afsluiten"
+          }
+        }
+      },
+      "subCaseTypes": [
+        "14db1386-9585-5645-9f45-74483ea5322d"
+      ]
+    },
+    {
+      "id": "14db1386-9585-5645-9f45-74483ea5322d",
+      "identifier": "tender-calibration",
+      "title": "Consensusoverleg",
+      "category": "Inkoop en leveranciers",
+      "description": "Een overleg van de beoordelaars van een aanbesteding waarin zij uiteenlopende scores bespreken en tot overeenstemming komen. Hangt als deelzaak onder de aanbesteding.",
+      "purpose": "De beoordelaars zijn het eens over de scores, zodat de rangorde vaststaat.",
+      "trigger": "De scores van de beoordelaars lopen uiteen of het beoordelingsteam wil ze samen vaststellen.",
+      "subject": "Consensus over de scores van een aanbesteding",
+      "processingDeadline": "P14D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P7D",
+      "suspensionAllowed": false,
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "93e9ca9f-1199-56f2-a229-5c08a478cda2",
+      "stepProgress": true
     }
-  },
+  ],
   "propertyDefinitions": [
     {
       "id": "cbc480ae-b7d9-5bc2-8ffd-97fdacf623ff",
@@ -338,6 +363,46 @@
       "isFinal": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "colour": "grey"
+    },
+    {
+      "id": "93e9ca9f-1199-56f2-a229-5c08a478cda2",
+      "name": "Gepland",
+      "description": "Het overleg is gepland; de beoordelaars krijgen een uitnodiging.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "5715f8d4-37ad-516c-a747-c238cf21dbf4",
+      "name": "Overleg",
+      "description": "De beoordelaars bespreken de scores die uiteenlopen.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "role": "in-progress",
+      "colour": "orange"
+    },
+    {
+      "id": "a4f73754-e589-58a6-bba8-d45aaf27ea10",
+      "name": "Overeenstemming bereikt",
+      "description": "De beoordelaars zijn het eens; hun ingeleverde scores zijn gekalibreerd.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "9ca7a315-d59c-53f8-ab0c-e0abb056a386",
+      "offPath": true,
+      "name": "Geen overeenstemming",
+      "description": "Het overleg leidde niet tot overeenstemming; de scores blijven ingeleverd.",
+      "order": 90,
+      "isFinal": true,
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
+      "colour": "grey"
     }
   ],
   "roleTypes": [
@@ -353,6 +418,7 @@
       "name": "Beoordelaar",
       "description": "Beoordeelt de inschrijvingen",
       "genericRole": "advisor",
+      "scoresSubmissions": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
     },
     {
@@ -361,6 +427,20 @@
       "description": "Neemt de gunningsbeslissing",
       "genericRole": "decision_maker",
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
+    },
+    {
+      "id": "c7fc8ae7-ecda-5e6b-90af-4727246b4bf7",
+      "name": "Voorzitter",
+      "description": "Leidt het overleg en legt de uitkomst vast",
+      "genericRole": "handler",
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d"
+    },
+    {
+      "id": "0f281529-c5e8-530b-860f-9af410f0734f",
+      "name": "Beoordelaar",
+      "description": "Bespreekt de eigen scores in het overleg",
+      "genericRole": "advisor",
+      "caseType": "14db1386-9585-5645-9f45-74483ea5322d"
     }
   ]
 }
