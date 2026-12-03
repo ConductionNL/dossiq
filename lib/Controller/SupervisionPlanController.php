@@ -30,11 +30,10 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Csv\CsvWriter;
-use OCA\Dossiq\Service\Inspection\SupervisionNextVisitWords;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
+use OCA\Dossiq\Service\Inspection\SupervisionPlanWords;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
-use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -68,7 +67,7 @@ class SupervisionPlanController extends Controller {
 	 * @param SupervisionPlanReader       $reader   Reads the plan in the reader's scope.
 	 * @param SupervisionPlanProgress     $progress Counts the plan's inspections.
 	 * @param SupervisionScheduleProposal $proposal Proposes the schedule.
-	 * @param IL10N                       $l10n     Translates the download's column labels and the next visits.
+	 * @param IL10N                       $l10n     Translates the download's column labels, the next visits and the header line.
 	 * @param CsvWriter                   $csv      Writes the downloads.
 	 *
 	 * @return void
@@ -113,10 +112,8 @@ class SupervisionPlanController extends Controller {
 			categories: ($read['categories'] ?? []),
 			inspections: ($read['inspections'] ?? [])
 		);
-		$words = new SupervisionNextVisitWords(l10n: $this->l10n, words: new BillingWords(l10n: $this->l10n));
-		$figures['riskProfiles'] = $words->addTo(rows: (array)($figures['riskProfiles'] ?? []));
 
-		return new JSONResponse($figures);
+		return new JSONResponse((new SupervisionPlanWords(l10n: $this->l10n))->wordFigures(figures: $figures));
 	}//end progress()
 
 	/**
