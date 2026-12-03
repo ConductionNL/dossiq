@@ -128,6 +128,9 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 			$this->assertContains(needle: $member, haystack: $readers['dossiq-medewerkers'] ?? [], message: $member);
 		}
 
+		// The reporting audience (controllers) holds the two managers, so Hans's lead-time chart is not refused.
+		$this->assertSame(expected: ['hans', 'annemiek'], actual: $readers['controllers'] ?? null);
+
 		$link = $this->object(key: 'mvz-nota-wdto-zio-nota');
 		$this->assertSame(expected: '{{object:'.self::NOTA.'.id}}', actual: $link['data']['case']);
 		$this->assertSame(expected: '{{object:mvz-nota-wdto-doc-nota.id}}', actual: $link['data']['informatieobject']);
