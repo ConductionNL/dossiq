@@ -1,5 +1,5 @@
 {
-  "_note": "dossiq-procurement-supplier-management REQ-SUP-004; tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Kwalificatie: 'KYC en financiële gezondheid, vragenlijst 2026, goedgekeurd 14 mrt 2026, geldig tot 14 mrt 2027: Geldig'; 'ISO 9001 en CO2-prestatieladder trede 3, certificaten gecontroleerd, geldig tot 30 nov 2026: Verloopt over 26 dagen'). A supplier's qualification activities are their own records, not supplier fields: each names the questionnaire it answers (by key, as a tender names its scoring formula), its outcome, who reviewed it and until when it is valid. validityStanding is a calculation the register materialises (expired once validUntil has passed, expiring within 30 days of it, valid otherwise; the temporal sweep recomputes it), so a list shows Geldig or Verloopt binnenkort without dossiq counting. The two questionnaires the board names ship with the register. The renewal reminder (REQ-SUP-007) is not part of this fragment.",
+  "_note": "dossiq-procurement-supplier-management REQ-SUP-004; tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Kwalificatie: 'KYC en financiële gezondheid, vragenlijst 2026, goedgekeurd 14 mrt 2026, geldig tot 14 mrt 2027: Geldig'; 'ISO 9001 en CO2-prestatieladder trede 3, certificaten gecontroleerd, geldig tot 30 nov 2026: Verloopt over 26 dagen'). A supplier's qualification activities are their own records, not supplier fields: each names the questionnaire it answers (by key, as a tender names its scoring formula), its outcome, who reviewed it and until when it is valid. validityStanding is a calculation the register materialises (expired once validUntil has passed, expiring within 30 days of it, valid otherwise; the temporal sweep recomputes it), so a list shows Geldig or Verloopt binnenkort without dossiq counting. The two questionnaires the board names ship with the register. supplierQualification 1.1.0 declares the renewal reminder REQ-SUP-004's scenario names (REQ-SUP-007, declarative): within 90 days of validUntil the supplier's contact gets an e-mail and the account manager of each of the supplier's contracts a Nextcloud notification (a referrers recipient over supplierContract.supplierRef).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,7 +7,10 @@
   "components": {
     "registers": {
       "dossiq": {
-        "schemas": ["qualificationQuestionnaire", "supplierQualification"]
+        "schemas": [
+          "qualificationQuestionnaire",
+          "supplierQualification"
+        ]
       }
     },
     "schemas": {
@@ -20,12 +23,24 @@
         "description": "A set of questions a supplier is qualified against, such as KYC and financial health or certificates (REQ-SUP-004). Reused across suppliers; a qualification names it by its key.",
         "x-schema-org": "schema:Questionnaire",
         "type": "object",
-        "required": ["key", "title"],
+        "required": [
+          "key",
+          "title"
+        ],
         "authorization": {
-          "read": ["dossiq-medewerkers", "dossiq-background-service"],
-          "create": ["dossiq-coordinators"],
-          "update": ["dossiq-coordinators"],
-          "delete": ["dossiq-coordinators"]
+          "read": [
+            "dossiq-medewerkers",
+            "dossiq-background-service"
+          ],
+          "create": [
+            "dossiq-coordinators"
+          ],
+          "update": [
+            "dossiq-coordinators"
+          ],
+          "delete": [
+            "dossiq-coordinators"
+          ]
         },
         "configuration": {
           "objectNameField": "title"
@@ -65,18 +80,33 @@
       "supplierQualification": {
         "slug": "supplierQualification",
         "icon": "ShieldCheckOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "searchable": false,
         "title": "Supplier qualification",
         "description": "One qualification activity of a supplier against a questionnaire, with its outcome and how long it stays valid (REQ-SUP-004).",
         "x-schema-org": "schema:AssessAction",
         "type": "object",
-        "required": ["supplier", "questionnaire", "outcome"],
+        "required": [
+          "supplier",
+          "questionnaire",
+          "outcome"
+        ],
         "authorization": {
-          "read": ["dossiq-medewerkers", "dossiq-background-service"],
-          "create": ["dossiq-medewerkers", "dossiq-background-service"],
-          "update": ["dossiq-medewerkers", "dossiq-background-service"],
-          "delete": ["dossiq-coordinators"]
+          "read": [
+            "dossiq-medewerkers",
+            "dossiq-background-service"
+          ],
+          "create": [
+            "dossiq-medewerkers",
+            "dossiq-background-service"
+          ],
+          "update": [
+            "dossiq-medewerkers",
+            "dossiq-background-service"
+          ],
+          "delete": [
+            "dossiq-coordinators"
+          ]
         },
         "configuration": {
           "objectNameField": "title",
@@ -141,7 +171,8 @@
             "format": "uuid",
             "title": "Supplier",
             "description": "The supplier qualified.",
-            "facetable": true
+            "facetable": true,
+            "$ref": "supplier"
           },
           "questionnaire": {
             "type": "string",
@@ -175,7 +206,12 @@
             "type": "string",
             "title": "Outcome",
             "description": "Pending, passed, failed or conditional.",
-            "enum": ["pending", "passed", "failed", "conditional"],
+            "enum": [
+              "pending",
+              "passed",
+              "failed",
+              "conditional"
+            ],
             "facetable": true
           },
           "validUntil": {
@@ -201,8 +237,86 @@
             "visible": false,
             "title": "Validity",
             "description": "Valid, expiring within 30 days, or expired, written by the validityStanding calculation. Declared as a property so the materialised value gets a column a list can show.",
-            "enum": ["valid", "expiring", "expired"],
+            "enum": [
+              "valid",
+              "expiring",
+              "expired"
+            ],
             "facetable": true
+          }
+        },
+        "x-openregister-notifications": {
+          "qualificationExpiringSupplier": {
+            "trigger": {
+              "type": "scheduled",
+              "intervalSec": 86400,
+              "filter": {
+                "validUntil": {
+                  "operator": "withinNext",
+                  "value": "P90D"
+                }
+              }
+            },
+            "enabled": true,
+            "channels": [
+              "email"
+            ],
+            "recipients": [
+              {
+                "kind": "email",
+                "field": "supplier.contactEmail"
+              }
+            ],
+            "messageCategory": "service",
+            "defaultLocale": "nl",
+            "subject": {
+              "nl": "Uw kwalificatie {{title}} verloopt op {{validUntil}}",
+              "en": "Your qualification {{title}} expires on {{validUntil}}"
+            },
+            "message": {
+              "nl": "De kwalificatie {{title}} van uw organisatie is geldig tot {{validUntil}}. Stuur de vernieuwing op tijd naar uw contactpersoon bij de gemeente; zonder vernieuwing zakt uw kwalificatieniveau.",
+              "en": "Your organisation's qualification {{title}} is valid until {{validUntil}}. Send the renewal to your contact at the municipality in time; without it your qualification level drops."
+            }
+          },
+          "qualificationExpiringOfficers": {
+            "trigger": {
+              "type": "scheduled",
+              "intervalSec": 86400,
+              "filter": {
+                "validUntil": {
+                  "operator": "withinNext",
+                  "value": "P90D"
+                }
+              }
+            },
+            "enabled": true,
+            "channels": [
+              "nc-notification"
+            ],
+            "recipients": [
+              {
+                "kind": "referrers",
+                "of": "supplier",
+                "register": "dossiq",
+                "schema": "supplierContract",
+                "property": "supplierRef",
+                "recipients": [
+                  {
+                    "kind": "field",
+                    "field": "accountManager"
+                  }
+                ]
+              }
+            ],
+            "defaultLocale": "nl",
+            "subject": {
+              "nl": "Herinnering: vernieuwing {{title}} vóór {{validUntil}}",
+              "en": "Reminder: renew {{title}} before {{validUntil}}"
+            },
+            "message": {
+              "nl": "De kwalificatie {{title}} van een leverancier met wie u een contract beheert, is geldig tot {{validUntil}}. Zonder vernieuwing zakt het kwalificatieniveau.",
+              "en": "The qualification {{title}} of a supplier whose contract you manage is valid until {{validUntil}}. Without a renewal the qualification level drops."
+            }
           }
         }
       }
@@ -218,9 +332,18 @@
         "title": "KYC and financial health",
         "edition": "2026",
         "questions": [
-          { "key": "ubo", "text": "Who are the ultimate beneficial owners?" },
-          { "key": "solvency", "text": "What was the solvency ratio in the last financial year?" },
-          { "key": "tax", "text": "Is there a recent statement of payment behaviour from the tax authority?" }
+          {
+            "key": "ubo",
+            "text": "Who are the ultimate beneficial owners?"
+          },
+          {
+            "key": "solvency",
+            "text": "What was the solvency ratio in the last financial year?"
+          },
+          {
+            "key": "tax",
+            "text": "Is there a recent statement of payment behaviour from the tax authority?"
+          }
         ],
         "active": true
       },
@@ -234,8 +357,14 @@
         "title": "Certificates",
         "edition": "2026",
         "questions": [
-          { "key": "iso9001", "text": "ISO 9001, with its valid-until date" },
-          { "key": "co2ladder", "text": "CO2 performance ladder, with its step" }
+          {
+            "key": "iso9001",
+            "text": "ISO 9001, with its valid-until date"
+          },
+          {
+            "key": "co2ladder",
+            "text": "CO2 performance ladder, with its step"
+          }
         ],
         "active": true
       }
