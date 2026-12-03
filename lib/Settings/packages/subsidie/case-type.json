@@ -42,9 +42,21 @@
     ],
     "tabs": [
       "overview",
-      "case-files",
+      {
+        "id": "case-files",
+        "label": {
+          "nl": "Documenten",
+          "en": "Documents"
+        }
+      },
       "case-grant-reports",
-      "case-grant-decisions",
+      {
+        "id": "case-grant-decisions",
+        "label": {
+          "nl": "Besluiten",
+          "en": "Decisions"
+        }
+      },
       "case-timeline-panel",
       "case-grant-advances",
       "case-parties-card",

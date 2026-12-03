@@ -150,7 +150,12 @@ describe('the accountability of a grant case', () => {
 		expect(reportsTab.widgetIds).toEqual(['case-grant-interim-reports', 'case-settlement', 'case-grant-recovery'])
 		expect(reportsTab.label).toBe('Reports')
 		expect(reportsTab.countFrom).toEqual({ endpoint: '/apps/dossiq/api/cases/@objectId/grant-accountability', field: 'interimReports' })
-		expect(grant.tabs.slice(0, 5)).toEqual(['overview', 'case-files', 'case-grant-reports', 'case-grant-decisions', 'case-timeline-panel'])
+		// Board DqGrant names two of them: Documenten and Besluiten (nextcloud-vue tabsFrom { id, label }).
+		expect(grant.tabs.slice(0, 5).map((tab) => (typeof tab === 'string' ? tab : tab.id))).toEqual(['overview', 'case-files', 'case-grant-reports', 'case-grant-decisions', 'case-timeline-panel'])
+		expect(grant.tabs.filter((tab) => typeof tab === 'object')).toEqual([
+			{ id: 'case-files', label: { nl: 'Documenten', en: 'Documents' } },
+			{ id: 'case-grant-decisions', label: { nl: 'Besluiten', en: 'Decisions' } },
+		])
 	})
 
 	it('has every string in English and Dutch', () => {
