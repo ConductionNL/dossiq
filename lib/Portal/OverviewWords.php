@@ -52,6 +52,16 @@ class OverviewWords {
 		'cases'     => ['Open cases', 'Lopende zaken'],
 		'messages'  => ['New messages', 'Nieuwe berichten'],
 		'recent'    => ['Recent', 'Recent'],
+		// The page labels and menu groups dossiq gives its portal pages.
+		'residentGroup'   => ['My cases and requests', 'Mijn zaken en verzoeken'],
+		'companyGroup'    => ['Your company', 'Uw bedrijf'],
+		'yourCase'        => ['Your case', 'Uw zaak'],
+		'yourPermit'      => ['Your permit', 'Uw vergunning'],
+		'messagesPage'    => ['Messages', 'Berichten'],
+		'myRequests'      => ['My requests', 'Mijn verzoeken'],
+		'companyRequests' => ['Requests of your company', 'Verzoeken van uw bedrijf'],
+		'companyCases'    => ['Open cases of your company', 'Lopende zaken van uw bedrijf'],
+		'sharedCases'     => ['Shared cases', 'Gedeelde zaken'],
 	];
 
 	/**
@@ -82,4 +92,25 @@ class OverviewWords {
 
 		return $this->l10n->get('dossiq')->t($english);
 	}//end say()
+
+	/**
+	 * A label dossiq writes in Dutch (a page label, a menu group), in the
+	 * language of the call: the word whose Dutch it is, else the label as
+	 * written (a label a deployment chose itself).
+	 *
+	 * @param string $written The label as written.
+	 *
+	 * @return string The label.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
+	 */
+	public function sayWritten(string $written): string {
+		foreach (self::WORDS as $name => $word) {
+			if ($word[1] === $written) {
+				return $this->say(name: $name);
+			}
+		}
+
+		return $written;
+	}//end sayWritten()
 }//end class

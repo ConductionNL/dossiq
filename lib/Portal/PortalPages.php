@@ -65,7 +65,7 @@ class PortalPages {
 	 *
 	 * @var OverviewWords
 	 */
-	private readonly OverviewWords $words;
+	public readonly OverviewWords $words;
 
 	/**
 	 * Constructor: builds the collection pages, which read nothing.
@@ -129,6 +129,11 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
 	 */
 	public function forResident(array $collections, array $actions, string $group, array $labels = []): array {
+		// The group and labels are written in Dutch; the pages speak the portal's language.
+		$labels = array_map(fn (string $label): string => $this->words->sayWritten(written: $label), $labels);
+
+		$group  = $this->words->sayWritten(written: $group);
+
 		return $this->residentPages(portal: new ResidentPortal(collections: $collections, actions: $actions, group: $group, labels: $labels));
 	}//end forResident()
 
@@ -162,7 +167,7 @@ class PortalPages {
 
 		$pages[] = [
 			'id' => 'mijnZaken',
-			'label' => ($labels['mijnZaken'] ?? 'Uw zaak'),
+			'label' => ($labels['mijnZaken'] ?? $this->words->say(name: 'yourCase')),
 			'group' => $group,
 			'menu' => false,
 			// THE PAGE A CASE OPENS ON. `steps`, `documents` and `timeline`
@@ -200,7 +205,7 @@ class PortalPages {
 		return [
 			[
 				'id' => 'mijnVergunning',
-				'label' => ($portal->labels['mijnVergunning'] ?? 'Uw vergunning'),
+				'label' => ($portal->labels['mijnVergunning'] ?? $this->words->say(name: 'yourPermit')),
 				'group' => $portal->group,
 				'menu' => false,
 				'record' => ['collection' => CitizenManifest::PERMIT_COLLECTION, 'titleFields' => ['title'], 'heading' => 'record'],
@@ -271,7 +276,7 @@ class PortalPages {
 
 		return [
 			'id' => $id,
-			'label' => ($portal->labels[$id] ?? 'Gedeelde zaken'),
+			'label' => ($portal->labels[$id] ?? $this->words->say(name: 'sharedCases')),
 			'group' => $portal->group,
 			'menu' => false,
 			'blocks' => [
