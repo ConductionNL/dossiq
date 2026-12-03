@@ -77,7 +77,90 @@
           }
         ]
       }
-    ]
+    ],
+    "nextStep": {
+      "field": "statusStage",
+      "stages": {
+        "voorbereiding": {
+          "title": "Wat nu? Stap 1: voorbereiding",
+          "checklist": [
+            {
+              "label": "De opdracht, de raming en de drempel zijn vastgelegd"
+            },
+            {
+              "label": "Selectie- en gunningscriteria met hun weging staan vast"
+            },
+            {
+              "label": "De aankondiging is opgesteld"
+            }
+          ],
+          "after": "Daarna: naar stap 2, publicatie"
+        },
+        "publicatie": {
+          "title": "Wat nu? Stap 2: publicatie",
+          "checklist": [
+            {
+              "label": "De aankondiging staat op TenderNed"
+            },
+            {
+              "label": "De vragen van de inschrijvers zijn beantwoord in de nota van inlichtingen"
+            }
+          ],
+          "after": "Daarna: naar stap 4, de inschrijvingen"
+        },
+        "inschrijving": {
+          "title": "Wat nu? Stap 4: inschrijvingen",
+          "checklist": [
+            {
+              "label": "De inschrijvingen zijn ontvangen voor de sluiting"
+            },
+            {
+              "label": "Een te late inschrijving is gemarkeerd"
+            }
+          ],
+          "after": "Daarna: naar stap 5, beoordeling"
+        },
+        "beoordeling": {
+          "title": "Wat nu? Stap 5: beoordeling",
+          "checklist": [
+            {
+              "label": "De inschrijvingen zijn ontvangen voor de sluiting"
+            },
+            {
+              "label": "Uitsluitingsgronden en geschiktheid gecontroleerd"
+            },
+            {
+              "label": "De beoordelaars hebben hun scores ingevuld"
+            }
+          ],
+          "after": "Daarna: naar stap 6, voorlopige gunning"
+        },
+        "gunning": {
+          "title": "Wat nu? Stap 6: voorlopige gunning",
+          "checklist": [
+            {
+              "label": "Het gunningsbesluit is verstuurd aan alle inschrijvers"
+            },
+            {
+              "label": "De standstilltermijn van twintig dagen is verstreken zonder open bezwaar"
+            }
+          ],
+          "after": "Daarna: de definitieve gunning en het contract"
+        },
+        "gegund": {
+          "title": "Wat nu? Contract",
+          "checklist": [
+            {
+              "label": "Het contract staat bij de andere contracten"
+            },
+            {
+              "label": "Het gunningsbericht is gepubliceerd"
+            }
+          ],
+          "after": "Daarna: de zaak afsluiten"
+        }
+      }
+    }
   },
   "propertyDefinitions": [
     {
@@ -186,7 +269,8 @@
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "intake",
-      "colour": "blue"
+      "colour": "blue",
+      "stage": "voorbereiding"
     },
     {
       "id": "82c84a55-e40e-5860-9dbf-12cfdc7d5b90",
@@ -197,7 +281,8 @@
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "in-progress",
-      "colour": "green"
+      "colour": "green",
+      "stage": "publicatie"
     },
     {
       "id": "e533aa01-968c-5407-98af-c870c79a71df",
@@ -207,7 +292,8 @@
       "order": 3,
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
-      "colour": "purple"
+      "colour": "purple",
+      "stage": "inschrijving"
     },
     {
       "id": "f7d821cb-59f6-52b4-bc18-772734ad5336",
@@ -218,7 +304,8 @@
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "review",
-      "colour": "purple"
+      "colour": "purple",
+      "stage": "beoordeling"
     },
     {
       "id": "c6314335-bd99-5577-af9a-4520bf3bfa15",
@@ -228,7 +315,8 @@
       "order": 5,
       "isFinal": false,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
-      "colour": "teal"
+      "colour": "teal",
+      "stage": "gunning"
     },
     {
       "id": "6545bbed-3022-56e6-a4c0-4e241d6cbd72",
@@ -238,7 +326,8 @@
       "isFinal": true,
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932",
       "role": "closed",
-      "colour": "green"
+      "colour": "green",
+      "stage": "gegund"
     },
     {
       "id": "75d3e370-0966-5da7-9a89-e2da989ce41f",
