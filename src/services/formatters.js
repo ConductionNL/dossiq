@@ -36,6 +36,9 @@ import { scanVerdictLabel } from './scanVerdict.js'
 // rather than 25. Each batch resolves into the deelzaak store's reactive
 // subCaseCounts map, re-rendering the badge cells once it lands.
 const pendingCountIds = new Set()
+// Asked and not answered yet: a re-render while the batch is on its way
+// must not ask for the same case again.
+const inFlightCountIds = new Set()
 let countFlushScheduled = false
 
 
@@ -175,7 +178,7 @@ function countedBadge(store, uuid) {
  * @return {void}
  */
 function queueSubCaseCount(store, uuid) {
-	if (uuid in store.subCaseCounts) {
+	if (uuid in store.subCaseCounts || inFlightCountIds.has(uuid)) {
 		return
 	}
 	pendingCountIds.add(uuid)
@@ -190,7 +193,10 @@ function queueSubCaseCount(store, uuid) {
 		if (ids.length === 0) {
 			return
 		}
-		store.fetchSubCaseCounts(ids).catch(() => {})
+		ids.forEach((id) => inFlightCountIds.add(id))
+		Promise.resolve(store.fetchSubCaseCounts(ids))
+			.catch(() => {})
+			.finally(() => ids.forEach((id) => inFlightCountIds.delete(id)))
 	})
 }
 
