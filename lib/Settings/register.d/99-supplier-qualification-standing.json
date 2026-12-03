@@ -52,6 +52,13 @@
             "title": "Qualification level",
             "description": "How far the supplier is qualified (REQ-SUP-001): unqualified, provisional (basic), qualified (full), preferred or excluded.",
             "enum": ["unqualified", "provisional", "qualified", "preferred", "excluded"],
+            "oneOf": [
+              { "const": "unqualified", "title": "Not qualified" },
+              { "const": "provisional", "title": "Basic" },
+              { "const": "qualified", "title": "Fully qualified" },
+              { "const": "preferred", "title": "Preferred" },
+              { "const": "excluded", "title": "Excluded" }
+            ],
             "facetable": true
           },
           "qualificationValidUntil": {

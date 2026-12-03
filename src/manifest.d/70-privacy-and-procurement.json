@@ -343,8 +343,46 @@
 								"status",
 								"contactPerson",
 								"contactEmail",
+								"qualificationLevel",
+								"qualificationValidUntil",
 								"qualityStatus"
 							]
+						}
+					},
+					{
+						"id": "supplier-qualifications",
+						"type": "record-list",
+						"title": "Qualification",
+						"icon": "ShieldCheckOutline",
+						"_note": "Board DqContracts Kwalificatie (REQ-SUP-004): the supplier's qualification records, each with what was assessed, how and until when, and its validity as a pill (supplierQualification.validityStanding, materialised).",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierQualification",
+							"filter": {
+								"supplier": "@objectId"
+							},
+							"sort": {
+								"field": "validUntil",
+								"dir": "asc"
+							},
+							"limit": 10,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{summary} · valid until {validUntil|date}",
+							"pill": {
+								"field": "validityStanding",
+								"labels": {
+									"valid": "Valid",
+									"expiring": "Expiring soon",
+									"expired": "Expired"
+								},
+								"colorMap": {
+									"valid": "success",
+									"expiring": "warning",
+									"expired": "error"
+								}
+							},
+							"emptyText": "This supplier has not been qualified yet"
 						}
 					},
 					{
@@ -432,7 +470,7 @@
 						"id": "2",
 						"widgetId": "supplier-messages",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 8,
 						"gridWidth": 12,
 						"gridHeight": 5
 					},
@@ -440,9 +478,17 @@
 						"id": "3",
 						"widgetId": "supplier-contracts",
 						"gridX": 0,
-						"gridY": 9,
+						"gridY": 13,
 						"gridWidth": 12,
 						"gridHeight": 5
+					},
+					{
+						"id": "4",
+						"widgetId": "supplier-qualifications",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 4
 					}
 				],
 				"sidebar": {
