@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 /**
  * Records a sign or refuse that portaliq vouches for.
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
  */
 class PortalObligationController extends Controller {
 	use ReadsStringParams;
@@ -88,7 +88,7 @@ class PortalObligationController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{case, kind, state}`; 400, 401, 403, 404, 409 or 503 `{error}`.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -117,7 +117,7 @@ class PortalObligationController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{case, kind, state, title, holderName, dueAt, request}`; 400, 401, 403, 404, 409 or 503 `{error}`.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

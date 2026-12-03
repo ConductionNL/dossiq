@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Override;
 /**
  * On a received case, places an obligation per `intakeObligations` entry.
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
  *
  * @template-implements IEventListener<Event>
  */
@@ -74,7 +74,7 @@ class IntakeObligationListener implements IEventListener {
 	 * placing is queued and runs off the request; a second receipt queues a
 	 * job that finds everything placed.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	#[Override]
 	public function handle(Event $event): void {

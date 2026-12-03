@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Reads a case's intake entries and writes one entry's state, nothing else.
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md
  */
 class IntakeObligationCase {
 
@@ -67,7 +67,7 @@ class IntakeObligationCase {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function today(): string {
 		return $this->dates->today()->format('Y-m-d');
@@ -80,7 +80,7 @@ class IntakeObligationCase {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function read(string $caseId): ?array {
 		[$objectService, $register, $schema] = $this->store();
@@ -105,7 +105,7 @@ class IntakeObligationCase {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	public function entries(array $case): array {
 		$entries = ($case[self::FIELD] ?? null);
@@ -124,7 +124,7 @@ class IntakeObligationCase {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function stateOf(array $case, string $kind): ?string {
 		$index = $this->indexOf(case: $case, kind: $kind);
@@ -143,7 +143,7 @@ class IntakeObligationCase {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function entryOf(array $case, string $kind): array {
 		$index = $this->indexOf(case: $case, kind: $kind);
@@ -165,7 +165,7 @@ class IntakeObligationCase {
 	 *
 	 * @return bool True when the write landed.
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function writeState(array $case, string $kind, string $state, array $fields = []): bool {
 		$index = $this->indexOf(case: $case, kind: $kind);
@@ -216,7 +216,7 @@ class IntakeObligationCase {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
 	 */
 	public function asSystem(callable $operation, mixed $fallback): mixed {
 		$objectService = $this->settingsService->getObjectService();
@@ -234,7 +234,7 @@ class IntakeObligationCase {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
+	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-case-opened-with-intake-obligations-waits-on-them
 	 */
 	public function idOf(array $row): string {
 		return trim((string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? ''))));
