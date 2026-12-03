@@ -49,7 +49,7 @@ interface RelatedCaseStarterInterface {
 	 * @throws RuntimeException `storage_unavailable`, `case_not_found`, `case_type_required`,
 	 *                          `case_type_not_found` or `start_failed`.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function start(string $caseId, string $caseType, string $title = ''): array;
 }//end interface

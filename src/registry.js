@@ -131,6 +131,7 @@ const RequesterProjection = lazyComponent(() => import('./components/initiator/R
 const AdviceRequestDialog = lazyComponent(() => import('./dialogs/AdviceRequestDialog.vue'), 'AdviceRequestDialog')
 const AdviceResponseDialog = lazyComponent(() => import('./dialogs/AdviceResponseDialog.vue'), 'AdviceResponseDialog')
 const AnswerPublishDialog = lazyComponent(() => import('./dialogs/AnswerPublishDialog.vue'), 'AnswerPublishDialog')
+const TenderEvaluationMatrix = lazyComponent(() => import('./components/case/TenderEvaluationMatrix.vue'), 'TenderEvaluationMatrix')
 const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'), 'BidScoreDialog')
 const CreateRecordDialog = lazyComponent(() => import('./dialogs/CreateRecordDialog.vue'), 'CreateRecordDialog')
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
@@ -478,7 +479,7 @@ const registry = {
 		_note: "CaseDetail `bid-score` header action, board DqTender (REQ-TND-CASE-01). Reads the case's scoring sheet (GET /api/cases/{caseId}/scoring: the formula the case names in `scoringFormula`, the values the case holds under the formula's variable names, the values the evaluator enters per bid, and the admissible bids), and posts the entered values for one bid; the server applies the formula (FormulaScorer), with price and lowestPrice read from the bids, and stores the caller's evaluation with its weightedTotal, which the Evaluation card ranks by. Computes nothing itself.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	InterimReportRecordDialog: {
 		kind: 'modal',
 		component: InterimReportRecordDialog,
@@ -486,7 +487,7 @@ const registry = {
 		_note: "CaseDetail `interim-report-record` header action (REQ-SUB-CASE-01). Reads the case's grant executions (GET /api/cases/{caseId}/grant-chain), picks the only one or lets the handler pick, and posts the report's number, period and progress to POST /api/subsidies/uitvoeringen/{id}/tussenrapportages.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	InterimReportAssessDialog: {
 		kind: 'modal',
 		component: InterimReportAssessDialog,
@@ -494,14 +495,14 @@ const registry = {
 		_note: "CaseDetail `interim-report-assess` header action (REQ-SUB-CASE-01). Lists the case's interim reports not assessed yet (GET /api/cases/{caseId}/grant-chain) and posts the assessment voldoende, with an optional approved amount, to POST /api/subsidies/tussenrapportages/{id}/beoordelen; the route stores the assessor from the session. Rejection and partial approval have no route, so they are not offered.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	GrantSettleDialog: {
 		kind: 'modal',
 		component: GrantSettleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `grant-settle` header action (REQ-SUB-CASE-01). Lists the case's settlements not determined yet with the granted amount, the advances and the actual costs as stored (GET /api/cases/{caseId}/grant-chain), and posts the three figures to POST /api/subsidies/vaststellingen/{id}/vast; the server settles and proposes a draft recovery when the advances exceed the settled amount, which the dialog reports.",
 	},
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	GrantRecoverDialog: {
 		kind: 'modal',
 		component: GrantRecoverDialog,
@@ -522,14 +523,14 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+	// @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
 		component: SessionScheduleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	// @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	SessionMinutesDialog: {
 		kind: 'modal',
 		component: SessionMinutesDialog,
@@ -978,6 +979,18 @@ const registry = {
 		component: CaseOverviewSections,
 		...PANEL_WIDGET_META,
 		_note: 'The cards a case type declares in overviewSections, on the Overview tab.',
+	},
+
+	// --- The evaluation matrix of a tender (tenders-run-on-the-tender-case-type 4.2, board DqTender). ---
+	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	'tender-evaluation-matrix': {
+		// @custom-widget-ratchet exclude the board's columns are the tender's own award criteria, one per awardCriterion record with its weight, and each cell averages the handed-in evaluations of one bid; an object-list has fixed manifest columns and lists one row per evaluation record, so it can draw neither the per-bidder rows nor criterion columns that differ per tender
+		kind: 'widget',
+		// A titled card on the Overview and in the Evaluation tab, titled from the definition.
+		chrome: 'card',
+		component: TenderEvaluationMatrix,
+		...PANEL_WIDGET_META,
+		_note: 'Board DqTender Beoordelingsmatrix: per admissible bid the average score per award criterion, the average total and the rank, over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; Enter my scores opens the Score bid dialog and the matrix is read again after.',
 	},
 
 	'case-conversations-pane': {

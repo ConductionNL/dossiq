@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\ScoringController;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\ScoringSheetInterface;
+use OCA\Dossiq\Service\Scoring\EvaluationMatrix;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -61,6 +62,13 @@ class ScoringControllerTest extends TestCase {
 	private CaseAccessGuardInterface $caseAccess;
 
 	/**
+	 * The evaluation matrix.
+	 *
+	 * @var EvaluationMatrix
+	 */
+	private EvaluationMatrix $matrix;
+
+	/**
 	 * Mocks with a signed-in evaluator.
 	 *
 	 * @return void
@@ -68,6 +76,7 @@ class ScoringControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->sheet      = $this->createMock(ScoringSheetInterface::class);
 		$this->caseAccess = $this->createMock(CaseAccessGuardInterface::class);
+		$this->matrix     = $this->createMock(EvaluationMatrix::class);
 	}//end setUp()
 
 	/**
@@ -97,6 +106,39 @@ class ScoringControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->sheet(caseId: 'case-1')->getStatus());
 	}//end testANonReaderIsRefused()
+
+	/**
+	 * A reader gets the tender's evaluation matrix.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function testAReaderGetsTheMatrix(): void {
+		$matrix = ['formula' => null, 'criteria' => [], 'evaluators' => 0, 'rows' => []];
+		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->matrix->expects($this->once())->method('forCase')->with('case-1')->willReturn($matrix);
+
+		$response = $this->controller()->matrix(caseId: ' case-1 ');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($matrix, $response->getData());
+	}//end testAReaderGetsTheMatrix()
+
+	/**
+	 * A non-reader gets no matrix, and a register failure is a 503.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function testTheMatrixIsRefusedToANonReaderAndFailsClosed(): void {
+		$this->caseAccess->method('hasCaseReadAccess')->willReturnOnConsecutiveCalls(false, true);
+		$this->matrix->expects($this->once())->method('forCase')->willThrowException(new RuntimeException('down'));
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->matrix(caseId: 'case-1')->getStatus());
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller()->matrix(caseId: 'case-1')->getStatus());
+	}//end testTheMatrixIsRefusedToANonReaderAndFailsClosed()
 
 	/**
 	 * A handler scores a bid as the session user, never as a body field.
@@ -196,6 +238,7 @@ class ScoringControllerTest extends TestCase {
 			sheet: $this->sheet,
 			userSession: $session,
 			caseAccess: $this->caseAccess,
+			matrix: $this->matrix,
 		);
 	}//end controller()
 }//end class

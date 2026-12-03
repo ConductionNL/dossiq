@@ -205,7 +205,7 @@ class VaststellingService implements VaststellingServiceInterface {
 	 *
 	 * @throws OCSBadRequestException When OpenRegister is unavailable/unconfigured, the vaststelling is unknown or the save fails.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	 */
 	private function writeDetermination(string $determinationId, array $patch): array {
 		[$objectService, $register, $schema] = $this->resolve();

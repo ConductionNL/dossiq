@@ -158,7 +158,6 @@ class AnnualPayoutStatement {
 
 		return [
 			'year' => $year,
-			'jaar' => $year,
 			'rows' => $outRows,
 			'summary' => $this->statementSummary(rows: $outRows, warnings: $warnings),
 			'warnings' => $warnings,

@@ -89,8 +89,29 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 		$sanne = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:sanneverhoeven.uid}}'));
 
 		$this->assertSame(
-			expected: ['kamer 3.08', 'balie 2', 'telefonisch', 'online'],
+			expected: ['kamer 3.08 · {{cast:ruud.displayName}}', 'balie 2', 'telefonisch', 'online'],
 			actual: array_map(static fn (array $row): string => $row['data']['location'], $sanne)
 		);
 	}//end testSannesAppointmentsCarryTheBoardsPlaces()
+
+	/**
+	 * Ruud's appointments carry the line kvk/LpTeamLead prints under them.
+	 *
+	 * @return void
+	 */
+	public function testRuudsAppointmentsCarryTheTeamLeadBoardsLines(): void {
+		$ruud = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:ruud.uid}}'));
+
+		$this->assertSame(
+			expected: [
+				'kamer 3.08 · verdeling december',
+				'deponeringen en de signalen aan het OM',
+				'met {{cast:esmee.displayName}} en {{cast:bas.displayName}} · terugbelverzoeken',
+				'online · {{cast:iris.displayName}}',
+				'met facilitair',
+			],
+			actual: array_map(static fn (array $row): string => $row['data']['location'], $ruud)
+		);
+		$this->assertSame(expected: 'Rooster balie zaterdag 5 december', actual: $ruud[4]['data']['summary']);
+	}//end testRuudsAppointmentsCarryTheTeamLeadBoardsLines()
 }//end class

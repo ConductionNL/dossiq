@@ -1,0 +1,265 @@
+<?php
+
+/**
+ * Dossiq EvaluationMatrix.
+ *
+ * The evaluation matrix of a tender (board DqTender, Beoordelingsmatrix): per
+ * admissible bid the average of the submitted scores per award criterion, the
+ * average total and the rank. It reads the tender's award criteria, bids and
+ * evaluations and writes nothing.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Scoring
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Scoring;
+
+use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
+
+/**
+ * Averages a tender's submitted evaluations per bid and criterion.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Scoring
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
+ *
+ * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ */
+class EvaluationMatrix {
+
+	/**
+	 * The evaluation states whose scores count: handed in, and later.
+	 *
+	 * @var array<int, string>
+	 */
+	public const COUNTED_STATES = ['submitted', 'calibrated', 'finalised'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ScoringRecords            $records The tender's records.
+	 * @param CaseObjectReaderInterface $cases   Reads the tender case.
+	 * @param ScoringValue              $value   Reads values off records.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function __construct(
+		private readonly ScoringRecords $records,
+		private readonly CaseObjectReaderInterface $cases,
+		private readonly ScoringValue $value = new ScoringValue(),
+	) {
+	}//end __construct()
+
+	/**
+	 * The matrix of a tender.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return array<string, mixed> `formula` ({key, title} or null), `criteria` ({key, label, weight} in order),
+	 *                              `evaluators` (who handed in scores), `expectedEvaluators` (the case's
+	 *                              holders of a role that scores submissions, null when none is declared)
+	 *                              and `rows` (ranked).
+	 *
+	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function forCase(string $caseId): array {
+		$criteria    = $this->criteria(caseId: $caseId);
+		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
+		$counted     = array_values(
+			array_filter(
+				$this->records->evaluationsOf(caseId: $caseId, submissions: $submissions),
+				static fn (array $evaluation): bool => in_array((string)($evaluation['state'] ?? ''), self::COUNTED_STATES, true)
+			)
+		);
+		$names       = $this->records->supplierNames(
+			ids: array_map(static fn (array $submission): string => (string)($submission['supplier'] ?? ''), $submissions)
+		);
+
+		$rows = [];
+		foreach ($submissions as $submission) {
+			$rows[] = $this->row(submission: $submission, criteria: $criteria, evaluations: $counted, names: $names);
+		}
+
+		return [
+			'formula' => $this->formula(caseId: $caseId),
+			'criteria' => $criteria,
+			'evaluators' => count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted))),
+			'expectedEvaluators' => $this->expectedEvaluators(caseId: $caseId),
+			'rows' => $this->ranked(rows: $rows),
+		];
+	}//end forCase()
+
+	/**
+	 * How many evaluators the tender waits for: its holders of a role whose
+	 * type scores submissions. Null when the case has none, so the matrix
+	 * names only who scored.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return int|null The count.
+	 */
+	private function expectedEvaluators(string $caseId): ?int {
+		$count = count($this->records->scoringParticipants(caseId: $caseId));
+		if ($count === 0) {
+			return null;
+		}
+
+		return $count;
+	}//end expectedEvaluators()
+
+	/**
+	 * The tender's criteria as the matrix columns.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return array<int, array{key: string, label: string, weight: float|null}> The columns in order.
+	 */
+	private function criteria(string $caseId): array {
+		$criteria = $this->records->criteriaOf(caseId: $caseId);
+		usort($criteria, static fn (array $a, array $b): int => ((int)($a['order'] ?? 0) <=> (int)($b['order'] ?? 0)));
+
+		$columns = [];
+		foreach ($criteria as $criterion) {
+			$key   = trim((string)$criterion['key']);
+			$label = trim((string)($criterion['label'] ?? ''));
+			if ($label === '') {
+				$label = $key;
+			}
+
+			$columns[] = [
+				'key' => $key,
+				'label' => $label,
+				'weight' => $this->value->numberOf(value: ($criterion['weight'] ?? null)),
+			];
+		}
+
+		return $columns;
+	}//end criteria()
+
+	/**
+	 * One bid's row: its averages per criterion and its average total.
+	 *
+	 * @param array<string, mixed>             $submission  The bid.
+	 * @param array<int, array<string, mixed>> $criteria    The columns.
+	 * @param array<int, array<string, mixed>> $evaluations The counted evaluations of the tender.
+	 * @param array<string, string>            $names       Supplier names by uuid.
+	 *
+	 * @return array<string, mixed> The row; `total` is unrounded until ranked() rounds it.
+	 */
+	private function row(array $submission, array $criteria, array $evaluations, array $names): array {
+		$id     = $this->value->idOf(row: $submission);
+		$mine   = array_values(array_filter($evaluations, static fn (array $e): bool => (string)($e['bid'] ?? '') === $id));
+		$scores = [];
+		foreach ($criteria as $criterion) {
+			$scores[$criterion['key']] = $this->average(
+				values: array_map(static fn (array $e): mixed => (((array)($e['criterionScores'] ?? []))[$criterion['key']] ?? null), $mine)
+			);
+		}
+
+		return [
+			'id' => $id,
+			'name' => ($names[(string)($submission['supplier'] ?? '')] ?? $this->value->labelOf(submission: $submission)),
+			'reference' => (string)($submission['submissionRef'] ?? ''),
+			'price' => $this->value->numberOf(value: ($submission['priceAmount'] ?? null)),
+			'scores' => $scores,
+			'total' => $this->average(values: array_map(static fn (array $e): mixed => ($e['weightedTotal'] ?? null), $mine), precision: null),
+			'evaluations' => count($mine),
+			'rank' => null,
+		];
+	}//end row()
+
+	/**
+	 * The rows highest total first, each with its rank and its total rounded.
+	 * A bid nobody has scored yet has no rank and goes last.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>> The ranked rows.
+	 */
+	private function ranked(array $rows): array {
+		usort(
+			$rows,
+			static function (array $a, array $b): int {
+				if ($a['total'] === null || $b['total'] === null) {
+					return (($a['total'] === null) <=> ($b['total'] === null));
+				}
+
+				return ($b['total'] <=> $a['total']);
+			}
+		);
+
+		$rank = 0;
+		foreach ($rows as $index => $row) {
+			if ($row['total'] !== null) {
+				$rank++;
+				$rows[$index]['rank']  = $rank;
+				$rows[$index]['total'] = round($row['total'], 1);
+			}
+		}
+
+		return $rows;
+	}//end ranked()
+
+	/**
+	 * The average of the numbers among the values, or null when there are none.
+	 *
+	 * @param array<int, mixed> $values    The values.
+	 * @param int|null          $precision Decimals to round to; null leaves it unrounded.
+	 *
+	 * @return float|null The average.
+	 */
+	private function average(array $values, ?int $precision = 1): ?float {
+		$numbers = array_values(
+			array_filter(
+				array_map(fn (mixed $v): ?float => $this->value->numberOf(value: $v), $values),
+				static fn (?float $n): bool => $n !== null
+			)
+		);
+		if ($numbers === []) {
+			return null;
+		}
+
+		$average = (array_sum($numbers) / count($numbers));
+		if ($precision === null) {
+			return $average;
+		}
+
+		return round($average, $precision);
+	}//end average()
+
+	/**
+	 * The scoring formula the tender names, for the matrix's footnote.
+	 *
+	 * @param string $caseId The tender case uuid.
+	 *
+	 * @return array{key: string, title: string}|null The formula, or null when the tender names none.
+	 */
+	private function formula(string $caseId): ?array {
+		$case = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
+		$key  = trim((string)$this->value->caseValue(case: $case, field: ScoringSheet::FORMULA_FIELD));
+		if ($key === '') {
+			return null;
+		}
+
+		$record = $this->records->formulaRecord(key: $key);
+
+		return ['key' => $key, 'title' => (string)($record['title'] ?? $key)];
+	}//end formula()
+}//end class
