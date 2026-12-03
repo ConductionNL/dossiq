@@ -10,7 +10,7 @@
  * key never covers a share, a missing `withdrawn: false` reads the same, and
  * a widget whose `visibleWhen` names the wrong case type flag never shows.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 import fs from 'fs'

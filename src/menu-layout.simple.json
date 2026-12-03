@@ -5607,7 +5607,7 @@
 									},
 									"presentation": "inline",
 									"label": "Meeting",
-									"title": "{consultationDate|date}",
+									"title": "{consultationDate|datetime}",
 									"emptyText": "No consultation recorded",
 									"errorText": "The meeting could not be read."
 								},
@@ -5642,7 +5642,7 @@
 									},
 									"presentation": "notice",
 									"variant": "info",
-									"title": "{consentText} {sharedText}",
+									"title": ["{consentText} {sharedText}", "{consentText}"],
 									"emptyText": "",
 									"errorText": ""
 								},
@@ -8337,7 +8337,7 @@
 						"group": "Case",
 						"register": "dossiq",
 						"schema": "mdoOverleg",
-						"includeFields": ["consultationDate", "agenda"],
+						"includeFields": ["consultationDate", "consultationTime", "agenda"],
 						"fieldOverrides": {
 							"agenda": { "widget": "textarea" }
 						},

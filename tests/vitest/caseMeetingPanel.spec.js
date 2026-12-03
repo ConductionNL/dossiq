@@ -7,7 +7,7 @@
  * per external party, the report), read from GET /api/cases/{id}/case-meeting,
  * with every meeting of the case listed under it.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md#5.2
  */
 
 import fs from 'fs'
@@ -38,6 +38,13 @@ describe('the Case meeting tab draws the meeting panel', () => {
 		}
 	})
 
+	it('writes when the meeting is held with its time, as the board does ("12 nov 2026, 10:00")', () => {
+		expect(panel.content.sections[0].title).toBe('{consultationDate|datetime}')
+		const schema = readJson('lib', 'Settings', 'register.d', '50-sociaal-domein.json').components.schemas.mdoOverleg
+		expect(schema.properties.consultationDate.format).toBe('date')
+		expect(schema.properties.consultationTime.pattern).toBe('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+	})
+
 	it('warns where a party has no consent, in the board\'s words', () => {
 		const warning = panel.content.sections[2]
 		expect(warning.presentation).toBe('notice')
@@ -48,8 +55,13 @@ describe('the Case meeting tab draws the meeting panel', () => {
 		expect(nl[panel.title]).toBe('Multidisciplinair overleg')
 	})
 
+	it('says a consenting party even when nothing shared is recorded', () => {
+		// A template with an empty token fills as nothing; the second candidate keeps the consent line.
+		expect(panel.content.sections[3].title).toEqual(['{consentText} {sharedText}', '{consentText}'])
+	})
+
 	it('has every string in English and Dutch', () => {
-		const strings = [panel.title, ...panel.content.sections.flatMap((s) => [s.label, s.title, s.lead, s.text, s.emptyText, s.errorText])]
+		const strings = [panel.title, ...panel.content.sections.flatMap((s) => [s.label, ...[s.title].flat(), s.lead, s.text, s.emptyText, s.errorText])]
 			.filter((text) => typeof text === 'string' && text !== '' && !text.startsWith('{'))
 		for (const text of strings) {
 			expect(en[text], text).toBe(text)
