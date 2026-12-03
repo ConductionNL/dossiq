@@ -89,6 +89,12 @@ final class SupervisionPlanProgress {
 			),
 			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
 			'riskProfiles'  => $this->riskProfiles(categories: $categories),
+			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
+				categories: $categories,
+				capacity: $capacity,
+				demand: $demand,
+				year: (int)($plan['year'] ?? 0)
+			),
 		];
 	}//end measure()
 
