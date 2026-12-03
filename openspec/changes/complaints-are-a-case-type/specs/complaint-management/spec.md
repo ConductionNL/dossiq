@@ -205,3 +205,25 @@ de klachtencoördinator").
 - **THEN** Verlopen lists both, and the notice under it reads "Escalatie. <number>: naar de Klachtencoördinator, gemeld op 3 dec; de zaak blijft bovenaan tot hij is afgehandeld." for the escalated one only
 - **AND** a case escalated under a role type without a name reads "Escalatie. <number>: gemeld op 3 dec; ..."
 
+
+### Requirement: The sent acknowledgement is a document of the case (REQ-CMP-CT-12)
+
+When an acknowledgement of receipt goes out, the app MUST file it on the case as it went out (its rendered subject and
+body, as a text document with provenance `sent-notice`) and the duty MUST name that document as
+`acknowledgementDuty.documentId`. The complaint's acknowledgement row then ends with "the letter is in Documents"
+(board DqComplaints: "Binnen 3 dagen, verstuurd 14 okt per e-mail; de brief staat in Documenten"). A letter that cannot
+be filed leaves the duty met, because it went out. Text until Filinq renders letters, then a PDF through Filinq
+(Ruben, 3 Dec 2026).
+
+#### Scenario: The acknowledgement went out and is filed
+@e2e exclude PHPUnit tests/Unit/Service/AcknowledgementDutyTest.php and vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint whose acknowledgement went out by e-mail on 3 December
+- **WHEN** the handler opens it
+- **THEN** its Documents hold "Ontvangstbevestiging zaak <number>" with the text that went out
+- **AND** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 3 dec per e-mail; de brief staat in Documenten"
+
+#### Scenario: The letter could not be filed
+@e2e exclude PHPUnit tests/Unit/Service/AcknowledgementDutyTest.php
+- **GIVEN** an acknowledgement that went out while the case folder could not be written
+- **WHEN** the duty is recorded
+- **THEN** it reads met, names no document, and the row reads as before
