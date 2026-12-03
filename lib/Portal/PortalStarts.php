@@ -136,8 +136,33 @@ final class PortalStarts {
 			$action['theme'] = $theme;
 		}
 
-		return $action;
+		return $action + $this->iconOf(start: $start);
 	}//end action()
+
+	/**
+	 * The icon the start tile draws before its label (portaliq board
+	 * MyOverview, "Wat kan ik regelen"): the case type's `portalStart.icon`, a
+	 * name of portaliq's task-tile family, and `portalStart.iconPath`, its own
+	 * path on the 24 grid. Portaliq checks both again; an empty value is left
+	 * out.
+	 *
+	 * @param array<string, mixed> $start The case type's portalStart.
+	 *
+	 * @return array<string, string> `icon`, `iconPath`, both or neither.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
+	 */
+	private function iconOf(array $start): array {
+		$out = [];
+		foreach (['icon', 'iconPath'] as $key) {
+			$value = $this->text(value: ($start[$key] ?? null));
+			if ($value !== '') {
+				$out[$key] = $value;
+			}
+		}
+
+		return $out;
+	}//end iconOf()
 
 	/**
 	 * A configured text, trimmed, or ''.

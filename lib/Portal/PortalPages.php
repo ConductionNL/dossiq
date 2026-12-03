@@ -44,6 +44,14 @@ class PortalPages {
 	private const PAGE_START_ACTIONS = ['verzoeken' => 'createKlacht'];
 
 	/**
+	 * The keys of a start action's icon that its tile on the overview carries
+	 * (portaliq: a cta's `icon` and `iconPath`, board MyOverview).
+	 *
+	 * @var array<int, string>
+	 */
+	private const TILE_ICON_KEYS = ['icon', 'iconPath'];
+
+	/**
 	 * Builds the page of each listable collection.
 	 *
 	 * @var CollectionPages
@@ -151,6 +159,9 @@ class PortalPages {
 			'record' => ['collection' => 'mijnZaken', 'titleFields' => ['title'], 'heading' => 'record', 'under' => 'cases'],
 			'blocks' => $this->residentCaseBlocks(collections: $collections, actions: $actions),
 		];
+
+		// A start page's icon is for its tile on the overview, not a page key.
+		$startPages = array_map(static fn (array $page): array => array_diff_key($page, array_flip(self::TILE_ICON_KEYS)), $startPages);
 
 		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal));
 	}//end residentPages()
@@ -286,7 +297,7 @@ class PortalPages {
 				'group' => $portal->group,
 				'menu' => false,
 				'blocks' => [['type' => 'action', 'action' => $id]],
-			];
+			] + array_intersect_key($action, array_flip(self::TILE_ICON_KEYS));
 		}
 
 		return $pages;
@@ -381,7 +392,10 @@ class PortalPages {
 		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
 		// regelen."); portaliq groups the tiles after it under them.
 		foreach (array_values($startPages) as $index => $page) {
-			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+			// The tile draws the start point's icon before its label (board
+			// MyOverview); the page itself does not need it.
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']]
+				+ array_intersect_key($page, array_flip(self::TILE_ICON_KEYS));
 			if ($index === 0) {
 				$tile['groupHeading'] = 'Wat kan ik regelen';
 				$tile['groupLead']    = 'Dit kunt u meteen online regelen.';
