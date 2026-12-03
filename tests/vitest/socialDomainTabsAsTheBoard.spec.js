@@ -37,4 +37,14 @@ describe('DqSocialDomain tabs', () => {
 			expect(tabIds, id).toContain(id)
 		}
 	})
+
+	it('gives the board case its one case meeting, so Overleg counts 1 as drawn', () => {
+		const example = readJson('lib', 'Settings', 'packages', 'jeugdwet', 'examples', '35-case-meeting.json')
+		expect(example.schema).toEqual({ app: 'dossiq', register: 'dossiq', slug: 'mdoOverleg' })
+		const boardCase = readJson('lib', 'Settings', 'packages', 'jeugdwet', 'examples', '20-case.json').rows
+			.find((row) => row.title === 'Melding Jeugdwet gezin Oosthaven')
+		expect(example.rows).toHaveLength(1)
+		expect(example.rows[0].caseIds).toEqual([boardCase.id])
+		expect(example.rows[0].participants.filter((person) => person.extern)).toHaveLength(2)
+	})
 })
