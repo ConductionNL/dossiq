@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -286,6 +287,32 @@ class TermDeclarationReaderTest extends TestCase {
 		$this->assertSame(expected: ['Intake', 'Decide'], actual: array_column($phases, 'name'));
 		$this->assertSame(expected: [5, 10], actual: array_column($phases, 'termDays'));
 	}//end testPhasesOfAreOrderedAndCarryTheirIds()
+
+	/**
+	 * A derived case type declares no statuses and counts its parent's phases, read through the resolver.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function testADerivedCaseTypeCountsItsParentsPhases(): void {
+		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types->method('statusTypesFor')->willReturnCallback(
+			static fn (string $id): array => ($id === 'child'
+				? [
+					['id' => 'st-a', 'caseType' => 'parent', 'order' => 1, 'phaseTermDays' => 5, 'name' => 'Intake', 'origin' => 'inherited'],
+					['id' => 'st-b', 'caseType' => 'parent', 'order' => 2, 'name' => 'Decide', 'origin' => 'inherited'],
+				]
+				: [])
+		);
+		$this->register->seed(schema: 'statusType', uuid: 'st-own', row: ['caseType' => 'own', 'order' => 1, 'name' => 'Own']);
+		$reader = new TermDeclarationReader(settingsService: $this->settings, types: $types);
+
+		$this->assertSame(expected: ['st-a', 'st-b'], actual: array_column($reader->phasesOf(caseTypeId: 'child'), 'id'));
+		$this->assertSame(expected: [5, 0], actual: array_column($reader->phasesOf(caseTypeId: 'child'), 'termDays'));
+		// A resolver that answers nothing leaves the type's own rows.
+		$this->assertSame(expected: ['st-own'], actual: array_column($reader->phasesOf(caseTypeId: 'own'), 'id'));
+	}//end testADerivedCaseTypeCountsItsParentsPhases()
 
 	/**
 	 * A store that cannot be searched refuses as indeterminate rather than declaring no phases.
