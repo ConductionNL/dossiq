@@ -101,6 +101,19 @@
 							</td>
 							<td>
 								<strong>{{ titleOf(document) }}</strong>
+								<NcButton
+									v-if="pagesSeen"
+									variant="tertiary"
+									:pressed="viewing === document.id"
+									:aria-label="
+										t('dossiq', 'Read {title}', {
+											title: titleOf(document),
+										})
+									"
+									:data-testid="'document-assess-read-' + document.id"
+									@click="read(document.id)">
+									{{ t('dossiq', 'Read') }}
+								</NcButton>
 								<span
 									v-if="refusals[document.id]"
 									class="document-assess__refusal"
@@ -120,6 +133,14 @@
 					</tbody>
 				</table>
 			</div>
+
+			<PagedDocumentViewer
+				v-if="viewedDocument"
+				:key="viewedDocument.id"
+				:caseId="targetCaseId"
+				:documentRef="viewedDocument.id"
+				:title="titleOf(viewedDocument)"
+				@seen="onPagesSeen" />
 
 			<template v-if="documents.length > 0">
 				<NcSelect
@@ -188,6 +209,7 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
@@ -233,6 +255,7 @@ export default {
 		NcButton,
 		NcDialog,
 		NcSelect,
+		PagedDocumentViewer,
 	},
 
 	mixins: [caseDialogTokenAware],
@@ -280,6 +303,18 @@ export default {
 			type: String,
 			default: '',
 		},
+
+		/**
+		 * Whether a document can be read here page by page, each page seen
+		 * reported to the document review (REQ-WRT-005). On for a case type
+		 * that reviews its documents; the row's Beoordelen opens on it.
+		 *
+		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		pagesSeen: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	emits: ['close'],
@@ -301,10 +336,22 @@ export default {
 			notice: '',
 			refusals: {},
 			stored: [],
+			viewing: '',
 		}
 	},
 
 	computed: {
+		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		viewedDocument() {
+			if (this.pagesSeen !== true || this.viewing === '') {
+				return null
+			}
+			return (
+				this.documents.find((document) => document.id === this.viewing)
+				|| null
+			)
+		},
+
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002 */
 		classificationOptions() {
 			return this.classifications.map((option) => ({
@@ -358,6 +405,7 @@ export default {
 	async mounted() {
 		if (this.documentId !== '') {
 			this.selected = [this.documentId]
+			this.viewing = this.documentId
 		}
 		await this.load()
 	},
@@ -379,6 +427,33 @@ export default {
 					encodeURIComponent(this.targetCaseId),
 				),
 			)
+		},
+
+		/**
+		 * Open a document's pages below the list, or close them.
+		 *
+		 * @param {string} id The document.
+		 * @return {void}
+		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		read(id) {
+			this.viewing = this.viewing === id ? '' : id
+		},
+
+		/**
+		 * The review recorded pages: a refusal over unseen pages of that
+		 * document no longer holds once none are left.
+		 *
+		 * @param {{documentRef?: string, unseen?: Array<number>}} review The saved review.
+		 * @return {void}
+		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 */
+		onPagesSeen(review) {
+			const id = String(review?.documentRef || this.viewing)
+			if (Array.isArray(review?.unseen) && review.unseen.length === 0) {
+				const { [id]: _cleared, ...rest } = this.refusals
+				this.refusals = rest
+			}
 		},
 
 		/**
