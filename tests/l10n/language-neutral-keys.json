@@ -40,6 +40,7 @@
         "Schema",
         "{name}",
         "{legalName}",
+        "{reference}",
         "Contact",
         "Contract",
         "DKIM",

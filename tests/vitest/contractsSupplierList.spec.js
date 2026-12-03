@@ -90,4 +90,21 @@ describe('DqContracts supplier list', () => {
 		expect(rules.qualificationExpiringSupplier.recipients).toEqual([{ kind: 'email', field: 'supplier.contactEmail' }])
 		expect(rules.qualificationExpiringOfficers.recipients[0]).toMatchObject({ kind: 'referrers', of: 'supplier', schema: 'supplierContract', property: 'supplierRef', recipients: [{ kind: 'field', field: 'accountManager' }] })
 	})
+
+	it('shows a supplier\'s performance as the registers derive it, and its latest deliveries', () => {
+		const detail = readJson('src', 'manifest.d', '70-privacy-and-procurement.json').pages.find((page) => page.id === 'SupplierDetail').config
+		const performance = detail.widgets.find((widget) => widget.id === 'supplier-performance')
+		expect(performance.content.endpointSource.url).toBe('/apps/openregister/api/objects/aggregations/dossiq/supplierDelivery/value')
+		expect(performance.content.endpointSource.params).toMatchObject({ 'metrics[0][field]': 'onTimePoints', 'metrics[1][field]': 'deviationPoints', 'filter[supplier]': '@objectId', 'filter[deliveredAt][gte]': '@today-365d' })
+		expect(nl[performance.title]).toBe('Prestaties')
+		expect(nl[performance.content.fields[0].template]).toBe('{values.avg_onTimePoints:number}% van {values.count} leveringen, 12 maanden')
+		expect(nl[performance.content.footnote]).toBe('Afgeleid uit de registers (leveringen), niet apart bijgehouden.')
+		const deliveries = detail.widgets.find((widget) => widget.id === 'supplier-deliveries')
+		expect(deliveries.content).toMatchObject({ schema: 'supplierDelivery', filter: { supplier: '@objectId' }, sort: { field: 'deliveredAt', dir: 'desc' } })
+		const delivery = readJson('lib', 'Settings', 'register.d', '99-supplier-delivery.json').components.schemas.supplierDelivery
+		expect(Object.keys(delivery.configuration['x-openregister-calculations'])).toEqual(['onTimePoints', 'deviationPoints'])
+		const rows = readJson('lib', 'Settings', 'example-sets', 'zuiddrecht.json').objects.filter((o) => o.schema === 'supplierDelivery')
+		const late = rows.filter((o) => o.data.deliveredAt !== o.data.dueAt)
+		expect([rows.length, late.length, rows.filter((o) => o.data.deviation).length]).toEqual([50, 3, 1])
+	})
 })

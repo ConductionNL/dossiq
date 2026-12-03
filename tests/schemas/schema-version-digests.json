@@ -2123,6 +2123,10 @@
         "version": "1.4.0",
         "digest": "cbb9bcbfc5fbc702d41e7ae7093330f369419334ef02d337a036db1f84b9fc34"
     },
+    "lib/Settings/register.d/99-supplier-delivery.json::supplierDelivery": {
+        "version": "1.0.0",
+        "digest": "5270aeedeba3af52f1ad9138788290d16dac899e61752e550405601db4b30023"
+    },
     "lib/Settings/register.d/99-supplier-qualification-standing.json::supplier": {
         "version": "1.3.0",
         "digest": "7ab694ee8e8c5b8df24d43b5315fbb5da2fb54a957f217328012f847922fc797"
