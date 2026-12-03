@@ -126,6 +126,9 @@ class CaseTimeline implements CaseTimelineInterface {
 	 * @param array<string, mixed> $fields         The values the kind declares. Anything else is dropped by OpenRegister.
 	 * @param string               $visibility     `internal` or `public`.
 	 * @param array<int, string>   $relatedCaseIds Further cases the same entry belongs on.
+	 * @param array<int, string>   $audienceGroups The groups the entry is for alone; none for every reader of its
+	 *                                             visibility. An OpenRegister that cannot restrict an entry to
+	 *                                             groups gets no entry at all, never an unrestricted one.
 	 *
 	 * @return string The entry uuid, or '' when nothing was written.
 	 *
@@ -138,15 +141,27 @@ class CaseTimeline implements CaseTimelineInterface {
 		array $fields = [],
 		string $visibility = self::INTERNAL,
 		array $relatedCaseIds = [],
+		array $audienceGroups = [],
 	): string {
 		if ($this->canRecord(caseId: $caseId, kind: $kind) === false) {
+			return '';
+		}
+
+		$data = (new TimelineAudiencePayload())->withGroups(
+			data: ['message' => $message, 'kind' => $kind, 'fields' => $fields, 'visibility' => $visibility],
+			groups: $audienceGroups
+		);
+		if ($data === null) {
+			$this->soften(
+				context: ['kind' => $kind, 'case' => $caseId, 'reason' => 'OpenRegister cannot keep an entry for named groups, so none was written']
+			);
 			return '';
 		}
 
 		return $this->recordEntry(
 			entry: [
 				'caseId' => $caseId,
-				'data' => ['message' => $message, 'kind' => $kind, 'fields' => $fields, 'visibility' => $visibility],
+				'data' => $data,
 				'relatedCaseIds' => $relatedCaseIds,
 			]
 		);

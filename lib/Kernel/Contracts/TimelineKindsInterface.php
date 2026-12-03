@@ -180,6 +180,16 @@ interface TimelineKindsInterface {
 	public const SESSION = 'sessie';
 
 	/**
+	 * A custodian allowed the reveal of who made a report filed without an
+	 * account: who asked, why, which fields were shown, when. Never the
+	 * values. Written for the custodian group alone (a-report-without-an-account-is-a-case-type T04).
+	 *
+	 * @var string
+	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public const REPORTER_REVEALED = 'melder-onthuld';
+
+	/**
 	 * Every declaration, in the shape `TimelineKindService::declareKind()` takes.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -451,6 +461,20 @@ interface TimelineKindsInterface {
 				'scheduledDate' => ['type' => 'string'],
 			],
 			'required' => ['act'],
+			'followUp' => false,
+		],
+		[
+			'slug' => self::REPORTER_REVEALED,
+			'title' => 'Melder onthuld',
+			'description' => 'A custodian allowed the reveal of who made a report filed without an account. Names who asked, why and which fields were shown, never their values; read by the custodian group alone.',
+			'properties' => [
+				'requestedBy' => ['type' => 'string'],
+				'custodian' => ['type' => 'string'],
+				'motivation' => ['type' => 'string'],
+				'revealedFields' => ['type' => 'array', 'items' => ['type' => 'string']],
+				'revealedAt' => ['type' => 'string'],
+			],
+			'required' => ['requestedBy', 'custodian'],
 			'followUp' => false,
 		],
 	];
