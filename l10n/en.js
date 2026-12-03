@@ -188,7 +188,6 @@ OC.L10N.register(
         "Restitutiebedrag": "Refund amount",
         "Route-aanpassing (manager)": "Route override (manager)",
         "Select insert position": "Select insertion point",
-        "Settle grant": "Adopt",
         "Sjabloon": "Template",
         "Sleep om te herordenen": "Drag to reorder",
         "Sluiten": "Close",
