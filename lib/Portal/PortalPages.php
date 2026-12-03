@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCP\L10N\IFactory;
+
 /**
  * Builds dossiq's declared portal pages.
  *
@@ -44,6 +46,14 @@ class PortalPages {
 	private const PAGE_START_ACTIONS = ['verzoeken' => 'createKlacht'];
 
 	/**
+	 * The keys of a start action's icon that its tile on the overview carries
+	 * (portaliq: a cta's `icon` and `iconPath`, board MyOverview).
+	 *
+	 * @var array<int, string>
+	 */
+	private const TILE_ICON_KEYS = ['icon', 'iconPath'];
+
+	/**
 	 * Builds the page of each listable collection.
 	 *
 	 * @var CollectionPages
@@ -51,12 +61,25 @@ class PortalPages {
 	private readonly CollectionPages $collectionPages;
 
 	/**
+	 * The overview's words in the language of the call.
+	 *
+	 * @var OverviewWords
+	 */
+	public readonly OverviewWords $words;
+
+	/**
 	 * Constructor: builds the collection pages, which read nothing.
 	 *
+	 * @param IFactory|null $l10n Dossiq's translations, asked on every call so
+	 *                            the overview reads in the language portaliq
+	 *                            forces for the call; null keeps the Dutch.
+	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
 	 */
-	public function __construct() {
+	public function __construct(?IFactory $l10n=null) {
 		$this->collectionPages = new CollectionPages();
+		$this->words           = new OverviewWords(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -106,6 +129,11 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
 	 */
 	public function forResident(array $collections, array $actions, string $group, array $labels = []): array {
+		// The group and labels are written in Dutch; the pages speak the portal's language.
+		$labels = array_map(fn (string $label): string => $this->words->sayWritten(written: $label), $labels);
+
+		$group  = $this->words->sayWritten(written: $group);
+
 		return $this->residentPages(portal: new ResidentPortal(collections: $collections, actions: $actions, group: $group, labels: $labels));
 	}//end forResident()
 
@@ -127,7 +155,7 @@ class PortalPages {
 		$pages = [];
 		$pages[] = [
 			'id' => 'overzicht',
-			'label' => ($labels['overzicht'] ?? 'Overzicht'),
+			'label' => ($labels['overzicht'] ?? $this->words->say(name: 'overview')),
 			'group' => $group,
 			// The page a resident lands on. Portaliq gathers the rows of every
 			// `tasks` block on a home page under "Dit moet u nog doen" and
@@ -139,7 +167,7 @@ class PortalPages {
 
 		$pages[] = [
 			'id' => 'mijnZaken',
-			'label' => ($labels['mijnZaken'] ?? 'Uw zaak'),
+			'label' => ($labels['mijnZaken'] ?? $this->words->say(name: 'yourCase')),
 			'group' => $group,
 			'menu' => false,
 			// THE PAGE A CASE OPENS ON. `steps`, `documents` and `timeline`
@@ -152,8 +180,41 @@ class PortalPages {
 			'blocks' => $this->residentCaseBlocks(collections: $collections, actions: $actions),
 		];
 
-		return array_merge($pages, $listPages, $startPages);
+		// A start page's icon is for its tile on the overview, not a page key.
+		$startPages = array_map(static fn (array $page): array => array_diff_key($page, array_flip(self::TILE_ICON_KEYS)), $startPages);
+
+		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal));
 	}//end residentPages()
+
+	/**
+	 * The page one permit opens on, so a permit's title on the theme page is a
+	 * link, as board ThemeOverview draws it: the permit's own title as the
+	 * heading and its facts under it. None when the permits are not declared.
+	 *
+	 * @param ResidentPortal $portal The citizen collections and actions, the page group and the label per page id.
+	 *
+	 * @return array<int, array<string, mixed>> The page, or none.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function permitPages(ResidentPortal $portal): array {
+		if ($this->declares(rows: $portal->collections, id: CitizenManifest::PERMIT_COLLECTION) === false) {
+			return [];
+		}
+
+		return [
+			[
+				'id' => 'mijnVergunning',
+				'label' => ($portal->labels['mijnVergunning'] ?? $this->words->say(name: 'yourPermit')),
+				'group' => $portal->group,
+				'menu' => false,
+				'record' => ['collection' => CitizenManifest::PERMIT_COLLECTION, 'titleFields' => ['title'], 'heading' => 'record'],
+				'blocks' => [
+					['type' => 'detail', 'collection' => CitizenManifest::PERMIT_COLLECTION, 'label' => 'Gegevens', 'timeline' => false],
+				],
+			],
+		];
+	}//end permitPages()
 
 	/**
 	 * The list pages: the messages, the requests and the cases shared with the resident.
@@ -215,7 +276,7 @@ class PortalPages {
 
 		return [
 			'id' => $id,
-			'label' => ($portal->labels[$id] ?? 'Gedeelde zaken'),
+			'label' => ($portal->labels[$id] ?? $this->words->say(name: 'sharedCases')),
 			'group' => $portal->group,
 			'menu' => false,
 			'blocks' => [
@@ -256,7 +317,7 @@ class PortalPages {
 				'group' => $portal->group,
 				'menu' => false,
 				'blocks' => [['type' => 'action', 'action' => $id]],
-			];
+			] + array_intersect_key($action, array_flip(self::TILE_ICON_KEYS));
 		}
 
 		return $pages;
@@ -327,6 +388,7 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-greets-and-names-its-lists-req-rod-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-ends-with-recent-req-rod-002
 	 */
 	private function residentOverviewBlocks(ResidentPortal $portal, array $startPages = []): array {
 		$collections = $portal->collections;
@@ -346,13 +408,27 @@ class PortalPages {
 		// WHAT THE RESIDENT CAN ARRANGE, between what they still have to do and
 		// their running cases, as the overview board orders it: a tile to the
 		// page of each start point (portaliq REQ-SMO-024), not the form itself.
-		foreach ($startPages as $page) {
-			$blocks[] = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']];
+		// The first tile carries the heading and line the run stands under
+		// (board MyOverview: "Wat kan ik regelen", "Dit kunt u meteen online
+		// regelen."); portaliq groups the tiles after it under them.
+		foreach (array_values($startPages) as $index => $page) {
+			// The tile draws the start point's icon before its label (board
+			// MyOverview); the page itself does not need it.
+			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']]
+				+ array_intersect_key($page, array_flip(self::TILE_ICON_KEYS));
+			if ($index === 0) {
+				$tile['groupHeading'] = $this->words->say(name: 'arrange');
+				$tile['groupLead']    = $this->words->say(name: 'arrangeIt');
+			}
+
+			$blocks[] = $tile;
 		}
 
 		$blocks[] = $this->casesBlock(labels: $labels);
 		// The messages as a plain list: a title and the day, no badge.
-		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 3, 'label' => 'Nieuwe berichten', 'display' => 'list'];
+		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 3, 'label' => $this->words->say(name: 'messages'), 'display' => 'list'];
+		// The changes to her cases, as the board's last section (portaliq#3325).
+		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => $this->words->say(name: 'recent'), 'display' => 'recent'];
 		// "Bezwaar maken" and "Klacht indienen" act on one case, so portaliq
 		// lists them on the case page through their `onCase`, not here.
 
@@ -376,7 +452,10 @@ class PortalPages {
 			'collection' => 'vragenAanU',
 			'dueField' => 'hersteltermijn',
 			'titleFields' => ['summary'],
-			'label' => 'Wat u nog moet doen',
+			// THE CASE LINE under the question ("Voor uw aanvraag ..." on
+			// the board): the title of the case the request was sent on.
+			'subtitleFields' => ['caseTitle'],
+			'label' => $this->words->say(name: 'todo'),
 			// THE BOARD'S CARD (portaliq#1253 board keys): one highlighted
 			// question in the warning tone, the due day in its sub line
 			// and the button that answers it. Portaliq drops a key it does
@@ -385,7 +464,10 @@ class PortalPages {
 			'display' => 'highlight',
 			'tone' => 'warning',
 			'dueInLine' => true,
-			'buttonLabel' => 'Document toevoegen',
+			'buttonLabel' => $this->words->say(name: 'addDoc'),
+			// A request that says what its button reads (a fee: Betalen)
+			// says it from its own row; the label above is the fallback.
+			'buttonLabelField' => 'actionLabel',
 		];
 	}//end tasksBlock()
 
@@ -408,7 +490,7 @@ class PortalPages {
 			'collection' => 'mijnZaken',
 			'open' => true,
 			'limit' => 5,
-			'label' => ($labels['lopendeZaken'] ?? 'Lopende zaken'),
+			'label' => ($labels['lopendeZaken'] ?? $this->words->say(name: 'cases')),
 			'display' => 'compact',
 			'showAll' => true,
 			'yourTurn' => ['applicant'],
@@ -416,10 +498,10 @@ class PortalPages {
 	}//end casesBlock()
 
 	/**
-	 * The case page's blocks, in the order the design reads them: the question
-	 * on THIS case, where it stands, the facts, its documents, what happened,
-	 * a way to write, and the case screen, which lists the bezwaar and the
-	 * klacht placed on the case.
+	 * The case page's blocks, in the order the design reads them: what the
+	 * case still needs or how it ended, where it stands, the requests on THIS
+	 * case, the facts, its documents, what happened, a way to write, and the
+	 * case screen, which lists the bezwaar and the klacht placed on the case.
 	 *
 	 * @param array<int, array<string, mixed>> $collections The citizen collections.
 	 * @param array<int, array<string, mixed>> $actions     The citizen actions.
@@ -429,26 +511,31 @@ class PortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-must-place-the-outcome-above-its-steps
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function residentCaseBlocks(array $collections, array $actions): array {
 		$blocks = [];
+		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
+		// CaseCompleted draws it: portaliq's case screen as the outcome only.
+		// It renders nothing until the case has ended; on a running case it
+		// draws the banner of what the case still needs from the resident.
+		// The case screen at the bottom keeps `display: actions`, which shows
+		// no outcome.
+		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
+		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
+		// "Uw taken bij deze zaak" below the steps, as board Zaak draws it
+		// (portal-case-page-status-button): only the requests on THIS case.
 		if ($this->declares(rows: $collections, id: 'vragenAanU') === true) {
 			$blocks[] = [
 				'type' => 'tasks',
 				'collection' => 'vragenAanU',
-				// Only the question on THIS case.
 				'recordField' => 'case',
 				'dueField' => 'hersteltermijn',
 				'titleFields' => ['summary'],
+				'label' => 'Uw taken bij deze zaak',
 			];
 		}
 
-		// WHAT WAS DECIDED AND WHY, above where the case stands, as board
-		// CaseCompleted draws it: portaliq's case screen as the outcome only.
-		// It renders nothing until the case has ended. The case screen at
-		// the bottom keeps `display: actions`, which shows no outcome.
-		$blocks[] = ['type' => 'citizenCase', 'collection' => 'mijnZaken', 'display' => 'outcome'];
-		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
 		// "Gegevens" over the facts without a second history under them, then
 		// "Stukken" with the add button beside it, as the Zaak board orders
 		// them (portaliq#1253).

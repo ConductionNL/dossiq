@@ -84,10 +84,7 @@ class CooperationRequestActions {
 			return null;
 		}
 
-		$this->samenwerkService->authorizeSamenwerkMutation(
-			samenwerk: $samenwerkverzoek,
-			user: $user
-		);
+		$this->samenwerkService->authorizeSamenwerkMutation(user: $user);
 		return $samenwerkverzoek;
 	}//end mutableSamenwerk()
 

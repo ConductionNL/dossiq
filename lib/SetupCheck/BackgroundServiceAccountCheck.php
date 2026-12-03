@@ -77,14 +77,14 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 	 *
 	 * @return SetupResult The result.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult's named constructors are the only way OCP offers to build one.
-	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function run(): SetupResult {
+		$outcome = new SetupOutcome();
 		$status = $this->serviceAccount->status();
 		if ($status['usable'] === true) {
-			return SetupResult::success(
+			return $outcome->success(
 				$this->l10n->t('The Dossiq background jobs save as %s.', [$status['userId']])
 			);
 		}
@@ -99,7 +99,7 @@ class BackgroundServiceAccountCheck implements ISetupCheck {
 			default => $this->l10n->t('No account is chosen.'),
 		};
 
-		return SetupResult::warning(
+		return $outcome->warning(
 			$why.' '.$this->l10n->t(
 				'Until you choose one in the Dossiq settings, reminders on suspended terms are not sent and nothing is saved.'
 			)

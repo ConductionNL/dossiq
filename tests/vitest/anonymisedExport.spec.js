@@ -7,7 +7,7 @@
  * that the bulk action asks it, saves its answer and never falls back to a
  * plain file when it refuses.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 import fs from 'fs'

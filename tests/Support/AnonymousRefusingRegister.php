@@ -72,6 +72,13 @@ class AnonymousRefusingRegister {
 	public array $bypasses = [];
 
 	/**
+	 * Whether a call runs inside ObjectService::runAsSystem() right now.
+	 *
+	 * @var boolean
+	 */
+	private bool $system = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(): ?string $actor Answers the uid signed in right now, or null.
@@ -251,7 +258,7 @@ class AnonymousRefusingRegister {
 		$object['id'] = $id;
 		$object['uuid'] = $id;
 		$this->rows[$schema][$id] = $object;
-		$this->writes[] = [(string)($this->actor)(), $schema, $id, $object];
+		$this->writes[] = [$this->writer(), $schema, $id, $object];
 
 		return $object;
 	}//end saveObject()
@@ -285,7 +292,7 @@ class AnonymousRefusingRegister {
 
 		$merged = array_merge($this->rows[$schema][$objectId], $data);
 		$this->rows[$schema][$objectId] = $merged;
-		$this->writes[] = [(string)($this->actor)(), $schema, $objectId, $merged];
+		$this->writes[] = [$this->writer(), $schema, $objectId, $merged];
 
 		return $merged;
 	}//end patchObject()
@@ -314,7 +321,7 @@ class AnonymousRefusingRegister {
 		$this->admit(action: 'delete', schema: $schema, rbac: $_rbac);
 		$found = isset($this->rows[$schema][$uuid]);
 		unset($this->rows[$schema][$uuid]);
-		$this->writes[] = [(string)($this->actor)(), $schema, $uuid, []];
+		$this->writes[] = [$this->writer(), $schema, $uuid, []];
 
 		return $found;
 	}//end deleteObject()
@@ -335,12 +342,44 @@ class AnonymousRefusingRegister {
 			$this->bypasses[] = $action.' '.$schema;
 		}
 
-		if (($this->actor)() === null) {
+		if (($this->actor)() === null && $this->system === false) {
 			$message = "User 'Anonymous' does not have permission to '".$action."' objects in schema '".$schema."'";
 			$this->refusals[] = $message;
 			throw new RuntimeException($message);
 		}
 	}//end admit()
+
+	/**
+	 * Run an operation as the system, as ObjectService::runAsSystem() does: nobody
+	 * signed in is then no refusal, and the write is recorded as the system's.
+	 *
+	 * @param callable $operation The operation.
+	 *
+	 * @return mixed What it returns.
+	 */
+	public function runAsSystem(callable $operation): mixed {
+		$was = $this->system;
+		$this->system = true;
+		try {
+			return $operation();
+		} finally {
+			$this->system = $was;
+		}
+	}//end runAsSystem()
+
+	/**
+	 * Who a write is recorded as: the signed-in uid, `system` inside runAsSystem() with nobody signed in.
+	 *
+	 * @return string The writer.
+	 */
+	private function writer(): string {
+		$uid = ($this->actor)();
+		if ($uid === null && $this->system === true) {
+			return 'system';
+		}
+
+		return (string)$uid;
+	}//end writer()
 
 	/**
 	 * The rows of one schema that satisfy the equality filters.

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use OCP\IUser;
  * Every route checks the case through CaseAccessGuard in its body: reading
  * the summary needs read access to the case, marking needs mutation access.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  */
 class DocumentReviewController extends Controller {
 	/**
@@ -81,7 +81,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse The summary, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
@@ -102,7 +102,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse The saved review, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
@@ -133,7 +133,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [...]}`, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
@@ -153,7 +153,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse The batch (201), or the refusal; a taken document answers 409 with `taken`.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
@@ -180,7 +180,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @throws RefusedException When the selection or the batch is refused.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function madeBatch(string $id, IUser $user): JSONResponse {
 		$filter = $this->scalarParam(name: 'filter');
@@ -209,7 +209,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return array<string>
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function scalarParam(string $name): array {
 		return array_map('strval', array_filter((array)$this->request->getParam($name, []), 'is_scalar'));
@@ -222,7 +222,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function documentsTaken(array $taken): JSONResponse {
 		return new JSONResponse(
@@ -241,7 +241,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return JSONResponse The saved review with its unseen required pages, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]

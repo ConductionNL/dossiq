@@ -32,6 +32,13 @@
     "overviewCards": [
       "case-summary"
     ],
+    "tabs": [
+      "overview",
+      "case-investigation-steps",
+      "case-social-indications",
+      "case-social-meetings",
+      "case-timeline-panel"
+    ],
     "quickActions": [
       "plan-case-meeting"
     ],

@@ -31,7 +31,6 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\TenantMembershipChangedListener;
 use OCA\Dossiq\Listener\EmailTemplateVersionListener;
-use OCA\Dossiq\Listener\SubmissionClosingDateGuard;
 use OCA\Dossiq\Listener\MapLayerHostListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -70,7 +69,7 @@ class ObjectListenerRegistrar {
 		(new CacheInvalidationListenerRegistrar())->register(context: $context);
 		(new DeleteGuardListenerRegistrar())->register(context: $context);
 		$this->registerEmailTemplateVersionListener(context: $context);
-		$this->registerSubmissionClosingDateGuard(context: $context);
+		(new TenderListenerRegistrar())->register(context: $context);
 		$this->registerMapLayerHostListener(context: $context);
 		(new SubsystemListenerRegistrars())->register(context: $context);
 		// A user's tenant ids are kept for a minute; a tenantUser change drops them.
@@ -78,25 +77,6 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener(event: $event, listener: TenantMembershipChangedListener::class);
 		}
 	}//end register()
-
-	/**
-	 * Register the guard that refuses a submission received after its case's closing date.
-	 *
-	 * On the create only: a submission that came in on time keeps moving
-	 * through its lifecycle after the closing date.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
-	 */
-	private function registerSubmissionClosingDateGuard(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: SubmissionClosingDateGuard::class
-		);
-	}//end registerSubmissionClosingDateGuard()
 
 	/**
 	 * Register the email template version listener on create and update.

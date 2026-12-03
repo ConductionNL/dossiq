@@ -213,6 +213,22 @@ class IntakeCaseTypesTest extends TestCase {
 	}//end testAnUnknownCaseTypeIsEmptyAndLogged()
 
 	/**
+	 * An instance that sets nothing and lacks a shipped case type is not misconfigured: that is a debug line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/intake-shipped-default-is-quiet/specs/case-intake-destination/spec.md
+	 */
+	public function testAShippedReferenceNothingAnswersToIsNoWarning(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->exactly(3))->method('debug');
+		$resolver = $this->resolver(settings: [], byIdentity: [], logger: $logger);
+
+		$this->assertSame([], $resolver->caseTypes());
+	}//end testAShippedReferenceNothingAnswersToIsNoWarning()
+
+	/**
 	 * A setting that is not a JSON object opens nothing, and says so.
 	 *
 	 * @return void

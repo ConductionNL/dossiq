@@ -20,7 +20,7 @@ export const DEFAULT_TRIGGER = 'Case created'
  *
  * @param {object} step A workflow step.
  * @return {string} One of STEP_KINDS.
- * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+ * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
  */
 export function stepKind(step) {
 	const kind = String(step?.kind ?? '').toLowerCase()
@@ -52,12 +52,12 @@ function byOrder(rows) {
  * @param {Array<object>} statuses The case type's statuses (`id`, `name`, `order`).
  * @param {Array<object>} steps The template's steps (`id`, `title`, `status`, `order`, optional `kind`).
  * @param {string|null} trigger The trigger the template names, if any.
- * @return {{trigger: string, rows: Array<{number: number, id: string, kind: string, label: string, statusId: string, first: boolean, last: boolean}>}} The list.
- * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+ * @return {{trigger: string, rows: Array<{number: number, id: string, kind: string, label: string, statusId: string, first: boolean, last: boolean, place: string, description: string}>}} The list.
+ * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
  */
 export function flowListRows(statuses = [], steps = [], trigger = null) {
 	const rows = []
-	for (const status of byOrder(statuses || [])) {
+	byOrder(statuses || []).forEach((status, statusIndex) => {
 		rows.push({
 			id: status.id,
 			kind: 'status',
@@ -65,6 +65,9 @@ export function flowListRows(statuses = [], steps = [], trigger = null) {
 			statusId: status.id,
 			first: true,
 			last: true,
+			// The board's subline: the first status, or an end status.
+			place: statusIndex === 0 ? 'first' : (status.isFinal === true ? 'end' : ''),
+			description: '',
 		})
 		const own = byOrder((steps || []).filter((step) => step.status === status.id))
 		own.forEach((step, index) => {
@@ -75,9 +78,11 @@ export function flowListRows(statuses = [], steps = [], trigger = null) {
 				statusId: status.id,
 				first: index === 0,
 				last: index === own.length - 1,
+				place: '',
+				description: String(step.description || ''),
 			})
 		})
-	}
+	})
 	return {
 		trigger: trigger || DEFAULT_TRIGGER,
 		rows: rows.map((row, index) => ({ number: index + 1, ...row })),
@@ -92,7 +97,7 @@ export function flowListRows(statuses = [], steps = [], trigger = null) {
  * @param {string} stepId The step to move.
  * @param {string} direction `up` or `down`.
  * @return {Array<object>|null} The new steps, or null when the step cannot move that way.
- * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-change-in-the-list-is-the-same-change-on-the-canvas
+ * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#scenario-a-change-in-the-list-is-the-same-change-on-the-canvas
  */
 export function moveStepWithin(steps, stepId, direction) {
 	const copy = (steps || []).map((step) => ({ ...step }))

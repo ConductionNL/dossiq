@@ -56,7 +56,7 @@ interface ReviewBatchesInterface {
 	 *
 	 * @throws RefusedException When the batch is incomplete, a document is not on the case or in another open batch, or nothing can be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function create(string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []): array;
 
@@ -68,7 +68,7 @@ interface ReviewBatchesInterface {
 	 *
 	 * @return list<array<string, mixed>> The batches.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function forCase(string $caseId, array $assessed): array;
 
@@ -80,7 +80,7 @@ interface ReviewBatchesInterface {
 	 *
 	 * @return array<string, string> The batch name by document.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function taken(string $caseId, array $documents): array;
 }//end interface

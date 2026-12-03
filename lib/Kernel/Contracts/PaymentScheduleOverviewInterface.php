@@ -48,7 +48,7 @@ interface PaymentScheduleOverviewInterface {
 	 *
 	 * @return array{empty: bool, instalments: list<array<string, mixed>>, totals: array<string, float>}
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
 	 */
 	public function forCase(string $caseId, DateTimeImmutable $today): array;
 }//end interface

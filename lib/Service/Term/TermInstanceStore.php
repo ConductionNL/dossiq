@@ -214,14 +214,39 @@ class TermInstanceStore {
 		return $this->asSystemWithoutUser(
 			objectService: $store['objectService'],
 			userSession: $this->userSession,
-			operation: fn (): ?array => $this->saveObjectAsArray(
+			operation: fn (): ?array => $this->saveAsNobodyOrCaller(store: $store, object: $object)
+		);
+	}//end saveAsSystem()
+
+	/**
+	 * Save without RBAC when nobody is signed in, else with the caller's rights.
+	 *
+	 * With nobody signed in the save runs as the system (REQ-CM-83), but inside
+	 * OpenRegister's anonymous evaluation scope, where a portal filing is saved,
+	 * runAsSystem() does not elevate; only the bypass writes the term there.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store  Where to write.
+	 * @param array<string, mixed>                                            $object The term object.
+	 *
+	 * @return array<string, mixed>|null The stored object.
+	 */
+	private function saveAsNobodyOrCaller(array $store, array $object): ?array {
+		if ($this->userSession !== null && $this->userSession->getUser() === null) {
+			return $this->saveObjectAsArrayUnscoped(
 				objectService: $store['objectService'],
 				register: $store['register'],
 				schema: $store['schema'],
 				object: $object
-			)
+			);
+		}
+
+		return $this->saveObjectAsArray(
+			objectService: $store['objectService'],
+			register: $store['register'],
+			schema: $store['schema'],
+			object: $object
 		);
-	}//end saveAsSystem()
+	}//end saveAsNobodyOrCaller()
 
 	/**
 	 * Every term instance bound to a case, as stored.

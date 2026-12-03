@@ -13,7 +13,7 @@
   It reads the case from the ROUTE when no case id is passed, as the other
   case dialogs do.
 
-  @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+  @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 -->
 <template>
 	<CnDialog
@@ -129,7 +129,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The case this dialog records on.
-		 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		targetCaseId() {
 			const passed = this.caseId && !this.caseId.startsWith('@') ? this.caseId : ''
@@ -138,7 +138,7 @@ export default {
 
 		/**
 		 * @return {object} The form, in the shape the helpers read.
-		 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		form() {
 			return {
@@ -153,7 +153,7 @@ export default {
 
 		/**
 		 * @return {string} What still keeps the consent from being saved, or ''.
-		 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		problem() {
 			return consentFormProblem(this.form)
@@ -161,7 +161,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the consent may be saved.
-		 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		canConfirm() {
 			return this.busy === false && this.targetCaseId !== '' && this.problem === ''
@@ -176,7 +176,7 @@ export default {
 		 * shown with the server's sentence rather than closing the dialog.
 		 *
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 		 */
 		async confirm() {
 			if (!this.canConfirm) {

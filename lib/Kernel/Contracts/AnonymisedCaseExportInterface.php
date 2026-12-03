@@ -51,7 +51,7 @@ interface AnonymisedCaseExportInterface {
 	 *
 	 * @throws RuntimeException When nothing is listed, too much is, or a case type cannot be read.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-list-can-be-exported-anonymised-req-sdc-anon-01
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-list-can-be-exported-anonymised-req-sdc-anon-01
 	 */
 	public function export(array $caseIds, string $userId): array;
 }//end interface

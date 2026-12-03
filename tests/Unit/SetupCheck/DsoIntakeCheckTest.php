@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\SetupCheck\DsoIntakeCheck
  * @uses   \OCA\Dossiq\Support\FleetAppId
+ * @uses   \OCA\Dossiq\SetupCheck\SetupOutcome
  */
 class DsoIntakeCheckTest extends TestCase {
 

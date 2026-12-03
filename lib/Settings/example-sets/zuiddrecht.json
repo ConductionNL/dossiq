@@ -14,7 +14,17 @@
 				"thomas",
 				"marleen",
 				"pieter",
-				"fatma"
+				"fatma",
+				"lars",
+				"karinverbeek"
+			]
+		},
+		{
+			"group": "leidinggevenden",
+			"displayName": "Leidinggevenden",
+			"members": [
+				"marleen",
+				"anouk"
 			]
 		},
 		{
@@ -6494,7 +6504,9 @@
 			"data": {
 				"kvkNumber": "00002006",
 				"legalName": "Conduction",
-				"status": "active"
+				"status": "active",
+				"qualificationLevel": "qualified",
+				"qualificationValidUntil": "{{date:300}}"
 			}
 		},
 		{
@@ -6674,7 +6686,9 @@
 			"data": {
 				"kvkNumber": "00002015",
 				"legalName": "Grachtzicht Juridisch Advies",
-				"status": "active"
+				"status": "suspended",
+				"qualificationLevel": "qualified",
+				"qualificationValidUntil": "{{date:-40}}"
 			}
 		},
 		{
@@ -6684,7 +6698,9 @@
 			"data": {
 				"kvkNumber": "00002016",
 				"legalName": "Dijkveld Beveiliging",
-				"status": "active"
+				"status": "active",
+				"qualificationLevel": "provisional",
+				"qualificationValidUntil": "{{date:200}}"
 			}
 		},
 		{
@@ -7125,6 +7141,684 @@
 				"value": 67000,
 				"status": "active",
 				"renewalWarning": false
+			}
+		},
+		{
+			"key": "kwalificatie-conduction-kyc",
+			"register": "dossiq",
+			"schema": "supplierQualification",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"questionnaire": "kyc-financial-health",
+				"title": "KYC en financiële gezondheid",
+				"summary": "vragenlijst 2026, goedgekeurd",
+				"outcome": "passed",
+				"reviewedAt": "{{datetime:-265 10:00}}",
+				"validUntil": "{{date:100}}"
+			}
+		},
+		{
+			"key": "kwalificatie-conduction-certificaten",
+			"register": "dossiq",
+			"schema": "supplierQualification",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"questionnaire": "certificates",
+				"title": "ISO 9001 en CO2-prestatieladder trede 3",
+				"summary": "certificaten gecontroleerd",
+				"outcome": "passed",
+				"reviewedAt": "{{datetime:-300 10:00}}",
+				"validUntil": "{{date:26}}"
+			}
+		},
+		{
+			"key": "levering-conduction-01",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-001",
+				"dueAt": "{{date:-7}}",
+				"deliveredAt": "{{date:-7}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-02",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-002",
+				"dueAt": "{{date:-14}}",
+				"deliveredAt": "{{date:-14}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-03",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-003",
+				"dueAt": "{{date:-21}}",
+				"deliveredAt": "{{date:-21}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-04",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-004",
+				"dueAt": "{{date:-28}}",
+				"deliveredAt": "{{date:-28}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-05",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-005",
+				"dueAt": "{{date:-35}}",
+				"deliveredAt": "{{date:-35}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-06",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-006",
+				"dueAt": "{{date:-42}}",
+				"deliveredAt": "{{date:-40}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-07",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-007",
+				"dueAt": "{{date:-49}}",
+				"deliveredAt": "{{date:-49}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-08",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-008",
+				"dueAt": "{{date:-56}}",
+				"deliveredAt": "{{date:-56}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-09",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-009",
+				"dueAt": "{{date:-63}}",
+				"deliveredAt": "{{date:-63}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-10",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-010",
+				"dueAt": "{{date:-70}}",
+				"deliveredAt": "{{date:-70}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-11",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-011",
+				"dueAt": "{{date:-77}}",
+				"deliveredAt": "{{date:-77}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-12",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-012",
+				"dueAt": "{{date:-84}}",
+				"deliveredAt": "{{date:-84}}",
+				"deviation": true
+			}
+		},
+		{
+			"key": "levering-conduction-13",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-013",
+				"dueAt": "{{date:-91}}",
+				"deliveredAt": "{{date:-91}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-14",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-014",
+				"dueAt": "{{date:-98}}",
+				"deliveredAt": "{{date:-98}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-15",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-015",
+				"dueAt": "{{date:-105}}",
+				"deliveredAt": "{{date:-105}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-16",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-016",
+				"dueAt": "{{date:-112}}",
+				"deliveredAt": "{{date:-112}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-17",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-017",
+				"dueAt": "{{date:-119}}",
+				"deliveredAt": "{{date:-119}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-18",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-018",
+				"dueAt": "{{date:-126}}",
+				"deliveredAt": "{{date:-126}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-19",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-019",
+				"dueAt": "{{date:-133}}",
+				"deliveredAt": "{{date:-131}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-20",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-020",
+				"dueAt": "{{date:-140}}",
+				"deliveredAt": "{{date:-140}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-21",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-021",
+				"dueAt": "{{date:-147}}",
+				"deliveredAt": "{{date:-147}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-22",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-022",
+				"dueAt": "{{date:-154}}",
+				"deliveredAt": "{{date:-154}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-23",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-023",
+				"dueAt": "{{date:-161}}",
+				"deliveredAt": "{{date:-161}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-24",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-024",
+				"dueAt": "{{date:-168}}",
+				"deliveredAt": "{{date:-168}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-25",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-025",
+				"dueAt": "{{date:-175}}",
+				"deliveredAt": "{{date:-175}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-26",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-026",
+				"dueAt": "{{date:-182}}",
+				"deliveredAt": "{{date:-182}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-27",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-027",
+				"dueAt": "{{date:-189}}",
+				"deliveredAt": "{{date:-189}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-28",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-028",
+				"dueAt": "{{date:-196}}",
+				"deliveredAt": "{{date:-196}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-29",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-029",
+				"dueAt": "{{date:-203}}",
+				"deliveredAt": "{{date:-203}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-30",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-030",
+				"dueAt": "{{date:-210}}",
+				"deliveredAt": "{{date:-210}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-31",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-031",
+				"dueAt": "{{date:-217}}",
+				"deliveredAt": "{{date:-217}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-32",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-032",
+				"dueAt": "{{date:-224}}",
+				"deliveredAt": "{{date:-224}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-33",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-033",
+				"dueAt": "{{date:-231}}",
+				"deliveredAt": "{{date:-229}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-34",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-034",
+				"dueAt": "{{date:-238}}",
+				"deliveredAt": "{{date:-238}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-35",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-035",
+				"dueAt": "{{date:-245}}",
+				"deliveredAt": "{{date:-245}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-36",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-036",
+				"dueAt": "{{date:-252}}",
+				"deliveredAt": "{{date:-252}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-37",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-037",
+				"dueAt": "{{date:-259}}",
+				"deliveredAt": "{{date:-259}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-38",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-038",
+				"dueAt": "{{date:-266}}",
+				"deliveredAt": "{{date:-266}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-39",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-039",
+				"dueAt": "{{date:-273}}",
+				"deliveredAt": "{{date:-273}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-40",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-040",
+				"dueAt": "{{date:-280}}",
+				"deliveredAt": "{{date:-280}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-41",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-041",
+				"dueAt": "{{date:-287}}",
+				"deliveredAt": "{{date:-287}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-42",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-042",
+				"dueAt": "{{date:-294}}",
+				"deliveredAt": "{{date:-294}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-43",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-043",
+				"dueAt": "{{date:-301}}",
+				"deliveredAt": "{{date:-301}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-44",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-044",
+				"dueAt": "{{date:-308}}",
+				"deliveredAt": "{{date:-308}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-45",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-045",
+				"dueAt": "{{date:-315}}",
+				"deliveredAt": "{{date:-315}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-46",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-046",
+				"dueAt": "{{date:-322}}",
+				"deliveredAt": "{{date:-322}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-47",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-047",
+				"dueAt": "{{date:-329}}",
+				"deliveredAt": "{{date:-329}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-48",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-048",
+				"dueAt": "{{date:-336}}",
+				"deliveredAt": "{{date:-336}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-49",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-049",
+				"dueAt": "{{date:-343}}",
+				"deliveredAt": "{{date:-343}}",
+				"deviation": false
+			}
+		},
+		{
+			"key": "levering-conduction-50",
+			"register": "dossiq",
+			"schema": "supplierDelivery",
+			"data": {
+				"supplier": "{{object:leverancier-conduction.id}}",
+				"contract": "{{object:contract-softwarelicenties.id}}",
+				"reference": "LV-2026-050",
+				"dueAt": "{{date:-350}}",
+				"deliveredAt": "{{date:-350}}",
+				"deviation": false
 			}
 		},
 		{

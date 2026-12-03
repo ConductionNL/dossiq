@@ -76,6 +76,16 @@ const PLAIN_USER = process.env.E2E_USER_NAME || 'e2euser'
 const PLAIN_PASS = process.env.E2E_USER_PASS || 'e2e-user-pass'
 
 /**
+ * Its display name, as `ci-seed.sh` creates the account. The work queue names
+ * whose work a covered case is by the account's name, so a row reads
+ * "For E2E Ordinary User, until Dec 17"; the uid is accepted too.
+ */
+const PLAIN_USER_DISPLAY = process.env.E2E_USER_DISPLAY_NAME || 'E2E Ordinary User'
+
+/** The absentee as a covered row may name them: display name or uid. */
+const PLAIN_USER_SHOWN = `(?:${[PLAIN_USER_DISPLAY, PLAIN_USER].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`
+
+/**
  * The staff group. The substitution schema lets a member of it register a
  * substitution (register.d/62-handler-vervanging.json, decision 25 Nov 2026),
  * so the ordinary account is made a handler for this file and taken out again
@@ -938,14 +948,15 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 	/**
 	 * Substituted work reaches the waarnemer through the personal work queue
 	 * (`/my-queue`), the one place it is listed (Ruben, 20 Oct): its covered-work
-	 * source puts the absentee's in-scope case there, marked "Covering for"
-	 * with whose it is. The SubstitutedWork card and the My work toggle are
-	 * gone. The signed-in account is the waarnemer of the scope-limited
+	 * source puts the absentee's in-scope case there, marked "For <absentee>,
+	 * until <last day>" (the spec's "Voor Jan, tot" and the cover's last day;
+	 * dossiq#7653 sends `coveredForName` and `coveredUntil`, nextcloud-vue#2613
+	 * draws them). The SubstitutedWork card and the My work toggle are gone. The signed-in account is the waarnemer of the scope-limited
 	 * substitution seeded in `beforeAll` (`PLAIN_USER` covered by
 	 * `ADMIN_USER`), so nothing here needs its own fixture.
 	 */
 	// @e2e openspec/specs/handler-vervanging-waarneming/spec.md#waarnemer-sees-substituted-work-in-my-work
-	test('the absentee in-scope case is in the waarnemer queue, marked with whose it is', async ({
+	test('the absentee in-scope case is in the waarnemer queue, marked with whose it is and until when', async ({
 		page,
 	}) => {
 		await page.goto('/index.php/apps/dossiq/my-queue')
@@ -959,11 +970,15 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			'an active substitution routes the absentee open work into the queue',
 		).toBeVisible({ timeout: 30_000 })
 
-		// The marker NAMES the absentee, not just any colleague.
+		// The marker NAMES the absentee, not just any colleague, and the last day
+		// of the cover: the seeded substitution ends isoDay(14), so the mark's
+		// date carries that day of the month (the month name follows the
+		// reader's locale; the year only outside the current one).
+		const lastDay = String(Number(isoDay(14).slice(8, 10)))
 		await expect(
 			row,
-			`the row must say whose work it is (${PLAIN_USER})`,
-		).toContainText(`Covering for ${PLAIN_USER}`)
+			`the row must say whose work it is (${PLAIN_USER}) and until when (day ${lastDay})`,
+		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\D*\\b${lastDay}\\b`))
 
 		// And a case OUTSIDE the substitution scope must not have come with it.
 		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
@@ -1003,7 +1018,7 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		await expect(
 			page.locator('body'),
 			`the covered case says it is ${PLAIN_USER}'s, until the substitution's last day`,
-		).toContainText(new RegExp(`For ${PLAIN_USER}, until \\w+ \\d+`))
+		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\w+ \\d+`))
 		// Never the case outside the substitution scope.
 		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
 

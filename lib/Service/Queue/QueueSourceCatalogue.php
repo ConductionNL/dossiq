@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Queue\Source\CoveredWorkSource;
 use OCA\Dossiq\Service\Queue\Source\EngineTaskSource;
 use OCA\Dossiq\Service\Queue\Source\MentionSource;
 use OCA\Dossiq\Service\Queue\Source\OpenIncidentSource;
+use OCA\Dossiq\Service\Queue\Source\QualificationRenewalSource;
 use OCA\Dossiq\Service\Queue\Source\PlannedActionSource;
 use OCA\Dossiq\Service\Queue\Source\PlannedItemSource;
 use Psr\Container\ContainerInterface;
@@ -70,6 +71,7 @@ class QueueSourceCatalogue {
 		PlannedItemSource::class,
 		PlannedActionSource::class,
 		OpenIncidentSource::class,
+		QualificationRenewalSource::class,
 	];
 
 	/**

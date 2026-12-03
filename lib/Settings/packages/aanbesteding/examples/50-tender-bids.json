@@ -17,7 +17,8 @@
       "responses": {
         "kwaliteit": "Plan van aanpak, bijlage A"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     },
     {
       "id": "e9452ced-73bc-5494-837c-bf4d837fe5db",
@@ -31,7 +32,8 @@
       "responses": {
         "kwaliteit": "Plan van aanpak, bijlage A"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     },
     {
       "id": "df479848-4fa6-5f86-a864-a87497d2d33c",
@@ -45,7 +47,8 @@
       "responses": {
         "kwaliteit": "Plan van aanpak, bijlage A"
       },
-      "state": "admissible"
+      "state": "admissible",
+      "selfDeclaration": "signed"
     }
   ]
 }

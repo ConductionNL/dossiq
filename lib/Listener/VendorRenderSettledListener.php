@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Records a settled vendor render on the beschikking that waits on it.
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  *
  * @template-implements IEventListener<Event>
  */
@@ -77,7 +77,7 @@ class VendorRenderSettledListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -105,7 +105,7 @@ class VendorRenderSettledListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null caseId, jobId, status, fileId, checksumSha256 and error; null for another event.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function outcomeOf(Event $event): ?array {
 		// `instanceof` autoloads nothing: without filinq it is simply false.

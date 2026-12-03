@@ -7,11 +7,6 @@
 			</h2>
 			<CnStatusBadge
 				v-if="currentTemplate"
-				:label="t('dossiq', 'Version {version}', { version: currentTemplate.version })"
-				size="small"
-				data-testid="workflow-flow-version" />
-			<CnStatusBadge
-				v-if="currentTemplate"
 				:label="stateLabel"
 				:variant="currentTemplate.isDraft ? 'warning' : 'success'"
 				size="small"
@@ -26,11 +21,12 @@
 				</NcButton>
 				<span class="workflow-tab__more">
 					<NcButton
-						variant="tertiary"
+						variant="secondary"
 						:aria-expanded="moreOpen ? 'true' : 'false'"
 						data-testid="workflow-flow-more"
 						@click="moreOpen = !moreOpen">
 						{{ t('dossiq', 'More') }}
+						<ChevronDown :size="18" class="workflow-tab__more-chevron" aria-hidden="true" />
 					</NcButton>
 					<ul v-if="moreOpen" class="workflow-tab__more-menu" data-testid="workflow-flow-more-menu">
 						<li v-if="versions.length === 0">
@@ -69,6 +65,17 @@
 				</NcButton>
 			</span>
 		</header>
+		<!-- The board's line under the title: where the flow sits, its version, and what the page holds -->
+		<nav v-if="boardHeader" class="workflow-tab__crumbs" :aria-label="t('dossiq', 'Breadcrumb')" data-testid="workflow-flow-crumbs">
+			<router-link :to="{ name: 'CaseTypes' }">{{ t('dossiq', 'Case types') }}</router-link>
+			<span aria-hidden="true">/</span>
+			<router-link :to="{ name: 'CaseTypeDetail', params: { id: caseTypeId } }" data-testid="case-type-flow-back">{{ caseTypeTitle }}</router-link>
+			<span aria-hidden="true">/</span>
+			<span>{{ t('dossiq', 'Flow') }}</span>
+			<span v-if="currentTemplate" class="workflow-tab__crumbs-note" data-testid="workflow-flow-version">
+				· {{ t('dossiq', 'version {version} ({state}) · the statuses of the case type with the steps per status · export and import under More', { version: currentTemplate.version, state: stateLabel.toLowerCase() }) }}
+			</span>
+		</nav>
 		<p v-if="checkNotice" class="workflow-tab__notice" data-testid="workflow-flow-check-notice">
 			{{ checkNotice }}
 		</p>
@@ -196,6 +203,7 @@
 					:aria-pressed="view === option.id ? 'true' : 'false'"
 					:data-testid="'workflow-view-' + option.id"
 					@click="view = option.id">
+					<component :is="option.icon" :size="16" aria-hidden="true" />
 					{{ option.label }}
 				</button>
 			</div>
@@ -209,6 +217,7 @@
 			v-if="selectedVersionId"
 			ref="editor"
 			:caseTypeId="caseTypeId"
+			:caseTypeName="boardHeader ? caseTypeTitle : ''"
 			:templateId="selectedVersionId"
 			:view="view"
 			@dirty="dirty = true" />
@@ -233,6 +242,9 @@
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
+import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue'
+import ViewGridOutline from 'vue-material-design-icons/ViewGridOutline.vue'
 import WorkflowEditor from '../WorkflowEditor.vue'
 import { objectStoreAccess } from '../../../mixins/objectStore.js'
 import { useWorkflowStore } from '../../../store/modules/workflow.js'
@@ -241,6 +253,7 @@ import { caseTypeParts } from '../../../utils/caseTypeRows.js'
 export default {
 	name: 'WorkflowTab',
 	components: {
+		ChevronDown,
 		CnStatusBadge,
 		NcButton,
 		NcLoadingIcon,
@@ -283,12 +296,12 @@ export default {
 		 * The two views of one flow definition.
 		 *
 		 * @return {Array<{id: string, label: string}>} Canvas and List.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
 		 */
 		viewOptions() {
 			return [
-				{ id: 'canvas', label: t('dossiq', 'Canvas') },
-				{ id: 'list', label: t('dossiq', 'List') },
+				{ id: 'canvas', label: t('dossiq', 'Canvas'), icon: ViewGridOutline },
+				{ id: 'list', label: t('dossiq', 'List'), icon: FormatListBulleted },
 			]
 		},
 
@@ -311,7 +324,7 @@ export default {
 		 * The state pill of the version shown: Draft, Active or Published.
 		 *
 		 * @return {string} The pill's word.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
 		 */
 		stateLabel() {
 			if (!this.currentTemplate) return ''
@@ -360,7 +373,7 @@ export default {
 	 * and load the workflow's versions.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+	 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
 	 */
 	async mounted() {
 		if (this.boardHeader) {
@@ -375,7 +388,7 @@ export default {
 		 * the generic word, so the page still names what it shows.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
 		 */
 		async loadTitle() {
 			this.caseTypeTitle = t('dossiq', 'Flow')
@@ -395,7 +408,7 @@ export default {
 		 * shows what is wrong, and a clean flow says so.
 		 *
 		 * @return {boolean} Whether the flow passed.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
 		 */
 		check() {
 			const valid = this.$refs.editor ? this.$refs.editor.validate() : false
@@ -408,7 +421,7 @@ export default {
 		 *
 		 * @param {() => (void|Promise<void>)} action One of this tab's actions.
 		 * @return {void|Promise<void>} What the action returns.
-		 * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+		 * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
 		 */
 		runMore(action) {
 			this.moreOpen = false
@@ -650,6 +663,26 @@ export default {
 	position: relative;
 }
 
+.workflow-tab__more-chevron {
+	display: inline-flex;
+	margin-inline-start: 4px;
+	vertical-align: middle;
+}
+
+.workflow-tab__crumbs {
+	align-items: baseline;
+	color: var(--color-text-maxcontrast);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: -4px 0 12px;
+}
+
+.workflow-tab__crumbs a {
+	color: var(--color-main-text);
+	text-decoration: underline;
+}
+
 .workflow-tab__more-menu {
 	background: var(--color-main-background);
 	border: 1px solid var(--color-border);
@@ -676,31 +709,45 @@ export default {
 
 .workflow-tab__views {
 	margin-bottom: 16px;
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
 }
 
+/* Board DqCaseTypeFlow: a grey track with the chosen view as a white segment. */
 .workflow-tab__switch {
-	border: 1px solid var(--color-border-dark);
+	background: var(--color-background-dark);
 	border-radius: var(--border-radius-large);
 	display: inline-flex;
-	overflow: hidden;
+	gap: 2px;
+	padding: 3px;
 }
 
-.workflow-tab__switch-option {
-	background: none;
+.workflow-tab__switch-option.workflow-tab__switch-option {
+	align-items: center;
+	background: transparent;
 	border: none;
+	border-radius: var(--border-radius);
+	color: var(--color-main-text);
 	cursor: pointer;
+	display: inline-flex;
+	font-weight: 600;
+	gap: 6px;
 	margin: 0;
-	padding: 4px 16px;
+	min-height: 32px;
+	padding: 4px 14px;
 }
 
-.workflow-tab__switch-option--active {
-	background: var(--color-primary-element);
-	color: var(--color-primary-element-text);
+.workflow-tab__switch-option.workflow-tab__switch-option--active {
+	background: var(--color-main-background);
+	box-shadow: 0 1px 3px var(--color-box-shadow);
+	color: var(--color-main-text);
 }
 
 .workflow-tab__views-line {
 	color: var(--color-text-maxcontrast);
-	margin: 6px 0 0;
+	margin: 0;
 }
 
 .workflow-tab__import-report {

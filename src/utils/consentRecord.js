@@ -12,7 +12,7 @@
  * ignores case, nothing more) is a consent that never covers a share, so the
  * party is trimmed on the way out and empty entries are dropped.
  *
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 /** The schema a consent is stored under. */
@@ -26,7 +26,7 @@ export const CONSENT_REGISTER = 'dossiq'
  *
  * @param {Date|string|null|undefined} value A picked date or an ISO string.
  * @return {string} The day, or ''.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function isoDay(value) {
 	if (value === null || value === undefined || value === '') {
@@ -49,7 +49,7 @@ export function isoDay(value) {
  *
  * @param {string|Array<string>} parties One party, a comma separated list, or a list.
  * @return {Array<string>} The parties.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function consentParties(parties) {
 	const list = Array.isArray(parties) ? parties : String(parties ?? '').split(',')
@@ -70,7 +70,7 @@ export function consentParties(parties) {
  *
  * @param {object} form The form: grantedByName, grantedByBsn, parties, purpose, from, until.
  * @return {string} The first missing piece as a rule id, or ''.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function consentFormProblem(form) {
 	const value = form || {}
@@ -100,7 +100,7 @@ export function consentFormProblem(form) {
  * @param {object} form The form, complete per consentFormProblem.
  * @param {string} caseId The case the consent is recorded on.
  * @return {object} The object to save.
- * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function consentPayload(form, caseId) {
 	const payload = {

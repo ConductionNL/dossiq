@@ -126,7 +126,7 @@ class CaseFederationController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
 	public function createFederatedShare(): JSONResponse {
 		$user = $this->userSession->getUser();

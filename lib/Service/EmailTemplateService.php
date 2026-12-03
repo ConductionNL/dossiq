@@ -46,6 +46,13 @@ use RuntimeException;
 class EmailTemplateService implements EmailTemplateServiceInterface {
 
 	/**
+	 * The template id the case E-mail tab sends for an empty draft.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 */
+	public const BLANK_TEMPLATE_ID = 'blank';
+
+	/**
 	 * Default templates seeded when a caseType has no email templates.
 	 *
 	 * @var array<int, array<string, string>>
@@ -281,21 +288,32 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 * @param string $caseId Case UUID.
 	 * @param string $templateId Template id/slug.
 	 *
-	 * @return array{subject: string, body: string, unresolved: array<int, string>, caseId: string, templateId: string}
+	 * The template id `blank` (EmailTemplateService::BLANK_TEMPLATE_ID) is the
+	 * empty draft: no subject, no body, nothing unresolved. `to` is the case's
+	 * contact address, or '' when it has none.
+	 *
+	 * @return array{subject: string, body: string, unresolved: array<int, string>, to: string, caseId: string, templateId: string}
 	 *
 	 * @throws \RuntimeException When the case is final or inputs are missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T04
 	 */
 	public function prefillDraft(string $caseId, string $templateId): array {
-		$template = $this->repository->findTemplate(templateId: $templateId);
-		if ($template === null) {
-			throw new RuntimeException('Template not found');
+		$template = ['subject' => '', 'body' => ''];
+		if ($templateId !== self::BLANK_TEMPLATE_ID) {
+			$template = $this->repository->findTemplate(templateId: $templateId);
+			if ($template === null) {
+				throw new RuntimeException('Template not found');
+			}
 		}
 
 		$case = $this->draftableCase(caseId: $caseId);
 
-		return $this->rendered(template: $template, case: $case) + ['caseId' => $caseId, 'templateId' => $templateId];
+		return $this->rendered(template: $template, case: $case) + [
+			'to' => $this->buildVariableMap(case: $case)['contactEmail'],
+			'caseId' => $caseId,
+			'templateId' => $templateId,
+		];
 	}//end prefillDraft()
 
 	/**

@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+ * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Moves another app's stored records onto cases, by the case type's declaration.
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+ * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class CaseRecordImport implements CaseRecordImportInterface {
@@ -128,7 +128,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *         `{key, sourceApp, installed, imported, alreadyImported, failed, unmigrated, migrated}`.
 	 *         An empty `caseType` means the case type was not found.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function run(string $caseType, string $importKey = ''): array {
 		return $this->runAll(request: new RecordImportRequest(caseType: $caseType, importKey: $importKey, dryRun: false));
@@ -142,7 +142,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *
 	 * @return array{caseType: string, imports: list<array<string, mixed>>} As {@see run()}, with nothing imported.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
+	 * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
 	 */
 	public function dryRun(string $caseType, string $importKey = ''): array {
 		return $this->runAll(request: new RecordImportRequest(caseType: $caseType, importKey: $importKey, dryRun: true));

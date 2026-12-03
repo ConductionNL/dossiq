@@ -89,6 +89,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseCollaborationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCompletenessInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseConversationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCopyServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\RelatedCaseStarterInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyQueryInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
@@ -179,11 +180,8 @@ use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
 use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
 use OCA\Dossiq\Kernel\Contracts\CommitteeDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CommunicationChannelInterface;
-use OCA\Dossiq\Kernel\Contracts\ComplaintAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\ComplaintAnalyticsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
-use OCA\Dossiq\Kernel\Contracts\ComplaintServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConflictResolutionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConnectedSystemCaseWriterInterface;
@@ -222,7 +220,6 @@ use OCA\Dossiq\Kernel\Contracts\DependentTermOfferInterface;
 use OCA\Dossiq\Kernel\Contracts\DerivedStatusServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DigestDispatcherInterface;
 use OCA\Dossiq\Kernel\Contracts\DigestPreferencesInterface;
-use OCA\Dossiq\Kernel\Contracts\DispositionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentAccessExceptionRuleInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentAccessExceptionWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentApprovalClearanceInterface;
@@ -330,6 +327,7 @@ use OCA\Dossiq\Kernel\Contracts\NeedsInputDispatcherInterface;
 use OCA\Dossiq\Kernel\Contracts\NoticeOfDefaultRowsInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectTypeCatalogueInterface;
+use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Kernel\Contracts\OnboardingStepGuideInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenWorkloadAgeServiceInterface;
@@ -535,8 +533,8 @@ use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use OCA\Dossiq\Service\Catalogue\ObjectTypeCatalogue;
+use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
-use OCA\Dossiq\Service\Complaint\ComplaintAccessGuard;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
@@ -910,6 +908,7 @@ final class ContractBindings {
 		CaseCompletenessInterface::class => CaseCompleteness::class,
 		CaseConversationServiceInterface::class => CaseConversationService::class,
 		CaseCopyServiceInterface::class => CaseCopyService::class,
+		RelatedCaseStarterInterface::class => RelatedCaseStarter::class,
 		CaseCustodyChainInterface::class => CaseCustodyChain::class,
 		CaseCustodyQueryInterface::class => CaseCustodyQuery::class,
 		CaseDateNormaliserInterface::class => CaseDateNormaliser::class,
@@ -1001,11 +1000,8 @@ final class ContractBindings {
 		CollectionLinkQueueInterface::class => CollectionLinkQueue::class,
 		CommitteeDelegationServiceInterface::class => CommitteeDelegationService::class,
 		CommunicationChannelInterface::class => CommunicationChannel::class,
-		ComplaintAccessGuardInterface::class => ComplaintAccessGuard::class,
-		ComplaintAnalyticsServiceInterface::class => ComplaintAnalyticsService::class,
 		ComplaintPatternsInterface::class => ComplaintPatterns::class,
 		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
-		ComplaintServiceInterface::class => ComplaintService::class,
 		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
 		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,
 		ConnectedSystemCaseWriterInterface::class => ConnectedSystemCaseWriter::class,
@@ -1044,7 +1040,6 @@ final class ContractBindings {
 		DerivedStatusServiceInterface::class => DerivedStatusService::class,
 		DigestDispatcherInterface::class => DigestDispatcher::class,
 		DigestPreferencesInterface::class => DigestPreferences::class,
-		DispositionServiceInterface::class => DispositionService::class,
 		DocumentAccessExceptionRuleInterface::class => DocumentAccessExceptionRule::class,
 		DocumentAccessExceptionWriterInterface::class => DocumentAccessExceptionWriter::class,
 		DocumentApprovalClearanceInterface::class => DocumentApprovalClearance::class,
@@ -1151,6 +1146,7 @@ final class ContractBindings {
 		NoticeOfDefaultRowsInterface::class => NoticeOfDefaultRows::class,
 		ObjectSchemaSlugResolverInterface::class => ObjectSchemaSlugResolver::class,
 		ObjectTypeCatalogueInterface::class => ObjectTypeCatalogue::class,
+		LinkableObjectTypesInterface::class => LinkableObjectTypes::class,
 		OnboardingStepGuideInterface::class => OnboardingStepGuide::class,
 		OpenRegisterGrantsGatewayInterface::class => OpenRegisterGrantsGateway::class,
 		OpenWorkloadAgeServiceInterface::class => OpenWorkloadAgeService::class,

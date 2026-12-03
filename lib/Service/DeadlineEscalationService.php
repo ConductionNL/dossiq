@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Service\Term\TermHandlerNotice;
+use OCA\Dossiq\Service\Term\TermRoleNotice;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -75,6 +76,9 @@ class DeadlineEscalationService implements DeadlineEscalationServiceInterface {
 	 * @param TermHandlerNotice|null $handlerNotice Tells the case's handler on
 	 *                                              the rungs the term definition
 	 *                                              names (`tellHandlerAt`).
+	 * @param TermRoleNotice|null $roleNotice Escalates a case whose term ran out to
+	 *                                        the role its case type names
+	 *                                        (`overdueEscalation`).
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
@@ -84,6 +88,7 @@ class DeadlineEscalationService implements DeadlineEscalationServiceInterface {
 		private readonly CasePriorityRaiseService $priorityRaiseService,
 		private readonly LoggerInterface $logger,
 		private readonly ?TermHandlerNotice $handlerNotice = null,
+		private readonly ?TermRoleNotice $roleNotice = null,
 	) {
 	}//end __construct()
 
@@ -154,6 +159,8 @@ class DeadlineEscalationService implements DeadlineEscalationServiceInterface {
 		// rung from telling the handler twice, and a notice that fails is
 		// logged by the notice rather than undoing the record.
 		$this->handlerNotice?->tell(instance: $instance, threshold: $threshold);
+		// Where the term runs out, the role the case type names for an overdue case is told too (DqComplaints: the coordinator).
+		$this->roleNotice?->tell(instance: $instance, threshold: $threshold);
 
 		return true;
 	}//end notifyThreshold()

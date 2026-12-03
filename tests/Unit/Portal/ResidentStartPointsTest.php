@@ -92,8 +92,13 @@ class ResidentStartPointsTest extends TestCase {
 		$types = array_column($overview['blocks'], 'type');
 
 		$cta = $overview['blocks'][array_search('cta', $types, true)];
-		$this->assertSame(['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)'], $cta);
-		$this->assertSame(['greeting', 'tasks', 'cta', 'cases', 'inbox'], $types);
+		// The tile draws the board's Woo icon (board MyOverview, "Woo-verzoek indienen").
+		$this->assertStringStartsWith('M8,12H16V14H8V12', $cta['iconPath']);
+		unset($cta['iconPath']);
+		$this->assertSame(['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'], $cta);
+		// The icon is the tile's, not a key of the start page.
+		$this->assertArrayNotHasKey('iconPath', $this->page(contribution: $this->provider()->getContribution(['audience' => $audience]), id: 'startWooVerzoekAlgemeen'));
+		$this->assertSame(['greeting', 'tasks', 'cta', 'cases', 'inbox', 'inbox'], $types);
 	}//end testTheOverviewHasATileToTheStartPage()
 
 	/**
@@ -122,7 +127,7 @@ class ResidentStartPointsTest extends TestCase {
 			['id' => 'verzoeken', 'schema' => 'portaalVerzoek'],
 		];
 		$actions = [
-			['id' => 'askSomething', 'label' => 'Iets vragen', 'summary' => 'Stel uw vraag.', 'audiences' => ['citizen']],
+			['id' => 'askSomething', 'label' => 'Iets vragen', 'summary' => 'Stel uw vraag.', 'audiences' => ['citizen'], 'icon' => 'chat'],
 			['id' => 'fileRequest', 'type' => 'create', 'schema' => 'portaalVerzoek', 'label' => 'Verzoek', 'summary' => 'Dien een verzoek in.', 'audiences' => ['citizen']],
 			['id' => 'noSummary', 'label' => 'Zonder samenvatting', 'audiences' => ['citizen']],
 			['id' => 'noAudience', 'label' => 'Zonder publiek', 'summary' => 'Geen publiek.'],
@@ -134,7 +139,7 @@ class ResidentStartPointsTest extends TestCase {
 		// `fileRequest` already starts the verzoeken page, so it gets no second page.
 		$this->assertSame(['overzicht', 'mijnZaken', 'verzoeken', 'askSomething'], $ids);
 		$this->assertSame(
-			[['type' => 'cta', 'page' => 'askSomething', 'label' => 'Iets vragen']],
+			[['type' => 'cta', 'page' => 'askSomething', 'label' => 'Iets vragen', 'icon' => 'chat', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.']],
 			array_values(array_filter($pages[0]['blocks'], static fn (array $b): bool => $b['type'] === 'cta'))
 		);
 	}//end testAnyStartPointGetsOnePageAndAnOfferedOneNone()
