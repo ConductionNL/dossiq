@@ -1,6 +1,6 @@
 {
 	"set": "voorbeeldzaken",
-	"$comment": "Dossiq's part of the Voorbeeldzaken example set: the case work of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. Install the case type packages first: `occ dossiq:package:install subsidie kamervragen beleidsnota` (woo-verzoek ships on every install); every case type, status, field, role and result here is found by a lookup on what those packages and register.d/81-woo-verzoek-version-2.json ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/voorbeeldzaken.json and are quoted with {{cast:key.field}}. Eleven cases, numbered MVZ-2026-nnnn: four Woo requests (version 2 of woo-verzoek) for Femke de Wit and Daan Mulder: resident Esther van Dam's request about the closed service point in Zuiddrecht (MVZ-2026-1187, filed through the citizen portal MijnOverheid (voorbeeld), so portalSubject is her account), De Voorbode's request about external ICT hiring at Besluit with its deadline two days off, De Voorbode's request about advice on proactive disclosure that came in yesterday and waits in Team Woo without a handler, and a closed request on travel costs (Deels openbaar gemaakt). Three Kamervragen of the member Overdam of the fictitious Tweede Kamer der Voorbeeldstaten for Yasmin Bouzid: wait times at the Woo desk due this week, the subsidy scheme Groene leefomgeving after a postponement notice (extensionCount 1, the case type's P21D extension), and one sent. Two subsidy decisions for Lieke Brouwer: Stichting Groene Wijken Voorbeeldstad in progress and Coöperatie Energiek Westerbroek decided at EUR 185,000. Two policy notes for Wouter Dijkstra: Actieve openbaarmaking in internal alignment with Gemeente Zuiddrecht consulted, and Informatiehuishouding op orde 2027 awaiting the decision. Dates are offsets from the install day; startDate is the day received and no case writes its deadline. Case objects name statusHistory in jsonFields. The organisations are unregisteredOrganisation rows with masterEntityRef 6b766b00-0000-4000-8003-0000000000nn (voorbode 01, voorbeeldkamer 02, groenewijken 03, energiekwesterbroek 04, zuiddrecht 05) and Esther a brpPerson with 6b766b00-0000-4000-8004-000000000001, the refs Pipelinq's voorbeeldzaken fragment gives the same clients, so each app reads the other's cases and contacts by master entity. House numbers of organisations are written as text because the dossiq address field is text.",
+	"$comment": "Dossiq's part of the Voorbeeldzaken example set: the case work of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. Install the case type packages first: `occ dossiq:package:install subsidie kamervragen beleidsnota` (woo-verzoek ships on every install); every case type, status, field, role and result here is found by a lookup on what those packages and register.d/81-woo-verzoek-version-2.json ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/voorbeeldzaken.json and are quoted with {{cast:key.field}}. Eleven cases, numbered MVZ-2026-nnnn: four Woo requests (version 2 of woo-verzoek) for Femke de Wit and Daan Mulder: resident Esther van Dam's request about the closed service point in Zuiddrecht (MVZ-2026-1187, filed through the citizen portal MijnOverheid (voorbeeld), so portalSubject is her account), De Voorbode's request about external ICT hiring at Besluit with its deadline two days off, De Voorbode's request about advice on proactive disclosure that came in yesterday and waits in Team Woo without a handler, and a closed request on travel costs (Deels openbaar gemaakt). Three Kamervragen of the member Overdam of the fictitious Tweede Kamer der Voorbeeldstaten for Yasmin Bouzid: wait times at the Woo desk due this week, the subsidy scheme Groene leefomgeving after a postponement notice (extensionCount 1, the case type's P21D extension), and one sent. Two subsidy decisions for Lieke Brouwer: Stichting Groene Wijken Voorbeeldstad in progress and Coöperatie Energiek Westerbroek decided at EUR 185,000. Two policy notes for Wouter Dijkstra: Actieve openbaarmaking in internal alignment with Gemeente Zuiddrecht consulted, and Informatiehuishouding op orde 2027 awaiting the decision. Dates are offsets from the install day; startDate is the day received and no case writes its deadline. Case objects name statusHistory in jsonFields. The organisations are unregisteredOrganisation rows with masterEntityRef 6b766b00-0000-4000-8003-0000000000nn (voorbode 01, voorbeeldkamer 02, groenewijken 03, energiekwesterbroek 04, zuiddrecht 05) and Esther a brpPerson with 6b766b00-0000-4000-8004-000000000001, the refs Pipelinq's voorbeeldzaken fragment gives the same clients, so each app reads the other's cases and contacts by master entity. House numbers of organisations are written as text because the dossiq address field is text. Appointments put today's agenda in the staff's personal calendars, each linked to its case, as the rijkshuisstijl boards LpToday and LpTeamLead draw an agenda next to the work: Femke de Wit (start page Vandaag) has the Team Woo term meeting at 09:30, the department's week start at 11:00, the Woo desk figures for Yasmin at 13:30 and a call back to Esther van Dam at 16:00, and tomorrow the decision on the ICT hiring request with Daan Mulder, as his mail asks; Hans Koster (start page Mijn team) has the bilateral with director Annemiek Vos at 09:00, the week start at 11:00, Yasmin Bouzid's draft answers at 14:00 (her mail: 'vanmiddag bij jou') and the ministerstaf preparation at 15:30; Daan and Yasmin have their side of the shared meetings. --daily moves them to the day the demo is viewed.",
 	"objects": [
 		{
 			"key": "mvz-organisatie-voorbode",
@@ -1593,6 +1593,279 @@
 				"priority": "high",
 				"dueAt": "{{date:2}}",
 				"createdAt": "{{datetime:-3 15:10}}"
+			}
+		}
+	],
+	"appointments": [
+		{
+			"key": "mvz-termijnoverleg-woo-femke",
+			"data": {
+				"object": "{{object:mvz-woo-inhuur.id}}",
+				"owner": "{{cast:femke.uid}}",
+				"summary": "Termijnoverleg Team Woo",
+				"start": "{{datetime:0 09:30}}",
+				"end": "{{datetime:0 10:00}}",
+				"location": "Kamer B 2.06",
+				"description": "De Woo-termijnen van deze week langslopen, te beginnen met het verzoek van De Voorbode over externe inhuur (MVZ-2026-1162).",
+				"attendees": [
+					{
+						"name": "{{cast:daan.displayName}}",
+						"email": "{{cast:daan.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-weekstart-femke",
+			"data": {
+				"object": "{{object:mvz-woo-adviezen.id}}",
+				"owner": "{{cast:femke.uid}}",
+				"summary": "Weekstart afdeling Informatie en Parlement",
+				"start": "{{datetime:0 11:00}}",
+				"end": "{{datetime:0 11:30}}",
+				"location": "Kamer B 2.14",
+				"description": "Het nieuwe Woo-verzoek van De Voorbode over adviezen (MVZ-2026-1195) verdelen; het wacht in Team Woo zonder behandelaar.",
+				"attendees": [
+					{
+						"name": "{{cast:hans.displayName}}",
+						"email": "{{cast:hans.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:daan.displayName}}",
+						"email": "{{cast:daan.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:yasmin.displayName}}",
+						"email": "{{cast:yasmin.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-cijfers-wooloket-femke",
+			"data": {
+				"object": "{{object:mvz-kv-wooloket.id}}",
+				"owner": "{{cast:femke.uid}}",
+				"summary": "Cijfers wachttijden Woo-loket toelichten",
+				"start": "{{datetime:0 13:30}}",
+				"end": "{{datetime:0 14:00}}",
+				"location": "Online",
+				"description": "De aangeleverde cijfers voor de antwoorden op de Kamervragen van het lid Overdam (MVZ-2026-2041) toelichten.",
+				"attendees": [
+					{
+						"name": "{{cast:yasmin.displayName}}",
+						"email": "{{cast:yasmin.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-terugbellen-esther-femke",
+			"data": {
+				"object": "{{object:mvz-woo-servicepunt.id}}",
+				"owner": "{{cast:femke.uid}}",
+				"summary": "Terugbellen Esther van Dam",
+				"start": "{{datetime:0 16:00}}",
+				"end": "{{datetime:0 16:15}}",
+				"location": "Telefonisch",
+				"description": "Esther van Dam vroeg via MijnOverheid (voorbeeld) hoe het staat met haar Woo-verzoek over het servicepunt in Zuiddrecht (MVZ-2026-1187).",
+				"attendees": []
+			}
+		},
+		{
+			"key": "mvz-besluit-inhuur-femke",
+			"data": {
+				"object": "{{object:mvz-woo-inhuur.id}}",
+				"owner": "{{cast:femke.uid}}",
+				"summary": "Besluit Woo-verzoek externe inhuur doornemen",
+				"start": "{{datetime:1 10:00}}",
+				"end": "{{datetime:1 10:45}}",
+				"location": "Kamer B 2.06",
+				"description": "De zienswijze van de leverancier over bijlage 3 en het conceptbesluit doornemen; de termijn loopt over twee dagen af.",
+				"attendees": [
+					{
+						"name": "{{cast:daan.displayName}}",
+						"email": "{{cast:daan.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-termijnoverleg-woo-daan",
+			"data": {
+				"object": "{{object:mvz-woo-inhuur.id}}",
+				"owner": "{{cast:daan.uid}}",
+				"summary": "Termijnoverleg Team Woo",
+				"start": "{{datetime:0 09:30}}",
+				"end": "{{datetime:0 10:00}}",
+				"location": "Kamer B 2.06",
+				"description": "De Woo-termijnen van deze week langslopen, te beginnen met het verzoek van De Voorbode over externe inhuur (MVZ-2026-1162).",
+				"attendees": [
+					{
+						"name": "{{cast:femke.displayName}}",
+						"email": "{{cast:femke.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-besluit-inhuur-daan",
+			"data": {
+				"object": "{{object:mvz-woo-inhuur.id}}",
+				"owner": "{{cast:daan.uid}}",
+				"summary": "Besluit Woo-verzoek externe inhuur doornemen",
+				"start": "{{datetime:1 10:00}}",
+				"end": "{{datetime:1 10:45}}",
+				"location": "Kamer B 2.06",
+				"description": "De zienswijze van de leverancier over bijlage 3 en het conceptbesluit doornemen; de termijn loopt over twee dagen af.",
+				"attendees": [
+					{
+						"name": "{{cast:femke.displayName}}",
+						"email": "{{cast:femke.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-bila-directeur-hans",
+			"data": {
+				"object": "{{object:mvz-nota-informatiehuishouding.id}}",
+				"owner": "{{cast:hans.uid}}",
+				"summary": "Bilateraal met de directeur",
+				"start": "{{datetime:0 09:00}}",
+				"end": "{{datetime:0 09:30}}",
+				"location": "Kamer B 3.02",
+				"description": "Met Annemiek Vos: de nota Informatiehuishouding op orde 2027 (MVZ-2026-4007), die op het besluit wacht.",
+				"attendees": [
+					{
+						"name": "{{cast:annemiek.displayName}}",
+						"email": "{{cast:annemiek.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-weekstart-hans",
+			"data": {
+				"object": "{{object:mvz-woo-adviezen.id}}",
+				"owner": "{{cast:hans.uid}}",
+				"summary": "Weekstart afdeling Informatie en Parlement",
+				"start": "{{datetime:0 11:00}}",
+				"end": "{{datetime:0 11:30}}",
+				"location": "Kamer B 2.14",
+				"description": "Het nieuwe Woo-verzoek van De Voorbode over adviezen (MVZ-2026-1195) verdelen; het wacht in Team Woo zonder behandelaar.",
+				"attendees": [
+					{
+						"name": "{{cast:femke.displayName}}",
+						"email": "{{cast:femke.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:daan.displayName}}",
+						"email": "{{cast:daan.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:yasmin.displayName}}",
+						"email": "{{cast:yasmin.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-concept-kamervragen-hans",
+			"data": {
+				"object": "{{object:mvz-kv-wooloket.id}}",
+				"owner": "{{cast:hans.uid}}",
+				"summary": "Concept-antwoorden Kamervragen Woo-loket afstemmen",
+				"start": "{{datetime:0 14:00}}",
+				"end": "{{datetime:0 14:30}}",
+				"location": "Eigen kamer",
+				"description": "Yasmin Bouzid legt de concept-antwoorden op de vragen van het lid Overdam (MVZ-2026-2041) voor paraaf voor; ze moeten deze week naar de Kamer.",
+				"attendees": [
+					{
+						"name": "{{cast:yasmin.displayName}}",
+						"email": "{{cast:yasmin.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-voorbespreking-ministerstaf-hans",
+			"data": {
+				"object": "{{object:mvz-kv-groene-leefomgeving.id}}",
+				"owner": "{{cast:hans.uid}}",
+				"summary": "Voorbespreking ministerstaf",
+				"start": "{{datetime:0 15:30}}",
+				"end": "{{datetime:0 16:00}}",
+				"location": "Kamer B 3.10",
+				"description": "De verdaagde Kamervragen over de subsidieregeling Groene leefomgeving (MVZ-2026-2033) en de stand van de Woo-termijnen.",
+				"attendees": [
+					{
+						"name": "{{cast:annemiek.displayName}}",
+						"email": "{{cast:annemiek.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-weekstart-yasmin",
+			"data": {
+				"object": "{{object:mvz-woo-adviezen.id}}",
+				"owner": "{{cast:yasmin.uid}}",
+				"summary": "Weekstart afdeling Informatie en Parlement",
+				"start": "{{datetime:0 11:00}}",
+				"end": "{{datetime:0 11:30}}",
+				"location": "Kamer B 2.14",
+				"description": "Het nieuwe Woo-verzoek van De Voorbode over adviezen (MVZ-2026-1195) verdelen; het wacht in Team Woo zonder behandelaar.",
+				"attendees": [
+					{
+						"name": "{{cast:hans.displayName}}",
+						"email": "{{cast:hans.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:femke.displayName}}",
+						"email": "{{cast:femke.email}}",
+						"status": "accepted"
+					},
+					{
+						"name": "{{cast:daan.displayName}}",
+						"email": "{{cast:daan.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-concept-kamervragen-yasmin",
+			"data": {
+				"object": "{{object:mvz-kv-wooloket.id}}",
+				"owner": "{{cast:yasmin.uid}}",
+				"summary": "Concept-antwoorden Kamervragen Woo-loket afstemmen",
+				"start": "{{datetime:0 14:00}}",
+				"end": "{{datetime:0 14:30}}",
+				"location": "Kamer van Hans Koster",
+				"description": "De concept-antwoorden op de vragen van het lid Overdam (MVZ-2026-2041) voor paraaf voorleggen; ze moeten deze week naar de Kamer.",
+				"attendees": [
+					{
+						"name": "{{cast:hans.displayName}}",
+						"email": "{{cast:hans.email}}",
+						"status": "accepted"
+					}
+				]
 			}
 		}
 	],
