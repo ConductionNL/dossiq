@@ -114,7 +114,7 @@ class AanbestedingTenderChainTest extends TestCase {
 		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
 
 		$this->assertTrue($caseType['tenderChain']);
-		$this->assertSame(['case-tender-ranking', 'case-overview-sections', 'case-tender-notices'], $caseType['overviewCards']);
+		$this->assertSame(['case-tender-ranking', 'case-overview-sections', 'case-tender-material-change', 'case-tender-notices'], $caseType['overviewCards']);
 		$version = (string)self::json(path: 'lib/Settings/packages/aanbesteding/package.json')['version'];
 		$this->assertTrue(
 			condition: version_compare(version1: $version, version2: '1.12.0', operator: '>='),
@@ -195,6 +195,7 @@ class AanbestedingTenderChainTest extends TestCase {
 		$overview = (array)$tabs[0]['widgetIds'];
 		$this->assertContains('case-tender-ranking', $overview);
 		$this->assertContains('case-tender-award', $overview);
+		$this->assertContains('case-tender-material-change', $overview);
 	}//end testTheSimpleProfileShowsTheTenderTabsBehindTheFlag()
 
 	/**

@@ -17,7 +17,10 @@
     "confidentiality": "zaakvertrouwelijk",
     "initialStatus": "775cbdfe-31e7-5ec8-8405-f2ff35d32fa4",
     "tenderChain": true,
-    "headerActions": ["tender-answer-publish", "award-propose"],
+    "headerActions": [
+      "tender-answer-publish",
+      "award-propose"
+    ],
     "primaryAction": "award-propose",
     "sideCards": [
       "case-tile-deadline",
@@ -31,6 +34,7 @@
     "overviewCards": [
       "case-tender-ranking",
       "case-overview-sections",
+      "case-tender-material-change",
       "case-tender-notices"
     ],
     "overviewSections": [
@@ -160,6 +164,15 @@
       "category": "Aanbesteding",
       "propertyType": "number",
       "minimum": 0,
+      "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
+    },
+    {
+      "id": "f35d80d0-4732-5bf4-9319-741af3620607",
+      "name": "cpvCodes",
+      "definition": "CPV-codes",
+      "description": "De CPV-codes van de opdracht, gescheiden door een komma, zoals ze in de aankondiging staan. Een code toevoegen of weghalen na publicatie is een wezenlijke wijziging (Aw 2012 art. 2.163).",
+      "category": "Aanbesteding",
+      "propertyType": "string",
       "caseType": "d2b26387-ec33-533a-bd75-4ded3719a932"
     }
   ],

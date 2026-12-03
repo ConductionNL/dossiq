@@ -2770,6 +2770,7 @@
 										"case-consents-card",
 										"case-tender-ranking",
 										"case-tender-award",
+										"case-tender-material-change",
 										"case-tender-notices",
 										"case-overview-sections",
 										"case-type-terms-at-risk",
@@ -5976,6 +5977,62 @@
 								}
 							],
 							"footnote": "The award becomes final only once the standstill period has ended."
+						}
+					},
+					{
+						"id": "case-tender-material-change",
+						"type": "banner",
+						"title": "Material change after publication",
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
+						"visibleWhen": {
+							"field": "@context.caseType.tenderChain",
+							"op": "eq",
+							"value": true
+						},
+						"content": {
+							"variant": "warning",
+							"icon": "AlertOutline",
+							"lead": "Material change: {subject.materialChangeSummary}",
+							"text": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
+							"visibleWhen": {
+								"source": {
+									"register": "dossiq",
+									"schema": "publicationNotice",
+									"filter": {
+										"tender": "@objectId",
+										"state": "confirmed",
+										"isMaterialChange": true
+									},
+									"order": {
+										"publishedAt": "desc"
+									}
+								},
+								"field": "@total",
+								"op": "gt",
+								"value": 0
+							},
+							"actions": [
+								{
+									"label": "Create corrigendum",
+									"primary": true,
+									"type": "open-modal",
+									"target": "CreateRecordDialog",
+									"props": {
+										"register": "dossiq",
+										"schema": "publicationNotice",
+										"title": "Create a corrigendum",
+										"text": "A draft corrigendum for this tender, on the platform of the notice that changed. Publish it from the TED notices once its content is right.",
+										"confirmLabel": "Create",
+										"successText": "Draft corrigendum created",
+										"values": {
+											"tender": "@subject.tender",
+											"noticeType": "rectificatie",
+											"targetPlatform": "@subject.targetPlatform",
+											"state": "draft"
+										}
+									}
+								}
+							]
 						}
 					},
 					{

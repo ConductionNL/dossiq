@@ -13,7 +13,25 @@
       "eformsCode": "16",
       "externalRef": "2026/S 112-345678",
       "publishedAt": "{{datetime:-85 10:00}}",
-      "state": "confirmed"
+      "state": "confirmed",
+      "publishedValues": {
+        "cpvCodes": {
+          "label": "CPV-code",
+          "value": "72200000"
+        },
+        "procedureSoort": {
+          "label": "Procedure",
+          "value": "Europees openbaar, diensten"
+        },
+        "drempel": {
+          "label": "Drempel",
+          "value": "€ 221.000, dus Europees"
+        },
+        "gunningscriterium": {
+          "label": "Gunningscriterium",
+          "value": "Beste prijs-kwaliteitverhouding"
+        }
+      }
     },
     {
       "id": "af648b88-63ba-539d-858a-5f8d22c162a0",
@@ -23,7 +41,25 @@
       "eformsCode": "E3",
       "externalRef": "2026/S 130-401122",
       "publishedAt": "{{datetime:-60 10:00}}",
-      "state": "confirmed"
+      "state": "confirmed",
+      "publishedValues": {
+        "cpvCodes": {
+          "label": "CPV-code",
+          "value": "72200000"
+        },
+        "procedureSoort": {
+          "label": "Procedure",
+          "value": "Europees openbaar, diensten"
+        },
+        "drempel": {
+          "label": "Drempel",
+          "value": "€ 221.000, dus Europees"
+        },
+        "gunningscriterium": {
+          "label": "Gunningscriterium",
+          "value": "Beste prijs-kwaliteitverhouding"
+        }
+      }
     },
     {
       "id": "bb027fc2-6bf4-56fc-af64-d84650848a32",

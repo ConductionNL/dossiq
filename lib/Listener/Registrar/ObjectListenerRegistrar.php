@@ -31,8 +31,6 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\TenantMembershipChangedListener;
 use OCA\Dossiq\Listener\EmailTemplateVersionListener;
-use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
-use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCA\Dossiq\Listener\MapLayerHostListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -71,7 +69,7 @@ class ObjectListenerRegistrar {
 		(new CacheInvalidationListenerRegistrar())->register(context: $context);
 		(new DeleteGuardListenerRegistrar())->register(context: $context);
 		$this->registerEmailTemplateVersionListener(context: $context);
-		$this->registerSubmissionClosingDate(context: $context);
+		(new TenderListenerRegistrar())->register(context: $context);
 		$this->registerMapLayerHostListener(context: $context);
 		(new SubsystemListenerRegistrars())->register(context: $context);
 		// A user's tenant ids are kept for a minute; a tenantUser change drops them.
@@ -79,28 +77,6 @@ class ObjectListenerRegistrar {
 			$context->registerEventListener(event: $event, listener: TenantMembershipChangedListener::class);
 		}
 	}//end register()
-
-	/**
-	 * Register the marker that writes whether a submission came in on time for
-	 * its case's closing date (on the create only: what came in on time stays
-	 * on time), and the guard that admits a late one only with a reason.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
-	 */
-	private function registerSubmissionClosingDate(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: SubmissionClosingDateMarker::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: LateSubmissionAdmissionGuard::class
-		);
-	}//end registerSubmissionClosingDate()
 
 	/**
 	 * Register the email template version listener on create and update.
