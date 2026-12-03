@@ -2,7 +2,7 @@
 
 ### Requirement: A case opened with intake obligations waits on them
 
-When a case is received (created, or sent from draft) with entries in `intakeObligations` whose state is `awaiting`, dossiq SHALL place one obligation per entry on the case, with the entry's kind, the person's name, the due date and source `intake:<case>:<kind>`. The obligation SHALL block what the case type declares for that kind, and the closing statuses when the case type does not declare the kind. A second receipt of the same case MUST NOT place a second obligation.
+When a case is received (created, or sent from draft) with entries in `intakeObligations` whose state is `awaiting`, dossiq SHALL place one obligation per entry on the case, with the entry's kind, the person's name, the due date and source `intake:<case>:<kind>`. The obligation SHALL block what the case type declares for that kind, and the closing statuses when the case type does not declare the kind. A second receipt of the same case MUST NOT place a second obligation. When the case is created where dossiq cannot write (a resident's submit from the portal runs in OpenRegister's anonymous app scope), the placing SHALL be queued and run off the request, with no user, so a case of the portal's organisation is read and written; the daily lapse job SHALL run the same way.
 
 #### Scenario: A request that needs a second signer
 - **GIVEN** a case type whose obligation kind `cosign` is titled "the second signature"

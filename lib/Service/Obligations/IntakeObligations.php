@@ -230,15 +230,22 @@ class IntakeObligations {
 	 * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 */
 	public function lapse(): int {
-		$today  = $this->cases->today();
-		$lapsed = 0;
-		foreach ($this->obligations->openRows(limit: self::SWEEP_LIMIT) as $row) {
-			if ($this->isOverdueIntakeRow(row: $row, today: $today) === true && $this->lapseOne(row: $row) === true) {
-				$lapsed++;
-			}
-		}
+		// The system scope, as for placing and settling: a case filed from the portal belongs to the
+		// portal's organisation, and the sweep must read and write it whoever runs the job.
+		return (int)$this->cases->asSystem(
+			operation: function (): int {
+				$today  = $this->cases->today();
+				$lapsed = 0;
+				foreach ($this->obligations->openRows(limit: self::SWEEP_LIMIT) as $row) {
+					if ($this->isOverdueIntakeRow(row: $row, today: $today) === true && $this->lapseOne(row: $row) === true) {
+						$lapsed++;
+					}
+				}
 
-		return $lapsed;
+				return $lapsed;
+			},
+			fallback: 0
+		);
 	}//end lapse()
 
 	/**

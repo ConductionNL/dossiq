@@ -25,8 +25,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\BackgroundJob;
 
 use OCA\Dossiq\Service\Obligations\IntakeObligations;
-use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
-use OCA\Dossiq\Service\ServiceAccount\ServiceAccountUnavailableException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Override;
@@ -43,23 +41,26 @@ class IntakeObligationLapseJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory             $time           The time factory.
-	 * @param IntakeObligations        $obligations    Lapses the obligations.
-	 * @param BackgroundServiceAccount $serviceAccount The account the sweep acts as.
+	 * @param ITimeFactory      $time        The clock.
+	 * @param IntakeObligations $obligations Lapses the overdue entries.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly IntakeObligations $obligations,
-		private readonly BackgroundServiceAccount $serviceAccount,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 86400);
 	}//end __construct()
 
 	/**
-	 * Run the sweep as the service account.
+	 * Lapse every overdue intake obligation.
 	 *
-	 * @param mixed $argument The job argument, unused.
+	 * Runs with no user, inside the system scope IntakeObligations::lapse()
+	 * opens, and not as the background service account: a case filed from the
+	 * portal belongs to the portal's organisation, and a named user outside it
+	 * does not see the case (seen live, cosign-waits-on-the-case T04).
+	 *
+	 * @param mixed $argument Unused.
 	 *
 	 * @return void
 	 *
@@ -67,11 +68,6 @@ class IntakeObligationLapseJob extends TimedJob {
 	 */
 	#[Override]
 	protected function run($argument): void {
-		try {
-			$this->serviceAccount->runAs(operation: fn () => $this->obligations->lapse());
-		} catch (ServiceAccountUnavailableException $e) {
-			// Already logged and told to the admins; the next run tries again.
-			return;
-		}
+		$this->obligations->lapse();
 	}//end run()
 }//end class
