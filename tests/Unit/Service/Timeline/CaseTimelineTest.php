@@ -565,6 +565,34 @@ class CaseTimelineTest extends TestCase {
 	}//end testRecordWritesTheKindVisibilityAndFields()
 
 	/**
+	 * An entry for named groups is never written as an unrestricted one: an
+	 * OpenRegister whose timeline entry keeps no groups (as in this suite)
+	 * gets no entry at all. With one that keeps them, the groups travel in
+	 * the payload as `audienceGroups`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function testAnEntryForNamedGroupsIsWrittenOnlyWhereOpenRegisterKeepsThem(): void {
+		$id = $this->timeline()->record(
+			caseId: 'case-1',
+			kind: TimelineKinds::REPORTER_REVEALED,
+			message: 'Melder onthuld',
+			fields: ['requestedBy' => 'rbos', 'custodian' => 'vtrouw'],
+			audienceGroups: ['vertrouwenspersonen'],
+		);
+
+		if (method_exists('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntry', 'audienceGroupList') === true) {
+			$this->assertSame(['vertrouwenspersonen'], $this->writer->written[0]['audienceGroups']);
+			return;
+		}
+
+		$this->assertSame('', $id);
+		$this->assertSame([], $this->writer->written);
+	}//end testAnEntryForNamedGroupsIsWrittenOnlyWhereOpenRegisterKeepsThem()
+
+	/**
 	 * The default visibility is internal, and it is a real default rather
 	 * than a value every caller happens to pass.
 	 *
@@ -1104,6 +1132,7 @@ class CaseTimelineTest extends TestCase {
 			TimelineKinds::TASK,
 			TimelineKinds::ASSIGNMENT,
 			TimelineKinds::SESSION,
+			TimelineKinds::REPORTER_REVEALED,
 		];
 
 		foreach ($named as $slug) {
