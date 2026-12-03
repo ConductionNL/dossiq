@@ -133,7 +133,13 @@ class AanbestedingTenderChainTest extends TestCase {
 			$this->assertSame(self::GATE, $widgets[$id]['visibleWhen'], $id);
 			$this->assertSame('object-list', $widgets[$id]['type'], $id);
 			$this->assertSame($schema, $widgets[$id]['content']['schema'], $id);
-			$this->assertSame([$field => '@objectId'], $widgets[$id]['content']['filter'], $id);
+			$expected = [$field => '@objectId'];
+			if ($id === 'case-tender-lots') {
+				// A lot is a sub-case of the tender's own case type; a calibration session is not a lot.
+				$expected['caseType'] = '@object.caseType';
+			}
+
+			$this->assertSame($expected, $widgets[$id]['content']['filter'], $id);
 		}
 
 		$bids = $widgets['case-tender-bids'];
