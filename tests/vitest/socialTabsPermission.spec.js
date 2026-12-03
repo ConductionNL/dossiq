@@ -19,6 +19,6 @@ const tabs = simple.configPatch.widgets['case-panels'].content.tabs
 
 describe('the social-domain tabs on the case page', () => {
 	it.each(['case-social-indications', 'case-social-meetings'])('%s needs sociaal-domein', (widgetId) => {
-		expect(tabs.find((tab) => tab.widgetId === widgetId).permission).toBe('sociaal-domein')
+		expect(tabs.find((tab) => (tab.widgetId || tab.id) === widgetId).permission).toBe('sociaal-domein')
 	})
 })

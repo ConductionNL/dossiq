@@ -8,7 +8,7 @@
 	},
 	"comparedOn": "2026-09-26",
 	"rowsAddedOn": "2026-11-12",
-	"reratedOn": "2026-11-12",
+	"reratedOn": "2026-12-03",
 	"dossiqRevision": "024e93d0a",
 	"_rerated": [
 		{
@@ -954,6 +954,30 @@
 			"to": "yes",
 			"cause": "built",
 			"reason": "The supplier reads its own tenders, contracts, invoices and messages through dossiq's portal collections on portaliq and replies to a message (PortalContributionProvider, live pass dossiq#7282); the buyer reads the replies on the supplier's detail page (SupplierDetail Messages card, dossiq#7313)."
+		},
+		{
+			"id": "Q8.23",
+			"on": "2026-12-03",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "The engine reads the administered calendar on every statutory path: the bezwaar term, the ingebrekestelling grace and the pause credit roll through the same calendar TermijnService uses, every date-arithmetic file carries an audited verdict, and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php fails a file that computes a statutory date without the calendar unless its reason-bearing allowlist names it (archived change every-term-on-the-engine-calendar)."
+		},
+		{
+			"id": "2.34",
+			"on": "2026-12-03",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A case type administers its priority: a case stores impact and urgency, priority is derived through the matrix an administrator keeps per case type, ordered and coloured for the list, overridable with who and why recorded, and raised (never lowered) as the term approaches; case.priority is the derived value (archived change case-priority-impact-urgency; the priority card of priority-card-reads-like-the-board)."
+		},
+		{
+			"id": "7.8",
+			"on": "2026-12-03",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012)."
 		}
 	],
 	"_competitorRerated": [
@@ -13816,26 +13840,27 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "lib/Service/ComplaintService.php:154,309,343,387 registers a complaint, runs the Awb 9 deadlines, the hearing and the disposition; appinfo/routes.php:898-925 route them; no file under src/ calls those routes and no page or menu entry starts a complaint",
+				"state": "built",
+				"evidence": "The case type: klacht-behandeling, shipped in lib/Settings/dossiq_register.json with the Awb 9:11 terms (six weeks, ten with a committee through statutoryTermDefinition, one verdaging of four weeks), the hearing as the declared session hoorgesprek (sessions[], GET/POST /api/cases/{caseId}/sessions), its own stages and Wat nu? per step (statusStage), the Termijn and Wie side cards, Gerelateerd with relatedFacts and escalation, the at-risk block and the overdue escalation to the Klachtencoordinator; old complaint records move onto cases through its recordImports. The view: the Cases list's saved view default:complaints ('Klachten' breadcrumb on a complaint). tests/e2e/complaint-case-type.spec.ts 2/2 live (29 Nov 2026) and the live passes of 4.2 against DqComplaints.",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/complaint-management",
 				"screen": {
 					"canvas": "design-system",
 					"board": "DqComplaints"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "none: no page, menu entry or action reaches the complaint routes",
+				"readOn": "2026-12-03",
+				"reachedOn": "Cases > the complaints view; a klacht-behandeling case page",
 				"note": "Rated no rather than the partial the reader proposed: the backend is complete and nothing a user can open reaches it, which is the rule this file applied to fourteen rows on 2026-09-25. Missing: a complaint page or case-type entry that starts and works a complaint.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/complaints-are-a-case-type",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type",
 					"openspec/changes/case-session-with-parties-and-minutes"
 				],
 				"requirement": [
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
-				]
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
+				],
+				"change": "complaints-are-a-case-type"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -13862,8 +13887,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "only the supplier* schemas are in the register; the case Contract tab is shillinq's; a contract decision is delegated to decidiq (lib/Service/ContractDecisionDelegationService.php:195, ApprovalGate.php:110); no tender, bid, evaluation, award, eForms/TED or threshold schema or page; the ContractController and ScanExpiringContractsJob the specs name do not exist",
+				"state": "built",
+				"evidence": "A tender is a case of the aanbesteding package's tender case type (lib/Settings/packages/aanbesteding): bid, tenderQuestion, evaluation and scoringFormula schemas, the flow from Voorbereiding to Gegund, award and refusal decision types, question and standstill terms. The case page (board DqTender) carries the stage bar, the evaluation matrix, award and procedure cards, Termijnen, Wie, the confidentiality notice, Contract, UEA self-declarations, the procurement figures, TED notices (publicationNotice) and late bids kept and marked; header actions publish an answer, register and score a bid and record the award, handed to shillinq and decidiq (ContractDecisionDelegationService). The Contracts page (DqContracts) lists contracts and suppliers with qualification, Kwalificatie, Prestaties over supplierDelivery and the renewal reminder. Live 29 Nov-3 Dec 2026 on NC 34 + PostgreSQL 16: tests/e2e/tender-case.spec.ts 4/4, Newman aanbesteding collection.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dossiq-procurement-tender-management",
@@ -13883,9 +13908,9 @@
 						"DqContracts"
 					]
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "case Contract tab (shillinq) and the contract decision raised in decidiq",
-				"note": "Partial covers suppliers and the contract hand-offs only; the tender suite itself (publication, bids, evaluation, award) is not built. Missing: tenders, bids, evaluation, award, eForms/TED, thresholds and supplier pages.",
+				"readOn": "2026-12-03",
+				"reachedOn": "a case of the tender case type, its case page (simple layout); Procurement > Contracts and Suppliers",
+				"note": "Built per tenders-run-on-the-tender-case-type 4.3 (groups 1 to 3 live). The competitor rating stays as audited on 7 Oct; re-rating moves the audit tallies with it. Still open on the board (4.2): the material change after publication (REQ-PPP-004), SLA and complaints in Prestaties.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/tenders-run-on-the-tender-case-type",
@@ -14425,10 +14450,10 @@
 			"feature": "case-page-layout-and-forms",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
+				"state": "built",
 				"owner": "ConductionNL/buildiq",
 				"change": "buildiq/registration-form-builder",
-				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/buildiq openspec/changes/registration-form-builder (buildiq lane). Closing round 12 Nov: the missing part is buildiq's (conditional steps in the form builder (buildiq form-editor-logic)); specified in change capability-rows-say-the-whole-capability.",
+				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/buildiq openspec/changes/registration-form-builder (buildiq lane). Closing round 12 Nov: the missing part is buildiq's (conditional steps in the form builder (buildiq form-editor-logic)); specified in change capability-rows-say-the-whole-capability. Verified live 3 Dec 2026 (NC 34, PostgreSQL 16, OpenRegister main c9ebbcb5, buildiq development 406d57c, dossiq development b247f7d8): a buildiq form with steps Aanvrager / Company details / Aanvraag, the Company details fields shown only for requesterType company; a private person goes from Aanvrager straight to Aanvraag and Back returns to Aanvrager, a company gets Company details.",
 				"screen": {
 					"board": null,
 					"reason": "no dossiq screen: the form builder is buildiq's"
@@ -14437,7 +14462,8 @@
 					"buildiq:openspec/changes/registration-form-builder/specs/registration-form-builder :: The form builder groups questions per phase with rules and steps (REQ-OBRF-002)",
 					"buildiq:openspec/specs/form-editor-logic :: Steps manager authors multi-step wizards over the existing field list (REQ-OBFEL-001)",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/friendly-case-create-form :: A multi-step form shows or skips a step by a condition (REQ-CRS-30)"
-				]
+				],
+				"evidence": "buildiq src/components/runtime/BuildiqFormPage.vue over nextcloud-vue src/components/CnFormPage/CnFormPage.vue isStepHidden() (REQ-MFL-6); steps authored by buildiq FormStepsManager (REQ-OBFEL-001), the condition per field by VisibleWhenBuilder (REQ-OBFEL-002)"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 no forms engine; dialogs are fixed Vue components (src/components/*Dialog.vue); no citizen or step form | round 2 drive: procest/opencase/round2/code-census.md:109 \"Forms: none (no citizen forms).\"",
@@ -17406,11 +17432,11 @@
 					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections",
 					"openspec/changes/woo-decision-records-what-was-withheld",
 					"openspec/changes/woo-five-steps",
-					"openspec/changes/woo-request-scoped-access",
+					"openspec/changes/archive/2026-12-02-woo-request-scoped-access",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi",
 					"openspec/changes/woo-requester-notices-really-go-out",
 					"openspec/changes/archive/2026-11-29-woo-request-corpus-collection",
-					"openspec/changes/woo-review-triage",
+					"openspec/changes/archive/2026-12-03-woo-review-triage",
 					"openspec/changes/archive/2026-11-29-woo-review-recall-and-stopping",
 					"openspec/changes/woo-review-reports"
 				]
@@ -20549,8 +20575,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "VTH case types and workflows are seeded (appinfo/info.xml:384-385, lib/Settings/vth-templates); the ChecklistsTab admin section works; the LhsRecommendations page has no menu entry; the VTH CaseDetail panels are registered (src/registry.js:1242-1255) and never placed",
+				"state": "built",
+				"evidence": "Package admin tab: the vth package's adminTab (case types, flows, fee rules, templates, connections, checklists) is a tab of the admin settings, each row opening its editor (AdminRoot.vue; tests/e2e/package-admin-tab.spec.ts 2/2 live 29-30 Nov 2026). DSO on the case: header actions dso-forward and dso-collaborate on a case that came in through DSO (DsoForwardDialog, DsoCollaborationDialog; Newman 13/13 for the DSO acts live 29 Nov). Inspection: the supervision case types name their inspectionChecklist and the case page places the checklist widget for them (inspection run live through inspection-checklists-onto-task 4.4). The case types list reads as DqCaseTypes, open cases counted per type (dossiq#7889).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/vth-module",
@@ -20568,8 +20594,8 @@
 						"DqInspection"
 					]
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > Checklists; VTH case types available after install",
+				"readOn": "2026-12-03",
+				"reachedOn": "Admin settings > VTH tab; a VTH case page (DSO actions, inspection checklist); Settings > Case types",
 				"note": "Missing: the VTH admin page (workflows, leges, beschikking templates, DSO), placing the VTH panels on the case, and callers for the VTH template and DSO intake.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
@@ -20579,7 +20605,8 @@
 				"requirement": [
 					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
 					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
-				]
+				],
+				"change": "vth-cases-run-end-to-end"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -21060,29 +21087,42 @@
 			"feature": "document-editing-and-signing",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"change": "beschikking-renders-through-filinq-when-installed",
+				"state": "built",
+				"change": "decision-templates-render-through-a-vendor",
 				"prs": [
 					{
 						"repo": "integriq",
 						"number": 2080,
 						"sha": "472b0721",
 						"mergedAt": "2026-09-19T06:45:00Z"
+					},
+					{
+						"repo": "filinq",
+						"number": 2175
+					},
+					{
+						"repo": "filinq",
+						"number": 2600
+					},
+					{
+						"repo": "integriq",
+						"number": 4211
 					}
 				],
-				"evidence": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php renders through filinq when beschikking_template_adapter names it (lib/Settings/connections.json:98-102), otherwise MockTemplateEngineAdapter answers; integriq document-generation-vendor-adapter (archived 2026-09-28, integriq#2080) ships the SmartDocuments and Xential bindings",
+				"evidence": "A decision template names its engine (filinq, or vendor:<sourceSlug>); FilinqTemplateEngineAdapter passes it to filinq, whose vendor engine renders through integriq's SmartDocuments or Xential source (filinq#2175, #2600; integriq#2080, #4211) and refuses naming the source on a vendor failure; the case type's Decisions section offers the engines filinq reports (GET /apps/filinq/api/templates/engines); a clean install with filinq binds filinq's adapter. Live 30 Nov 2026: Newman vendor-decision (compose and settled) 22/22 against integriq's mock source; the adapter binding checked with filinq enabled, disabled and re-enabled.",
 				"owner": "ConductionNL/integriq",
-				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands.",
+				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands. 3 Dec 2026: built (decision-templates-render-through-a-vendor groups 1 and 2, live 30 Nov): filinq's vendor engine landed and dossiq binds filinq's adapter when filinq is enabled.",
 				"screen": {
 					"board": null,
 					"reason": "backend: document generation vendor adapter"
 				},
-				"readOn": "2026-10-07",
-				"plan": "openspec/changes/decision-templates-render-through-a-vendor",
+				"readOn": "2026-12-03",
+				"plan": "openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor",
 				"requirement": [
 					"openspec/specs/beschikking-generatie :: The template seam SHALL say whether a real renderer is behind it",
-					"openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
-				]
+					"openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
+				],
+				"reachedOn": "Case type > Decisions (Rendered with); a decision generated on a case"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/TemplateMergeService.php merges DOCX, XLSX and ODT templates locally; no SmartDocuments or Xential client | round 2 drive: procest/opencase/round2/code-census.md:110 \"Document generation: DOCX/XLSX/ODT template merge (`lib/Service/TemplateMergeService.php`\"",
@@ -21730,7 +21770,7 @@
 					"openspec/changes/capability-rows-say-the-whole-capability",
 					"openspec/changes/case-access-card-lists-team-and-group-grants",
 					"openspec/changes/people-tab-access-card",
-					"openspec/changes/woo-request-scoped-access"
+					"openspec/changes/archive/2026-12-02-woo-request-scoped-access"
 				]
 			},
 			"evidence": {
@@ -22390,8 +22430,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Settings/register.d/50-sociaal-domein.json declares 13 schemas; pages for needs assessments, MDO, re-integration and the data breach register; the family-plan widget and CrossDomainLookupDialog",
+				"state": "built",
+				"evidence": "Consent: ConsentRecordDialog writes a toestemming on the case (widget consents, revoke as row action) and ConsentCheck/CaseTransferConsentGate refuse sharing without it (409). Classification: every case create form asks gdprClassification where the case type requires it, the intake refuses without, the case page shows it. Team-only: x-openregister-classification on case.caseType keeps administrators outside the handling team out (OpenRegister #11485/#11511). Anonymised export: POST /api/cases/anonymised-export, the Cases list's Export anonymised. Seeded jeugdwet, wmo-melding, bijstandsaanvraag and re-integratietraject packages; the jeugdwet case page draws DqSocialDomain's tabs and meeting panel (dossiq#7894). Live 29 Nov-3 Dec 2026 on NC 34: tests/e2e/social-domain-consent.spec.ts passed incl. team-only (2 Dec).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/dossiq-sociaal-domein-wmo",
@@ -22403,12 +22443,12 @@
 					"canvas": "design-system",
 					"board": "DqSocialDomain"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "needs assessment, MDO, re-integration and data breach register pages; family-plan widget",
+				"readOn": "2026-12-03",
+				"reachedOn": "a Melding Jeugdwet case page; the case create forms; the Cases list bulk action",
 				"note": "Missing: the consent and classification UI, wijkteam-only access, seeded Wmo, Jeugdwet and Participatiewet case types, and the anonymised export.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/social-domain-consent-and-safeguards",
+					"openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards",
 					"openspec/changes/archive/2026-11-26-example-set-pieter-reads-the-household",
 					"openspec/changes/archive/2026-11-26-family-plan-by-case",
 					"openspec/changes/investigation-steps-in-the-case-type",
@@ -22417,10 +22457,11 @@
 					"openspec/changes/social-people-stacked"
 				],
 				"requirement": [
-					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: Consent is recorded and revoked on the case (REQ-SDC-CONSENT-01)",
-					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case type can require a special-category classification and keep cases to its team (REQ-SDC-SAFE-01)",
-					"openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent :: A case list can be exported anonymised (REQ-SDC-ANON-01)"
-				]
+					"openspec/specs/dossiq-sociaal-domein-avg-consent :: Consent is recorded and revoked on the case (REQ-SDC-CONSENT-01)",
+					"openspec/specs/dossiq-sociaal-domein-avg-consent :: A case type can require a special-category classification and keep cases to its team (REQ-SDC-SAFE-01)",
+					"openspec/specs/dossiq-sociaal-domein-avg-consent :: A case list can be exported anonymised (REQ-SDC-ANON-01)"
+				],
+				"change": "social-domain-consent-and-safeguards"
 			},
 			"evidence": {
 				"opencase": "not checked: row added 2026-10-07 from dossiq's own specs (spec round, decision 79); OpenCase has not been read against it",
@@ -22447,8 +22488,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Controller/SubsidieController.php and lib/Service/Grant with 9 schemas; no page and no caller in src/; VaststellingService no longer appends kosten (ADR-081); decision 258 keeps it that way and subsidie-settlement-appends-no-case-costs moves the spec to the code",
+				"state": "built",
+				"evidence": "The subsidie case type (package subsidie, grantChain) runs a grant from its case page: header actions Voorschot betalen and Vaststellen (pay-advance, grant-settle), interim-report-record/-assess and grant-recover; Verlening and Verantwoording en vaststelling read the chain through GET /api/cases/{caseId}/grant-chain, /grant-accountability, /settlements and /payment-schedule (lib/Service/Money/GrantingSummary.php, SettlementOverview.php); the Reports tab holds the interim reports, settlement and recovery, the Bewijsstukken table stands in the Verantwoording card (dossiq#7882, #7899). Live 29 Nov-3 Dec 2026 on NC 34 + PostgreSQL 16: tests/e2e/grant-case.spec.ts 4/4.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/subsidieverlening-keten",
@@ -22458,16 +22499,27 @@
 					"canvas": "design-system",
 					"board": "DqGrant"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "none: no page or caller reaches the subsidy routes",
+				"readOn": "2026-12-03",
+				"reachedOn": "a case of the subsidie case type, its case page (simple layout)",
 				"note": "Rated no rather than the partial the reader proposed: nothing a user opens reaches the subsidy backend (same rule as the 2026-09-25 rows). Decision 258 (30 Oct): ADR-081 wins, settlement appends no case costs (subsidie-settlement-appends-no-case-costs).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
-				"plan": "openspec/changes/grant-cases-from-application-to-settlement",
+				"plan": "openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement",
 				"requirement": [
 					"openspec/specs/subsidieverlening-keten :: REQ-SUB-001 Multi-year beschikking with voorschot-schema",
-					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
-					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
+					"openspec/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
+					"openspec/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
 					"openspec/specs/subsidie-settlement-case-costs :: Settling a grant records the settled amount on the vaststelling and writes nothing to the linked case (REQ-SSC-005)"
+				],
+				"change": "grant-cases-from-application-to-settlement",
+				"prs": [
+					{
+						"repo": "dossiq",
+						"number": 7882
+					},
+					{
+						"repo": "dossiq",
+						"number": 7899
+					}
 				]
 			},
 			"evidence": {
@@ -22495,8 +22547,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "checklist admin CRUD works; submitResult has no caller; the inspection, forms and photos widgets are not placed; the offline leaf is configured and not placed; the FieldEvidence and OfflineSync admin lists exist and their queue is never filled",
+				"state": "built",
+				"evidence": "The Field inspection page (src/manifest.d/72-field-inspection.json, board DqInspection) runs the inspector's checklist with photos through nextcloud-vue's checklist-run widget; with keepOffline (nextcloud-vue#2705, #2706; dossiq#7928, locked by #7934 at 2.302.0) answers and photos given without a connection are kept on the device and sent when it returns. A finished run is a completed inspection task (inspection-checklists-onto-task 4.2).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/inspection-checklists",
@@ -22508,9 +22560,9 @@
 					"canvas": "design-system",
 					"board": "DqInspection"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > Checklists; FieldEvidence and OfflineSync admin lists",
-				"note": "Missing: an inspection panel on the case that fills a checklist, takes photos and submits the result, and the offline path that feeds the sync queue. Pending proposal 16.1 covers offline.",
+				"readOn": "2026-12-03",
+				"reachedOn": "Field inspection page: the checklist frame, also with the connection cut",
+				"note": "Built per capability-rows-say-the-whole-capability 1.24 (REQ-CRS-45), live 3 Dec on NC 34 + PostgreSQL 16: an answer given offline was kept, the inspector moved on, and the run's response was written on reconnect. The competitor rating stays as audited on 7 Oct.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/inspection-checklists-onto-task",
@@ -22548,8 +22600,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "building",
-				"evidence": "tenants CRUD and lifecycle, the onboarding tab and MandateValidationMiddleware work; the provision and usage actions are not wired; no billing UI; quotas are not enforced",
+				"state": "built",
+				"evidence": "Quotas are enforced where they are consumed: a case create, a document upload and a user added past a blocking limit are refused with the limit and the tier, and the tenant admin gets a soft-limit notice once per period (lib/Listener/QuotaConsumptionListener.php, lib/Service/QuotaGate.php, DossierUploadHandler). The organisation page (src/manifest.d/67-environment-organisations.json, board DqTenant) shows the Quota card over OpenRegister's organisation quota and usage, and the Facturatie card: this month, this year, the expected total and the package standing from GET /api/saas/tenants/{id}/billing-overview (lib/Service/Tenant/TenantBillingOverview.php), the billing events, the invoices, and Invoice last month under More (TenantBillingService::runInvoicing to shillinq). Live 28 Nov-3 Dec 2026: tests/e2e/tenant-quota.spec.ts 4/4; the Waterland tenant's Facturatie card as the board draws it (dossiq#7907, #7918).",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/multi-tenancy",
@@ -22564,9 +22616,9 @@
 					"canvas": "design-system",
 					"board": "DqTenant"
 				},
-				"readOn": "2026-10-07",
-				"reachedOn": "Settings > Tenants (CRUD, lifecycle, onboarding tab)",
-				"note": "Missing: wiring provision and usage, enforcing quotas, and a billing view.",
+				"readOn": "2026-12-03",
+				"reachedOn": "Settings > Organisations > an organisation (Overview: Quota, Facturatie; More: Invoice last month)",
+				"note": "Built per tenant-quotas-enforced-and-billing-shown 3.3 (groups 1 and 2 live). The competitor rating stays as audited on 7 Oct; re-rating moves the audit tallies with it. Still off the board: the Rollen en toewijzingen card and an invoice's paid state and PDF (shillinq's).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown",
@@ -23776,8 +23828,8 @@
 			"name": "Is the calendar the deadline engine reads the same calendar the organisation administers.",
 			"status": "pending",
 			"source": "round 4 batch 12",
-			"dossiq": "partial",
-			"dossiqNote": "Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
+			"dossiq": "yes",
+			"dossiqNote": "The engine reads the administered calendar on every statutory path: the bezwaar term, the ingebrekestelling grace and the pause credit roll through the same calendar TermijnService uses, every date-arithmetic file carries an audited verdict, and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php fails a file that computes a statutory date without the calendar unless its reason-bearing allowlist names it (archived change every-term-on-the-engine-calendar). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23793,6 +23845,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 the Perl engine reads Date::Holidays::NL (WorkingDays.pm:17,131) and the Python engine reads the holidays package (minty/date_calculation.py:82-84); neither is a calendar the organisation administers, and the two need not agree",
 				"zac": "zac@1.0.316 no calendar in src/main",
 				"openzaak": "openzaak@1.30.0 no calendar model; src/openzaak/components/besluiten/models.py:172 leaves weekend and holiday handling as a TODO"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-every-term-on-the-engine-calendar",
+				"evidence": "BezwaarTermijnSchedulerTest (Koningsdag, Sunday), NoticeOfDefaultServiceTest, DeadlinePauseServiceTest; EveryTermOnTheCalendarTest with every-term-on-the-calendar.allowlist.json."
 			}
 		},
 		{
@@ -23853,8 +23911,8 @@
 			"name": "Priority levels administered per case type, derived from impact and urgency",
 			"status": "pending",
 			"source": "dossiq#2314, published as 2.28",
-			"dossiq": "no",
-			"dossiqNote": "case.priority is a fixed four-value enum and the queue weights are a private constant in WorkQueueService. The LHS matrix is a genuine two-axis administered scheme, and it derives an intervention rather than a priority.",
+			"dossiq": "yes",
+			"dossiqNote": "A case type administers its priority: a case stores impact and urgency, priority is derived through the matrix an administrator keeps per case type, ordered and coloured for the list, overridable with who and why recorded, and raised (never lowered) as the term approaches; case.priority is the derived value (archived change case-priority-impact-urgency; the priority card of priority-card-reads-like-the-board). Re-rated no -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: case.priority is a fixed four-value enum and the queue weights are a private constant in WorkQueueService. The LHS matrix is a genuine two-axis administered scheme, and it derives an intervention rather than a priority.",
 			"name_nl": "Prioriteiten per zaaktype ingericht, afgeleid uit impact en urgentie",
 			"opencase": "no",
 			"gzac": "no",
@@ -24960,8 +25018,8 @@
 			"name": "Issued decision frozen, with a correction as a numbered successor",
 			"status": "pending",
 			"source": "dossiq#2314, published as 7.8",
-			"dossiq": "partial",
-			"dossiqNote": "30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
+			"dossiq": "yes",
+			"dossiqNote": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: 30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
 			"name_nl": "Genomen besluit bevroren, met een correctie als genummerde opvolger",
 			"opencase": "no",
 			"gzac": "no",
@@ -24978,6 +25036,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 there is no decision record to freeze (grep besluit over zsnl_domains hits only a document type label)",
 				"zac": "zac@1.0.316 src/main/kotlin/nl/info/zac/besluit/BesluitService.kt:112 updateBesluit edits an issued besluit and :159-167 withdraw sets a vervalreden; nothing links a correction to the besluit it replaces",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/besluiten/openapi.yaml:1036,1217 besluit_update and besluit_partial_update stay open after issue; vervalreden (models.py:148) records withdrawal, no successor pointer"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-10-frozen-beschikking-and-numbered-successor",
+				"evidence": "BeschikkingService::compose() writes reference and, for a successor, supersedes; issueSuccessor refuses a non-frozen original; the frozen guard sits on the persistence path (lib/Service/FrozenRecord, lib/Service/DecisionDocument/SuccessorRequest.php)."
 			}
 		},
 		{

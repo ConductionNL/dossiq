@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  * Every route checks the case through CaseAccessGuard in its body: listing
  * the rules needs read access to the case, everything else mutation access.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
 class TriageRuleController extends Controller {
 
@@ -73,7 +73,7 @@ class TriageRuleController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [...]}`, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {
@@ -92,7 +92,7 @@ class TriageRuleController extends Controller {
 	 *
 	 * @return JSONResponse The rule (201), or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	#[NoAdminRequired]
 	public function create(string $id): JSONResponse {
@@ -116,7 +116,7 @@ class TriageRuleController extends Controller {
 	 *
 	 * @return JSONResponse The rule, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	#[NoAdminRequired]
 	public function update(string $id, string $ruleId): JSONResponse {
@@ -140,7 +140,7 @@ class TriageRuleController extends Controller {
 	 *
 	 * @return JSONResponse 204, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $id, string $ruleId): JSONResponse {
@@ -165,7 +165,7 @@ class TriageRuleController extends Controller {
 	 *
 	 * @return JSONResponse `{counts, marked, considered}`, or the refusal.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	#[NoAdminRequired]
 	public function apply(string $id): JSONResponse {

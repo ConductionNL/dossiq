@@ -44,7 +44,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
  */
 
 declare(strict_types=1);
@@ -128,7 +128,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @throws RuntimeException When filinq is absent, no user is acting, or the render fails.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 */
 	public function render(string $templateId, array $context): array {
 		$documentService = $this->filinqDocumentService();
@@ -168,7 +168,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 *
 	 * @throws RuntimeException When filinq answered without a job id or a document.
 	 *
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	private function toVendorComposition(array $result, array $job): array {
 		$jobId = trim((string)($result['vendorJobId'] ?? ''));
@@ -271,7 +271,7 @@ class FilinqTemplateEngineAdapter implements TemplateEngineAdapterInterface {
 	 * @return RuntimeException The exception to throw.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/decision-templates-render-through-a-vendor/tasks.md#2.2
+	 * @spec openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/tasks.md#2.2
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function renderFailure(array $job, Throwable $e): RuntimeException {

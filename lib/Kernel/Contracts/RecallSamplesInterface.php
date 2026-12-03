@@ -50,7 +50,7 @@ interface RecallSamplesInterface {
 	 *
 	 * @throws RefusedException When the size does not fit the null set, or the sample cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function draw(string $caseId, int $size, string $assignee, string $userId, ?int $seed = null): array;
 
@@ -61,7 +61,7 @@ interface RecallSamplesInterface {
 	 *
 	 * @return list<array<string, mixed>> The samples.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function forCase(string $caseId): array;
 
@@ -78,7 +78,7 @@ interface RecallSamplesInterface {
 	 *
 	 * @throws RefusedException When the sample or document is unknown, the sample is closed, or it cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function judge(string $caseId, string $sampleId, string $documentRef, bool $inScope, string $userId): array;
 
@@ -89,7 +89,7 @@ interface RecallSamplesInterface {
 	 *
 	 * @return array<string, mixed> The sample with its progress.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function withProgress(array $sample): array;
 }//end interface

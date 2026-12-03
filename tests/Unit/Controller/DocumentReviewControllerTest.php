@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Review\PagesSeen
  * @covers \OCA\Dossiq\Review\ReviewConfiguration
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -356,7 +356,7 @@ class DocumentReviewControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function testAReviewTheCallerCannotReadIsNotMadeTwiceAndStillCounts(): void {
 		$this->store->hiddenFromCaller = ['documentReview'];

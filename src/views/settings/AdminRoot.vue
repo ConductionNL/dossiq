@@ -384,7 +384,10 @@
 		</template>
 
 		<template v-for="pkg in packageTabs" :key="pkg.id" #[`tab-${pkg.id}`]>
-			<PackageAdminTab :pkg="pkg" />
+			<!-- The generic package lists lead every package's tab; on VTH they
+			     follow the sections DqVthSettings draws, which already show the
+			     fee rules, checklists, DSO links and (in the last band) flows. -->
+			<PackageAdminTab v-if="pkg.id !== 'vth'" :pkg="pkg" />
 			<template v-if="pkg.id === 'vth'">
 			<CnSettingsSection
 				id="section-intake-activities"
@@ -517,6 +520,16 @@
 						:emptyText="t('dossiq', 'No enforcement matrix yet.')" />
 				</CnSettingsSection>
 			</div>
+
+			<CnSettingsSection
+				id="section-package-workflows"
+				:wide="true"
+				:name="t('dossiq', 'Workflows, preview and DSO mapping')"
+				:description="t('dossiq', 'The VTH workflows with version and state, the checklist as the phone shows it, and the mapping of DSO fields with what could not be mapped.')">
+				<PackageWorkflowsBand :pkg="pkg" :integriqUrl="ownerApps.integriq ? integriqAdminUrl : ''" />
+			</CnSettingsSection>
+
+			<PackageAdminTab :pkg="pkg" />
 			</template>
 		</template>
 
@@ -861,6 +874,7 @@ import SubstitutionAdmin from '../admin/SubstitutionAdmin.vue'
 import AdviceSettingsFacts from './components/AdviceSettingsFacts.vue'
 import DependencyAppsList from './components/DependencyAppsList.vue'
 import PackageAdminTab from './components/PackageAdminTab.vue'
+import PackageWorkflowsBand from './components/PackageWorkflowsBand.vue'
 import SearchIndexFacts from './components/SearchIndexFacts.vue'
 import SettingsFactsList from './components/SettingsFactsList.vue'
 import WhenNearView from './components/WhenNearView.vue'
@@ -942,6 +956,7 @@ export default {
 		AdviceSettingsFacts,
 		DependencyAppsList,
 		PackageAdminTab,
+		PackageWorkflowsBand,
 		SearchIndexFacts,
 		SettingsFactsList,
 		WhenNearView,

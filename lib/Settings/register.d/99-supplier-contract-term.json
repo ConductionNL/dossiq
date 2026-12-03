@@ -1,0 +1,47 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2 (board DqTender, Inkoop en contracten in cijfers). A contract's term in whole months is a fact the register works out from its start and end date (`termMonths`, materialised so a list can filter on it), so the side column counts the contracts longer than four years (Aw 2012 art. 2.140) without dossiq adding anything up. `termReason` records why a term runs past four years. supplierContract 1.4.0. After deploying, run occ openregister:rematerialise-calculations to fill termMonths on existing contracts.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "supplierContract": {
+        "version": "1.4.0",
+        "configuration": {
+          "x-openregister-calculations": {
+            "termMonths": {
+              "type": "integer",
+              "materialise": true,
+              "description": "The contract's term in whole calendar months, from its start date to its end date. Empty while either date is missing. Recomputed whenever the contract is saved.",
+              "expression": {
+                "monthsElapsed": [
+                  {
+                    "prop": "endDate"
+                  },
+                  {
+                    "prop": "startDate"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "properties": {
+          "termMonths": {
+            "type": "integer",
+            "readOnly": true,
+            "visible": false,
+            "title": "Term (months)",
+            "description": "The term in whole months, written by the termMonths calculation. Declared as a property so OpenRegister gives the materialised value a column a list can filter on (longer than four years: termMonths gt 48)."
+          },
+          "termReason": {
+            "type": "string",
+            "title": "Reason for a term over four years",
+            "description": "Why the contract runs longer than four years (Aw 2012 art. 2.140 asks for a reason for a framework agreement past four years). Empty for a term of four years or less."
+          }
+        }
+      }
+    }
+  }
+}

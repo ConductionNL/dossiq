@@ -1,0 +1,31 @@
+{
+	"$comment": "a-resident-starts-a-joint-case T03: the regulier omgevingsvergunning is the case type two residents file together (a couple renovating the house they own together). It gets a Mede-aanvrager role type (generic role co_initiator), which seats the partner portaliq's namedResident step names, and declares portalJointFiling, so the portal offers 'Samen een vergunning aanvragen' and the partner finds the case under Gedeelde zaken after signing in with their own DigiD. The declaration is a change after the role type, so the case type update that carries it finds the role type stored (CaseTypePortalJointFilingListener).",
+	"objects": [
+		{
+			"key": "roltype-regulier-v5-mede-aanvrager",
+			"register": "dossiq",
+			"schema": "roleType",
+			"data": {
+				"name": "Mede-aanvrager",
+				"description": "Vraagt de vergunning samen met de aanvrager aan en ziet de zaak onder Gedeelde zaken.",
+				"caseType": "{{object:zaaktype-omgevingsvergunning-regulier.id}}",
+				"genericRole": "co_initiator"
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "zaaktype-omgevingsvergunning-regulier-samen-aanvragen",
+			"register": "dossiq",
+			"schema": "caseType",
+			"object": "zaaktype-omgevingsvergunning-regulier",
+			"set": {
+				"portalJointFiling": {
+					"label": "Samen een vergunning aanvragen",
+					"summary": "Vraag de omgevingsvergunning aan samen met uw partner of mede-eigenaar. Uw mede-aanvrager ziet de zaak na het inloggen met DigiD.",
+					"nameLabel": "Naam van de mede-aanvrager"
+				}
+			}
+		}
+	]
+}

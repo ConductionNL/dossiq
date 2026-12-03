@@ -13,8 +13,8 @@
  * workflowEditorSmoke.spec.js, for the same reason: they pull NcActions and
  * with it a Nextcloud runtime this test does not need.
  *
- * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
- * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
+ * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+ * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-the-step-panel-follows-the-board-in-both-views
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -120,9 +120,33 @@ describe('workflow store moveStep', () => {
 })
 
 describe('WorkflowList', () => {
+	it('says where a status stands and what a step says of itself, under the name', () => {
+		const wrapper = mount(WorkflowList, {
+			props: {
+				statuses: [...statuses, { id: 's-done', name: 'Done', order: 9, isFinal: true }],
+				steps: steps.map((step) => (step.id === 'st-check' ? { ...step, description: 'ask a person, 5 working days' } : step)),
+				caseTypeName: 'Environmental permit',
+			},
+		})
+		const sub = (id) => wrapper.find(`[data-testid="workflow-list-row-${id}"] .workflow-list__sub`)
+		expect(sub('s-received').text()).toBe('first status')
+		expect(sub('st-check').text()).toBe('ask a person, 5 working days')
+		expect(sub('s-done').text()).toBe('end status')
+		expect(sub('s-progress').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="workflow-list-trigger"] .workflow-list__sub').text()).toBe('case type Environmental permit')
+	})
+
+	it('offers no new status on a published flow', () => {
+		const wrapper = mount(WorkflowList, { props: { statuses, steps, readOnly: true } })
+		expect(wrapper.find('[data-testid="workflow-list-add-status"]').attributes('disabled')).toBeDefined()
+	})
+
 	it('renders the trigger and the rows with their pills', () => {
 		const wrapper = mount(WorkflowList, { props: { statuses, steps } })
-		expect(wrapper.find('[data-testid="workflow-list-trigger"]').text()).toBe('When: Case created')
+		// Board DqCaseTypeFlow: a When heading over the trigger card, with its Trigger pill.
+		expect(wrapper.find('.workflow-list__heading').text()).toBe('When')
+		expect(wrapper.find('[data-testid="workflow-list-trigger"] .workflow-list__label').text()).toBe('Case created')
+		expect(wrapper.find('[data-testid="workflow-list-trigger"] .workflow-list__pill').attributes('label')).toBe('Trigger')
 		const rows = wrapper.findAll('li').map((li) => [
 			li.find('.workflow-list__number').text(),
 			li.find('.workflow-list__label').text(),
@@ -148,6 +172,8 @@ describe('WorkflowList', () => {
 		expect(wrapper.emitted('editStep')).toEqual([['st-confirm']])
 		expect(wrapper.emitted('deleteStep')).toEqual([['st-confirm']])
 		expect(wrapper.emitted('addStep')).toEqual([['s-received']])
+		await wrapper.find('[data-testid="workflow-list-add-status"]').trigger('click')
+		expect(wrapper.emitted('addStatus')).toHaveLength(1)
 	})
 
 	it('offers no move or delete on a published flow', () => {

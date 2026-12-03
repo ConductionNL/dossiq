@@ -24,7 +24,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service\Term;
  * Classify a term instance as met, missed, running or suspended, and compute the met share.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
  */
 class TermOutcome {
 
@@ -72,7 +72,7 @@ class TermOutcome {
 	 * @return string One of MET, MISSED, RUNNING, SUSPENDED, or the empty string.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
 	 */
 	public function classify(array $row): string {
 		$status = (string)($row['status'] ?? '');
@@ -101,7 +101,7 @@ class TermOutcome {
 	 *
 	 * @return float|null The percentage with one decimal, or null.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-the-term-behaves-as-opencatalogis-did-proven-on-its-fixtures-req-wto-003
 	 */
 	public function shareMet(int $met, int $missed): ?float {
 		$decided = ($met + $missed);

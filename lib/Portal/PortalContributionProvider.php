@@ -68,6 +68,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use OCP\L10N\IFactory;
 use Throwable;
 
 /**
@@ -152,6 +153,16 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			'attachments' => 'attachments',
 		],
 		'filesDownload' => true,
+		// Which fields hold who wrote it and the case number it is about, so
+		// the message page writes "Van {sender}, over zaak {nummer}" instead
+		// of falling back to the menu group's label (portaliq
+		// a-resident-opens-one-message T11).
+		'senderRoleField' => 'senderName',
+		'aboutField' => 'caseReference',
+		// The case a message is about, so its case card and "Naar uw zaak"
+		// open the case page in Mijn zaken.
+		'recordField' => 'caseId',
+		'recordCollection' => 'mijnZaken',
 	];
 
 	/**
@@ -271,6 +282,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'resultPublicDescription',
 		'startDate',
 		'endDate',
+		// The day the handler plans to decide, above the day it is due, as
+		// board Case draws both in Gegevens (portaliq
+		// case-page-tasks-decision-dates-and-next-step T08).
+		'plannedDecisionDate',
 		'deadline',
 		'receivedAt',
 		'termStartsAt',
@@ -295,6 +310,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		StatusPublicLabels::CASE_DESCRIPTION_FIELD => ['label' => 'Toelichting op de status'],
 		'resultPublicDescription' => ['label' => 'Toelichting op de uitkomst'],
 		'endDate' => ['label' => 'Einddatum'],
+		'plannedDecisionDate' => ['label' => 'Verwacht besluit op'],
 		'receivedAt' => ['label' => 'Ontvangen op'],
 		'wooPublicationUrl' => ['label' => 'Gepubliceerd besluit'],
 	];
@@ -478,9 +494,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 * @param PortalCaseSteps|null           $steps      Where a case stands in its type's public steps, or null.
 	 * @param PortalCaseMessages|null        $messages   The resident's messages on a case, or null.
 	 * @param DisclosureRequestIntakeInterface|null          $wooRequests Opens the case for a Woo request a portal form sent, or null.
-	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens, or
+	 * @param IntakeCaseTypesInterface|null           $caseTypes  The case type each case-opening action opens and the joint filings, or
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
+	 * @param PortalReportFacts|null                  $reportFacts What a reporter sees about the case of a report, or null.
+	 * @param IFactory|null                           $l10n       Dossiq's translations, so the overview reads in the portal's language, or null.
 	 */
 	public function __construct(
 		private readonly ?CaseTimelineInterface $timeline = null,
@@ -491,8 +509,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		private readonly ?DisclosureRequestIntakeInterface $wooRequests = null,
 		private readonly ?IntakeCaseTypesInterface $caseTypes = null,
 		private readonly ?SettingsServiceInterface $settings = null,
+		private readonly ?PortalReportFacts $reportFacts = null,
+		?IFactory $l10n = null,
 	) {
-		$this->pages = new PortalPages();
+		$this->pages = new PortalPages(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -509,7 +529,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @return array{outcome: string, requestId: string, reference: string, dueAt: string, message: string, caseUrl: string}
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	public function receiveWooRequest(array $answers, string $receivedAt = ''): array {
 		if ($this->wooRequests === null) {
@@ -565,6 +585,26 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 
 		return $this->documents->forCase(caseId: $caseId);
 	}//end caseDocuments()
+
+	/**
+	 * What the reporter of a report filed without an account sees about its
+	 * case on the portal thread: the fields the case type declares in
+	 * portalReportDeclaration.reporterFields. Portaliq calls this with the id
+	 * of a report on one of this app's report case types.
+	 *
+	 * @param string $reportId The report.
+	 *
+	 * @return array<int, array{key: string, label: string, value: string, kind: string}>
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function reportThreadFacts(string $reportId): array {
+		if ($this->reportFacts === null) {
+			return [];
+		}
+
+		return $this->reportFacts->forReport(reportId: $reportId);
+	}//end reportThreadFacts()
 
 	/**
 	 * The resident's messages about one case, both directions, newest first
@@ -930,12 +970,15 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		$manifest = new CitizenManifest(
 			caseTypes: $this->filingCaseTypes(),
 			caseListIntro: ($this->settings?->getConfigValue(key: 'portal_intro_text') ?? ''),
+			startCaseTypes: ($this->caseTypes?->startable() ?? []),
+			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
 		$collections = $manifest->collections();
 		$actions = $manifest->actions();
 
 		return [
-			'label' => $group,
+			// The menu group in the portal's language (it is written in Dutch).
+			'label' => $this->pages->words->sayWritten(written: $group),
 			'collections' => $collections,
 			'actions' => $actions,
 			// THE FOUR PAGES OF THE DESIGN, not one page per collection: an
@@ -955,6 +998,14 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// e-mail. A change rule would add a generic "is bijgewerkt"
 			// notice for the same publish.
 			'notifications' => [self::RULE_WOO_REQUEST_PUBLISHED],
+			// The case types that take a report filed without an account:
+			// portaliq offers them when an author places a report block
+			// (REQ-RWA-CT-003). Configuration only; the intake checks the
+			// declaration again when a report arrives.
+			'reportCaseTypes' => ($this->caseTypes?->reportable() ?? []),
+			// What the reporter sees about the case on the thread, the
+			// fields its case type declares (reporterFields).
+			'reportThreadFacts' => 'reportThreadFacts',
 		];
 	}//end citizenContribution()
 

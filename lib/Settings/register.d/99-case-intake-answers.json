@@ -1,0 +1,23 @@
+{
+  "_note": "One place on a case for the answers a portal form sent, whatever the form asks (Ruben 2 Dec 2026, Zuiddrecht form boards option a: a dossiq case type receives the submission, procedure as configuration). A form binding maps its fields to intakeAnswers.<name>; the case type's portalIntake {answersAt: intakeAnswers, properties: true} turns every answer that names a property definition of the type into a property entry (case-intake-destination), so no procedure needs a field of its own on the case schema. case moves to 1.70.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.70.0",
+        "properties": {
+          "intakeAnswers": {
+            "type": "object",
+            "title": "Intake answers",
+            "description": "The answers of the portal form this case was filed with, by field name, as the resident sent them. Written once at intake; the case type's portalIntake turns the answers it knows into property entries. Nobody fills this in by hand.",
+            "visible": false,
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

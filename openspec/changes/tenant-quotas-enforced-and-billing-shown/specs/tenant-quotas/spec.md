@@ -60,3 +60,11 @@ The tenant detail page SHALL list the tenant's billing events with their amounts
 - **WHEN** an administrator runs billing twice
 - **THEN** one invoice SHALL be handed to the finance app
 - @e2e tests/e2e/tenant-quota.spec.ts
+
+#### Scenario: The billing card opens with the month, the year, the expected total and the package
+
+- **GIVEN** tenant "Waterland" with a monthly fee of € 450,00 in September, October and November, and in November one case of € 1,20 and its refund
+- **WHEN** an administrator opens the tenant on 3 December
+- **THEN** the billing card SHALL open with four figures, as board DqTenant draws them: the latest month with events (€ 450,00, "november: 1 zaak € 1,20 · terugboeking −€ 1,20 · maandbedrag € 450,00"), this year (€ 1.350,00, "september, oktober en november"), the year's expected total (€ 1.800,00: so far plus the average month for every month still to come) and the package standing ("Binnen het pakket", "0 van 5.000 zaken, 1 van 50 gebruikers", from the organisation's own quota and usage)
+- **AND** below the events it SHALL list one invoice per invoice the billing run made, newest first ("Factuur oktober 2026, € 450,00")
+- @unit tests/Unit/Service/Tenant/TenantBillingOverviewTest.php

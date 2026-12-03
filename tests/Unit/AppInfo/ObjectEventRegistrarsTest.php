@@ -11,6 +11,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\CaseMarkerDerivationListener;
 use OCA\Dossiq\Listener\CaseRequesterProjectionListener;
+use OCA\Dossiq\Listener\CaseMailConnectedListener;
 use OCA\Dossiq\Listener\ForfeitInvoiceListener;
 use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCA\Dossiq\Listener\PagesSeenGuard;
@@ -60,6 +61,7 @@ class ObjectEventRegistrarsTest extends TestCase {
 			expected: [
 				[ObjectCreatedEvent::class, LinkMarkerListener::class, 0],
 				[ObjectUpdatedEvent::class, LinkMarkerListener::class, 0],
+				[ObjectUpdatedEvent::class, CaseMailConnectedListener::class, 0],
 			],
 			actual: $this->listeners
 		);

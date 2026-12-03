@@ -1,0 +1,45 @@
+{
+  "_note": "The acknowledgement's own term (complaints-are-a-case-type, board DqComplaints Termijn: 'Ontvangstbevestiging: Binnen 3 dagen, verstuurd 14 okt per e-mail'). A case type MAY declare `acknowledgementTerm`, an ISO 8601 duration within which its acknowledgement of receipt goes out; the case carries it as `acknowledgementTerm`, materialised from its type the way `statutoryTerm` is, so the countdown's facts row can write it (a facts template reads the case, not its type). A type that declares none leaves the case's empty and the row reads as before. caseType moves to 1.62.0 and case to 1.71.1 so an existing instance re-imports; existing cases take the term on their next save or after occ openregister:rematerialise-calculations.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.62.0",
+        "properties": {
+          "acknowledgementTerm": {
+            "type": "string",
+            "title": "Acknowledgement term",
+            "description": "Within how long a case of this type acknowledges receipt, as an ISO 8601 duration (P3D). Empty: the type names no term of its own."
+          }
+        }
+      },
+      "case": {
+        "version": "1.71.1",
+        "properties": {
+          "acknowledgementTerm": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "Acknowledgement term",
+            "description": "The case type's acknowledgement term, as an ISO 8601 duration. Copied from caseType.acknowledgementTerm by x-openregister-calculations.acknowledgementTerm."
+          }
+        },
+        "configuration": {
+          "x-openregister-calculations": {
+            "acknowledgementTerm": {
+              "type": "string",
+              "materialise": true,
+              "description": "The case type's acknowledgement term, copied onto the case so the countdown's facts row can write it. Materialised for the reason statutoryTerm is: cross-object @ref lookups resolve in OpenRegister's save-time listener and nowhere else.",
+              "expression": {
+                "prop": "@ref.caseType.acknowledgementTerm"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

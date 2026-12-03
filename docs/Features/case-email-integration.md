@@ -1,22 +1,69 @@
 # Case Email Integration
 
-The case email integration feature enables linking email communication to cases and creating cases from incoming emails.
+A mail that belongs on a case ends up on it from Nextcloud Mail, where you read
+it. You don't download the mail and upload it again. The message and its
+attachments become documents of the case.
 
-## Overview
+## From a mail in Nextcloud Mail
 
-Email is a common communication channel in Dutch government case processing. This feature bridges email and case management to ensure all correspondence is properly filed and traceable.
+Open a mail in Nextcloud Mail and press **Connections**. OpenRegister's
+Connections panel opens beside the message. It offers two things for a case.
 
-## Planned Features
+![Connecting a mail to a case from Nextcloud Mail](/screenshots/case-email-connect-from-mail.png)
 
-- **Incoming email to case** -- Automatically or manually create cases from incoming emails.
-- **Email filing** -- Associate sent and received emails with existing cases.
-- **Email templates** -- Predefined templates for common case correspondence.
-- **Correspondence tracking** -- Track all email interactions within the case audit trail.
-- **Attachment handling** -- Automatically attach email attachments as case documents.
-- **Notification emails** -- Send automated status update emails to case participants.
-- **Reply tracking** -- Link email replies back to the originating case.
-- **Integration with Nextcloud Mail** -- Leverage the built-in Nextcloud Mail app for email handling.
+### File the mail on a case that exists
 
-## Status
+Type a case number or words from its title under **Case** and pick the case.
+The panel connects the mail to it. Dossiq then files the mail on the case:
 
-This feature is defined in the spec at `openspec/specs/case-email-integration/spec.md` and is planned for future implementation.
+- the message itself as an `.eml` document of type **E-mail**,
+- each attachment as a document of type **Bijlage**,
+
+all marked incoming, each in the case's folder and joined to the case. When a
+party of the case has the sender's address, that party is the documents'
+correspondent.
+
+### Make a new case from the mail
+
+Press **New case from this mail**. Dossiq's own New case dialog opens, the same
+one as **New case** in dossiq: the case type questions, the requester picker and
+the duplicate check. The subject is already filled in as the title, the text as
+the description and email as the intake channel. When you create the case, the
+panel connects the mail to it, and the mail and its attachments are filed on the
+new case the same way.
+
+![The mail and its attachment on the case](/screenshots/case-email-filed-on-the-case.png)
+
+### What you can rely on
+
+- **Your own mail only.** The message is read as you, from your own Mail
+  account, message and folder. Connecting a reference to somebody else's mail
+  files nothing.
+- **Filed once.** Connecting a mail the case already has files nothing again.
+- **Filing never undoes the connection.** If a file cannot be stored, the mail
+  stays connected and the server log names the file.
+- **The case shows it.** The mail is listed on the case's **Email** tab, and the
+  `.eml` and the attachments on its **Files** tab.
+
+## A shared mailbox
+
+A postbus can feed dossiq directly. You pick a Nextcloud Mail account in the
+dossiq mail settings, each message goes through the intake filters, and every
+message leaves a line in the intake log. A handler can file a logged message on
+a case they pick, or make a new case from it. See
+[Inbound mail filters](inbound-mail-filters.md).
+
+## Writing to the requester
+
+Each case type can carry email templates. A template fills a Nextcloud Mail
+draft with the case's values. Dossiq does not send mail itself: you check the
+draft and send it from Mail.
+
+## What it needs
+
+- The Nextcloud Mail app with an account for the person who files mail.
+- OpenRegister, which provides the Connections panel in Mail.
+
+Behaviour is specified in `openspec/specs/case-email-integration/spec.md` and
+`openspec/specs/friendly-case-create-form/spec.md` (REQ-FCF-011). The flows are
+proven end to end by `tests/e2e/mail-to-case.spec.ts`.

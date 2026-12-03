@@ -42,6 +42,7 @@ use OCA\Dossiq\Kernel\Contracts\TriageSleepInterface;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -87,11 +88,9 @@ class TriageWakeJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — the parameter is
-	 *  `TimedJob::run()`'s, and a sweep takes no argument.
-	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	protected function run($argument): void {
 		// Without a usable account this runs nothing: that is already logged as an
 		// error and told to the admins. Nothing was read, sent or

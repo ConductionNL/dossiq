@@ -56,8 +56,8 @@ interface DocumentRelevanceInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The reviews by documentRef.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-rule-of-the-case-reads-the-whole-case-req-cra-011
 	 */
 	public function forCase(string $caseId): array;
 
@@ -66,7 +66,7 @@ interface DocumentRelevanceInterface {
 	 *
 	 * @return bool True when OpenRegister and the review schema are configured.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function isAvailable(): bool;
 
@@ -93,7 +93,7 @@ interface DocumentRelevanceInterface {
 	 *
 	 * @return PagesSeenInterface The pages seen, over these reviews.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function pages(): PagesSeenInterface;
 
@@ -106,7 +106,7 @@ interface DocumentRelevanceInterface {
 	 *
 	 * @throws RefusedException When the review cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function save(array $review): array;
 
@@ -124,7 +124,7 @@ interface DocumentRelevanceInterface {
 	 *
 	 * @return list<string> The outstanding documents.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function outstanding(string $caseId, array $documentIds, array $assessed): array;
 }//end interface

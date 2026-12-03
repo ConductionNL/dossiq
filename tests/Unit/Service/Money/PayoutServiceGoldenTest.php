@@ -102,7 +102,7 @@ class PayoutServiceGoldenTest extends TestCase {
 				return parent::findObjects($register, $schema, $filters, $uuid, $slugs);
 			}
 
-			public function searchObjects(array $query = []): array {
+			public function searchObjects(array $query = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				if (in_array('search', $this->failing, true) === true) {
 					throw new RuntimeException('search down');
 				}

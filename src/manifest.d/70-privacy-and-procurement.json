@@ -47,6 +47,60 @@
 				],
 				"_headerMetaNote": "Board DqContracts: '38 contracten bij 21 leveranciers', every contract and every supplier, not the filtered list's total.",
 				"headerMeta": "{count:contracts} contracts with {count:suppliers} suppliers",
+				"_afterListNote": "Board DqContracts draws the Leveranciers section under the contracts table; the supplier list is its first part.",
+				"afterList": [
+					{
+						"id": "contracts-supplier-list",
+						"type": "record-list",
+						"title": "Supplier list",
+						"_note": "Board DqContracts Leveranciers, Leverancierslijst: the supplier register under the contracts, each supplier with its qualification standing (the level, or expired once the qualification lapsed: supplier.qualificationStanding) and its status as a pill, and a way to add a supplier. The board's last delivery and the qualification and performance panels wait on the deliveries and qualification registers (REQ-SUP-004, REQ-SUP-005).",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplier",
+							"filter": {},
+							"sort": {
+								"field": "legalName",
+								"dir": "asc"
+							},
+							"limit": 5,
+							"presentation": "rows",
+							"density": "compact",
+							"title": "{legalName}",
+							"meta": "Qualification level: {qualificationStanding}",
+							"valueLabels": {
+								"qualificationStanding": {
+									"unqualified": "not qualified",
+									"provisional": "basic",
+									"qualified": "full",
+									"preferred": "preferred",
+									"excluded": "excluded",
+									"expired": "expired"
+								}
+							},
+							"pill": {
+								"field": "status",
+								"labels": {
+									"active": "Active",
+									"inactive": "Inactive",
+									"blacklisted": "Excluded",
+									"suspended": "Temporarily barred"
+								},
+								"colorMap": {
+									"active": "success",
+									"suspended": "error",
+									"blacklisted": "error"
+								}
+							},
+							"emptyText": "No suppliers yet",
+							"footerAction": {
+								"label": "Add supplier",
+								"type": "navigate",
+								"target": "/procurement/suppliers",
+								"variant": "tertiary"
+							}
+						}
+					}
+				],
 				"headerMetaCounts": {
 					"contracts": { "register": "dossiq", "schema": "supplierContract" },
 					"suppliers": { "register": "dossiq", "schema": "supplier" }
@@ -260,6 +314,73 @@
 			}
 		},
 		{
+			"id": "QualificationQuestionnaires",
+			"route": "/procurement/questionnaires",
+			"type": "index",
+			"title": "Qualification questionnaires",
+			"permission": "admin",
+			"_note": "REQ-SUP-004: the questionnaires a supplier qualification answers (supplierQualification.questionnaire names one by its key). The register ships two, as board DqContracts' Kwalificatie card names them; an administrator adds an edition or retires one here. Admin-only, because the questions are the municipality's procurement policy. The procurement tab strip stays the board's three (procurementPortalAccountsTab.spec.js), so the page is opened at its address until board DqContracts draws where questionnaires are managed; it carries that strip plus itself.",
+			"config": {
+				"showTitle": true,
+				"register": "dossiq",
+				"schema": "qualificationQuestionnaire",
+				"breadcrumb": {
+					"label": "Procurement",
+					"route": "Contracts"
+				},
+				"pageTabs": [
+					{
+						"label": "Contracts",
+						"route": "Contracts"
+					},
+					{
+						"label": "Suppliers",
+						"route": "Suppliers"
+					},
+					{
+						"label": "Portal accounts",
+						"route": "SupplierUsers",
+						"adminOnly": true
+					},
+					{
+						"label": "Questionnaires",
+						"route": "QualificationQuestionnaires",
+						"adminOnly": true
+					}
+				],
+				"addLabel": "New questionnaire",
+				"rowIcon": "ClipboardTextOutline",
+				"columns": [
+					{
+						"key": "title",
+						"label": "Questionnaire",
+						"secondary": "{key}"
+					},
+					{
+						"key": "edition",
+						"label": "Edition"
+					},
+					{
+						"key": "active",
+						"label": "In use",
+						"widget": "badge"
+					}
+				],
+				"defaultSort": [
+					{
+						"field": "title",
+						"order": "asc"
+					}
+				],
+				"showViewAction": true,
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		},
+		{
 			"id": "SupplierDetail",
 			"route": "/procurement/suppliers/:id",
 			"type": "detail",
@@ -289,8 +410,113 @@
 								"status",
 								"contactPerson",
 								"contactEmail",
+								"qualificationLevel",
+								"qualificationValidUntil",
 								"qualityStatus"
 							]
+						}
+					},
+					{
+						"id": "supplier-qualifications",
+						"type": "record-list",
+						"title": "Qualification",
+						"icon": "ShieldCheckOutline",
+						"_note": "Board DqContracts Kwalificatie (REQ-SUP-004): the supplier's qualification records, each with what was assessed, how and until when, and its validity as a pill (supplierQualification.validityStanding, materialised).",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierQualification",
+							"filter": {
+								"supplier": "@objectId"
+							},
+							"sort": {
+								"field": "validUntil",
+								"dir": "asc"
+							},
+							"limit": 10,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{summary} · valid until {validUntil|date}",
+							"pill": {
+								"field": "validityStanding",
+								"labels": {
+									"valid": "Valid",
+									"expiring": "Expiring soon",
+									"expired": "Expired"
+								},
+								"colorMap": {
+									"valid": "success",
+									"expiring": "warning",
+									"expired": "error"
+								}
+							},
+							"emptyText": "This supplier has not been qualified yet"
+						}
+					},
+					{
+						"id": "supplier-performance",
+						"type": "facts",
+						"title": "Performance",
+						"icon": "ChartLine",
+						"_note": "Board DqContracts Prestaties (REQ-SUP-005): derived from the registers, not kept apart. OpenRegister's aggregation over the supplier's deliveries of the last twelve months (supplierDelivery.onTimePoints and deviationPoints, materialised 100 or 0) gives the on-time and deviation percentages and the count; dossiq counts nothing.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/openregister/api/objects/aggregations/dossiq/supplierDelivery/value",
+								"params": {
+									"metrics[0][metric]": "avg",
+									"metrics[0][field]": "onTimePoints",
+									"metrics[1][metric]": "avg",
+									"metrics[1][field]": "deviationPoints",
+									"metrics[2][metric]": "count",
+									"filter[supplier]": "@objectId",
+									"filter[deliveredAt][gte]": "@today-365d"
+								}
+							},
+							"fields": [
+								{
+									"label": "Delivered on time",
+									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months"
+								},
+								{
+									"label": "Deviations",
+									"template": "{values.avg_deviationPoints:number}% of the deliveries"
+								}
+							],
+							"footnote": "Derived from the registers (deliveries), not kept separately.",
+							"emptyText": "No deliveries in the last twelve months"
+						}
+					},
+					{
+						"id": "supplier-deliveries",
+						"type": "record-list",
+						"title": "Deliveries",
+						"icon": "TruckDeliveryOutline",
+						"_note": "The supplier's deliveries, latest first (supplierDelivery), each with its reference, the day it came and whether it was on time; the first row is the board's Laatste levering.",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierDelivery",
+							"filter": {
+								"supplier": "@objectId"
+							},
+							"sort": {
+								"field": "deliveredAt",
+								"dir": "desc"
+							},
+							"limit": 5,
+							"presentation": "rows",
+							"title": "{reference}",
+							"meta": "delivered {deliveredAt|date}",
+							"pill": {
+								"field": "onTimePoints",
+								"labels": {
+									"100": "On time",
+									"0": "Late"
+								},
+								"colorMap": {
+									"100": "success",
+									"0": "warning"
+								}
+							},
+							"emptyText": "No deliveries recorded yet"
 						}
 					},
 					{
@@ -378,7 +604,7 @@
 						"id": "2",
 						"widgetId": "supplier-messages",
 						"gridX": 0,
-						"gridY": 4,
+						"gridY": 16,
 						"gridWidth": 12,
 						"gridHeight": 5
 					},
@@ -386,9 +612,33 @@
 						"id": "3",
 						"widgetId": "supplier-contracts",
 						"gridX": 0,
-						"gridY": 9,
+						"gridY": 21,
 						"gridWidth": 12,
 						"gridHeight": 5
+					},
+					{
+						"id": "4",
+						"widgetId": "supplier-qualifications",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 4
+					},
+					{
+						"id": "5",
+						"widgetId": "supplier-performance",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 4
+					},
+					{
+						"id": "6",
+						"widgetId": "supplier-deliveries",
+						"gridX": 6,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 4
 					}
 				],
 				"sidebar": {

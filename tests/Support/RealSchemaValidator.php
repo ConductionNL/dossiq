@@ -174,13 +174,22 @@ class RealSchemaValidator {
 		}
 
 		if (isset($property['items']) === true && is_array($property['items']) === true) {
+			// Untyped items (an id or an { id, label } entry) accept anything: {} in JSON, not [].
 			$out['items'] = $this->property(property: $property['items']);
+			if ($out['items'] === []) {
+				$out['items'] = new \stdClass();
+			}
 		}
 
 		if (isset($property['properties']) === true && is_array($property['properties']) === true) {
 			$out['properties'] = [];
 			foreach ($property['properties'] as $name => $nested) {
-				$out['properties'][$name] = $this->property(property: (array)$nested);
+				// A property that declares no type (a string or a language map) accepts anything: {} in JSON, not [].
+				$nestedSchema = $this->property(property: (array)$nested);
+				$out['properties'][$name] = $nestedSchema;
+				if ($nestedSchema === []) {
+					$out['properties'][$name] = new \stdClass();
+				}
 			}
 		}
 

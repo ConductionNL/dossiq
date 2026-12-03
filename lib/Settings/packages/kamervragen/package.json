@@ -1,0 +1,12 @@
+{
+  "id": "kamervragen",
+  "title": "Kamervragen",
+  "summary": "Case type for written questions from a representative: assign, answer, align, sign and send, within three weeks or with a postponement notice.",
+  "version": "1.1.0",
+  "requires": [],
+  "parts": [
+    "case-type"
+  ],
+  "install": "on-request",
+  "description": "One generic case type for written questions a representative asks a member of government: Ontvangen, Uitgezet, Concept-antwoord, Afstemming, Ter ondertekening, Verzonden, with step progress. Term P21D; a postponement notice (uitstelbericht) is the case type's extension of P21D. Roles for the asker, the handler, the units that supply an answer and the signatory. Installed on request: occ dossiq:package:install kamervragen. The case type, statuses, roles and results carry Dutch and English, so each reader gets their own language."
+}

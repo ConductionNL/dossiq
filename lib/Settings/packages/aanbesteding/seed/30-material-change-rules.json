@@ -1,0 +1,40 @@
+{
+  "schema": "material_change_rule_schema",
+  "match": [
+    "field"
+  ],
+  "rows": [
+    {
+      "id": "4c0ddb5e-808c-59ca-b56a-9e0e4c157177",
+      "field": "cpvCodes",
+      "label": "CPV-code",
+      "description": "Een andere of extra CPV-code verandert wie de opdracht kan willen uitvoeren.",
+      "statute": "Aw 2012 art. 2.163",
+      "active": true
+    },
+    {
+      "id": "b933a518-ef48-5a58-8f00-f2d1e0568675",
+      "field": "procedureSoort",
+      "label": "Procedure",
+      "description": "Een andere procedure verandert hoe inschrijvers mee kunnen doen.",
+      "statute": "Aw 2012 art. 2.163",
+      "active": true
+    },
+    {
+      "id": "b40849f0-f379-5126-8d33-36a163bf4156",
+      "field": "drempel",
+      "label": "Drempel",
+      "description": "Over of onder de Europese drempel verandert welke regels gelden.",
+      "statute": "Aw 2012 art. 2.163",
+      "active": true
+    },
+    {
+      "id": "8a39e2cc-ceeb-5c40-a3b8-6390e82d2e98",
+      "field": "gunningscriterium",
+      "label": "Gunningscriterium",
+      "description": "Een ander criterium verandert waarop inschrijvers hun inschrijving bouwen.",
+      "statute": "Aw 2012 art. 2.163",
+      "active": true
+    }
+  ]
+}

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Service\TermService;
@@ -363,6 +364,56 @@ class TermResolutionTest extends TestCase {
 		$this->assertSame('td-default', $resolved['definition']['id']);
 		$this->assertSame(TermResolution::FALLBACK, $resolved['resolvedFrom']);
 	}//end testAnUnreadableCaseTypeFallsBackToTheDefaultTerm()
+
+	/**
+	 * A derived case type declares no term of its own and runs on its parent's: the Zuiddrecht site's
+	 * Woo form files a `woo-verzoek-site` case, whose parent `woo-verzoek` carries the statutory term.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 */
+	public function testADerivedCaseTypeRunsOnItsParentsTerm(): void {
+		$woo = $this->definition(['id' => 'woo', 'caseType' => 'woo-verzoek', 'standardDurationDays' => 28]);
+		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms->method('definitionsFor')->willReturnCallback(
+			static fn (string $caseType): array => ($caseType === 'woo-verzoek' ? [$woo] : [])
+		);
+		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types->method('chainFor')->willReturnCallback(
+			static fn (string $id): array => ($id === 'site-uuid'
+				? [['id' => 'site-uuid', 'identifier' => 'woo-verzoek-site'], ['id' => 'woo-uuid', 'identifier' => ' '], ['id' => 'woo-uuid', 'identifier' => 'woo-verzoek']]
+				: [])
+		);
+		$resolution = new TermResolution(terms: $terms, types: $types);
+
+		$answer = $resolution->resolve(caseType: 'woo-verzoek-site', context: ['caseTypeId' => 'site-uuid']);
+
+		$this->assertSame('woo', $answer['definition']['id']);
+		$this->assertSame(TermResolution::FALLBACK, $answer['resolvedFrom']);
+		$this->assertSame('woo-verzoek-site', $answer['snapshot']['caseType']);
+		$this->assertNull($resolution->plannedDefinitionFor(caseType: 'woo-verzoek-site', context: ['caseTypeId' => 'site-uuid']));
+		// Without the case type's uuid, or without the resolver, nothing is inherited.
+		$this->assertNull($resolution->resolve(caseType: 'woo-verzoek-site', context: []));
+		$this->assertNull((new TermResolution(terms: $terms))->resolve(caseType: 'woo-verzoek-site', context: ['caseTypeId' => 'site-uuid']));
+	}//end testADerivedCaseTypeRunsOnItsParentsTerm()
+
+	/**
+	 * A child's own definition wins over its parent's.
+	 *
+	 * @return void
+	 */
+	public function testAChildsOwnTermWinsOverItsParents(): void {
+		$own = $this->definition(['id' => 'own', 'standardDurationDays' => 10]);
+		$terms = $this->createMock(originalClassName: TermService::class);
+		$terms->method('definitionsFor')->willReturn([$own]);
+		$types = $this->createMock(originalClassName: CaseTypeResolverInterface::class);
+		$types->expects($this->never())->method('chainFor');
+
+		$answer = (new TermResolution(terms: $terms, types: $types))->resolve(caseType: 'child', context: ['caseTypeId' => 'child-uuid']);
+
+		$this->assertSame('own', $answer['definition']['id']);
+	}//end testAChildsOwnTermWinsOverItsParents()
 
 	/**
 	 * One definition row.

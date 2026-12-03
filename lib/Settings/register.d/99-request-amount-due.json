@@ -1,0 +1,18 @@
+{
+  "_note": "life-domain-theme-pages T09 (portaliq), board ThemeOverview: the leges task reads 'Parkeervergunning binnenstad, zaak 2026-0061, € 38,50'. The amount the resident is asked to pay is a field of its own, so the portal can write it on the task line; inside missingItems it is prose the portal does not read.",
+  "components": {
+    "schemas": {
+      "aanvullingsverzoek": {
+        "version": "1.7.0",
+        "properties": {
+          "amountDue": {
+            "type": "number",
+            "minimum": 0,
+            "title": "Amount due",
+            "description": "What the resident is asked to pay for this request, in euros (a fee such as the leges for a permit). Empty when the request asks for no payment."
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+ * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
  * access is reconciled in the same request, so the reviewer can read the
  * batch and its reviews when the case type keeps them private.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+ * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  */
 class ReviewBatches implements ReviewBatchesInterface {
 
@@ -114,7 +114,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @return array<string, string> The batch name by document.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function taken(string $caseId, array $documents): array {
 		$open = [];
@@ -155,7 +155,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @throws RefusedException When the batch is incomplete, a document is not on the case or in another open batch, or nothing can be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function create(string $caseId, string $name, string $assignee, array $documents, string $userId, array $filter = []): array {
@@ -199,7 +199,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @throws RefusedException When the batch cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function assign(array $batch, array $written): array {
 		$batchId = $this->batchIdOf(batch: $batch);
@@ -220,7 +220,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function stampReviews(string $caseId, string $batchId, array $documents): void {
 		$reviews = $this->reviews->forCase(caseId: $caseId);
@@ -250,7 +250,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function unstamp(array $reviews): void {
 		foreach ($reviews as $ref => $review) {
@@ -278,7 +278,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function withdraw(array $batch): void {
 		try {
@@ -300,7 +300,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @return array<string, mixed> The review.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	private function withDepth(array $review, array $reviewDepth, string $ref): array {
 		$pageCount = null;
@@ -328,7 +328,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @throws RefusedException When the batch cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function withTask(array $batch, string $taskId): array {
@@ -357,7 +357,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @throws RefusedException When the batch cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function createSampleBatch(string $caseId, string $sampleId, string $assignee, array $documents, string $userId): array {
@@ -376,7 +376,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @return list<array<string, mixed>> The batches.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function forCase(string $caseId, array $assessed): array {
 		$listed = [];
@@ -460,7 +460,7 @@ class ReviewBatches implements ReviewBatchesInterface {
 	 *
 	 * @throws RefusedException (422 `review-batch-assignee-no-access`) When the register does not admit them.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
+	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
 	 */
 	public function assertReviewerAdmitted(string $assignee): void {
 		if ($this->reviewerAccess->isAdmittedReader(userId: $assignee) === true) {

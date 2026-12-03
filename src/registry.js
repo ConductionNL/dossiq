@@ -91,6 +91,7 @@
 import { lazyComponent } from '@conduction/nextcloud-vue'
 import { leafTab } from './integrations/leafTabs.js'
 import { createCaseWithDuplicateCheck } from './services/createCaseWithDuplicateCheck.js'
+import { caseTypeServedLayout } from './services/servedRegistrationForm.js'
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
@@ -120,6 +121,7 @@ const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseTyp
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
 const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
 const CaseTypePartyKindsWidget = lazyComponent(() => import('./components/caseType/CaseTypePartyKindsWidget.vue'), 'CaseTypePartyKindsWidget')
+const CaseTypeDecisionsWidget = lazyComponent(() => import('./components/caseType/CaseTypeDecisionsWidget.vue'), 'CaseTypeDecisionsWidget')
 const CaseTypePortalWidget = lazyComponent(() => import('./components/caseType/CaseTypePortalWidget.vue'), 'CaseTypePortalWidget')
 const CaseTypeRulesWidget = lazyComponent(() => import('./components/caseType/CaseTypeRulesWidget.vue'), 'CaseTypeRulesWidget')
 const CaseTypeTranslationsWidget = lazyComponent(() => import('./components/caseType/CaseTypeTranslationsWidget.vue'), 'CaseTypeTranslationsWidget')
@@ -129,7 +131,9 @@ const RequesterProjection = lazyComponent(() => import('./components/initiator/R
 const AdviceRequestDialog = lazyComponent(() => import('./dialogs/AdviceRequestDialog.vue'), 'AdviceRequestDialog')
 const AdviceResponseDialog = lazyComponent(() => import('./dialogs/AdviceResponseDialog.vue'), 'AdviceResponseDialog')
 const AnswerPublishDialog = lazyComponent(() => import('./dialogs/AnswerPublishDialog.vue'), 'AnswerPublishDialog')
+const TenderEvaluationMatrix = lazyComponent(() => import('./components/case/TenderEvaluationMatrix.vue'), 'TenderEvaluationMatrix')
 const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'), 'BidScoreDialog')
+const CreateRecordDialog = lazyComponent(() => import('./dialogs/CreateRecordDialog.vue'), 'CreateRecordDialog')
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
 const InterimReportAssessDialog = lazyComponent(() => import('./dialogs/InterimReportAssessDialog.vue'), 'InterimReportAssessDialog')
 const GrantSettleDialog = lazyComponent(() => import('./dialogs/GrantSettleDialog.vue'), 'GrantSettleDialog')
@@ -137,6 +141,7 @@ const GrantRecoverDialog = lazyComponent(() => import('./dialogs/GrantRecoverDia
 const GrantPayAdvanceDialog = lazyComponent(() => import('./dialogs/GrantPayAdvanceDialog.vue'), 'GrantPayAdvanceDialog')
 const RecordFindingDialog = lazyComponent(() => import('./dialogs/RecordFindingDialog.vue'), 'RecordFindingDialog')
 const SessionScheduleDialog = lazyComponent(() => import('./dialogs/SessionScheduleDialog.vue'), 'SessionScheduleDialog')
+const SessionMinutesDialog = lazyComponent(() => import('./dialogs/SessionMinutesDialog.vue'), 'SessionMinutesDialog')
 const AwardProposeDialog = lazyComponent(() => import('./dialogs/AwardProposeDialog.vue'), 'AwardProposeDialog')
 const AssessmentDecisionDialog = lazyComponent(() => import('./dialogs/AssessmentDecisionDialog.vue'), 'AssessmentDecisionDialog')
 const BerichtenboxComposeDialog = lazyComponent(() => import('./dialogs/BerichtenboxComposeDialog.vue'), 'BerichtenboxComposeDialog')
@@ -185,6 +190,7 @@ const SubCaseCreateModal = lazyComponent(() => import('./modals/SubCaseCreateMod
 const DocumentMetadataDialog = lazyComponent(() => import('./modals/DocumentMetadataDialog.vue'), 'DocumentMetadataDialog')
 const DossierExportPanel = lazyComponent(() => import('./modals/DossierExportPanel.vue'), 'DossierExportPanel')
 const FileRequestDialog = lazyComponent(() => import('./modals/FileRequestDialog.vue'), 'FileRequestDialog')
+const CaseStartingDocumentDialog = lazyComponent(() => import('./modals/CaseStartingDocumentDialog.vue'), 'CaseStartingDocumentDialog')
 const LinkToCaseDialog = lazyComponent(() => import('./modals/LinkToCaseDialog.vue'), 'LinkToCaseDialog')
 const NewCaseFromMessageDialog = lazyComponent(() => import('./modals/NewCaseFromMessageDialog.vue'), 'NewCaseFromMessageDialog')
 const VersionHistoryPanel = lazyComponent(() => import('./modals/VersionHistoryPanel.vue'), 'VersionHistoryPanel')
@@ -457,6 +463,14 @@ const registry = {
 		_note: "CaseDetail `tender-answer-publish` header action, board DqTender (REQ-TND-CASE-01). Lists the open questions that point at the case, stores the answer on the chosen one and walks the question's own lifecycle through OpenRegister's transition endpoint (`answer`, then `publish`), then stamps `publishedAt`. The schema and the case field are props, so the dialog serves any question schema with that lifecycle.",
 	},
 
+	// @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
+	CreateRecordDialog: {
+		kind: 'modal',
+		component: CreateRecordDialog,
+		propsSchema: {},
+		_note: "A notice's action that creates one record with values the manifest fixes, after the reader confirms (board DqTender, Rectificatie aanmaken: a draft corrigendum for the tender, from the material change notice). Posts to OpenRegister's object endpoint and refreshes the page; the schema's own rules answer the write. Generic over register, schema and values.",
+	},
+
 	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
 	BidScoreDialog: {
 		kind: 'modal',
@@ -465,7 +479,7 @@ const registry = {
 		_note: "CaseDetail `bid-score` header action, board DqTender (REQ-TND-CASE-01). Reads the case's scoring sheet (GET /api/cases/{caseId}/scoring: the formula the case names in `scoringFormula`, the values the case holds under the formula's variable names, the values the evaluator enters per bid, and the admissible bids), and posts the entered values for one bid; the server applies the formula (FormulaScorer), with price and lowestPrice read from the bids, and stores the caller's evaluation with its weightedTotal, which the Evaluation card ranks by. Computes nothing itself.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	InterimReportRecordDialog: {
 		kind: 'modal',
 		component: InterimReportRecordDialog,
@@ -473,7 +487,7 @@ const registry = {
 		_note: "CaseDetail `interim-report-record` header action (REQ-SUB-CASE-01). Reads the case's grant executions (GET /api/cases/{caseId}/grant-chain), picks the only one or lets the handler pick, and posts the report's number, period and progress to POST /api/subsidies/uitvoeringen/{id}/tussenrapportages.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	InterimReportAssessDialog: {
 		kind: 'modal',
 		component: InterimReportAssessDialog,
@@ -481,40 +495,47 @@ const registry = {
 		_note: "CaseDetail `interim-report-assess` header action (REQ-SUB-CASE-01). Lists the case's interim reports not assessed yet (GET /api/cases/{caseId}/grant-chain) and posts the assessment voldoende, with an optional approved amount, to POST /api/subsidies/tussenrapportages/{id}/beoordelen; the route stores the assessor from the session. Rejection and partial approval have no route, so they are not offered.",
 	},
 
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	GrantSettleDialog: {
 		kind: 'modal',
 		component: GrantSettleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `grant-settle` header action (REQ-SUB-CASE-01). Lists the case's settlements not determined yet with the granted amount, the advances and the actual costs as stored (GET /api/cases/{caseId}/grant-chain), and posts the three figures to POST /api/subsidies/vaststellingen/{id}/vast; the server settles and proposes a draft recovery when the advances exceed the settled amount, which the dialog reports.",
 	},
-	// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+	// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 	GrantRecoverDialog: {
 		kind: 'modal',
 		component: GrantRecoverDialog,
 		propsSchema: {},
 		_note: "CaseDetail `grant-recover` header action (REQ-SUB-CASE-01). Lists the case's recoveries still waiting for the manager (GET /api/cases/{caseId}/grant-accountability) and posts the chosen one to POST /api/subsidies/terugvorderingen/{id}/opleggen; the server imposes it with the objection and payment terms from today, and the dialog says when it is due.",
 	},
-	// @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	// @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	GrantPayAdvanceDialog: {
 		kind: 'modal',
 		component: GrantPayAdvanceDialog,
 		propsSchema: {},
 		_note: "CaseDetail `pay-advance` header action (decision 2026-11-30 option (a)). Names the case's next open instalment (GET /api/cases/{caseId}/payment-schedule) and posts POST /api/cases/{caseId}/payment-schedule/advance; the server raises it now through PaymentScheduleRaiser/PayoutRequester, the daily run's idempotent path, so the run does not raise it again.",
 	},
-	// @spec openspec/changes/case-type-declares-its-header-actions/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+	// @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 	RecordFindingDialog: {
 		kind: 'modal',
 		component: RecordFindingDialog,
 		propsSchema: {},
 		_note: "CaseDetail `record-finding` header action (decision 2026-11-30 option (b)). Reads the verdicts the case type declares (GET /api/cases/{caseId}/findings) and posts the verdict with its motivation to the same path; the finding is its own record on the case and the result is still picked at close.",
 	},
-	// @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+	// @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 	SessionScheduleDialog: {
 		kind: 'modal',
 		component: SessionScheduleDialog,
 		propsSchema: {},
 		_note: "CaseDetail `session-schedule` header action (complaints-are-a-case-type 2.3, REQ-CSS-2). Reads the sessions the case type declares (GET /api/cases/{caseId}/sessions, from caseType.sessions[]), takes when, where and one name per invitee role, and posts the plan to POST /api/cases/{caseId}/sessions; the server keeps the inspection floor and the invitee roles and the caller chairs the session.",
+	},
+	// @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	SessionMinutesDialog: {
+		kind: 'modal',
+		component: SessionMinutesDialog,
+		propsSchema: {},
+		_note: "CaseDetail `session-minutes` header action (complaints-are-a-case-type 4.2, board DqComplaints 'Verslag vastleggen'). Reads the case's sessions (GET /api/cases/{caseId}/sessions), offers those without minutes, and posts the minutes to POST /api/cases/{caseId}/sessions/{sessionId}/minutes; the server closes the session as held and marks the case (sessionMinutesAt) so its checklist ticks the step.",
 	},
 	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
 	AwardProposeDialog: {
@@ -564,6 +585,15 @@ const registry = {
 		component: CaseTypePartyKindsWidget,
 		...PANEL_WIDGET_META,
 		_note: "CaseTypeDetail: the Partijsoorten section. Lists pipelinq's kinds with the accepted ones first in declared order, moves them up and down, and saves the declaration to pipelinq. Without pipelinq it lists dossiq's own three read only and says nothing can be saved.",
+	},
+
+	// @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	CaseTypeDecisionsWidget: {
+		// @custom-widget-ratchet exclude the engines on offer are the ones filinq reports at its own endpoint, and decisionDocuments is a map keyed by kind of decision that a declared data card cannot edit per entry
+		kind: 'widget',
+		component: CaseTypeDecisionsWidget,
+		...PANEL_WIDGET_META,
+		_note: 'CaseTypeDetail: the Decisions section. Per kind in the case type\'s decisionDocuments, the template and the engine that renders it, chosen from what filinq reports (filinq and each active integriq document vendor). Without filinq only filinq and the stored engines are offered.',
 	},
 
 	CasePublishDialog: {
@@ -768,7 +798,7 @@ const registry = {
 	},
 
 	// --- Record a consent on the case (social-domain-consent-and-safeguards 2.1). ---
-	// @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	ConsentRecordDialog: {
 		kind: 'modal',
 		component: ConsentRecordDialog,
@@ -791,6 +821,14 @@ const registry = {
 		kind: 'create-override',
 		handler: createCaseWithDuplicateCheck,
 		_note: "Named by `createOverride` on every `new-case` open-form action. It owns the persist, so it can ask OpenRegister whether a case like this one already exists BEFORE the case is written, and show the matches with a link to each. It is not the enforcement: DuplicatePolicy refuses a blocked create on the pre-persist event, so the mail intake, an import and any integration are refused the same way. A createOverride runs on the press rather than on the keystroke, which is the one part of REQ-FCF-10 this seam cannot give: disabling the library dialog's own Create button needs a `beforeConfirm` hook in @conduction/nextcloud-vue.",
+	},
+
+	// --- The served registration form's layout on the create dialog (competitor-parity-2026-09 15.4). ---
+	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	caseTypeServedLayout: {
+		kind: 'handler',
+		handler: caseTypeServedLayout,
+		_note: "Named by `layoutFrom` on every `new-case` open-form action: when the handler picks a case type, the create dialog asks buildiq's `buildiq-registration-form` leaf on it (desk audience and channel) and draws the served fields first, in the administrator's order, under their section labels; fields the form does not serve keep their manifest place after them. Without buildiq, without a form for the type or with a failed read the dialog stays as the manifest built it. The hidden presets and the channel are written on save by caseCreateWithDuplicateCheck, not here.",
 	},
 
 	// --- Send digital post, the CaseDetail header action (digital-post-consumes-integriq). ---
@@ -880,6 +918,13 @@ const registry = {
 		propsSchema: {},
 		_note: 'Opened by the inbox row action `new-case-from-message` (`type: open-modal`) with the row as `object` and the intake log entry as `objectId`: the New case dialog seeded from the message, which files the message on the case it makes.',
 	},
+	// @spec openspec/specs/case-management/spec.md
+	CaseStartingDocumentDialog: {
+		kind: 'modal',
+		component: CaseStartingDocumentDialog,
+		propsSchema: {},
+		_note: "New document on a case from a document type's starting file (documentType.startingFile, configuration in a package or an example set). Opened by the Files tab's `headerActions` entry `new-document` as `type: open-modal`; it reads the case from `caseId` or the route, lists the types the case type offers, and follows the editor link the server answers after filing the copy on the case.",
+	},
 	FileRequestDialog: {
 		kind: 'modal',
 		component: FileRequestDialog,
@@ -934,6 +979,18 @@ const registry = {
 		component: CaseOverviewSections,
 		...PANEL_WIDGET_META,
 		_note: 'The cards a case type declares in overviewSections, on the Overview tab.',
+	},
+
+	// --- The evaluation matrix of a tender (tenders-run-on-the-tender-case-type 4.2, board DqTender). ---
+	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	'tender-evaluation-matrix': {
+		// @custom-widget-ratchet exclude the board's columns are the tender's own award criteria, one per awardCriterion record with its weight, and each cell averages the handed-in evaluations of one bid; an object-list has fixed manifest columns and lists one row per evaluation record, so it can draw neither the per-bidder rows nor criterion columns that differ per tender
+		kind: 'widget',
+		// A titled card on the Overview and in the Evaluation tab, titled from the definition.
+		chrome: 'card',
+		component: TenderEvaluationMatrix,
+		...PANEL_WIDGET_META,
+		_note: 'Board DqTender Beoordelingsmatrix: per admissible bid the average score per award criterion, the average total and the rank, over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; Enter my scores opens the Score bid dialog and the matrix is read again after.',
 	},
 
 	'case-conversations-pane': {
@@ -1032,7 +1089,7 @@ const registry = {
 		_note: 'CaseDetail actions slot, headless: fills initiatorType, initiatorSourceId and initiatorDisplayName from the canonical requester uuid when the case carries the reference and no projection. Renders nothing.',
 	},
 
-	// @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+	// @spec openspec/specs/document-review/spec.md
 	'document-relevance-review': {
 		// @custom-widget-ratchet exclude document review reads five schemas together (documentReview, reviewBatch, stoppingRule, recallSample and the case type's documentReview block) through dossiq's review routes, which compute the outstanding list, the unseen required pages and the recall estimate on the server. No declarative widget joins them or computes those. Deleted the day a widget type can render a server-computed summary with child collections and actions
 		kind: 'widget',
@@ -1240,7 +1297,7 @@ const registry = {
 		_note: "The Queue's and Cases' follow row action, which replaced the star (one-follow-control). ONE entry rather than a follow and an unfollow, because `@self.watching` rides every row so the click knows which way to go. The gesture is PUT to follow and DELETE to stop on one path, and no declarative write takes two methods.",
 	},
 	// The anonymised export of the selected cases (social-domain-consent-and-safeguards 4.1).
-	// @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
+	// @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	exportAnonymisedSelection: {
 		kind: 'handler',
 		handler: exportAnonymisedSelection,

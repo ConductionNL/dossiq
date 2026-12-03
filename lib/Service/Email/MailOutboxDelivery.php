@@ -83,11 +83,22 @@ final class MailOutboxDelivery {
 		$send = new OutboxSend(account: $account, outbox: $outbox);
 		$send->accountId = $accountId;
 		if ($this->saveToOutbox(send: $send, message: $message) === false) {
-			return ['state' => OutboundState::UNAVAILABLE, 'outboxId' => null];
+			return $this->unavailable();
 		}
 
 		return $this->sendFromOutbox(send: $send);
 	}//end deliver()
+
+	/**
+	 * The answer for a message Mail could not take: unavailable, no outbox row.
+	 *
+	 * @return array{state: string, outboxId: null}
+	 *
+	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
+	 */
+	public function unavailable(): array {
+		return ['state' => OutboundState::UNAVAILABLE, 'outboxId' => null];
+	}//end unavailable()
 
 	/**
 	 * The message's recipients, as Mail's outbox takes them.

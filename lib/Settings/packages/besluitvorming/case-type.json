@@ -556,7 +556,8 @@
       "name": "Collegeadvies",
       "description": "Het voorstel-/adviesdocument",
       "isRequired": true,
-      "caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd"
+      "caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd",
+      "startingFile": "packages/besluitvorming/documents/Collegeadvies.docx"
     },
     {
       "id": "f6c2bf69-cdf5-5b19-83c1-1471f4520b75",

@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
+use OCA\Dossiq\Service\Session\CaseSessionMarks;
 use OCA\Dossiq\Service\Session\SessionFollowUps;
 use OCA\Dossiq\Service\Session\SessionMeeting;
 use OCA\Dossiq\Service\Session\SessionService;
@@ -232,7 +233,7 @@ class SessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function testAPlannedSessionIsRecordedOnTheCaseHistory(): void {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
@@ -265,6 +266,28 @@ class SessionServiceTest extends TestCase {
 		);
 		self::assertStringContainsString(needle: '2026-10-20 10:00', haystack: $recorded[0][5]);
 	}//end testAPlannedSessionIsRecordedOnTheCaseHistory()
+
+	/**
+	 * Planning a session and recording its minutes each mark the session's case, so its checklist ticks them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 */
+	public function testPlanningAndMinutesMarkTheSessionsCase(): void {
+		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
+		$marks->expects($this->once())->method('planned')->with(self::CASE_ID, $this->anything())->willReturn(true);
+		$marks->expects($this->once())->method('minutesRecorded')->with(self::CASE_ID)->willReturn(true);
+		$service = new SessionService(
+			settingsService: $this->settings,
+			timeFactory: $this->clock,
+			caseDates: $this->caseDates(zone: 'UTC', clock: $this->clock),
+			followUps: new SessionFollowUps(marks: $marks)
+		);
+
+		$id = $service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
+	}//end testPlanningAndMinutesMarkTheSessionsCase()
 
 	/**
 	 * When the decision app holds no meeting, the session is planned without one.
@@ -356,6 +379,25 @@ class SessionServiceTest extends TestCase {
 		$this->expectExceptionMessage("declares no session 'zitting'");
 		$this->service->schedule(caseId: self::CASE_ID, sessionKey: 'zitting', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']]);
 	}//end testAnUndeclaredSessionIsRefused()
+
+	/**
+	 * Recording the minutes of a planned session follows the session lifecycle:
+	 * invited first, then held, as OpenRegister's transitions allow.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	public function testMinutesOnAPlannedSessionFollowTheLifecycle(): void {
+		$id = $this->service->schedule(caseId: self::CASE_ID, sessionKey: 'hearing', scheduledDate: '2026-10-20T10:00:00+00:00', chairpersonId: self::CHAIR, invitees: [['role' => 'applicant']])['id'];
+		$this->store->judgesMoves = true;
+		$this->store->moves       = [];
+
+		$held = $this->service->addMinutes(sessionId: $id, payload: ['minutesSummary' => 'Heard']);
+
+		self::assertSame('executed', $held['status']);
+		self::assertSame(['hearingSession: planned -> uitgenodigd', 'hearingSession: uitgenodigd -> executed'], $this->store->moves);
+	}//end testMinutesOnAPlannedSessionFollowTheLifecycle()
 
 	/**
 	 * The case type's own status names are written.

@@ -1,0 +1,28 @@
+{
+  "_note": "cosign-waits-on-the-case (Ruben, 3 Dec 2026, option a): a form names its co-signer by name and e-mail, not by portal subject, so an intakeObligations entry may carry claimDigest instead of holderSubject: the sha256 of the one-time code the portal mails that person. The first portal subject that settles the entry with the matching code becomes its holderSubject (never the case's own subject), and the digest is cleared.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.75.0",
+        "properties": {
+          "intakeObligations": {
+            "items": {
+              "properties": {
+                "claimDigest": {
+                  "type": "string",
+                  "title": "Claim digest",
+                  "maxLength": 64,
+                  "description": "Lower-case hex sha256 of the one-time code the portal mailed the holder, the code upper-cased with everything but A-Z and 0-9 removed. Set when the form names the holder by e-mail; the first portal subject that settles the entry with the matching code becomes its holderSubject and the digest is cleared. Never the code itself."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

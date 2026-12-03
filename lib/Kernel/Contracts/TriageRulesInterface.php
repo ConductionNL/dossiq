@@ -47,7 +47,7 @@ interface TriageRulesInterface {
 	 *
 	 * @throws RefusedException When the rules, the reviews or a document's facts cannot be read or written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function apply(string $caseId): array;
 
@@ -61,7 +61,7 @@ interface TriageRulesInterface {
 	 *
 	 * @throws RefusedException When the rule is not the case's, or cannot be deleted.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function delete(string $caseId, string $ruleId): void;
 
@@ -72,7 +72,7 @@ interface TriageRulesInterface {
 	 *
 	 * @return list<array<string, mixed>> The rules with `decided` and `overturned`.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function forCase(string $caseId): array;
 
@@ -87,7 +87,7 @@ interface TriageRulesInterface {
 	 *
 	 * @throws RefusedException When the rule is incomplete, its name is taken, the rule is not the case's, or nothing can be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function save(string $caseId, array $input, ?string $ruleId = null): array;
 }//end interface

@@ -110,9 +110,19 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('portalSubject', $collection['scopeField']);
 		$this->assertSame('Wat wij nog van u nodig hebben', $collection['label']);
 		$this->assertSame(
-			['case', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt'],
+			['case', 'caseTitle', 'caseIdentifier', 'summary', 'missingItems', 'hersteltermijn', 'state', 'requestedAt', 'kind', 'actionLabel', 'amountDue'],
 			$collection['fields']
 		);
+		// A task reads the same on every page that lists it, a theme page included.
+		$this->assertSame(expected: ['summary'], actual: $collection['titleFields']);
+		$this->assertSame(expected: ['caseTitle'], actual: $collection['subtitleFields']);
+		// The answering button's label comes from the request itself, and the
+		// field it reads is a property of the schema.
+		$this->assertArrayHasKey('actionLabel', $this->schemas['aanvullingsverzoek']['properties']);
+		$this->assertArrayHasKey(key: 'caseIdentifier', array: $this->schemas['aanvullingsverzoek']['properties']);
+		$this->assertArrayHasKey(key: 'amountDue', array: $this->schemas['aanvullingsverzoek']['properties']);
+		// The banner on the case page names the day the request asks the answer by.
+		$this->assertSame(expected: 'hersteltermijn', actual: $collection['dueField']);
 		// Written for a colleague, so never handed to the applicant.
 		foreach (['rationale', 'party', 'recipient', 'requestedBy', 'pauseReason', 'deadlineInstance', 'pauseDays'] as $internal) {
 			$this->assertNotContains($internal, $collection['fields'], $internal);
@@ -281,8 +291,9 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$this->assertNotNull($case, 'the case page must be declared');
-		$tasks = $case['blocks'][0];
+		$tasks = $case['blocks'][2];
 		$this->assertSame('tasks', $tasks['type']);
+		$this->assertSame(expected: 'Uw taken bij deze zaak', actual: $tasks['label']);
 		$this->assertSame('vragenAanU', $tasks['collection']);
 		$this->assertSame('case', $tasks['recordField'], 'the open record is matched on the request\'s case');
 	}//end testTheCasePageAsksOnlyAboutTheCaseOnScreen()
@@ -710,8 +721,13 @@ class PortalContributionProviderTest extends TestCase {
 		// `vragenAanU` is what the organisation still needs from the resident
 		// (site-resident-portal-design D1), between their cases and their
 		// messages.
-		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031), last.
-		$this->assertSame(expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases'], actual: $ids);
+		// `sharedCases` is the cases a co-applicant shares (REQ-PORTAL-031),
+		// then the cases and requests of the theme page Parkeren
+		// (portal-parking-theme-collections).
+		$this->assertSame(
+			expected: ['mijnZaken', 'vragenAanU', 'berichten', 'verzoeken', 'mijnVergunningen', 'sharedCases', 'parkerenZaken', 'parkerenTaken'],
+			actual: $ids
+		);
 
 		// Three creates and the one update a resident makes on their own
 		// case (dossiq#3152). The two creates that name a case were deferred until Portaliq
@@ -809,11 +825,11 @@ class PortalContributionProviderTest extends TestCase {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
 		$this->assertSame(
-			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'],
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
 			actual: array_column($contribution['pages'], 'id')
 		);
 		$this->assertSame(
-			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)'],
+			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)', 'Uw vergunning'],
 			actual: array_column($contribution['pages'], 'label')
 		);
 		foreach ($contribution['pages'] as $page) {
@@ -857,9 +873,11 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('Wat u nog moet doen', $pages[0]['blocks'][1]['label']);
 		// What the resident can arrange comes next: a tile to the page of the
 		// one start point, not its form (resident-start-points-have-a-page).
+		$tile = $pages[0]['blocks'][2];
+		unset($tile['iconPath']);
 		$this->assertSame(
-			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)'],
-			$pages[0]['blocks'][2]
+			['type' => 'cta', 'page' => 'startWooVerzoekAlgemeen', 'label' => 'Informatie opvragen (Woo-verzoek)', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'],
+			$tile
 		);
 		$this->assertSame(
 			['Lopende zaken', 'Nieuwe berichten'],
@@ -869,7 +887,12 @@ class PortalContributionProviderTest extends TestCase {
 		// Bezwaar and klacht act on one case: they left the overview for the
 		// case page (case-actions-on-the-case-page). The only cta left there
 		// opens a page, never an action.
-		$this->assertCount(5, $pages[0]['blocks']);
+		// "Recent" closes the overview: the changes to her cases (portaliq#3325).
+		$this->assertSame(
+			['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'],
+			$pages[0]['blocks'][5]
+		);
+		$this->assertCount(6, $pages[0]['blocks']);
 		foreach ($pages[0]['blocks'] as $block) {
 			if ($block['type'] === 'cta') {
 				$this->assertArrayNotHasKey('action', $block);
@@ -883,6 +906,30 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['type' => 'action', 'action' => 'replyToMessage'], $pages[2]['blocks'][0]);
 		$this->assertSame(['type' => 'action', 'action' => 'createKlacht'], $pages[3]['blocks'][0]);
 	}//end testACaseStillOpensOnItsPage()
+
+
+	/**
+	 * One permit opens on a page of its own, so its title on the theme page
+	 * is a link (board ThemeOverview): a record page on the permits with
+	 * their facts, out of the menu.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testAPermitOpensOnItsOwnPage(): void {
+		$pages = array_column($this->provider->getContribution(['audience' => 'citizen'])['pages'], null, 'id');
+
+		$this->assertArrayHasKey(key: 'mijnVergunning', array: $pages);
+		$page = $pages['mijnVergunning'];
+		$this->assertSame(expected: ['collection' => 'mijnVergunningen', 'titleFields' => ['title'], 'heading' => 'record'], actual: $page['record']);
+		$this->assertFalse(condition: $page['menu']);
+		$this->assertSame(expected: ['detail'], actual: array_column($page['blocks'], 'type'));
+		$this->assertSame(
+			expected: ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom', 'validUntil'],
+			actual: $this->citizenCollection(id: 'mijnVergunningen')['detail']['fields']
+		);
+	}//end testAPermitOpensOnItsOwnPage()
 
 
 	/**
@@ -1271,6 +1318,47 @@ class PortalContributionProviderTest extends TestCase {
 	}
 
 	/**
+	 * The citizen inbox names which fields hold the sender and the case number,
+	 * and the case a message is about, so portaliq's message page draws the
+	 * sender line and the case card (portaliq a-resident-opens-one-message T11).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-message-names-its-sender-its-case-number-and-its-case-req-portal-035
+	 */
+	public function testTheInboxNamesItsSenderCaseNumberAndCase(): void {
+		$collections = array_column($this->provider->getContribution(['audience' => 'citizen'])['collections'], null, 'id');
+		$berichten = $collections['berichten'];
+
+		$this->assertSame(expected: 'senderName', actual: $berichten['senderRoleField']);
+		$this->assertSame(expected: 'caseReference', actual: $berichten['aboutField']);
+		$this->assertSame(expected: 'caseId', actual: $berichten['recordField']);
+		$this->assertSame(expected: 'mijnZaken', actual: $berichten['recordCollection']);
+		$this->assertArrayHasKey(key: $berichten['recordCollection'], array: $collections);
+		foreach (['senderRoleField', 'aboutField', 'recordField'] as $key) {
+			$this->assertContains(needle: $berichten[$key], haystack: $berichten['fields'], message: "{$key} is projected");
+		}
+	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
+
+	/**
+	 * The citizen contribution offers the report case types the catalogue names, as portaliq's report block picks them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-a-report-without-an-account-is-a-case-type/tasks.md
+	 */
+	public function testTheCitizenContributionOffersTheReportCaseTypes(): void {
+		$offered = [['id' => 'ct-melding', 'label' => 'Melding van een vermoeden van een misstand', 'register' => 'dossiq', 'schema' => 'caseType']];
+		$caseTypes = $this->createMock(IntakeCaseTypes::class);
+		$caseTypes->method('reportable')->willReturn($offered);
+		$provider = new PortalContributionProvider(caseTypes: $caseTypes);
+
+		$this->assertSame(expected: $offered, actual: $provider->getContribution(['audience' => 'citizen'])['reportCaseTypes']);
+		$this->assertSame(expected: $offered, actual: $provider->getContribution(['audience' => 'business'])['reportCaseTypes']);
+		$this->assertArrayNotHasKey(key: 'reportCaseTypes', array: $provider->getContribution(['audience' => 'supplier']));
+	}//end testTheCitizenContributionOffersTheReportCaseTypes()
+
+	/**
 	 * Every inbox names its fields, each name is a property of its schema, and
 	 * a projected collection projects it: portaliq projects before it maps, so
 	 * a name left out of `fields` would arrive empty.
@@ -1514,7 +1602,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	public function testReceiveWooRequestHasOpencatalogisSignature(): void {
 		$method = new \ReflectionMethod(PortalContributionProvider::class, 'receiveWooRequest');

@@ -440,13 +440,22 @@ class SessionService implements SessionServiceInterface {
 			consent: $this->field(primary: $payload, fallback: $session->current, key: 'recordingConsent')
 		);
 
+		// The session lifecycle only holds a session that was invited: a planned one is invited first.
+		$invited = $session->definition->statusBeforeHeld(session: $session->current);
+		if ($invited !== null) {
+			$session->current = $this->patch(session: $session, changes: ['status' => $invited]);
+		}
+
 		$changes = [
 			'minutesSummary'  => $this->nullIfEmpty(value: $summary),
 			'minutesDocument' => $this->nullIfEmpty(value: $document),
 			'status'          => $session->definition->status(step: 'executed'),
 		];
 
-		return $this->patch(session: $session, changes: $this->withRecordingFields(changes: $changes, payload: $payload));
+		$updated = $this->patch(session: $session, changes: $this->withRecordingFields(changes: $changes, payload: $payload));
+		$this->followUps?->recordMinutes(session: $updated);
+
+		return $updated;
 	}//end addMinutes()
 
 	/**
@@ -479,13 +488,7 @@ class SessionService implements SessionServiceInterface {
 	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	private function withRecordingFields(array $changes, array $payload): array {
-		foreach (['audioRecording', 'recordingConsent'] as $key) {
-			if (array_key_exists($key, $payload) === true) {
-				$changes[$key] = $payload[$key];
-			}
-		}
-
-		return $changes;
+		return array_merge($changes, array_intersect_key($payload, array_flip(['audioRecording', 'recordingConsent'])));
 	}//end withRecordingFields()
 
 	/**

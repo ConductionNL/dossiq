@@ -9,6 +9,7 @@ A handler SHALL be able to take a person or company over from its national regis
 Rows: `5.11` (dossiq matrix).
 
 #### Scenario: A registry reports a new address
+@e2e exclude needs a live BRP or KvK registry to push a change; covered by tests/Unit/Service/Registry/RequesterRegistrySubscriptionTest.php and tests/Unit/Listener/RequesterRegistrySubscriptionListenerTest.php
 - **GIVEN** a contact taken over from the person registry
 - **WHEN** the registry reports that the person moved
 - **THEN** the contact carries the new address without a handler typing it
@@ -20,6 +21,7 @@ When a person or company registry is connected, a handler's lookup SHALL ask tha
 Rows: `12.6` (dossiq matrix).
 
 #### Scenario: No registry connected
+@e2e exclude not built: task 1.11 waits on integriq's live registry lookups
 - **GIVEN** an instance with no company registry connected
 - **WHEN** a handler looks up a KvK number
 - **THEN** the answer says no registry is connected

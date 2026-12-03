@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+ * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use Throwable;
  * the case's reviewer access in the same request, so the assignee the case
  * type grants it to can read and update it.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+ * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
  */
 class StoppingRules implements StoppingRulesInterface {
 
@@ -81,7 +81,7 @@ class StoppingRules implements StoppingRulesInterface {
 	 *
 	 * @return array<string, mixed>|null The rule.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
 	public function forCase(string $caseId): ?array {
 		$schema = $this->settingsService->getConfigValue(self::SCHEMA_KEY);
@@ -111,7 +111,7 @@ class StoppingRules implements StoppingRulesInterface {
 	 *
 	 * @return bool True once review started.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
 	public function reviewStarted(string $caseId): bool {
 		foreach ($this->reviews->forCase(caseId: $caseId) as $review) {
@@ -135,7 +135,7 @@ class StoppingRules implements StoppingRulesInterface {
 	 *
 	 * @throws RefusedException When out of range, after review started, or when it cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
 	public function declare(string $caseId, float $targetRecall, float $confidence, string $userId): array {
 		$this->requireInRange(targetRecall: $targetRecall, confidence: $confidence);

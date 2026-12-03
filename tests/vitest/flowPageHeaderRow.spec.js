@@ -8,7 +8,7 @@
  * and state pills, Check, More and Save, and the toolbar buttons staying as
  * they were on the case type page that embeds the same tab without it.
  *
- * @spec openspec/changes/flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
+ * @spec openspec/changes/archive/2026-12-03-flow-page-list-beside-canvas/specs/visual-workflow-editor/spec.md#requirement-a-case-types-flow-reads-as-a-list-beside-the-canvas
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -99,7 +99,11 @@ describe('the flow page header row', () => {
 		const w = await mountTab({ boardHeader: true })
 		expect(objectStore.fetchObject).toHaveBeenCalledWith('caseType', 'ct-1')
 		expect(w.find('[data-testid="workflow-flow-title"]').text()).toBe('Environmental permit regular')
-		expect(badge(w, 'version')).toBe('Version 2')
+		// Board DqCaseTypeFlow: the version sits in the line under the title, beside the way back.
+		const crumbs = w.find('[data-testid="workflow-flow-crumbs"]').text()
+		expect(crumbs).toContain('Case types')
+		expect(crumbs).toContain('Environmental permit regular')
+		expect(w.find('[data-testid="workflow-flow-version"]').text()).toContain('version 2 (draft)')
 		expect(badge(w, 'state')).toBe('Draft')
 		expect(w.find('[data-testid="workflow-flow-save"]').attributes('disabled')).toBeDefined()
 		expect(w.find('.workflow-tab__actions').exists()).toBe(false)

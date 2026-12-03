@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\EmailTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Service\Email\CaseMailDraft;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -60,6 +61,7 @@ class EmailTemplateController extends Controller {
 	 * @param IUserSession $userSession Current user session.
 	 * @param IGroupManager $groupManager Group manager (admin check on config writes).
 	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseMailDraft $caseMailDraft Hands a rendered draft to Nextcloud Mail.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
@@ -70,6 +72,7 @@ class EmailTemplateController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseMailDraft $caseMailDraft,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -194,18 +197,26 @@ class EmailTemplateController extends Controller {
 	}//end updateData()
 
 	/**
-	 * Render a draft from a template against a case.
+	 * Render a draft from a template against a case and put it in the handler's Nextcloud Mail.
 	 *
-	 * @param string $caseId Case UUID.
-	 * @param string $templateId Template id.
+	 * The answer carries `draftUrl` (the Drafts folder the draft landed in)
+	 * once the draft exists; with unresolved template fields it carries their
+	 * names and no draft is made. `attachments` are file ids of the case's own
+	 * documents; one from elsewhere is refused (409). Without Nextcloud Mail
+	 * the answer is 404, which the E-mail tab shows as Mail not available.
+	 *
+	 * @param string                 $caseId      Case UUID.
+	 * @param string                 $templateId  Template id, or `blank` for an empty draft.
+	 * @param array<int, int|string> $attachments The case documents the draft carries.
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
 	 */
-	public function prefillDraft(string $caseId, string $templateId): JSONResponse {
+	public function prefillDraft(string $caseId, string $templateId, array $attachments = []): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
@@ -219,9 +230,16 @@ class EmailTemplateController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->templateService->prefillDraft(caseId: $caseId, templateId: $templateId));
+			$draft = $this->templateService->prefillDraft(caseId: $caseId, templateId: $templateId);
+
+			return new JSONResponse($this->caseMailDraft->open(userId: $user->getUID(), draft: $draft, fileIds: $attachments));
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
+			$status = Http::STATUS_CONFLICT;
+			if ($e->getCode() === CaseMailDraft::MAIL_UNAVAILABLE) {
+				$status = Http::STATUS_NOT_FOUND;
+			}
+
+			return new JSONResponse(['message' => $e->getMessage()], $status);
 		}
 	}//end prefillDraft()
 

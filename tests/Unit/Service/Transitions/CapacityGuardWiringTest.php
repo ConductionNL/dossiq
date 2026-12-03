@@ -202,7 +202,7 @@ class CapacityGuardWiringTest extends TestCase {
 			. 'whole selection instead of the cases past the limit'
 		);
 		$this->assertStringContainsString(
-			'BulkActionResult::refused(rule: $this->firstGuardMessage(',
+			'$this->outcome()->refused(rule: $this->firstGuardMessage(',
 			$source,
 			'a refused case must carry the guard sentence, or the report says nothing about why'
 		);

@@ -14,16 +14,18 @@
  * (AssessmentDecisionDialog) header actions. `document-review.spec.ts` holds the
  * API-level scenarios; this spec is the page.
  *
- * WHAT IS NOT BUILT, AND HOW THE JOURNEY GETS PAST IT. dossiq has no paged
- * document viewer (woo-review-triage task 5.1, Q-dossiq-L8-1: Nextcloud's Viewer
- * exposes no page events and no pdf.js is installed). The viewer is what
- * reports pages seen and what a reviewer marks a single document from. So:
+ * WHAT THE JOURNEY DOES THROUGH THE API. The paged viewer (PagedDocumentViewer,
+ * pdf.js) reports pages seen and the review document dialog marks one
+ * document; the long journey keeps both acts on their routes, so it does not
+ * need a real file on every document:
  *
- *  - "open a document page by page" is the pages-seen route the viewer will
- *    call (src/services/pagesSeenReporter.js posts the same body), and the
- *    viewer itself is a `test.fixme` below;
- *  - "overturn one marking" is the relevance route the viewer will call, and
- *    marking from the page is a `test.fixme` below.
+ *  - "open a document page by page" is the pages-seen route in the journey
+ *    (src/services/pagesSeenReporter.js posts the same body); the viewer
+ *    itself (DocumentAssessDialog's Read, PagedDocumentViewer) has a test of
+ *    its own below;
+ *  - "overturn one marking" is the relevance route in the journey; marking
+ *    from the page (a rule's documents, ReviewDocumentDialog) has a test of
+ *    its own below.
  *
  * The rules, the batches, the verdicts and the decision all go through the page.
  *
@@ -39,7 +41,7 @@
  *
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  *
- * @spec openspec/changes/woo-review-triage/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-03-woo-review-triage/tasks.md#task-7.1
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -123,6 +125,60 @@ function writeHeaders(token: string): Record<string, string> {
  */
 function textInput(scope: Locator, testId: string): Locator {
 	return scope.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`).first()
+}
+
+/**
+ * A PDF of blank pages, numbered in its text, small enough to build here.
+ *
+ * @param pages How many pages.
+ * @return The file.
+ */
+function blankPdf(pages: number): Buffer {
+	const objects: string[] = ['<< /Type /Catalog /Pages 2 0 R >>']
+	const kids = Array.from({ length: pages }, (_, i) => `${3 + 2 * i} 0 R`).join(' ')
+	objects.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages} >>`)
+	for (let i = 0; i < pages; i++) {
+		const text = `BT /F1 48 Tf 200 400 Td (Page ${i + 1}) Tj ET`
+		objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${4 + 2 * i} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`)
+		objects.push(`<< /Length ${text.length} >>\nstream\n${text}\nendstream`)
+	}
+	let body = '%PDF-1.4\n'
+	const offsets: number[] = []
+	objects.forEach((object, i) => {
+		offsets.push(body.length)
+		body += `${i + 1} 0 obj\n${object}\nendobj\n`
+	})
+	const xref = body.length
+	body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+	body += offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')
+	body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+	return Buffer.from(body, 'latin1')
+}
+
+/**
+ * Put a PDF on a document as its file, under the file name the document carries.
+ *
+ * @param api   The request context.
+ * @param token The CSRF request token.
+ * @param ref   The document (informatieobject).
+ * @param pages How many pages the PDF has.
+ */
+async function putPdfOnDocument(api: APIRequestContext, token: string, ref: string, pages: number): Promise<void> {
+	const headers = { requesttoken: token, 'OCS-APIRequest': 'true' }
+	const document = await showObject(api, 'informatieobject', ref)
+	const name = String(document.fileName)
+	await api.patch(`${OBJECTS}/informatieobject/${ref}`, {
+		headers: writeHeaders(token),
+		data: { format: 'application/pdf' },
+	})
+	// The folder exists once something asks for the object's files.
+	const folder = await api.get(`${OBJECTS}/informatieobject/${ref}/files`, { headers })
+	expect(folder.ok(), `the document's folder -> ${folder.status()}`).toBeTruthy()
+	const upload = await api.post(`${OBJECTS}/informatieobject/${ref}/folder/upload`, {
+		headers,
+		multipart: { path: '', 'files[]': { name, mimeType: 'application/pdf', buffer: blankPdf(pages) } },
+	})
+	expect(upload.ok(), `the PDF upload -> ${upload.status()}`).toBeTruthy()
 }
 
 /**
@@ -276,13 +332,13 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		await Promise.all([api?.dispose(), provisioning?.dispose()])
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md#scenario-a-woo-verzoek-reviews-its-documents-through-the-generic-capability
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-rule-sets-aside-newsletters
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-out-of-scope-needs-no-verdict-and-both-counts-are-reported
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-two-batches-for-two-reviewers
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-document-cannot-be-in-two-open-batches
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-verdict-set-without-opening-is-refused
+	// @e2e openspec/specs/woo-review-triage/spec.md#scenario-a-woo-verzoek-reviews-its-documents-through-the-generic-capability
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-rule-sets-aside-newsletters
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
+	// @e2e openspec/specs/document-review/spec.md#scenario-out-of-scope-needs-no-verdict-and-both-counts-are-reported
+	// @e2e openspec/specs/document-review/spec.md#scenario-two-batches-for-two-reviewers
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-document-cannot-be-in-two-open-batches
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-verdict-set-without-opening-is-refused
 	test('apply rules, overturn one, two batches, pages seen, refused, finish and decide', async ({ page, request }) => {
 		test.setTimeout(journeyBudget(8))
 		const senders = [
@@ -406,7 +462,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 
 		await openReview(page, caseId)
 		await expect(page.getByTestId('document-review-unseen')).toContainText('every required page is seen')
-		await expect(page.getByTestId('document-review-open-document').filter({ hasText: overturned })).toContainText('Pages still to see: 3')
+		await expect(page.locator(`[data-testid="document-review-open-document"][data-document="${overturned}"]`)).toContainText('Pages still to see: 3')
 
 		// A verdict without page 3 is refused, through OpenRegister's API as well as through the dialog.
 		const direct = await request.post(`${OBJECTS}/wooDocumentAssessment`, {
@@ -458,7 +514,7 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		expect((await showObject(request, 'case', caseId)).wooPublicationStatus).toBe('ready')
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-the-closing-step-waits-for-the-last-page
+	// @e2e openspec/specs/document-review/spec.md#scenario-the-closing-step-waits-for-the-last-page
 	test('every document has its verdict but one page is unseen: the decision is refused, naming it', async ({ page }) => {
 		test.setTimeout(journeyBudget(2))
 		const { caseId, documents } = await wooCaseWithMail('Laatste-pagina', [`a.jansen@${MUNICIPAL_DOMAIN}`], 'in-scope')
@@ -499,37 +555,65 @@ test.describe('Triage, batches, pages seen and the decision, on the Woo case pag
 		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(PAGE_LOAD)
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-the-viewer-reports-each-displayed-page-once
-	test.fixme('a reviewer pages through a document twice in the review viewer and each page is reported once', async ({ page }) => {
-		// woo-review-triage task 5.1: dossiq has no paged document viewer to report pages from (Q-dossiq-L8-1).
+	// @e2e openspec/specs/document-review/spec.md#scenario-the-viewer-reports-each-displayed-page-once
+	test('a reviewer pages through a document twice in the review viewer and each page is reported once', async ({ page }) => {
+		test.setTimeout(journeyBudget(3))
 		const { caseId, documents } = await wooCaseWithMail('Bladeren', [`a.jansen@${MUNICIPAL_DOMAIN}`], 'in-scope')
+		const ref = documents[0]
+		await putPdfOnDocument(api, token, ref, 3)
+
 		const reported: number[] = []
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && req.url().endsWith(`/review/documents/${documents[0]}/pages-seen`)) {
+			if (req.method() === 'POST' && req.url().endsWith(`/review/documents/${ref}/pages-seen`)) {
 				reported.push(...((req.postDataJSON()?.pages ?? []) as number[]))
 			}
 		})
-		await openReview(page, caseId)
-		await page.getByTestId('document-review-open-document').filter({ hasText: documents[0] }).click()
-		const viewer = page.getByRole('dialog')
+		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+		await clickHeaderAction(page, 'cn-action-document-assess')
+		const assess = page.getByTestId('document-assess-dialog')
+		await assess.getByTestId(`document-assess-read-${ref}`).click()
+		const viewer = assess.getByTestId('paged-document')
+		await expect(viewer.getByTestId('paged-document-page-3')).toBeAttached(PAGE_LOAD)
+		// The first page is in view as the document opens; the last is not until the reviewer scrolls to it.
+		await expect(viewer.getByTestId('paged-document-page-1').getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
+		await expect(viewer.getByTestId('paged-document-page-3').getByTestId('paged-document-seen')).toHaveCount(0)
+
 		for (let pass = 0; pass < 2; pass++) {
-			for (let n = 0; n < 3; n++) {
-				await viewer.getByRole('button', { name: 'Next page' }).click()
+			for (const n of [1, 2, 3]) {
+				await viewer.getByTestId(`paged-document-page-${n}`).scrollIntoViewIfNeeded()
+				await expect(viewer.getByTestId(`paged-document-page-${n}`).getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
 			}
 		}
+		await expect(viewer.getByTestId('paged-document-progress')).toHaveText('Seen 3 of 3 pages')
 		await expect.poll(() => [...reported].sort()).toEqual([1, 2, 3])
+		// Nothing of this document is left to see, so its verdict is no longer held back.
+		expect(await reportPagesSeen(api, token, caseId, ref, [1])).toEqual([])
 	})
 
-	// @e2e openspec/changes/woo-review-triage/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
-	test.fixme('a reviewer marks a rule\'s document in scope from the page', async ({ page }) => {
-		// woo-review-triage task 5.1: marking one document is the review viewer's, and dossiq has no paged viewer yet.
-		const { caseId, titles } = await wooCaseWithMail('Omgedraaid', [`redactie@${NEWSLETTER_DOMAIN}`])
+	// @e2e openspec/specs/document-review/spec.md#scenario-a-reviewer-overturns-a-rule
+	test('a reviewer marks a rule\'s document in scope from the page', async ({ page }) => {
+		test.setTimeout(journeyBudget(3))
+		const { caseId, documents, titles } = await wooCaseWithMail('Omgedraaid', [`redactie@${NEWSLETTER_DOMAIN}`])
+		await putPdfOnDocument(api, token, documents[0], 1)
 		await openReview(page, caseId)
 		await addRule(page, caseId, { name: NEWSLETTER_RULE, effect: 'out', senderDomain: NEWSLETTER_DOMAIN })
 		await page.getByTestId('document-review-apply-rules').click()
-		// Set aside, so not under "What is still open": the reviewer opens it by its title.
-		await page.getByText(titles[0], { exact: true }).first().click()
-		await page.getByRole('button', { name: 'Relevant' }).click()
-		await expect(page.getByTestId('document-review-rule-row')).toContainText('1 overturned by a reviewer', PAGE_LOAD)
+		await expect(page.getByTestId('document-review-applied')).toBeVisible(PAGE_LOAD)
+
+		// Set aside, so not under "What is still open": the reviewer finds it under the rule, by its title.
+		const row = page.getByTestId('document-review-rule-row').filter({ hasText: NEWSLETTER_RULE })
+		await row.getByRole('button', { name: `Actions for rule ${NEWSLETTER_RULE}` }).click()
+		await page.getByRole('menuitem', { name: 'Show its documents' }).click()
+		await row.getByTestId(`document-review-rule-document-${documents[0]}`).filter({ hasText: titles[0] }).click()
+
+		const dialog = page.getByTestId('review-document-dialog')
+		await expect(dialog.getByTestId('review-document-rule')).toContainText(NEWSLETTER_RULE, PAGE_LOAD)
+		await expect(dialog.getByTestId('paged-document-page-1').getByTestId('paged-document-seen')).toBeVisible(PAGE_LOAD)
+		await dialog.getByTestId('review-document-in').click()
+		await expect(dialog).toBeHidden(PAGE_LOAD)
+
+		await expect(page.getByTestId('document-review-rule-row').filter({ hasText: NEWSLETTER_RULE })).toContainText('1 overturned by a reviewer', PAGE_LOAD)
+		const reviews = await (await api.get(`${OBJECTS}/documentReview?case=${caseId}&documentRef=${documents[0]}`, { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })).json()
+		expect(reviews.results?.[0]).toMatchObject({ relevance: 'in-scope', relevanceSource: 'reviewer', overturnedRule: NEWSLETTER_RULE })
 	})
 })

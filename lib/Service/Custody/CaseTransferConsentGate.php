@@ -354,7 +354,7 @@ class CaseTransferConsentGate {
 	 *     crossesOrganisation: bool
 	 * } The verdict, worded for a share.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
 	public function assessSharing(string $caseId, string $party): array {
 		try {
@@ -425,7 +425,7 @@ class CaseTransferConsentGate {
 	 *
 	 * @throws RuntimeException When the case or its case type cannot be read.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/tasks.md
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/tasks.md
 	 */
 	private function caseTypeFlag(string $caseId, string $flag): bool {
 		if ($caseId === '') {

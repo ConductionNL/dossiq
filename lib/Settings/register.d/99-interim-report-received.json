@@ -1,0 +1,45 @@
+{
+  "_note": "grant-cases-from-application-to-settlement 3.3 a (board DqGrant, Verantwoording en vaststelling: 'Tussenrapportage ... Ontvangen 15 jul'). An interim report reaches submitted through a plain object update, so no step recorded the day it came in. receivedAt is a materialised calculation that keeps its own stored value and is set to the day of the save that first finds the report submitted or later; the grant-accountability endpoint and the subsidie case type's Tussenrapportage row read it. interimReport 1.1.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "interimReport": {
+        "version": "1.1.0",
+        "properties": {
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "title": "Received",
+            "description": "The day the report came in: set by the first save that finds it submitted (or further), and kept after that.",
+            "facetable": false
+          }
+        },
+        "configuration": {
+          "x-openregister-calculations": {
+            "receivedAt": {
+              "type": "string",
+              "materialise": true,
+              "description": "Keeps the stored day; until there is one, the moment of the save that finds the report submitted, in assessment, approved, partly approved or rejected. Empty while the report is expected.",
+              "expression": {
+                "coalesce": [
+                  { "prop": "receivedAt" },
+                  {
+                    "if": [
+                      { "ne": [{ "coalesce": [{ "prop": "status" }, "expected"] }, "expected"] },
+                      { "now": [] },
+                      null
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

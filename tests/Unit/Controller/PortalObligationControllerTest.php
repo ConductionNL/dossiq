@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The portal's settle endpoint: verify, audience, then the obligation.
  *
- * @spec openspec/changes/obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
+ * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-the-holder-settles-an-intake-obligation-from-the-portal
  */
 class PortalObligationControllerTest extends TestCase {
 	/** @var IntakeObligations&MockObject The service double. */
@@ -74,6 +74,36 @@ class PortalObligationControllerTest extends TestCase {
 		self::assertSame(200, $response->getStatus());
 		self::assertSame('signed', $response->getData()['state']);
 	}//end testTheAssertedSubjectSettles()
+
+	/**
+	 * The code in the body reaches the settlement; open reads with the same holder.
+	 *
+	 * @return void
+	 */
+	public function testTheMailedCodeIsPassedOnAndOpenReads(): void {
+		$controller = $this->controller(PortalAssertionVerifierTest::mint(), ['case' => 'case-1', 'kind' => 'cosign', 'answer' => 'sign', 'code' => '7RQ-K3M']);
+		$this->obligations->expects(self::once())->method('settle')
+			->with('case-1', 'cosign', 'sign', self::callback(static fn (array $holder): bool => $holder['code'] === '7RQ-K3M' && $holder['subject'] === 'subject-ref-anna'))
+			->willReturn(['status' => 200, 'body' => ['state' => 'signed']]);
+		$this->obligations->expects(self::once())->method('open')
+			->with('case-1', 'cosign', self::callback(static fn (array $holder): bool => $holder['code'] === '7RQ-K3M'))
+			->willReturn(['status' => 200, 'body' => ['state' => 'awaiting']]);
+
+		self::assertSame(200, $controller->settle()->getStatus());
+		self::assertSame('awaiting', $controller->open()->getData()['state']);
+	}//end testTheMailedCodeIsPassedOnAndOpenReads()
+
+	/**
+	 * Without a valid assertion nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testOpenWithoutAValidAssertionIs401(): void {
+		$controller = $this->controller('not-a-token', ['case' => 'case-1', 'kind' => 'cosign', 'code' => '7RQ-K3M']);
+		$this->obligations->expects(self::never())->method('open');
+
+		self::assertSame(401, $controller->open()->getStatus());
+	}//end testOpenWithoutAValidAssertionIs401()
 
 	/**
 	 * Without a valid assertion nothing is settled.
