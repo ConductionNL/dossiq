@@ -129,6 +129,8 @@ class TenantBillingOverviewTest extends TestCase {
 		$month = $this->overview()['month'];
 
 		$this->assertSame('oktober', $month['name']);
+		// Board DqTenant names the tile after its month: "Oktober".
+		$this->assertSame('Oktober', $month['label']);
 		$this->assertEqualsWithDelta(450.0, $month['amount'], 0.001);
 		$this->assertMatchesRegularExpression('/^1 case € 1,20 · refund -€ 1,20 · monthly fee € 450,00$/u', str_replace(["\u{a0}", "\u{2212}"], [' ', '-'], $month['lines']));
 	}//end testThisMonthNamesItsLinesInTheBoardsOrder()
