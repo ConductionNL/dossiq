@@ -36,8 +36,38 @@ v-if="section.rows.length > 0"
 					<dd>{{ row.value }}</dd>
 				</div>
 			</dl>
+			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
+				<h4 v-if="section.table.title" :id="`case-section-${section.id}-table`">
+					{{ section.table.title }}
+				</h4>
+				<p v-if="section.table.state === 'error'" class="case-overview-sections__note">
+					{{ t('dossiq', 'This list could not be read.') }}
+				</p>
+				<p v-else-if="section.table.state === 'ready' && section.table.rows.length === 0" class="case-overview-sections__note">
+					{{ section.table.empty }}
+				</p>
+				<table v-else-if="section.table.rows.length > 0" :aria-labelledby="section.table.title ? `case-section-${section.id}-table` : null">
+					<thead>
+						<tr>
+							<th v-for="(column, index) in section.table.columns" :key="index" scope="col">
+								{{ column }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+							<td v-for="(cell, index) in row" :key="index">
+								{{ cell }}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<p v-if="section.note" class="case-overview-sections__note">
 				{{ section.note }}
+			</p>
+			<p v-for="(paragraph, index) in section.notes" :key="`note-${index}`" class="case-overview-sections__note">
+				{{ paragraph }}
 			</p>
 		</section>
 	</div>
@@ -343,6 +373,33 @@ export default {
 </script>
 
 <style scoped>
+/* DqGrant Bewijsstukken: a small data table inside the card, header muted. */
+.case-overview-sections .case-overview-sections__table h4 {
+	margin: 4px 0 8px;
+	color: var(--color-main-text) !important;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.case-overview-sections .case-overview-sections__table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.case-overview-sections .case-overview-sections__table th,
+.case-overview-sections .case-overview-sections__table td {
+	padding: 8px 12px 8px 0;
+	border-bottom: 1px solid var(--color-border);
+	text-align: start;
+	vertical-align: top;
+}
+
+.case-overview-sections .case-overview-sections__table th {
+	color: var(--color-text-maxcontrast);
+	font-weight: 400;
+}
+
 /* DqComplaints: label and value side by side in one grid, two pairs a line when
    the section declares two columns. Each selector starts at the widget's root
    class, so it outweighs Nextcloud's bare dt and dd rules (130px wide,

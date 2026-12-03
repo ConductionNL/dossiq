@@ -85,7 +85,7 @@ export function rowSourcesOf(declared) {
 		return []
 	}
 
-	return [...new Set(declared.flatMap((section) => (section?.rows || []).map(sourceOf)).filter(Boolean))]
+	return [...new Set(declared.flatMap((section) => [...(section?.rows || []).map(sourceOf), sourceOf(section?.table)]).filter(Boolean))]
 }
 
 /**
@@ -168,12 +168,27 @@ function sourcedValue(row, caseObject, answer) {
 	if (!answer || typeof answer !== 'object') {
 		return '—'
 	}
-	const context = { ...answer, '@case': caseObject }
-	const templates = row.template === undefined ? [] : [].concat(row.template)
-	for (const template of templates) {
+
+	return templatedText(row.template, { ...answer, '@case': caseObject }, row.maps) || '—'
+}
+
+/**
+ * The first of a template list whose placeholders all have a value, filled.
+ *
+ * @param {string|object|Array<string|object>|undefined} template A label, or a list tried in turn.
+ * @param {object} context What the placeholders read.
+ * @param {object} [maps] Value labels, by path.
+ *
+ * @return {string} The text, or '' when none fills.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+function templatedText(template, context, maps) {
+	const templates = template === undefined ? [] : [].concat(template)
+	for (const candidate of templates) {
 		let complete = true
-		const text = labelIn(template).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
-			const filled = placeholderText(path, format || '', context, row.maps)
+		const text = labelIn(candidate).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+))?\}/g, (whole, path, format) => {
+			const filled = placeholderText(path, format || '', context, maps)
 			complete = complete && filled !== ''
 			return filled
 		}).trim()
@@ -182,7 +197,43 @@ function sourcedValue(row, caseObject, answer) {
 		}
 	}
 
-	return '—'
+	return ''
+}
+
+/**
+ * A section's table: the list at `path` of the case endpoint `source`, one row
+ * per entry, each cell a column's `value` template over the entry (`maps`
+ * names values). DqGrant draws the Bewijsstukken table inside its
+ * Verantwoording en vaststelling card this way.
+ *
+ * @param {object|undefined} table The declared table.
+ * @param {object} caseObject The case.
+ * @param {object} [sources] The answers of the case endpoints, by name.
+ *
+ * @return {object|null} `{ title, columns, rows, empty, state }`, or null when the section has no table.
+ *
+ * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ */
+export function tableOf(table, caseObject, sources = {}) {
+	const source = sourceOf(table)
+	if (!source || !Array.isArray(table.columns) || table.columns.length === 0) {
+		return null
+	}
+	const columns = table.columns.map((column) => labelIn(column?.label))
+	const answer = sources?.[source]
+	const base = { title: labelIn(table.title), columns, rows: [], empty: labelIn(table.emptyText) }
+	if (answer === undefined) {
+		return { ...base, state: 'loading' }
+	}
+	if (!answer || typeof answer !== 'object') {
+		return { ...base, state: 'error' }
+	}
+	const path = typeof table.path === 'string' ? table.path : ''
+	const list = path === '' ? answer : path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), answer)
+	const entries = Array.isArray(list) ? list.filter((entry) => entry && typeof entry === 'object') : []
+	const rows = entries.map((entry) => table.columns.map((column) => templatedText(column?.value, { ...entry, '@case': caseObject }, table.maps) || '—'))
+
+	return { ...base, rows, state: 'ready' }
 }
 
 /**
@@ -258,6 +309,8 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 				title: labelIn(section.title),
 				intro: labelIn(section.intro),
 				note: labelIn(section.note),
+				table: tableOf(section.table, caseObject, sources),
+				notes: (Array.isArray(section.notes) ? section.notes : []).map((note) => labelIn(note)).filter((note) => note !== ''),
 				pill: section.pillField ? (propertyOf(recordOf(section), section.pillField) ?? '') : '',
 				rows: (section.rows || []).map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources) })),
 			}
