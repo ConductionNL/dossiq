@@ -104,7 +104,7 @@ class TermResolution implements TermResolutionInterface {
 	 * type named by `caseTypeId`), else its general definition.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-resolves-from-the-organisation-the-service-and-the-priority-req-tcf-02
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	public function resolve(string $caseType, array $context, string $kind = TermKind::STATUTORY): ?array {
 		$candidates = $this->ofKind(rows: $this->terms->definitionsFor(caseType: $caseType), kind: $kind);
@@ -241,7 +241,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @return string The definition id, or ''.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	private function pickOf(array $context): string {
 		$named = trim((string)($context['termDefinition'] ?? ''));
@@ -265,7 +265,7 @@ class TermResolution implements TermResolutionInterface {
 	 *
 	 * @return array{definition: array<string, mixed>, resolvedFrom: string}|null The pick and its rule.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	private static function picked(array $candidates, string $id): ?array {
 		if ($id === '') {

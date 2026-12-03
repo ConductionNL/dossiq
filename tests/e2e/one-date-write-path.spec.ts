@@ -213,18 +213,6 @@ test.describe('Every date on a case is written through one path', () => {
 					woo.json.receiptDate,
 				)
 			}
-
-			// Path 3, ComplaintController: POST /api/complaints.
-			const complaint = await post(request, token, '/api/complaints', {
-				complainant: 'admin',
-				summary: `${RUN_PREFIX} klacht`,
-				receiptDate: shape.value,
-			})
-			if (complaint.status < 300) {
-				stored[`klacht receiptDate <- ${shape.label}`] = storedDay(
-					complaint.json?.receiptDate,
-				)
-			}
 		}
 
 		const days = Array.from(new Set(Object.values(stored)))

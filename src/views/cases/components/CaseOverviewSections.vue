@@ -154,7 +154,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 		 */
 		sourceKey() {
 			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
@@ -183,7 +183,7 @@ export default {
 			 *
 			 * @return {void}
 			 *
-			 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+			 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 			 */
 			handler() {
 				this.loadSources()
@@ -284,7 +284,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when every endpoint is read.
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 		 */
 		async loadSources() {
 			const key = this.sourceKey

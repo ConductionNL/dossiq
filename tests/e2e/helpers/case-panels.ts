@@ -97,7 +97,13 @@ export const CASE_PANELS = {
 	besluiten: { tab: /^(Decisions|Besluiten)\b/, section: null },
 	relatedCases: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-related' },
 	subCases: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-sub-cases' },
-	objects: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-objects' },
+	// The full profile draws the objects as a section of the related panel;
+	// the simple profile, the default on a fresh instance, as the stacked card
+	// `case-objects-card` (src/menu-layout.simple.json, board DqCaseRelated).
+	objects: {
+		tab: /^(Related|Gerelateerd)\b/,
+		section: ['cn-section-case-objects', 'cn-tabs-widget-stack-case-objects-card'],
+	},
 } as const
 
 export type CasePanel = keyof typeof CASE_PANELS

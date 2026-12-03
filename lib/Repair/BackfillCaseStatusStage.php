@@ -27,7 +27,7 @@
  *
  * @version GIT: <git-id>
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Repair;
 /**
  * Backfill `statusStage` on the cases that exist.
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
  */
 class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 
@@ -46,7 +46,7 @@ class BackfillCaseStatusStage extends BackfillReferencedCaseValue {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
 	 */
 	public function getName(): string {
 		return 'Give existing cases the what-now stage of the status they sit in (statusStage)';

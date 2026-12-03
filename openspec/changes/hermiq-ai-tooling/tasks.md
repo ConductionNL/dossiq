@@ -11,6 +11,7 @@
 
 - [x] 2.1 `#[McpTool]` (with explicit `scope: read`, `reach: user`, `readOnlyHint: true`, agent-facing descriptions) on `DeadlineReportingService` (`getDeadlineDashboard`), `DoorlooptijdService` (`getDoorlooptijdMetrics`), `KpiAggregationService` (`getKpiOverview`), `WorkQueueService` (`getWorkload`), `StatusTransitionService` (`listAvailableTransitions`). Add thin typed wrapper methods only where an existing signature is not scanner-friendly; move no logic.
 - [x] 2.2 `ComplaintService`: new projected method for `dossiq.listOverdueComplaints` — redaction in the method body, `complainant` never in the return shape. PHPUnit: a complaint with a populated `complainant` yields a result item without it (the projection must be shown able to strip).
+  - 3 Dec 2026: retired with ComplaintService (complaints-are-a-case-type 3.2); an overdue complaint is an overdue `klacht-behandeling` case, read through the term tools.
 
 ## 3. Curated writes (REQ-MCP-204, REQ-MCP-205, REQ-MCP-206)
 
