@@ -136,6 +136,36 @@ describe('subCaseCount', () => {
 		await flush()
 		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledWith(['c-4'])
 	})
+
+	it('asks once for an id that is already asked for and not yet answered', async () => {
+		let answer
+		subCaseStore.fetchSubCaseCounts = vi.fn(() => new Promise((resolve) => { answer = resolve }))
+		// Three renders of the same row before the first answer lands.
+		formatters.subCaseCount(undefined, { id: 'c-in-flight' })
+		await flush()
+		formatters.subCaseCount(undefined, { id: 'c-in-flight' })
+		await flush()
+		formatters.subCaseCount(undefined, { id: 'c-in-flight' })
+		await flush()
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledTimes(1)
+
+		// Answered without it (the store dropped it): the next render asks again.
+		answer({})
+		await flush()
+		formatters.subCaseCount(undefined, { id: 'c-in-flight' })
+		await flush()
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledTimes(2)
+	})
+
+	it('asks again after a failed answer', async () => {
+		subCaseStore.fetchSubCaseCounts = vi.fn(() => Promise.reject(new Error('down')))
+		formatters.subCaseCount(undefined, { id: 'c-failed' })
+		await flush()
+		await flush()
+		formatters.subCaseCount(undefined, { id: 'c-failed' })
+		await flush()
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledTimes(2)
+	})
 })
 
 describe('the own label lookup', () => {
