@@ -2924,22 +2924,24 @@ connection, its location, its state and its settings exactly as they are.
 ### Requirement: A complaint number comes from the same counter mechanism (REQ-CNUM-01)
 
 A klachtnummer SHALL be issued by the platform and not counted in dossiq. The
-`complaint` schema SHALL declare `complaintNumber` through
+`complaint` schema, kept as the source of the carry-over onto
+`klacht-behandeling` cases, SHALL declare `complaintNumber` through
 `x-openregister-generated` with its own sequence `complaint`, format
-`KL-{year}-{seq:4}` and `resetOn: year`. `ComplaintService` SHALL NOT compute
-a number, and no dossiq class SHALL count existing rows to produce one.
+`KL-{year}-{seq:4}` and `resetOn: year`. No dossiq class SHALL count existing
+rows to produce one; a complaint filed today is a case and carries the case
+number.
 
 **Feature tier**: MVP
 
 #### Scenario: A complaint is filed and carries a KL number
-@e2e exclude {the complaint intake surface has no page of its own yet; the schema declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php and the service in tests/Unit/Service/ComplaintServiceTest.php}
+@e2e exclude {no surface files a complaint record any more; the schema declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php}
 
-- **GIVEN** a complaint filed through `ComplaintService`
+- **GIVEN** a complaint record saved to the `complaint` schema
 - **WHEN** it is saved
 - **THEN** its complaintNumber SHALL match `KL-YYYY-NNNN`
 
 #### Scenario: Deleting a complaint does not hand its number out again
-@e2e exclude {a deletion and a refile inside one run needs two writes against a shared counter; asserted in tests/Unit/Service/ComplaintServiceTest.php against the retired counter}
+@e2e exclude {the platform counter is the platform's; the declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php}
 
 - **GIVEN** this year's last complaint is KL-2026-0007
 - **WHEN** it is deleted and another complaint is filed
@@ -3846,6 +3848,207 @@ that it happened.
 - **GIVEN** a case that integriq's synchronization "Zaken naar register" wrote from ZAAK-2026-0082
 - **WHEN** a case handler opens the case
 - **THEN** a "Synced from" tab names the source and ZAAK-2026-0082 and lists the latest log entries
+
+### Requirement: Suspending asks when the case comes back
+
+The Opschorten form SHALL show "De zaak komt terug op" as an optional date, prefilled with today plus the days given.
+Changing the date SHALL change the days the suspend act posts.
+
+#### Scenario: a later return day
+- **GIVEN** the Opschorten form with 14 days, on 7 Oct
+- **WHEN** the handler sets the date to 27 Oct
+- **THEN** the act posts 20 days
+
+### Requirement: Favourites and recently opened are lenses and tiles (REQ-FAV-02)
+
+The Cases index SHALL offer a Favourites chip and a Recently opened chip, each
+narrowing the list through OpenRegister's own lens rather than a dossiq query.
+The Dashboard SHALL carry a Favourites tile and a Recently opened tile over
+the same two lenses, each linking through to the matching chip. The Recently
+opened tile SHALL show, per case, when the reader last opened it, as a
+relative date read from OpenRegister's `@self.viewedAt`.
+
+**Feature tier**: MVP
+
+#### Scenario: The Favourites chip lists only what you starred
+@e2e tests/e2e/case-number-and-favourites.spec.ts
+
+- **GIVEN** two of five cases starred by you
+- **WHEN** you pick the Favourites chip on Cases
+- **THEN** the list SHALL hold those two cases and no others
+
+#### Scenario: The Recently opened chip leads with the last case you read
+@e2e tests/e2e/case-number-and-favourites.spec.ts
+
+- **GIVEN** three cases you opened, the last of them case C
+- **WHEN** you pick the Recently opened chip on Cases
+- **THEN** case C SHALL be the first row
+
+#### Scenario: The dashboard tiles show the same two lists
+@e2e tests/e2e/case-number-and-favourites.spec.ts
+
+- **GIVEN** a starred case and a case you opened
+- **WHEN** you open the Dashboard
+- **THEN** the Favourites tile SHALL name the starred case
+- **AND** the Recently opened tile SHALL name the case you opened
+
+#### Scenario: The Recently opened tile says when you opened each case
+@e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
+
+- **GIVEN** a case you opened today and a case you opened three days ago
+- **WHEN** you open the Dashboard
+- **THEN** each row of the Recently opened tile SHALL show the relative date of your last opening, read from `@self.viewedAt`
+- **AND** the case opened today SHALL read "today" ("vandaag" in Dutch), and the case opened three days ago "3 days ago" ("3 dagen geleden")
+
+#### Scenario: The Recently opened tile says why it is empty when reads are not logged
+@e2e exclude depends on the instance's audit trail setting and on nextcloud-vue#1421; the reason texts and their Dutch translations are asserted in tests/vitest/recentTileViewedAt.spec.js
+
+- **GIVEN** an instance whose audit trail is off, so OpenRegister reports `@self.lenses.recent.available` false with reason `audit-trail-disabled`
+- **WHEN** you open the Dashboard
+- **THEN** the Recently opened tile SHALL hold no rows
+- **AND** it SHALL say "This server does not keep track of which cases you open." in place of its empty text
+- **AND** for reason `anonymous` it SHALL say "Sign in to see the cases you opened recently."
+- **AND** for reason `read-history-unavailable` it SHALL say "Your recent cases are not available right now."
+
+### Requirement: The Objects index MUST read like the All cases index
+
+The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
+
+#### Scenario: The schema cannot be read
+
+- **GIVEN** OpenRegister does not answer the schema request
+- **WHEN** a user opens Objects
+- **THEN** the add button reads "Add case object" and not the generic "Add Item"
+
+### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
+
+A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
+boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
+list, by the browser's Back or the breadcrumb, SHALL bring the list back at
+its scroll position and with its selection. No dossiq page SHALL declare a
+split view, and dossiq SHALL ship no split view component.
+
+#### Scenario: the queue does not scroll back to the top
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler scrolled to the fortieth case in the queue
+- **WHEN** they open that case
+- **THEN** the case SHALL open as its own page
+- **WHEN** they go back to the queue
+- **THEN** the list SHALL still be at the fortieth case
+
+#### Scenario: closing the case leaves the list where it was
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a case opened from a scrolled list
+- **WHEN** the handler goes back to the list
+- **THEN** the list SHALL be unchanged
+
+#### Scenario: no page declares a side-by-side case
+@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
+
+- **GIVEN** the app's manifest
+- **WHEN** its pages are read
+- **THEN** no page SHALL declare a split view
+
+### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
+
+`#Cases` and `#Queue` SHALL declare next and previous within the list. The
+step SHALL follow the filters and the ordering that were applied, and
+SHALL NOT step through an unfiltered list.
+
+#### Scenario: a handler walks a filtered queue
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a queue filtered to one case type
+- **WHEN** a handler steps to the next case
+- **THEN** the next case SHALL be of that case type
+
+#### Scenario: the last case has no next
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** the last case of a filtered list
+- **WHEN** the handler looks for the next
+- **THEN** no next SHALL be offered
+
+### Requirement: A reference shows its summary in place (REQ-CPL-03)
+
+`#CaseDetail` SHALL declare that a reference to another case or to a
+catalogued object offers a summary without navigation. The summary SHALL
+show only what the reader may see.
+
+#### Scenario: a related case is read without leaving
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a case referencing another case
+- **WHEN** a handler asks for the reference's summary
+- **THEN** the summary SHALL appear without navigating away
+
+#### Scenario: a summary respects what the reader may see
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a reference to a case the reader may not open
+- **WHEN** the summary is requested
+- **THEN** it SHALL NOT disclose that case's content
+
+### Requirement: Each person sets their own interface options in one place (REQ-CPL-04)
+
+dossiq SHALL declare its per-person options in `src/personalSettings.js`,
+so they sit in the Nextcloud personal settings a user already uses. dossiq
+SHALL NOT offer a second place to set a personal preference.
+
+#### Scenario: a handler finds dossiq's options where every other app's are
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a signed-in handler
+- **WHEN** they open their personal settings
+- **THEN** dossiq's options SHALL be there
+
+#### Scenario: there is no second settings screen
+@e2e exclude the absence of a screen is a property of the tree, not of a page; asserted in tests/vitest/personalSettings.spec.js, "offers no second place to set a per-person preference"
+
+- **GIVEN** the dossiq tree
+- **WHEN** it is read for a per-person preference screen of its own
+- **THEN** none SHALL exist
+
+### Requirement: A handler may hold their own order on a case list (REQ-CPL-05)
+
+`#Cases` SHALL declare that a handler may place cases in an order of their
+own. The held order SHALL be that person's alone, SHALL NOT change what
+anyone else sees, and SHALL NOT be the default. A list with no held order
+SHALL sort as it does today.
+
+#### Scenario: one person's order is not everyone's
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler who has ordered a list by hand
+- **WHEN** a colleague opens the same list
+- **THEN** the colleague SHALL see the unchanged order
+
+#### Scenario: a fresh list sorts as it does today
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler with no held order
+- **WHEN** they open the case list
+- **THEN** it SHALL sort as it does today
+
+### Requirement: A page added in buildiq opens in dossiq
+
+A page an administrator adds to dossiq in buildiq edit mode SHALL get a route once the saved edits have loaded, with the same permission check as a bundled page. A link to that page opened before the edits have loaded SHALL wait for them and then open the page, not the dashboard. Without buildiq, or when the edits fail to load, dossiq SHALL keep the routes of its bundled pages.
+
+#### Scenario: A deep link to an added page
+@e2e exclude needs buildiq and a released nextcloud-vue with syncManifestRoutes; covered by tests/vitest/buildiqPagesGetRoutes.spec.js and the library's router tests
+
+- **GIVEN** an administrator added a page "Bedrijven in behandeling" at `/company-queue` in buildiq edit mode
+- **WHEN** a handler opens `/apps/dossiq/company-queue` in a new tab
+- **THEN** that page opens, not the dashboard
+
+#### Scenario: An added admin page keeps its permission
+@e2e exclude covered by tests/vitest/buildiqPagesGetRoutes.spec.js
+
+- **GIVEN** the added page declares `permission: admin`
+- **WHEN** a handler who is not an administrator opens its address
+- **THEN** `permissionGuard` sends them to the dashboard, as for a bundled admin page
 
 ## Sharing, Transfer, Email & Public Access (retrofit)
 
@@ -5024,67 +5227,6 @@ The system MUST provide full-text search across cases matching against title, de
 
 ---
 
-### Requirement: Suspending asks when the case comes back
-
-The Opschorten form SHALL show "De zaak komt terug op" as an optional date, prefilled with today plus the days given.
-Changing the date SHALL change the days the suspend act posts.
-
-#### Scenario: a later return day
-- **GIVEN** the Opschorten form with 14 days, on 7 Oct
-- **WHEN** the handler sets the date to 27 Oct
-- **THEN** the act posts 20 days
-
-### Requirement: Favourites and recently opened are lenses and tiles (REQ-FAV-02)
-
-The Cases index SHALL offer a Favourites chip and a Recently opened chip, each
-narrowing the list through OpenRegister's own lens rather than a dossiq query.
-The Dashboard SHALL carry a Favourites tile and a Recently opened tile over
-the same two lenses, each linking through to the matching chip. The Recently
-opened tile SHALL show, per case, when the reader last opened it, as a
-relative date read from OpenRegister's `@self.viewedAt`.
-
-**Feature tier**: MVP
-
-#### Scenario: The Favourites chip lists only what you starred
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** two of five cases starred by you
-- **WHEN** you pick the Favourites chip on Cases
-- **THEN** the list SHALL hold those two cases and no others
-
-#### Scenario: The Recently opened chip leads with the last case you read
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** three cases you opened, the last of them case C
-- **WHEN** you pick the Recently opened chip on Cases
-- **THEN** case C SHALL be the first row
-
-#### Scenario: The dashboard tiles show the same two lists
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** a starred case and a case you opened
-- **WHEN** you open the Dashboard
-- **THEN** the Favourites tile SHALL name the starred case
-- **AND** the Recently opened tile SHALL name the case you opened
-
-#### Scenario: The Recently opened tile says when you opened each case
-@e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
-
-- **GIVEN** a case you opened today and a case you opened three days ago
-- **WHEN** you open the Dashboard
-- **THEN** each row of the Recently opened tile SHALL show the relative date of your last opening, read from `@self.viewedAt`
-- **AND** the case opened today SHALL read "today" ("vandaag" in Dutch), and the case opened three days ago "3 days ago" ("3 dagen geleden")
-
-#### Scenario: The Recently opened tile says why it is empty when reads are not logged
-@e2e exclude depends on the instance's audit trail setting and on nextcloud-vue#1421; the reason texts and their Dutch translations are asserted in tests/vitest/recentTileViewedAt.spec.js
-
-- **GIVEN** an instance whose audit trail is off, so OpenRegister reports `@self.lenses.recent.available` false with reason `audit-trail-disabled`
-- **WHEN** you open the Dashboard
-- **THEN** the Recently opened tile SHALL hold no rows
-- **AND** it SHALL say "This server does not keep track of which cases you open." in place of its empty text
-- **AND** for reason `anonymous` it SHALL say "Sign in to see the cases you opened recently."
-- **AND** for reason `read-history-unavailable` it SHALL say "Your recent cases are not available right now."
-
 ## UI References
 
 - **Case List View**: See wireframe 3.2 in DESIGN-REFERENCES.md
@@ -5146,143 +5288,3 @@ relative date read from OpenRegister's `@self.viewedAt`.
 - **Archiefwet**: Case result types with archival rules (retain/destroy, retention period).
 - **Awb**: Administrative law requirements for case handling deadlines and notifications.
 - **Competitor reference**: Dimpact ZAC uses Flowable CMMN engine for case lifecycle, Solr for case search, and OPA for authorization. CaseFabric provides visual CMMN case modeling. Flowable Platform has native CMMN case plan execution with milestone tracking.
-
-### Requirement: The Objects index MUST read like the All cases index
-
-The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
-
-#### Scenario: The schema cannot be read
-
-- **GIVEN** OpenRegister does not answer the schema request
-- **WHEN** a user opens Objects
-- **THEN** the add button reads "Add case object" and not the generic "Add Item"
-
-### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
-
-A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
-boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
-list, by the browser's Back or the breadcrumb, SHALL bring the list back at
-its scroll position and with its selection. No dossiq page SHALL declare a
-split view, and dossiq SHALL ship no split view component.
-
-#### Scenario: the queue does not scroll back to the top
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler scrolled to the fortieth case in the queue
-- **WHEN** they open that case
-- **THEN** the case SHALL open as its own page
-- **WHEN** they go back to the queue
-- **THEN** the list SHALL still be at the fortieth case
-
-#### Scenario: closing the case leaves the list where it was
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a case opened from a scrolled list
-- **WHEN** the handler goes back to the list
-- **THEN** the list SHALL be unchanged
-
-#### Scenario: no page declares a side-by-side case
-@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
-
-- **GIVEN** the app's manifest
-- **WHEN** its pages are read
-- **THEN** no page SHALL declare a split view
-
-### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
-
-`#Cases` and `#Queue` SHALL declare next and previous within the list. The
-step SHALL follow the filters and the ordering that were applied, and
-SHALL NOT step through an unfiltered list.
-
-#### Scenario: a handler walks a filtered queue
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a queue filtered to one case type
-- **WHEN** a handler steps to the next case
-- **THEN** the next case SHALL be of that case type
-
-#### Scenario: the last case has no next
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** the last case of a filtered list
-- **WHEN** the handler looks for the next
-- **THEN** no next SHALL be offered
-
-### Requirement: A reference shows its summary in place (REQ-CPL-03)
-
-`#CaseDetail` SHALL declare that a reference to another case or to a
-catalogued object offers a summary without navigation. The summary SHALL
-show only what the reader may see.
-
-#### Scenario: a related case is read without leaving
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a case referencing another case
-- **WHEN** a handler asks for the reference's summary
-- **THEN** the summary SHALL appear without navigating away
-
-#### Scenario: a summary respects what the reader may see
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a reference to a case the reader may not open
-- **WHEN** the summary is requested
-- **THEN** it SHALL NOT disclose that case's content
-
-### Requirement: Each person sets their own interface options in one place (REQ-CPL-04)
-
-dossiq SHALL declare its per-person options in `src/personalSettings.js`,
-so they sit in the Nextcloud personal settings a user already uses. dossiq
-SHALL NOT offer a second place to set a personal preference.
-
-#### Scenario: a handler finds dossiq's options where every other app's are
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a signed-in handler
-- **WHEN** they open their personal settings
-- **THEN** dossiq's options SHALL be there
-
-#### Scenario: there is no second settings screen
-@e2e exclude the absence of a screen is a property of the tree, not of a page; asserted in tests/vitest/personalSettings.spec.js, "offers no second place to set a per-person preference"
-
-- **GIVEN** the dossiq tree
-- **WHEN** it is read for a per-person preference screen of its own
-- **THEN** none SHALL exist
-
-### Requirement: A handler may hold their own order on a case list (REQ-CPL-05)
-
-`#Cases` SHALL declare that a handler may place cases in an order of their
-own. The held order SHALL be that person's alone, SHALL NOT change what
-anyone else sees, and SHALL NOT be the default. A list with no held order
-SHALL sort as it does today.
-
-#### Scenario: one person's order is not everyone's
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler who has ordered a list by hand
-- **WHEN** a colleague opens the same list
-- **THEN** the colleague SHALL see the unchanged order
-
-#### Scenario: a fresh list sorts as it does today
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler with no held order
-- **WHEN** they open the case list
-- **THEN** it SHALL sort as it does today
-
-### Requirement: A page added in buildiq opens in dossiq
-
-A page an administrator adds to dossiq in buildiq edit mode SHALL get a route once the saved edits have loaded, with the same permission check as a bundled page. A link to that page opened before the edits have loaded SHALL wait for them and then open the page, not the dashboard. Without buildiq, or when the edits fail to load, dossiq SHALL keep the routes of its bundled pages.
-
-#### Scenario: A deep link to an added page
-@e2e exclude needs buildiq and a released nextcloud-vue with syncManifestRoutes; covered by tests/vitest/buildiqPagesGetRoutes.spec.js and the library's router tests
-
-- **GIVEN** an administrator added a page "Bedrijven in behandeling" at `/company-queue` in buildiq edit mode
-- **WHEN** a handler opens `/apps/dossiq/company-queue` in a new tab
-- **THEN** that page opens, not the dashboard
-
-#### Scenario: An added admin page keeps its permission
-@e2e exclude covered by tests/vitest/buildiqPagesGetRoutes.spec.js
-
-- **GIVEN** the added page declares `permission: admin`
-- **WHEN** a handler who is not an administrator opens its address
-- **THEN** `permissionGuard` sends them to the dashboard, as for a bundled admin page

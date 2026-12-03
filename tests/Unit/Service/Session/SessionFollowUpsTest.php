@@ -59,7 +59,7 @@ class SessionFollowUpsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function testASessionWithoutALabelIsRecordedUnderItsKey(): void {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
@@ -84,7 +84,7 @@ class SessionFollowUpsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function testPlanningAndMinutesMarkTheCase(): void {
 		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);

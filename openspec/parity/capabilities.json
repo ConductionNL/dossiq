@@ -8,7 +8,7 @@
 	},
 	"comparedOn": "2026-09-26",
 	"rowsAddedOn": "2026-11-12",
-	"reratedOn": "2026-11-12",
+	"reratedOn": "2026-12-03",
 	"dossiqRevision": "024e93d0a",
 	"_rerated": [
 		{
@@ -954,6 +954,30 @@
 			"to": "yes",
 			"cause": "built",
 			"reason": "The supplier reads its own tenders, contracts, invoices and messages through dossiq's portal collections on portaliq and replies to a message (PortalContributionProvider, live pass dossiq#7282); the buyer reads the replies on the supplier's detail page (SupplierDetail Messages card, dossiq#7313)."
+		},
+		{
+			"id": "Q8.23",
+			"on": "2026-12-03",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "The engine reads the administered calendar on every statutory path: the bezwaar term, the ingebrekestelling grace and the pause credit roll through the same calendar TermijnService uses, every date-arithmetic file carries an audited verdict, and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php fails a file that computes a statutory date without the calendar unless its reason-bearing allowlist names it (archived change every-term-on-the-engine-calendar)."
+		},
+		{
+			"id": "2.34",
+			"on": "2026-12-03",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A case type administers its priority: a case stores impact and urgency, priority is derived through the matrix an administrator keeps per case type, ordered and coloured for the list, overridable with who and why recorded, and raised (never lowered) as the term approaches; case.priority is the derived value (archived change case-priority-impact-urgency; the priority card of priority-card-reads-like-the-board)."
+		},
+		{
+			"id": "7.8",
+			"on": "2026-12-03",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012)."
 		}
 	],
 	"_competitorRerated": [
@@ -13829,12 +13853,12 @@
 				"note": "Rated no rather than the partial the reader proposed: the backend is complete and nothing a user can open reaches it, which is the rule this file applied to fourteen rows on 2026-09-25. Missing: a complaint page or case-type entry that starts and works a complaint.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/complaints-are-a-case-type",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type",
 					"openspec/changes/case-session-with-parties-and-minutes"
 				],
 				"requirement": [
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
 				],
 				"change": "complaints-are-a-case-type"
 			},
@@ -23804,8 +23828,8 @@
 			"name": "Is the calendar the deadline engine reads the same calendar the organisation administers.",
 			"status": "pending",
 			"source": "round 4 batch 12",
-			"dossiq": "partial",
-			"dossiqNote": "Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
+			"dossiq": "yes",
+			"dossiqNote": "The engine reads the administered calendar on every statutory path: the bezwaar term, the ingebrekestelling grace and the pause credit roll through the same calendar TermijnService uses, every date-arithmetic file carries an audited verdict, and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php fails a file that computes a statutory date without the calendar unless its reason-bearing allowlist names it (archived change every-term-on-the-engine-calendar). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23821,6 +23845,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 the Perl engine reads Date::Holidays::NL (WorkingDays.pm:17,131) and the Python engine reads the holidays package (minty/date_calculation.py:82-84); neither is a calendar the organisation administers, and the two need not agree",
 				"zac": "zac@1.0.316 no calendar in src/main",
 				"openzaak": "openzaak@1.30.0 no calendar model; src/openzaak/components/besluiten/models.py:172 leaves weekend and holiday handling as a TODO"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-every-term-on-the-engine-calendar",
+				"evidence": "BezwaarTermijnSchedulerTest (Koningsdag, Sunday), NoticeOfDefaultServiceTest, DeadlinePauseServiceTest; EveryTermOnTheCalendarTest with every-term-on-the-calendar.allowlist.json."
 			}
 		},
 		{
@@ -23881,8 +23911,8 @@
 			"name": "Priority levels administered per case type, derived from impact and urgency",
 			"status": "pending",
 			"source": "dossiq#2314, published as 2.28",
-			"dossiq": "no",
-			"dossiqNote": "case.priority is a fixed four-value enum and the queue weights are a private constant in WorkQueueService. The LHS matrix is a genuine two-axis administered scheme, and it derives an intervention rather than a priority.",
+			"dossiq": "yes",
+			"dossiqNote": "A case type administers its priority: a case stores impact and urgency, priority is derived through the matrix an administrator keeps per case type, ordered and coloured for the list, overridable with who and why recorded, and raised (never lowered) as the term approaches; case.priority is the derived value (archived change case-priority-impact-urgency; the priority card of priority-card-reads-like-the-board). Re-rated no -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: case.priority is a fixed four-value enum and the queue weights are a private constant in WorkQueueService. The LHS matrix is a genuine two-axis administered scheme, and it derives an intervention rather than a priority.",
 			"name_nl": "Prioriteiten per zaaktype ingericht, afgeleid uit impact en urgentie",
 			"opencase": "no",
 			"gzac": "no",
@@ -24988,8 +25018,8 @@
 			"name": "Issued decision frozen, with a correction as a numbered successor",
 			"status": "pending",
 			"source": "dossiq#2314, published as 7.8",
-			"dossiq": "partial",
-			"dossiqNote": "30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
+			"dossiq": "yes",
+			"dossiqNote": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: 30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
 			"name_nl": "Genomen besluit bevroren, met een correctie als genummerde opvolger",
 			"opencase": "no",
 			"gzac": "no",
@@ -25006,6 +25036,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 there is no decision record to freeze (grep besluit over zsnl_domains hits only a document type label)",
 				"zac": "zac@1.0.316 src/main/kotlin/nl/info/zac/besluit/BesluitService.kt:112 updateBesluit edits an issued besluit and :159-167 withdraw sets a vervalreden; nothing links a correction to the besluit it replaces",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/besluiten/openapi.yaml:1036,1217 besluit_update and besluit_partial_update stay open after issue; vervalreden (models.py:148) records withdrawal, no successor pointer"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-10-frozen-beschikking-and-numbered-successor",
+				"evidence": "BeschikkingService::compose() writes reference and, for a successor, supersedes; issueSuccessor refuses a non-frozen original; the frozen guard sits on the persistence path (lib/Service/FrozenRecord, lib/Service/DecisionDocument/SuccessorRequest.php)."
 			}
 		},
 		{

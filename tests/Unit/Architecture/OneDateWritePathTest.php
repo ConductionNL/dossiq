@@ -100,10 +100,6 @@ class OneDateWritePathTest extends TestCase {
 			// The eindstatus date moved here in method-decomposition slice 6c.
 			'Service/Zgw/ZrcStatusEffects.php',
 		],
-		'ComplaintController' => [
-			'Controller/ComplaintController.php',
-			'Service/ComplaintService.php',
-		],
 		'ConsultationController' => [
 			'Controller/ConsultationController.php',
 			'Service/ConsultationService.php',

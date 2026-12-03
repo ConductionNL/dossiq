@@ -42,6 +42,7 @@ import {
 	showObject,
 } from './helpers/fixtures.ts'
 import { PAGE_LOAD } from './helpers/nav.ts'
+import { occRun } from './helpers/occ.ts'
 
 /** The case type every seeded case takes, with a term to suspend. */
 let caseType = ''
@@ -49,10 +50,48 @@ let caseType = ''
 /** One case per scenario, so no test depends on another's writes. */
 const cases: Record<string, string> = {}
 
+/**
+ * The opt-out check's setting before this file ran: null when it was unset,
+ * undefined when this file left it alone.
+ */
+let optOutCheckBefore: string | null | undefined
+
+/**
+ * Asking sends a letter, and a letter first asks integriq whether the
+ * applicant may be messaged (OptOutGate, REQ-COO-001). Without integriq that
+ * check fails closed and every ask is refused with aanvullingsverzoek-not-sent
+ * (503), which is the opt-out spec's behaviour, not this one's. So on an
+ * instance without integriq this file turns the check's rollback switch off
+ * for its run and puts it back after; with integriq the real check runs.
+ */
+async function switchOffOptOutCheckWithoutIntegriq(): Promise<void> {
+	const apps = await occRun(['app:list', '--enabled', '--output=json'])
+	const enabled = Object.keys(JSON.parse(apps.output || '{}').enabled ?? {})
+	if (enabled.includes('integriq')) {
+		return
+	}
+	const read = await occRun(['config:app:get', 'dossiq', 'outbound_optout_check'])
+	optOutCheckBefore = read.code === 0 ? read.output.trim() : null
+	await occRun(['config:app:set', 'dossiq', 'outbound_optout_check', '--value=false'])
+}
+
+/** Put the opt-out check's setting back as this file found it. */
+async function restoreOptOutCheck(): Promise<void> {
+	if (optOutCheckBefore === undefined) {
+		return
+	}
+	if (optOutCheckBefore === null) {
+		await occRun(['config:app:delete', 'dossiq', 'outbound_optout_check'])
+	} else {
+		await occRun(['config:app:set', 'dossiq', 'outbound_optout_check', `--value=${optOutCheckBefore}`])
+	}
+}
+
 test.describe('A case records what it asked the applicant for', () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
+		await switchOffOptOutCheckWithoutIntegriq()
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
@@ -117,6 +156,7 @@ test.describe('A case records what it asked the applicant for', () => {
 		const token = await getRequestToken(api)
 		await cleanupRunObjects(api, token)
 		await api.dispose()
+		await restoreOptOutCheck()
 	})
 
 	/**

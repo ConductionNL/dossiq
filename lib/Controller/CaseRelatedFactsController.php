@@ -41,7 +41,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class CaseRelatedFactsController extends Controller {
 
@@ -76,7 +76,7 @@ class CaseRelatedFactsController extends Controller {
 	 *
 	 * @return JSONResponse `{ results: [{ title, meta }] }`, 401, 403, or 503 when OpenRegister cannot read.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function index(string $caseId): JSONResponse {
 		$user = $this->userSession->getUser();

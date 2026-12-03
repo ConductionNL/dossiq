@@ -31,7 +31,7 @@ delta specs and validates strictly.
       (3a to 3e).
 - [x] 3 **Decide.** Decision 175 (Q-dossiq-L5-3, option 1). Written into the
       proposal, `design.md` (D1 to D7) and three delta specs.
-- [ ] 4 **Move.** Three pull requests, in this order (design D7).
+- [x] 4 **Move.** Three pull requests, in this order (design D7). All four sub-tasks merged; 4.4 live 7/7 on 3 Dec 2026.
   - [x] 4.1 Template fold. Item `id`, `weight`, `parent` and template
         `legacyRef` on `inspectionChecklistTemplate` (1.1.0, both registers,
         digests recorded); repair step `FoldInspectionChecklistTemplates`
@@ -131,3 +131,8 @@ delta specs and validates strictly.
       immutability listener, the stack C template paths and the portal
       collections. The test for "gone" is the one in the umbrella's task 5.2:
       no slug as a string a store is asked for in `lib`, `src` or `appinfo`.
+  - 3 Dec 2026 (helper-dossiq-2): not yet. Design D7: the six schemas' rows go when the schemas are undeclared, so the
+    carry-over (`CarryInspectionRunsOntoTasks`, `FoldInspectionChecklistTemplates`, `RepointFieldInspectionTemplates`)
+    must have run on every instance first. The first published release that carries step 4 on the beta channel is
+    v0.4.77-beta.20261203125619 (3 Dec; the previous beta is v0.4.53, 15 Oct, before step 4), and the stable channel
+    is still v0.4.0. Step 5 becomes due once a beta after v0.4.77 has shipped.
