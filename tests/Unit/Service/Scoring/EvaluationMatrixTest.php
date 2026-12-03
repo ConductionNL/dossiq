@@ -1,0 +1,146 @@
+<?php
+
+/**
+ * Tests for EvaluationMatrix.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @category Test
+ * @package  OCA\Dossiq\Tests\Unit\Service\Scoring
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Scoring;
+
+use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
+use OCA\Dossiq\Service\Scoring\EvaluationMatrix;
+use OCA\Dossiq\Service\Scoring\ScoringRecords;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The board tender's evaluation matrix, from the shipped example records.
+ *
+ * @category Test
+ * @package  OCA\Dossiq\Tests\Unit\Service\Scoring
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
+ *
+ * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ */
+class EvaluationMatrixTest extends TestCase {
+
+	private const BOARD_TENDER = 'd3d3ce16-beec-55ad-a111-8b354098add2';
+
+	private const EXAMPLES = __DIR__ . '/../../../../lib/Settings/packages/aanbesteding/examples/';
+
+	/**
+	 * The example rows of one file.
+	 *
+	 * @param string $file The example file.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function rows(string $file): array {
+		return json_decode((string)file_get_contents(self::EXAMPLES . $file), true)['rows'];
+	}//end rows()
+
+	/**
+	 * The matrix over the given evaluations of the board tender.
+	 *
+	 * @param array<int, array<string, mixed>> $evaluations The evaluations the register answers.
+	 *
+	 * @return array<string, mixed> The matrix.
+	 */
+	private function matrix(array $evaluations): array {
+		$tender   = self::BOARD_TENDER;
+		$bids     = array_values(array_filter(self::rows(file: '51-board-bids.json'), static fn (array $b): bool => $b['case'] === $tender));
+		$criteria = array_values(array_filter(self::rows(file: '26-award-criteria.json'), static fn (array $c): bool => $c['tender'] === $tender));
+		$names    = [];
+		foreach (self::rows(file: '31-board-suppliers.json') as $supplier) {
+			$names[$supplier['id']] = $supplier['legalName'];
+		}
+
+		$records = $this->createMock(ScoringRecords::class);
+		$records->method('criteriaOf')->with($tender)->willReturn(array_reverse($criteria));
+		$records->method('scorableSubmissions')->with($tender)->willReturn($bids);
+		$records->method('evaluationsOf')->willReturn($evaluations);
+		$records->method('supplierNames')->willReturn($names);
+		$records->method('formulaRecord')->with('relative-price')->willReturn(['key' => 'relative-price', 'title' => 'Relative price']);
+
+		$cases = $this->createMock(CaseObjectReaderInterface::class);
+		$cases->method('fetchCaseById')->willReturn(['properties' => [['name' => 'scoringFormula', 'value' => 'relative-price']]]);
+
+		return (new EvaluationMatrix(records: $records, cases: $cases))->forCase(caseId: $tender);
+	}//end matrix()
+
+	/**
+	 * The board's Beoordelingsmatrix: per bidder the average per criterion,
+	 * the total and the rank, the criteria in their order.
+	 *
+	 * @return void
+	 */
+	public function testTheBoardTenderReadsAsTheBoardsMatrix(): void {
+		$matrix = $this->matrix(evaluations: self::rows(file: '61-board-evaluations.json'));
+
+		$this->assertSame(['prijs', 'planVanAanpak', 'duurzaamheid', 'socialReturn'], array_column($matrix['criteria'], 'key'));
+		$this->assertSame([0.4, 0.3, 0.2, 0.1], array_column($matrix['criteria'], 'weight'));
+		$this->assertSame(2, $matrix['evaluators']);
+		$this->assertSame(['key' => 'relative-price', 'title' => 'Relative price'], $matrix['formula']);
+
+		$read = array_map(
+			static fn (array $row): array => [$row['name'], $row['price'], array_values($row['scores']), $row['total'], $row['rank']],
+			$matrix['rows']
+		);
+		$this->assertSame(
+			[
+				['Groenwerk Zuid B.V.', 1712000.0, [8.6, 8.0, 7.5, 9.0], 8.2, 1],
+				['Hoveniersbedrijf De Linde', 1655000.0, [9.0, 7.5, 6.5, 7.0], 7.9, 2],
+				['Stadsgroen Coöperatie', 1798000.0, [7.8, 8.0, 7.5, 8.0], 7.8, 3],
+				['Van Dijk Groenvoorziening', 1840000.0, [7.4, 7.5, 7.0, 6.0], 7.2, 4],
+				['Terra Buitenruimte', 1912000.0, [6.9, 6.5, 6.0, 5.0], 6.4, 5],
+			],
+			$read
+		);
+	}//end testTheBoardTenderReadsAsTheBoardsMatrix()
+
+	/**
+	 * A draft or withdrawn evaluation counts for nothing, and a bid nobody
+	 * has scored has no rank and goes last.
+	 *
+	 * @return void
+	 */
+	public function testOnlyHandedInScoresCountAndAnUnscoredBidHasNoRank(): void {
+		$evaluations = self::rows(file: '61-board-evaluations.json');
+		foreach ($evaluations as $index => $evaluation) {
+			if ($evaluation['evaluator'] === 'Joris Vink') {
+				$evaluations[$index]['state'] = 'draft';
+			}
+
+			if ($evaluation['bid'] === '82c7117d-dfb3-50b1-815e-f4df7fb39b3a') {
+				$evaluations[$index]['state'] = 'withdrawn';
+			}
+		}
+
+		$matrix = $this->matrix(evaluations: $evaluations);
+		$last   = $matrix['rows'][4];
+
+		$this->assertSame(1, $matrix['evaluators']);
+		$this->assertSame('Groenwerk Zuid B.V.', $last['name']);
+		$this->assertNull($last['rank']);
+		$this->assertNull($last['total']);
+		$this->assertSame(['prijs' => null, 'planVanAanpak' => null, 'duurzaamheid' => null, 'socialReturn' => null], $last['scores']);
+		$this->assertSame(0, $last['evaluations']);
+		$this->assertSame([1, 2, 3, 4], array_column(array_slice($matrix['rows'], 0, 4), 'rank'));
+	}//end testOnlyHandedInScoresCountAndAnUnscoredBidHasNoRank()
+}//end class

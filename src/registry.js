@@ -131,6 +131,7 @@ const RequesterProjection = lazyComponent(() => import('./components/initiator/R
 const AdviceRequestDialog = lazyComponent(() => import('./dialogs/AdviceRequestDialog.vue'), 'AdviceRequestDialog')
 const AdviceResponseDialog = lazyComponent(() => import('./dialogs/AdviceResponseDialog.vue'), 'AdviceResponseDialog')
 const AnswerPublishDialog = lazyComponent(() => import('./dialogs/AnswerPublishDialog.vue'), 'AnswerPublishDialog')
+const TenderEvaluationMatrix = lazyComponent(() => import('./components/case/TenderEvaluationMatrix.vue'), 'TenderEvaluationMatrix')
 const BidScoreDialog = lazyComponent(() => import('./dialogs/BidScoreDialog.vue'), 'BidScoreDialog')
 const CreateRecordDialog = lazyComponent(() => import('./dialogs/CreateRecordDialog.vue'), 'CreateRecordDialog')
 const InterimReportRecordDialog = lazyComponent(() => import('./dialogs/InterimReportRecordDialog.vue'), 'InterimReportRecordDialog')
@@ -978,6 +979,18 @@ const registry = {
 		component: CaseOverviewSections,
 		...PANEL_WIDGET_META,
 		_note: 'The cards a case type declares in overviewSections, on the Overview tab.',
+	},
+
+	// --- The evaluation matrix of a tender (tenders-run-on-the-tender-case-type 4.2, board DqTender). ---
+	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	'tender-evaluation-matrix': {
+		// @custom-widget-ratchet exclude the board's columns are the tender's own award criteria, one per awardCriterion record with its weight, and each cell averages the handed-in evaluations of one bid; an object-list has fixed manifest columns and lists one row per evaluation record, so it can draw neither the per-bidder rows nor criterion columns that differ per tender
+		kind: 'widget',
+		// A titled card on the Overview and in the Evaluation tab, titled from the definition.
+		chrome: 'card',
+		component: TenderEvaluationMatrix,
+		...PANEL_WIDGET_META,
+		_note: 'Board DqTender Beoordelingsmatrix: per admissible bid the average score per award criterion, the average total and the rank, over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; Enter my scores opens the Score bid dialog and the matrix is read again after.',
 	},
 
 	'case-conversations-pane': {
