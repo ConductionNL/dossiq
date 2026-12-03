@@ -1,6 +1,6 @@
 {
 	"set": "voorbeeldzaken",
-	"$comment": "Dossiq's part of the Voorbeeldzaken example set: the case work of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. Install the case type packages first: `occ dossiq:package:install subsidie kamervragen beleidsnota` (woo-verzoek ships on every install); every case type, status, field, role and result here is found by a lookup on what those packages and register.d/81-woo-verzoek-version-2.json ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/voorbeeldzaken.json and are quoted with {{cast:key.field}}. Eleven cases, numbered MVZ-2026-nnnn: four Woo requests (version 2 of woo-verzoek) for Femke de Wit and Daan Mulder: resident Esther van Dam's request about the closed service point in Zuiddrecht (MVZ-2026-1187, filed through the citizen portal MijnOverheid (voorbeeld), so portalSubject is her account), De Voorbode's request about external ICT hiring at Besluit with its deadline two days off, De Voorbode's request about advice on proactive disclosure that came in yesterday and waits in Team Woo without a handler, and a closed request on travel costs (Deels openbaar gemaakt). Three Kamervragen of the member Overdam of the fictitious Tweede Kamer der Voorbeeldstaten for Yasmin Bouzid: wait times at the Woo desk due this week, the subsidy scheme Groene leefomgeving after a postponement notice (extensionCount 1, the case type's P21D extension), and one sent. Two subsidy decisions for Lieke Brouwer: Stichting Groene Wijken Voorbeeldstad in progress and Coöperatie Energiek Westerbroek decided at EUR 185,000. Two policy notes for Wouter Dijkstra: Actieve openbaarmaking in internal alignment with Gemeente Zuiddrecht consulted, and Informatiehuishouding op orde 2027 awaiting the decision. Dates are offsets from the install day; startDate is the day received and no case writes its deadline. Case objects name statusHistory in jsonFields. The organisations are unregisteredOrganisation rows with masterEntityRef 6b766b00-0000-4000-8003-0000000000nn (voorbode 01, voorbeeldkamer 02, groenewijken 03, energiekwesterbroek 04, zuiddrecht 05) and Esther a brpPerson with 6b766b00-0000-4000-8004-000000000001, the refs Pipelinq's voorbeeldzaken fragment gives the same clients, so each app reads the other's cases and contacts by master entity. House numbers of organisations are written as text because the dossiq address field is text. Appointments put today's agenda in the staff's personal calendars, each linked to its case, as the rijkshuisstijl boards LpToday and LpTeamLead draw an agenda next to the work: Femke de Wit (start page Vandaag) has the Team Woo term meeting at 09:30, the department's week start at 11:00, the Woo desk figures for Yasmin at 13:30 and a call back to Esther van Dam at 16:00, and tomorrow the decision on the ICT hiring request with Daan Mulder, as his mail asks; Hans Koster (start page Mijn team) has the bilateral with director Annemiek Vos at 09:00, the week start at 11:00, Yasmin Bouzid's draft answers at 14:00 (her mail: 'vanmiddag bij jou') and the ministerstaf preparation at 15:30; Daan and Yasmin have their side of the shared meetings. --daily moves them to the day the demo is viewed. Esther van Dam's request MVZ-2026-1187 carries what her case page in MijnOverheid (voorbeeld) shows, as board rijkshuisstijl/PtCase draws it: four public timeline entries under 'Wat er is gebeurd' (received with the acknowledgement, picked up by Femke de Wit, the first documents gathered, her question about the status) and the acknowledgement letter as an outgoing, final document under 'Stukken' (voorbeeldzaken/Ontvangstbevestiging Woo-verzoek.pdf), whose fileId a change sets to the attached file, because the portal lists only a document that names its file; the case's internal notes stay internal. The Wdto storyline follows the rijkshuisstijl boards DqDossier, DqNota and DqKamervragen with the set's own cast: Wouter Dijkstra's hoofdlijnennota on the Wetsvoorstel digitale toegang overheidsdiensten (MVZ-2026-4021) waits for director Annemiek Vos's paraaf before Thursday's ministerstaf, after Daan Mulder's legislative check and a consultation in which Koepel Digitale Gemeenten (voorbeeld) and Gemeente Zuiddrecht reacted; two Kamervragen on the Wdto (MVZ-2026-2047 Wouter, MVZ-2026-2052 Yasmin) are related to it.",
+	"$comment": "Dossiq's part of the Voorbeeldzaken example set: the case work of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. Install the case type packages first: `occ dossiq:package:install subsidie kamervragen beleidsnota` (woo-verzoek ships on every install); every case type, status, field, role and result here is found by a lookup on what those packages and register.d/81-woo-verzoek-version-2.json ship, and the set loader cannot install a package. People and organisations come from the cast in openregister/lib/Settings/example-sets/voorbeeldzaken.json and are quoted with {{cast:key.field}}. Eleven cases, numbered MVZ-2026-nnnn: four Woo requests (version 2 of woo-verzoek) for Femke de Wit and Daan Mulder: resident Esther van Dam's request for the advice and notes on the Wdto (MVZ-2026-1187, day 28 of 42 after the case type's one P14D extension today: a statutory deadlineInstance with its verleng event, and a change that journals the extension so the case's deadline follows the term and the portal says why, filed through the citizen portal MijnOverheid (voorbeeld), so portalSubject is her account), De Voorbode's request about external ICT hiring at Besluit with its deadline two days off, De Voorbode's request about advice on proactive disclosure that came in yesterday and waits in Team Woo without a handler, and a closed request on travel costs (Deels openbaar gemaakt). Three Kamervragen of the member Overdam of the fictitious Tweede Kamer der Voorbeeldstaten for Yasmin Bouzid: wait times at the Woo desk due this week, the subsidy scheme Groene leefomgeving after a postponement notice (extensionCount 1, the case type's P21D extension), and one sent. Two subsidy decisions for Lieke Brouwer: Stichting Groene Wijken Voorbeeldstad in progress and Coöperatie Energiek Westerbroek decided at EUR 185,000. Two policy notes for Wouter Dijkstra: Actieve openbaarmaking in internal alignment with Gemeente Zuiddrecht consulted, and Informatiehuishouding op orde 2027 awaiting the decision. Dates are offsets from the install day; startDate is the day received and no case writes its deadline. Case objects name statusHistory in jsonFields. The organisations are unregisteredOrganisation rows with masterEntityRef 6b766b00-0000-4000-8003-0000000000nn (voorbode 01, voorbeeldkamer 02, groenewijken 03, energiekwesterbroek 04, zuiddrecht 05) and Esther a brpPerson with 6b766b00-0000-4000-8004-000000000001, the refs Pipelinq's voorbeeldzaken fragment gives the same clients, so each app reads the other's cases and contacts by master entity. House numbers of organisations are written as text because the dossiq address field is text. Appointments put today's agenda in the staff's personal calendars, each linked to its case, as the rijkshuisstijl boards LpToday and LpTeamLead draw an agenda next to the work: Femke de Wit (start page Vandaag) has the Team Woo term meeting at 09:30, the department's week start at 11:00, the Woo desk figures for Yasmin at 13:30 and a call back to Esther van Dam at 16:00, and tomorrow the decision on the ICT hiring request with Daan Mulder, as his mail asks; Hans Koster (start page Mijn team) has the bilateral with director Annemiek Vos at 09:00, the week start at 11:00, Yasmin Bouzid's draft answers at 14:00 (her mail: 'vanmiddag bij jou') and the ministerstaf preparation at 15:30; Daan and Yasmin have their side of the shared meetings. --daily moves them to the day the demo is viewed. Esther van Dam's request MVZ-2026-1187 carries what her case page in MijnOverheid (voorbeeld) shows, as board rijkshuisstijl/PtCase draws it: four public timeline entries under 'Wat er is gebeurd' (received with the acknowledgement, picked up by Femke de Wit, 14 documents gathered at directie Beleid, the term extended by two weeks) and the acknowledgement and extension letters as outgoing, final documents under 'Stukken' (voorbeeldzaken/*.pdf), whose fileId a change sets to the attached file, because the portal lists only a document that names its file; the case's internal notes stay internal. The Wdto storyline follows the rijkshuisstijl boards DqDossier, DqNota and DqKamervragen with the set's own cast: Wouter Dijkstra's hoofdlijnennota on the Wetsvoorstel digitale toegang overheidsdiensten (MVZ-2026-4021) waits for director Annemiek Vos's paraaf before Thursday's ministerstaf, after Daan Mulder's legislative check and a consultation in which Koepel Digitale Gemeenten (voorbeeld) and Gemeente Zuiddrecht reacted; two Kamervragen on the Wdto (MVZ-2026-2047 Wouter, MVZ-2026-2052 Yasmin) are related to it.",
 	"objects": [
 		{
 			"key": "mvz-organisatie-voorbode",
@@ -193,8 +193,8 @@
 			},
 			"data": {
 				"identifier": "MVZ-2026-1187",
-				"title": "Sluiting servicepunt Rijksdienstverlening Zuiddrecht",
-				"description": "Mevrouw Van Dam vraagt alle stukken over het besluit om het servicepunt Rijksdienstverlening in Zuiddrecht te sluiten: nota's, verslagen en de mail met de gemeente, uit 2026.",
+				"title": "Woo-verzoek over het wetsvoorstel digitale toegang",
+				"description": "Mevrouw Van Dam vraagt de adviezen, nota's en verslagen van overleg met de koepels over het wetsvoorstel digitale toegang overheidsdiensten (Wdto), van 1 januari 2025 tot 1 november 2026.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-in-behandeling}}",
 				"initiatorType": "person",
@@ -205,25 +205,25 @@
 				"confidentiality": "intern",
 				"assignee": "{{cast:femke.uid}}",
 				"assignedGroup": "{{cast:woo.gid}}",
-				"startDate": "{{date:-12}}",
-				"receivedAt": "{{datetime:-12 19:42}}",
-				"currentStatusEnteredAt": "{{datetime:-10 09:15}}",
-				"lastActivityAt": "{{datetime:-10 09:15}}",
+				"startDate": "{{date:-28}}",
+				"receivedAt": "{{datetime:-28 16:12}}",
+				"currentStatusEnteredAt": "{{datetime:-27 09:30}}",
+				"lastActivityAt": "{{datetime:0 10:05}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-12 19:42}}"
+						"enteredAt": "{{datetime:-28 16:12}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-10 09:15}}"
+						"enteredAt": "{{datetime:-27 09:30}}"
 					}
 				],
 				"properties": [
 					{
 						"propertyDefinition": "{{lookup:veld-onderwerp}}",
 						"name": "onderwerp",
-						"value": "Sluiting servicepunt Rijksdienstverlening Zuiddrecht"
+						"value": "Adviezen en nota's over het wetsvoorstel digitale toegang (Wdto)"
 					},
 					{
 						"propertyDefinition": "{{lookup:veld-verzoekerNaam}}",
@@ -237,18 +237,19 @@
 					}
 				],
 				"tags": [
-					"servicepunt",
-					"dienstverlening"
+					"wdto",
+					"digitale-toegang"
 				],
 				"wooRequest": {
-					"onderwerp": "Sluiting servicepunt Rijksdienstverlening Zuiddrecht",
-					"omschrijving": "Mevrouw Van Dam vraagt alle stukken over het besluit om het servicepunt Rijksdienstverlening in Zuiddrecht te sluiten: nota's, verslagen en de mail met de gemeente, uit 2026.",
-					"periodeVan": "{{date:-340}}",
-					"periodeTot": "{{date:-12}}",
+					"onderwerp": "Adviezen en nota's over het wetsvoorstel digitale toegang (Wdto)",
+					"omschrijving": "Mevrouw Van Dam vraagt de adviezen, nota's en verslagen van overleg met de koepels over het wetsvoorstel digitale toegang overheidsdiensten (Wdto), van 1 januari 2025 tot 1 november 2026.",
+					"periodeVan": "2025-01-01",
+					"periodeTot": "2026-11-01",
 					"origin": "portal",
 					"verzoekerNaam": "{{cast:esther.displayName}}",
 					"verzoekerEmail": "{{cast:esther.email}}"
 				},
+				"extensionCount": 1,
 				"portalSubject": "{{cast:esther.uid}}",
 				"portalParty": "subject:{{cast:esther.uid}}"
 			}
@@ -271,7 +272,7 @@
 				"status": "final",
 				"informatieobjecttype": "Ontvangstbevestiging",
 				"direction": "outgoing",
-				"creatiedatum": "{{date:-12}}",
+				"creatiedatum": "{{date:-28}}",
 				"taal": "nld",
 				"sender": "{{cast:femke.displayName}}"
 			}
@@ -283,7 +284,68 @@
 			"data": {
 				"case": "{{object:mvz-woo-servicepunt.id}}",
 				"informatieobject": "{{object:mvz-servicepunt-doc-ontvangstbevestiging.id}}",
-				"registrationDate": "{{datetime:-12 19:43}}"
+				"registrationDate": "{{datetime:-28 16:13}}"
+			}
+		},
+		{
+			"key": "mvz-servicepunt-doc-verlenging",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "voorbeeldzaken/Verlenging van de beslistermijn.pdf",
+					"title": "Verlenging van de beslistermijn"
+				}
+			],
+			"data": {
+				"title": "Verlenging van de beslistermijn",
+				"fileName": "Verlenging van de beslistermijn.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Verlengingsbrief",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:0}}",
+				"taal": "nld",
+				"sender": "{{cast:femke.displayName}}"
+			}
+		},
+		{
+			"key": "mvz-servicepunt-zio-verlenging",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:mvz-woo-servicepunt.id}}",
+				"informatieobject": "{{object:mvz-servicepunt-doc-verlenging.id}}",
+				"registrationDate": "{{datetime:0 10:05}}"
+			}
+		},
+		{
+			"key": "mvz-servicepunt-termijn",
+			"register": "dossiq",
+			"schema": "deadlineInstance",
+			"data": {
+				"case": "{{object:mvz-woo-servicepunt.id}}",
+				"kind": "statutory",
+				"startDate": "{{datetime:-28 16:12}}",
+				"endDateCalculated": "{{date:0}}",
+				"endDateCurrent": "{{date:14}}",
+				"status": "verlengd",
+				"countExtensions": 1
+			}
+		},
+		{
+			"key": "mvz-servicepunt-termijn-verleng",
+			"register": "dossiq",
+			"schema": "termijnGebeurtenis",
+			"data": {
+				"deadlineInstance": "{{object:mvz-servicepunt-termijn.id}}",
+				"type": "verleng",
+				"moment": "{{datetime:0 10:05}}",
+				"actor": "{{cast:femke.uid}}",
+				"basis": "artikel 4.4 Woo",
+				"rationale": "Er zijn meer documenten gevonden dan verwacht; voor vijf ervan vragen wij eerst de mening van een derde-belanghebbende.",
+				"daysImpact": 14
 			}
 		},
 		{
@@ -2231,7 +2293,7 @@
 				"start": "{{datetime:0 16:00}}",
 				"end": "{{datetime:0 16:15}}",
 				"location": "Telefonisch",
-				"description": "Esther van Dam vroeg via MijnOverheid (voorbeeld) hoe het staat met haar Woo-verzoek over het servicepunt in Zuiddrecht (MVZ-2026-1187).",
+				"description": "Esther van Dam vroeg via MijnOverheid (voorbeeld) wat de verlenging van de beslistermijn betekent voor haar Woo-verzoek over de Wdto (MVZ-2026-1187).",
 				"attendees": []
 			}
 		},
@@ -2476,8 +2538,8 @@
 			"data": {
 				"user": "{{cast:femke.uid}}",
 				"objectUuid": "{{object:mvz-woo-servicepunt.id}}",
-				"message": "Directie Dienstverlening levert de verslagen uiterlijk vrijdag. De mail met de gemeente Zuiddrecht zit in de map van Wouter; die vraag ik op.",
-				"createdAt": "{{datetime:-2 11:20}}"
+				"message": "Directie Beleid vond 14 documenten, vijf met een reactie van Koepel Digitale Gemeenten; die vragen een zienswijze. Termijn met twee weken verlengd, de brief staat in de Berichtenbox. De verslagen van het koepeloverleg vraag ik op bij Wouter.",
+				"createdAt": "{{datetime:0 10:20}}"
 			}
 		},
 		{
@@ -2514,12 +2576,12 @@
 			"data": {
 				"object": "{{object:mvz-woo-servicepunt.id}}",
 				"kind": "ontvangstbevestiging",
-				"at": "{{datetime:-12 19:43}}",
+				"at": "{{datetime:-28 16:12}}",
 				"visibility": "public",
 				"message": "Verzoek ontvangen. Ontvangstbevestiging verstuurd naar uw Berichtenbox. De beslistermijn van vier weken begint de dag na ontvangst.",
 				"fields": {
 					"channel": "berichtenbox",
-					"sentAt": "{{datetime:-12 19:43}}"
+					"sentAt": "{{datetime:-28 16:13}}"
 				}
 			}
 		},
@@ -2528,7 +2590,7 @@
 			"data": {
 				"object": "{{object:mvz-woo-servicepunt.id}}",
 				"kind": "toewijzing",
-				"at": "{{datetime:-10 09:15}}",
+				"at": "{{datetime:-27 09:30}}",
 				"visibility": "public",
 				"message": "Zaak toegewezen aan Femke de Wit, Team Woo. Uw verzoek is in behandeling.",
 				"fields": {
@@ -2542,26 +2604,29 @@
 			"data": {
 				"object": "{{object:mvz-woo-servicepunt.id}}",
 				"kind": "document",
-				"at": "{{datetime:-5 15:20}}",
+				"at": "{{datetime:-20 15:20}}",
 				"visibility": "public",
-				"message": "Eerste documenten verzameld bij de directie Dienstverlening: 6 documenten gevonden. De verslagen van overleg en de mail met de gemeente Zuiddrecht volgen.",
+				"message": "Documenten verzameld bij de directie Beleid: 14 documenten gevonden.",
 				"fields": {
 					"act": "added",
-					"count": 6
+					"count": 14
 				}
 			}
 		},
 		{
-			"key": "mvz-servicepunt-verloop-vraag",
+			"key": "mvz-servicepunt-verloop-verlenging",
 			"data": {
 				"object": "{{object:mvz-woo-servicepunt.id}}",
-				"kind": "bericht",
-				"at": "{{datetime:-1 20:05}}",
+				"kind": "termijngebeurtenis",
+				"at": "{{datetime:0 10:05}}",
 				"visibility": "public",
-				"message": "U vroeg via MijnOverheid (voorbeeld) hoe het staat met uw verzoek. De behandelaar belt u terug.",
+				"message": "Het ministerie verlengt de beslistermijn met twee weken: er zijn meer documenten dan verwacht. Bericht in uw Berichtenbox.",
 				"fields": {
-					"direction": "inbound",
-					"channel": "portal"
+					"event": "verleng",
+					"term": "statutory",
+					"occurredAt": "{{datetime:0 10:05}}",
+					"dueAt": "{{date:14}}",
+					"basis": "artikel 4.4 Woo"
 				}
 			}
 		}
@@ -2574,6 +2639,25 @@
 			"object": "mvz-servicepunt-doc-ontvangstbevestiging",
 			"set": {
 				"fileId": "{{file:mvz-servicepunt-doc-ontvangstbevestiging.0}}"
+			}
+		},
+		{
+			"key": "mvz-servicepunt-doc-verlenging-bestand",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"object": "mvz-servicepunt-doc-verlenging",
+			"set": {
+				"fileId": "{{file:mvz-servicepunt-doc-verlenging.0}}"
+			}
+		},
+		{
+			"key": "mvz-servicepunt-verlengd",
+			"register": "dossiq",
+			"schema": "case",
+			"object": "mvz-woo-servicepunt",
+			"set": {
+				"plannedEndDate": "{{date:14}}",
+				"activity": "[{\"type\": \"extend\", \"reason\": \"er zijn meer documenten gevonden dan verwacht; voor vijf ervan vragen wij eerst de mening van een derde-belanghebbende.\", \"newEndDate\": \"{{date:14}}\", \"at\": \"{{datetime:0 10:05}}\"}]"
 			}
 		},
 		{
