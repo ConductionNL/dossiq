@@ -168,6 +168,26 @@ class AanvullingsverzoekServiceTest extends TestCase {
 	}//end testTheRequestCarriesItsCaseTitle()
 
 	/**
+	 * The request carries its case's number, so a theme page's task line
+	 * can write "zaak 2026-0061" under it (board ThemeOverview).
+	 *
+	 * @return void
+	 */
+	public function testTheRequestCarriesItsCaseNumber(): void {
+		$this->act->method('ask')->willReturn($this->sent());
+
+		$request = $this->serviceForCaseRow(row: ['id' => 'case-1', 'title' => 'Parkeervergunning', 'identifier' => ' 2026-0061 '])->ask(
+			caseId: 'case-1',
+			items: ['Bankafschrift'],
+			recipient: '',
+			durationDays: 14,
+			userId: 'handler1',
+		);
+
+		self::assertSame(expected: '2026-0061', actual: $request['caseIdentifier']);
+	}//end testTheRequestCarriesItsCaseNumber()
+
+	/**
 	 * A case without a title writes no empty case line.
 	 *
 	 * @return void
@@ -184,6 +204,7 @@ class AanvullingsverzoekServiceTest extends TestCase {
 		);
 
 		self::assertArrayNotHasKey(key: 'caseTitle', array: $request);
+		self::assertArrayNotHasKey(key: 'caseIdentifier', array: $request);
 	}//end testACaseWithoutTitleWritesNoCaseTitle()
 
 	/**
@@ -297,12 +318,12 @@ class AanvullingsverzoekServiceTest extends TestCase {
 
 		$service = $this->getMockBuilder(className: AanvullingsverzoekService::class)
 			->setConstructorArgs(['act' => $this->act, 'settingsService' => $this->settings, 'logger' => new NullLogger()])
-			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseTitleOf', 'caseRowOf'])
+			->onlyMethods(['openFor', 'write', 'markCaseWaiting', 'portalSubjectOf', 'caseFieldOf', 'caseRowOf'])
 			->getMock();
 		$service->method('openFor')->willReturn(null);
 		$service->method('write')->willReturnArgument(0);
 		$service->method('portalSubjectOf')->willReturn('person:bsn-hash-1');
-		$service->method('caseTitleOf')->willReturn('');
+		$service->method('caseFieldOf')->willReturn('');
 		$service->expects($this->once())->method('caseRowOf')->with('case-1')->willReturn($row);
 
 		$service->ask(

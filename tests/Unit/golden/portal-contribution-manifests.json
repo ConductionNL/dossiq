@@ -567,6 +567,7 @@
                 "fields": [
                     "case",
                     "caseTitle",
+                    "caseIdentifier",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -1052,6 +1053,7 @@
                 "fields": [
                     "case",
                     "caseTitle",
+                    "caseIdentifier",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -1064,7 +1066,8 @@
                     "summary"
                 ],
                 "subtitleFields": [
-                    "caseTitle"
+                    "caseTitle",
+                    "caseIdentifier"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -1094,6 +1097,12 @@
                 "theme": "parkeren",
                 "filter": {
                     "portalTheme": "parkeren"
+                },
+                "fieldConfigs": {
+                    "caseIdentifier": {
+                        "label": "Zaak",
+                        "template": "zaak {value}"
+                    }
                 }
             }
         ],
@@ -2082,6 +2091,7 @@
                 "fields": [
                     "case",
                     "caseTitle",
+                    "caseIdentifier",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2567,6 +2577,7 @@
                 "fields": [
                     "case",
                     "caseTitle",
+                    "caseIdentifier",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -2579,7 +2590,8 @@
                     "summary"
                 ],
                 "subtitleFields": [
-                    "caseTitle"
+                    "caseTitle",
+                    "caseIdentifier"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -2609,6 +2621,12 @@
                 "theme": "parkeren",
                 "filter": {
                     "portalTheme": "parkeren"
+                },
+                "fieldConfigs": {
+                    "caseIdentifier": {
+                        "label": "Zaak",
+                        "template": "zaak {value}"
+                    }
                 }
             }
         ],
@@ -3597,6 +3615,7 @@
                 "fields": [
                     "case",
                     "caseTitle",
+                    "caseIdentifier",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -4082,6 +4101,7 @@
                 "fields": [
                     "case",
                     "caseTitle",
+                    "caseIdentifier",
                     "summary",
                     "missingItems",
                     "hersteltermijn",
@@ -4094,7 +4114,8 @@
                     "summary"
                 ],
                 "subtitleFields": [
-                    "caseTitle"
+                    "caseTitle",
+                    "caseIdentifier"
                 ],
                 "dueField": "hersteltermijn",
                 "defaultFilters": {
@@ -4124,6 +4145,12 @@
                 "theme": "parkeren",
                 "filter": {
                     "portalTheme": "parkeren"
+                },
+                "fieldConfigs": {
+                    "caseIdentifier": {
+                        "label": "Zaak",
+                        "template": "zaak {value}"
+                    }
                 }
             }
         ],

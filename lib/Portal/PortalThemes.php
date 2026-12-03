@@ -72,11 +72,33 @@ final class PortalThemes {
 		$collections = [];
 		foreach (self::THEMES as $theme) {
 			$collections[] = $this->narrowed(collection: $cases, theme: $theme, id: $theme.'Zaken', label: 'Mijn zaken over '.$theme);
-			$collections[] = $this->narrowed(collection: $questions, theme: $theme, id: $theme.'Taken', label: 'Wat moet ik regelen');
+			$collections[] = $this->taskLine(
+				collection: $this->narrowed(collection: $questions, theme: $theme, id: $theme.'Taken', label: 'Wat moet ik regelen')
+			);
 		}
 
 		return $collections;
 	}//end collections()
+
+	/**
+	 * A theme task names its case by title and number under it, as board
+	 * ThemeOverview writes it: "Parkeervergunning Lindelaan, zaak 2026-0061".
+	 * Portaliq joins the subtitle fields with a comma and writes a field
+	 * inside its `template`.
+	 *
+	 * @param array<string, mixed> $collection The narrowed requests collection.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function taskLine(array $collection): array {
+		$collection['subtitleFields'] = ['caseTitle', 'caseIdentifier'];
+		$collection['fieldConfigs'] = array_merge(
+			(array)($collection['fieldConfigs'] ?? []),
+			['caseIdentifier' => ['label' => 'Zaak', 'template' => 'zaak {value}']]
+		);
+
+		return $collection;
+	}//end taskLine()
 
 	/**
 	 * A collection narrowed to one theme, under its own id and label.
