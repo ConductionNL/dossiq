@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCP\L10N\IFactory;
+
 /**
  * Builds dossiq's declared portal pages.
  *
@@ -59,12 +61,25 @@ class PortalPages {
 	private readonly CollectionPages $collectionPages;
 
 	/**
+	 * The overview's words in the language of the call.
+	 *
+	 * @var OverviewWords
+	 */
+	private readonly OverviewWords $words;
+
+	/**
 	 * Constructor: builds the collection pages, which read nothing.
 	 *
+	 * @param IFactory|null $l10n Dossiq's translations, asked on every call so
+	 *                            the overview reads in the language portaliq
+	 *                            forces for the call; null keeps the Dutch.
+	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
 	 */
-	public function __construct() {
+	public function __construct(?IFactory $l10n=null) {
 		$this->collectionPages = new CollectionPages();
+		$this->words           = new OverviewWords(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -135,7 +150,7 @@ class PortalPages {
 		$pages = [];
 		$pages[] = [
 			'id' => 'overzicht',
-			'label' => ($labels['overzicht'] ?? 'Overzicht'),
+			'label' => ($labels['overzicht'] ?? $this->words->say(name: 'overview')),
 			'group' => $group,
 			// The page a resident lands on. Portaliq gathers the rows of every
 			// `tasks` block on a home page under "Dit moet u nog doen" and
@@ -397,8 +412,8 @@ class PortalPages {
 			$tile = ['type' => 'cta', 'page' => (string)$page['id'], 'label' => (string)$page['label']]
 				+ array_intersect_key($page, array_flip(self::TILE_ICON_KEYS));
 			if ($index === 0) {
-				$tile['groupHeading'] = 'Wat kan ik regelen';
-				$tile['groupLead']    = 'Dit kunt u meteen online regelen.';
+				$tile['groupHeading'] = $this->words->say(name: 'arrange');
+				$tile['groupLead']    = $this->words->say(name: 'arrangeIt');
 			}
 
 			$blocks[] = $tile;
@@ -406,9 +421,9 @@ class PortalPages {
 
 		$blocks[] = $this->casesBlock(labels: $labels);
 		// The messages as a plain list: a title and the day, no badge.
-		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 3, 'label' => 'Nieuwe berichten', 'display' => 'list'];
+		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 3, 'label' => $this->words->say(name: 'messages'), 'display' => 'list'];
 		// The changes to her cases, as the board's last section (portaliq#3325).
-		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => 'Recent', 'display' => 'recent'];
+		$blocks[] = ['type' => 'inbox', 'collection' => 'berichten', 'limit' => 5, 'label' => $this->words->say(name: 'recent'), 'display' => 'recent'];
 		// "Bezwaar maken" and "Klacht indienen" act on one case, so portaliq
 		// lists them on the case page through their `onCase`, not here.
 
@@ -435,7 +450,7 @@ class PortalPages {
 			// THE CASE LINE under the question ("Voor uw aanvraag ..." on
 			// the board): the title of the case the request was sent on.
 			'subtitleFields' => ['caseTitle'],
-			'label' => 'Wat u nog moet doen',
+			'label' => $this->words->say(name: 'todo'),
 			// THE BOARD'S CARD (portaliq#1253 board keys): one highlighted
 			// question in the warning tone, the due day in its sub line
 			// and the button that answers it. Portaliq drops a key it does
@@ -444,7 +459,7 @@ class PortalPages {
 			'display' => 'highlight',
 			'tone' => 'warning',
 			'dueInLine' => true,
-			'buttonLabel' => 'Document toevoegen',
+			'buttonLabel' => $this->words->say(name: 'addDoc'),
 			// A request that says what its button reads (a fee: Betalen)
 			// says it from its own row; the label above is the fallback.
 			'buttonLabelField' => 'actionLabel',
@@ -470,7 +485,7 @@ class PortalPages {
 			'collection' => 'mijnZaken',
 			'open' => true,
 			'limit' => 5,
-			'label' => ($labels['lopendeZaken'] ?? 'Lopende zaken'),
+			'label' => ($labels['lopendeZaken'] ?? $this->words->say(name: 'cases')),
 			'display' => 'compact',
 			'showAll' => true,
 			'yourTurn' => ['applicant'],
