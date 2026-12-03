@@ -195,6 +195,7 @@ class AanbestedingTenderChainTest extends TestCase {
 		$overview = (array)$tabs[0]['widgetIds'];
 		$this->assertContains('case-tender-ranking', $overview);
 		$this->assertContains('case-tender-award', $overview);
+		$this->assertContains('case-tender-material-change', $overview);
 	}//end testTheSimpleProfileShowsTheTenderTabsBehindTheFlag()
 
 	/**
