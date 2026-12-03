@@ -328,6 +328,16 @@
                 "_limit": 1000
             }
         ],
+        "caseType": [
+            {
+                "_ids": [
+                    "wide",
+                    "narrow",
+                    "missing"
+                ],
+                "_limit": 3
+            }
+        ],
         "caseTask": [
             {
                 "assignee": "jan"

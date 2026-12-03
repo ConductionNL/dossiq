@@ -5,7 +5,8 @@
  * The production webpack config goes through nextcloud-vue's withLeanBundles:
  * css-loader writes no source maps into the JS (they put 483 KB of CSS
  * mappings into dossiq-shared-nc-vue.js) and no cache group takes async
- * chunks, so the library's lazy chunks stay lazy.
+ * chunks, so the library's lazy chunks stay lazy. The Mail-page entry stays
+ * out of the shared chunks: Mail's page loads only that entry.
  */
 import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
@@ -29,8 +30,22 @@ describe('webpack.config.js lean bundles', () => {
 	it('keeps every shared cache group to initial chunks', () => {
 		const split = config.optimization.splitChunks
 		expect(split.chunks).toBe('initial')
+		const chunk = (name, initial = true) => ({ name, canBeInitial: () => initial })
 		for (const group of Object.values(split.cacheGroups).filter(Boolean)) {
-			expect(group.chunks).toBe('initial')
+			if (typeof group.chunks === 'function') {
+				expect(group.chunks(chunk('main'))).toBe(true)
+				expect(group.chunks(chunk('main', false))).toBe(false)
+			} else {
+				expect(group.chunks).toBe('initial')
+			}
+		}
+	})
+
+	it('keeps the Mail-page entry out of the shared chunks, which Mail\'s page never loads', () => {
+		const groups = config.optimization.splitChunks.cacheGroups
+		const mailEntry = { name: 'mailCreateDialog', canBeInitial: () => true }
+		for (const name of ['ncVue', 'vendor']) {
+			expect(groups[name].chunks(mailEntry)).toBe(false)
 		}
 	})
 })
