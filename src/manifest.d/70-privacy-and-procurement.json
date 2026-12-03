@@ -83,7 +83,7 @@
 									"active": "Active",
 									"inactive": "Inactive",
 									"blacklisted": "Excluded",
-									"suspended": "Suspended"
+									"suspended": "Temporarily barred"
 								},
 								"colorMap": {
 									"active": "success",

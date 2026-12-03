@@ -37,6 +37,7 @@
         "Privacy",
         "Schema",
         "{name}",
+        "{legalName}",
         "Contact",
         "Contract",
         "DKIM",

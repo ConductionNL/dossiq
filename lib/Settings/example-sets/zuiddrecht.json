@@ -6494,7 +6494,9 @@
 			"data": {
 				"kvkNumber": "00002006",
 				"legalName": "Conduction",
-				"status": "active"
+				"status": "active",
+				"qualificationLevel": "qualified",
+				"qualificationValidUntil": "{{date:300}}"
 			}
 		},
 		{
@@ -6674,7 +6676,9 @@
 			"data": {
 				"kvkNumber": "00002015",
 				"legalName": "Grachtzicht Juridisch Advies",
-				"status": "active"
+				"status": "suspended",
+				"qualificationLevel": "qualified",
+				"qualificationValidUntil": "{{date:-40}}"
 			}
 		},
 		{
@@ -6684,7 +6688,9 @@
 			"data": {
 				"kvkNumber": "00002016",
 				"legalName": "Dijkveld Beveiliging",
-				"status": "active"
+				"status": "active",
+				"qualificationLevel": "provisional",
+				"qualificationValidUntil": "{{date:200}}"
 			}
 		},
 		{
