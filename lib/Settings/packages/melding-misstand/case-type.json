@@ -27,7 +27,8 @@
       "custodianGroup": "vertrouwenspersonen",
       "handlerGroup": "integriteit",
       "acknowledgementDays": 7,
-      "feedbackDays": 91
+      "feedbackDays": 91,
+      "reporterFields": ["status"]
     }
   },
   "statusTypes": [

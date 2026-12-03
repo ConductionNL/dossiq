@@ -44,7 +44,7 @@ class PortalReportPackageTest extends TestCase {
 		$declaration = $data['caseType'][PortalReportCase::DECLARATION];
 
 		self::assertSame(
-			expected: ['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'integriteit', 'acknowledgementDays' => 7, 'feedbackDays' => 91],
+			expected: ['custodianGroup' => 'vertrouwenspersonen', 'handlerGroup' => 'integriteit', 'acknowledgementDays' => 7, 'feedbackDays' => 91, 'reporterFields' => ['status']],
 			actual: $declaration
 		);
 
@@ -71,4 +71,17 @@ class PortalReportPackageTest extends TestCase {
 		);
 		self::assertSame(expected: 'string', actual: $schemas['case']['properties'][PortalReportCase::REPORT_REF]['type']);
 	}//end testTheSchemasDeclareTheDeclarationAndTheReference()
+
+	/**
+	 * The caseType schema declares which case fields the reporter may be shown, so
+	 * OpenRegister keeps reporterFields, and only status and deadline can be named.
+	 * @return void
+	 */
+	public function testTheSchemaDeclaresTheFieldsAReporterMaySee(): void {
+		$fragment = json_decode((string)file_get_contents(self::SETTINGS . '/register.d/99-case-type-report-thread-facts.json'), true);
+		$fields   = $fragment['components']['schemas']['caseType']['properties'][PortalReportCase::DECLARATION]['properties']['reporterFields'];
+
+		self::assertSame(expected: 'array', actual: $fields['type']);
+		self::assertSame(expected: ['status', 'deadline'], actual: $fields['items']['enum']);
+	}//end testTheSchemaDeclaresTheFieldsAReporterMaySee()
 }//end class
