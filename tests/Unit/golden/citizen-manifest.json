@@ -945,6 +945,16 @@
                     "singular": "vergunning",
                     "plural": "vergunningen"
                 },
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "kenteken",
+                        "adres",
+                        "bezoekersurenOver",
+                        "validFrom",
+                        "validUntil"
+                    ]
+                },
                 "defaultFilters": {
                     "status": "active"
                 },
@@ -2576,6 +2586,16 @@
                     "singular": "vergunning",
                     "plural": "vergunningen"
                 },
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "kenteken",
+                        "adres",
+                        "bezoekersurenOver",
+                        "validFrom",
+                        "validUntil"
+                    ]
+                },
                 "defaultFilters": {
                     "status": "active"
                 },
@@ -4141,6 +4161,16 @@
                 "countLabel": {
                     "singular": "vergunning",
                     "plural": "vergunningen"
+                },
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "kenteken",
+                        "adres",
+                        "bezoekersurenOver",
+                        "validFrom",
+                        "validUntil"
+                    ]
                 },
                 "defaultFilters": {
                     "status": "active"

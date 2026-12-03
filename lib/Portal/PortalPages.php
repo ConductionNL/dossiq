@@ -152,8 +152,38 @@ class PortalPages {
 			'blocks' => $this->residentCaseBlocks(collections: $collections, actions: $actions),
 		];
 
-		return array_merge($pages, $listPages, $startPages);
+		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal));
 	}//end residentPages()
+
+	/**
+	 * The page one permit opens on, so a permit's title on the theme page is a
+	 * link, as board ThemeOverview draws it: the permit's own title as the
+	 * heading and its facts under it. None when the permits are not declared.
+	 *
+	 * @param ResidentPortal $portal The citizen collections and actions, the page group and the label per page id.
+	 *
+	 * @return array<int, array<string, mixed>> The page, or none.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function permitPages(ResidentPortal $portal): array {
+		if ($this->declares(rows: $portal->collections, id: CitizenManifest::PERMIT_COLLECTION) === false) {
+			return [];
+		}
+
+		return [
+			[
+				'id' => 'mijnVergunning',
+				'label' => ($portal->labels['mijnVergunning'] ?? 'Uw vergunning'),
+				'group' => $portal->group,
+				'menu' => false,
+				'record' => ['collection' => CitizenManifest::PERMIT_COLLECTION, 'titleFields' => ['title'], 'heading' => 'record'],
+				'blocks' => [
+					['type' => 'detail', 'collection' => CitizenManifest::PERMIT_COLLECTION, 'label' => 'Gegevens', 'timeline' => false],
+				],
+			],
+		];
+	}//end permitPages()
 
 	/**
 	 * The list pages: the messages, the requests and the cases shared with the resident.

@@ -392,6 +392,12 @@ class CitizenManifest implements CitizenManifestInterface {
 				'validUntil' => ['label' => 'Geldig tot en met'],
 			],
 			'countLabel' => ['singular' => 'vergunning', 'plural' => 'vergunningen'],
+			// What one permit's page shows under its title (PortalPages
+			// mijnVergunning): the facts a resident asks about.
+			'detail' => [
+				'layout' => 'card',
+				'fields' => ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom', 'validUntil'],
+			],
 			'defaultFilters' => ['status' => 'active'],
 			'rowActions' => [self::PERMIT_PLATE_ACTION],
 		];

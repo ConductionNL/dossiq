@@ -825,11 +825,11 @@ class PortalContributionProviderTest extends TestCase {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
 		$this->assertSame(
-			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen'],
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
 			actual: array_column($contribution['pages'], 'id')
 		);
 		$this->assertSame(
-			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)'],
+			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)', 'Uw vergunning'],
 			actual: array_column($contribution['pages'], 'label')
 		);
 		foreach ($contribution['pages'] as $page) {
@@ -904,6 +904,30 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['type' => 'action', 'action' => 'replyToMessage'], $pages[2]['blocks'][0]);
 		$this->assertSame(['type' => 'action', 'action' => 'createKlacht'], $pages[3]['blocks'][0]);
 	}//end testACaseStillOpensOnItsPage()
+
+
+	/**
+	 * One permit opens on a page of its own, so its title on the theme page
+	 * is a link (board ThemeOverview): a record page on the permits with
+	 * their facts, out of the menu.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testAPermitOpensOnItsOwnPage(): void {
+		$pages = array_column($this->provider->getContribution(['audience' => 'citizen'])['pages'], null, 'id');
+
+		$this->assertArrayHasKey(key: 'mijnVergunning', array: $pages);
+		$page = $pages['mijnVergunning'];
+		$this->assertSame(expected: ['collection' => 'mijnVergunningen', 'titleFields' => ['title'], 'heading' => 'record'], actual: $page['record']);
+		$this->assertFalse(condition: $page['menu']);
+		$this->assertSame(expected: ['detail'], actual: array_column($page['blocks'], 'type'));
+		$this->assertSame(
+			expected: ['kenteken', 'adres', 'bezoekersurenOver', 'validFrom', 'validUntil'],
+			actual: $this->citizenCollection(id: 'mijnVergunningen')['detail']['fields']
+		);
+	}//end testAPermitOpensOnItsOwnPage()
 
 
 	/**
