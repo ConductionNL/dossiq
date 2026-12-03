@@ -576,7 +576,7 @@ const registry = {
 		_note: "CaseTypeDetail: the Partijsoorten section. Lists pipelinq's kinds with the accepted ones first in declared order, moves them up and down, and saves the declaration to pipelinq. Without pipelinq it lists dossiq's own three read only and says nothing can be saved.",
 	},
 
-	// @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+	// @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
 	CaseTypeDecisionsWidget: {
 		// @custom-widget-ratchet exclude the engines on offer are the ones filinq reports at its own endpoint, and decisionDocuments is a map keyed by kind of decision that a declared data card cannot edit per entry
 		kind: 'widget',
