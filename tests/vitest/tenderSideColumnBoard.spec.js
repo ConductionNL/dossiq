@@ -44,7 +44,7 @@ describe('DqTender side column', () => {
 		expect(nl[ending.note.parts[1].phrase]).toBe('{n} lopende en te verlengen contracten')
 		expect(nl[eu.label]).toBe('Op of boven de EU-drempel')
 		expect(eu.countFrom).toEqual({ register: 'dossiq', schema: 'publicationNotice', filter: { noticeType: 'aankondiging', targetPlatform: 'ted-ojeu', state: 'confirmed' } })
-		expect(eu.note.parts[1].countFrom).toEqual({ register: 'dossiq', schema: 'case', filter: { caseType: '@object.caseType' } })
+		expect(eu.note.parts[1].countFrom).toEqual({ register: 'dossiq', schema: 'case', filter: { caseType: '@object.caseType', parentCase: null } })
 		expect(nl[eu.note.parts[1].phrase]).toBe('{n} aanbestedingen, aangekondigd op TED')
 		expect(nl[long.label]).toBe('Looptijd langer dan 4 jaar')
 		expect(long.countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: { ...running, termMonths: { gt: 48 } } })

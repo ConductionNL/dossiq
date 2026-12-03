@@ -2290,7 +2290,8 @@
 													"register": "dossiq",
 													"schema": "case",
 													"filter": {
-														"caseType": "@object.caseType"
+														"caseType": "@object.caseType",
+														"parentCase": null
 													}
 												},
 												"phrase": "{n} tenders, announced on TED"
@@ -5896,6 +5897,13 @@
 									"key": "state",
 									"label": "Status",
 									"widget": "badge",
+									"enum": [
+										"draft",
+										"submitted",
+										"confirmed",
+										"rejected",
+										"superseded"
+									],
 									"enumLabels": {
 										"draft": "Draft",
 										"submitted": "Submitted",
@@ -5903,12 +5911,14 @@
 										"rejected": "Rejected",
 										"superseded": "Superseded"
 									},
-									"colorMap": {
-										"confirmed": "success",
-										"draft": "default",
-										"submitted": "info",
-										"rejected": "error",
-										"superseded": "default"
+									"widgetProps": {
+										"colorMap": {
+											"confirmed": "success",
+											"draft": "default",
+											"submitted": "info",
+											"rejected": "error",
+											"superseded": "default"
+										}
 									}
 								}
 							],
