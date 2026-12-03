@@ -105,7 +105,7 @@ class TenantBillingOverview {
 	 * @param array<int, array<string, mixed>> $events The month's events.
 	 * @param string                           $month  YYYY-MM.
 	 *
-	 * @return array{name: string, amount: float, lines: string}
+	 * @return array{name: string, label: string, amount: float, lines: string}
 	 */
 	private function month(array $events, string $month): array {
 		$summary = $this->billing->aggregate(events: $events);
@@ -123,8 +123,12 @@ class TenantBillingOverview {
 			);
 		}
 
+		$name = $this->words->monthName(month: $month);
+
 		return [
-			'name' => $this->words->monthName(month: $month),
+			'name' => $name,
+			// The tile's own label, as board DqTenant writes it ("Oktober").
+			'label' => mb_strtoupper(mb_substr($name, 0, 1)).mb_substr($name, 1),
 			'amount' => (float)$summary['totalAmount'],
 			'lines' => implode(' · ', $parts),
 		];
