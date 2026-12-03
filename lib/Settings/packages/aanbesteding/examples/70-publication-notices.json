@@ -1,0 +1,47 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "publicationNotice"
+  },
+  "rows": [
+    {
+      "id": "49b989ba-a325-5ce6-9529-2fbff1be4d39",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "noticeType": "aankondiging",
+      "targetPlatform": "ted-ojeu",
+      "eformsCode": "16",
+      "externalRef": "2026/S 112-345678",
+      "publishedAt": "{{datetime:-85 10:00}}",
+      "state": "confirmed"
+    },
+    {
+      "id": "af648b88-63ba-539d-858a-5f8d22c162a0",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "noticeType": "rectificatie",
+      "targetPlatform": "ted-ojeu",
+      "eformsCode": "E3",
+      "externalRef": "2026/S 130-401122",
+      "publishedAt": "{{datetime:-60 10:00}}",
+      "state": "confirmed"
+    },
+    {
+      "id": "bb027fc2-6bf4-56fc-af64-d84650848a32",
+      "tender": "d3d3ce16-beec-55ad-a111-8b354098add2",
+      "noticeType": "gunningsbericht",
+      "targetPlatform": "ted-ojeu",
+      "eformsCode": "29",
+      "state": "draft"
+    },
+    {
+      "id": "69b41115-269a-5591-bcd9-da591c5864fe",
+      "tender": "b84067ac-35ec-55b5-bf17-975206ce32f2",
+      "noticeType": "aankondiging",
+      "targetPlatform": "ted-ojeu",
+      "eformsCode": "20",
+      "externalRef": "2026/S 141-433210",
+      "publishedAt": "{{datetime:-35 08:00}}",
+      "state": "confirmed"
+    }
+  ]
+}

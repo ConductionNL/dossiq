@@ -2063,6 +2063,10 @@
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-publication-notice.json::publicationNotice": {
+        "version": "1.0.0",
+        "digest": "a5a257f72a3c0b3de429e3c79773ddbbff8fac5ac053b89511663c2321010fff"
+    },
     "lib/Settings/register.d/99-request-action-label.json::aanvullingsverzoek": {
         "version": "1.5.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

@@ -604,7 +604,7 @@ describe('the tabs', () => {
 		// complaints-are-a-case-type REQ-CMP-CT-08: a case type's other open cases about to expire and expired, a card of the Overview tab.
 		added.push('case-type-terms-at-risk')
 		// tenders-run-on-the-tender-case-type: the lots and questions tabs, and the evaluation and award cards of Overview.
-		added.push('case-tender-lots', 'case-tender-questions', 'case-tender-ranking', 'case-tender-award')
+		added.push('case-tender-lots', 'case-tender-questions', 'case-tender-ranking', 'case-tender-award', 'case-tender-notices')
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
 		expect(others(simple)).toEqual(others(original))
