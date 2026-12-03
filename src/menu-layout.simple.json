@@ -2896,7 +2896,12 @@
 									}
 								},
 								{
-									"widgetId": "case-social-meetings",
+									"id": "case-social-meetings",
+									"widgetIds": [
+										"case-social-meeting-panel",
+										"case-social-meetings"
+									],
+									"_stackNote": "DqSocialDomain draws the latest meeting as the Multidisciplinair overleg panel (when, who, consent per external party, the report); every meeting of the case stays listed under it.",
 									"label": "Case meeting",
 									"permission": "sociaal-domein",
 									"visibleWhen": {
@@ -5580,6 +5585,83 @@
 							},
 							"headerCount": true,
 							"emptyText": "No investigation steps recorded, or you may not see them"
+						}
+					},
+					{
+						"id": "case-social-meeting-panel",
+						"type": "record-list",
+						"title": "Multidisciplinary meeting",
+						"_note": "DqSocialDomain Multidisciplinair overleg: the case's latest meeting from GET /api/cases/{id}/case-meeting (read as the reader may read it). When it was and who took part, each external participant with the organisation and '(extern)'; for each external party the client's consent for sharing data, a warning where it is missing (the meeting goes ahead, logged as held without recorded consent, the report is anonymised before it is shared); then the report, headed 'Verslag, geanonimiseerd' when only an anonymised summary was shared. The report is left out for a reader outside the group that may read it. Not in the board: the consent's end date and what was shared per party (the meeting stores one consent flag per participant).",
+						"content": {
+							"density": "compact",
+							"sections": [
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "meeting"
+									},
+									"presentation": "inline",
+									"label": "Meeting",
+									"title": "{consultationDate|date}",
+									"emptyText": "No consultation recorded",
+									"errorText": "The meeting could not be read."
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "meeting"
+									},
+									"presentation": "inline",
+									"label": "Participants",
+									"title": "{participantsLine}",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "withoutConsent"
+									},
+									"presentation": "notice",
+									"variant": "warning",
+									"lead": "The meeting goes ahead and is logged as held without recorded consent. The report is anonymised before it is shared.",
+									"title": "No consent to share data with {organisation}.",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "withConsent"
+									},
+									"presentation": "notice",
+									"variant": "info",
+									"title": "{organisation}: consent present.",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "anonymisedReport"
+									},
+									"title": "Report, anonymised",
+									"meta": "{minutes}",
+									"text": "Names become roles, diagnoses become functional summaries and providers become the current or proposed provider, through the platform's masking.",
+									"emptyText": "",
+									"errorText": ""
+								},
+								{
+									"endpointSource": {
+										"url": "/apps/dossiq/api/cases/@objectId/case-meeting",
+										"responsePath": "report"
+									},
+									"title": "Meeting report",
+									"meta": "{minutes}",
+									"emptyText": "",
+									"errorText": ""
+								}
+							]
 						}
 					},
 					{

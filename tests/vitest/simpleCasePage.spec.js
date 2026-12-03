@@ -603,6 +603,8 @@ describe('the tabs', () => {
 		added.push('case-grant-recovery')
 		added.push('case-grant-evidence')
 		added.push('case-overview-sections')
+		// social-domain-consent-and-safeguards 5.2: DqSocialDomain's meeting panel, a card of the Case meeting tab.
+		added.push('case-social-meeting-panel')
 		// complaints-are-a-case-type REQ-CMP-CT-08: a case type's other open cases about to expire and expired, a card of the Overview tab.
 		added.push('case-type-terms-at-risk')
 		// tenders-run-on-the-tender-case-type: the lots and questions tabs, and the evaluation and award cards of Overview.
@@ -863,7 +865,9 @@ describe('the header and the side column', () => {
 		// A grant case's Reports tab is a stack of the grant's own cards
 		// (grantAccountability.spec.js), not one list of linked records.
 		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-investigation-steps'].includes(tab.widgetId))
-		expect(gated.map((tab) => tab.widgetId)).toEqual([
+		// A tab that stacks a panel over its list names itself by its id
+		// (Case meeting: DqSocialDomain's meeting panel over every meeting).
+		expect(gated.map((tab) => tab.widgetId || tab.id)).toEqual([
 			'case-objection-hearings',
 			'case-objection-advice',
 			'case-objection-decision',
@@ -887,7 +891,7 @@ describe('the header and the side column', () => {
 		expect(JSON.stringify(advice.visibleWhen)).toContain('Bezwaar en beroep')
 		expect(advice.content.source.url).toContain('advisoryReport?case=@objectId')
 		for (const tab of gated) {
-			const list = find(simple, tab.widgetId)
+			const list = find(simple, tab.widgetId || tab.id)
 			expect(list.type).toBe('object-list')
 			expect(Object.values(list.content.filter)).toEqual(['@objectId'])
 		}
