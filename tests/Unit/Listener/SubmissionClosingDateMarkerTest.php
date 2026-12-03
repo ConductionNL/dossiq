@@ -25,22 +25,21 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Listener\SubmissionClosingDateGuard;
+use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
-use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\SubmissionClosingDateGuard
+ * @covers \OCA\Dossiq\Listener\SubmissionClosingDateMarker
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
-class SubmissionClosingDateGuardTest extends TestCase {
+class SubmissionClosingDateMarkerTest extends TestCase {
 
 	/**
 	 * The tender case the bids are submitted to.
@@ -72,11 +71,11 @@ class SubmissionClosingDateGuardTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The guard, with the bid schema configured and dates read as calendar days.
+	 * The marker, with the bid schema configured and dates read as calendar days.
 	 *
-	 * @return SubmissionClosingDateGuard
+	 * @return SubmissionClosingDateMarker
 	 */
-	private function guard(): SubmissionClosingDateGuard {
+	private function guard(): SubmissionClosingDateMarker {
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($key === 'bid_schema' ? 'bid-schema-id' : '')
@@ -88,16 +87,10 @@ class SubmissionClosingDateGuardTest extends TestCase {
 		);
 		$dates->method('todayAsCalendarDate')->willReturnCallback(fn (): string => $this->today);
 
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(
-			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
-		);
-
-		return new SubmissionClosingDateGuard(
+		return new SubmissionClosingDateMarker(
 			settingsService: $settings,
 			cases: $this->cases,
 			dates: $dates,
-			l10n: $l10n,
 			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end guard()
@@ -144,34 +137,46 @@ class SubmissionClosingDateGuardTest extends TestCase {
 	}//end create()
 
 	/**
-	 * A bid received the day after the closing date is refused, with the closing date in the message.
+	 * What the marker wrote on the bid.
+	 *
+	 * @param ObjectCreatingEvent $event The create.
+	 *
+	 * @return array{0: mixed, 1: mixed}
+	 */
+	private function marked(ObjectCreatingEvent $event): array {
+		$bid = $event->getObject()->getObject();
+
+		return [($bid['timeliness'] ?? null), ($bid['closedOn'] ?? null)];
+	}//end marked()
+
+	/**
+	 * A bid received the day after the closing date is kept, marked late with the closing day.
 	 *
 	 * @return void
 	 */
-	public function testALateBidIsRefusedNamingTheClosingDate(): void {
+	public function testALateBidIsKeptMarkedLateWithTheClosingDay(): void {
 		$this->tenderIs(['id' => self::TENDER, 'sluiting' => '2026-11-14']);
 
 		$event = $this->create($this->bid(['submittedAt' => '2026-11-15T09:00:00+01:00']));
 
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('Submissions closed on 2026-11-14. This one came in after the closing date.', $event->getErrors()['message']);
-		$this->assertSame(SubmissionClosingDateGuard::REFUSAL_CODE, $event->getErrors()['code']);
-		$this->assertSame('2026-11-14', $event->getErrors()['closingDate']);
-	}//end testALateBidIsRefusedNamingTheClosingDate()
+		$this->assertFalse($event->isPropagationStopped(), 'a late bid is never refused');
+		$this->assertSame([], $event->getErrors());
+		$this->assertSame([SubmissionClosingDateMarker::LATE, '2026-11-14'], $this->marked($event));
+		$this->assertSame('received', $event->getObject()->getObject()['state'], 'it stays received, out of the evaluation');
+	}//end testALateBidIsKeptMarkedLateWithTheClosingDay()
 
 	/**
-	 * A bid received on the closing day itself still counts.
+	 * A bid received on the closing day itself is on time.
 	 *
 	 * @return void
 	 */
-	public function testABidOnTheClosingDayCounts(): void {
+	public function testABidOnTheClosingDayIsOnTime(): void {
 		$this->tenderIs(['id' => self::TENDER, 'sluiting' => '2026-11-15']);
 
 		$event = $this->create($this->bid(['submittedAt' => '2026-11-15T23:30:00+01:00']));
 
-		$this->assertFalse($event->isPropagationStopped());
-		$this->assertSame([], $event->getErrors());
-	}//end testABidOnTheClosingDayCounts()
+		$this->assertSame([SubmissionClosingDateMarker::ON_TIME, '2026-11-15'], $this->marked($event));
+	}//end testABidOnTheClosingDayIsOnTime()
 
 	/**
 	 * A bid without a moment of receipt is received today, and today is after the closing day.
@@ -182,7 +187,7 @@ class SubmissionClosingDateGuardTest extends TestCase {
 		$this->today = '2026-11-20';
 		$this->tenderIs(['id' => self::TENDER, 'sluiting' => '2026-11-14']);
 
-		$this->assertTrue($this->create($this->bid([]))->isPropagationStopped());
+		$this->assertSame(SubmissionClosingDateMarker::LATE, $this->marked($this->create($this->bid([])))[0]);
 	}//end testABidWithoutAMomentIsReceivedToday()
 
 	/**
@@ -193,23 +198,20 @@ class SubmissionClosingDateGuardTest extends TestCase {
 	public function testTheClosingDayIsReadFromTheCasesProperties(): void {
 		$this->tenderIs(['id' => self::TENDER, 'properties' => [['name' => 'other', 'value' => 'x'], ['name' => 'sluiting', 'value' => '2026-11-01']]]);
 
-		$event = $this->create($this->bid(['submittedAt' => '2026-11-02']));
-
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame('2026-11-01', $event->getErrors()['closingDate']);
+		$this->assertSame([SubmissionClosingDateMarker::LATE, '2026-11-01'], $this->marked($this->create($this->bid(['submittedAt' => '2026-11-02']))));
 	}//end testTheClosingDayIsReadFromTheCasesProperties()
 
 	/**
-	 * A tender without a closing date, or a case that cannot be found, refuses nothing.
+	 * A tender without a closing date, or a case that cannot be found, marks nothing.
 	 *
 	 * @return void
 	 */
-	public function testNoClosingDateRefusesNothing(): void {
+	public function testNoClosingDateMarksNothing(): void {
 		$this->cases->method('fetchCaseById')->willReturnOnConsecutiveCalls(['id' => self::TENDER, 'title' => 'Open'], null);
 
-		$this->assertFalse($this->create($this->bid(['submittedAt' => '2030-01-01']))->isPropagationStopped());
-		$this->assertFalse($this->create($this->bid(['submittedAt' => '2030-01-01']))->isPropagationStopped());
-	}//end testNoClosingDateRefusesNothing()
+		$this->assertSame([null, null], $this->marked($this->create($this->bid(['submittedAt' => '2030-01-01']))));
+		$this->assertSame([null, null], $this->marked($this->create($this->bid(['submittedAt' => '2030-01-01']))));
+	}//end testNoClosingDateMarksNothing()
 
 	/**
 	 * A record of another schema is not a submission and is never looked up.
@@ -219,9 +221,7 @@ class SubmissionClosingDateGuardTest extends TestCase {
 	public function testARecordOfAnotherSchemaIsLeftAlone(): void {
 		$this->cases->expects($this->never())->method('fetchCaseById');
 
-		$event = $this->create($this->bid(['submittedAt' => '2030-01-01'], 'evaluation-schema-id'));
-
-		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([null, null], $this->marked($this->create($this->bid(['submittedAt' => '2030-01-01'], 'evaluation-schema-id'))));
 	}//end testARecordOfAnotherSchemaIsLeftAlone()
 
 	/**
@@ -232,9 +232,7 @@ class SubmissionClosingDateGuardTest extends TestCase {
 	public function testABidWithoutATenderIsNotChecked(): void {
 		$this->cases->expects($this->never())->method('fetchCaseById');
 
-		$event = $this->create($this->bid(['tender' => null, 'submittedAt' => '2030-01-01']));
-
-		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([null, null], $this->marked($this->create($this->bid(['tender' => null, 'submittedAt' => '2030-01-01']))));
 	}//end testABidWithoutATenderIsNotChecked()
 
 	/**
@@ -242,12 +240,12 @@ class SubmissionClosingDateGuardTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testOnlyACreateIsChecked(): void {
+	public function testOnlyACreateIsMarked(): void {
 		$this->cases->expects($this->never())->method('fetchCaseById');
 
 		$update = $this->createMock(ObjectUpdatingEvent::class);
 		$update->expects($this->never())->method('setErrors');
 		$this->guard()->handle($update);
 		$this->guard()->handle(new Event());
-	}//end testOnlyACreateIsChecked()
+	}//end testOnlyACreateIsMarked()
 }//end class

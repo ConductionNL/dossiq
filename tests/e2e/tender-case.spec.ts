@@ -5,9 +5,11 @@
  * tenders-run-on-the-tender-case-type task 4.1: the three scenarios of
  * REQ-TND-CASE-01 (a tender is worked end to end on its case page).
  *
- *  - A late bid is refused: `SubmissionClosingDateGuard` stops the create of a
- *    `bid` whose submission day is after the tender case's `sluiting`, and the
- *    refusal names that day (`closingDate`, and in the message).
+ *  - A late bid is kept, marked late: `SubmissionClosingDateMarker` writes
+ *    `timeliness: late` and the closing day (`closedOn`) on a `bid` whose
+ *    submission day is after the tender case's `sluiting`, and the bid stays
+ *    `received`; `LateSubmissionAdmissionGuard` refuses admitting it without
+ *    a reason (board DqTender; coordinator decision 3 Dec 2026).
  *  - The formula ranks the bids: the Overview card `case-tender-ranking` lists
  *    the tender's `evaluation` rows by `weightedTotal`, highest first. The
  *    totals here are computed with the shipped `price-quality` scoring formula
@@ -37,7 +39,6 @@ import {
 	cleanupRunObjects,
 	createObject,
 	getRequestToken,
-	listObjects,
 	objectId,
 	REGISTER,
 	RUN_PREFIX,
@@ -232,7 +233,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		test.skip(skipReason !== '', skipReason)
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-refused
+	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-kept-marked-late
 	/**
 	 * Move a seeded record along its declared lifecycle. OpenRegister starts a
 	 * new bid in `received` and a new evaluation in `draft` and refuses a create
@@ -248,7 +249,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		expect(res.ok(), `move ${schema} ${id} to ${state} -> ${res.status()} ${await res.text()}`).toBeTruthy()
 	}
 
-	test('a bid registered after the closing date is refused, naming that date', async () => {
+	test('a bid registered after the closing date is kept, marked late, and admitted only with a reason', async () => {
 		const closing = day(-1)
 		const caseId = await tenderCase('late bid', 'Inschrijving', { sluiting: closing })
 
@@ -267,17 +268,28 @@ test.describe('A tender is worked end to end on its case page', () => {
 			},
 		})
 		const text = await res.text()
-		if (res.ok()) {
-			// Track it so teardown removes it even though the assertion below fails.
-			trackCreatedObject('bid', objectId(JSON.parse(text)))
-		}
-		expect(res.ok(), `a late bid must be refused; got ${res.status()} ${text}`).toBe(false)
-		expect(res.status(), 'a refusal, not a crash').toBeLessThan(500)
-		expect(text, 'the refusal names the closing date').toContain(closing)
-		expect(text).toContain('submission-after-closing-date')
+		expect(res.ok(), `a late bid is kept, not refused; got ${res.status()} ${text}`).toBe(true)
+		const bidId = objectId(JSON.parse(text))
+		trackCreatedObject('bid', bidId)
 
-		const stored = await listObjects(api, 'bid', { tender: caseId })
-		expect(stored, 'nothing was written for the refused bid').toHaveLength(0)
+		const stored = await showObject(api, 'bid', bidId)
+		expect(stored.timeliness, 'the bid is marked late').toBe('late')
+		expect(stored.closedOn, 'with the closing date').toBe(closing)
+		expect(stored.state, 'and stays received, out of the evaluation').toBe('received')
+
+		const admit = async (data: Record<string, string>) => api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/bid/${bidId}`, {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			data,
+		})
+		const bare = await admit({ state: 'admissible' })
+		const bareText = await bare.text()
+		expect(bare.ok(), `admitting a late bid without a reason is refused; got ${bare.status()} ${bareText}`).toBe(false)
+		expect(bare.status(), 'a refusal, not a crash').toBeLessThan(500)
+		expect(bareText).toContain('late-submission-needs-a-reason')
+
+		const reasoned = await admit({ state: 'admissible', admissibilityNotes: 'TenderNed was down at the closing hour; the bid was sent on time by mail.' })
+		expect(reasoned.ok(), `with a reason it is admitted; got ${reasoned.status()} ${await reasoned.text()}`).toBe(true)
+		expect((await showObject(api, 'bid', bidId)).state).toBe('admissible')
 	})
 
 	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
