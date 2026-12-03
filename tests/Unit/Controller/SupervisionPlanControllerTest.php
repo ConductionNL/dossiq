@@ -73,6 +73,16 @@ class SupervisionPlanControllerTest extends TestCase {
 				return vsprintf($text, (array)$params);
 			}
 		);
+		$l10n->method('n')->willReturnCallback(
+			static function (string $one, string $many, int $count, array $params=[]): string {
+				$text = $many;
+				if ($count === 1) {
+					$text = $one;
+				}
+
+				return vsprintf(str_replace('%n', (string)$count, $text), $params);
+			}
+		);
 		$l10n->method('getLanguageCode')->willReturn('en');
 		$l10n->method('getLocaleCode')->willReturn('en_GB');
 
@@ -115,6 +125,7 @@ class SupervisionPlanControllerTest extends TestCase {
 		$this->assertSame(expected: 100, actual: $data['scheduled']);
 		$this->assertSame(expected: 1, actual: $data['completed']);
 		$this->assertSame(expected: ['1 of 40', '0 of 60'], actual: array_column($data['categories'], 'label'));
+		$this->assertStringStartsWith(prefix: 'Annual supervision plan: 100 inspections across hospitality and construction', string: $data['description']);
 	}//end testProgressAnswersTheFigures()
 
 	/**
