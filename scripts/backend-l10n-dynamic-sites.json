@@ -41,9 +41,9 @@
 			"source": "tree",
 			"from": "the class constant REWORK_NOTICE"
 		},
-		"lib/Portal/PortalPages.php::word::$english": {
+		"lib/Portal/OverviewWords.php::say::$english": {
 			"source": "tree",
-			"from": "the English keys of OVERVIEW_WORDS in the same class"
+			"from": "the English keys of WORDS in the same class"
 		}
 	}
 }
