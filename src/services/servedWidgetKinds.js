@@ -232,6 +232,8 @@ export function servedWidgetsTab(tab, known) {
 			title: label,
 			content: { sections: widgets.map((widget) => ({ label: widget.title || '', widget })) },
 		},
-		tab: { id, widgetId: id, label },
+		// Pinned: the case type's own tab pick (`tabsFrom`) does not know this
+		// tab, and would otherwise hide it (nextcloud-vue tabs-from-keeps-pinned-tabs).
+		tab: { id, widgetId: id, label, pinned: true },
 	}
 }

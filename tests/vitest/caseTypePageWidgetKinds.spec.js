@@ -88,7 +88,7 @@ describe('a served widget tab', () => {
 		const next = applyServedTabs(caseDetail, layout, 'case-panels')
 		const tabs = tabsOf(next)
 		expect(tabs[0].label).toBe('Overview')
-		expect(tabs[1]).toEqual({ id: 'served-tab-progress', widgetId: 'served-tab-progress', label: 'Progress' })
+		expect(tabs[1]).toEqual({ id: 'served-tab-progress', widgetId: 'served-tab-progress', label: 'Progress', pinned: true })
 		const body = widgetOf(next, 'served-tab-progress')
 		expect(body.type).toBe('sections')
 		expect(body.content.sections.map((s) => s.widget.type)).toEqual(['stages', 'parties'])
