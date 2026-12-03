@@ -35,7 +35,9 @@ webpackConfig.entry = {
 	},
 	dashboardWidgets: {
 		import: path.join(__dirname, 'src', 'dashboardWidgets.js'),
-		filename: appId + '-dashboardWidgets.js',
+		// "l10n" in the name: Nextcloud then adds no catalogue with it (the
+		// registrar loads it with the widgets, src/dashboardWidgets.js).
+		filename: appId + '-dashboardWidgets-l10nOnDemand.js',
 	},
 	// On Mail's page: offers dossiq's New case dialog to OpenRegister's Mail
 	// panel. Tiny on purpose; the dialog itself is an on-demand chunk.
