@@ -479,6 +479,13 @@ class WorkQueueService implements WorkQueueServiceInterface {
 			caseIds: array_map(static fn (array $case): string => (string)($case['id'] ?? ''), $open)
 		);
 
+		// One read for every case type the queue names instead of one per type.
+		$this->caseFacts->primeCaseTypes(
+			objectService: $run->source->objectService,
+			register: $run->source->register,
+			caseTypeIds: array_map(fn (array $case): string => $this->caseFacts->caseTypeIdOf($case), $open)
+		);
+
 		try {
 			$profilesByType = [];
 			$items = [];

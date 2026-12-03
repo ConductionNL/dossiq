@@ -278,6 +278,10 @@
             "Een verplicht veld ontbreekt: {fields}. Het concept blijft in Ontwerp tot u het hebt ingevuld; akkoord geven kan pas daarna.",
             "Verplichte velden ontbreken: {fields}. Het concept blijft in Ontwerp tot u ze hebt ingevuld; akkoord geven kan pas daarna."
         ],
+        "_Annual supervision plan: %n inspection across %s_::_Annual supervision plan: %n inspections across %s_": [
+            "Jaarplan voor toezicht: %n inspectie over %s",
+            "Jaarplan voor toezicht: %n inspecties over %s"
+        ],
         "_Average of %n evaluator, scores 0 to 10 per criterion_::_Average of %n evaluators, scores 0 to 10 per criterion_": [
             "Gemiddelde van %n beoordelaar, scores 0 tot 10 per criterium",
             "Gemiddelde van %n beoordelaars, scores 0 tot 10 per criterium"
@@ -1239,6 +1243,7 @@
         "Article": "Artikel",
         "As a push message": "Als pushbericht",
         "As long as an advice is open, the case cannot be closed.": "Zolang een advies open staat, kan de zaak niet worden afgerond.",
+        "as of %s": "stand van %s",
         "Ascending or descending.": "Oplopend of aflopend.",
         "Ask": "Vragen",
         "Ask a partner": "Een partner vragen",
@@ -10339,6 +10344,7 @@
         "The case types in this group. A type also carries the group on itself, which is the side the grant reads; this list is the authoring convenience.": "De zaaktypen in deze groep. Een type draagt de groep ook op zichzelf, en dat is de kant die de verlening leest; deze lijst is het gemak voor wie hem opstelt.",
         "The case types that may use this template. An empty list means every case type, which is what a note template nobody scoped should do.": "De zaaktypen die dit sjabloon mogen gebruiken. Een lege lijst betekent elk zaaktype, en dat is wat een notitiesjabloon dat niemand heeft afgebakend moet doen.",
         "The case types your organisation works with; this is where the administrator sets them up.": "De zaaktypen waarmee uw organisatie werkt; hier richt de beheerder ze in.",
+        "The case was created, but the mail and its attachments could not be saved on it": "De zaak is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen",
         "The case was forwarded to {authority}. The case history records it.": "De zaak is doorgestuurd naar {authority}. De zaakhistorie legt het vast.",
         "The case was made, but the message could not be put on it. Link it from the inbox.": "De zaak is gemaakt, maar het bericht kon er niet op worden gezet. Koppel het vanuit het postvak.",
         "The case was not filed.": "De zaak is niet aangemaakt.",

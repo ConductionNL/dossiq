@@ -3324,6 +3324,29 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `tests/Unit/Service/Zgw/ZgwRequestPartsTest` (4). Both seen red with the route-key merge dropped.
         `ZgwCreateDropsCallerIdentityTest` no longer sets the removed `cachedRequestBody` by reflection: it serves
         the body through the request parameters, as a non-JSON request does.
+  - [x] 8zg8 `ZgwService` (the same five class-level suppressions; 1,404 lines of code by phpmd). Who calls leaves it:
+        the credential check (the same resolver the ZGW middleware asks; no consumer is a 401 "Authenticatiegegevens
+        zijn niet opgegeven.", a refused credential a 401 naming why and a logged warning), the 401 in the ZGW error
+        shape, and the consumer's scopes and autorisaties over the ConsumerMapper move to `Service/Zgw/ZgwCallerAuth`
+        (`refusal()`, `hasScope()`, `authorisaties()`), built on first use. `validateJwtAuth()`, `consumerHasScope()`
+        and `getConsumerAuthorisaties()` stay on the service as one-line delegates, so no controller changes.
+        phpmd on the service without its suppressions, before and after: 1,404 to 1,357 lines, 55 to 53 methods,
+        complexity 102 to 98, coupling 40 to 39 (`ConsumerScopes` and `CredentialRefusal` out, `ZgwCallerAuth` in);
+        no new finding on either class. Characterisation, green on the old service and unchanged after:
+        `ZgwServiceAuthenticationTest` and `ZgwServiceConsumerScopeTest`; the second builds the service without its
+        constructor and now also sets the credential resolver it is handed (no assertion changed). Own test:
+        `tests/Unit/Service/Zgw/ZgwCallerAuthTest` (5).
+  - [x] 8zg9 `ZgwService` (the same five class-level suppressions; 1,357 lines after 8zg8). The answer to a list
+        request leaves `handleIndex()`: a disabled mapping is a 404 naming the route and reads no store, the page is
+        read (decidiq's besluiten handed in as a closure, read inside the guard as before), and any failure is a 500
+        "Internal server error" with `ZGW list error: …` logged through the service's logger. It is
+        `Service/Zgw/ZgwResourceList::answer()`, beside the `page()` it wraps. `handleIndex()` keeps the route and the
+        mapping refusal (503 without OpenRegister, 404 without a mapping), which create, show, update and destroy share.
+        phpmd on the service without its suppressions: 1,357 to 1,339 lines, complexity 98 to 96; phpmd over `lib`
+        with both rulesets reports the same 9 findings as development. Characterisation, green before and unchanged
+        after: `ZgwServiceIndexPagingTest` (the 500 and the disabled 404) and `ZgwServiceBesluitBothStoresTest`. Own
+        tests in `ZgwResourceListTest` (3 more): the disabled 404 asks for no records and searches nothing, an enabled
+        mapping answers the page, and a failure while reading decidiq's records is the 500 with the log line.
   - [x] 8zc1 `ZrcController` CouplingBetweenObjects (its last class-level suppression; coupling 21 against phpmd's 13).
         The controller built ten collaborators itself (body checks, related cases, case read access, document links,
         zaak delete, update path, destroy path, create checks, create path, create effects). They are now built in two
