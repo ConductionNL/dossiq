@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 
 import axios from '@nextcloud/axios'
@@ -24,7 +24,7 @@ import { generateUrl } from '@nextcloud/router'
 /**
  * The engine a decision renders with when it names none.
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export const DEFAULT_ENGINE = 'filinq'
 
@@ -45,7 +45,7 @@ function text(value) {
  * The engines filinq reports, or null when filinq did not answer.
  *
  * @return {Promise<Array<{id: string, name: string, type: string}>|null>} The engines.
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export async function fetchEngines() {
 	try {
@@ -63,7 +63,7 @@ export async function fetchEngines() {
  *
  * @param {object} answer The answer: `{results: [{id, name, type}]}`.
  * @return {Array<{id: string, name: string, type: string}>|null} The engines, null for an answer without a list.
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export function enginesFrom(answer) {
 	if (!Array.isArray(answer?.results)) {
@@ -84,7 +84,7 @@ export function enginesFrom(answer) {
  *
  * @param {object} caseType The case type as OpenRegister answers it.
  * @return {Array<{kind: string, label: string, template: string, engine: string}>} The rows, by kind.
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export function decisionRowsFrom(caseType = {}) {
 	const documents = caseType?.decisionDocuments
@@ -118,7 +118,7 @@ export function decisionRowsFrom(caseType = {}) {
  * @param {Array<object>|null} engines What filinq reports, null when it did not answer.
  * @param {string} stored The row's engine.
  * @return {Array<{id: string, name: string, available: boolean}>} The choices.
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export function engineOptions(engines, stored = DEFAULT_ENGINE) {
 	const reported = Array.isArray(engines)
@@ -142,7 +142,7 @@ export function engineOptions(engines, stored = DEFAULT_ENGINE) {
  * @param {object} caseType The case type as read.
  * @param {Array<{kind: string, template: string, engine: string}>} rows The edited rows.
  * @return {{decisionDocuments: object}} The body.
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export function decisionDocumentsPayload(caseType, rows) {
 	const stored = caseType?.decisionDocuments ?? {}
@@ -176,7 +176,7 @@ export function decisionDocumentsPayload(caseType, rows) {
  * @param {object} caseType The case type as read.
  * @param {Array<object>} rows The edited rows.
  * @return {Promise<object>} The case type as stored.
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 export async function saveDecisionEngines(id, caseType, rows) {
 	const { data } = await axios.patch(

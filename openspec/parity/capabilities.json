@@ -21062,29 +21062,42 @@
 			"feature": "document-editing-and-signing",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"change": "beschikking-renders-through-filinq-when-installed",
+				"state": "built",
+				"change": "decision-templates-render-through-a-vendor",
 				"prs": [
 					{
 						"repo": "integriq",
 						"number": 2080,
 						"sha": "472b0721",
 						"mergedAt": "2026-09-19T06:45:00Z"
+					},
+					{
+						"repo": "filinq",
+						"number": 2175
+					},
+					{
+						"repo": "filinq",
+						"number": 2600
+					},
+					{
+						"repo": "integriq",
+						"number": 4211
 					}
 				],
-				"evidence": "lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php renders through filinq when beschikking_template_adapter names it (lib/Settings/connections.json:98-102), otherwise MockTemplateEngineAdapter answers; integriq document-generation-vendor-adapter (archived 2026-09-28, integriq#2080) ships the SmartDocuments and Xential bindings",
+				"evidence": "A decision template names its engine (filinq, or vendor:<sourceSlug>); FilinqTemplateEngineAdapter passes it to filinq, whose vendor engine renders through integriq's SmartDocuments or Xential source (filinq#2175, #2600; integriq#2080, #4211) and refuses naming the source on a vendor failure; the case type's Decisions section offers the engines filinq reports (GET /apps/filinq/api/templates/engines); a clean install with filinq binds filinq's adapter. Live 30 Nov 2026: Newman vendor-decision (compose and settled) 22/22 against integriq's mock source; the adapter binding checked with filinq enabled, disabled and re-enabled.",
 				"owner": "ConductionNL/integriq",
-				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands.",
+				"note": "Re-read 2026-10-07: integriq's half is archived, but filinq has no vendor template engine yet (ConductionNL/filinq#1253 open: a template engine of vendor:<sourceSlug>) and dossiq still binds the mock by default (ConductionNL/dossiq#3131 open). No besluit reaches SmartDocuments or Xential from a case. Spec part 3 (2026-10-07): the dossiq half (bind filinq's adapter when filinq is enabled and the key is empty) is specified in beschikking-renders-through-filinq-when-installed; the delivered half stays integriq/document-generation-vendor-adapter, and the filinq half is filinq#1253. 2026-10-10: the dossiq half is built and archived (2026-10-10-beschikking-renders-through-filinq-when-installed); the row stays specified until filinq#1253 lands. 3 Dec 2026: built (decision-templates-render-through-a-vendor groups 1 and 2, live 30 Nov): filinq's vendor engine landed and dossiq binds filinq's adapter when filinq is enabled.",
 				"screen": {
 					"board": null,
 					"reason": "backend: document generation vendor adapter"
 				},
-				"readOn": "2026-10-07",
-				"plan": "openspec/changes/decision-templates-render-through-a-vendor",
+				"readOn": "2026-12-03",
+				"plan": "openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor",
 				"requirement": [
 					"openspec/specs/beschikking-generatie :: The template seam SHALL say whether a real renderer is behind it",
-					"openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
-				]
+					"openspec/changes/archive/2026-12-03-decision-templates-render-through-a-vendor/specs/beschikking-generatie :: A decision template may render through a document vendor (REQ-BG-VENDOR-01)"
+				],
+				"reachedOn": "Case type > Decisions (Rendered with); a decision generated on a case"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Service/TemplateMergeService.php merges DOCX, XLSX and ODT templates locally; no SmartDocuments or Xential client | round 2 drive: procest/opencase/round2/code-census.md:110 \"Document generation: DOCX/XLSX/ODT template merge (`lib/Service/TemplateMergeService.php`\"",

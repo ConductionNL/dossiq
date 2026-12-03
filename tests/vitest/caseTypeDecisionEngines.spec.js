@@ -7,7 +7,7 @@
  * a stored engine filinq no longer reports, and writes only the template and
  * engine of each kind (decision-templates-render-through-a-vendor 2.3).
  *
- * @spec openspec/changes/decision-templates-render-through-a-vendor/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
+ * @spec openspec/specs/beschikking-generatie/spec.md#requirement-a-decision-template-may-render-through-a-document-vendor-req-bg-vendor-01
  */
 
 import axios from '@nextcloud/axios'
