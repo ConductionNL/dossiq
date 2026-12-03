@@ -79,7 +79,7 @@ class TermRoleNoticeTest extends TestCase {
 				return [
 					'case-1' => $this->case,
 					'type-1' => $this->caseType,
-					'rt-coordinator' => ['id' => 'rt-coordinator', 'genericRole' => 'coordinator'],
+					'rt-coordinator' => ['id' => 'rt-coordinator', 'genericRole' => 'coordinator', 'name' => 'Klachtencoördinator'],
 					'rt-complainant' => ['id' => 'rt-complainant', 'genericRole' => 'initiator'],
 				][$id] ?? null;
 			}
@@ -172,6 +172,7 @@ class TermRoleNoticeTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $this->written);
 		self::assertSame(expected: ['joris.vink'], actual: $this->written[0]['overdueEscalatedTo']);
 		self::assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T/', string: $this->written[0]['overdueEscalatedAt']);
+		self::assertSame(expected: 'Klachtencoördinator', actual: $this->written[0]['overdueEscalatedRole'], message: 'names its role');
 	}//end testTheCoordinatorIsToldWhenTheTermRunsOut()
 
 	/**

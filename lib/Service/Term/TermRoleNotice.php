@@ -46,7 +46,8 @@ use Throwable;
  *
  * The case type declares `overdueEscalation: { genericRole }`; on the rung where the
  * term runs out, every Nextcloud user holding a role of that generic kind on the case
- * is told, and the case records `overdueEscalatedAt` and `overdueEscalatedTo`. A case
+ * is told, and the case records `overdueEscalatedAt`, `overdueEscalatedTo` and the
+ * role's name in `overdueEscalatedRole` (the notice under Verlopen names it). A case
  * type without the declaration, or a case nobody holds that role on, is left alone.
  * A case already escalated is not escalated again.
  *
@@ -127,7 +128,7 @@ class TermRoleNotice {
 			return false;
 		}
 
-		$users = $this->holders(caseId: $caseId, genericRole: $genericRole);
+		[$users, $roleName] = $this->holders(caseId: $caseId, genericRole: $genericRole);
 		if ($users === []) {
 			$this->logger->info('Dossiq termijn: an overdue case has nobody in the role to escalate to', ['case' => $caseId, 'role' => $genericRole]);
 
@@ -138,7 +139,7 @@ class TermRoleNotice {
 			$this->send(userId: $user, caseId: $caseId, deadline: (string)($case['deadline'] ?? ''));
 		}
 
-		$this->record(case: $case, users: $users);
+		$this->record(case: $case, users: $users, roleName: $roleName);
 
 		return true;
 	}//end escalate()
@@ -162,19 +163,20 @@ class TermRoleNotice {
 	}//end declaredRole()
 
 	/**
-	 * The Nextcloud users who hold a role of the generic kind on the case, each once.
+	 * The Nextcloud users who hold a role of the generic kind on the case, each once,
+	 * and the name of the role type they hold it under (the first one's).
 	 *
 	 * @param string $caseId      The case.
 	 * @param string $genericRole The generic role kind.
 	 *
-	 * @return array<int, string> The user ids.
+	 * @return array{0: array<int, string>, 1: string} The user ids and the role's name.
 	 */
 	private function holders(string $caseId, string $genericRole): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');
 		$schema = (string)$this->settingsService->getConfigValue('role_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
-			return [];
+			return [[], ''];
 		}
 
 		$roles = $this->searchObjectsAsArrays(
@@ -184,18 +186,22 @@ class TermRoleNotice {
 			filters: ['case' => $caseId, '_limit' => self::ROLE_WINDOW],
 		);
 
-		$kinds = [];
+		$types = [];
 		$users = [];
+		$roleName = '';
 		foreach ($roles as $role) {
 			$typeId = (string)($role['roleType'] ?? '');
-			$kinds[$typeId] ??= (string)(($this->findInConfiguredSchema(schemaKey: 'role_type_schema', id: $typeId) ?? [])['genericRole'] ?? '');
+			$types[$typeId] ??= ($this->findInConfiguredSchema(schemaKey: 'role_type_schema', id: $typeId) ?? []);
 			$participant = (string)($role['participant'] ?? '');
-			if ($kinds[$typeId] === $genericRole && $participant !== '' && $this->users->userExists($participant) === true) {
+			if ((string)($types[$typeId]['genericRole'] ?? '') === $genericRole && $participant !== '' && $this->users->userExists($participant) === true) {
 				$users[$participant] = $participant;
+				if ($roleName === '') {
+					$roleName = trim((string)($types[$typeId]['name'] ?? ''));
+				}
 			}
 		}
 
-		return array_values($users);
+		return [array_values($users), $roleName];
 	}//end holders()
 
 	/**
@@ -219,20 +225,25 @@ class TermRoleNotice {
 	}//end send()
 
 	/**
-	 * Record on the case when it was escalated and to whom.
+	 * Record on the case when it was escalated, to whom, and under which role.
 	 *
-	 * @param array<string, mixed> $case  The case.
-	 * @param array<int, string>   $users The users told.
+	 * @param array<string, mixed> $case     The case.
+	 * @param array<int, string>   $users    The users told.
+	 * @param string               $roleName The role type's name ('' when it has none).
 	 *
 	 * @return void
 	 */
-	private function record(array $case, array $users): void {
+	private function record(array $case, array $users, string $roleName): void {
 		$this->writer->write(
 			objectService: $this->settingsService->getObjectService(),
 			register: (string)$this->settingsService->getConfigValue('register'),
 			schema: (string)$this->settingsService->getConfigValue('case_schema'),
 			case: $case,
-			changes: ['overdueEscalatedAt' => (new DateTimeImmutable())->format('c'), 'overdueEscalatedTo' => $users],
+			changes: [
+				'overdueEscalatedAt' => (new DateTimeImmutable())->format('c'),
+				'overdueEscalatedTo' => $users,
+				'overdueEscalatedRole' => $roleName,
+			],
 		);
 	}//end record()
 }//end class
