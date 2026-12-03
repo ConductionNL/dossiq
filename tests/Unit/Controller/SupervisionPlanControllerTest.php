@@ -64,7 +64,17 @@ class SupervisionPlanControllerTest extends TestCase {
 		$progress = new SupervisionPlanProgress();
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text): string => str_replace('%%', '%', $text));
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text, $params=[]): string {
+				if ($params === []) {
+					return str_replace('%%', '%', $text);
+				}
+
+				return vsprintf($text, (array)$params);
+			}
+		);
+		$l10n->method('getLanguageCode')->willReturn('en');
+		$l10n->method('getLocaleCode')->willReturn('en_GB');
 
 		return new SupervisionPlanController(
 			request: $request,
@@ -106,6 +116,22 @@ class SupervisionPlanControllerTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $data['completed']);
 		$this->assertSame(expected: ['1 of 40', '0 of 60'], actual: array_column($data['categories'], 'label'));
 	}//end testProgressAnswersTheFigures()
+
+	/**
+	 * Each risk profile carries the line the board's Next inspection column reads.
+	 *
+	 * @return void
+	 */
+	public function testEachRiskProfileSaysWhenItsObjectsComeUpNext(): void {
+		$read = $this->found();
+		$read['categories'][0]['riskFrequency'] = [['profile' => 'high', 'objects' => 10, 'visitsPerYear' => 4]];
+
+		$rows = $this->controller(read: $read)->progress(id: 'plan-2026')->getData()['riskProfiles'];
+
+		$this->assertSame(expected: 'high', actual: $rows[0]['profile']);
+		$this->assertMatchesRegularExpression(pattern: '/^\d+ in \w+, \d+ in \w+$/u', string: $rows[0]['nextInspections']);
+		$this->assertSame(expected: 7, actual: array_sum(array_column($rows[0]['nextVisits'], 'count')));
+	}//end testEachRiskProfileSaysWhenItsObjectsComeUpNext()
 
 	/**
 	 * The proposal starts on the `from` day, or today, and says nothing was written.
