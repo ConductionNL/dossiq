@@ -238,6 +238,23 @@
 						}
 					},
 					{
+						"id": "supervision-plan-capacity-suggestion",
+						"type": "record-list",
+						"title": "Capacity proposal",
+						"_note": "Board DqSupervisionPlan: the proposal under the frequency by risk while the plan asks more hours than it has: move that many low-risk inspections to the first quarter of next year, so the rest fits and every high-risk object keeps its frequency. Read from `capacitySuggestion` of the progress answer (SupervisionCapacitySuggestion: the longest low-risk inspections first, so the fewest move), which holds a row only while it is short and the low-risk inspections can close the gap. The board's Voorstel overnemen is not offered: moving an inspection is planning it, which the page does not do.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"responsePath": "capacitySuggestion"
+							},
+							"presentation": "notice",
+							"variant": "info",
+							"lead": "Capacity proposal:",
+							"title": "move {move} low-risk inspections to the first quarter of {toYear}. The rest of the plan then fits in the {capacityHours|number} available hours and every high-risk object keeps its frequency.",
+							"emptyText": ""
+						}
+					},
+					{
 						"id": "supervision-plan-proposal",
 						"type": "object-table",
 						"title": "Suggested schedule",
@@ -418,6 +435,16 @@
 						"gridWidth": 6,
 						"gridHeight": 3,
 						"sizeToContent": true
+					},
+					{
+						"id": 12,
+						"widgetId": "supervision-plan-capacity-suggestion",
+						"gridX": 6,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
 					},
 					{
 						"id": 10,
