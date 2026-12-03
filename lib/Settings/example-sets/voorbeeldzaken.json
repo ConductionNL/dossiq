@@ -98,6 +98,25 @@
 			}
 		},
 		{
+			"key": "mvz-organisatie-koepel",
+			"register": "dossiq",
+			"schema": "unregisteredOrganisation",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000006",
+				"name": "{{cast:koepel.name}}",
+				"officialName": "{{cast:koepel.name}}",
+				"country": "Nederland",
+				"address": {
+					"streetName": "{{cast:koepel.address.street}}",
+					"houseNumber": "12",
+					"postcode": "{{cast:koepel.address.postcode}}",
+					"place": "{{cast:koepel.address.city}}",
+					"country": "Nederland"
+				},
+				"description": ""
+			}
+		},
+		{
 			"key": "mvz-persoon-esther",
 			"register": "dossiq",
 			"schema": "brpPerson",
@@ -1701,10 +1720,10 @@
 				}
 			},
 			"data": {
-				"name": "Hanna Veldkamp",
+				"name": "{{cast:hanna.displayName}}",
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:mvz-nota-wdto.id}}",
-				"participant": "hanna.veldkamp@koepeldigitalegemeenten.example",
+				"participant": "{{cast:hanna.email}}",
 				"description": "Beleidsadviseur van Koepel Digitale Gemeenten (voorbeeld); consultatiereactie: 24 maanden invoeringstermijn."
 			}
 		},
@@ -2426,6 +2445,25 @@
 					{
 						"name": "{{cast:hans.displayName}}",
 						"email": "{{cast:hans.email}}",
+						"status": "accepted"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-bestuurlijk-overleg-koepel-femke",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"owner": "{{cast:femke.uid}}",
+				"summary": "Bestuurlijk overleg over de invoeringstermijn",
+				"start": "{{datetime:6 10:30}}",
+				"end": "{{datetime:6 11:30}}",
+				"location": "Kamer A 2.14",
+				"description": "Met Hanna Veldkamp en Ruud Bakker van Koepel Digitale Gemeenten (voorbeeld). Voorstel: 24 maanden invoeringstermijn overnemen in het wetsvoorstel; de koepel levert een overzicht van gemeenten die eerder kunnen.",
+				"attendees": [
+					{
+						"name": "{{cast:wouter.displayName}}",
+						"email": "{{cast:wouter.email}}",
 						"status": "accepted"
 					}
 				]

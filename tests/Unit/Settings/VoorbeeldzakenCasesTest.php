@@ -225,6 +225,7 @@ class VoorbeeldzakenCasesTest extends TestCase {
 				'mvz-organisatie-groenewijken'        => '6b766b00-0000-4000-8003-000000000003',
 				'mvz-organisatie-energiekwesterbroek' => '6b766b00-0000-4000-8003-000000000004',
 				'mvz-organisatie-zuiddrecht'          => '6b766b00-0000-4000-8003-000000000005',
+				'mvz-organisatie-koepel'              => '6b766b00-0000-4000-8003-000000000006',
 			],
 			actual: $refs
 		);
