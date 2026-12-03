@@ -58,7 +58,7 @@ class KvkExampleSetQueueTest extends TestCase {
 		}
 
 		sort($queued);
-		// HR-2026-0380 is Sanne's since board LpTeamLead (openspec kvk-team-caseload); 0401 and 0414 are hers since board LpStart (openspec kvk-sanne-board-queue), 0400 and 0407 wait in the queue.
+		// HR-2026-0380 is Sanne's since board LpTeamLead (openspec kvk-team-caseload); 0401 and 0414 are hers since board LpStart (openspec specs/example-sets, Sanne's work queue reads as the start page board), 0400 and 0407 wait in the queue.
 		self::assertSame(expected: ['HR-2026-0400', 'HR-2026-0407', 'HR-2026-0411', 'HR-2026-0413'], actual: $queued);
 	}//end testNewCasesWaitInTheQueue()
 }//end class

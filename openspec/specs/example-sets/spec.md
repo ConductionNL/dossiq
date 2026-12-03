@@ -29,8 +29,9 @@ The KvK example set MUST hold at least three open cases in status "Ontvangen" wi
 
 - GIVEN the KvK set is installed
 - WHEN Sanne (registration group) opens the cases without a handler
-- THEN she sees HR-2026-0414 (Sem de Bruijn), HR-2026-0401 (Groenwerk Van Dijk vof) and HR-2026-0380 (Stichting Buurtkracht Oost)
-- AND each was received one or two days ago and is in status "Ontvangen"
+- THEN she sees HR-2026-0400, HR-2026-0407, HR-2026-0411 and HR-2026-0413 in group registratie
+- AND each is in status "Ontvangen"
+- AND HR-2026-0414, HR-2026-0401 and HR-2026-0380 are no longer there: they are Sanne's own (see the requirement below)
 
 ### Requirement: The kvk set's at-risk deadlines are the board's
 
@@ -152,3 +153,21 @@ kvkCompany row as requester, `initiatorType` company, `initiatorDisplayName` the
 - WHEN ruud.hofstede opens Mijn team
 - THEN "Termijnen in gevaar" shows for HR-2026-0412 Bakkerij De Gouden Korst, 90412736
 - AND for HR-2026-0380 Stichting Buurtkracht Oost, 90266480
+
+### Requirement: Sanne's work queue reads as the start page board
+
+In the `kvk` example set, HR-2026-0412, HR-2026-0380, HR-2026-0401 and HR-2026-0414 MUST be assigned to Sanne Verhoeven,
+who MUST keep seven open cases, and the team queue MUST hold four unassigned cases in status Ontvangen.
+
+#### Scenario: Sanne opens her start page
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne Verhoeven opens her start page
+- THEN her work queue holds seven open cases, among them the uitschrijving of Groenwerk Van Dijk & Zn. VOF and the
+  inschrijving of Sem de Bruijn
+
+#### Scenario: the team queue keeps four cases
+
+- GIVEN the `kvk` example set is installed
+- WHEN the team lead reads the cases without a handler
+- THEN HR-2026-0400, HR-2026-0407, HR-2026-0411 and HR-2026-0413 wait in group registratie, status Ontvangen
