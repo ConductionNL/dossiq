@@ -13,11 +13,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Controller\SupervisionPlanController;
-use OCA\Dossiq\Service\Inspection\SupervisionNextVisitWords;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
-use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -83,8 +81,7 @@ class SupervisionPlanControllerTest extends TestCase {
 			reader: $reader,
 			progress: $progress,
 			proposal: new SupervisionScheduleProposal(progress: $progress, time: $time),
-			l10n: $l10n,
-			next: new SupervisionNextVisitWords(l10n: $l10n, words: new BillingWords(l10n: $l10n))
+			l10n: $l10n
 		);
 	}//end controller()
 

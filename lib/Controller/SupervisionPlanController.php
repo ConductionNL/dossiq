@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Inspection\SupervisionNextVisitWords;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
+use OCA\Dossiq\Service\Tenant\BillingWords;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -67,8 +68,7 @@ class SupervisionPlanController extends Controller {
 	 * @param SupervisionPlanReader       $reader   Reads the plan in the reader's scope.
 	 * @param SupervisionPlanProgress     $progress Counts the plan's inspections.
 	 * @param SupervisionScheduleProposal $proposal Proposes the schedule.
-	 * @param IL10N                       $l10n     Translates the download's column labels.
-	 * @param SupervisionNextVisitWords   $next     Words each risk profile's next visits.
+	 * @param IL10N                       $l10n     Translates the download's column labels and the next visits.
 	 * @param CsvWriter                   $csv      Writes the downloads.
 	 *
 	 * @return void
@@ -81,7 +81,6 @@ class SupervisionPlanController extends Controller {
 		private readonly SupervisionPlanProgress $progress,
 		private readonly SupervisionScheduleProposal $proposal,
 		private readonly IL10N $l10n,
-		private readonly SupervisionNextVisitWords $next,
 		private readonly CsvWriter $csv=new CsvWriter(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -100,6 +99,7 @@ class SupervisionPlanController extends Controller {
 	 * @return JSONResponse The figures, or the refusal.
 	 *
 	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	public function progress(string $id): JSONResponse {
@@ -113,7 +113,8 @@ class SupervisionPlanController extends Controller {
 			categories: ($read['categories'] ?? []),
 			inspections: ($read['inspections'] ?? [])
 		);
-		$figures['riskProfiles'] = $this->next->addTo(rows: (array)($figures['riskProfiles'] ?? []));
+		$words = new SupervisionNextVisitWords(l10n: $this->l10n, words: new BillingWords(l10n: $this->l10n));
+		$figures['riskProfiles'] = $words->addTo(rows: (array)($figures['riskProfiles'] ?? []));
 
 		return new JSONResponse($figures);
 	}//end progress()
