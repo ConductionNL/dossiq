@@ -57,7 +57,7 @@ class VoorbeeldzakenAgendaTest extends TestCase {
 	}//end today()
 
 	/**
-	 * Femke and Wouter (start page Vandaag) and Hans (start page Mijn team) each have four appointments today, like LpToday and LpTeamLead.
+	 * Femke and Wouter (start page Vandaag) have four appointments today, like LpToday; Hans (start page Mijn team) has LpTeamLead's five.
 	 *
 	 * @return void
 	 */
@@ -67,7 +67,7 @@ class VoorbeeldzakenAgendaTest extends TestCase {
 			actual: $this->today(castKey: 'femke')
 		);
 		$this->assertSame(
-			expected: ['{{datetime:0 09:00}}', '{{datetime:0 11:00}}', '{{datetime:0 14:00}}', '{{datetime:0 15:30}}'],
+			expected: ['{{datetime:0 09:00}}', '{{datetime:0 11:00}}', '{{datetime:0 13:30}}', '{{datetime:0 15:00}}', '{{datetime:0 16:30}}'],
 			actual: $this->today(castKey: 'hans')
 		);
 		$this->assertSame(
@@ -118,4 +118,28 @@ class VoorbeeldzakenAgendaTest extends TestCase {
 			}
 		}
 	}//end testOwnersAndAttendeesAreMinistryStaff()
+	/**
+	 * Seven paraaf tasks wait on Hans, each on a case of the set, as LpTeamLead's "7 parafen op mij" and "Te paraferen" draw it.
+	 *
+	 * @return void
+	 */
+	public function testSevenParafenWaitOnTheHeadOfDepartment(): void {
+		$set   = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/voorbeeldzaken.json'), true);
+		$cases = [];
+		foreach ($set['objects'] as $row) {
+			if ($row['schema'] === 'case') {
+				$cases[] = '{{object:'.$row['key'].'.id}}';
+			}
+		}
+
+		$onHans = array_values(array_filter($set['tasks'], static fn (array $row): bool => $row['data']['assignee'] === '{{cast:hans.uid}}'));
+		$this->assertCount(expectedCount: 7, haystack: $onHans);
+		foreach ($onHans as $task) {
+			$this->assertStringStartsWith(prefix: 'Paraaf', string: $task['data']['title'], message: $task['key']);
+			$this->assertContains(needle: $task['data']['objectUuid'], haystack: $cases, message: $task['key']);
+			$this->assertSame(expected: 'active', actual: $task['data']['state'], message: $task['key']);
+			// The loader refuses a createdAt after the install moment, so none is set later than yesterday.
+			$this->assertStringNotContainsString(needle: '{{datetime:0 ', haystack: $task['data']['createdAt'], message: $task['key']);
+		}
+	}//end testSevenParafenWaitOnTheHeadOfDepartment()
 }//end class

@@ -73,7 +73,8 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 		$this->assertSame(expected: 'Ter besluitvorming', actual: $nota['lookups']['status-ter-besluitvorming']['where']['name']);
 		$this->assertStringContainsString(needle: 'Wdto', haystack: $nota['data']['title']);
 
-		$onNota = static fn (array $row): bool => $row['data']['objectUuid'] === '{{object:'.self::NOTA.'.id}}';
+		// The route's paraaf on this nota is the director's; Hans Koster's parafen on other stukken in the Wdto dossier are not.
+		$onNota = static fn (array $row): bool => $row['data']['objectUuid'] === '{{object:'.self::NOTA.'.id}}' && $row['data']['assignee'] !== '{{cast:hans.uid}}';
 		$paraaf = array_values(array_filter($this->set()['tasks'], $onNota));
 		$this->assertCount(expectedCount: 1, haystack: $paraaf);
 		$this->assertSame(expected: '{{cast:annemiek.uid}}', actual: $paraaf[0]['data']['assignee']);
