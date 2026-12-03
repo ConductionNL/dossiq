@@ -18,7 +18,9 @@
               "label": {"type": "string", "maxLength": 80, "title": "Label", "description": "What the tile and the button say, for example Parkeervergunning aanvragen."},
               "summary": {"type": "string", "maxLength": 200, "title": "Line under the label", "description": "One sentence on what the resident arranges with it."},
               "titleLabel": {"type": "string", "maxLength": 120, "title": "Title question", "description": "What the form asks for the case's title."},
-              "descriptionLabel": {"type": "string", "maxLength": 120, "title": "Description question", "description": "What the form asks for the case's description."}
+              "descriptionLabel": {"type": "string", "maxLength": 120, "title": "Description question", "description": "What the form asks for the case's description."},
+              "icon": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$", "title": "Tile icon", "description": "A named icon of the portal's task-tile family, drawn before the tile's label."},
+              "iconPath": {"type": "string", "maxLength": 400, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$", "title": "Tile icon path", "description": "The tile's own icon as SVG path data on a 24 by 24 grid, drawn filled before its label; wins over icon."}
             }
           }
         }
