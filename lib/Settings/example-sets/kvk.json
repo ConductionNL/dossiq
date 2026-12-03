@@ -9651,7 +9651,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
+				"location": "online",
 				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
 				"attendees": [
 					{
@@ -9670,7 +9670,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9694,7 +9694,7 @@
 				"summary": "Bila Lotte de Graaf",
 				"start": "{{datetime:0 10:30}}",
 				"end": "{{datetime:0 11:00}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08",
 				"description": "Deponeringen en de signalen aan het OM, zoals de jaarrekening van Kwakkel Advies B.V.",
 				"attendees": [
 					{
@@ -9713,7 +9713,7 @@
 				"summary": "Overleg KCC",
 				"start": "{{datetime:0 13:00}}",
 				"end": "{{datetime:0 13:30}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08",
 				"description": "Terugbelverzoeken met Esmée Vos en Bas Wolters.",
 				"attendees": [
 					{
@@ -9737,7 +9737,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
+				"location": "online",
 				"description": "De nieuwe werkinstructie, met Iris Brouwer.",
 				"attendees": [
 					{
@@ -9756,7 +9756,7 @@
 				"summary": "Rooster balie zaterdag",
 				"start": "{{datetime:0 16:30}}",
 				"end": "{{datetime:0 17:00}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08",
 				"description": "Extra baliedienst voor starters, met facilitair.",
 				"attendees": []
 			}
@@ -9769,7 +9769,7 @@
 				"summary": "Weekstart team registratie",
 				"start": "{{datetime:0 09:30}}",
 				"end": "{{datetime:0 10:00}}",
-				"location": "Kamer 3.08",
+				"location": "kamer 3.08",
 				"description": "De nieuwe zaken in de werkvoorraad verdelen, zoals de uitschrijving van Groenwerk Van Dijk & Zn. VOF.",
 				"attendees": [
 					{
@@ -9793,7 +9793,7 @@
 				"summary": "Afspraak Fenna Roelofs",
 				"start": "{{datetime:0 11:00}}",
 				"end": "{{datetime:0 11:30}}",
-				"location": "KVK-kantoor Utrecht, balie 2",
+				"location": "balie 2",
 				"description": "Fenna Roelofs komt met haar identiteitsbewijs. Daarna wordt Bakkerij De Gouden Korst ingeschreven.",
 				"attendees": [
 					{
@@ -9812,7 +9812,7 @@
 				"summary": "Terugbellen Sem de Bruijn",
 				"start": "{{datetime:0 14:00}}",
 				"end": "{{datetime:0 14:30}}",
-				"location": "Telefonisch",
+				"location": "telefonisch",
 				"description": "Sem de Bruijn wil zich inschrijven als zzp'er. Vragen over rechtsvorm en handelsnaam.",
 				"attendees": [
 					{
@@ -9831,7 +9831,7 @@
 				"summary": "Werkinstructie UBO-opgave 2.3",
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
-				"location": "Online",
+				"location": "online",
 				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
 				"attendees": [
 					{

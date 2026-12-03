@@ -79,4 +79,18 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 			$this->assertSame(expected: '{{cast:groenwerkbv.name}}', actual: $cases[$key]['initiatorDisplayName'], message: $key);
 		}
 	}//end testTheBvIsTheRequesterOfItsThreeCases()
+
+	/**
+	 * Sanne's appointments carry the place the boards print under them, in their lower case.
+	 *
+	 * @return void
+	 */
+	public function testSannesAppointmentsCarryTheBoardsPlaces(): void {
+		$sanne = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['data']['owner'] === '{{cast:sanneverhoeven.uid}}'));
+
+		$this->assertSame(
+			expected: ['kamer 3.08', 'balie 2', 'telefonisch', 'online'],
+			actual: array_map(static fn (array $row): string => $row['data']['location'], $sanne)
+		);
+	}//end testSannesAppointmentsCarryTheBoardsPlaces()
 }//end class
