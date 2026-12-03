@@ -5629,6 +5629,7 @@
 									},
 									"presentation": "notice",
 									"variant": "warning",
+									"leadAfter": true,
 									"lead": "The meeting goes ahead and is logged as held without recorded consent. The report is anonymised before it is shared.",
 									"title": "No consent to share data with {organisation}.",
 									"emptyText": "",
