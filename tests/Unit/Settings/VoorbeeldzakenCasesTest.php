@@ -90,7 +90,12 @@ class VoorbeeldzakenCasesTest extends TestCase {
 			];
 			foreach ($parts as $part => $schema) {
 				foreach ($document[$part] ?? [] as $row) {
-					$names[$byId[$row['caseType']]][$schema][$row['name']] = true;
+					$name = $row['name'];
+					if (is_array($name) === true) {
+						$name = $name['nl'];
+					}
+
+					$names[$byId[$row['caseType']]][$schema][$name] = true;
 				}
 			}
 		}
@@ -151,13 +156,42 @@ class VoorbeeldzakenCasesTest extends TestCase {
 			$own      = $document['statusTypes'];
 			usort($own, static fn (array $a, array $b): int => ($a['order'] <=> $b['order']));
 			$this->assertSame(expected: $term, actual: $type['processingDeadline'], message: $package);
-			$this->assertSame(expected: $steps, actual: array_column($own, 'name'), message: $package);
+			$this->assertSame(expected: $steps, actual: array_column(array_column($own, 'name'), 'nl'), message: $package);
 			$this->assertSame(expected: $own[0]['id'], actual: $type['initialStatus'], message: $package);
 			$this->assertTrue(condition: end($own)['isFinal'], message: $package);
 			$this->assertSame(expected: 'closed', actual: end($own)['role'], message: $package);
 			$this->assertTrue(condition: $type['extensionAllowed'], message: $package);
 		}
 	}//end testEachNewCaseTypeWalksItsStepsToAClosedEnd()
+
+	/**
+	 * The ministry's own case types read in Dutch and English: every translatable text is a {nl, en} map.
+	 *
+	 * @return void
+	 */
+	public function testTheMinistryCaseTypesReadInDutchAndEnglish(): void {
+		$translatable = [
+			'caseType'    => ['title', 'description', 'purpose', 'trigger', 'subject'],
+			'statusTypes' => ['name', 'description'],
+			'roleTypes'   => ['name', 'description'],
+			'resultTypes' => ['name', 'description'],
+		];
+		foreach (['kamervragen', 'beleidsnota'] as $package) {
+			$document = $this->json(path: "packages/$package/case-type.json");
+			foreach ($translatable as $part => $fields) {
+				foreach ($document[$part] as $row) {
+					foreach ($fields as $field) {
+						$value = $row[$field];
+						$where = "$package $part {$row['id']} $field";
+						$this->assertIsArray(actual: $value, message: $where);
+						$this->assertSame(expected: ['nl', 'en'], actual: array_keys($value), message: $where);
+						$this->assertNotSame(expected: '', actual: trim((string)$value['en']), message: $where);
+						$this->assertNotSame(expected: $value['nl'], actual: $value['en'], message: $where);
+					}
+				}
+			}
+		}
+	}//end testTheMinistryCaseTypesReadInDutchAndEnglish()
 
 	/**
 	 * Every status, role, result and field a row looks up is one its case type ships.
