@@ -607,7 +607,7 @@ export default {
 	 *
 	 * @param {unknown} value The day (YYYY-MM-DD) or an ISO date-time.
 	 * @return {string}
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	year: (value) => {
 		const match = typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null

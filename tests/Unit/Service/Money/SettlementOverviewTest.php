@@ -245,7 +245,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	public function testTheChainSaysWhatWasAskedForAndGranted(): void {
 		$this->register->seed(schema: 'caseType', id: 'scheme-1', row: ['title' => 'Subsidieregeling bewonersinitiatieven 2026']);
@@ -295,7 +295,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	public function testBeforeADecisionTheGrantingCarriesTheRequestOnly(): void {
 		$this->register->seed(
@@ -319,7 +319,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testTheAccountabilityListsInterimReportsAndRecoveries(): void {
 		$this->seedChain();
@@ -406,7 +406,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testTheAccountabilityListsTheEvidenceOfTheCase(): void {
 		$this->seedChain();
@@ -473,7 +473,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty(): void {
 		$empty = ['empty' => true, 'interimReports' => [], 'recoveries' => [], 'evidence' => []];

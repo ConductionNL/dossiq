@@ -68,7 +68,7 @@ const PILL_TONES = ['success', 'warning', 'error', 'neutral']
  *
  * @return {string} The endpoint's name.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function sourceOf(row) {
 	return typeof row?.source === 'string' && SOURCE_NAME.test(row.source) ? row.source : ''
@@ -81,7 +81,7 @@ function sourceOf(row) {
  *
  * @return {Array<string>} The endpoint names.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 export function rowSourcesOf(declared) {
 	if (!Array.isArray(declared)) {
@@ -99,7 +99,7 @@ export function rowSourcesOf(declared) {
  *
  * @return {string} The path.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 export function rowSourcePathOf(source, caseId) {
 	return '/apps/dossiq/api/cases/' + encodeURIComponent(caseId) + '/' + source
@@ -130,7 +130,7 @@ function euro(amount, language = getLanguage()) {
  *
  * @return {string} The day, as YYYY-MM-DD.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
  */
 function dayAfter(value, days) {
 	const [year, month, day] = value.slice(0, 10).split('-').map(Number)
@@ -193,7 +193,7 @@ function placeholderText(path, format, context, maps) {
  *
  * @return {string} The value.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function sourcedValue(row, caseObject, answer) {
 	if (!answer || typeof answer !== 'object') {
@@ -212,7 +212,7 @@ function sourcedValue(row, caseObject, answer) {
  *
  * @return {string} The text, or '' when none fills.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function templatedText(template, context, maps) {
 	const templates = template === undefined ? [] : [].concat(template)
@@ -245,7 +245,7 @@ function templatedText(template, context, maps) {
  *
  * @return {object|null} `{ title, columns, rows, subs, tones, empty, state }`, or null when the section has no table.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 export function tableOf(table, caseObject, sources = {}) {
 	const source = sourceOf(table)
@@ -282,7 +282,7 @@ export function tableOf(table, caseObject, sources = {}) {
  *
  * @return {string} `success`, `warning`, `error` or `neutral`, or ''.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function pillTone(pill, entry) {
 	if (!pill || typeof pill.field !== 'string') {
