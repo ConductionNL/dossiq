@@ -1,0 +1,76 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2 (board DqContracts, Leveranciers: the supplier list with each supplier's qualification level and status). dossiq-procurement-supplier-management REQ-SUP-001 names qualificationLevel (unqualified, provisional, qualified, preferred, excluded) and qualificationValidUntil on the supplier; the board writes the level as volledig or basis, and verlopen once the qualification is no longer valid, so qualificationStanding is a calculation the register materialises (the level, or expired once qualificationValidUntil has passed; the temporal sweep recomputes it). REQ-SUP-003's suspended state (board: Geschorst) joins the status values. supplier 1.3.0. After deploying, run occ openregister:rematerialise-calculations.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "supplier": {
+        "version": "1.3.0",
+        "configuration": {
+          "x-openregister-calculations": {
+            "qualificationStanding": {
+              "type": "string",
+              "materialise": true,
+              "description": "The supplier's qualification level, or expired once its qualification is no longer valid (qualificationValidUntil has passed). Empty while no level is set. Recomputed when the supplier is saved and by the temporal sweep.",
+              "expression": {
+                "if": [
+                  {
+                    "lt": [
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "qualificationValidUntil"
+                          },
+                          "9999-12-31"
+                        ]
+                      },
+                      {
+                        "now": []
+                      }
+                    ]
+                  },
+                  "expired",
+                  {
+                    "prop": "qualificationLevel"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["active", "inactive", "blacklisted", "suspended"],
+            "description": "Supplier lifecycle status. Suspended: temporarily blocked, for instance over a missing certificate renewal; existing contracts continue (REQ-SUP-003).",
+            "title": "Status"
+          },
+          "qualificationLevel": {
+            "type": "string",
+            "title": "Qualification level",
+            "description": "How far the supplier is qualified (REQ-SUP-001): unqualified, provisional (basic), qualified (full), preferred or excluded.",
+            "enum": ["unqualified", "provisional", "qualified", "preferred", "excluded"],
+            "facetable": true
+          },
+          "qualificationValidUntil": {
+            "type": "string",
+            "format": "date",
+            "title": "Qualified until",
+            "description": "The day the supplier's qualification stops being valid. Empty when it does not lapse."
+          },
+          "qualificationStanding": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "Qualification standing",
+            "description": "The qualification level, or expired once the qualification is no longer valid, written by the qualificationStanding calculation. Declared as a property so the materialised value gets a column a list can show and filter on.",
+            "enum": ["unqualified", "provisional", "qualified", "preferred", "excluded", "expired"],
+            "facetable": true
+          }
+        }
+      }
+    }
+  }
+}

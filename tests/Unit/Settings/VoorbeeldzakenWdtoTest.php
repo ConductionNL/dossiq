@@ -73,7 +73,8 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 		$this->assertSame(expected: 'Ter besluitvorming', actual: $nota['lookups']['status-ter-besluitvorming']['where']['name']);
 		$this->assertStringContainsString(needle: 'Wdto', haystack: $nota['data']['title']);
 
-		$onNota = static fn (array $row): bool => $row['data']['objectUuid'] === '{{object:'.self::NOTA.'.id}}';
+		// The route's paraaf on this nota is the director's; Hans Koster's parafen on other stukken in the Wdto dossier are not.
+		$onNota = static fn (array $row): bool => $row['data']['objectUuid'] === '{{object:'.self::NOTA.'.id}}' && $row['data']['assignee'] !== '{{cast:hans.uid}}';
 		$paraaf = array_values(array_filter($this->set()['tasks'], $onNota));
 		$this->assertCount(expectedCount: 1, haystack: $paraaf);
 		$this->assertSame(expected: '{{cast:annemiek.uid}}', actual: $paraaf[0]['data']['assignee']);
@@ -126,6 +127,9 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 		foreach (['wouter', 'daan', 'annemiek', 'femke', 'yasmin'] as $member) {
 			$this->assertContains(needle: $member, haystack: $readers['dossiq-medewerkers'] ?? [], message: $member);
 		}
+
+		// The reporting audience (controllers) holds the two managers, so Hans's lead-time chart is not refused.
+		$this->assertSame(expected: ['hans', 'annemiek'], actual: $readers['controllers'] ?? null);
 
 		$link = $this->object(key: 'mvz-nota-wdto-zio-nota');
 		$this->assertSame(expected: '{{object:'.self::NOTA.'.id}}', actual: $link['data']['case']);
