@@ -60,20 +60,41 @@ final class SupervisionPlanProgress {
 		$completed = array_sum(array_column($rows, 'completed'));
 		$cancelled = array_sum(array_column($rows, 'cancelled'));
 
+		$capacity = (float)($plan['capacityHours'] ?? 0);
+		$demand   = (float)array_sum(array_column($rows, 'demandHours'));
+
 		return [
 			'year'          => (int)($plan['year'] ?? 0),
 			'scheduled'     => $scheduled,
+			'breakdown'     => self::breakdown(rows: $rows),
 			'completed'     => $completed,
 			'cancelled'     => $cancelled,
 			'remaining'     => max(0, $scheduled - $completed - $cancelled),
 			'completion'    => self::percent(part: $completed, whole: $scheduled),
-			'capacityHours' => (float)($plan['capacityHours'] ?? 0),
-			'demandHours'   => array_sum(array_column($rows, 'demandHours')),
+			'capacityHours' => $capacity,
+			'demandHours'   => $demand,
+			'shortHours'    => max(0.0, $demand - $capacity),
 			'categories'    => $rows,
 			'quarters'      => $this->quarters(inspections: $this->planned(byCategory: $byCategory, rows: $rows)),
 			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
 		];
 	}//end measure()
+
+	/**
+	 * The plan per category in one line, as the board's Scheduled card reads it ("40 hospitality · 60 construction").
+	 *
+	 * @param list<array<string, mixed>> $rows The category rows.
+	 *
+	 * @return string The line, '' without categories.
+	 */
+	private static function breakdown(array $rows): string {
+		$parts = [];
+		foreach ($rows as $row) {
+			$parts[] = $row['planned'].' '.mb_strtolower((string)$row['name']);
+		}
+
+		return implode(' · ', $parts);
+	}//end breakdown()
 
 	/**
 	 * The frequency per risk profile: one row per category and profile, with the visits it demands.

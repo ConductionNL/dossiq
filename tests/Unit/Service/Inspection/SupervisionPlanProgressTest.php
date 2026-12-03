@@ -91,6 +91,8 @@ class SupervisionPlanProgressTest extends TestCase {
 		$this->assertSame(expected: ['15 of 40', '22 of 60', '18 of 50'], actual: array_column($figures['categories'], 'label'));
 		$this->assertSame(expected: ['Hospitality', 'Construction', 'Environment'], actual: array_column($figures['categories'], 'name'));
 		$this->assertSame(expected: 1600.0, actual: $figures['capacityHours']);
+		$this->assertSame(expected: '40 hospitality · 60 construction · 50 environment', actual: $figures['breakdown']);
+		$this->assertSame(expected: max(0.0, $figures['demandHours'] - 1600.0), actual: $figures['shortHours']);
 	}//end testThePlanShowsItsProgressPerCategory()
 
 	/**

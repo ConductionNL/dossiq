@@ -48,7 +48,7 @@
 								"style": "decimal",
 								"decimals": 0
 							},
-							"caption": "Inspections in the plan for {year}"
+							"caption": "{breakdown}"
 						}
 					},
 					{
@@ -66,33 +66,34 @@
 								"style": "decimal",
 								"decimals": 0
 							},
-							"caption": "{completion} % of the plan"
+							"caption": "{cancelled} cancelled, {remaining} still to do"
 						}
 					},
 					{
-						"id": "supervision-plan-cancelled",
+						"id": "supervision-plan-completion",
 						"type": "stat",
-						"title": "Cancelled",
+						"title": "Completion",
 						"content": {
-							"label": "Cancelled",
+							"label": "Completion",
 							"layout": "stacked",
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
 							},
-							"valueField": "cancelled",
+							"valueField": "completion",
 							"format": {
 								"style": "decimal",
-								"decimals": 0
+								"decimals": 0,
+								"suffix": "%"
 							},
-							"caption": "{remaining} still to do"
+							"caption": "of the annual target"
 						}
 					},
 					{
 						"id": "supervision-plan-capacity",
 						"type": "stat",
-						"title": "Capacity",
+						"title": "Capacity and demand",
 						"content": {
-							"label": "Capacity",
+							"label": "Capacity and demand",
 							"layout": "stacked",
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
@@ -103,79 +104,28 @@
 								"decimals": 0,
 								"suffix": " h"
 							},
-							"caption": "Hours available; {demandHours} hours demanded by risk"
+							"caption": "available; {demandHours} hours needed by risk"
 						}
 					},
 					{
 						"id": "supervision-plan-per-category",
-						"type": "chart",
-						"title": "Completed per category",
-						"content": {
-							"chartKind": "bar-list",
-							"barListWide": true,
-							"barMax": 100,
-							"valueFormat": {
-								"name": "number",
-								"suffix": " %"
-							},
-							"endpointSource": {
-								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
-								"responsePath": "categories",
-								"labelsPath": "name",
-								"series": [
-									{
-										"name": "Completed",
-										"path": "completion"
-									}
-								]
-							},
-							"emptyLabel": "This plan has no categories yet"
-						}
-					},
-					{
-						"id": "supervision-plan-categories",
-						"type": "object-table",
-						"title": "Per category",
+						"type": "record-list",
+						"title": "Planned and completed per category",
+						"subtitle": "Completed inspections against the number in the plan, per category",
+						"_note": "Board DqSupervisionPlan: one row per category, its name, a bar of completed against planned, the cancelled and still-to-do line under it and 'N of M · P%' at the end.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
 								"responsePath": "categories"
 							},
-							"columns": [
-								{
-									"key": "name",
-									"label": "Category",
-									"cellClass": "cn-cell--wrap"
-								},
-								{
-									"key": "label",
-									"label": "Progress"
-								},
-								{
-									"key": "cancelled",
-									"label": "Cancelled",
-									"class": "cn-table-col--end"
-								},
-								{
-									"key": "remaining",
-									"label": "Remaining",
-									"class": "cn-table-col--end"
-								},
-								{
-									"key": "demand",
-									"label": "Demanded by risk",
-									"class": "cn-table-col--end"
-								},
-								{
-									"key": "demandHours",
-									"label": "Hours",
-									"class": "cn-table-col--end",
-									"format": {
-										"style": "decimal",
-										"decimals": 0
-									}
-								}
-							],
+							"presentation": "rows",
+							"title": "{name}",
+							"meta": "{cancelled} cancelled · {remaining} still to do",
+							"trailing": "{completed} of {planned} · {completion}%",
+							"bar": {
+								"valueField": "completed",
+								"maxField": "planned"
+							},
 							"emptyText": "This plan has no categories yet"
 						}
 					},
@@ -279,7 +229,15 @@
 								},
 								{
 									"key": "profile",
-									"label": "Risk profile"
+									"label": "Risk profile",
+									"widget": "badge",
+									"widgetProps": {
+										"colorMap": {
+											"high": "error",
+											"medium": "warning",
+											"low": "success"
+										}
+									}
 								},
 								{
 									"key": "objects",
@@ -335,7 +293,7 @@
 					},
 					{
 						"id": 4,
-						"widgetId": "supervision-plan-cancelled",
+						"widgetId": "supervision-plan-completion",
 						"gridX": 6,
 						"gridY": 1,
 						"gridWidth": 3,
@@ -356,42 +314,33 @@
 						"widgetId": "supervision-plan-per-category",
 						"gridX": 0,
 						"gridY": 3,
-						"gridWidth": 6,
-						"gridHeight": 4,
+						"gridWidth": 12,
+						"gridHeight": 3,
 						"sizeToContent": true
 					},
 					{
 						"id": 7,
 						"widgetId": "supervision-plan-quarters",
-						"gridX": 6,
-						"gridY": 3,
-						"gridWidth": 6,
-						"gridHeight": 4,
-						"sizeToContent": true
-					},
-					{
-						"id": 8,
-						"widgetId": "supervision-plan-categories",
 						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 12,
-						"gridHeight": 4,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 5,
 						"sizeToContent": true
 					},
 					{
 						"id": 9,
 						"widgetId": "supervision-plan-risk",
-						"gridX": 0,
-						"gridY": 11,
-						"gridWidth": 12,
-						"gridHeight": 4,
+						"gridX": 6,
+						"gridY": 6,
+						"gridWidth": 6,
+						"gridHeight": 5,
 						"sizeToContent": true
 					},
 					{
 						"id": 10,
 						"widgetId": "supervision-plan-proposal",
 						"gridX": 0,
-						"gridY": 15,
+						"gridY": 11,
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true
