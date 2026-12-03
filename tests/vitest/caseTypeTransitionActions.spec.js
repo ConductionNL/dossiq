@@ -8,7 +8,7 @@
  * the case type's `headerActions` and `primaryAction` can name them, and the
  * case type editor offers the field in its Case page card.
  *
- * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'

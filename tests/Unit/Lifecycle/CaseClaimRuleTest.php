@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The claim-first rule over the case type's transition buttons.
  *
- * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
  */
 class CaseClaimRuleTest extends TestCase {
 
@@ -35,7 +35,7 @@ class CaseClaimRuleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function testAReaderWhoIsNotTheHandlerIsToldToClaimTheCaseFirst(): void {
 		$bob   = $this->createMock(originalClassName: IUser::class);
@@ -66,7 +66,7 @@ class CaseClaimRuleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function testTheHandlerKeepsTheMovesWithoutAnotherRead(): void {
 		$users = $this->createMock(originalClassName: IUserManager::class);
@@ -87,7 +87,7 @@ class CaseClaimRuleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function testWhoeverMayActOrNoCallerLeavesTheMovesAlone(): void {
 		$admin = $this->createMock(originalClassName: IUser::class);
@@ -112,7 +112,7 @@ class CaseClaimRuleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function testAnUnknownCallerIsToldToClaimTheCaseFirst(): void {
 		$users = $this->createMock(originalClassName: IUserManager::class);

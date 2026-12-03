@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IUserManager;
  * Every collaborator is optional: without the guard or the user manager the
  * rule cannot tell, and leaves the list as it was.
  *
- * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
  */
 class CaseClaimRule {
 
@@ -55,7 +55,7 @@ class CaseClaimRule {
 	 * @param IUserManager|null             $users  Resolves the caller's uid to the user the guard asks about.
 	 * @param IL10N|null                    $l10n   Translates the sentence; without it the sentence is English.
 	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function __construct(
 		private readonly ?CaseAccessGuardInterface $access=null,
@@ -79,7 +79,7 @@ class CaseClaimRule {
 	 *
 	 * @return list<array<string, mixed>> The moves, blocked when the caller may not act.
 	 *
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function blockUnlessHandler(array $actions, array $object, string $caseId, ?string $userId): array {
 		if ($this->callerMayAct(object: $object, caseId: $caseId, userId: $userId) === true) {
