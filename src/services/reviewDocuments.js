@@ -10,7 +10,7 @@
  * through dossiq's relevance route, which records a rule the reviewer
  * overturned; nothing here writes a review directly.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -32,7 +32,7 @@ export const RULE_DOCUMENT_LIMIT = 100
  * @param {Array<string>} refs The documents.
  * @return {Promise<Record<string, string>>} Title per reference.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  */
 export async function documentTitles(refs) {
 	const wanted = [...new Set((refs || []).map(String).filter((ref) => ref !== ''))]
@@ -63,7 +63,7 @@ export async function documentTitles(refs) {
  * @param {string} ruleName The rule, by the name the review records.
  * @return {Promise<{refs: Array<string>, total: number}>} The documents (at most RULE_DOCUMENT_LIMIT) and how many there are.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
 export async function ruleDocuments(caseId, ruleName) {
 	const { data } = await axios.get(generateUrl(`${OBJECTS}/documentReview`), {
@@ -90,7 +90,7 @@ export async function ruleDocuments(caseId, ruleName) {
  * @param {'in-scope'|'out-of-scope'} relevance The marking.
  * @return {Promise<object>} The saved review.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+ * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
  */
 export async function markRelevance(caseId, documentRef, relevance) {
 	const { data } = await axios.post(

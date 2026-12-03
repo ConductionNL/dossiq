@@ -29,7 +29,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Review\DocumentText
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
 class DocumentTextTest extends TestCase {
 

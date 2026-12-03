@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * marked, records the judgements apart from the review marking, and estimates the
  * recall once every sampled document is judged.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
  */
 class RecallSamples implements RecallSamplesInterface {
 
@@ -98,7 +98,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @throws RefusedException When the size does not fit the null set, or the sample cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function draw(string $caseId, int $size, string $assignee, string $userId, ?int $seed = null): array {
 		$this->assertAssigneeChosen(assignee: $assignee);
@@ -235,7 +235,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @throws RefusedException When the sample or document is unknown, the sample is closed, or it cannot be stored.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function judge(string $caseId, string $sampleId, string $documentRef, bool $inScope, string $userId): array {
 		$sample = $this->find(caseId: $caseId, sampleId: $sampleId);
@@ -334,7 +334,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @return list<array<string, mixed>> The samples.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function forCase(string $caseId): array {
 		$samples = array_map(fn (array $sample): array => $this->withProgress(sample: $sample), $this->store->rows(caseId: $caseId));
@@ -353,7 +353,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @return array<string, mixed> The sample with its progress.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function withProgress(array $sample): array {
 		$documents = array_map('strval', (array)($sample['documents'] ?? []));

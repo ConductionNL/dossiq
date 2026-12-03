@@ -13,7 +13,7 @@
   is what makes the last page seen. Any other format is offered as a download
   and nothing is reported for it.
 
-  @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+  @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 -->
 <template>
 	<section
@@ -156,27 +156,27 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		titleText() {
 			return this.title || t('dossiq', 'Document without a title')
 		},
 
-		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		pageNumbers() {
 			return Array.from({ length: this.pageCount }, (_, index) => index + 1)
 		},
 
-		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		pageStyle() {
 			return this.kind === 'pdf' ? { aspectRatio: String(1 / this.aspect) } : {}
 		},
 
-		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		seenCount() {
 			return this.seen.length
 		},
 
-		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		downloadUrl() {
 			return documentFileUrl(this.documentRef)
 		},
@@ -187,7 +187,7 @@ export default {
 		 * Another document: start over.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		async documentRef() {
 			await this.close()
@@ -221,7 +221,7 @@ export default {
 		 * @param {number} page The page.
 		 * @param {Element|null} element Its element, or null when it leaves.
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		remember(page, element) {
 			if (element) {
@@ -235,7 +235,7 @@ export default {
 		 * Read the document and start watching its pages.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		async open() {
 			this.loading = true
@@ -291,7 +291,7 @@ export default {
 		 * Draw pages as they come near, and report them once they are seen.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		watch() {
 			const root = this.$refs.scroller
@@ -311,7 +311,7 @@ export default {
 		 * The image is on screen: its one page may now be seen.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		onImageLoad() {
 			const element = this.elements.get(1)
@@ -325,7 +325,7 @@ export default {
 		 *
 		 * @param {number} page The page.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		async draw(page) {
 			const element = this.elements.get(page)
@@ -360,7 +360,7 @@ export default {
 		 *
 		 * @param {number} page The page.
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		onSeen(page) {
 			if (!this.seen.includes(page)) {
@@ -373,7 +373,7 @@ export default {
 		 * Stop watching, send what is pending and let the file go.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		async close() {
 			this.drawWatch?.disconnect()

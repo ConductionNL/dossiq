@@ -65,7 +65,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @throws RefusedException When the relevance is unknown or the review cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function mark(string $caseId, string $documentRef, string $relevance, string $userId): array {
 		$isNew = $this->hasNoReview(caseId: $caseId, documentRef: $documentRef);
@@ -91,7 +91,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @throws RefusedException When a review cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	public function openReviews(string $caseId, array $documentRefs): int {
 		if ($this->configuration !== null && ($this->configuration->forCase(caseId: $caseId)['enabled'] ?? false) !== true) {
@@ -131,7 +131,7 @@ class ReviewWrites implements ReviewWritesInterface {
 	 *
 	 * @throws RefusedException When no page is given or the review cannot be written.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function pagesSeen(string $caseId, string $documentRef, array $pages, ?int $pageCount, string $userId): array {
 		$isNew = $this->hasNoReview(caseId: $caseId, documentRef: $documentRef);

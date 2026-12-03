@@ -3757,22 +3757,22 @@
 				"confidentiality": "vertrouwelijk",
 				"assignee": "{{cast:iris.uid}}",
 				"assignedGroup": "{{cast:ubo.gid}}",
-				"startDate": "{{date:-8}}",
-				"receivedAt": "{{datetime:-6 15:20}}",
-				"currentStatusEnteredAt": "{{datetime:-4 11:00}}",
-				"lastActivityAt": "{{datetime:-4 11:00}}",
+				"startDate": "{{date:-16}}",
+				"receivedAt": "{{datetime:-16 15:20}}",
+				"currentStatusEnteredAt": "{{datetime:-12 11:00}}",
+				"lastActivityAt": "{{datetime:-12 11:00}}",
 				"statusHistory": [
 					{
 						"status": "{{lookup:status-ontvangen}}",
-						"enteredAt": "{{datetime:-6 15:20}}"
+						"enteredAt": "{{datetime:-16 15:20}}"
 					},
 					{
 						"status": "{{lookup:status-in-behandeling}}",
-						"enteredAt": "{{datetime:-5 09:10}}"
+						"enteredAt": "{{datetime:-14 09:10}}"
 					},
 					{
 						"status": "{{lookup:status-wacht-op-aanvulling}}",
-						"enteredAt": "{{datetime:-4 11:00}}"
+						"enteredAt": "{{datetime:-12 11:00}}"
 					}
 				],
 				"tags": [
@@ -3823,7 +3823,7 @@
 					}
 				],
 				"pauseWaitingOn": "applicant",
-				"waitingSince": "{{datetime:-4 11:00}}"
+				"waitingSince": "{{datetime:-12 11:00}}"
 			}
 		},
 		{
@@ -9682,11 +9682,11 @@
 			"data": {
 				"case": "{{object:kvk-nordlicht-ubo.id}}",
 				"kind": "statutory",
-				"startDate": "{{datetime:-8 09:00}}",
-				"endDateCalculated": "{{date:6}}",
-				"endDateCurrent": "{{date:6}}",
+				"startDate": "{{datetime:-16 09:00}}",
+				"endDateCalculated": "{{date:-2}}",
+				"endDateCurrent": "{{date:-2}}",
 				"status": "paused",
-				"pauzeStartDatum": "{{date:-4}}",
+				"pauzeStartDatum": "{{date:-12}}",
 				"pauseWaitingOn": "applicant"
 			}
 		},

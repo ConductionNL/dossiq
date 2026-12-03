@@ -6,7 +6,7 @@
  * A reviewer reads a document page by page, and each page in view is
  * reported to the review once (REQ-WRT-005, woo-review-triage 5.1).
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+ * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'

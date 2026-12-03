@@ -225,7 +225,7 @@ class DisclosureCaseDocumentsTest extends TestCase {
 	/**
 	 * A case with more documents than one page holds lists every one of them.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
 	public function testIdsReadEveryPageOfACaseWithThousandsOfDocuments(): void {
 		$this->rows['zaakinformatieobject'] = array_map(

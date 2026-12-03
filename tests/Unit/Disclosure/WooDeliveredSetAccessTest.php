@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md
+ * @spec openspec/specs/woo-review-triage/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  *
- * @spec openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md
+ * @spec openspec/specs/woo-review-triage/spec.md
  */
 class WooDeliveredSetAccessTest extends TestCase {
 

@@ -129,7 +129,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 	 */
 	private function openReviews(string $caseId, array $results): void {
 		$documentRefs = [];

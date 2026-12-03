@@ -90,6 +90,17 @@ describe('the Supervision plan page', () => {
 		expect(risk.content.valueLabels).toEqual({ profile: { high: 'High', medium: 'Medium', low: 'Low' }, yearly: { true: 'Yearly' } })
 	})
 
+	it('says under the tiles where the pace ends, only while it falls short', () => {
+		const forecast = widget('supervision-plan-forecast')
+		expect(forecast).toMatchObject({
+			type: 'record-list',
+			content: { presentation: 'notice', variant: 'error', emptyText: '', endpointSource: { url: PROGRESS, responsePath: 'forecast' } },
+		})
+		expect(forecast.content.title).toContain('{pace|number}')
+		expect(forecast.content.title).toContain('{neededPerMonth}')
+		expect(page.config.layout.find((cell) => cell.widgetId === 'supervision-plan-forecast').showTitle).toBe(false)
+	})
+
 	it('names the year in its title once one is chosen', () => {
 		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
 	})
@@ -120,8 +131,8 @@ describe('the Supervision plan page', () => {
 		for (const w of page.config.widgets) {
 			texts.add(w.title)
 			if (w.subtitle) texts.add(w.subtitle)
-			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing']) {
-				if (typeof w.content[key] === 'string') texts.add(w.content[key])
+			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing', 'title']) {
+				if (typeof w.content[key] === 'string' && w.content[key] !== '') texts.add(w.content[key])
 			}
 			for (const meta of [w.content.meta?.text, ...(w.content.meta?.cases || []).map((c) => c.text)]) {
 				if (meta) texts.add(meta)

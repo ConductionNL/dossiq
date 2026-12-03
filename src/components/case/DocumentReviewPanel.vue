@@ -19,7 +19,7 @@
   they mark documents as, and how many documents each decided; the server
   applies them and never touches a document a reviewer marked.
 
-  @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+  @spec openspec/specs/document-review/spec.md
 -->
 <template>
 	<div class="document-review" data-testid="document-review">
@@ -680,7 +680,7 @@ export default {
 		 *
 		 * @return {boolean} True when on.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/woo-review-triage/spec.md#requirement-the-woo-verzoek-case-type-enables-document-review-req-wrt-w01
+		 * @spec openspec/specs/woo-review-triage/spec.md#requirement-the-woo-verzoek-case-type-enables-document-review-req-wrt-w01
 		 */
 		enabled() {
 			return this.summary?.enabled === true
@@ -691,7 +691,7 @@ export default {
 		 *
 		 * @return {Array<object>} The tiles.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 		 */
 		tiles() {
 			return REVIEW_TILES.map((tile) => ({
@@ -824,7 +824,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+		 * @spec openspec/specs/document-review/spec.md
 		 */
 		async load() {
 			if (!this.objectId) {
@@ -878,7 +878,7 @@ export default {
 		 *
 		 * @param {Array<string>} refs The documents.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 		 */
 		async readTitles(refs) {
 			const unknown = refs.filter((ref) => !(ref in this.titles))
@@ -898,7 +898,7 @@ export default {
 		 * @param {string} ref  The document.
 		 * @param {string} [rule] The rule that marked it, when it is listed under one.
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 		 */
 		openDocument(ref, rule = '') {
 			this.reading = { ref, rule }
@@ -908,7 +908,7 @@ export default {
 		 * A reviewer marked the document: read the review again, and the rule's list if it is open.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async onMarked() {
 			this.reading = null
@@ -923,7 +923,7 @@ export default {
 		 *
 		 * @param {{name: string}} triageRule The rule.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async toggleRuleDocuments(triageRule) {
 			if (this.openRule === triageRule.name) {
@@ -939,7 +939,7 @@ export default {
 		 *
 		 * @param {string} name The rule's name.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async readRuleDocuments(name) {
 			this.ruleDocumentsLoading = true
@@ -975,7 +975,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+		 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 		 */
 		async declareRule() {
 			this.saving = true
@@ -1022,7 +1022,7 @@ export default {
 		 * @param {boolean} inScope Relevant after all.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 		 */
 		async judge(sample, ref, inScope) {
 			this.saving = true
@@ -1078,7 +1078,7 @@ export default {
 		 * @param {object} conditions The conditions.
 		 * @return {string} The sentence.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		conditionLine(conditions) {
 			const words = {
@@ -1140,7 +1140,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async applyRules() {
 			this.saving = true
@@ -1167,7 +1167,7 @@ export default {
 		 * @param {object} rule The rule.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async toggleRule(rule) {
 			await this.changeRule(() =>
@@ -1183,7 +1183,7 @@ export default {
 		 * @param {object} rule The rule.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 		 */
 		async deleteRule(rule) {
 			await this.changeRule(() =>
@@ -1239,7 +1239,7 @@ export default {
 		 * @param {object} sample The sample.
 		 * @return {string} The state.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
+		 * @spec openspec/specs/document-review/spec.md#requirement-meeting-the-stopping-rule-is-recorded-req-wrs-003
 		 */
 		sampleState(sample) {
 			if (sample.recallLowerBound === undefined) {
@@ -1262,7 +1262,7 @@ export default {
 		 * @param {object} sample The sample.
 		 * @return {string} The line.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 		 */
 		sampleLine(sample) {
 			if (sample.recallLowerBound === undefined) {
@@ -1293,7 +1293,7 @@ export default {
 		 * @param {object} sample The sample.
 		 * @return {string} The line.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+		 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 		 */
 		sampleMeta(sample) {
 			return t(

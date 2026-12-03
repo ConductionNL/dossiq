@@ -309,7 +309,7 @@ export default {
 		 * reported to the document review (REQ-WRT-005). On for a case type
 		 * that reviews its documents; the row's Beoordelen opens on it.
 		 *
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		pagesSeen: {
 			type: Boolean,
@@ -341,7 +341,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
+		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		viewedDocument() {
 			if (this.pagesSeen !== true || this.viewing === '') {
 				return null
@@ -434,7 +434,7 @@ export default {
 		 *
 		 * @param {string} id The document.
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		read(id) {
 			this.viewing = this.viewing === id ? '' : id
@@ -446,7 +446,7 @@ export default {
 		 *
 		 * @param {{documentRef?: string, unseen?: Array<number>}} review The saved review.
 		 * @return {void}
-		 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
+		 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 		 */
 		onPagesSeen(review) {
 			const id = String(review?.documentRef || this.viewing)

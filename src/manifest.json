@@ -4042,6 +4042,16 @@
 							],
 							"headerActions": [
 								{
+									"id": "new-document",
+									"label": "New document",
+									"icon": "FileDocumentPlusOutline",
+									"type": "open-modal",
+									"target": "CaseStartingDocumentDialog",
+									"props": {
+										"caseId": "@objectId"
+									}
+								},
+								{
 									"id": "request-file",
 									"label": "Request a file from a party",
 									"icon": "EmailOutline",

@@ -1416,13 +1416,20 @@ MUST declare a create action `start<Identifier>` that opens a case of that type
 and carries the type's portal theme as `theme` when it has one. A superseded
 version MUST NOT be offered. The shipped `parkeervergunning-bewoners` and
 `bezoekersuren-kopen` declare "Parkeervergunning aanvragen" and
-"Bezoekersuren kopen".
+"Bezoekersuren kopen"; the shipped `melding-openbare-ruimte` declares
+"Melding doen" with the board's pin.
 
 #### Scenario: The filings are offered on the parking page
 - GIVEN an instance with the shipped parking case types
 - WHEN portaliq reads the citizen manifest
 - THEN "Parkeervergunning aanvragen" and "Bezoekersuren kopen" are actions tagged `theme: parkeren`
 - @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest` and `IntakeCaseTypesStartableTest`
+
+#### Scenario: "Melding doen" under "Wat kan ik regelen"
+- GIVEN an instance with the shipped case type `melding-openbare-ruimte`
+- WHEN Sanne opens Mijn overzicht
+- THEN "Melding doen" stands among the start tiles with the pin before its label, as board MyOverview draws it, and opens a form that files a melding openbare ruimte as her case
+- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testTheShippedReportTypeOffersMeldingDoen`
 
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 

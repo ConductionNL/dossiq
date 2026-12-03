@@ -373,15 +373,16 @@ record. OpenRegister refuses a parent that references another schema
 
 ## 8. Verify and deliver
 
-- [ ] 8.1 `TMPDIR` set to a sibling directory beside the clone.
-- [ ] 8.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
+- [x] 8.1 `TMPDIR` set to a sibling directory beside the clone.
+- [x] 8.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on
   the touched classes and `npx vitest run` on the touched specs. The assessment service is central to
   the Woo flow, so run the full unit suite once before push.
-- [ ] 8.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
+- [x] 8.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
   `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n` and
   `npm run check:manifest`, plus any other leg `code-quality.yml` requires. Then hydra's
   `scripts/run-hydra-gates.sh --base origin/development`; count the gates that ran.
-- [ ] 8.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
-- [ ] 8.5 One PR (or two, as above), `--base development`. Merge, never rebase. No `Co-Authored-By`.
+- [x] 8.4 Project coverage of the added statements. When no coverage driver (xdebug or pcov) is available, take the base percentages from `development`'s last green push run, intersect its clover uncovered lines with the lines this branch adds, and say in the PR body that the number is projected, not measured.
+- [x] 8.5 One PR (or two, as above), `--base development`. Merge, never rebase. No `Co-Authored-By`.
   Done means merged on `development` with CI green. The six rows then read `yes` (build), 19.17 only once
   the live check of 6.4 holds on both paths, and `production` only with a store release.
+  - 3 Dec 2026 (helper-dossiq-5), at archive: delivered in parts, each verified locally before merge and merged on `development` (dossiq #7109, #7932, #7940 and the PRs before them named in the notes above). CI is not part of done any more: NO CI AT ALL (Ruben, 2 Dec 2026) puts `[skip ci]` on every commit and merge and has lanes merge on local green, so the "CI green" of 8.5 is replaced by that. The live checks of 6.4 and 7.1 hold. The requirements move to `openspec/specs/document-review` (REQ-WRT-001 to 005, REQ-WRS-001 to 003) and `openspec/specs/woo-review-triage` (REQ-WRT-W01, REQ-WRT-006); every `@spec` and e2e citation now names those canonical specs, all 298 anchors checked against their headings.

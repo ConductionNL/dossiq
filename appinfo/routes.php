@@ -1301,6 +1301,9 @@ $extra = [
     ['name' => 'savedMail#read',                   'url' => '/api/cases/{caseId}/files/{fileId}/read-as-message', 'verb' => 'POST'],
     // A case file opened in the editor: the file is shared with the caller for editing after the case checks.
     ['name' => 'caseFileEditor#open',              'url' => '/api/cases/{caseId}/files/{fileId}/editor',      'verb' => 'POST'],
+    // A new document from a document type's starting file: filed on the case under the type, then opened in the editor.
+    ['name' => 'caseStartingDocument#index',      'url' => '/api/cases/{caseId}/starting-documents',          'verb' => 'GET'],
+    ['name' => 'caseStartingDocument#create',     'url' => '/api/cases/{caseId}/starting-documents/{documentTypeId}', 'verb' => 'POST'],
     // A case file's earlier versions, read through the case as the file's owner (the reader's versions DAV holds none of them).
     ['name' => 'caseFileVersions#index',           'url' => '/api/cases/{caseId}/files/{fileId}/versions',    'verb' => 'GET'],
     ['name' => 'caseFileVersions#download',        'url' => '/api/cases/{caseId}/files/{fileId}/versions/{revision}', 'verb' => 'GET'],
