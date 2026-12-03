@@ -49,7 +49,7 @@ class CaseTypeIntake {
 	 * @param array<string, mixed> $caseType The effective case type.
 	 *
 	 * @return array{answersAt: string, origin: string, party: bool, properties: bool, dossierAnswer: string,
-	 *                requesterName: string, copy: array<string, string>}|array{}
+	 *                requesterName: string, copy: array<string, string>, fieldsFrom: array<string, string>}|array{}
 	 *
 	 * @spec openspec/changes/case-intake-per-case-type/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
 	 */
@@ -67,6 +67,7 @@ class CaseTypeIntake {
 			'dossierAnswer' => $this->name(value: ($intake['dossierAnswer'] ?? '')),
 			'requesterName' => $this->name(value: ($intake['requesterName'] ?? '')),
 			'copy' => $this->copyOf(copy: ($intake['copy'] ?? [])),
+			'fieldsFrom' => $this->copyOf(copy: ($intake['fieldsFrom'] ?? [])),
 		];
 	}//end configOf()
 
@@ -97,6 +98,8 @@ class CaseTypeIntake {
 			}
 		}
 
+		$changes = array_merge($changes, $this->fieldChanges(case: $case, config: $config, answers: $answers));
+
 		$changes = array_merge($changes, $this->requesterNameChange(case: $case, config: $config, answers: $answers));
 
 		$changes = array_merge($changes, $this->partyChange(case: $case, config: $config));
@@ -110,6 +113,35 @@ class CaseTypeIntake {
 
 		return $changes;
 	}//end changesFor()
+
+	/**
+	 * The case fields `fieldsFrom` fills from a sent answer.
+	 *
+	 * A form binding needs a fixed title to pass the case's required fields,
+	 * so the resident's own subject only reaches the title this way. An empty
+	 * or non-scalar answer leaves the field as sent.
+	 *
+	 * @param array<string, mixed> $case    The case as received.
+	 * @param array<string, mixed> $config  The case type's intake (configOf()).
+	 * @param array<string, mixed> $answers The completed answers.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/case-intake-destination/spec.md#requirement-a-case-type-may-say-what-its-intake-does-to-a-received-case
+	 */
+	private function fieldChanges(array $case, array $config, array $answers): array {
+		$changes = [];
+		foreach (($config['fieldsFrom'] ?? []) as $field => $answer) {
+			$value = ($answers[$answer] ?? null);
+			if (is_scalar($value) === false || trim((string)$value) === '' || ($case[$field] ?? null) === $value) {
+				continue;
+			}
+
+			$changes[$field] = $value;
+		}
+
+		return $changes;
+	}//end fieldChanges()
 
 	/**
 	 * The requester's party, as the portal subject, when the intake names it and the case has none.

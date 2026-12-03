@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCA\Dossiq\Exception\RefusedException;
  * @phpstan-type MatchedFacts array{custodian: string, sourceSystem: string, mimeType: string, date: string, senderDomain: string, text: ?string}
  * @psalm-type   MatchedFacts = array{custodian: string, sourceSystem: string, mimeType: string, date: string, senderDomain: string, text: ?string}
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+ * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  */
 class TriageConditions {
 
@@ -65,7 +65,7 @@ class TriageConditions {
 	 *
 	 * @throws RefusedException When a field is unknown, a date is no date, or no condition is left.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function normalise(array $raw): array {
 		$this->refuseUnknownFields(raw: $raw);
@@ -92,7 +92,7 @@ class TriageConditions {
 	 *
 	 * @throws RefusedException When a field is unknown.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	private function refuseUnknownFields(array $raw): void {
 		if (array_diff(array_keys($raw), self::FIELDS) !== []) {
@@ -113,7 +113,7 @@ class TriageConditions {
 	 *
 	 * @throws RefusedException When a date is no date.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	private function filledConditions(array $raw): array {
 		$conditions = [];
@@ -140,7 +140,7 @@ class TriageConditions {
 	 *
 	 * @throws RefusedException When a date is no date.
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	private function refuseInvalidDate(string $field, string $value): void {
 		if (in_array($field, self::DATE_FIELDS, true) === true && self::isDate(value: $value) === false) {
@@ -160,7 +160,7 @@ class TriageConditions {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function runnable(array $rules, array $effects): array {
 		$runnable = array_values(
@@ -188,7 +188,7 @@ class TriageConditions {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function needsText(array $conditions): bool {
 		return array_intersect(array_keys($conditions), self::TEXT_FIELDS) !== [];
@@ -202,7 +202,7 @@ class TriageConditions {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
+	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
 	 */
 	public function matches(array $conditions, array $facts): bool {
 		foreach ($conditions as $field => $wanted) {

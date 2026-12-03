@@ -146,7 +146,9 @@ class CoApplicantSeatTest extends TestCase {
 	}//end testACaseThatNamesNobodyWritesNothing()
 
 	/**
-	 * The seat is written as the system: a resident's session may not write role rows.
+	 * The seat is written as the system and without RBAC: a resident's session may
+	 * not write role rows, and the portal's anonymous evaluation scope outranks
+	 * runAsSystem(), so only the bypass gets the row written on a portal filing.
 	 *
 	 * @return void
 	 */
@@ -165,6 +167,13 @@ class CoApplicantSeatTest extends TestCase {
 			 * @var int
 			 */
 			public int $userSaves = 0;
+
+			/**
+			 * Saves made with RBAC applied.
+			 *
+			 * @var int
+			 */
+			public int $rbacSaves = 0;
 
 			/**
 			 * Run as the system.
@@ -202,6 +211,10 @@ class CoApplicantSeatTest extends TestCase {
 					$this->userSaves++;
 				}
 
+				if ($_rbac === true) {
+					$this->rbacSaves++;
+				}
+
 				return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
 			}//end saveObject()
 		};
@@ -211,6 +224,7 @@ class CoApplicantSeatTest extends TestCase {
 
 		self::assertCount(expectedCount: 1, haystack: $store->all(schema: 'role'));
 		self::assertSame(expected: 0, actual: $store->userSaves);
+		self::assertSame(expected: 0, actual: $store->rbacSaves);
 	}//end testTheSeatIsWrittenAsTheSystem()
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Session;
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
+use OCA\Dossiq\Service\Session\CaseSessionMarks;
 use OCA\Dossiq\Service\Session\SessionDefinition;
 use OCA\Dossiq\Service\Session\SessionFollowUps;
 use OCA\Dossiq\Service\Session\SessionWrite;
@@ -58,7 +59,7 @@ class SessionFollowUpsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function testASessionWithoutALabelIsRecordedUnderItsKey(): void {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
@@ -76,6 +77,27 @@ class SessionFollowUpsTest extends TestCase {
 
 		(new SessionFollowUps(timeline: $timeline))->recordPlanned(write: $this->write(label: ''), session: ['@self' => ['id' => 's-9']]);
 	}//end testASessionWithoutALabelIsRecordedUnderItsKey()
+
+	/**
+	 * Planning marks the case with when the session takes place, and recording minutes marks it too,
+	 * so the case's checklist ticks both steps; this holds without a timeline as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 */
+	public function testPlanningAndMinutesMarkTheCase(): void {
+		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
+		$marks->expects($this->once())->method('planned')->with(
+			'case-1',
+			$this->callback(static fn (DateTimeImmutable $when): bool => $when->format(DATE_ATOM) === '2026-10-20T10:00:00+00:00')
+		)->willReturn(true);
+		$marks->expects($this->once())->method('minutesRecorded')->with('case-1')->willReturn(true);
+
+		$followUps = new SessionFollowUps(marks: $marks);
+		$followUps->recordPlanned(write: $this->write(label: 'Hearing'), session: ['id' => 's-1']);
+		$followUps->recordMinutes(session: ['id' => 's-1', 'case' => 'case-1']);
+	}//end testPlanningAndMinutesMarkTheCase()
 
 	/**
 	 * A refused session is logged with the case and the register's own words.

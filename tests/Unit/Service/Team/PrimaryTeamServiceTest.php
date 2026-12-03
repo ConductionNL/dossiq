@@ -158,4 +158,52 @@ class PrimaryTeamServiceTest extends TestCase {
 		$roles = [...self::roles(), ['id' => 'beheer', 'roleName' => 'Beheer', 'ncGroupId' => 'admin']];
 		$this->assertSame(expected: [], actual: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['admin']));
 	}//end testAnAncestorIsATeamOnlyWithoutADeeperOne()
+
+	/**
+	 * A team whose role sets queueIncludesSubTeams holds the groups of every
+	 * role below it (any depth) in `groupIds`, its own first; a member of a
+	 * sub-team keeps the sub-team alone; without the flag nothing changes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	public function testATeamMayIncludeItsSubTeamsInItsQueue(): void {
+		$roles = [
+			['id' => 'reg', 'roleName' => 'Team registratie', 'ncGroupId' => 'g-reg', 'queueIncludesSubTeams' => true],
+			['id' => 'ubo', 'roleName' => 'UBO-register', 'ncGroupId' => 'g-ubo', 'parentRoleId' => 'reg'],
+			['id' => 'dep', 'roleName' => 'Deponeringen', 'ncGroupId' => 'g-dep', 'parentRoleId' => 'reg'],
+			['id' => 'sub', 'roleName' => 'Jaarrekeningen', 'ncGroupId' => 'g-sub', 'parentRoleId' => 'dep'],
+			['id' => 'blank', 'roleName' => 'Unbound', 'parentRoleId' => 'reg'],
+			['id' => 'kcc', 'roleName' => 'Klantcontactcentrum', 'ncGroupId' => 'g-kcc'],
+		];
+
+		$teams = PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-reg', 'g-kcc']);
+		$this->assertSame(
+			expected: [
+				['groupId' => 'g-kcc', 'name' => 'Klantcontactcentrum'],
+				['groupId' => 'g-reg', 'name' => 'Team registratie', 'groupIds' => ['g-reg', 'g-ubo', 'g-dep', 'g-sub']],
+			],
+			actual: $teams
+		);
+		$this->assertSame(
+			expected: ['g-kcc', 'g-reg', 'g-ubo', 'g-dep', 'g-sub'],
+			actual: PrimaryTeamService::queueGroupIdsOfTeams(teams: $teams)
+		);
+
+		$this->assertSame(
+			expected: [['groupId' => 'g-ubo', 'name' => 'UBO-register']],
+			actual: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-ubo'])
+		);
+
+		$roles[0]['queueIncludesSubTeams'] = false;
+		$this->assertSame(
+			expected: [['groupId' => 'g-reg', 'name' => 'Team registratie']],
+			actual: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-reg'])
+		);
+		$this->assertSame(
+			expected: ['g-reg'],
+			actual: PrimaryTeamService::queueGroupIdsOfTeams(teams: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-reg']))
+		);
+	}//end testATeamMayIncludeItsSubTeamsInItsQueue()
 }//end class

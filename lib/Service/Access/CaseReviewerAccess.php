@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Who reads and who changes the records a case type keeps private to the case.
  *
- * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
+ * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
  */
 class CaseReviewerAccess implements CaseReviewerAccessInterface {
 
@@ -112,7 +112,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *     hideOthers: bool
 	 * }
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
 	 */
 	public function declarationFor(array $caseType): array {
 		$declared = (array)($caseType['reviewerAccess'] ?? []);
@@ -139,7 +139,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return list<array<string, mixed>> The normalised record rules.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
 	 */
 	private function declaredRecords(array $declared): array {
 		$records = [];
@@ -162,7 +162,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return list<array{schemaKey: string, caseField: string, userField: string}> The reviewer rules.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-declares-the-records-it-keeps-private-to-the-case-req-cra-001
 	 */
 	private function declaredReviewers(array $declared): array {
 		$reviewers = [];
@@ -190,7 +190,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *         `status` is `reconciled`, `not-declared` (the case type keeps nothing private)
 	 *         or `unavailable` (no per-object sharing in this OpenRegister; nothing written).
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function reconcile(string $caseId): array {
 		$answer = ['status' => 'not-declared', 'granted' => 0, 'revoked' => 0, 'refused' => 0];
@@ -214,7 +214,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return array{status: string, granted: int, revoked: int, refused: int}
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	private function reconcileDeclared(array $target, array $declaration): array {
 		['caseId' => $caseId, 'case' => $case, 'answer' => $answer] = $target;
@@ -246,7 +246,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return callable(string, array<string, mixed>, array<string, mixed>): array{granted: int, revoked: int, refused: int}
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	private function rowReconciler(array $people, array $declaration): callable {
 		['assignee' => $assignee, 'reviewers' => $reviewers] = $people;
@@ -273,7 +273,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return array{status: string, granted: int, revoked: int, refused: int}
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	private function reconcileRecords(array $answer, array $step): array {
 		['declared' => $declared, 'caseId' => $caseId, 'reconcileRow' => $reconcileRow] = $step;
@@ -299,7 +299,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function mayChange(string $caseId, array $record, string $userId): bool {
 		$declaration = $this->declarationFor(caseType: $this->lookup->caseTypeOf(case: $this->lookup->caseRow(caseId: $caseId)));
@@ -328,7 +328,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return array{documentRef: string, errors: array{assessment: string}}|null
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function refusalFor(string $caseId, array $record, string $userId, string $reference): ?array {
 		if ($this->mayChange(caseId: $caseId, record: $record, userId: $userId) === true) {
@@ -351,7 +351,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @throws RefusedException (403 `owned-by-another-reviewer`) When the caller may not change it.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function assertMayChange(string $caseId, array $record, string $userId): void {
 		if ($this->mayChange(caseId: $caseId, record: $record, userId: $userId) === true) {
@@ -379,7 +379,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 * @return array{status: string, granted: int, revoked: int, refused: int}
 	 *         `status` is `nothing-created`, `failed`, or what reconcile() answers.
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-the-people-on-the-case-are-granted-read-and-nobody-else-req-cra-002
 	 */
 	public function reconcileAfterCreate(string $caseId, int $created): array {
 		if ($created <= 0) {
@@ -411,7 +411,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return array{error: string, message: string}|null
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
 	 */
 	public function reassignRefusal(array $case, string $userId): ?array {
 		$declaration = $this->declarationFor(caseType: $this->lookup->caseTypeOf(case: $case));
@@ -454,7 +454,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
 	 */
 	public function isSupervisor(string $userId, string $group): bool {
 		if ($userId === '') {
@@ -478,7 +478,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-reader-is-somebody-the-register-admits-req-cra-009
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reader-is-somebody-the-register-admits-req-cra-009
 	 */
 	public function isAdmittedReader(string $userId): bool {
 		if ($userId === '') {
@@ -502,7 +502,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/woo-request-scoped-access/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-reads-it-req-cra-008
 	 */
 	public function recordsOf(string $schemaKey, string $caseField, string $caseId): array {
 		return $this->lookup->rowsOf(schema: $this->settingsService->getConfigValue($schemaKey), field: $caseField, caseId: $caseId);

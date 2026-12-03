@@ -76,7 +76,10 @@ class PermitSchemaTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(['Parkeervergunning bewoners', 'Kenteken wijzigen parkeervergunning'], array_keys($types));
+		$this->assertSame(
+			expected: ['Parkeervergunning bewoners', 'Kenteken wijzigen parkeervergunning', 'Bezoekersuren kopen'],
+			actual: array_keys(array: $types)
+		);
 		$bewoner = $types['Parkeervergunning bewoners'];
 		$this->assertSame('parkeren-bewoner', $bewoner['issuesPermit']['kind']);
 		$this->assertSame('parkeren', $bewoner['issuesPermit']['theme']);

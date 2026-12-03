@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseRelationController;
+use OCA\Dossiq\Kernel\Contracts\RelatedCaseStarterInterface;
 use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\Flow\CaseFlowActions;
@@ -116,6 +117,7 @@ class CaseRelationControllerTest extends TestCase {
 			caseAccessGuard: $this->caseAccessGuard,
 			caseRelationDetails: $this->details(),
 			flowActions: $this->flowActions,
+			starter: $this->createMock(RelatedCaseStarterInterface::class),
 		);
 	}//end setUp()
 
@@ -141,6 +143,7 @@ class CaseRelationControllerTest extends TestCase {
 			caseAccessGuard: $guard,
 			caseRelationDetails: $this->details(),
 			flowActions: $this->flowActions,
+			starter: $this->createMock(RelatedCaseStarterInterface::class),
 		);
 	}//end controllerWithReadableCases()
 

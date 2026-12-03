@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * Opens a Woo request case for a resident, optionally from their dossier.
  *
  * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+ * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
  */
 class WooRequestIntake implements DisclosureRequestIntakeInterface {
 
@@ -343,8 +343,8 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 *
 	 * @return array{outcome: string, requestId: string, reference: string, dueAt: string, message: string, caseUrl: string}
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	public function receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array {
 		try {
@@ -375,7 +375,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 *
 	 * @throws DisclosureRequestRefused When the date reader is unavailable or the answers are refused.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	private function requestAndIntake(array $answers, array $arrival): array {
 		[$receivedAt, $origin] = [$arrival['receivedAt'], $arrival['origin']];
@@ -397,7 +397,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 *
 	 * @throws DisclosureRequestRefused When OpenRegister, the register or the term engine is unavailable.
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	private function writeTarget(): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -431,7 +431,7 @@ class WooRequestIntake implements DisclosureRequestIntakeInterface {
 	 *
 	 * @return array{outcome: string, requestId: string, reference: string, dueAt: string, message: string, caseUrl: string}
 	 *
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-armed-means-a-term-runs-counted-from-when-the-requester-sent-it-req-wto-002
 	 */
 	private function termAnswer(DisclosureReceivedTerm $receivedTerm, array $filed): array {
 		[$target, $caseId] = [$filed['target'], $filed['caseId']];

@@ -1,0 +1,19 @@
+{
+  "_note": "portal-parking-theme-collections (helper-portaliq-2's BLOCKED of 3 Dec 2026, life-domain-theme-pages T09). Board ThemeOverview writes a parking task's case line as 'Parkeervergunning Lindelaan, zaak 2026-0061': the case's title and its number. The portal cannot follow `case` to the case, so the request carries the number as it carries the title.",
+  "components": {
+    "schemas": {
+      "aanvullingsverzoek": {
+        "version": "1.6.0",
+        "properties": {
+          "caseIdentifier": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Case number",
+            "description": "The number of the case this request was sent on, copied from the case when the request is written, so the resident's portal can write it on the task line without following `case` (it cannot). Nobody fills this in by hand; empty when the case has no number.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -118,7 +118,7 @@ class ConsentRefusal {
 	 *
 	 * @return Outcome The outcome, worded for a share.
 	 *
-	 * @spec openspec/changes/social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-consent-is-recorded-and-revoked-on-the-case-req-sdc-consent-01
 	 */
 	public function notShared(array $refusal): array {
 		$sentence = $this->l10n->t('There is no valid consent for this party.');

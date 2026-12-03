@@ -1,0 +1,121 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The rows of a package's Workflows table and its checklist preview (board
+ * DqVthSettings, "Workflows, voorbeeldweergave en DSO-toewijzing"): each
+ * flow the package installed with its version and whether it runs, and the
+ * first active checklist as a phone shows it. Pure, so the admin tab only
+ * fetches and draws.
+ *
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+
+import { translate as t } from '@nextcloud/l10n'
+
+/**
+ * Whether a flow row runs: a published flow that is active. A row from before
+ * the lifecycle enum carries only `isActive`.
+ *
+ * @param {object} flow The workflowTemplate object.
+ * @return {boolean} Whether it is the active route.
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+export function flowIsActive(flow) {
+	if (flow?.lifecycleStatus) {
+		return flow.lifecycleStatus === 'published' && flow.isActive !== false
+	}
+	return flow?.isActive === true
+}
+
+/**
+ * The act a flow row offers: deactivate an active flow, activate (publish) a
+ * draft; a deprecated version offers none (a new version starts as a clone).
+ *
+ * @param {object} flow The workflowTemplate object.
+ * @return {''|'activate'|'deactivate'} The act.
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+export function flowAct(flow) {
+	if (flowIsActive(flow)) {
+		return 'deactivate'
+	}
+	const draft = flow?.lifecycleStatus ? flow.lifecycleStatus === 'draft' : flow?.isDraft === true
+	return draft ? 'activate' : ''
+}
+
+/**
+ * The Workflows table's rows: the package's flows in the order it listed
+ * them, each with its title, version and state, for the ids found.
+ *
+ * @param {Array<{id: string, title?: string}>} listed The flows the package installed.
+ * @param {Array<object>} objects The workflowTemplate objects read.
+ * @return {Array<{id: string, title: string, version: string, active: boolean, state: string, act: string}>} The rows.
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+export function workflowRows(listed, objects) {
+	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [String(object?.id ?? object?.['@self']?.id ?? ''), object]))
+	return (Array.isArray(listed) ? listed : [])
+		.map((item) => {
+			const id = String(item?.id ?? '')
+			const flow = byId.get(id)
+			if (!flow) {
+				return null
+			}
+			const active = flowIsActive(flow)
+			return {
+				id,
+				title: flow.title || item.title || id,
+				version: Number.isFinite(Number(flow.version)) ? `v${Number(flow.version)}` : '',
+				active,
+				state: active ? t('dossiq', 'Active') : t('dossiq', 'Not active'),
+				act: flowAct(flow),
+			}
+		})
+		.filter(Boolean)
+}
+
+/**
+ * The checklist the phone preview shows: the first active one the package
+ * installed, in its listed order, else the first one found.
+ *
+ * @param {Array<{id: string}>} listed The checklists the package installed.
+ * @param {Array<object>} objects The inspectionChecklistTemplate objects read.
+ * @return {object|null} The checklist, or null.
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+export function previewChecklist(listed, objects) {
+	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [String(object?.id ?? ''), object]))
+	const found = (Array.isArray(listed) ? listed : []).map((item) => byId.get(String(item?.id ?? ''))).filter(Boolean)
+	return found.find((checklist) => checklist.active === true || checklist.status === 'active') || found[0] || null
+}
+
+/**
+ * The questions of a checklist as the phone lists them: numbered over all its
+ * sections in order, each with its answer type, whether it is required, and
+ * its help text.
+ *
+ * @param {object|null} checklist The checklist.
+ * @return {Array<{number: number, label: string, kind: string, required: boolean, help: string}>} The questions.
+ * @spec openspec/changes/vth-cases-run-end-to-end
+ */
+export function previewQuestions(checklist) {
+	const byOrder = (a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0)
+	const kinds = {
+		yes_no_na: t('dossiq', 'yes/no'),
+		text: t('dossiq', 'text'),
+		getal: t('dossiq', 'number'),
+		meerkeuze: t('dossiq', 'choice'),
+		photo: t('dossiq', 'photo'),
+		meting: t('dossiq', 'measurement'),
+	}
+	const sections = Array.isArray(checklist?.sections) ? [...checklist.sections].sort(byOrder) : []
+	const items = sections.flatMap((section) => (Array.isArray(section?.items) ? [...section.items].sort(byOrder) : []))
+	return items.map((item, index) => ({
+		number: index + 1,
+		label: String(item?.label ?? ''),
+		kind: kinds[item?.responseType] || String(item?.responseType ?? ''),
+		required: item?.required === true,
+		help: String(item?.helpText ?? ''),
+	}))
+}

@@ -34,6 +34,11 @@
       "deadline": "{{date:14}}",
       "properties": [
         {
+          "propertyDefinition": "f35d80d0-4732-5bf4-9319-741af3620607",
+          "name": "cpvCodes",
+          "value": "72200000, 72300000"
+        },
+        {
           "name": "procedureSoort",
           "value": "Europees openbaar, diensten"
         },

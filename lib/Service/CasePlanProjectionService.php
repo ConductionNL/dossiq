@@ -375,7 +375,12 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 			$caseType = $this->asSystemWithoutUser(
 				objectService: $objectService,
 				userSession: $this->userSession,
-				operation: fn (): mixed => $objectService->find($caseTypeId, new ObjectFindOptions(register: $register, schema: $schema)),
+				operation: fn (): mixed => $objectService->find(
+					$caseTypeId,
+					new ObjectFindOptions(register: $register, schema: $schema),
+					_rbac: false,
+					_multitenancy: false
+				),
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

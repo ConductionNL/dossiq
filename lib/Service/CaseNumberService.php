@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\CaseNumberServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\SystemOperation;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -253,12 +254,16 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 * @return void
 	 */
 	private function storeNumbered(array $scope, array $case): void {
-		$this->saveObjectAsArray(
-			objectService: $scope[0],
-			register: $scope[1],
-			schema: $scope[2],
-			object: $case,
-			uuid: trim((string)($case['id'] ?? ($case['uuid'] ?? ''))),
+		// `identifier` is readOnly on the case schema, so OpenRegister refuses this write from the
+		// user who made the case (a case made from a mail in the Mail panel stayed without a number).
+		(new SystemOperation())->run(
+			fn () => $this->saveObjectAsArray(
+				objectService: $scope[0],
+				register: $scope[1],
+				schema: $scope[2],
+				object: $case,
+				uuid: trim((string)($case['id'] ?? ($case['uuid'] ?? ''))),
+			)
 		);
 	}//end storeNumbered()
 

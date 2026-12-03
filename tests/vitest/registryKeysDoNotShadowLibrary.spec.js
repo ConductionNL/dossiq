@@ -8,7 +8,7 @@
  * library's own widgets, so an app key with a library widget's name silently
  * replaces that widget on every page of this app that asks for it.
  *
- * @spec openspec/changes/woo-review-triage/specs/document-review/spec.md
+ * @spec openspec/specs/document-review/spec.md
  */
 
 import { LIBRARY_WIDGET_KEYS } from '@conduction/nextcloud-vue/src/utils/libraryWidgetKeys.js'

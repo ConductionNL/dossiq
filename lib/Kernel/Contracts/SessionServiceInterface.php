@@ -73,4 +73,19 @@ interface SessionServiceInterface {
 		array $invitees,
 		array $payload = [],
 	): array;
+
+	/**
+	 * Record the minutes of a stored session, which closes it as held.
+	 *
+	 * @param string               $sessionId The session.
+	 * @param array<string, mixed> $payload   {minutesSummary?, minutesDocument?, audioRecording?, recordingConsent?}.
+	 *
+	 * @return array<string, mixed> The updated session.
+	 *
+	 * @throws \InvalidArgumentException When the minutes the session needs are missing.
+	 * @throws \RuntimeException When the session cannot be read or written.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
+	 */
+	public function addMinutes(string $sessionId, array $payload): array;
 }//end interface

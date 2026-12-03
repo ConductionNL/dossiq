@@ -165,7 +165,7 @@ class CaseActionProvider implements LifecycleActionProviderInterface {
 	 *                                    read, or the transition engine fails.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/case-type-transition-actions/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
+	 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-transition-buttons
 	 */
 	public function availableActions(array $object, string $userId): array {
 		$caseId = $this->requiredCaseId(object: $object);

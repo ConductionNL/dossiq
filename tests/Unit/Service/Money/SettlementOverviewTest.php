@@ -232,9 +232,85 @@ class SettlementOverviewTest extends TestCase {
 	public function testWithoutAnExecutionTheChainIsEmpty(): void {
 		$this->register->seed(schema: 'subsidieAanvraag', id: 'application-4', row: ['case' => 'case-4']);
 
-		$this->assertSame(expected: ['empty' => true, 'executions' => []], actual: $this->overview()->chainForCase(caseId: 'case-4'));
+		$chain = $this->overview()->chainForCase(caseId: 'case-4');
+		$this->assertTrue(condition: $chain['empty']);
+		$this->assertSame(expected: [], actual: $chain['executions']);
 		$this->assertSame(expected: ['empty' => true, 'executions' => []], actual: $this->overview()->chainForCase(caseId: ''));
 	}//end testWithoutAnExecutionTheChainIsEmpty()
+
+	/**
+	 * The chain says what the case asked for and was granted (board DqGrant,
+	 * Verlening): the scheme's title, the requested amount and the latest
+	 * standing decision with its amount, kind and day.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+	 */
+	public function testTheChainSaysWhatWasAskedForAndGranted(): void {
+		$this->register->seed(schema: 'caseType', id: 'scheme-1', row: ['title' => 'Subsidieregeling bewonersinitiatieven 2026']);
+		$this->register->seed(
+			schema: 'subsidieAanvraag',
+			id: 'application-5',
+			row: ['case' => 'case-5', 'subsidyScheme' => 'scheme-1', 'requestedAmount' => 27500]
+		);
+		$this->register->seed(
+			schema: 'subsidieBeschikking',
+			id: 'decision-5a',
+			row: [
+				'subsidieaanvraag' => 'application-5',
+				'beschikkingnummer' => 'B-1',
+				'beschikkingtype' => 'verleningsbeschikking',
+				'decisionDate' => '2026-02-12',
+				'grantedAmount' => 24000,
+				'termStart' => '2026-01-01',
+				'termEnd' => '2026-12-31T00:00:00+00:00',
+				'status' => 'granted',
+			]
+		);
+		$this->register->seed(
+			schema: 'subsidieBeschikking',
+			id: 'decision-5b',
+			row: ['subsidieaanvraag' => 'application-5', 'decisionDate' => '2026-10-29', 'grantedAmount' => 1, 'status' => 'withdrawn']
+		);
+
+		$this->assertSame(
+			expected: [
+				'scheme' => 'Subsidieregeling bewonersinitiatieven 2026',
+				'requestedAmount' => 27500.0,
+				'decisionNumber' => 'B-1',
+				'decisionType' => 'verleningsbeschikking',
+				'decisionDate' => '2026-02-12',
+				'grantedAmount' => 24000.0,
+				'termStart' => '2026-01-01',
+				'termEnd' => '2026-12-31',
+			],
+			actual: $this->overview()->chainForCase(caseId: 'case-5')['granting']
+		);
+	}//end testTheChainSaysWhatWasAskedForAndGranted()
+
+	/**
+	 * Before any decision the granting carries the request only; a scheme
+	 * that cannot be read leaves its title empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
+	 */
+	public function testBeforeADecisionTheGrantingCarriesTheRequestOnly(): void {
+		$this->register->seed(
+			schema: 'subsidieAanvraag',
+			id: 'application-6',
+			row: ['case' => 'case-6', 'subsidyScheme' => 'missing', 'requestedAmount' => '1500.5']
+		);
+
+		$granting = $this->overview()->chainForCase(caseId: 'case-6')['granting'];
+
+		$this->assertSame(expected: '', actual: $granting['scheme']);
+		$this->assertSame(expected: 1500.5, actual: $granting['requestedAmount']);
+		$this->assertNull(actual: $granting['grantedAmount']);
+		$this->assertSame(expected: '', actual: $granting['decisionDate']);
+	}//end testBeforeADecisionTheGrantingCarriesTheRequestOnly()
 
 	/**
 	 * The accountability cards read every interim report of the case, the
@@ -243,7 +319,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testTheAccountabilityListsInterimReportsAndRecoveries(): void {
 		$this->seedChain();
@@ -257,6 +333,7 @@ class SettlementOverviewTest extends TestCase {
 				'status' => 'approved',
 				'beoordelingsoordeel' => 'voldoende',
 				'beoordelingsdatum' => '2026-07-29T10:00:00+00:00',
+				'receivedAt' => '2026-07-15T09:12:00+00:00',
 				'approvedAmount' => '4800',
 			]
 		);
@@ -280,6 +357,8 @@ class SettlementOverviewTest extends TestCase {
 		$result = $this->overview()->accountabilityForCase(caseId: 'case-1');
 
 		$this->assertFalse(condition: $result['empty']);
+		// The execution's own decision grants 50.000; the second decision of the application is not its.
+		$this->assertSame(expected: 50000.0, actual: $result['granted']);
 		$this->assertSame(expected: ['report-2', 'report-1'], actual: array_column(array: $result['interimReports'], column_key: 'id'));
 		$this->assertSame(
 			expected: [
@@ -290,12 +369,14 @@ class SettlementOverviewTest extends TestCase {
 				'status' => 'approved',
 				'opinion' => 'voldoende',
 				'assessed' => true,
+				'receivedOn' => '2026-07-15',
 				'assessedOn' => '2026-07-29',
 				'approvedAmount' => 4800.0,
 			],
 			actual: $result['interimReports'][0]
 		);
 		$this->assertSame(expected: '', actual: $result['interimReports'][1]['assessedOn']);
+		$this->assertSame(expected: '', actual: $result['interimReports'][1]['receivedOn'], message: 'a report without a stamp has no received day');
 		$this->assertNull(actual: $result['interimReports'][1]['approvedAmount']);
 
 		$this->assertSame(expected: ['recovery-1', 'recovery-draft'], actual: array_column(array: $result['recoveries'], column_key: 'id'));
@@ -325,7 +406,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testTheAccountabilityListsTheEvidenceOfTheCase(): void {
 		$this->seedChain();
@@ -338,6 +419,7 @@ class SettlementOverviewTest extends TestCase {
 				'linkedIn' => 'interimReport',
 				'gekoppeldObjectRef' => 'report-1',
 				'retentionPeriodEnd' => '2033-12-31',
+				'retentionPeriodYears' => 7,
 				'fileHashSha256' => '3f9ac21e',
 			]
 		);
@@ -377,11 +459,13 @@ class SettlementOverviewTest extends TestCase {
 				'kind' => 'voortgangsrapport',
 				'linkedIn' => 'interimReport',
 				'keepUntil' => '2033-12-31',
+				'keepYears' => 7,
 				'archiveStatus' => 'active',
 			],
 			actual: $evidence[1]
 		);
 		$this->assertSame(expected: 'archived', actual: $evidence[0]['archiveStatus']);
+		$this->assertNull(actual: $evidence[0]['keepYears'], message: 'a document without its retention years answers none');
 	}//end testTheAccountabilityListsTheEvidenceOfTheCase()
 
 	/**
@@ -389,7 +473,7 @@ class SettlementOverviewTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testWithoutReportsOrRecoveriesTheAccountabilityIsEmpty(): void {
 		$empty = ['empty' => true, 'interimReports' => [], 'recoveries' => [], 'evidence' => []];

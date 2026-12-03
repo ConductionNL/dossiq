@@ -92,7 +92,25 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\SubmissionClosingDateGuard",
+        "OCA\\Dossiq\\Listener\\SubmissionClosingDateMarker",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+        "OCA\\Dossiq\\Listener\\LateSubmissionAdmissionGuard",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+        "OCA\\Dossiq\\Listener\\PublishedTenderFactsRecorder",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+        "OCA\\Dossiq\\Listener\\PublishedTenderFactsRecorder",
         0
     ],
     [

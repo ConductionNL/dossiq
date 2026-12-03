@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
+ * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-data-is-built-from-the-declaration-req-cdd-002
  */
 
 declare(strict_types=1);

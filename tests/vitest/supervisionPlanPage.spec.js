@@ -33,6 +33,20 @@ describe('the Supervision plan page', () => {
 		expect(page.config.allowEdit).toBe(false)
 	})
 
+	it('offers the board\'s Download and Suggest a schedule as CSV links for the year on the page, which write nothing', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const actions = page.config.headerActions
+		expect(actions.map((a) => a.label)).toEqual(['Download', 'Suggest a schedule'])
+		expect(actions[0].href).toBe(`${PROGRESS}?format=csv`)
+		expect(actions[1].href).toBe('/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv')
+		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/schedule-proposal'")
+		for (const a of actions) {
+			expect(a.type, a.id).toBeUndefined()
+			expect(en.translations[a.label], a.label).toBe(a.label)
+			expect(nl.translations[a.label], a.label).toBeTruthy()
+		}
+	})
+
 	it('opens on a year the reader can change, written to @workspace.year', () => {
 		expect(widget('supervision-plan-year')).toMatchObject({
 			type: 'workspace-filter',
@@ -49,25 +63,80 @@ describe('the Supervision plan page', () => {
 		}
 	})
 
-	it('shows the four figures and the capacity from the response totals', () => {
-		const fields = ['scheduled', 'completed', 'cancelled', 'capacity'].map((key) => widget(`supervision-plan-${key}`).content.valueField)
-		expect(fields).toEqual(['scheduled', 'completed', 'cancelled', 'capacityHours'])
-		expect(widget('supervision-plan-completed').content.caption).toContain('{completion}')
+	it('shows the board\'s four figures: scheduled, completed, completion and capacity against demand', () => {
+		const fields = ['scheduled', 'completed', 'completion', 'capacity'].map((key) => widget(`supervision-plan-${key}`).content.valueField)
+		expect(fields).toEqual(['scheduled', 'completed', 'completion', 'capacityHours'])
+		expect(widget('supervision-plan-scheduled').content.caption).toBe('{breakdown}')
+		expect(widget('supervision-plan-completed').content.caption).toBe('{cancelled} cancelled, {remaining} still to do')
+		expect(widget('supervision-plan-completion').content.format.suffix).toBe('%')
+		expect(widget('supervision-plan-capacity').content.label).toBe('Capacity and demand')
 		expect(widget('supervision-plan-capacity').content.caption).toContain('{demandHours}')
 	})
 
-	it('draws a bar per category, its "15 of 40" progress, the quarters and the risk rows', () => {
-		const bars = widget('supervision-plan-per-category').content
-		expect(bars).toMatchObject({ chartKind: 'bar-list', barMax: 100 })
-		expect(bars.endpointSource).toMatchObject({ responsePath: 'categories', labelsPath: 'name', series: [{ path: 'completion' }] })
+	it('draws a bar row per category with its "15 of 40 · 38%", the quarter tiles and the risk rows', () => {
+		const rows = widget('supervision-plan-per-category')
+		expect(rows.type).toBe('record-list')
+		expect(rows.content).toMatchObject({
+			presentation: 'rows',
+			title: '{name}',
+			trailing: '{completed} of {planned} · {completion}%',
+			bar: { valueField: 'completed', maxField: 'planned' },
+		})
+		// "3 cancelled · 22 still to do · 2 inspectors", the inspectors left out while none is assigned.
+		expect(rows.content.meta.text).toBe('{cancelled} cancelled · {remaining} still to do · {inspectors} inspectors')
+		expect(rows.content.meta.cases.map((c) => [c.when.value, c.text])).toEqual([
+			[0, '{cancelled} cancelled · {remaining} still to do'],
+			[1, '{cancelled} cancelled · {remaining} still to do · 1 inspector'],
+		])
+		expect(rows.content.endpointSource.responsePath).toBe('categories')
+		expect(widget('supervision-plan-categories')).toBeUndefined()
 
-		const keys = (id) => widget(id).content.columns.map((c) => c.key)
-		expect(widget('supervision-plan-categories').content.endpointSource.responsePath).toBe('categories')
-		expect(keys('supervision-plan-categories')).toEqual(expect.arrayContaining(['name', 'label', 'cancelled', 'remaining']))
-		expect(widget('supervision-plan-quarters').content.endpointSource.responsePath).toBe('quarters')
-		expect(keys('supervision-plan-quarters')).toEqual(['quarter', 'scheduled', 'completed', 'cancelled', 'remaining', 'forecast'])
-		expect(widget('supervision-plan-risk').content.endpointSource.responsePath).toBe('risk')
-		expect(keys('supervision-plan-risk')).toEqual(['category', 'profile', 'objects', 'visitsPerYear', 'demand'])
+		const quarters = widget('supervision-plan-quarters')
+		expect(quarters).toMatchObject({ type: 'stat-grid', content: { columns: 4, tiles: 'box' } })
+		expect(quarters.content.cells.map((c) => c.valueField)).toEqual(['quarter.scheduled', 'quarter.completed', 'quarter.cancelled', 'quarter.remaining'])
+
+		const risk = widget('supervision-plan-risk')
+		expect(risk).toMatchObject({ type: 'record-list', content: { presentation: 'table' } })
+		expect(risk.content.endpointSource.responsePath).toBe('riskProfiles')
+		expect(risk.content.columns.map((c) => c.label)).toEqual(['Risk', 'Frequency', 'Objects', 'Next inspection'])
+		expect(risk.content.columns[3].value).toBe('{nextInspections}')
+		expect(risk.content.columns[0].tone.map).toEqual({ high: 'error', medium: 'warning', low: 'success' })
+		expect(risk.content.columns[1].value).toEqual(['Every {everyMonths} months', 'Every {everyYears} years', '{yearly}'])
+		expect(risk.content.valueLabels).toEqual({ profile: { high: 'High', medium: 'Medium', low: 'Low' }, yearly: { true: 'Yearly' } })
+	})
+
+	it('says under the tiles where the pace ends, only while it falls short', () => {
+		const forecast = widget('supervision-plan-forecast')
+		expect(forecast).toMatchObject({
+			type: 'record-list',
+			content: { presentation: 'notice', variant: 'error', emptyText: '', endpointSource: { url: PROGRESS, responsePath: 'forecast' } },
+		})
+		expect(forecast.content.title).toContain('{pace|number}')
+		expect(forecast.content.title).toContain('{neededPerMonth}')
+		expect(page.config.layout.find((cell) => cell.widgetId === 'supervision-plan-forecast').showTitle).toBe(false)
+	})
+
+	it('proposes under the risk card what to move when the plan asks more hours than it has, as DqSupervisionPlan', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const suggestion = widget('supervision-plan-capacity-suggestion')
+		expect(suggestion).toMatchObject({
+			type: 'record-list',
+			content: { presentation: 'notice', variant: 'info', emptyText: '', lead: 'Capacity proposal:', endpointSource: { url: PROGRESS, responsePath: 'capacitySuggestion' } },
+		})
+		for (const field of ['{move}', '{toYear}', '{capacityHours|number}']) {
+			expect(suggestion.content.title).toContain(field)
+		}
+		for (const text of [suggestion.content.lead, suggestion.content.title]) {
+			expect(nl.translations[text], text).toBeTruthy()
+			expect(en.translations[text], text).toBe(text)
+		}
+		const cell = page.config.layout.find((entry) => entry.widgetId === 'supervision-plan-capacity-suggestion')
+		const risk = page.config.layout.find((entry) => entry.widgetId === 'supervision-plan-risk')
+		expect(cell).toMatchObject({ gridX: risk.gridX, gridY: risk.gridY + risk.gridHeight, showTitle: false })
+	})
+
+	it('names the year in its title once one is chosen', () => {
+		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
 	})
 
 	it('shows the suggested schedule per category from the year proposal endpoint, which writes nothing', () => {
@@ -79,7 +148,8 @@ describe('the Supervision plan page', () => {
 		})
 		expect(proposal.columns.map((c) => c.key)).toEqual(['name', 'demand', 'proposed', 'firstDate', 'lastDate'])
 		expect(proposal.columns.filter((c) => c.formatter === 'date').map((c) => c.key)).toEqual(['firstDate', 'lastDate'])
-		expect(page.config.headerActions ?? []).toEqual([])
+		// Accepting a proposal is not built: the page's header actions are links that read, none dispatches a write.
+		expect((page.config.headerActions ?? []).every((a) => typeof a.href === 'string' && a.type === undefined)).toBe(true)
 	})
 
 	it('places every widget exactly once, and nothing that is not declared', () => {
@@ -92,16 +162,29 @@ describe('the Supervision plan page', () => {
 
 	it('has an English source and a Dutch translation for every label it shows', () => {
 		const card = manifest.pages.find((p) => p.id === 'Reports').config.cards.find((c) => c.id === 'SupervisionPlan')
-		const texts = new Set([page.title, page.config.description, card.label, card.description, card.meta])
+		const texts = new Set([page.title, page.config.description, card.label, card.description, card.meta, ...page.config.titleWhen.map((e) => e.title)])
 		for (const w of page.config.widgets) {
 			texts.add(w.title)
-			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel']) {
-				if (w.content[key]) texts.add(w.content[key])
+			if (w.subtitle) texts.add(w.subtitle)
+			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing', 'title']) {
+				if (typeof w.content[key] === 'string' && w.content[key] !== '') texts.add(w.content[key])
 			}
-			for (const c of w.content.columns || []) texts.add(c.label)
+			for (const meta of [w.content.meta?.text, ...(w.content.meta?.cases || []).map((c) => c.text)]) {
+				if (meta) texts.add(meta)
+			}
+			for (const c of Array.isArray(w.content.columns) ? w.content.columns : []) {
+				if (c.label) texts.add(c.label)
+				for (const v of Array.isArray(c.value) ? c.value : []) texts.add(v)
+			}
+			for (const c of w.content.cells || []) texts.add(c.label)
+			for (const labels of Object.values(w.content.valueLabels || {})) {
+				for (const label of Object.values(labels)) texts.add(label)
+			}
 			for (const s of w.content.endpointSource?.series || []) texts.add(s.name)
 		}
 		for (const text of texts) {
+			// A template of tokens only ("{breakdown}", "{name}") has no words to translate.
+			if (/^(\{[\w.|]+\}[\s·%]*)+$/.test(text)) continue
 			expect(en.translations[text], text).toBe(text)
 			expect(nl.translations[text], text).toBeTruthy()
 			expect(nl.translations[text], text).not.toBe(text)
