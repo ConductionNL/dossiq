@@ -33,6 +33,7 @@ use OCA\Dossiq\Listener\TenantMembershipChangedListener;
 use OCA\Dossiq\Listener\EmailTemplateVersionListener;
 use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
 use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
+use OCA\Dossiq\Listener\PublishedTenderFactsRecorder;
 use OCA\Dossiq\Listener\MapLayerHostListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -99,6 +100,15 @@ class ObjectListenerRegistrar {
 		$context->registerEventListener(
 			event: ObjectUpdatingEvent::class,
 			listener: LateSubmissionAdmissionGuard::class
+		);
+		// A confirmed contract notice keeps the tender's facts as published (REQ-PPP-004).
+		$context->registerEventListener(
+			event: ObjectCreatingEvent::class,
+			listener: PublishedTenderFactsRecorder::class
+		);
+		$context->registerEventListener(
+			event: ObjectUpdatingEvent::class,
+			listener: PublishedTenderFactsRecorder::class
 		);
 	}//end registerSubmissionClosingDate()
 
