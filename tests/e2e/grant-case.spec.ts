@@ -267,7 +267,9 @@ test.describe('A handler runs a grant from its case page', () => {
 		// the report back with its assessment. The case page mounts a card when its
 		// slot scrolls into view, so scroll to it first.
 		await page.reload(PAGE_LOAD)
-		const cardTitle = page.getByText('Interim reports', { exact: true }).first()
+		// DqGrant: the reports stand on their own tab, "Rapportages 1".
+		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		const cardTitle = page.getByText('Interim reports', { exact: true }).filter({ visible: true }).first()
 		await cardTitle.scrollIntoViewIfNeeded()
 		const row = page.getByRole('row').filter({ hasText: number })
 		await expect(row).toBeVisible({ timeout: 20_000 })
@@ -355,11 +357,12 @@ test.describe('A handler runs a grant from its case page', () => {
 		// The Settlement and Recovery cards (DqGrant, Verantwoording en
 		// vaststelling) read the settled amount and the proposed recovery back.
 		await page.reload(PAGE_LOAD)
-		await page.getByText('Settlement', { exact: true }).first().scrollIntoViewIfNeeded()
+		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		await page.getByText('Settlement', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const settled = page.getByRole('row').filter({ hasText: '€35,000.00' }).filter({ hasText: 'Settled' })
 		await expect(settled, 'the settlement reads settled at 35.000').toBeVisible({ timeout: 20_000 })
 		await expect(settled, 'a settled settlement carries the day it was settled').not.toContainText('Not yet')
-		await page.getByText('Recovery', { exact: true }).first().scrollIntoViewIfNeeded()
+		await page.getByText('Recovery', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const proposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
 		await expect(proposed, 'a recovery of 5.000 is proposed on the case').toBeVisible({ timeout: 20_000 })
 		await expect(proposed).toContainText('Proposed')
@@ -373,7 +376,8 @@ test.describe('A handler runs a grant from its case page', () => {
 		await recover.getByTestId('grant-recover-submit').click()
 		await expect(recover).toBeHidden({ timeout: 20_000 })
 		await page.reload(PAGE_LOAD)
-		await page.getByText('Recovery', { exact: true }).first().scrollIntoViewIfNeeded()
+		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		await page.getByText('Recovery', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const imposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
 		await expect(imposed).toBeVisible({ timeout: 20_000 })
 		await expect(imposed).toContainText('Imposed')
