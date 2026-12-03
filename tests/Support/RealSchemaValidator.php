@@ -174,7 +174,11 @@ class RealSchemaValidator {
 		}
 
 		if (isset($property['items']) === true && is_array($property['items']) === true) {
+			// Untyped items (an id or an { id, label } entry) accept anything: {} in JSON, not [].
 			$out['items'] = $this->property(property: $property['items']);
+			if ($out['items'] === []) {
+				$out['items'] = new \stdClass();
+			}
 		}
 
 		if (isset($property['properties']) === true && is_array($property['properties']) === true) {
