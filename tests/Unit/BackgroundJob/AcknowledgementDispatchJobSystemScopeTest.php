@@ -101,7 +101,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermNotice
  * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
  */
-class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
+class AcknowledgementDispatchJobSystemScopeTest extends TestCase {
 	use MakesBackgroundServiceAccount;
 	use MakesRealTermNoticeSender;
 
@@ -149,40 +149,41 @@ class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * One run records the met duty on the case as the service account.
+	 * One run records the met duty on the case as the system, with nobody signed in.
+	 *
+	 * A case filed from the portal belongs to the portal's organisation; a named
+	 * account outside it did not see the case, so the run holds no user at all.
 	 *
 	 * @return void
 	 */
-	public function testTheRunWritesAsTheServiceAccount(): void {
+	public function testTheRunWritesAsTheSystemWithNoUser(): void {
 		$this->runJobOnce(job: $this->job(), argument: ['caseId' => 'case-1', 'attempt' => 1]);
 
-		$this->assertWroteAsTheServiceAccount(register: $this->register, schemas: ['case']);
+		$this->assertSame(expected: [], actual: $this->register->refusals, message: 'OpenRegister refused: '.implode(separator: ' | ', array: $this->register->refusals));
+		$this->assertSame(expected: ['system'], actual: $this->register->writers(), message: 'A write landed as someone, not as the system.');
 		$this->assertSame(
-			AcknowledgementService::STATUS_MET,
-			$this->register->row(schema: 'case', id: 'case-1')['acknowledgementDuty']['status']
+			expected: AcknowledgementService::STATUS_MET,
+			actual: $this->register->row(schema: 'case', id: 'case-1')['acknowledgementDuty']['status']
 		);
-		$this->assertSame(1, $this->sent);
-		$this->assertSame([], $this->queued);
-	}//end testTheRunWritesAsTheServiceAccount()
+		$this->assertSame(expected: 1, actual: $this->sent);
+		$this->assertSame(expected: [], actual: $this->queued);
+		$this->assertNull(actual: $this->acting);
+	}//end testTheRunWritesAsTheSystemWithNoUser()
 
 	/**
-	 * Without an account nothing is sent or written, and the same argument is queued again.
+	 * A user signed in when the run starts is set aside for it and put back after.
 	 *
 	 * @return void
 	 */
-	public function testWithoutAnAccountTheRunWritesNothing(): void {
-		$this->configuredAccount = '';
-		$argument = ['caseId' => 'case-1', 'attempt' => 2];
+	public function testASignedInUserIsSetAsideAndPutBack(): void {
+		$someone = $this->backgroundUser(uid: 'dossiq-achtergrond');
+		$this->acting = $someone;
 
-		$this->runJobOnce(job: $this->job(), argument: $argument);
+		$this->runJobOnce(job: $this->job(), argument: ['caseId' => 'case-1', 'attempt' => 1]);
 
-		$this->assertSame([], $this->register->writes);
-		$this->assertSame([], $this->register->refusals);
-		$this->assertGreaterThanOrEqual(1, $this->adminNotices);
-		$this->assertSame(0, $this->sent, 'A mail went out without an account to record it.');
-		$this->assertSame([[AcknowledgementDispatchJob::class, $argument]], $this->queued);
-		$this->assertNull($this->acting);
-	}//end testWithoutAnAccountTheRunWritesNothing()
+		$this->assertSame(expected: ['system'], actual: $this->register->writers(), message: 'The run wrote as the signed-in user.');
+		$this->assertSame(expected: $someone, actual: $this->acting, message: 'The run did not put the user back.');
+	}//end testASignedInUserIsSetAsideAndPutBack()
 
 	/**
 	 * REQ-WRN-003 through the caller: three runs whose acknowledgement the mail
@@ -298,7 +299,8 @@ class AcknowledgementDispatchJobServiceAccountTest extends TestCase {
 				'acknowledgement' => $acknowledgement,
 				'jobList' => $jobList,
 				'logger' => new NullLogger(),
-				'serviceAccount' => $this->backgroundAccount(),
+				'settings' => $settings,
+				'userSession' => $this->backgroundSession(),
 			]
 		);
 	}//end job()
