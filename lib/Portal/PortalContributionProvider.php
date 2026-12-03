@@ -68,6 +68,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureReceivedAnswersInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
+use OCP\L10N\IFactory;
 use Throwable;
 
 /**
@@ -497,6 +498,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *                                                   null, which leaves those actions out.
 	 * @param SettingsServiceInterface|null           $settings   Reads the text shown above Mijn zaken.
 	 * @param PortalReportFacts|null                  $reportFacts What a reporter sees about the case of a report, or null.
+	 * @param IFactory|null                           $l10n       Dossiq's translations, so the overview reads in the portal's language, or null.
 	 */
 	public function __construct(
 		private readonly ?CaseTimelineInterface $timeline = null,
@@ -508,8 +510,9 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		private readonly ?IntakeCaseTypesInterface $caseTypes = null,
 		private readonly ?SettingsServiceInterface $settings = null,
 		private readonly ?PortalReportFacts $reportFacts = null,
+		?IFactory $l10n = null,
 	) {
-		$this->pages = new PortalPages();
+		$this->pages = new PortalPages(l10n: $l10n);
 	}//end __construct()
 
 	/**

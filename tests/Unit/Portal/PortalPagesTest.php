@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\PortalPages;
+use OCP\IL10N;
+use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -112,4 +114,47 @@ class PortalPagesTest extends TestCase {
 			actual: $pages[1]['blocks']
 		);
 	}//end testOnlyTheCasePageMountsTheCaseScreen()
+
+	/**
+	 * With dossiq's translations the overview reads in the language of the
+	 * call: every word is asked by its English key, and a portal's own label
+	 * still wins. Without them it reads Dutch, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
+	 */
+	public function testTheOverviewReadsInTheLanguageOfTheCall(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $key): string => 'EN '.$key);
+		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory->method('get')->with('dossiq')->willReturn($l10n);
+
+		$collections = [
+			['id' => 'vragenAanU', 'schema' => 'request'],
+			['id' => 'mijnZaken', 'schema' => 'case'],
+			['id' => 'berichten', 'schema' => 'message'],
+		];
+		$labelsOf = static function (array $pages): array {
+			$overview = $pages[0];
+			$blocks   = array_values(array_filter($overview['blocks'], static fn (array $block): bool => isset($block['label'])));
+			return [$overview['label'], array_column($blocks, 'label'), $overview['blocks'][1]['buttonLabel'] ?? null];
+		};
+
+		$this->assertSame(
+			expected: ['EN Overview', ['EN What you still have to do', 'EN Open cases', 'EN New messages', 'EN Recent'], 'EN Add document'],
+			actual: $labelsOf((new PortalPages(l10n: $factory))->forResident(collections: $collections, actions: [], group: 'Zaken'))
+		);
+		$this->assertSame(
+			expected: ['Overzicht', ['Wat u nog moet doen', 'Lopende zaken', 'Nieuwe berichten', 'Recent'], 'Document toevoegen'],
+			actual: $labelsOf((new PortalPages())->forResident(collections: $collections, actions: [], group: 'Zaken'))
+		);
+		$own = (new PortalPages(l10n: $factory))->forResident(
+			collections: $collections,
+			actions: [],
+			group: 'Zaken',
+			labels: ['lopendeZaken' => 'Mijn zaken']
+		);
+		$this->assertContains(needle: 'Mijn zaken', haystack: array_column($own[0]['blocks'], 'label'));
+	}//end testTheOverviewReadsInTheLanguageOfTheCall()
 }//end class
