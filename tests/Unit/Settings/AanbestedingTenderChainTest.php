@@ -114,7 +114,7 @@ class AanbestedingTenderChainTest extends TestCase {
 		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
 
 		$this->assertTrue($caseType['tenderChain']);
-		$this->assertSame(['case-tender-ranking', 'case-overview-sections'], $caseType['overviewCards']);
+		$this->assertSame(['case-tender-ranking', 'case-overview-sections', 'case-tender-notices'], $caseType['overviewCards']);
 		$version = (string)self::json(path: 'lib/Settings/packages/aanbesteding/package.json')['version'];
 		$this->assertTrue(
 			condition: version_compare(version1: $version, version2: '1.12.0', operator: '>='),

@@ -27,22 +27,50 @@ describe('DqTender side column', () => {
 		expect(tenderType.sideCards).toEqual(['case-tile-deadline', 'side-social-people', 'side-tender-confidential', 'side-case-contract', 'side-tender-declarations', 'side-procurement-figures', 'case-banner-stack'])
 	})
 
-	it('has the contracts register count the figures, as tiles', () => {
+	it('has the registers count the figures, as tiles in the board\'s order', () => {
 		const card = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-procurement-figures')
 		const running = { status: ['active', 'renewal-decision'] }
 		expect(card.visibleWhen).toEqual({ field: '@context.caseType.sideCards', op: 'contains', value: 'side-procurement-figures' })
 		expect(nl[card.title]).toBe('Inkoop en contracten in cijfers')
 		expect(card.content).toMatchObject({ layout: 'tiles', tileStyle: 'figures' })
-		const [ending, long] = card.content.fields
+		const [late, ending, eu, long] = card.content.fields
+		expect(nl[late.label]).toBe('Gunning zonder publicatie')
+		expect(late.countFrom).toEqual({ register: 'dossiq', schema: 'publicationNotice', filter: { noticeType: 'gunningsbericht', state: ['draft', 'submitted', 'rejected'], publishBy: { lt: '@today' } } })
+		expect(nl[late.note.parts[0].text]).toBe('Niet gepubliceerd binnen 30 dagen na de definitieve gunning (Aw 2012 art. 2.130)')
 		expect(nl[ending.label]).toBe('Aflopend binnen 90 dagen')
 		expect(ending.countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: { ...running, endDate: { gte: '@today', lt: '@today+90d' } } })
 		expect(nl[ending.note.parts[0].text]).toBe('Van de')
 		expect(ending.note.parts[1].countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: running })
 		expect(nl[ending.note.parts[1].phrase]).toBe('{n} lopende en te verlengen contracten')
+		expect(nl[eu.label]).toBe('Op of boven de EU-drempel')
+		expect(eu.countFrom).toEqual({ register: 'dossiq', schema: 'publicationNotice', filter: { noticeType: 'aankondiging', targetPlatform: 'ted-ojeu', state: 'confirmed' } })
+		expect(eu.note.parts[1].countFrom).toEqual({ register: 'dossiq', schema: 'case', filter: { caseType: '@object.caseType', parentCase: null } })
+		expect(nl[eu.note.parts[1].phrase]).toBe('{n} aanbestedingen, aangekondigd op TED')
 		expect(nl[long.label]).toBe('Looptijd langer dan 4 jaar')
 		expect(long.countFrom).toEqual({ register: 'dossiq', schema: 'supplierContract', filter: { ...running, termMonths: { gt: 48 } } })
 		expect(nl[long.note.parts[0].text]).toBe('Elk met een motivering (Aw 2012 art. 2.140)')
-		expect(nl[card.content.footnote]).toBe('Geteld door het contractenregister; dossiq telt zelf niets op.')
+		expect(nl[card.content.footnote]).toBe('Geteld door de registers van aanbestedingen en contracten; dossiq telt zelf niets op.')
+	})
+
+	it('lists the tender\'s TED notices on the Overview, from the publication notices', () => {
+		const widgets = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').configAppend.widgets
+		const notices = widgets.find((widget) => widget.id === 'case-tender-notices')
+		expect(notices.visibleWhen).toEqual({ field: '@context.caseType.tenderChain', op: 'eq', value: true })
+		expect(nl[notices.title]).toBe('TED-aankondigingen')
+		expect(notices.content).toMatchObject({ register: 'dossiq', schema: 'publicationNotice', filter: { tender: '@objectId', targetPlatform: 'ted-ojeu' } })
+		expect(nl[notices.content.columns[0].enumLabels.gunningsbericht]).toBe('Aankondiging van een gegunde opdracht')
+		expect(nl[notices.content.columns[3].enumLabels.confirmed]).toBe('Gepubliceerd')
+		expect(tenderType.overviewCards).toEqual(['case-tender-ranking', 'case-overview-sections', 'case-tender-notices'])
+	})
+
+	it('gives the board tender the board\'s three TED notices, the award notice still a draft', () => {
+		const rows = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'examples', '70-publication-notices.json').rows
+		const board = rows.filter((row) => row.tender === 'd3d3ce16-beec-55ad-a111-8b354098add2')
+		expect(board.map((row) => [row.noticeType, row.externalRef ?? null, row.state])).toEqual([
+			['aankondiging', '2026/S 112-345678', 'confirmed'],
+			['rectificatie', '2026/S 130-401122', 'confirmed'],
+			['gunningsbericht', null, 'draft'],
+		])
 	})
 
 	it('has the register work out a contract\'s term in months, so a list can filter on it', () => {
