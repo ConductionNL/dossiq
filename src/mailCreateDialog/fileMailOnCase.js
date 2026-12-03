@@ -48,10 +48,20 @@ export function caseTarget(context, created) {
 	const register = context?.register?.id ?? self.register
 	const schema = context?.schema?.id ?? self.schema
 	const id = created?.id || created?.uuid || self.id
-	if (register === undefined || register === null || schema === undefined || schema === null || !id) {
+	if (isAbsent(register) || isAbsent(schema) || !id) {
 		return null
 	}
 	return { register: String(register), schema: String(schema), id: String(id) }
+}
+
+/**
+ * Whether a reference is missing: undefined or null, while 0 still counts.
+ *
+ * @param {string|number|null|undefined} value The reference.
+ * @return {boolean}
+ */
+function isAbsent(value) {
+	return value === undefined || value === null
 }
 
 /**
