@@ -391,6 +391,8 @@ $extra = [
     ['name' => 'caseRelation#create',  'url' => '/api/cases/{caseId}/relations',                          'verb' => 'POST'],
     ['name' => 'caseRelation#start',   'url' => '/api/cases/{caseId}/related-case',                       'verb' => 'POST'],
     ['name' => 'caseRelatedFacts#index', 'url' => '/api/cases/{caseId}/related-facts',                      'verb' => 'GET'],
+        // The case's latest multidisciplinary meeting, as the Case meeting tab draws it (DqSocialDomain).
+    ['name' => 'caseMeeting#show',       'url' => '/api/cases/{caseId}/case-meeting',                       'verb' => 'GET'],
         // {aardRelatie} bound nothing: the method signs $natureRelationship. HTTP 400.
     ['name' => 'caseRelation#destroy', 'url' => '/api/cases/{caseId}/relations/{targetId}/{natureRelationship}', 'verb' => 'DELETE'],
         // Linked case with a role (C11, ADR-118): the roles a case type declares, linking with one, and the configured outcome cascades.
