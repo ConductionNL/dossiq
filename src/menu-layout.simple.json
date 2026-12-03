@@ -2133,6 +2133,65 @@
 						}
 					},
 					{
+						"id": "side-tender-declarations",
+						"type": "facts",
+						"title": "Self-declarations (ESPD)",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-tender-declarations"
+						},
+						"_note": "DqTender Eigen verklaringen (UEA): how many tenderers handed in a signed self-declaration, out of the case's bids, both counted by the register (bid.selfDeclaration); the register line; and the register's XML export of the bids as the board's EML download (OpenRegister exports it, dossiq builds no file). Shown on a case whose type lists it in its sideCards (the aanbesteding package's tender type does).",
+						"content": {
+							"fields": [
+								{
+									"label": "Received",
+									"separator": " ",
+									"parts": [
+										{
+											"countFrom": {
+												"register": "dossiq",
+												"schema": "bid",
+												"filter": {
+													"case": "@objectId",
+													"selfDeclaration": "signed"
+												}
+											}
+										},
+										{
+											"text": "of"
+										},
+										{
+											"countFrom": {
+												"register": "dossiq",
+												"schema": "bid",
+												"filter": {
+													"case": "@objectId"
+												}
+											},
+											"phrase": "{n} tenderers, signed"
+										}
+									]
+								},
+								{
+									"label": "Register",
+									"parts": [
+										{
+											"text": "ESPD declarations, one per tenderer"
+										}
+									]
+								}
+							],
+							"link": {
+								"label": "Download EML file (Eigen Verklaring, XML)",
+								"icon": "Download",
+								"hrefBase": "/apps/openregister/api/objects/dossiq/bid",
+								"href": "export?format=xml&case={id}",
+								"note": "An export from the register with the structured fields of the declaration, for tenderers who still use the Eigen Verklaring below the threshold (Aw 2012 art. 2.86). Dossiq does not build the file itself; the register exports it."
+							}
+						}
+					},
+					{
 						"id": "side-special-data-health",
 						"type": "banner",
 						"title": "Special categories of personal data",
