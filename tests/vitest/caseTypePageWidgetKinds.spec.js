@@ -110,6 +110,7 @@ describe('a served widget tab', () => {
 		const [image, highlight] = widgetOf(next, 'served-tab-photos').content.sections.map((s) => s.widget)
 		expect(image).toMatchObject({ type: 'image', content: { urlField: 'photo' } })
 		expect(highlight).toMatchObject({ type: 'stat', content: { objectField: 'priority', label: 'Priority' } })
+		expect(highlight.title).toBe('Priority')
 	})
 
 	it('adds nothing for a widget tab of which dossiq renders nothing, or a tab that is not a widget tab', () => {

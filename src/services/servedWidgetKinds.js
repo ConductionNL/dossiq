@@ -129,7 +129,7 @@ export function servedWidget(served, known, key) {
 		...rest,
 	}
 	const definition = { id: key, type: kind.type, content }
-	const named = typeof title === 'string' && title !== '' ? title : template?.title
+	const named = [title, config.label, template?.title].find((text) => typeof text === 'string' && text !== '')
 	if (typeof named === 'string' && named !== '') {
 		definition.title = named
 	}
