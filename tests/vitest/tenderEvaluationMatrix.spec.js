@@ -18,9 +18,11 @@ import TenderEvaluationMatrix from '../../src/components/case/TenderEvaluationMa
 const mockGet = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u, p) => u.replace('{caseId}', p.caseId) }))
+vi.mock('../../src/modals/SubCaseCreateModal.vue', () => ({ default: { name: 'SubCaseCreateModal', render: () => null } }))
 
 const STUBS = {
 	BidScoreDialog: { template: '<div data-testid="bid-score-dialog" />' },
+	SubCaseCreateModal: { props: ['parentCase', 'defaultTitle'], template: '<div data-testid="sub-case-create" :data-parent="parentCase" :data-title="defaultTitle" />' },
 	NcButton: { emits: ['click'], template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
 	NcLoadingIcon: true,
 }
@@ -94,6 +96,18 @@ describe('TenderEvaluationMatrix', () => {
 		expect(wrapper.find('[data-testid="bid-score-dialog"]').exists()).toBe(false)
 		await wrapper.find('[data-testid="tender-matrix-score"]').trigger('click')
 		expect(wrapper.find('[data-testid="bid-score-dialog"]').exists()).toBe(true)
+	})
+
+	it('plans a consensus meeting as a sub-case of the tender', async () => {
+		mockGet.mockResolvedValue({ data: MATRIX })
+		const wrapper = mountMatrix()
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="sub-case-create"]').exists()).toBe(false)
+		await wrapper.find('[data-testid="tender-matrix-calibrate"]').trigger('click')
+		const modal = wrapper.find('[data-testid="sub-case-create"]')
+		expect(modal.attributes('data-parent')).toBe('case-1')
+		expect(modal.attributes('data-title')).toBe('Consensus meeting')
 	})
 
 	it('says the matrix could not be read when the endpoint fails', async () => {

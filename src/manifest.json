@@ -6002,7 +6002,8 @@
 											"register": "dossiq",
 											"schema": "case",
 											"filter": {
-												"parentCase": "@objectId"
+												"parentCase": "@objectId",
+												"caseType": "@object.caseType"
 											},
 											"sort": {
 												"field": "title",

@@ -60,11 +60,20 @@
 				<NcButton v-if="caseUuid" data-testid="tender-matrix-score" @click="scoring = true">
 					{{ t('dossiq', 'Enter my scores') }}
 				</NcButton>
+				<NcButton v-if="caseUuid" data-testid="tender-matrix-calibrate" @click="calibrating = true">
+					{{ t('dossiq', 'Plan a consensus meeting') }}
+				</NcButton>
 				<span v-if="matrix.formula" class="tender-matrix__formula">
 					{{ t('dossiq', 'Formula: {title}', { title: matrix.formula.title }) }}
 				</span>
 			</div>
 		</template>
+		<SubCaseCreateModal
+			v-if="calibrating"
+			:parentCase="caseUuid"
+			:defaultTitle="t('dossiq', 'Consensus meeting')"
+			@created="calibrating = false"
+			@close="calibrating = false" />
 		<BidScoreDialog
 			v-if="scoring"
 			:caseId="caseUuid"
@@ -80,6 +89,7 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import BidScoreDialog from '../../dialogs/BidScoreDialog.vue'
+import SubCaseCreateModal from '../../modals/SubCaseCreateModal.vue'
 
 /**
  * The board DqTender evaluation matrix (Beoordelingsmatrix): per admissible
@@ -94,6 +104,7 @@ export default {
 
 	components: {
 		BidScoreDialog,
+		SubCaseCreateModal,
 		NcButton,
 		NcLoadingIcon,
 	},
@@ -117,6 +128,7 @@ export default {
 			loading: true,
 			failed: false,
 			scoring: false,
+			calibrating: false,
 			matrix: { formula: null, criteria: [], evaluators: 0, expectedEvaluators: null, rows: [] },
 		}
 	},
