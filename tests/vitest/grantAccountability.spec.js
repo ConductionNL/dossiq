@@ -12,7 +12,7 @@
  * three cards after the settlement; they show on a case of the Subsidies folder,
  * as the other grant cards do.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'

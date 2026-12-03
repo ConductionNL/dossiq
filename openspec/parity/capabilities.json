@@ -22479,11 +22479,11 @@
 				"reachedOn": "a case of the subsidie case type, its case page (simple layout)",
 				"note": "Rated no rather than the partial the reader proposed: nothing a user opens reaches the subsidy backend (same rule as the 2026-09-25 rows). Decision 258 (30 Oct): ADR-081 wins, settlement appends no case costs (subsidie-settlement-appends-no-case-costs).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
-				"plan": "openspec/changes/grant-cases-from-application-to-settlement",
+				"plan": "openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement",
 				"requirement": [
 					"openspec/specs/subsidieverlening-keten :: REQ-SUB-001 Multi-year beschikking with voorschot-schema",
-					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
-					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
+					"openspec/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
+					"openspec/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
 					"openspec/specs/subsidie-settlement-case-costs :: Settling a grant records the settled amount on the vaststelling and writes nothing to the linked case (REQ-SSC-005)"
 				],
 				"change": "grant-cases-from-application-to-settlement",

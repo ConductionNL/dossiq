@@ -6,7 +6,7 @@
  * (`source`) through templates, so the subsidie case type shows what the
  * application asked for and the decision granted instead of dashes.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 import fs from 'fs'
 import path from 'path'
@@ -143,7 +143,7 @@ describe('the Verantwoording en vaststelling rows', () => {
 	})
 
 	it('say, before anything is settled or recovered, when the settlement comes and below which costs a recovery follows, as board DqGrant', () => {
-		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 		const rows = verantwoording({
 			'grant-chain': { executions: [{ status: 'interim_report_assessed' }] },
 			settlements: { settlements: [] },
@@ -155,7 +155,7 @@ describe('the Verantwoording en vaststelling rows', () => {
 	})
 
 	it('names the final report\'s deadline, 13 weeks after the term ends, until it is in, as board DqGrant', () => {
-		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 		const chainWith = (status, termEnd) => verantwoording({ 'grant-chain': { executions: [{ status }], granting: { termEnd } } }).Eindverantwoording
 
 		expect(chainWith('in_execution', '2026-12-31')).toBe('Uiterlijk ' + formatDate('2027-04-01'))

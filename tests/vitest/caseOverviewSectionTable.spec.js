@@ -6,7 +6,7 @@
  * Bewijsstukken table and the explanation. An overview section may carry a
  * `table` over a case endpoint and `notes` paragraphs.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 import fs from 'fs'
 import path from 'path'
@@ -52,7 +52,7 @@ describe('an overview section with a table', () => {
 	})
 
 	it('writes the retention years after the keep-until day when the document holds them, as DqGrant', () => {
-		// @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3-checks
+		// @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3-checks
 		const evidence = [{ title: 'activiteitenverslag-q3.pdf', kind: 'voortgangsrapport', keepUntil: '2033-12-31', keepYears: null, archiveStatus: 'active' }]
 		const table = tableOf(verantwoording.table, caseObject, { 'grant-accountability': { ...accountability, evidence } })
 		expect(table.rows[0][2]).toBe(formatDate('2033-12-31'))

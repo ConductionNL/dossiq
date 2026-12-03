@@ -200,7 +200,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await api?.dispose()
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('an interim report is recorded and assessed as sufficient through the grant routes', async () => {
 		const { caseId, applicationId, executionId } = await grantedSubsidy('interim')
 
@@ -246,7 +246,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(accounted.interimReports?.[0]?.receivedOn, 'the case reads the received day').toBe(String(report.receivedAt).slice(0, 10))
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('the handler records and assesses the report from the case page and the history shows both', async ({ page }) => {
 		test.skip(grantCaseTypeId === '', skipReason)
 
@@ -292,7 +292,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await page.screenshot({ path: test.info().outputPath('interim-history.png') })
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('settling 35.000 of a 50.000 grant with 40.000 advanced proposes a 5.000 recovery', async () => {
 		const { caseId, executionId } = await grantedSubsidy('settle')
 		const determinationId = objectId(
@@ -335,7 +335,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(row.status).toBe('determined')
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('the handler settles from the case page and the proposed recovery shows on the case', async ({ page }) => {
 		test.skip(grantCaseTypeId === '', skipReason)
 
