@@ -101,7 +101,7 @@ class DisclosureRequestForm {
 	 * @throws DisclosureRequestRefused When it cannot be used.
 	 *
 	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
-	 * @spec openspec/changes/woo-request-takes-over-from-opencatalogi/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
+	 * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
 	 */
 	public function normalise(array $request): array {
 		$fields = $this->fieldsOf(request: $request);
