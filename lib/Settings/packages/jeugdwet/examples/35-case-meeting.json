@@ -1,0 +1,40 @@
+{
+  "schema": {
+    "app": "dossiq",
+    "register": "dossiq",
+    "slug": "mdoOverleg"
+  },
+  "rows": [
+    {
+      "id": "d2382432-9e1f-5600-8e34-8319bc9d73f7",
+      "caseIds": [
+        "e0b306d2-c523-5938-9b5c-3474d292dc01"
+      ],
+      "consultationDate": "{{datetime:-6 10:00}}",
+      "participants": [
+        {
+          "name": "Jeugdconsulent",
+          "organisation": "Gemeente",
+          "extern": false,
+          "consentParticipationByClient": true
+        },
+        {
+          "name": "Schoolmaatschappelijk werker",
+          "organisation": "School De Regenboog",
+          "extern": true,
+          "consentParticipationByClient": true
+        },
+        {
+          "name": "Jeugdarts",
+          "organisation": "GGD",
+          "extern": true,
+          "consentParticipationByClient": true
+        }
+      ],
+      "agenda": "Slaapproblemen en schoolverzuim van het kind; afstemming van het hulpverleningsplan met school en GGD.",
+      "minutes": "Het kind, leeftijd 9, slaapt slecht en verzuimt school. De ouders stemmen in met begeleiding door de huidige aanbieder; school meldt verzuim voortaan dezelfde dag aan de jeugdconsulent.",
+      "toestemmingenGeregistreerd": true,
+      "gedeeldeGegevens": "alleen-anonimiseerde-summary"
+    }
+  ]
+}
