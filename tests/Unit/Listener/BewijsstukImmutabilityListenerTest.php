@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\BewijsstukImmutabilityListener;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Subsidie\BewijsstukService;
+use OCA\Dossiq\Service\Grant\BewijsstukService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -42,7 +42,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
  *
- * @uses \OCA\Dossiq\Service\Subsidie\BewijsstukService
+ * @uses \OCA\Dossiq\Service\Grant\BewijsstukService
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class BewijsstukImmutabilityListenerTest extends TestCase {
 	/**

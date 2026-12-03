@@ -11,7 +11,7 @@
  *
  *  - `agentId` — the SESSION's uid. Reading it from the request instead would
  *    let any agent act as, and list, another agent's callbacks;
- *  - `isPrivileged` — the answer IGroupManager gives about THAT uid. Passing a
+ *  - the caller's `seesEveryAgent` (KccCaller) — the answer IGroupManager gives about THAT uid. Passing a
  *    hardcoded `true`, or omitting the argument so the service's own default
  *    applies, is the realistic defect: it would silently widen every listing
  *    from "my callbacks" to "the whole KCC queue" and let any agent cancel any
@@ -40,6 +40,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\KccContactController;
 use OCA\Dossiq\Service\Kcc\CallbackService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService;
+use OCA\Dossiq\Service\Kcc\KccCaller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IGroupManager;
@@ -225,7 +226,7 @@ class KccContactControllerContractTest extends TestCase {
 	}//end testScheduleCallbackAnswers400WhenTheServiceRejectsThePayload()
 
 	/**
-	 * An ordinary agent's listing is scoped: `isPrivileged` is FALSE, so the
+	 * An ordinary agent's listing is scoped: the caller's `seesEveryAgent` is FALSE, so the
 	 * service narrows the query to that agent's own callbacks.
 	 *
 	 * @return void
@@ -236,7 +237,7 @@ class KccContactControllerContractTest extends TestCase {
 
 		$this->callbackService->expects($this->once())
 			->method('list')
-			->with(['status' => 'open'], 'agent-a', false)
+			->with(['status' => 'open'], new KccCaller(agentId: 'agent-a', seesEveryAgent: false))
 			->willReturn([['id' => 'cb-1']]);
 
 		$response = $this->controller->indexCallbacks();
@@ -246,7 +247,7 @@ class KccContactControllerContractTest extends TestCase {
 	}//end testIndexCallbacksScopesAnOrdinaryAgentToTheirOwnQueue()
 
 	/**
-	 * A team-lead / admin listing passes `isPrivileged` TRUE — the cross-agent
+	 * A team-lead / admin listing passes a caller whose `seesEveryAgent` is TRUE — the cross-agent
 	 * view — proving the flag tracks the group manager's answer rather than
 	 * being pinned at one value.
 	 *
@@ -258,7 +259,7 @@ class KccContactControllerContractTest extends TestCase {
 
 		$this->callbackService->expects($this->once())
 			->method('list')
-			->with(['status' => ''], 'teamlead', true)
+			->with(['status' => ''], new KccCaller(agentId: 'teamlead', seesEveryAgent: true))
 			->willReturn([]);
 
 		$response = $this->controller->indexCallbacks();
@@ -279,7 +280,7 @@ class KccContactControllerContractTest extends TestCase {
 
 		$this->callbackService->expects($this->once())
 			->method('cancel')
-			->with('cb-1', 'agent-a', false)
+			->with('cb-1', new KccCaller(agentId: 'agent-a', seesEveryAgent: false))
 			->willReturn(['id' => 'cb-1', 'status' => 'cancelled']);
 
 		$response = $this->controller->cancelCallback(id: 'cb-1');

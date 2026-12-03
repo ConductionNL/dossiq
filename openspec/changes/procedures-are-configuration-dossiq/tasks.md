@@ -1,0 +1,20 @@
+# Tasks: procedures-are-configuration-dossiq
+
+Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-configuration/tasks.md`.
+
+- [x] **T01** Inventory (`inventory.md`)
+- [ ] **T02** R1 package installer reads `lib/Settings/packages/`; bezwaar, VTH, besluitvorming, subsidie and DSO seeds become packages; 24 seeder classes deleted
+- [ ] **T03** Package install CI job: install every package on a clean instance, read rows back through the API
+- [ ] **T04** R2 StUF, DigiD, eHerkenning and external ZGW and ZTC clients out to integriq
+- [ ] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
+- [ ] **T06** R3 LHS onto OpenRegister DMN; dwangsom and notice of default onto C16; inspection checklist onto C18
+- [ ] **T07** R4 subsidie package
+- [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
+- [ ] **T09** R6 one term capability and notice templates
+- [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
+- [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+- [ ] **T12** R9 mandate registry in decidiq
+- [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
+  - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
+  - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).
+- [ ] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane

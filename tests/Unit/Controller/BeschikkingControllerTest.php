@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BeschikkingController;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -40,6 +41,9 @@ use RuntimeException;
  * Unit tests for BeschikkingController.
  *
  * @covers \OCA\Dossiq\Controller\BeschikkingController
+ * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
+ * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
  */
 class BeschikkingControllerTest extends TestCase {
 	/**
@@ -64,6 +68,13 @@ class BeschikkingControllerTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
+	 * The per-case access guard double.
+	 *
+	 * @var \OCA\Dossiq\Service\CaseAccessGuard&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private \OCA\Dossiq\Service\CaseAccessGuard $guard;
+
+	/**
 	 * The controller under test.
 	 *
 	 * @var BeschikkingController
@@ -85,6 +96,7 @@ class BeschikkingControllerTest extends TestCase {
 			->getMockForAbstractClass();
 		$this->userSession = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);
+		$this->guard = $this->createMock(\OCA\Dossiq\Service\CaseAccessGuard::class);
 
 		$this->controller = new BeschikkingController(
 			'dossiq',
@@ -92,6 +104,7 @@ class BeschikkingControllerTest extends TestCase {
 			$this->service,
 			$this->userSession,
 			$logger,
+			$this->guard,
 		);
 	}//end setUp()
 
@@ -107,6 +120,125 @@ class BeschikkingControllerTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end authenticate()
+
+	/**
+	 * No number could be reserved: a 503 the client may retry, not a 500 (decision 167).
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutANumberIs503(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
+		$this->service->method('compose')->willThrowException(
+			new \OCA\Dossiq\Exception\RefusedException(
+				rule: 'document-number-unavailable',
+				sentence: 'No number.',
+				status: \OCA\Dossiq\Exception\RefusedException::STATUS_INDETERMINATE
+			)
+		);
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame('document-number-unavailable', $response->getData()['error']);
+	}//end testCreateWithoutANumberIs503()
+
+	/**
+	 * A field edit never writes the number or the chain pointers (REQ-BES-012).
+	 *
+	 * @return void
+	 */
+	public function testUpdateNeverWritesTheNumberOrThePointers(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn(
+			'{"rationale":"x","reference":"B-1999-000001","supersedes":"a","supersededBy":"b"}'
+		);
+		$this->service->expects($this->once())->method('updateFields')
+			->with('besch-1', ['rationale' => 'x'])
+			->willReturn(['id' => 'besch-1']);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->update('besch-1')->getStatus());
+	}//end testUpdateNeverWritesTheNumberOrThePointers()
+
+	/**
+	 * A handler who may change the case issues the successor with exactly the content they sent.
+	 *
+	 * @return void
+	 */
+	public function testAHandlerWithMutationAccessIssuesTheSuccessor(): void {
+		$this->authenticate();
+		$this->service->method('find')->willReturn(['id' => 'besch-1', 'caseId' => 'case-1']);
+		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->request->method('getParams')->willReturn(
+			['id' => 'besch-1', 'decisionType' => 'amendment', 'rationale' => 'herzien', 'reference' => 'B-1999-000001']
+		);
+		$this->service->expects($this->once())->method('issueSuccessor')
+			->with('besch-1', 'amendment', ['rationale' => 'herzien'], null)
+			->willReturn(['id' => 'besch-2', 'reference' => 'B-2026-000124']);
+
+		$response = $this->controller->successor('besch-1');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame('B-2026-000124', $response->getData()['reference']);
+	}//end testAHandlerWithMutationAccessIssuesTheSuccessor()
+
+	/**
+	 * Without mutation access on the case nothing is issued; an unknown beschikking is a 404; nobody signed in is a 401.
+	 *
+	 * @return void
+	 */
+	public function testSuccessorRefusals(): void {
+		$this->service->expects($this->never())->method('issueSuccessor');
+		$this->userSession->method('getUser')->willReturnOnConsecutiveCalls(null, $this->createMock(IUser::class), $this->createMock(IUser::class));
+		$this->service->method('find')->willReturnOnConsecutiveCalls(null, ['id' => 'besch-1', 'caseId' => 'case-1']);
+		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->successor('besch-1')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->successor('nope')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->successor('besch-1')->getStatus());
+	}//end testSuccessorRefusals()
+
+	/**
+	 * A refusal answers with its own status and sentence; an unexpected failure is a generic 500.
+	 *
+	 * @return void
+	 */
+	public function testSuccessorRefusalCarriesItsStatusAndAFailureLeaksNothing(): void {
+		$this->authenticate();
+		$this->service->method('find')->willReturn(['id' => 'besch-1', 'caseId' => 'case-1']);
+		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->request->method('getParams')->willReturn(['decisionType' => 'amendment', 'templateId' => 'tpl-2']);
+		$this->service->method('issueSuccessor')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \OCA\Dossiq\Exception\RefusedException(rule: 'already-superseded', sentence: 'Replaced by B-2026-000124.')),
+			$this->throwException(new \RuntimeException('secret detail')),
+		);
+
+		$refused = $this->controller->successor('besch-1');
+		$this->assertSame(Http::STATUS_CONFLICT, $refused->getStatus());
+		$this->assertSame('already-superseded', $refused->getData()['error']);
+
+		$failed = $this->controller->successor('besch-1');
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
+		$this->assertStringNotContainsString('secret', (string)json_encode($failed->getData()));
+	}//end testSuccessorRefusalCarriesItsStatusAndAFailureLeaksNothing()
+
+	/**
+	 * A read of the original that fails is a generic 500 that leaks nothing, and nothing is issued.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAFailedReadOfTheOriginalIsAGeneric500(): void {
+		$this->authenticate();
+		$this->service->method('find')->willThrowException(new \RuntimeException('secret detail'));
+		$this->service->expects($this->never())->method('issueSuccessor');
+
+		$failed = $this->controller->successor('besch-1');
+
+		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $failed->getStatus());
+		$this->assertStringNotContainsString(needle: 'secret', haystack: (string)json_encode($failed->getData()));
+	}//end testAFailedReadOfTheOriginalIsAGeneric500()
 
 	/**
 	 * An unauthenticated show request returns 401.
@@ -224,6 +356,27 @@ class BeschikkingControllerTest extends TestCase {
 	}//end testOndertekenRequiresProvider()
 
 	/**
+	 * A signing request filinq took answers 202, and one it could not take 503.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 */
+	public function testOndertekenAnswersAcceptedOrUnavailable(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn('{"tspProvider":"filinq"}');
+		$this->service->method('onderteken')->willReturnOnConsecutiveCalls(
+			['id' => 'besch-1', 'signing' => ['state' => 'requested']],
+			$this->throwException(new RuntimeException('signing_unavailable')),
+			$this->throwException(new RuntimeException('signing_in_progress')),
+		);
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller->onderteken('besch-1')->getStatus());
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller->onderteken('besch-1')->getStatus());
+		$this->assertSame(Http::STATUS_CONFLICT, $this->controller->onderteken('besch-1')->getStatus());
+	}//end testOndertekenAnswersAcceptedOrUnavailable()
+
+	/**
 	 * An invalid transition on verzend maps to 409.
 	 *
 	 * @return void
@@ -236,4 +389,27 @@ class BeschikkingControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 	}//end testVerzendInvalidTransitionConflict()
+
+	/**
+	 * A beschikking no transport took answers the refusal, not a 500 (decision 148).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 */
+	public function testVerzendNotSentAnswersTheRefusal(): void {
+		$this->authenticate();
+		$this->service->method('verzend')->willThrowException(
+			new RefusedException(
+				rule: 'beschikking-no-address',
+				sentence: 'This case has no address for the requester, so the beschikking was not sent. Add an address, then send it again.',
+				status: RefusedException::STATUS_UNPROCESSABLE,
+			)
+		);
+
+		$response = $this->controller->verzend('besch-1');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertStringContainsString('no address', json_encode($response->getData()));
+	}//end testVerzendNotSentAnswersTheRefusal()
 }//end class

@@ -15,8 +15,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-case-type/tasks.md#task-5
- * @spec openspec/changes/woo-case-type/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,66 +26,59 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\WOOAnonymisationAssistService;
-use OCA\Dossiq\Service\WOODeadlineService;
-use OCA\Dossiq\Service\WOODecisionService;
-use OCA\Dossiq\Service\WOODocumentAssessmentService;
-use OCA\Dossiq\Service\WooPublicationService;
+use OCA\Dossiq\Controller\Support\AssessmentActs;
+use OCA\Dossiq\Controller\Support\CaseChangeGate;
+use OCA\Dossiq\Controller\Support\DecisionAssembly;
+use OCA\Dossiq\Controller\Support\PublicationActs;
+use OCA\Dossiq\Controller\Support\RedactionAssistActs;
+use OCA\Dossiq\Controller\Support\TermExtensionActs;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for WOO document assessment, deadline extension, besluit, and publication.
  *
+ * The acts are AssessmentActs, TermExtensionActs, DecisionAssembly,
+ * PublicationActs and RedactionAssistActs; this class answers the routes, the
+ * signed-in check and the per-case mutation guard (CaseChangeGate).
+ *
  * @psalm-suppress UnusedClass
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) — one focused service per WOO
- * sub-capability (assessment/deadline/decision/publication); each dependency is
- * used, none is a redundant pass-through (ADR-022).
- * @SuppressWarnings(PHPMD.ExcessiveParameterList) — constructor DI: every
- * parameter is a distinct, independently-used collaborator (same rationale
- * as CouplingBetweenObjects above); `woo-llm-anonymisation` adds one more
- * (`WOOAnonymisationAssistService`) to an already-wide, long-established list.
- *
- * @spec openspec/changes/woo-case-type/tasks.md#task-5
- * @spec openspec/changes/woo-case-type/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+ * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */
 class WOOAssessmentController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $appName The app name
-	 * @param IRequest $request The request
-	 * @param WOODocumentAssessmentService $assessmentService Document assessment service
-	 * @param WOODeadlineService $deadlineService Deadline service
-	 * @param WOODecisionService $decisionService Decision service
-	 * @param WooPublicationService $publicationService WOO publication (via OpenCatalogi) service
-	 * @param WOOAnonymisationAssistService $anonymisationAssist LLM-assisted redaction-span proposal
-	 *                                                           service (woo-llm-anonymisation)
-	 * @param IUserSession $userSession Current user session
-	 * @param CaseAccessGuard $caseAccessGuard Per-case mutation authorization (fails closed)
-	 * @param LoggerInterface $logger Logger
+	 * @param string                   $appName         The app name.
+	 * @param IRequest                 $request         The request.
+	 * @param IUserSession             $userSession     Current user session.
+	 * @param CaseChangeGate           $changeGate      Refuses a caller who may not change the case.
+	 * @param AssessmentActs           $assessments     The bulk write of the document assessments.
+	 * @param TermExtensionActs        $termExtension   The term extension and its notice.
+	 * @param DecisionAssembly         $decisions       The decision assembly.
+	 * @param PublicationActs          $publications    Publish and withdraw, for the case's handler.
+	 * @param RedactionAssistActs      $redactions      The assisted redaction proposal and its review.
+	 *
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly WOODocumentAssessmentService $assessmentService,
-		private readonly WOODeadlineService $deadlineService,
-		private readonly WOODecisionService $decisionService,
-		private readonly WooPublicationService $publicationService,
-		private readonly WOOAnonymisationAssistService $anonymisationAssist,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccessGuard,
-		private readonly LoggerInterface $logger,
+		private readonly CaseChangeGate $changeGate,
+		private readonly AssessmentActs $assessments,
+		private readonly TermExtensionActs $termExtension,
+		private readonly DecisionAssembly $decisions,
+		private readonly PublicationActs $publications,
+		private readonly RedactionAssistActs $redactions,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -97,9 +90,9 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse Saved assessments and outstanding document count
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
-	 * @spec openspec/changes/woo-case-type/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
+	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-dossiq-validates-assessments-against-the-list-req-wrg-005
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function bulkAssess(string $id): JSONResponse {
@@ -108,22 +101,12 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$assessments = $this->request->getParam('assessments', []);
-		if (is_string($assessments) === true) {
-			$assessments = json_decode($assessments, true) ?? [];
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		try {
-			$result = $this->assessmentService->bulkUpsert(
-				caseId: $id,
-				assessments: $assessments,
-			);
-			return new JSONResponse($result);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->assessments->bulkUpsert(caseId: $id, assessments: $this->jsonParam(name: 'assessments'));
 	}//end bulkAssess()
 
 	/**
@@ -133,9 +116,9 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse Updated deadline info
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
-	 * @spec openspec/changes/woo-case-type/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function extendDeadline(string $id): JSONResponse {
@@ -144,18 +127,12 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$reason = $this->request->getParam('reason', '');
-
-		try {
-			$result = $this->deadlineService->extendDeadline(caseId: $id, reason: $reason);
-			return new JSONResponse($result);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
+
+		return $this->termExtension->extend(caseId: $id, reason: $this->request->getParam('reason', ''));
 	}//end extendDeadline()
 
 	/**
@@ -165,9 +142,8 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse Created decision with assessment summary
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
-	 * @spec openspec/changes/woo-case-type/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function createDecision(string $id): JSONResponse {
@@ -176,40 +152,45 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$decisionData = $this->request->getParam('decision', []);
-		if (is_string($decisionData) === true) {
-			$decisionData = json_decode($decisionData, true) ?? [];
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		try {
-			$result = $this->decisionService->assembleDecision(
-				caseId: $id,
-				decisionData: $decisionData,
-			);
-			return new JSONResponse($result);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
-		} catch (\RuntimeException $e) {
-			$this->logger->error(
-				'WOO besluit assembly failed: ' . $e->getMessage(),
-				['app' => 'dossiq','caseId' => $id],
-			);
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		$decisionData = $this->jsonParam(name: 'decision');
+
+		// A chosen letter must be a document of this case, checked before anything is written.
+		$letter = trim((string)$this->request->getParam('letter', ''));
+		return $this->decisions->assemble(id: $id, choice: ['decisionData' => $decisionData, 'letter' => $letter]);
 	}//end createDecision()
 
 	/**
+	 * A request parameter that may arrive as JSON text, decoded; unreadable text reads as an empty list.
+	 *
+	 * @param string $name The parameter.
+	 *
+	 * @return mixed The value, `[]` when absent.
+	 */
+	private function jsonParam(string $name): mixed {
+		$value = $this->request->getParam($name, []);
+		if (is_string($value) === true) {
+			$value = json_decode($value, true) ?? [];
+		}
+
+		return $value;
+	}//end jsonParam()
+
+	/**
 	 * Publish an assembled WOO decision to OpenCatalogi.
+	 *
+	 * A non-handler is refused with 403 and a case not at the publication step with 422, both in Dutch.
 	 *
 	 * @param string $id The case UUID
 	 *
 	 * @return JSONResponse `{available, reason?, publicationId?, publicationUrl?}`
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function publishDecision(string $id): JSONResponse {
@@ -218,31 +199,24 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$decisionId = (string)$this->request->getParam('decisionId', '');
-		if ($decisionId === '') {
-			return new JSONResponse(['error' => 'decisionId is required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		try {
-			$result = $this->publicationService->publish(caseId: $id, decisionId: $decisionId);
-			return new JSONResponse($result);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->publications->requireHandlerToPublish(
+			caseId: $id,
+			user: $user,
+			decisionId: (string)$this->request->getParam('decisionId', ''),
+		);
 	}//end publishDecision()
 
 	/**
 	 * Withdraw (depublish) a previously published WOO decision.
 	 *
+	 * A non-handler is refused with 403 and a case with nothing published with 422, both in Dutch.
+	 *
 	 * @param string $id The case UUID
 	 *
 	 * @return JSONResponse `{available, reason?}`
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function withdrawPublication(string $id): JSONResponse {
@@ -251,19 +225,11 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$decisionId = (string)$this->request->getParam('decisionId', '');
-		if ($decisionId === '') {
-			return new JSONResponse(['error' => 'decisionId is required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		try {
-			$result = $this->publicationService->withdraw(decisionId: $decisionId);
-			return new JSONResponse($result);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->publications->requireHandlerToWithdraw(
+			caseId: $id,
+			user: $user,
+			decisionId: (string)$this->request->getParam('decisionId', ''),
+		);
 	}//end withdrawPublication()
 
 	/**
@@ -278,9 +244,8 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse The proposal `{spans, source, llmAvailable, llmError?, status}`
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function proposeRedaction(string $id, string $documentRef): JSONResponse {
@@ -289,27 +254,16 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$text = (string)$this->request->getParam('text', '');
-
-		try {
-			$result = $this->anonymisationAssist->proposeSpans(
-				caseId: $id,
-				documentRef: $documentRef,
-				text: $text,
-				userId: $user->getUID(),
-			);
-			return new JSONResponse($result);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
-			$this->logger->warning(
-				'WOO redaction proposal failed: ' . $e->getMessage(),
-				['app' => 'dossiq','caseId' => $id, 'documentRef' => $documentRef],
-			);
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
+
+		return $this->redactions->propose(
+			document: ['caseId' => $id, 'documentRef' => $documentRef],
+			user: $user,
+			text: (string)$this->request->getParam('text', ''),
+		);
 	}//end proposeRedaction()
 
 	/**
@@ -323,9 +277,8 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @return JSONResponse The updated proposal record
 	 *
-	 * @throws OCSForbiddenException If user is not authenticated or not authorized
-	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function reviewRedactionProposal(string $id, string $documentRef): JSONResponse {
@@ -334,56 +287,29 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$this->requireCaseMutationAccess(caseId: $id, user: $user);
-
-		$decision = (string)$this->request->getParam('decision', '');
-		$editedSpans = $this->request->getParam('spans', null);
-		if (is_array($editedSpans) === false) {
-			$editedSpans = null;
+		$refusal = $this->changeGate->refusal(caseId: $id, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		try {
-			$result = $this->anonymisationAssist->reviewProposal(
-				caseId: $id,
-				documentRef: $documentRef,
-				decision: $decision,
-				reviewerId: $user->getUID(),
-				editedSpans: $editedSpans,
-			);
-			return new JSONResponse($result);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->redactions->review(
+			document: ['caseId' => $id, 'documentRef' => $documentRef],
+			user: $user,
+			review: ['decision' => (string)$this->request->getParam('decision', ''), 'spans' => $this->editedSpans()],
+		);
 	}//end reviewRedactionProposal()
 
 	/**
-	 * Require that the current user can mutate the given case.
+	 * The spans a reviewer edited, or null when the request carries no list of them.
 	 *
-	 * Delegates to CaseAccessGuard, which enforces a real per-case relationship
-	 * (admin or `case.assignee`) and fails closed.
-	 *
-	 * This previously gated on `groupExists('procest-gebruikers')`, a group that
-	 * exists nowhere in the codebase — so the `&&` short-circuited, nothing was
-	 * thrown, and every authenticated user was authorized on all five
-	 * `#[NoAdminRequired]` endpoints below (including statutory deadline
-	 * extension). Group existence is deliberately no longer part of the
-	 * decision: an absent group must never grant access.
-	 *
-	 * Satisfies OWASP A01:2021 per-object authorization (ADR-005 Rule 3); RBAC
-	 * is consumed from OpenRegister per ADR-022.
-	 *
-	 * @param string $caseId The case UUID to check
-	 * @param IUser $user The current user
-	 *
-	 * @return void
-	 *
-	 * @throws OCSForbiddenException If the user is not authorized
-	 *
-	 * @spec openspec/specs/authz-bypass-fixes/spec.md
+	 * @return array<int|string, mixed>|null
 	 */
-	private function requireCaseMutationAccess(string $caseId, IUser $user): void {
-		$this->caseAccessGuard->assertCaseMutationAccess(caseId: $caseId, user: $user);
-	}//end requireCaseMutationAccess()
+	private function editedSpans(): ?array {
+		$spans = $this->request->getParam('spans', null);
+		if (is_array($spans) === false) {
+			return null;
+		}
+
+		return $spans;
+	}//end editedSpans()
 }//end class

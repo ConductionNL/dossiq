@@ -1,0 +1,29 @@
+{
+    "zgwResource": "eigenschap",
+    "zgwApiVersion": "1",
+    "sourceRegister": "reg-1",
+    "sourceSchema": "",
+    "enabled": true,
+    "propertyMapping": {
+        "url": "{{ _baseUrl }}/{{ _uuid }}",
+        "uuid": "{{ _uuid }}",
+        "naam": "{{ name }}",
+        "definitie": "{{ definition }}",
+        "toelichting": "{{ description }}",
+        "zaaktype": "{{ _baseUrl | replace({\"catalogi/v1/eigenschappen\": \"catalogi/v1/zaaktypen\"}) }}/{{ caseType }}",
+        "specificatie": "{{ {formaat: propertyType ?: \"tekst\"} | json_encode }}"
+    },
+    "reverseMapping": {
+        "name": "{{ naam }}",
+        "definition": "{{ definitie }}",
+        "description": "{{ toelichting }}",
+        "caseType": "{{ zaaktype | zgw_extract_uuid }}"
+    },
+    "valueMapping": [],
+    "queryParameterMapping": {
+        "zaaktype": {
+            "field": "caseType",
+            "extractUuid": true
+        }
+    }
+}

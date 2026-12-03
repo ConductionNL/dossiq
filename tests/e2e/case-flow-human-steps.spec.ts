@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 /**
  * The case flow, end to end: a case that pauses for a person and moves when
@@ -20,18 +20,65 @@ import type { Page } from '@playwright/test'
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-flow-human-steps/specs/case-flow-human-steps/spec.md
+ * @spec openspec/specs/case-flow-human-steps/spec.md
  */
-import { expect, test } from '@playwright/test'
+import { expect, request, test } from '@playwright/test'
+import { STORAGE_STATE } from './helpers/auth.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	listObjects,
+	objectId,
+	RUN_PREFIX,
+	seedCase,
+} from './helpers/fixtures.ts'
+import {
+	createFlow,
+	OR_API,
+	publishFlow,
+	removeFlow,
+	runFlow,
+} from './helpers/flows.ts'
 
 /** The case type the flow ships against. */
 const CASE_TYPE = 'Omgevingsvergunning kleine bouwactiviteit'
 
-/** The seeded case that is COMPLETE, and should reach handling. */
-const COMPLETE_CASE = 'Dakkapel Kerkstraat 12'
+/**
+ * The case that is COMPLETE, and should reach handling.
+ *
+ * Planted by this spec, not found. The seed's demo cases ("Dakkapel
+ * Kerkstraat 12", "Schuur Molenweg 3") are written only on an instance that
+ * chose to install demo data, once per seed version (seed-cases-once), and
+ * ci-seed.sh skips demo data on purpose. The case type and its statuses are
+ * configuration and are seeded on every instance, so the cases are made here
+ * the way the seed makes them: same case type, same intake status.
+ */
+const COMPLETE_CASE = `${RUN_PREFIX} Dakkapel Kerkstraat 12`
 
-/** The seeded case that is INCOMPLETE, and should produce an applicant task. */
-const INCOMPLETE_CASE = 'Schuur Molenweg 3'
+/** The case that is INCOMPLETE (no description), and should produce an applicant task. */
+const INCOMPLETE_CASE = `${RUN_PREFIX} Schuur Molenweg 3`
+
+/** The statuses the flow moves a case through, by name (case_flow_seed_data.json). */
+const FLOW_STATUSES = ['Ontvangen', 'Wacht op aanvulling', 'In behandeling', 'Afgehandeld', 'Gestrand']
+
+/** The planted cases, by title. */
+const planted: Record<string, string> = {}
+
+/**
+ * The case's current step on the stages widget, the status a person reads.
+ *
+ * Not the page body: the stage bar names every status of the case type, so
+ * "Wacht op aanvulling" is on every case page whether or not a case is in it.
+ *
+ * @param page The page, on a case.
+ * @return The current step's list item.
+ */
+function currentStep(page: Page) {
+	return page
+		.getByRole('list', { name: /^(Case progress|Voortgang)/ })
+		.first()
+		.locator('[role="listitem"][aria-current="step"]')
+}
 
 /**
  * Read the flow the app ships, straight from the flow store.
@@ -58,6 +105,50 @@ async function shippedFlow(page: Page): Promise<Record<string, unknown> | null> 
 }
 
 test.describe('Case flow — human steps', () => {
+	test.beforeAll(async ({ baseURL }) => {
+		test.setTimeout(120_000)
+		const api = await request.newContext({ baseURL, storageState: STORAGE_STATE })
+		try {
+			const token = await getRequestToken(api)
+			const caseType = (await listObjects(api, 'caseType'))
+				.find((row: any) => String(row.title ?? '') === CASE_TYPE)
+			if (!caseType) {
+				return
+			}
+			// Born in Ontvangen, as the seed writes its demo cases: a case with
+			// no status has no current step for a person to read.
+			const received = (await listObjects(api, 'statusType', { caseType: objectId(caseType) }))
+				.find((row: any) => String(row.name ?? '') === 'Ontvangen')
+			const status = received ? objectId(received) : undefined
+			planted[COMPLETE_CASE] = objectId(await seedCase(api, token, {
+				title: COMPLETE_CASE,
+				caseType: objectId(caseType),
+				description: 'Aanvraag voor het plaatsen van een dakkapel. Compleet ingediend: bouwtekening, constructieberekening en situatieschets zijn bijgevoegd.',
+				intakeChannel: 'website',
+				status,
+			}))
+			planted[INCOMPLETE_CASE] = objectId(await seedCase(api, token, {
+				title: INCOMPLETE_CASE,
+				caseType: objectId(caseType),
+				description: '',
+				intakeChannel: 'website',
+				status,
+			}))
+		} finally {
+			await api.dispose()
+		}
+	})
+
+	test.afterAll(async ({ baseURL }) => {
+		test.setTimeout(120_000)
+		const api = await request.newContext({ baseURL, storageState: STORAGE_STATE })
+		try {
+			await cleanupRunObjects(api, await getRequestToken(api))
+		} finally {
+			await api.dispose()
+		}
+	})
+
 	test('the shipped flow imports, and imports INERT', async ({ page }) => {
 		const response = await page.request.get(
 			'/index.php/apps/openregister/api/flows?limit=200',
@@ -114,7 +205,9 @@ test.describe('Case flow — human steps', () => {
 		expect(
 			types.filter((t) => t === 'dossiq.askPerson').length,
 		).toBeGreaterThanOrEqual(2)
-		expect(types.filter((t) => t === 'dossiq.requestDecision').length).toBe(3)
+		// Decisions are decidiq's now (dossiq-decisions-to-decidiq): the flow
+		// asks decidiq for them.
+		expect(types.filter((t) => t === 'decidiq.request-decision').length).toBe(3)
 
 		// Status is moved by its own steps, so the applicant's view is driven by
 		// the flow rather than by a side effect of something else.
@@ -156,38 +249,55 @@ test.describe('Case flow — human steps', () => {
 	})
 
 	test('the case type ships every status the flow moves to', async ({ page }) => {
-		await page.goto('/index.php/apps/dossiq/case-types')
-
-		const body = page.locator('body')
-		await expect(body).not.toContainText('Internal Server Error')
-
-		// The case type must be there for any of the rest to mean anything.
-		await expect(
-			body,
+		// Over the API, by title in one page of every type: the case-types page
+		// lists one page of seventy-odd types, and `_search` on caseType answers 500 on MariaDB (OpenRegister:
+		// unknown column t.catalogus), so neither can say a type is missing.
+		const types = await page.request.get(
+			`${OR_API}/objects/dossiq/caseType?_limit=500`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		expect(types.ok()).toBeTruthy()
+		const caseType = ((await types.json())?.results ?? [])
+			.find((row: any) => String(row.title ?? '') === CASE_TYPE)
+		expect(
+			caseType,
 			`The seeded case type "${CASE_TYPE}" is missing, so every status the flow `
 				+ 'names would fail to resolve and the case would never move.',
-		).toContainText(CASE_TYPE, { timeout: 15000 })
+		).toBeTruthy()
+
+		// Every status the flow moves to is a statusType of THIS case type: the
+		// flow moves a case by naming a status, so a missing name is a step
+		// that refuses with status_not_found_on_case_type.
+		const statuses = await page.request.get(
+			`${OR_API}/objects/dossiq/statusType?caseType=${encodeURIComponent(objectId(caseType))}&_limit=50`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		expect(statuses.ok()).toBeTruthy()
+		const names = ((await statuses.json())?.results ?? []).map((row: any) => String(row.name ?? ''))
+		for (const name of FLOW_STATUSES) {
+			expect(names, `the case type must ship the status "${name}"`).toContain(name)
+		}
 	})
 
 	test('an incomplete case is asked for more, and says so to the applicant', async ({
 		page,
 	}) => {
-		await page.goto('/index.php/apps/dossiq/cases')
+		const id = planted[INCOMPLETE_CASE] ?? ''
+		expect(
+			id,
+			`The case "${INCOMPLETE_CASE}" could not be planted: the seeded case type `
+				+ `"${CASE_TYPE}" is missing, so this journey proves nothing.`,
+		).not.toBe('')
 
+		await page.goto(`/index.php/apps/dossiq/cases/${id}`)
 		const body = page.locator('body')
 		await expect(body).not.toContainText('Internal Server Error')
-		await expect(
-			body,
-			`The seeded case "${INCOMPLETE_CASE}" is missing — it is the one that exercises `
-				+ 'the applicant loop, so without it this journey proves nothing.',
-		).toContainText(INCOMPLETE_CASE, { timeout: 15000 })
-
-		await page.getByText(INCOMPLETE_CASE).first().click()
+		await expect(body).toContainText(INCOMPLETE_CASE, { timeout: 30000 })
 
 		// What the applicant reads. Either it is still at intake, or the flow
 		// has already asked them for more — both are correct depending on
 		// whether the run has been advanced, and neither is an internal detail.
-		await expect(page.locator('body')).toContainText(
+		await expect(currentStep(page)).toContainText(
 			/Ontvangen|Wacht op aanvulling/,
 			{ timeout: 15000 },
 		)
@@ -196,27 +306,37 @@ test.describe('Case flow — human steps', () => {
 	test('a deep link to a case survives a hard reload, under both URL forms', async ({
 		page,
 	}) => {
+		// 🔴 FOUR PAGE LOADS, AND THE DEFAULT BUDGET HOLDS ABOUT TWO. On CI a
+		// load on `php -S` costs 13 to 23 seconds; `test.slow()` triples the
+		// budget, which is the honest size of this journey.
+		test.slow()
+
+		const id = planted[INCOMPLETE_CASE] ?? ''
+		expect(id, `The case "${INCOMPLETE_CASE}" could not be planted.`).not.toBe('')
+
 		// The RELOAD of a deep link is the test. Sidebar navigation stays
 		// inside the loaded SPA and never re-derives the router base, so it
-		// worked even while every hard load of `/apps/dossiq/cases/<id>`
-		// answered 200 from the server and was rewritten client-side to
-		// `/apps/dossiq/` — the catch-all redirect, fired because the base
-		// came from generateUrl() while the page was served under the other
-		// URL form. Reach a case the supported way first, then hard-load the
-		// URL the browser ended up on.
-		await page.goto('/index.php/apps/dossiq/cases')
-		await expect(
-			page.locator('body'),
-			`The seeded case "${INCOMPLETE_CASE}" is missing.`,
-		).toContainText(INCOMPLETE_CASE, { timeout: 15000 })
-		await page.getByText(INCOMPLETE_CASE).first().click()
-		await expect(page).toHaveURL(/\/cases\/[^/?#]+$/, { timeout: 15000 })
+		// worked even while every hard load of `/apps/dossiq/cases/<id>` was
+		// rewritten client-side to `/apps/dossiq/` by the catch-all. Reach the
+		// case the supported way first (the list, narrowed to its title so the
+		// row is on the first page), then hard-load the URL the browser shows.
+		await page.goto(
+			`/index.php/apps/dossiq/cases?title=${encodeURIComponent(INCOMPLETE_CASE)}`,
+			{ timeout: 45000 },
+		)
+		// The ROW, not the text: the title also reads in the filter chip.
+		const row = page.locator('[data-testid="cn-object-row"]').filter({ hasText: INCOMPLETE_CASE }).first()
+		await expect(row).toBeVisible({ timeout: 30000 })
+		await row.click()
+		// The row link carries where it came from (`?_from=Cases&…`), so the
+		// query is allowed here; the deep link below is the path alone.
+		await expect(page).toHaveURL(/\/cases\/[^/?#]+(\?[^#]*)?$/, { timeout: 15000 })
 
 		const deepLink = new URL(page.url())
 
 		// Form 1: exactly the URL the browser shows. A hard load must land on
 		// the case, not the dashboard.
-		await page.goto(deepLink.pathname)
+		await page.goto(deepLink.pathname, { timeout: 45000 })
 		await expect(page.locator('body')).toContainText(INCOMPLETE_CASE, {
 			timeout: 15000,
 		})
@@ -231,7 +351,7 @@ test.describe('Case flow — human steps', () => {
 		const altPath = deepLink.pathname.includes('/index.php/')
 			? deepLink.pathname.replace('/index.php', '')
 			: deepLink.pathname.replace('/apps/dossiq', '/index.php/apps/dossiq')
-		await page.goto(altPath)
+		await page.goto(altPath, { timeout: 45000 })
 		await expect(page.locator('body')).toContainText(INCOMPLETE_CASE, {
 			timeout: 15000,
 		})
@@ -239,56 +359,107 @@ test.describe('Case flow — human steps', () => {
 	})
 
 	test('a complete case is not asked for anything', async ({ page }) => {
-		await page.goto('/index.php/apps/dossiq/cases')
+		const id = planted[COMPLETE_CASE] ?? ''
+		expect(id, `The case "${COMPLETE_CASE}" could not be planted.`).not.toBe('')
 
-		const body = page.locator('body')
-		await expect(
-			body,
-			`The seeded case "${COMPLETE_CASE}" is missing.`,
-		).toContainText(COMPLETE_CASE, { timeout: 15000 })
-
-		await page.getByText(COMPLETE_CASE).first().click()
+		await page.goto(`/index.php/apps/dossiq/cases/${id}`)
+		await expect(page.locator('body')).toContainText(COMPLETE_CASE, { timeout: 30000 })
 
 		// It must never land in the applicant-wait status: it was complete.
-		await expect(page.locator('body')).not.toContainText('Wacht op aanvulling')
+		await expect(currentStep(page)).toBeVisible({ timeout: 15000 })
+		await expect(currentStep(page)).not.toContainText('Wacht op aanvulling')
 	})
 
-	test('a run reports the objects it touched, grouped by node', async ({
-		page,
-	}) => {
-		// The traceability half. Asserted through the API because it is an API:
-		// the panel that renders it lives in nextcloud-vue and is covered there.
-		const runs = await page.request.get(
-			'/index.php/apps/openregister/api/flow-runs?limit=25',
-		)
-		expect(runs.ok(), 'The flow-runs surface must answer.').toBeTruthy()
+	test.describe('with a run seeded to read back', () => {
+		// THE RUN IS SEEDED, NOT FOUND. This test used to read the newest run
+		// on the instance and skip when there was none, and CI never holds
+		// one: the shipped flow arrives DISABLED by spec (2.2). So it skipped
+		// on every CI run. It also read that run in two requests, list then
+		// objects, so another worker's teardown could delete the run in
+		// between. Now it runs a flow of its own and reads that run by uuid,
+		// the same way case-detail-flow-runs.spec.ts seeds its runs.
+		let api: APIRequestContext
+		let token = ''
 
-		const body = await runs.json()
-		const results = (body?.results ?? []) as Array<Record<string, unknown>>
+		/** What beforeAll seeds, and afterAll removes. */
+		const seeded = { flowId: '', run: '' }
 
-		test.skip(
-			results.length === 0,
-			'no runs on this instance yet — nothing to attribute',
-		)
+		test.beforeAll(async ({ baseURL }) => {
+			// A flow, a publish and a synchronous run: more than the default
+			// hook budget on a loaded runner.
+			test.setTimeout(120_000)
+			api = await request.newContext({ baseURL, storageState: STORAGE_STATE })
+			token = await getRequestToken(api)
 
-		const uuid = String(results[0].uuid ?? '')
-		expect(uuid).not.toBe('')
+			// No case: the objects read needs a run, and a run needs no
+			// subject. Leaving it subjectless also keeps it out of every
+			// case-scoped run read another spec makes.
+			seeded.flowId = await createFlow(
+				api,
+				token,
+				`${RUN_PREFIX} Flow run objects`,
+				'Throwaway flow seeded by case-flow-human-steps.spec.ts.',
+			)
+			await publishFlow(api, token, seeded.flowId)
 
-		const touched = await page.request.get(
-			`/index.php/apps/openregister/api/flow-runs/${uuid}/objects`,
-		)
+			const run = await runFlow(api, token, seeded.flowId)
+			seeded.run = String(run.uuid ?? '')
+			expect(
+				seeded.run,
+				'The run endpoint must answer with the run it made.',
+			).not.toBe('')
+		})
 
-		expect(
-			touched.ok(),
-			'GET /api/flow-runs/{uuid}/objects must answer for a run the caller can read.',
-		).toBeTruthy()
+		test.afterAll(async () => {
+			if (!api) return
+			test.setTimeout(120_000)
+			let leaks: string[] = []
 
-		const payload = await touched.json()
-		expect(payload).toHaveProperty('run', uuid)
-		// An empty list is the honest answer for a run that wrote nothing; what
-		// must never happen is the key being absent.
-		expect(payload).toHaveProperty('nodes')
-		expect(Array.isArray(payload.nodes)).toBeTruthy()
+			try {
+				if (seeded.flowId !== '') {
+					leaks = await removeFlow(api, token, seeded.flowId, [seeded.run])
+				}
+			} finally {
+				await api.dispose()
+			}
+
+			if (leaks.length > 0) {
+				throw new Error(
+					'e2e teardown left seeded rows behind, so the next run on this '
+						+ `instance starts dirty: ${leaks.join(', ')}`,
+				)
+			}
+		})
+
+		test('a run reports the objects it touched, grouped by node', async ({
+			page,
+		}) => {
+			// The traceability half. Asserted through the API because it is an
+			// API: the panel that renders it lives in nextcloud-vue and is
+			// covered there.
+			const touched = await page.request.get(
+				`${OR_API}/flow-runs/${seeded.run}/objects`,
+			)
+
+			expect(
+				touched.ok(),
+				'GET /api/flow-runs/{uuid}/objects must answer for a run the caller can read.',
+			).toBeTruthy()
+
+			const payload = await touched.json()
+			expect(payload).toHaveProperty('run', seeded.run)
+			expect(payload).toHaveProperty('flowId', seeded.flowId)
+			// What must never happen is the key being absent.
+			expect(payload).toHaveProperty('nodes')
+			expect(Array.isArray(payload.nodes)).toBeTruthy()
+			// A manual start into an end writes nothing, so the honest answer
+			// is an empty list. That is also the scoping proof: a read that
+			// ignored the run would hand back what other runs wrote.
+			expect(
+				payload.nodes,
+				"A run that wrote nothing must report no objects, and none of another run's.",
+			).toEqual([])
+		})
 	})
 
 	test('the objects endpoint does not answer for a run that does not exist', async ({

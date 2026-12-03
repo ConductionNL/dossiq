@@ -1,0 +1,121 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The La Frankendesk example set's overlay: the navigation of board
+ * frankendesk/Sidebar and the case list of board frankendesk/DqCases, as
+ * configuration over the simple structure profile.
+ *
+ * @spec openspec/changes/frankendesk-my-cases-list/specs/example-set-case-list/spec.md
+ */
+
+import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
+import fs from 'fs'
+import path from 'path'
+import { describe, expect, it } from 'vitest'
+import {
+	buildProfiledManifest,
+	OVERLAY_SETTING,
+	withProfileOverlay,
+} from '../../src/utils/structureProfile.js'
+
+const ROOT = path.resolve(__dirname, '../..')
+const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+	.filter((name) => name.endsWith('.json'))
+	.sort()
+	.map((name) => readJson('src', 'manifest.d', name))
+const simpleFile = readJson('src', 'menu-layout.simple.json')
+const build = (file) => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, file)
+const en = readJson('l10n', 'en.json').translations
+const nl = readJson('l10n', 'nl.json').translations
+
+const set = readJson('lib', 'Settings', 'example-sets', 'frankendesk.json')
+const entry = (set.appConfig || []).find((item) => item.key === OVERLAY_SETTING)
+const overlay = () => JSON.parse(entry.value)
+function view () {
+  return build(withProfileOverlay(simpleFile, overlay())).pages
+	.find((page) => page.id === 'Cases').config.defaultSavedViews
+	.find((item) => item.slug === 'my-caseload')
+}
+
+describe('the frankendesk example set\'s overlay', () => {
+	it('is a JSON object of keys the PHP half keeps', () => {
+		expect(typeof entry?.value).toBe('string')
+		expect(Object.keys(overlay()).every((key) => ['menu', 'removals', 'settingsSection', 'integrationsSection', 'pages', 'relocations', 'nav'].includes(key))).toBe(true)
+	})
+
+	it('opens My cases on the reader\'s own cases in the case list, and drops Objects', () => {
+		const manifest = build(withProfileOverlay(simpleFile, overlay()))
+		const mine = manifest.menu.find((item) => item.id === 'WorkGroup')
+		expect(mine.label).toBe('My cases')
+		expect(mine.route).toBe('Cases')
+		expect(mine.query).toEqual({ savedView: 'default:my-caseload' })
+		expect(manifest.menu.find((item) => item.id === 'CaseObjectsMenu')).toBeUndefined()
+	})
+
+	it('draws the columns and tabs of board DqCases', () => {
+		const myCases = view()
+		expect(myCases.filters).toEqual({})
+		expect(myCases.overrides.title).toBe('My cases')
+		expect(myCases.overrides.columns.map((col) => col.label)).toEqual([
+			'Case', 'Organisation', 'Step', 'Status', 'Deadline', 'Case handler',
+		])
+		const ids = myCases.overrides.columns.map((col) => col.id || col.key)
+		expect(new Set(ids).size).toBe(ids.length)
+		expect(myCases.overrides.quickFilters.map((tab) => tab.label)).toEqual([
+			'Open (state)', 'Waiting on the organisation', 'Completed', 'All',
+		])
+		expect(myCases.overrides.quickFilters.every((tab) => tab.showCount === true)).toBe(true)
+	})
+
+	it('switches between the reader\'s, the team\'s and all cases beside the tabs', () => {
+		const { segmentFilters, segmentFiltersLabel } = view().overrides
+		expect(segmentFilters.map((entry) => entry.label)).toEqual(['My cases', 'Team workplaces', 'All'])
+		expect(segmentFilters[0]).toEqual({ label: 'My cases', filter: { assignee: '@me' }, default: true })
+		expect(segmentFilters[1].filter).toEqual({ assignedGroup: '@myTeam' })
+		expect(segmentFilters[2].filter).toEqual({})
+		expect(segmentFiltersLabel).toBe('Whose cases')
+	})
+
+	it('draws the state tabs as underlined tabs on a row of their own above the switch', () => {
+		expect(view().overrides.quickFilterStyle).toBe('tabs')
+		expect(view().overrides.quickFilterPlacement).toBe('row')
+	})
+
+	it('draws the case type select after the segment switch, over the case types by title', () => {
+		expect(view().overrides.filterSelects).toEqual([
+			{ field: 'caseType', label: 'Case type', source: { register: 'dossiq', schema: 'caseType', labelField: 'title' } },
+		])
+	})
+
+	it('counts in the line under the title only the tokens it fills', () => {
+		const { countText, countValues } = view().overrides
+		const tokens = [...countText.matchAll(/\{([a-zA-Z]+)\}/g)].map((match) => match[1])
+		expect(tokens.sort()).toEqual(Object.keys(countValues).sort())
+		for (const value of Object.values(countValues)) {
+			expect(value.filter.assignee).toBe('@me')
+		}
+	})
+
+	it('writes only English source strings Dossiq translates into Dutch', () => {
+		const myCases = view()
+		const strings = [
+			myCases.name, myCases.description, myCases.overrides.title, myCases.overrides.headerMeta,
+			myCases.overrides.segmentFiltersLabel, ...myCases.overrides.segmentFilters.map((entry) => entry.label),
+			...myCases.overrides.filterSelects.map((entry) => entry.label),
+			myCases.overrides.countText, myCases.overrides.searchPlaceholder,
+			...myCases.overrides.columns.map((col) => col.label),
+			...myCases.overrides.quickFilters.map((tab) => tab.label),
+			...overlay().menu.filter((item) => item.label).map((item) => item.label),
+		]
+		for (const text of strings) {
+			expect(en[text], text).toBeTruthy()
+			expect(nl[text], text).toBeTruthy()
+			if (text !== 'Status') {
+				expect(nl[text], text).not.toBe(text)
+			}
+		}
+	})
+})

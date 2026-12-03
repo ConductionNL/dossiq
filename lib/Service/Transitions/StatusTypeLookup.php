@@ -29,50 +29,164 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
+use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
+use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\LanguageMapText;
+use OCA\Dossiq\Service\Support\TranslatedText;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Override;
 use Throwable;
 
 /**
  * Resolves a statusType by id or by name within a case type.
  *
- * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
-class StatusTypeLookup {
+class StatusTypeLookup implements StatusTypeLookupInterface {
+	/**
+	 * The settings key naming the statusType schema.
+	 */
+	private const SCHEMA_KEY = 'status_type_schema';
+
+	/**
+	 * A read that resolves the translatable fields.
+	 */
+	private const VIEW_RENDERED = 'rendered';
+
+	/**
+	 * A read that keeps the translatable fields keyed by language.
+	 */
+	private const VIEW_STORED = 'stored';
+
+	/**
+	 * The status types read in this request, by view and id.
+	 *
+	 * Dropped on any object change ({@see \OCA\Dossiq\Listener\RequestReadsForgetListener}).
+	 *
+	 * @var array<string, array>
+	 */
+	private array $kept = [];
+
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Resolves the object service and configured schemas.
+	 * @param SettingsService  $settingsService   Resolves the object service and configured schemas.
+	 * @param CaseTypeResolver $caseTypeResolver  The effective blueprint, so a child type's
+	 *                                            inherited statuses are found too.
+	 * @param LanguageMapText $text A translatable title or name as one string.
+	 * @param TranslatedText  $reader A translatable name in the reader's language.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
+		private readonly CaseTypeResolver $caseTypeResolver,
+		private readonly LanguageMapText $text = new LanguageMapText(),
+		private readonly TranslatedText $reader = new TranslatedText(),
 	) {
 	}//end __construct()
 
 	/**
-	 * A statusType's human-readable name.
+	 * A statusType's human-readable name, in the reader's language.
 	 *
 	 * @param string $statusTypeId StatusType UUID.
 	 *
 	 * @return string The name, or the empty string when unresolvable.
 	 *
-	 * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function nameFor(string $statusTypeId): string {
-		if ($statusTypeId === '') {
-			return '';
+		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
+
+		return $this->reader->forReader(value: ($statusType['name'] ?? ($statusType['title'] ?? null)));
+	}//end nameFor()
+
+	/**
+	 * Whether a text is a statusType's name in any of its languages.
+	 *
+	 * A move's own label is often the name of the status it leads to, written
+	 * once in the source language; this tells such a label from one an
+	 * administrator wrote, whatever language the name is read in.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 * @param string $text         The text.
+	 *
+	 * @return bool True when the text is one of the status's names.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function isNameOf(string $statusTypeId, string $text): bool {
+		$wanted = trim($text);
+		if ($wanted === '') {
+			return false;
 		}
 
-		$statusType = $this->read(schemaKey: 'status_type_schema', id: $statusTypeId);
+		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
+		$name = ($statusType['name'] ?? ($statusType['title'] ?? null));
+		if (is_array($name) === false) {
+			$name = [$name];
+		}
 
-		return (string)($statusType['name'] ?? ($statusType['title'] ?? ''));
-	}//end nameFor()
+		foreach ($name as $value) {
+			if (is_string($value) === true && trim($value) === $wanted) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isNameOf()
+
+	/**
+	 * The words a status is announced in, or '' when it is not announced.
+	 *
+	 * NOT THE SAME QUESTION AS {@see StatusPublicLabels::publicLabelOf()}, and
+	 * the difference is the whole point. That one answers "what does the
+	 * applicant read for this status" and falls back to the administered name,
+	 * which is right for a page that has already decided to show the status.
+	 * This one answers "is this status announced at all", and a fallback would
+	 * make every status announced the moment a case type forgot to fill a
+	 * public label in. The empty string here is a decision, not a gap.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return string The public label, or '' when the status is not announced.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function announcedLabelOf(string $statusTypeId): string {
+		$statusType = $this->rowFor(statusTypeId: $statusTypeId);
+
+		return $this->text->textOf(value: ($statusType['publicLabel'] ?? ''));
+	}//end announcedLabelOf()
+
+	/**
+	 * The whole statusType row, for the callers that need more than its name.
+	 *
+	 * The checklist a status brings with it is read here rather than through a
+	 * second reader, for the reason this class exists at all: one place asks
+	 * the store what a status is, so a status that resolves for one caller
+	 * cannot silently answer nothing for another.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, mixed> The row, or an empty array when unresolvable.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	public function rowFor(string $statusTypeId): array {
+		if ($statusTypeId === '') {
+			return [];
+		}
+
+		return $this->read(id: $statusTypeId, view: self::VIEW_RENDERED);
+	}//end rowFor()
 
 	/**
 	 * A case type's statusType id, by name.
@@ -90,7 +204,7 @@ class StatusTypeLookup {
 	 *
 	 * @return string The statusType UUID, or '' when there is no such status.
 	 *
-	 * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function idForName(string $caseTypeId, string $statusName): string {
 		$wanted = strtolower(trim($statusName));
@@ -113,7 +227,7 @@ class StatusTypeLookup {
 	 * WHY A ROLE AND NOT A NAME. A shipped flow cannot carry a statusType uuid,
 	 * so it named the status instead — and a name is not an identifier either:
 	 *
-	 * - `statusType.name` is declared `x-translatable`, so the same status is
+	 * - `statusType.name` is declared `translatable`, so the same status is
 	 *   "In behandeling" on one instance and "In progress" on another. A flow
 	 *   matching a literal is broken by translation alone.
 	 * - Every case type spells its working phase differently and all of them are
@@ -131,7 +245,7 @@ class StatusTypeLookup {
 	 *
 	 * @return string The statusType UUID, or '' when this case type models no such role.
 	 *
-	 * @spec openspec/changes/case-flow-status-roles/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function idForRole(string $caseTypeId, string $role): string {
 		$wanted = strtolower(trim($role));
@@ -179,7 +293,7 @@ class StatusTypeLookup {
 	 *
 	 * @return array<string, string> The statuses, keyed by id.
 	 *
-	 * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function statusesOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
@@ -189,7 +303,7 @@ class StatusTypeLookup {
 		$resolved = [];
 		foreach ($this->statusRowsFor(caseTypeId: $caseTypeId) as $row) {
 			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
-			$name = (string)($row['name'] ?? ($row['title'] ?? ''));
+			$name = $this->text->textOf(value: ($row['name'] ?? ($row['title'] ?? null)));
 
 			if ($id === '' || $name === '') {
 				continue;
@@ -202,105 +316,112 @@ class StatusTypeLookup {
 	}//end statusesOf()
 
 	/**
-	 * The raw statusType rows belonging to one case type.
+	 * The statusType rows a case of this type can be in.
 	 *
-	 * Filtered SERVER-side on the back-reference. Fetching every status type and
-	 * filtering here would drop rows the first page did not contain, and would
-	 * match a same-named status belonging to another case type.
+	 * 🔴 THROUGH THE RESOLVER, NOT STRAIGHT AT THE STORE. This asked the store
+	 * for `statusType where caseType = X`, which is the CHILD's own rows. A
+	 * case type that derives from a parent and declares no statuses of its own
+	 * therefore had none: `idForName()` returned '' for every name, and
+	 * `SetStatusHandler` refused every move on a case of that type. Not an
+	 * error anywhere — an empty list is a valid answer to the question that
+	 * was asked, it was simply the wrong question. The resolver still filters
+	 * server-side per ancestor, so the reason the old code gave for going to
+	 * the store directly (never fetch-then-filter in PHP) still holds.
 	 *
 	 * @param string $caseTypeId CaseType UUID.
 	 *
-	 * @return array<int, array<string, mixed>> The rows.
+	 * @return array<int, array<string, mixed>> The rows, inherited ones included.
 	 *
-	 * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function statusRowsFor(string $caseTypeId): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return [];
-		}
-
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$statusTypeSchema = $this->settingsService->getConfigValue(key: 'status_type_schema');
-		if ($register === '' || $statusTypeSchema === '') {
-			return [];
-		}
-
-		try {
-			$found = $objectService->searchObjects(
-				[
-					'@self' => ['register' => $register, 'schema' => $statusTypeSchema],
-					'caseType' => $caseTypeId,
-					'_limit' => 200,
-				]
-			);
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		return $this->asRows(value: $found);
+		return $this->caseTypeResolver->statusTypesFor(caseTypeId: $caseTypeId);
 	}//end statusRowsFor()
 
 	/**
-	 * Normalise whatever the object store returned into plain rows.
+	 * The statusType ROWS a case of this type can be in, inherited ones included.
 	 *
-	 * The store answers with either a bare list or a paged envelope, and each
-	 * row as an array or an entity. Reading only one of those shapes is how a
-	 * lookup silently finds nothing on an instance that answers the other way.
+	 * `statusesOf()` answers id to name, which is what a status picker needs
+	 * and not what an act needs: finishing a case has to know which statuses
+	 * are terminal, and closing it early has to know which phases it never
+	 * reached, and both of those live on the row rather than in its name.
 	 *
-	 * @param mixed $value The search result.
+	 * The same resolver, deliberately. A second read of the same relation
+	 * would be a second answer about which statuses a derived case type has,
+	 * and that question has already been got wrong twice in this class.
 	 *
-	 * @return array<int, array<string, mixed>> The rows.
+	 * @param string $caseTypeId CaseType UUID.
 	 *
-	 * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+	 * @return array<int, array<string, mixed>> The rows, empty when unresolvable.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
 	 */
-	private function asRows(mixed $value): array {
-		if (is_array($value) === true && isset($value['results']) === true) {
-			$value = $value['results'];
-		}
-
-		if (is_array($value) === false) {
+	public function rowsOf(string $caseTypeId): array {
+		if (trim($caseTypeId) === '') {
 			return [];
 		}
 
-		$out = [];
-		foreach ($value as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
-			}
+		return $this->statusRowsFor(caseTypeId: $caseTypeId);
+	}//end rowsOf()
 
-			if (is_array($row) === true) {
-				$out[] = $row;
-			}
-		}
-
-		return $out;
-	}//end asRows()
 
 	/**
-	 * Read one object from a configured schema.
+	 * A statusType as stored, its translatable fields still keyed by language.
 	 *
-	 * @param string $schemaKey The settings key naming the schema.
-	 * @param string $id        The object's id.
+	 * A rendered read resolves those fields in the language of OpenRegister's
+	 * own request handling, which a dossiq request does not set, so the name
+	 * would read in the register's default language whatever the reader's.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, mixed> The stored row, or an empty array when unresolvable.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 */
+	private function storedRowFor(string $statusTypeId): array {
+		if ($statusTypeId === '') {
+			return [];
+		}
+
+		return $this->read(id: $statusTypeId, view: self::VIEW_STORED);
+	}//end storedRowFor()
+
+	/**
+	 * Read one statusType in the view asked for.
+	 *
+	 * The view is a name, not a boolean flag: a rendered read resolves the
+	 * translatable fields, a stored read keeps them keyed by language, and each
+	 * view is kept apart for the rest of the request.
+	 *
+	 * @param string $id   The statusType's id.
+	 * @param string $view self::VIEW_RENDERED or self::VIEW_STORED.
 	 *
 	 * @return array<string, mixed> The object, or an empty array when unreadable.
 	 *
-	 * @spec openspec/changes/case-flow-human-steps/specs/status-transition-engine/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
-	private function read(string $schemaKey, string $id): array {
+	private function read(string $id, string $view): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return [];
 		}
 
 		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: $schemaKey);
+		$schema = $this->settingsService->getConfigValue(key: self::SCHEMA_KEY);
 		if ($register === '' || $schema === '') {
 			return [];
 		}
 
+		$render = ($view === self::VIEW_RENDERED);
+		$key = $view.'|'.$id;
+		if (array_key_exists($key, $this->kept) === true) {
+			return $this->kept[$key];
+		}
+
 		try {
-			$found = $objectService->find($id, register: $register, schema: $schema);
+			$found = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render));
 		} catch (Throwable $e) {
 			return [];
 		}
@@ -313,6 +434,19 @@ class StatusTypeLookup {
 			return [];
 		}
 
+		$this->kept[$key] = $found;
 		return $found;
 	}//end read()
+
+	/**
+	 * Forget the status types read earlier in this request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function forget(): void {
+		$this->kept = [];
+	}//end forget()
 }//end class

@@ -1,0 +1,25 @@
+{
+  "_note": "The sent acknowledgement is a document of the case (complaints-are-a-case-type REQ-CMP-CT-12, board DqComplaints Termijn: 'Ontvangstbevestiging: Binnen 3 dagen, verstuurd 14 okt per e-mail; de brief staat in Documenten'). When the acknowledgement goes out, AcknowledgementLetterFiling files the rendered letter on the case as text and the duty names the document, so the row can say the letter is in Documents. Plain text until Filinq renders letters as PDF (Ruben, 3 Dec 2026, option a).",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.74.0",
+        "properties": {
+          "acknowledgementDuty": {
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "title": "Filed letter",
+                "description": "The document the sent acknowledgement was filed as on this case. Empty when it went out without being filed."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -85,10 +85,10 @@
         "BezwaarCommitteesMenu"
       ],
       "services": [
-        "OCA\\Dossiq\\Service\\Bezwaar\\AdvisoryCommitteeService"
+        "OCA\\Dossiq\\Service\\Objection\\AdvisoryCommitteeService"
       ],
       "listeners": [
-        "OCA\\Dossiq\\Listener\\BezwaarAdviceRequestedListener"
+        "OCA\\Dossiq\\Listener\\ObjectionAdviceRequestedListener"
       ],
       "controllers": [],
       "endpoints": [],
@@ -113,12 +113,12 @@
       "schemas": ["hearingSession"],
       "manifestPages": ["BezwaarHearings", "BezwaarHearingDetail"],
       "menuEntries": ["BezwaarHearings"],
-      "services": ["OCA\\Dossiq\\Service\\Bezwaar\\HearingService"],
-      "listeners": ["OCA\\Dossiq\\Listener\\BezwaarHearingScheduledListener"],
+      "services": ["OCA\\Dossiq\\Service\\Objection\\HearingService"],
+      "listeners": ["OCA\\Dossiq\\Listener\\ObjectionHearingScheduledListener"],
       "controllers": [],
       "endpoints": [],
       "configKeys": ["hearing_session_schema", "bezwaar_schema", "register"],
-      "notes": "Manifest-first: hearingSession CRUD via OpenRegister auto-forms; BezwaarHearings index + BezwaarHearingDetail with sidebar tabs Overview/Invitations/Attendees/Minutes/Audit. Updated hearingSession schema (v1.1.0) per REQ-BH-1: added inspectionAvailableFrom/inspectionDeadline/attendance/audioRecording/recordingConsent/followUpQuestions/attendanceFrozenAt/auditTrail; required list now matches spec; status enum extended with dossier_beschikbaar; members and invitees converted from JSON-string to native arrays. HearingService owns schedule()/waive()/recordAttendance() (1h grace then correctionReason mandatory)/addMinutes() with audio consent gate. Listener BezwaarHearingScheduledListener seeds a default hearing when bezwaar.status='Hoorzitting gepland' and no hearing exists. Audit tags catalogued via class constants (awb-art-7:2|7:3|7:4|7:6|7:7|7:13, avg-art-6). NO bespoke CRUD controller."
+      "notes": "Manifest-first: hearingSession CRUD via OpenRegister auto-forms; BezwaarHearings index + BezwaarHearingDetail with sidebar tabs Overview/Invitations/Attendees/Minutes/Audit. Updated hearingSession schema (v1.1.0) per REQ-BH-1: added inspectionAvailableFrom/inspectionDeadline/attendance/audioRecording/recordingConsent/followUpQuestions/attendanceFrozenAt/auditTrail; required list now matches spec; status enum extended with dossier_beschikbaar; members and invitees converted from JSON-string to native arrays. HearingService owns schedule()/waive()/recordAttendance() (1h grace then correctionReason mandatory)/addMinutes() with audio consent gate. Listener ObjectionHearingScheduledListener seeds a default hearing when bezwaar.status='Hoorzitting gepland' and no hearing exists. Audit tags catalogued via class constants (awb-art-7:2|7:3|7:4|7:6|7:7|7:13, avg-art-6). NO bespoke CRUD controller."
     }
   ]
 }

@@ -92,14 +92,16 @@ class LocalStatusMachineryTest extends TestCase {
 	 */
 	private const ALLOWED_TABLES = [
 		'lib/Service/StateMachineService.php' => 'the AWB beschikking legal machine with content immutability and immutable stateMachineLog records; termijnbewaking-op-engine-timers 2.2 keeps it explicitly and moves only the cron trigger.',
-		'lib/Service/Zaakdossier/InformatieobjectStatusLifecycle.php' => 'the ZGW/DRC-mandated document status canon; also declared on the document schema lifecycle. This file is the single definition.',
-		'lib/Service/ZaakdossierService.php' => 're-exports of the InformatieobjectStatusLifecycle canon for existing callers; declares no machine of its own.',
+		'lib/Service/CaseDocuments/InformatieobjectStatusLifecycle.php' => 'the ZGW/DRC-mandated document status canon; also declared on the document schema lifecycle. This file is the single definition.',
+		'lib/Service/CaseDocumentsService.php' => 're-exports of the InformatieobjectStatusLifecycle canon for existing callers; declares no machine of its own.',
 		'lib/Service/ComplaintService.php' => 'agrees edge for edge with the complaint schema x-openregister-lifecycle (asserted below); thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',
-		'lib/Service/ConsultationService.php' => 'agrees with the consultation schema x-openregister-lifecycle; thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',
+		'lib/Service/Consultation/ConsultationStatusRules.php' => 'moved out of ConsultationService (method-decomposition slice 8y); agrees with the consultation schema x-openregister-lifecycle; thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',
 		'lib/Service/AdviceService.php' => 'membership check beside AdviceAuthorizationGuard (domain authz); the declared adviesAanvraag lifecycle agrees; thinning follows termijnbewaking-op-engine-timers 2.5 (the expiry timer) per case-status-onto-engine-lifecycle tasks 5.3.',
-		'lib/Service/Subsidie/SubsidieService.php' => 'subsidy process domain machine without a declared schema lifecycle yet; declaring one and thinning is staged in case-status-onto-engine-lifecycle tasks 5.2.',
-		'lib/Service/Bezwaar/AdvisoryCommitteeService.php' => 'committee machinery owned end to end by the migrate-committees-to-decidiq change; it leaves dossiq entirely rather than moving onto the engine here.',
-		'lib/Service/TenantSaasService.php' => 'tenant lifecycle, not case machinery; owned by the tenancy-onto-openregister-organisation change.',
+		'lib/Service/Grant/GrantService.php' => 'subsidy process domain machine without a declared schema lifecycle yet;'
+			.' declaring one and thinning is staged in case-status-onto-engine-lifecycle tasks 5.2.',
+		'lib/Service/DecisionDocument/DecisionDocumentLifecycle.php' => 'the one generic decision-document lifecycle (C03, ADR-118): draft, approved, signed, sent, archived, fixed for every kind and returned as the fields to write. It is the single definition the R5 follow-up PRs move BeschikkingService and the other decision services onto, so it is the machine they stop declaring themselves; declaring it on a schema lifecycle follows once those callers use it.',
+		'lib/Service/Objection/AdvisoryCommitteeService.php' => 'committee machinery owned end to end by the migrate-committees-to-decidiq change;'
+			.' it leaves dossiq entirely rather than moving onto the engine here.',
 	];
 
 	/**

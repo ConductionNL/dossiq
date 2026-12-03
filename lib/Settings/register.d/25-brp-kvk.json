@@ -12,18 +12,27 @@
             "brpPerson": {
                 "slug": "brpPerson",
                 "icon": "AccountOutline",
-                "version": "1.0.0",
+                "version": "1.8.2",
                 "x-schema-org": "schema:Person",
                 "x-zgw-equivalent": "Rol betrokkene natuurlijk_persoon",
+                "x-openregister-registry": { "registry": "brp", "identity": "citizenServiceNumber", "owned": ["name", "birth", "residence", "indicatieGeheim"] },
                 "title": "BRP person (test register set)",
-                "description": "Simplified BRP person register set following Haal Centraal BRP Personen bevragen field naming. NOT a registry connection: seeded exclusively with official fictitious personas from the BRP personen-mock test-data.json (ghcr.io/brp-api/personen-mock), which double as the BRP contract-lane fixtures. Live BRP adapters are owned by external-integrations-test-environments.",
+                "description": "Simplified BRP person register set following Haal Centraal BRP Personen bevragen field naming. NOT a registry connection: seeded exclusively with official fictitious personas from the BRP personen-mock test-data.json (ghcr.io/brp-api/personen-mock), which double as the BRP contract-lane fixtures. Live BRP adapters are owned by external-integrations-test-environments. The seeded rows keep the slug brp-<BSN> on purpose: every BSN in this set is an official fictitious test number from the personen-mock, not a real person, and OpenRegister freezes a slug once set, so renaming would only duplicate the rows on existing installs. Production BRP rows never get a BSN slug.",
                 "type": "object",
                 "required": [
-                    "citizenServiceNumber",
                     "name"
                 ],
                 "properties": {
                     "citizenServiceNumber": {
+                        "authorization": {
+                            "read": [
+                                {
+                                    "group": "dossiq-sensitive"
+                                }
+                            ],
+                            "audit": true,
+                            "reveal": "explicit"
+                        },
                         "type": "string",
                         "pattern": "^[0-9]{9}$",
                         "format": "bsn",
@@ -37,47 +46,47 @@
                         "properties": {
                             "givenNames": {
                                 "type": "string",
-                                "title": "Voornamen",
+                                "title": "First names",
                                 "description": "Given names of the person."
                             },
                             "namePrefix": {
                                 "type": "string",
-                                "title": "Voorvoegsel",
+                                "title": "Name prefix",
                                 "description": "Surname prefix (tussenvoegsel), e.g. 'de' or 'van'."
                             },
                             "surname": {
                                 "type": "string",
-                                "title": "Geslachtsnaam",
+                                "title": "Last name",
                                 "description": "Family name of the person."
                             }
                         }
                     },
                     "birth": {
                         "type": "object",
-                        "title": "Geboorte",
+                        "title": "Birth",
                         "description": "Birth block per Haal Centraal naming.",
                         "properties": {
                             "date": {
                                 "type": "string",
                                 "format": "date",
-                                "title": "Geboortedatum",
+                                "title": "Date of birth",
                                 "description": "Date of birth (ISO 8601)."
                             }
                         }
                     },
                     "residence": {
                         "type": "object",
-                        "title": "Verblijfplaats",
+                        "title": "Residence",
                         "description": "Residence block per Haal Centraal naming (straat, huisnummer, postcode, woonplaats).",
                         "properties": {
                             "street": {
                                 "type": "string",
-                                "title": "Straat",
+                                "title": "Street",
                                 "description": "Street name of the residence."
                             },
                             "houseNumber": {
                                 "type": "integer",
-                                "title": "Huisnummer",
+                                "title": "House number",
                                 "description": "House number of the residence."
                             },
                             "postcode": {
@@ -87,10 +96,21 @@
                             },
                             "city": {
                                 "type": "string",
-                                "title": "Woonplaats",
+                                "title": "City",
                                 "description": "City/town of the residence."
                             }
                         }
+                    },
+                    "indicatieGeheim": {
+                        "type": "boolean",
+                        "default": false,
+                        "title": "Geheimhouding persoonsgegevens",
+                        "description": "The person asked for their data to be protected, mapped from Haal Centraal geheimhoudingPersoonsgegevens (any value other than 0 is true). Surfaces on the case as a Protected marker and masks the BSN until a handler reveals it. Optional and additive: a row without it is an unprotected person."
+                    },
+                    "accountOwner": {
+                        "type": "string",
+                        "title": "Account owner",
+                        "description": "The Nextcloud user id of the colleague who manages this contact."
                     },
                     "displayName": {
                         "type": "string",
@@ -101,19 +121,69 @@
                         "type": "string",
                         "title": "Description",
                         "description": "Provenance marker: identifies the row as official fictitious test data and names its fixture source."
+                    },
+                    "masterEntityRef": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "title": "Master entity ref",
+                        "facetable": true,
+                        "description": "The master entity this party is, shared by the records in other apps that describe the same party (pipelinq's client carries the same value). dossiq reads the party's open pipelinq tickets by it."
+                    },
+                    "contactAddresses": {
+                        "type": "array",
+                        "title": "Contact addresses",
+                        "description": "How to reach this person, as they gave it: each with a kind (correspondence, case, location), a type (email, phone, postal) and the value. Not BRP data. A contact person of an organisation is mailed at their own correspondence address, never at the organisation's mailbox. OpenRegister's party model reads it as the party's addresses.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": { "title": "Kind", "description": "What the address is for: correspondence, case or location.", "type": "string" },
+                                "type": { "title": "Type", "description": "How the address reaches the person: email, phone or postal.", "type": "string" },
+                                "value": { "title": "Address", "description": "The email address, phone number or postal address itself.", "type": "string" }
+                            }
+                        },
+                        "default": []
+                    },
+                    "indicators": {
+                        "type": "array",
+                        "title": "Indicators",
+                        "description": "Marks on this party that every case it is on reads, each with the effect OpenRegister's party model honours: key, label, effect and note. A secrecy mark refuses publication.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": { "title": "Key", "description": "The stable key of the indicator, so a rule can name it without depending on its wording.", "type": "string" },
+                                "label": { "title": "Label", "description": "What the indicator is called on screen and in the refusal that names it.", "type": "string" },
+                                "effect": { "title": "Effect", "description": "What it does: warn shows the reader a notice and blocks nothing, refuse-publication refuses publishing a file on a case this party is on, refuse-send refuses an outbound message to this party.", "type": "string" },
+                                "note": { "title": "Note", "description": "Why the indicator was set, for the handler who meets the refusal.", "type": "string" }
+                            }
+                        },
+                        "default": []
                     }
                 },
                 "configuration": {
+                    "x-openregister-party": { "kind": "person", "nameProperty": "displayName", "addressesProperty": "contactAddresses" },
                     "objectNameField": "displayName",
-                    "objectDescriptionField": "description"
+                    "objectDescriptionField": "description",
+                    "implements": [
+                        "https://openregister.app/ns#Requester"
+                    ],
+                    "x-openregister-processing": {
+                        "logReads": true,
+                        "attribution": {
+                            "default": "zaakafhandeling"
+                        },
+                        "subjectIdFields": {
+                            "burger": "citizenServiceNumber"
+                        }
+                    }
                 }
             },
             "kvkCompany": {
                 "slug": "kvkCompany",
                 "icon": "Domain",
-                "version": "1.0.0",
+                "version": "1.8.0",
                 "x-schema-org": "schema:Organization",
                 "x-zgw-equivalent": "Rol betrokkene niet_natuurlijk_persoon",
+                "x-openregister-registry": { "registry": "kvk", "identity": "kvkNumber", "owned": ["tradeName", "legalForm", "address"] },
                 "title": "KvK company (test register set)",
                 "description": "Simplified KvK company register set following KvK Zoeken API field naming. NOT a registry connection: seeded exclusively with the KvK-published fictitious test companies (developers.kvk.nl test environment), which double as the KvK contract-lane fixtures. Live KvK adapters are owned by external-integrations-test-environments.",
                 "type": "object",
@@ -145,12 +215,12 @@
                         "properties": {
                             "streetName": {
                                 "type": "string",
-                                "title": "Straatnaam",
+                                "title": "Street name",
                                 "description": "Street name of the bezoekadres."
                             },
                             "houseNumber": {
                                 "type": "integer",
-                                "title": "Huisnummer",
+                                "title": "House number",
                                 "description": "House number of the bezoekadres."
                             },
                             "postcode": {
@@ -169,11 +239,72 @@
                         "type": "string",
                         "title": "Description",
                         "description": "Provenance marker: identifies the row as official fictitious test data and names its fixture source."
-                    }
+                    },
+                    "masterEntityRef": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "title": "Master entity ref",
+                        "facetable": true,
+                        "description": "The master entity this party is, shared by the records in other apps that describe the same party (pipelinq's client carries the same value). dossiq reads the party's open pipelinq tickets by it."
+                    },
+                    "parentOrganisation": {
+                        "type": "string",
+                        "format": "uuid",
+                        "$ref": "kvkCompany",
+                        "title": "Parent organisation",
+                        "description": "The organisation this one belongs to, so a mandate for a group reaches the companies below it (portaliq portal-visibility-and-the-party-tree). OpenRegister vetoes a save whose parent would close a cycle or pass the declared depth."
+                    },
+                    "indicators": {
+                        "type": "array",
+                        "title": "Indicators",
+                        "description": "Marks on this party that every case it is on reads, each with the effect OpenRegister's party model honours: key, label, effect and note. A secrecy mark refuses publication.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": { "title": "Key", "description": "The stable key of the indicator, so a rule can name it without depending on its wording.", "type": "string" },
+                                "label": { "title": "Label", "description": "What the indicator is called on screen and in the refusal that names it.", "type": "string" },
+                                "effect": { "title": "Effect", "description": "What it does: warn shows the reader a notice and blocks nothing, refuse-publication refuses publishing a file on a case this party is on, refuse-send refuses an outbound message to this party.", "type": "string" },
+                                "note": { "title": "Note", "description": "Why the indicator was set, for the handler who meets the refusal.", "type": "string" }
+                            }
+                        },
+                        "default": []
+                    },
+                    "legalStatus": {"type": "string", "title": "Legal status", "description": "The organisation's standing in its register, such as active, in liquidation or dissolved. An app maps the values to its own words."},
+                    "statutoryName": {"type": "string", "title": "Statutory name", "description": "The name in the organisation's articles, which can differ from the name it trades under."},
+                    "statutorySeat": {"type": "string", "title": "Statutory seat", "description": "The place the articles name as the organisation's seat."},
+                    "incorporatedOn": {"type": "string", "format": "date", "title": "Incorporated on", "description": "The day the organisation came into being, such as the date of the deed of incorporation."},
+                    "registeredOn": {"type": "string", "format": "date", "title": "Registered on", "description": "The day the register entered the organisation."},
+                    "deregisteredOn": {"type": "string", "format": "date", "title": "Deregistered on", "description": "The day the register took the organisation off, empty while it is registered."},
+                    "financialYearEnd": {"type": "string", "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "title": "Financial year end", "description": "The month and day the financial year ends, as MM-DD (12-31 for a calendar year). A deadline that counts from the end of the financial year reads it."},
+                    "employees": {"type": "integer", "minimum": 0, "title": "Employees", "description": "How many people work for the organisation, as the register last heard."},
+                    "activityCodes": {"type": "array", "title": "Activity codes", "description": "The activities the organisation is registered for, each a code from a classification (such as SBI or NACE) with its description; one of them is the main activity.", "items": {"type": "object", "properties": {"code": {"type": "string", "title": "Code", "description": "The activity code in its classification."}, "description": {"type": "string", "title": "Description", "description": "What the code means, in words."}, "main": {"type": "boolean", "title": "Main activity", "description": "True for the organisation's main activity."}}}},
+                    "establishments": {"type": "array", "title": "Establishments", "description": "The places the organisation works from, each with its own number in the register; one of them is the main establishment.", "items": {"type": "object", "properties": {"identifier": {"type": "string", "title": "Establishment number", "description": "The number the register gives the establishment."}, "name": {"type": "string", "title": "Name", "description": "The name the establishment trades under."}, "address": {"type": "object", "title": "Visiting address", "description": "Where the establishment is.", "properties": {"street": {"type": "string", "title": "Street", "description": "Street name."}, "houseNumber": {"type": "string", "title": "House number", "description": "House number with any addition."}, "postcode": {"type": "string", "title": "Postcode", "description": "Postal code."}, "place": {"type": "string", "title": "Place", "description": "City or town."}, "country": {"type": "string", "title": "Country", "description": "Country, empty for the register's own country."}}}, "main": {"type": "boolean", "title": "Main establishment", "description": "True for the main establishment, false for a branch."}, "commercial": {"type": "boolean", "title": "Commercial", "description": "True when the establishment trades."}, "employees": {"type": "integer", "title": "Employees", "description": "How many people work at the establishment."}, "startedOn": {"type": "string", "format": "date", "title": "Started on", "description": "The day the establishment opened."}, "endedOn": {"type": "string", "format": "date", "title": "Ended on", "description": "The day the establishment closed, empty while it is open."}}}},
+                    "officers": {"type": "array", "title": "Officers", "description": "The people who run or represent the organisation, each in a role with the authority the register records and the period they hold it.", "items": {"type": "object", "properties": {"name": {"type": "string", "title": "Name", "description": "The officer's name as the register spells it."}, "partyRef": {"type": "string", "title": "Party", "description": "The uuid of the person (or organisation) party this officer is, when the app keeps one."}, "role": {"type": "string", "title": "Role", "description": "The office held, such as director, partner, proxy holder or board member."}, "authority": {"type": "string", "title": "Authority", "description": "How far the officer may bind the organisation, such as alone, jointly or limited."}, "since": {"type": "string", "format": "date", "title": "Since", "description": "The day the officer took office."}, "until": {"type": "string", "format": "date", "title": "Until", "description": "The day the officer left office, empty while in office."}, "birthDate": {"type": "string", "format": "date", "title": "Date of birth", "description": "The officer's date of birth, when the register shows it."}, "residence": {"type": "string", "title": "Residence", "description": "The officer's place of residence, when the register shows it."}}}},
+                    "beneficialOwners": {"type": "array", "title": "Beneficial owners", "description": "The people who ultimately own or control the organisation, each with the nature and the size of their interest. Restricted information: a schema gives this property its own read authorization.", "items": {"type": "object", "properties": {"name": {"type": "string", "title": "Name", "description": "The beneficial owner's name."}, "partyRef": {"type": "string", "title": "Party", "description": "The uuid of the person party this owner is, when the app keeps one."}, "natureOfInterest": {"type": "string", "title": "Nature of interest", "description": "How the interest is held, such as ownership of shares, voting rights or other control."}, "interestBand": {"type": "string", "title": "Size of interest", "description": "The band the interest falls in, such as more than 25 up to 50 percent."}, "since": {"type": "string", "format": "date", "title": "Since", "description": "The day the interest began."}, "until": {"type": "string", "format": "date", "title": "Until", "description": "The day the interest ended, empty while it lasts."}, "nationality": {"type": "string", "title": "Nationality", "description": "The owner's nationality."}, "countryOfResidence": {"type": "string", "title": "Country of residence", "description": "The country the owner lives in."}}}},
+                    "relatedOrganisations": {"type": "array", "title": "Related organisations", "description": "Other organisations this one is connected to, each with the relation, such as a predecessor it continues, a successor, a parent or the notary that filed it.", "items": {"type": "object", "properties": {"name": {"type": "string", "title": "Name", "description": "The related organisation's name."}, "identifier": {"type": "string", "title": "Identifier", "description": "Its number in the register."}, "relation": {"type": "string", "title": "Relation", "description": "How it is related, such as predecessor, successor, parent or notary."}, "note": {"type": "string", "title": "Note", "description": "A line about the relation, such as the case that records it."}, "objectRef": {"type": "string", "title": "Object", "description": "The uuid of the related organisation's own record, when the app keeps one."}}}}
                 },
                 "configuration": {
+                    "x-openregister-party": { "kind": "organisation", "profile": "registered-organisation", "nameProperty": "tradeName", "parentProperty": "parentOrganisation", "maxDepth": 10 },
                     "objectNameField": "tradeName",
-                    "objectDescriptionField": "description"
+                    "objectDescriptionField": "description",
+                    "implements": [
+                        "https://openregister.app/ns#Requester"
+                    ],
+                    "partyKinds": [
+                        {
+                            "key": "person",
+                            "label": "Contact person",
+                            "description": "A person who speaks for the organisation. A municipality adds a role by adding it here and to linkRoles.",
+                            "roles": ["chair", "secretary", "treasurer", "contact"],
+                            "identityShapes": ["naturalPerson"]
+                        }
+                    ],
+                    "linkRoles": [
+                        { "key": "chair", "label": "Chair", "description": "Chairs the board of the organisation." },
+                        { "key": "secretary", "label": "Secretary", "description": "Keeps the organisation's minutes and correspondence." },
+                        { "key": "treasurer", "label": "Treasurer", "description": "Keeps the organisation's money." },
+                        { "key": "contact", "label": "Contact person", "description": "Speaks for the organisation without a board role." }
+                    ]
                 }
             }
         },
@@ -256,8 +387,9 @@
                 "name": { "givenNames": "Jan", "namePrefix": "de", "surname": "Cuykelaer" },
                 "birth": { "date": "1977-12-10" },
                 "residence": { "street": "Thorbeckelaan", "houseNumber": 731, "postcode": "2564CJ", "city": "'s-Gravenhage" },
+                "indicatieGeheim": true,
                 "displayName": "Jan de Cuykelaer",
-                "description": "Officiële fictieve testpersoon uit de BRP personen-mock test-data.json (ghcr.io/brp-api/personen-mock): geen echte persoon."
+                "description": "Officiële fictieve testpersoon uit de BRP personen-mock test-data.json (ghcr.io/brp-api/personen-mock): geen echte persoon. Deze persona draagt geheimhoudingPersoonsgegevens 1 in de mock-testdata, en is daarom de beschermde persoon in deze seed."
             },
             {
                 "@self": { "register": "dossiq", "schema": "brpPerson", "slug": "brp-999999655" },

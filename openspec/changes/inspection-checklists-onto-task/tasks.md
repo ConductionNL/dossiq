@@ -1,0 +1,133 @@
+# Tasks: inspection-checklists-onto-task
+
+Opened 10 Oct 2026 by build lane L5 for `dossiq-duplication-to-abstractions`
+task 3.2. The five steps of `tenancy-onto-openregister-organisation`, one
+checkbox each.
+
+Step 3 was decided on 10 Oct 2026 (decision 175); the change now carries its
+delta specs and validates strictly.
+
+## The five steps
+
+- [x] 1 **Pin.** Every reader and writer of the seven schemas has a test that
+      fails when its behaviour changes:
+      `tests/Unit/Service/ChecklistServiceTest.php`,
+      `tests/Unit/Service/InspectionChecklistServiceTest.php`,
+      `tests/Unit/Controller/InspectionChecklistControllerTest.php`,
+      `tests/Unit/Listener/ChecklistRunImmutabilityListenerTest.php` and, for
+      the portal's collections and its `submitChecklistRun` write,
+      `testInspectorContributionShape` plus the field-drift test in
+      `tests/Unit/Portal/PortalContributionProviderTest.php`. The mobile store
+      `src/store/modules/inspection.js` (stack A) and the template seed
+      `lib/Repair/Vth/VthChecklistSeeder.php` (stack B) had none. Added 10 Oct
+      2026: `tests/vitest/inspectionStore.spec.js` and
+      `tests/Unit/Repair/Vth/VthChecklistSeederTest.php`. Mutation-checked:
+      dropping the `nvt` term from the result rule reddened one store test of
+      eight, and reading the slug from the body instead of `@self` reddened
+      one seeder test of six.
+- [x] 2 **Map.** Done 10 Oct 2026, written up in the proposal under "What the
+      map found". Three stacks, seven schemas. The run maps onto `Task`; the
+      template and its typed items do not. Five decisions came out of it
+      (3a to 3e).
+- [x] 3 **Decide.** Decision 175 (Q-dossiq-L5-3, option 1). Written into the
+      proposal, `design.md` (D1 to D7) and three delta specs.
+- [ ] 4 **Move.** Three pull requests, in this order (design D7).
+  - [x] 4.1 Template fold. Item `id`, `weight`, `parent` and template
+        `legacyRef` on `inspectionChecklistTemplate` (1.1.0, both registers,
+        digests recorded); repair step `FoldInspectionChecklistTemplates`
+        (post-migration, exempt from install with its reason) with
+        `tests/Unit/Repair/FoldInspectionChecklistTemplatesTest.php`; the
+        mapping in `lib/Service/Inspection/InspectionTemplateMapper.php`
+        (`tests/Unit/Service/Inspection/InspectionTemplateMapperTest.php`);
+        `InspectionChecklistService` reads and writes the template schema and
+        keeps the settings editor's flat shape, so `ChecklistsTab.vue` is
+        unchanged (two new cases in `InspectionChecklistServiceTest`); the
+        store reads `inspectionChecklistTemplate`, flattening sections
+        (`tests/vitest/inspectionStore.spec.js`), and `src/store/store.js`
+        registers the type: the panel's template read threw "not registered"
+        before. The store's own template writes had no caller and are gone.
+  - [x] 4.2 Runs onto Task. `lib/Service/Inspection/InspectionRunService.php`
+        creates one `inspection` task (template, version, snapshot,
+        metadata `location`/`capturedOffline`/`capturedAt`/`inspection`;
+        `syncState` is not stored) and completes it with responses, evidence
+        and the outcome; a run that breaks the photo or required gate writes
+        nothing. `InspectionAnswers` normalises stack A, C and native answers
+        onto ja/nee/nvt and holds the one outcome rule. Both VTH result
+        endpoints go through it (`InspectionChecklistController`; the old
+        `submitResult`/`getResultsForCase` and their helpers are gone from
+        `InspectionChecklistService`). The store submits and reads through
+        those endpoints and the panel names items by `id`. Repair step
+        `CarryInspectionRunsOntoTasks` imports every `inspectieRapport`,
+        `inspectionChecklistRun` and `inspectionResult` once, keyed on
+        `metadata.legacyRef` (mapping in `InspectionRunCarryOver`). Tests:
+        `InspectionRunServiceTest`, `InspectionAnswersTest`,
+        `InspectionRunCarryOverTest`, `CarryInspectionRunsOntoTasksTest`,
+        the updated controller test and `inspectionStore.spec.js`; e2e: two
+        new tests in `tests/e2e/vth-inspection-result-authz.spec.ts`, whose
+        fixture now seeds a template (written, live pass per decision 139).
+  - [x] 4.2b The offline field-inspection leaf (nextcloud-vue builtin,
+        configured in `src/main.js`) replays results as object creates on
+        `checklistResult` and reads `inspectionChecklist` with a flat
+        `items[].questionId` shape. It needs a nextcloud-vue change (decision
+        156: build it there): read items from template sections, and replay a
+        finished checklist to a configured endpoint (dossiq's
+        `POST /api/vth/cases/{id}/inspection-result`) instead of an object
+        create. Then repoint `referenceSchema` and drop `checklistResult`.
+        Done 17 Nov 2026: the nextcloud-vue half had shipped (2.181.0:
+        `sectionsField`, `item*Field`, `itemTypeMap`, `photoRequired*`,
+        `resultEndpoint`). dossiq's mapping is
+        `src/utils/fieldInspectionConfig.js`: templates from
+        `inspectionChecklistTemplate` sections keyed by item `id`, and a
+        finished run replayed as one POST to
+        `/api/cases/{caseRef}/checklist-results` (`checklistId`, `inspection`,
+        `items[]` of `itemId`/`value`/`photos`), so it lands as a completed
+        inspection task through the same gates; `checklistResult` is no
+        longer written. Repair step `RepointFieldInspectionTemplates` points a
+        planned `fieldInspection` that still names an older checklist at the
+        template folded from it; `CarryInspectionRunsOntoTasks` now also
+        carries the `checklistResult` rows the leaf queued before, onto the
+        case and inspector of their planned inspection. Tests:
+        `tests/vitest/fieldInspectionConfig.spec.js` (runs the mapping
+        through the leaf's own template reader and submission builder),
+        `mainBoot.spec.js`, `RepointFieldInspectionTemplatesTest`, and new
+        cases in `InspectionRunCarryOverTest` and
+        `CarryInspectionRunsOntoTasksTest`. The `if_no` photo gate depends on
+        the answer, which the leaf cannot express, so the server's gate
+        decides it on replay. Not run on a device yet (4.4).
+  - [x] 4.3 Portal inspector on OpenRegister's portal task seam: external
+        runs as `performerType: external` tasks; a dossiq endpoint action
+        completes one after checking the stored party reference. Done 17 Nov
+        2026: `POST /api/cases/{id}/checklist-runs/external`
+        (`ExternalInspectionRunController`, case mutation guard first) creates
+        an open `inspection` task with `performerType: external`, assignee
+        `party:<inspectorRef>`, the frozen template and
+        `metadata.completeVia = {app: dossiq, action: completeChecklistTask}`,
+        so OpenRegister refuses any other completion and portaliq's task list
+        opens dossiq's form. The inspector contribution declares the endpoint
+        action `completeChecklistTask` (`taskField: taskId`);
+        `POST /api/portal/inspectie/checklist` (`PortalInspectionController`,
+        assertion and `inspector` audience first) lands in
+        `ExternalInspectionRunService::complete()`, which compares the task's
+        stored kind, performer type and party reference with the assertion's
+        subject (404 otherwise), checks the answers against the snapshot (422)
+        and completes through `PortalTaskService::complete(viaApp: dossiq)`.
+        File ids a portal party names are dropped from its answers, so an item
+        whose photo gate needs a photo is refused until the portal action
+        carries uploads. Tests: `ExternalInspectionRunServiceTest`,
+        `ExternalInspectionRunControllerTest`, `PortalInspectionControllerTest`,
+        the inspector case of `PortalContributionProviderTest`. The
+        collections and `submitChecklistRun` retire in step 5. One answer per
+        item (30 Nov 2026): the task also carries `metadata.checklist`
+        (`{field: responses, items: [{itemId, label, kind, required,
+        choices?, helpText?}]}`, `ChecklistTaskItems`, kinds yes_no_na,
+        number, choice, text; weights and photo gates stay in dossiq), which
+        portaliq draws as one answer per item (portaliq change
+        a-task-opens-the-app-action-that-completes-it 2.1). Tests:
+        `ChecklistTaskItemsTest`, `ExternalInspectionRunServiceTest`.
+  - [x] 4.4 Live pass (decision 139).
+    - 29 Nov 2026, sandbox (NC 34.0.6, PostgreSQL 16, OpenRegister main 232b9774, dossiq development, VTH 1.4.1): `vth-inspection-result-authz.spec.ts` 5/7, then 7/7 after two app reds fixed in this PR: the template was read under the submitter's rights (the case's assignee outside every group got 422 "Unknown checklist template"), and `TaskService::complete(...)` no longer exists in OpenRegister (now `completeWithAnswer()` with a `TaskAnswer`). Not ticked: the offline leaf has not run on a device yet, and `packages/vth.spec.ts` "an administrator finds the six VTH case types, both handhaving routes and the checklists" is red before its checklist half: the case type page no longer names its flows by title (Versions shows the workflow descriptions only), which belongs to vth-workflow-templates.
+    - 3 Dec 2026 (helper-dossiq-2), sandbox (NC 34.0.6, PostgreSQL 16, php -S, OpenRegister main c9ebbcb5, dossiq development 6a86e196 on nextcloud-vue 2.311.0, VTH 1.4.1, seeded by `tests/e2e/ci-seed.sh`): `vth-inspection-result-authz.spec.ts` 7/7. The device half is settled by where the inspector actually works offline. The field-inspection leaf registered in `src/main.js` is reachable from no dossiq screen: the case sidebar runs with `useRegistry=false` (`src/App.vue`) and no page places an `integration` widget for `field-inspection`. So there is no device run of it to make. The inspector's offline path is the Field inspection page's checklist-run widget with `keepOffline` (`src/manifest.d/72-field-inspection.json`, nextcloud-vue#2705, released in 2.302.0). It ran live with the connection cut on 3 Dec: an answer kept on the device, the run's response written on reconnect (capability-rows-say-the-whole-capability 1.24, row 16.2). `packages/vth.spec.ts`'s red half (flows named by title on the case type page) belongs to vth-workflow-templates, not here. For step 5: the leaf's registration and `fieldInspectionConfig.js` can go with the schemas it retires, since no screen mounts it.
+- [ ] 5 **Remove.** One release after step 4. Retire the six schemas and `checklistResult`, the
+      immutability listener, the stack C template paths and the portal
+      collections. The test for "gone" is the one in the umbrella's task 5.2:
+      no slug as a string a store is asked for in `lib`, `src` or `appinfo`.

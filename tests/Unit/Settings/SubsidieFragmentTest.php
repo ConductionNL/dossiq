@@ -230,7 +230,7 @@ class SubsidieFragmentTest extends TestCase {
 	 */
 	public function testTheSeedDataAndTheMigrationAgreeOnCaseTypeIds(): void {
 		$reflected = new \ReflectionClass(
-			\OCA\Dossiq\Repair\MigrateSubsidieRegelingToCaseType::class
+			\OCA\Dossiq\Repair\MigrateGrantSchemeToCaseType::class
 		);
 		$canonical = $reflected->getConstant('CANONICAL_CASE_TYPE_IDS');
 		$this->assertIsArray($canonical, 'the migration must still pin canonical ids');

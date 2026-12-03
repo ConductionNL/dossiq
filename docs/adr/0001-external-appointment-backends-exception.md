@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-06-15
 - Relates to: ADR-019 (integration leaves), ADR-022 (apps consume OR abstractions)
-- Change: `openspec/changes/migrate-appointments-to-calendar-leaf`
+- Change: `openspec/changes/archive/2026-06-15-migrate-appointments-to-calendar-leaf` (archived)
 
 ## Context
 
@@ -43,9 +43,10 @@ favour of (b) — an openconnector source mirroring `shared-pdok-via-openconnect
   local fallback. An unconfigured/unknown backend now throws a configuration
   error instead of silently scheduling locally.
 - Zaak-specific appointment metadata the leaf does not model (`productId`,
-  `locationId`, `cancelToken`, `reminderSent`, no-show status) is retained on
-  the appointment object in dossiq's register, and `AppointmentReminderJob`
-  continues to read it.
+  `locationId`, `cancelToken`, no-show status) is retained on the appointment
+  object in dossiq's register. `AppointmentReminderJob` and its `reminderSent`
+  flag were removed on 2026-10-08: the job was never scheduled and sent
+  nothing, it only set the flag.
 - The citizen public cancel-by-token surface (`PublicAppointmentController`)
   is retained for external bookings.
 - Follow-up: GH issue tracks the (a)→(b) re-evaluation trigger.

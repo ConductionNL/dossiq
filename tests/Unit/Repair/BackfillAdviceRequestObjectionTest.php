@@ -22,6 +22,7 @@ use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * Covers the backfill of `bacAdviceRequest.bezwaar`.
@@ -79,17 +80,26 @@ class BackfillAdviceRequestObjectionTest extends TestCase {
 			/**
 			 * Record the patch.
 			 *
-			 * @param array<string, mixed> $object The patch.
+			 * The backfill writes one key, so it goes through OpenRegister's
+			 * PATCH seam. It used to call saveObject() with the uuid and only
+			 * `bezwaar`, which replaces the advice request and is refused for
+			 * the advisor and type it requires.
+			 *
+			 * @param string $objectId The row uuid.
+			 * @param array<string, mixed> $data The patch.
 			 * @param string $register The register.
 			 * @param string $schema The schema.
-			 * @param string $uuid The row uuid.
 			 *
 			 * @return array<string, mixed> The saved object.
 			 */
-			public function saveObject(array $object, string $register, string $schema, string $uuid): array {
-				$this->saves[] = ['uuid' => $uuid, 'object' => $object];
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+				$objectId = $patch->objectId;
+				$data = $patch->data;
+				$register = $patch->target->register;
+				$schema = $patch->target->schema;
+				$this->saves[] = ['uuid' => $objectId, 'object' => $data];
 
-				return $object;
+				return $data;
 			}
 		};
 	}

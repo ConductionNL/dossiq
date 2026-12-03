@@ -31,7 +31,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DashboardController;
+use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Services\IInitialState;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -57,7 +61,12 @@ class DashboardControllerServiceWorkerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$request = $this->createMock(IRequest::class);
-		$this->controller = new DashboardController($request);
+		$this->controller = new DashboardController(
+			request: $request,
+			initialState: $this->createMock(originalClassName: IInitialState::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+		);
 	}//end setUp()
 
 	/**

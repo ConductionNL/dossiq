@@ -27,10 +27,13 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
+use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Minimal ObjectService stub with named-parameter signatures.
@@ -170,7 +173,8 @@ class SamenwerkverzoekServiceTest extends TestCase {
 			->with(
 				$this->callback(
 					function (array $obj) {
-						return ($obj['status'] ?? '') === 'requested';
+						return ($obj['status'] ?? '') === 'requested'
+							&& ($obj['initiatorCompetentAuthority'] ?? '') === 'gemeente-zuiddrecht';
 					}
 				),
 				$this->anything(),
@@ -207,7 +211,8 @@ class SamenwerkverzoekServiceTest extends TestCase {
 		$result = $this->service->initiateSamenwerking(
 			caseId: 'zaak-uuid-1',
 			aangezochtGezag: 'gemeente-haarlem',
-			rationale: 'Bevoegdheidsgrens.'
+			rationale: 'Bevoegdheidsgrens.',
+			initiator: 'gemeente-zuiddrecht',
 		);
 
 		$this->assertSame('requested', $result['status']);
@@ -248,6 +253,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 				// caller uses named arguments — so the double receives them in the
 				// CONTRACT's order, not the old ($register, $schema, $object) one.
 				function (array $object, ...$rest) {
+					$rest = array_slice(LegacyObjectArgs::positional(method: 'saveObject', args: [$object, ...$rest]), 1);
 					return $this->entity($object);
 				}
 			);
@@ -303,6 +309,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 				// caller uses named arguments — so the double receives them in the
 				// CONTRACT's order, not the old ($register, $schema, $object) one.
 				function (array $object, ...$rest) {
+					$rest = array_slice(LegacyObjectArgs::positional(method: 'saveObject', args: [$object, ...$rest]), 1);
 					return $this->entity($object);
 				}
 			);
@@ -331,6 +338,61 @@ class SamenwerkverzoekServiceTest extends TestCase {
 		$this->assertSame('refused', $result['status']);
 		$this->assertSame('Wij wijzen af.', $result['advice']);
 	}//end testRespondToSamenwerkingRejectUpdatesStatus()
+
+	/**
+	 * Only an administrator may change a samenwerkverzoek: an admin passes, anyone else is refused.
+	 *
+	 * Red before the fix: the guard asked `isAdmin(uid: ...)`, a parameter name
+	 * IGroupManager does not have, so every call threw, was logged and refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testOnlyAnAdministratorMayChangeACooperationRequest(): void {
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
+		$this->container->method('get')->with('OCP\IGroupManager')->willReturn($groups);
+
+		$this->service->authorizeSamenwerkMutation(user: $this->user(uid: 'admin'));
+
+		$this->expectException(exception: \Exception::class);
+		$this->expectExceptionMessage(message: 'Not authorized');
+		$this->service->authorizeSamenwerkMutation(user: $this->user(uid: 'mallory'));
+	}//end testOnlyAnAdministratorMayChangeACooperationRequest()
+
+	/**
+	 * A group manager that cannot be resolved is logged and refuses, it never lets the change through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function testAnUnresolvableGroupManagerRefuses(): void {
+		$this->container->method('get')->willThrowException(new \RuntimeException('no container'));
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains(string: 'could not resolve IGroupManager: no container'));
+
+		$this->expectException(exception: \Exception::class);
+		$this->expectExceptionMessage(message: 'Not authorized');
+		$this->service->authorizeSamenwerkMutation(user: $this->user(uid: 'admin'));
+	}//end testAnUnresolvableGroupManagerRefuses()
+
+	/**
+	 * A user with an id.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return IUser
+	 */
+	private function user(string $uid): IUser {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn($uid);
+
+		return $user;
+	}//end user()
 
 	/**
 	 * An ObjectEntityInterface double whose jsonSerialize() is the given array.

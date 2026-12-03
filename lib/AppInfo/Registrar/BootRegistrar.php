@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\AppInfo\Registrar;
 
+use OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -49,7 +50,7 @@ class BootRegistrar {
 	 * @spec openspec/specs/bezwaar-lifecycle/spec.md
 	 */
 	public function boot(IEventDispatcher $dispatcher, $server): void {
-		(new BezwaarSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ObjectionSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
 		(new MapCspRegistrar())->register(server: $server);
 	}//end boot()
 }//end class

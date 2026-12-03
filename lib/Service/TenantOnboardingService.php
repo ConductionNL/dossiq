@@ -18,26 +18,33 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+ * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser;
+use OCA\Dossiq\Kernel\Contracts\TenantOnboardingServiceInterface;
+use OCA\Dossiq\Service\Onboarding\LegacyStepRows;
+use OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads;
+use OCA\Dossiq\Service\Support\ResolvesInstalledObjectService;
+use OCA\Dossiq\Service\Task\OnboardingSteps;
 use OCP\App\IAppManager;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Onboarding workflow service.
  *
  * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
  */
-class TenantOnboardingService {
+class TenantOnboardingService implements TenantOnboardingServiceInterface {
+
+	use ResolvesInstalledObjectService;
 	/**
 	 * The seven canonical onboarding steps.
 	 */
@@ -52,61 +59,107 @@ class TenantOnboardingService {
 	];
 
 	/**
+	 * Carries a tenant's legacy onboarding rows onto the task engine.
+	 *
+	 * @var LegacyStepRows
+	 */
+	private readonly LegacyStepRows $legacyRows;
+
+	/**
+	 * The register reads behind the checklist and go-live.
+	 *
+	 * @var OnboardingRegisterReads
+	 */
+	private readonly OnboardingRegisterReads $registerReads;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TenantSaasService $tenantSaasService Tenant SaaS service.
 	 * @param IAppManager $appManager App manager.
 	 * @param ContainerInterface $container Service container.
 	 * @param LoggerInterface $logger Logger.
 	 * @param TenantBillingService $billingService Billing-event emitter.
+	 * @param TenantService $tenantService Creates the tenant's audit anchor before onboarding starts.
+	 * @param OnboardingSteps $steps The onboarding steps, as engine tasks.
+	 * @param IUserSession $userSession The acting user.
+	 * @param OpenRegisterRowNormaliser $rowNormaliser Reads a findAll() row, entity or array, as an array.
+	 * @param MandaatCheckService|null $mandates Answers whether the tenant has an active mandate.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly TenantSaasService $tenantSaasService,
 		private readonly IAppManager $appManager,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly TenantBillingService $billingService,
+		private readonly TenantService $tenantService,
+		private readonly OnboardingSteps $steps,
+		private readonly IUserSession $userSession,
+		OpenRegisterRowNormaliser $rowNormaliser = new OpenRegisterRowNormaliser(),
+		?MandaatCheckService $mandates = null,
 	) {
+		$this->legacyRows = new LegacyStepRows(steps: $steps, logger: $logger, rowNormaliser: $rowNormaliser);
+		$this->registerReads = new OnboardingRegisterReads(rowNormaliser: $rowNormaliser, mandates: $mandates);
 	}//end __construct()
 
 	/**
 	 * Fork the default 7-step template into the tenant's onboarding list.
 	 *
-	 * @param string $tenantId Tenant UUID.
+	 * The tenant's audit anchor is made first (decision Q6), and without it no
+	 * step is written: a tenant whose audit entries have nowhere to land must
+	 * not look onboarded. Each step is then one task in OpenRegister's task
+	 * engine (remove-casetask 7.1). A step that is already there is not opened
+	 * twice, so initialising again only fills in what is missing.
 	 *
-	 * @return array<int, array<string, mixed>> Created task rows.
+	 * @param string $tenantId Tenant UUID, which is the Organisation's uuid.
+	 *
+	 * @return array<int, array<string, mixed>> The steps opened by this call.
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
+	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	public function createOnboarding(string $tenantId): array {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
+		if ($this->getObjectService() === null) {
 			$this->logger->info('Dossiq: createOnboarding skipped — OR unavailable');
 			return [];
 		}
 
+		if ($this->tenantService->ensureAuditAnchor(organisationUuid: $tenantId) === false) {
+			$this->logger->error(
+				'Dossiq: onboarding not started, the tenant has no audit anchor',
+				['tenantId' => $tenantId]
+			);
+			return [];
+		}
+
+		return $this->openMissingSteps(tenantId: $tenantId);
+	}//end createOnboarding()
+
+	/**
+	 * Open every onboarding step the tenant does not carry yet, legacy rows carried over first.
+	 *
+	 * @param string $tenantId The tenant (Organisation) uuid.
+	 *
+	 * @return array<int, array<string, string>> The steps opened.
+	 */
+	private function openMissingSteps(string $tenantId): array {
+		$actor = $this->actor();
+		$existing = $this->stepsCarryingLegacyRows(tenantId: $tenantId, actor: $actor);
 		$created = [];
 		foreach (self::STEPS as $step) {
-			try {
-				$row = $objectService->saveObject(
-					object: ['tenantRef' => $tenantId, 'step' => $step, 'status' => 'pending'],
-					register: TenantSaasService::REGISTER,
-					schema: 'tenantOnboardingTask',
-					uuid: null
-				);
-				if (is_array($row) === true) {
-					$created[] = $row;
-				}
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'Dossiq: createOnboarding step write failed',
-					['tenantId' => $tenantId, 'step' => $step, 'exception' => $e->getMessage()]
-				);
+			if (array_key_exists($step, $existing) === true) {
+				continue;
+			}
+
+			$uuid = $this->steps->open(tenantId: $tenantId, step: $step, title: $step, status: 'pending', actor: $actor);
+			if ($uuid !== '') {
+				$created[] = ['id' => $uuid, 'tenantRef' => $tenantId, 'step' => $step, 'status' => 'pending'];
 			}
 		}
 
 		return $created;
-	}//end createOnboarding()
+	}//end openMissingSteps()
+
 
 	/**
 	 * Get the per-step progress and overall completion fraction.
@@ -115,53 +168,30 @@ class TenantOnboardingService {
 	 *
 	 * @return array{steps: array<int, array<string, mixed>>, completed: int, total: int, fraction: float}
 	 *
-	 * @spec exclude phpstan dead-code cleanup only — removed an unreachable `$total === 0`
-	 *       branch (self::STEPS is non-empty, so max() is always >= 1) and normalised an
-	 *       IAppManager return; no behavioural or contractual change.
+	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getProgress(string $tenantId): array {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return ['steps' => [], 'completed' => 0, 'total' => count(self::STEPS), 'fraction' => 0.0];
-		}
-
-		try {
-			// ObjectService::findAll() takes a single $config array — the previous
-			// named-argument form threw "Unknown named parameter $register" and
-			// was swallowed by the catch below. Register/schema are read from
-			// inside `filters`.
-			$rows = $objectService->findAll(
-				[
-					'filters' => [
-						'register' => TenantSaasService::REGISTER,
-						'schema' => 'tenantOnboardingTask',
-						'tenantRef' => $tenantId,
-					],
-					'limit' => 100,
-					'offset' => 0,
-				]
-			);
-		} catch (Throwable $e) {
-			$rows = [];
-		}
-
-		if (is_array($rows) === false) {
-			$rows = [];
-		}
+		$steps = array_values(
+			$this->registerReads->withMandatesSet(
+				tenantId: $tenantId,
+				steps: $this->stepsCarryingLegacyRows(tenantId: $tenantId, actor: $this->actor())
+			)
+		);
 
 		$completed = 0;
-		foreach ($rows as $r) {
-			if ((string)($r['status'] ?? '') === 'completed') {
+		foreach ($steps as $step) {
+			if ($step['status'] === 'completed') {
 				$completed++;
 			}
 		}
 
 		// STEPS is non-empty, so $total is always >= 1 and the division is safe.
-		$total = max(count(self::STEPS), count($rows));
+		$total = max(count(self::STEPS), count($steps));
 		$fraction = ($completed / $total);
 
 		return [
-			'steps' => array_values($rows),
+			'steps' => $steps,
 			'completed' => $completed,
 			'total' => $total,
 			'fraction' => round($fraction, 2),
@@ -169,13 +199,13 @@ class TenantOnboardingService {
 	}//end getProgress()
 
 	/**
-	 * Mark a step as completed.
+	 * Mark a step as completed, through the engine's completion verb.
 	 *
-	 * @param string $tenantId Tenant UUID.
-	 * @param string $step Step name.
+	 * @param string $tenantId    Tenant UUID.
+	 * @param string $step        Step name.
 	 * @param string $completedBy NC user ID who completed it.
 	 *
-	 * @return array<string,mixed>|null Updated task row.
+	 * @return array<string,mixed>|null The step after completion, or null when there is no such step or the engine refused.
 	 *
 	 * @throws InvalidArgumentException On invalid step.
 	 *
@@ -186,57 +216,63 @@ class TenantOnboardingService {
 			throw new InvalidArgumentException('Unknown onboarding step: ' . $step);
 		}
 
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
+		$current = ($this->stepsCarryingLegacyRows(tenantId: $tenantId, actor: $completedBy)[$step] ?? null);
+		if ($current === null) {
 			return null;
 		}
 
-		try {
-			// ObjectService::findAll() takes a single $config array — see the
-			// note in getProgress(); register/schema live inside `filters`.
-			$rows = $objectService->findAll(
-				[
-					'filters' => [
-						'register' => TenantSaasService::REGISTER,
-						'schema' => 'tenantOnboardingTask',
-						'tenantRef' => $tenantId,
-						'step' => $step,
-					],
-					'limit' => 1,
-					'offset' => 0,
-				]
-			);
-			if (is_array($rows) === false || count($rows) === 0) {
-				return null;
-			}
-
-			$task = $rows[0];
-			$task['status'] = 'completed';
-			$task['completedBy'] = $completedBy;
-			$task['completedAt'] = (new DateTimeImmutable('now'))->format(DATE_ATOM);
-
-			$uuid = (string)($task['uuid'] ?? $task['id'] ?? '');
-			$uuidArg = null;
-			if ($uuid !== '') {
-				$uuidArg = $uuid;
-			}
-
-			$row = $objectService->saveObject(
-				object: $task,
-				register: TenantSaasService::REGISTER,
-				schema: 'tenantOnboardingTask',
-				uuid: $uuidArg
-			);
-			if (is_array($row) === true) {
-				return $row;
-			}
-
-			return $task;
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq: markStepComplete failed', ['exception' => $e->getMessage()]);
+		if ($this->steps->complete(taskId: $current['id'], actor: $completedBy) === false) {
 			return null;
-		}//end try
+		}
+
+		return ($this->steps->forTenant(tenantId: $tenantId, actor: $completedBy)[$step] ?? null);
 	}//end markStepComplete()
+
+	/**
+	 * The tenant's steps on the engine, moving its legacy rows there first.
+	 *
+	 * Before remove-casetask 7.1 a step was a `tenantOnboardingTask` object.
+	 * A tenant whose steps are still only those rows gets them moved onto the
+	 * engine the first time an admin reads or changes its onboarding, with the
+	 * status mapped by decision 144 (`skipped` becomes terminated with the
+	 * outcome skipped) and the row's uuid, completedBy, completedAt and
+	 * blockedReason kept in the task's metadata, because the engine sets
+	 * those through its verbs and does not accept them as assertions. The
+	 * rows stay as they were written. A tenant with engine steps is never
+	 * touched again, so this runs once per tenant.
+	 *
+	 * @param string $tenantId The Organisation's uuid.
+	 * @param string $actor    The admin acting.
+	 *
+	 * @return array<string, array<string, string>> The steps, keyed by step.
+	 */
+	private function stepsCarryingLegacyRows(string $tenantId, string $actor): array {
+		$steps = $this->steps->forTenant(tenantId: $tenantId, actor: $actor);
+		if ($steps !== []) {
+			return $steps;
+		}
+
+		$carried = $this->legacyRows->carry(objectService: $this->getObjectService(), tenantId: $tenantId, actor: $actor);
+		if ($carried === 0) {
+			return [];
+		}
+
+		return $this->steps->forTenant(tenantId: $tenantId, actor: $actor);
+	}//end stepsCarryingLegacyRows()
+
+	/**
+	 * The signed-in user, or `admin` for a call without a session.
+	 *
+	 * @return string The acting uid.
+	 */
+	private function actor(): string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return 'admin';
+		}
+
+		return $user->getUID();
+	}//end actor()
 
 	/**
 	 * Validate that the tenant is ready to go live.
@@ -248,6 +284,7 @@ class TenantOnboardingService {
 	 * @return array{ready: bool, missing: array<int, string>}
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function validateGoLive(string $tenantId): array {
 		$objectService = $this->getObjectService();
@@ -256,15 +293,15 @@ class TenantOnboardingService {
 		}
 
 		$missing = [];
-		if ($this->countSchemaRows(objectService: $objectService, schema: 'caseType', filters: ['tenantRef' => $tenantId]) === 0) {
+		if ($this->registerReads->countSchemaRows(objectService: $objectService, schema: 'caseType', filters: ['tenantRef' => $tenantId]) === 0) {
 			$missing[] = 'caseType';
 		}
 
-		if ($this->countSchemaRows(objectService: $objectService, schema: 'tenantMandate', filters: ['tenantRef' => $tenantId]) === 0) {
+		if ($this->registerReads->countSchemaRows(objectService: $objectService, schema: 'tenantMandate', filters: ['tenantRef' => $tenantId]) === 0) {
 			$missing[] = 'mandate';
 		}
 
-		if ($this->countSchemaRows(
+		if ($this->registerReads->countSchemaRows(
 			objectService: $objectService,
 			schema: 'tenantUser',
 			filters: ['tenantRef' => $tenantId, 'role' => 'tenant_admin']
@@ -277,13 +314,20 @@ class TenantOnboardingService {
 	}//end validateGoLive()
 
 	/**
-	 * Trigger the activation flow when go-live validates.
+	 * Complete go-live when it validates.
+	 *
+	 * Writes no tenant status (task 6.8). The Organisation is `active` from the
+	 * start (decision 2f) and OpenRegister's TenantLifecycleService governs its
+	 * status; the onboarding steps are dossiq's own state. What go-live still
+	 * does here is emit the first billing line.
 	 *
 	 * @param string $tenantId Tenant UUID.
 	 *
 	 * @return array{activated: bool, missing?: array<int, string>}
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
+	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function activate(string $tenantId): array {
 		$check = $this->validateGoLive(tenantId: $tenantId);
@@ -291,17 +335,10 @@ class TenantOnboardingService {
 			return ['activated' => false, 'missing' => $check['missing']];
 		}
 
-		try {
-			$tenant = $this->tenantSaasService->updateStatus(tenantId: $tenantId, newStatus: 'active');
-		} catch (Throwable $e) {
-			$this->logger->error('Dossiq: activation transition failed', ['exception' => $e->getMessage()]);
-			return ['activated' => false, 'missing' => ['transition_failed']];
-		}
-
 		// Go-live emits the first billing line (the tier subscription). Without
 		// a real usage event no invoice ever has a non-zero amount — this is
 		// the wiring the metered-billing pipeline lacked (procest#223 finding 2).
-		$tier = (string)($tenant['tier'] ?? 'basic');
+		$tier = $this->registerReads->tierOf(objectService: $this->getObjectService(), tenantId: $tenantId);
 		$unitPrice = $this->billingService->tierMonthlyPrice(tier: $tier);
 		$this->billingService->emitEvent(
 			tenantId: $tenantId,
@@ -314,59 +351,5 @@ class TenantOnboardingService {
 		return ['activated' => true];
 	}//end activate()
 
-	/**
-	 * Count rows in a schema with a filter.
-	 *
-	 * @param mixed $objectService Object service.
-	 * @param string $schema Schema slug.
-	 * @param array<string,mixed> $filters Filters.
-	 *
-	 * @return int
-	 */
-	private function countSchemaRows($objectService, string $schema, array $filters): int {
-		try {
-			// ObjectService::findAll() takes a single $config array — see the
-			// note in getProgress(); register/schema live inside `filters`.
-			$rows = $objectService->findAll(
-				[
-					'filters' => array_merge(
-						[
-							'register' => TenantSaasService::REGISTER,
-							'schema' => $schema,
-						],
-						$filters
-					),
-					'limit' => 1,
-					'offset' => 0,
-				]
-			);
-			if (is_array($rows) === true) {
-				return count($rows);
-			}
 
-			return 0;
-		} catch (Throwable $e) {
-			return 0;
-		}//end try
-	}//end countSchemaRows()
-
-	/**
-	 * Resolve the OpenRegister object service, or null when unavailable.
-	 *
-	 * @return mixed|null
-	 */
-	private function getObjectService() {
-		// IAppManager::getInstalledApps() declares its array return in PHPDoc
-		// only, so normalise defensively before the membership test.
-		$installed = (array)$this->appManager->getInstalledApps();
-		if (in_array('openregister', $installed, true) === false) {
-			return null;
-		}
-
-		try {
-			return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end getObjectService()
 }//end class

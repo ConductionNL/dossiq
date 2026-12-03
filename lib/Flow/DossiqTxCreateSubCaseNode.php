@@ -16,9 +16,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Flow;
 
-use OCA\Dossiq\Service\Actions\ActionHandlerInterface as CatalogueActionHandler;
-use OCA\Dossiq\Service\Transitions\ActionHandlerInterface as TransitionActionHandler;
-use OCA\Dossiq\Service\Transitions\CreateSubCaseHandler;
+use OCA\Dossiq\Flow\Support\RunsInjectedHandler;
+use OCA\Dossiq\Kernel\Contracts\CreateSubCaseHandlerInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 
@@ -27,42 +26,31 @@ use OCP\IURLGenerator;
  *
  * A thin wrapper: CreateSubCaseHandler keeps the logic. This is the vocabulary
  * SideEffectDispatcher actually fires on every status change, which is why it
- * takes the plain `dossiq.createSubCase` id rather than the `dossiq.action.*`
- * prefix the configured-action catalogue uses.
+ * takes the plain `dossiq.createSubCase` id.
  *
  * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
  */
 class DossiqTxCreateSubCaseNode extends DossiqTransitionNode {
 
+    use RunsInjectedHandler;
 
     /**
      * Constructor.
      *
-     * @param CreateSubCaseHandler $handler The transition handler this node runs.
+     * @param CreateSubCaseHandlerInterface $handler The transition handler this node runs.
      * @param IL10N         $l10n    The localisation service.
      * @param IURLGenerator $urls    The URL generator.
      *
      * @return void
      */
     public function __construct(
-        private readonly CreateSubCaseHandler $handler,
+        private readonly CreateSubCaseHandlerInterface $handler,
         IL10N $l10n,
         IURLGenerator $urls,
     ) {
         parent::__construct(l10n: $l10n, urls: $urls);
 
     }//end __construct()
-
-
-    /**
-     * The handler this node runs.
-     *
-     * @return CatalogueActionHandler|TransitionActionHandler The action handler.
-     */
-    protected function handler(): CatalogueActionHandler|TransitionActionHandler {
-        return $this->handler;
-
-    }//end handler()
 
 
     /**

@@ -26,6 +26,32 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ConsumerScopes;
+use OCA\Dossiq\Service\Zgw\CredentialRefusal;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\ResourceWrite;
+use OCA\Dossiq\Service\Zgw\RuleFlags;
+use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
+use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
+use OCA\Dossiq\Service\Zgw\ZgwResourceList;
+use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
+use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
+use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
+use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
+use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
+use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
+use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
 use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,17 +72,16 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
- * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
-class ZgwService {
+class ZgwService implements ZgwServiceInterface {
+
 	/**
-	 * Map of ZGW API + resource to the config key suffix used in Dossiq.
-	 *
 	 * @var array<string, array<string, string>>
 	 */
 	public const RESOURCE_MAP = [
 		'zaken' => [
-			'zaken' => 'case',
+			'zaken' => 'zaak',
 			'statussen' => 'status',
 			'resultaten' => 'result',
 			'rollen' => 'role',
@@ -88,7 +113,7 @@ class ZgwService {
 			'enkelvoudiginformatieobjecten' => 'enkelvoudiginformatieobject',
 			'objectinformatieobjecten' => 'objectinformatieobject',
 			'gebruiksrechten' => 'gebruiksrechten',
-			'verzendingen' => 'dispatch',
+			'verzendingen' => 'verzending',
 		],
 		'notificaties' => [
 			'kanaal' => 'kanaal',
@@ -111,11 +136,67 @@ class ZgwService {
 	private $objectService = null;
 
 	/**
-	 * Cached request body to avoid re-reading php://input.
+	 * The parent zaak / zaaktype resolver, built on first use.
 	 *
-	 * @var array|null
+	 * @var ZgwParentStateResolver|null
 	 */
-	private ?array $cachedRequestBody = null;
+	private ?ZgwParentStateResolver $parentStateResolver = null;
+
+	/**
+	 * The audit trail reader, built on first use.
+	 *
+	 * @var ZgwAuditTrail|null
+	 */
+	private ?ZgwAuditTrail $auditTrail = null;
+
+	/**
+	 * The consumer scope reader, built on first use.
+	 *
+	 * @var ConsumerScopes|null
+	 */
+	private ?ConsumerScopes $consumerScopes = null;
+
+	/**
+	 * The field mapper, built on first use.
+	 *
+	 * @var ZgwFieldMapping|null
+	 */
+	private ?ZgwFieldMapping $fieldMapping = null;
+
+	/**
+	 * The lister of one page of a resource, built on first use.
+	 *
+	 * @var ZgwResourceList|null
+	 */
+	private ?ZgwResourceList $resourceList = null;
+
+	/**
+	 * The reader of one object of a resource, built on first use.
+	 *
+	 * @var ZgwResourceShow|null
+	 */
+	private ?ZgwResourceShow $resourceShow = null;
+
+	/**
+	 * The parts of a create, update or delete, by name, each built on first use.
+	 *
+	 * @var array<string, object>
+	 */
+	private array $writeParts = [];
+
+	/**
+	 * The body, path uuid and base url of the request, read once (built on first use).
+	 *
+	 * @var ZgwRequestParts|null
+	 */
+	private ?ZgwRequestParts $requestParts = null;
+
+	/**
+	 * Sorts a failed store call into its answer (built on first use).
+	 *
+	 * @var StoreFailureAnswer|null
+	 */
+	private ?StoreFailureAnswer $storeFailures = null;
 
 	/**
 	 * The OpenRegister ConsumerMapper (loaded dynamically).
@@ -125,6 +206,20 @@ class ZgwService {
 	private $consumerMapper = null;
 
 	/**
+	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022); null without it.
+	 *
+	 * @var DecidiqDecisionStore|null
+	 */
+	private ?DecidiqDecisionStore $besluitStore = null;
+
+	/**
+	 * The besluiten decidiq holds, read before the local schema (REQ-BRC-023); null without them.
+	 *
+	 * @var DecidiqBesluitRecords|null
+	 */
+	private ?DecidiqBesluitRecords $besluitRecords = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
@@ -132,8 +227,9 @@ class ZgwService {
 	 * @param ZgwDocumentService $documentService The document storage service
 	 * @param NotificatieService $notificationService The notification service
 	 * @param ZgwBusinessRulesService $businessRulesService The business rules service
-	 * @param ZgwJwtValidator $jwtValidator The ZGW JWT validator
+	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
 	 * @param LoggerInterface $logger The logger
+	 * @param CommunicationChannel|null $channels Maps a zaak's communicatiekanaal onto a channel slug (decision 171)
 	 *
 	 * @return void
 	 */
@@ -143,8 +239,9 @@ class ZgwService {
 		private readonly ZgwDocumentService $documentService,
 		private readonly NotificatieService $notificationService,
 		private readonly ZgwBusinessRulesService $businessRulesService,
-		private readonly ZgwJwtValidator $jwtValidator,
+		private readonly ApiCredentialResolver $credentials,
 		private readonly LoggerInterface $logger,
+		private readonly ?CommunicationChannel $channels = null,
 	) {
 		$container = \OC::$server;
 
@@ -171,6 +268,16 @@ class ZgwService {
 		}
 
 		try {
+			$this->besluitStore   = $container->get(DecidiqDecisionStore::class);
+			$this->besluitRecords = $container->get(DecidiqBesluitRecords::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'ZgwService: the decidiq besluit store is not available',
+				['exception' => $e->getMessage()]
+			);
+		}
+
+		try {
 			$this->consumerMapper = $container->get(
 				'OCA\OpenRegister\Db\ConsumerMapper'
 			);
@@ -192,6 +299,26 @@ class ZgwService {
 	public function getObjectService(): ?object {
 		return $this->objectService;
 	}//end getObjectService()
+
+	/**
+	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords {
+		// `??` and not `=== null`: an instance built without its constructor
+		// (the golden tests) has the property uninitialised.
+		$records = ($this->besluitRecords ?? null);
+		if ($records === null || $records->readsBeside(mappingConfig: $mappingConfig) === false) {
+			return null;
+		}
+
+		return $records;
+	}//end decidiqBesluiten()
 
 	/**
 	 * Get the OpenRegister ConsumerMapper.
@@ -260,6 +387,48 @@ class ZgwService {
 	}//end getLogger()
 
 	/**
+	 * The answer for a store call that failed: 404 not found, 403 not allowed, or 503 not reached.
+	 *
+	 * Every ZGW read, update and delete of a stored object answers its failures through here,
+	 * so a store that was down never reads as an object that is not there (REQ-ZBR-023).
+	 *
+	 * @param \Throwable $error The failure.
+	 * @param string $operation What was asked of the store (`ZGW delete`).
+	 * @param string $object Which object (`besluiten <uuid>`).
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse {
+		return $this->storeFailures()->respond(error: $error, operation: $operation, object: $object);
+	}//end storeFailureResponse()
+
+	/**
+	 * The answer for an object the store does not hold.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function notFoundResponse(): JSONResponse {
+		return $this->storeFailures()->notFound();
+	}//end notFoundResponse()
+
+	/**
+	 * The store failure sorter, built on first use.
+	 *
+	 * @return StoreFailureAnswer
+	 */
+	private function storeFailures(): StoreFailureAnswer {
+		if ($this->storeFailures === null) {
+			$this->storeFailures = new StoreFailureAnswer(logger: $this->logger);
+		}
+
+		return $this->storeFailures;
+	}//end storeFailures()
+
+	/**
 	 * Load ZGW mapping configuration.
 	 *
 	 * @param string $zgwApi The ZGW API group
@@ -267,7 +436,7 @@ class ZgwService {
 	 *
 	 * @return array|null The mapping configuration or null if not found
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function loadMappingConfig(string $zgwApi, string $resource): ?array {
 		$resourceKey = self::RESOURCE_MAP[$zgwApi][$resource] ?? null;
@@ -286,48 +455,11 @@ class ZgwService {
 	 *
 	 * @return array Translated filter parameters
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function translateQueryParams(array $params, array $mappingConfig): array {
-		$queryMapping = $mappingConfig['queryParameterMapping'] ?? [];
-		$filters = [];
-
-		$reserved = [
-			'page',
-			'pageSize',
-			'_route',
-			'zgwApi',
-			'resource',
-			'uuid',
-		];
-
-		foreach ($params as $key => $value) {
-			if (in_array($key, $reserved, true) === true) {
-				continue;
-			}
-
-			if (isset($queryMapping[$key]) === true) {
-				$mapped = $queryMapping[$key];
-				$field = $mapped['field'] ?? $key;
-				$operator = $mapped['operator'] ?? null;
-
-				if (($mapped['extractUuid'] ?? false) === true
-					&& is_string($value) === true
-				) {
-					$parts = explode('/', rtrim($value, '/'));
-					$value = end($parts);
-				}
-
-				$filterKey = $field;
-				if ($operator !== null) {
-					$filterKey = $field . '.' . $operator;
-				}
-
-				$filters[$filterKey] = $value;
-			}
-		}//end foreach
-
-		return $filters;
+		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
 	}//end translateQueryParams()
 
 	/**
@@ -337,7 +469,7 @@ class ZgwService {
 	 *
 	 * @return Mapping The outbound mapping entity
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function createOutboundMapping(array $mappingConfig): object {
 		$mapping = new Mapping();
@@ -360,7 +492,7 @@ class ZgwService {
 	 *
 	 * @return Mapping The inbound mapping entity
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function createInboundMapping(array $mappingConfig): object {
 		$mapping = new Mapping();
@@ -386,7 +518,8 @@ class ZgwService {
 	 *
 	 * @return array The mapped Dutch-language object
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function applyOutboundMapping(
 		array $objectData,
@@ -394,33 +527,9 @@ class ZgwService {
 		array $mappingConfig,
 		string $baseUrl,
 	): array {
-		$objectData['_baseUrl'] = $baseUrl;
-		$objectData['_valueMappings'] = $mappingConfig['valueMapping'] ?? [];
-		$selfMeta = $objectData['@self'] ?? [];
-		$objectData['_uuid'] = $objectData['id'] ?? ($selfMeta['id'] ?? '');
-		$objectData['_created'] = $selfMeta['created'] ?? '';
-		$objectData['_updated'] = $selfMeta['updated'] ?? '';
+		$outbound = new ZgwOutboundMapping(mapping: $mapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
-		$zgwResource = $mappingConfig['zgwResource'] ?? '';
-		if ($zgwResource === 'enkelvoudiginformatieobject'
-			&& $objectData['_uuid'] !== ''
-		) {
-			$objectData['_downloadUrl'] = $baseUrl . '/' . $objectData['_uuid'] . '/download';
-		}
-
-		$mapped = $this->mappingService->executeMapping(
-			mapping: $mapping,
-			input: $objectData
-		);
-
-		$nullableFields = $mappingConfig['nullableFields'] ?? [];
-		foreach ($nullableFields as $field) {
-			if (array_key_exists($field, $mapped) === true && $mapped[$field] === '') {
-				$mapped[$field] = null;
-			}
-		}
-
-		return $mapped;
+		return $this->fieldMapping()->outbound(objectData: $objectData, outbound: $outbound);
 	}//end applyOutboundMapping()
 
 	/**
@@ -432,43 +541,31 @@ class ZgwService {
 	 *
 	 * @return array The mapped English-language data
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function applyInboundMapping(
 		array $body,
 		object $mapping,
 		array $mappingConfig,
 	): array {
-		$body['_valueMappings'] = $mappingConfig['valueMapping'] ?? [];
-		unset($body['_route'], $body['zgwApi'], $body['resource'], $body['uuid']);
+		return $this->fieldMapping()->inbound(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
+	}//end applyInboundMapping()
 
-		$mapped = $this->mappingService->executeMapping(
-			mapping: $mapping,
-			input: $body
-		);
-
-		// Remove empty-string values for nullable/date fields to prevent OpenRegister
-		// from storing "" in date fields (which converts to today's date).
-		$nullableKeys = $mappingConfig['inboundNullable'] ?? [
-			'endDate',
-			'plannedEndDate',
-			'deadline',
-			'archiveNomination',
-			'archiveActionDate',
-			'paymentIndication',
-			'lastPaymentDate',
-			'communicationChannel',
-			'archiveStatus',
-			'parentCase',
-		];
-		foreach ($nullableKeys as $key) {
-			if (isset($mapped[$key]) === true && $mapped[$key] === '') {
-				unset($mapped[$key]);
-			}
+	/**
+	 * The mapper between stored objects and their ZGW shape, built on first use.
+	 *
+	 * @return ZgwFieldMapping
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function fieldMapping(): ZgwFieldMapping {
+		if ($this->fieldMapping === null) {
+			$this->fieldMapping = new ZgwFieldMapping(mappingService: $this->mappingService, channels: ($this->channels ?? null));
 		}
 
-		return $mapped;
-	}//end applyInboundMapping()
+		return $this->fieldMapping;
+	}//end fieldMapping()
 
 	/**
 	 * Get the request body, falling back to raw body parsing for malformed JSON.
@@ -477,42 +574,11 @@ class ZgwService {
 	 *
 	 * @return array The parsed request body
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getRequestBody(IRequest $request): array {
-		// Return cached result if already parsed for this request.
-		if ($this->cachedRequestBody !== null) {
-			return $this->cachedRequestBody;
-		}
-
-		$routeKeys = ['_route', 'zgwApi', 'resource', 'uuid'];
-
-		// Read php://input directly — Nextcloud's getParams() parser may
-		// flatten/drop JSON array values (e.g. `["uuid"]` → `[]`).
-		$rawBody = file_get_contents('php://input');
-		if ($rawBody !== false && $rawBody !== '') {
-			$decoded = json_decode($rawBody, true);
-			// Do not attempt to repair malformed JSON — it risks data corruption
-			// and may be used to smuggle crafted values through the regex transform.
-			if ($decoded !== null) {
-				// Merge route params so they remain available downstream.
-				$routeParams = $request->getParams();
-				foreach ($routeKeys as $key) {
-					if (isset($routeParams[$key]) === true) {
-						$decoded[$key] = $routeParams[$key];
-					}
-				}
-
-				$this->cachedRequestBody = $decoded;
-
-				return $decoded;
-			}
-		}//end if
-
-		// Fallback: use getParams() for non-JSON requests (multipart, form-encoded).
-		$this->cachedRequestBody = $request->getParams();
-
-		return $this->cachedRequestBody;
+		return $this->requestParts()->body(request: $request);
 	}//end getRequestBody()
 
 	/**
@@ -527,15 +593,11 @@ class ZgwService {
 	 *
 	 * @return string The correct UUID from the URL path, or the fallback
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function resolvePathUuid(IRequest $request, string $uuid): string {
-		$uri = $request->getRequestUri();
-		if (preg_match('/\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i', $uri, $matches) === 1) {
-			return $matches[1];
-		}
-
-		return $uuid;
+		return $this->requestParts()->pathUuid(request: $request, uuid: $uuid);
 	}//end resolvePathUuid()
 
 	/**
@@ -548,12 +610,11 @@ class ZgwService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function updateCachedBodyField(string $key, mixed $value): void {
-		if ($this->cachedRequestBody !== null) {
-			$this->cachedRequestBody[$key] = $value;
-		}
+		$this->requestParts()->replaceField(key: $key, value: $value);
 	}//end updateCachedBodyField()
 
 	/**
@@ -565,64 +626,92 @@ class ZgwService {
 	 *
 	 * @return string The base URL
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function buildBaseUrl(IRequest $request, string $zgwApi, string $resource): string {
-		$serverHost = $request->getServerHost();
-		$scheme = $request->getServerProtocol();
-
-		return $scheme . '://' . $serverHost . '/index.php/apps/dossiq/api/zgw/' . $zgwApi . '/v1/' . $resource;
+		return $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
 	}//end buildBaseUrl()
 
 	/**
-	 * Validate JWT-ZGW authentication from the Authorization header.
+	 * The body, path uuid and base url of the request, built on first use.
+	 *
+	 * @return ZgwRequestParts
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function requestParts(): ZgwRequestParts {
+		$this->requestParts ??= new ZgwRequestParts();
+
+		return $this->requestParts;
+	}//end requestParts()
+
+	/**
+	 * Authenticate a ZGW request: a bearer JWT, an API key or a certificate
+	 * forwarded by a trusted proxy, resolved to an OpenRegister consumer.
+	 *
+	 * Kept under its old name because every ZGW controller calls it.
 	 *
 	 * @param IRequest $request The request object
 	 *
 	 * @return JSONResponse|null 401 response on failure, null on success
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function validateJwtAuth(IRequest $request): ?JSONResponse {
-		$authHeader = $request->getHeader('Authorization');
+		return $this->credentialRefusal(request: $request);
+	}//end validateJwtAuth()
 
-		if ($authHeader === '') {
-			return new JSONResponse(
-				data: [
-					'type' => 'NotAuthenticated',
-					'code' => 'not_authenticated',
-					'title' => 'Authenticatiegegevens zijn niet opgegeven.',
-					'status' => 401,
-					'detail' => 'Authenticatiegegevens zijn niet opgegeven.',
-				],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+	/**
+	 * The 401 answer for a request whose caller does not resolve, or null when
+	 * it resolves.
+	 *
+	 * Asks the same resolver the ZGW middleware asks, so a caller the
+	 * middleware let through with an API key or certificate is accepted here
+	 * too; within one request the consumer is resolved and bound once.
+	 *
+	 * @param IRequest $request The request object
+	 *
+	 * @return JSONResponse|null 401 response on failure, null on success
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-the-caller-may-present-a-jwt-an-api-key-or-a-client-certificate-req-paa-02
+	 */
+	private function credentialRefusal(IRequest $request): ?JSONResponse {
+		try {
+			$consumer = $this->credentials->resolve(request: $request);
+		} catch (\Throwable $e) {
+			$this->logger->warning('ZGW authentication failed: ' . $e->getMessage(), ['app' => 'dossiq']);
+			return self::notAuthenticated(detail: (new CredentialRefusal())->messageFor(failure: $e));
 		}
 
-		try {
-			$this->jwtValidator->validate(authorization: $authHeader);
-		} catch (\Throwable $e) {
-			// M3: Log detail server-side but never surface internal JWT validation
-			// messages in the HTTP response — they aid algorithm/issuer enumeration.
-			$this->logger->warning(
-				'ZGW JWT validation failed: ' . $e->getMessage(),
-				['app' => 'dossiq']
-			);
-
-			return new JSONResponse(
-				data: [
-					'type' => 'NotAuthenticated',
-					'code' => 'not_authenticated',
-					'title' => 'Authenticatiegegevens zijn niet geldig.',
-					'status' => 403,
-					'detail' => 'Authenticatiegegevens zijn niet geldig.',
-				],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}//end try
+		if ($consumer === null) {
+			return self::notAuthenticated(detail: 'Authenticatiegegevens zijn niet opgegeven.');
+		}
 
 		return null;
-	}//end validateJwtAuth()
+	}//end credentialRefusal()
+
+	/**
+	 * A 401 answer in the ZGW error shape.
+	 *
+	 * @param string $detail What the caller is told.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/specs/public-api-access/spec.md#requirement-a-calling-system-is-an-openregister-consumer-req-paa-01
+	 */
+	private static function notAuthenticated(string $detail): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'type' => 'NotAuthenticated',
+				'code' => 'not_authenticated',
+				'title' => 'Authenticatiegegevens zijn niet geldig.',
+				'status' => 401,
+				'detail' => $detail,
+			],
+			statusCode: Http::STATUS_UNAUTHORIZED
+		);
+	}//end notAuthenticated()
 
 	/**
 	 * Check if the current JWT consumer has a specific scope.
@@ -633,71 +722,11 @@ class ZgwService {
 	 *
 	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) — multiple JWT validation paths
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      — multiple JWT validation paths
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		// H2: Fail closed — if ConsumerMapper is not available we cannot verify scope,
-		// so we must deny rather than grant.
-		if ($this->consumerMapper === null) {
-			return false;
-		}
-
-		try {
-			$authHeader = $request->getHeader('Authorization');
-			$token = str_replace('Bearer ', '', $authHeader);
-			$parts = explode('.', $token);
-			// H2: Malformed JWT → deny, not grant.
-			if (count($parts) !== 3) {
-				return false;
-			}
-
-			$payload = json_decode(base64_decode($parts[1]), true);
-			$clientId = $payload['client_id'] ?? ($payload['iss'] ?? null);
-			// H2: Missing client_id/iss → deny, not grant.
-			if ($clientId === null) {
-				return false;
-			}
-
-			$consumers = $this->consumerMapper->findAll(
-				filters: ['name' => $clientId]
-			);
-			// H2: No matching consumer → deny, not grant.
-			if (empty($consumers) === true) {
-				return false;
-			}
-
-			$consumer = $consumers[0];
-			$authConfig = [];
-			if (method_exists($consumer, 'getAuthorizationConfiguration') === true) {
-				$authConfig = $consumer->getAuthorizationConfiguration() ?? [];
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return true;
-			}
-
-			$scopes = $authConfig['scopes'] ?? [];
-			foreach ($scopes as $auth) {
-				$authComponent = $auth['component'] ?? '';
-				$authScopes = $auth['scopes'] ?? [];
-				if ($authComponent === $component
-					&& in_array($scope, $authScopes, true) === true
-				) {
-					return true;
-				}
-			}
-
-			return false;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not check consumer scope: ' . $e->getMessage()
-			);
-			// Fail closed (CWE-863): on error, deny the scope rather than grant it.
-			return false;
-		}//end try
+		return $this->consumerScopes()->hasScope(request: $request, component: $component, scope: $scope);
 	}//end consumerHasScope()
 
 	/**
@@ -711,70 +740,27 @@ class ZgwService {
 	 *
 	 * @return array|null Array of autorisatie entries, or null if unrestricted
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) — multiple JWT validation paths
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		// H2: Fail closed — if ConsumerMapper unavailable, return empty set (not null/unrestricted).
-		if ($this->consumerMapper === null) {
-			return [];
+		return $this->consumerScopes()->authorisaties(request: $request, component: $component);
+	}//end getConsumerAuthorisaties()
+
+	/**
+	 * The scopes of the consumer behind a request, read over the ConsumerMapper; built on first use.
+	 *
+	 * @return ConsumerScopes
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function consumerScopes(): ConsumerScopes {
+		if ($this->consumerScopes === null) {
+			$this->consumerScopes = new ConsumerScopes(consumerMapper: $this->consumerMapper, logger: $this->logger);
 		}
 
-		try {
-			$authHeader = $request->getHeader('Authorization');
-			$token = str_replace('Bearer ', '', $authHeader);
-			$parts = explode('.', $token);
-			// H2: Malformed JWT → return empty (restricted), not null (unrestricted).
-			if (count($parts) !== 3) {
-				return [];
-			}
-
-			$payload = json_decode(base64_decode($parts[1]), true);
-			$clientId = $payload['client_id'] ?? ($payload['iss'] ?? null);
-			// H2: Missing client_id/iss → return empty (restricted).
-			if ($clientId === null) {
-				return [];
-			}
-
-			$consumers = $this->consumerMapper->findAll(
-				filters: ['name' => $clientId]
-			);
-			// H2: No matching consumer → return empty (restricted).
-			if (empty($consumers) === true) {
-				return [];
-			}
-
-			$consumer = $consumers[0];
-			$authConfig = [];
-			if (method_exists($consumer, 'getAuthorizationConfiguration') === true) {
-				$authConfig = $consumer->getAuthorizationConfiguration() ?? [];
-			}
-
-			if (($authConfig['superuser'] ?? false) === true) {
-				return null;
-			}
-
-			$result = [];
-			$scopes = $authConfig['scopes'] ?? [];
-			foreach ($scopes as $auth) {
-				$authComponent = $auth['component'] ?? '';
-				if ($authComponent === $component) {
-					$result[] = $auth;
-				}
-			}
-
-			return $result;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not get consumer autorisaties: ' . $e->getMessage()
-			);
-			// Fail closed (CWE-863): on error, return an empty authorisation set
-			// (caller treats [] as "no scopes granted" → deny) rather than null,
-			// which the caller treats as "unrestricted / allow all".
-			return [];
-		}//end try
-	}//end getConsumerAuthorisaties()
+		return $this->consumerScopes;
+	}//end consumerScopes()
 
 	/**
 	 * Publish a ZGW notification (non-blocking).
@@ -786,7 +772,7 @@ class ZgwService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function publishNotification(
 		string $zgwApi,
@@ -812,7 +798,7 @@ class ZgwService {
 	 *
 	 * @return array The error response data with detail and optional invalidParams
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function buildValidationError(array $ruleResult): array {
 		$data = ['detail' => $ruleResult['detail']];
@@ -832,7 +818,7 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function unavailableResponse(): JSONResponse {
 		return new JSONResponse(
@@ -849,7 +835,7 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse {
 		return new JSONResponse(
@@ -867,16 +853,13 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function handleIndex(IRequest $request, string $zgwApi, string $resource): JSONResponse {
-		if ($this->objectService === null) {
-			return $this->unavailableResponse();
-		}
-
-		$mappingConfig = $this->loadMappingConfig(zgwApi: $zgwApi, resource: $resource);
-		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $zgwApi, resource: $resource);
+		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource);
+		$mappingConfig = $this->mappingOrRefusal(route: $route);
+		if ($mappingConfig instanceof JSONResponse) {
+			return $mappingConfig;
 		}
 
 		if (($mappingConfig['enabled'] ?? true) === false) {
@@ -887,59 +870,11 @@ class ZgwService {
 		}
 
 		try {
-			$params = $request->getParams();
-			$filters = $this->translateQueryParams(params: $params, mappingConfig: $mappingConfig);
-
-			$page = max(1, (int)($params['page'] ?? 1));
-			$pageSize = max(1, min(100, (int)($params['pageSize'] ?? 20)));
-
-			$searchParams = array_merge(
-				$filters,
-				[
-					'_limit' => $pageSize,
-					'_offset' => (($page - 1) * $pageSize),
-				]
+			return $this->resourceList()->page(
+				route: $route,
+				mappingConfig: $mappingConfig,
+				records: $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
 			);
-
-			$query = $this->objectService->buildSearchQuery(
-				requestParams: $searchParams,
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			);
-			$result = $this->objectService->searchObjectsPaginated(
-				query: $query
-			);
-
-			$objects = $result['results'] ?? [];
-			$totalCount = $result['total'] ?? count($objects);
-			$baseUrl = $this->buildBaseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-
-			$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-			$mapped = [];
-			foreach ($objects as $object) {
-				$objectData = $object;
-				if (is_array($object) === false) {
-					$objectData = $object->jsonSerialize();
-				}
-
-				$mapped[] = $this->applyOutboundMapping(
-					objectData: $objectData,
-					mapping: $outboundMapping,
-					mappingConfig: $mappingConfig,
-					baseUrl: $baseUrl
-				);
-			}
-
-			$paginatedResult = $this->paginationHelper->wrapResults(
-				mappedObjects: $mapped,
-				totalCount: $totalCount,
-				page: $page,
-				pageSize: $pageSize,
-				baseUrl: $baseUrl,
-				queryParams: $params
-			);
-
-			return new JSONResponse(data: $paginatedResult);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'ZGW list error: ' . $e->getMessage(),
@@ -953,6 +888,46 @@ class ZgwService {
 	}//end handleIndex()
 
 	/**
+	 * The decidiq besluit records when this route reads both besluit stores, else null.
+	 *
+	 * Null without decidiq, for any resource but besluiten, and when the mapping
+	 * already points at decidiq's schema (REQ-BRC-020): then there is one store.
+	 *
+	 * @param ResourceRoute $route         The route.
+	 * @param array         $mappingConfig The mapping configuration
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqBesluitRecords {
+		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
+			return null;
+		}
+
+		return $this->decidiqBesluiten(mappingConfig: $mappingConfig);
+	}//end besluitRecordsFor()
+
+	/**
+	 * The lister of one page of a resource, built on first use.
+	 *
+	 * @return ZgwResourceList
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function resourceList(): ZgwResourceList {
+		if ($this->resourceList === null) {
+			$this->resourceList = new ZgwResourceList(
+				zgw: $this,
+				pagination: $this->paginationHelper,
+				objectService: $this->objectService
+			);
+		}
+
+		return $this->resourceList;
+	}//end resourceList()
+
+	/**
 	 * Generic create operation for a ZGW resource.
 	 *
 	 * @param IRequest $request The request object
@@ -964,119 +939,104 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   — ZGW scope flags from middleware
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) — orchestration method with validation + mapping
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleCreate(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		?bool $caseClosed,
+		bool $hasForceer,
 		?bool $parentCaseTypeDraft = null,
 	): JSONResponse {
+		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource);
+		$mappingConfig = $this->mappingOrRefusal(route: $route);
+		if ($mappingConfig instanceof JSONResponse) {
+			return $mappingConfig;
+		}
+
+		return $this->resourceWrite()->create(
+			draft: new ResourceWrite(route: $route, mapping: $mappingConfig),
+			flags: new RuleFlags(action: 'create', parentCaseTypeDraft: $parentCaseTypeDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer),
+			decidiq: fn (): ?DecidiqDecisionStore => $this->besluitStoreFor(route: $route)
+		);
+	}//end handleCreate()
+
+	/**
+	 * The mapping configuration of a route, or the answer when the store or the mapping is missing.
+	 *
+	 * @param ResourceRoute $route The route.
+	 *
+	 * @return array|JSONResponse The mapping configuration, or the 503 or 404 answer
+	 */
+	private function mappingOrRefusal(ResourceRoute $route): array|JSONResponse {
 		if ($this->objectService === null) {
 			return $this->unavailableResponse();
 		}
 
-		$mappingConfig = $this->loadMappingConfig(zgwApi: $zgwApi, resource: $resource);
+		$mappingConfig = $this->loadMappingConfig(zgwApi: $route->api, resource: $route->resource);
 		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $zgwApi, resource: $resource);
+			return $this->mappingNotFoundResponse(zgwApi: $route->api, resource: $route->resource);
 		}
 
-		try {
-			$body = $this->getRequestBody(request: $request);
+		return $mappingConfig;
+	}//end mappingOrRefusal()
 
-			$ruleResult = $this->businessRulesService->validate(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				action: 'create',
-				body: $body,
-				objectService: $this->objectService,
-				mappingConfig: $mappingConfig,
-				parentCaseTypeDraft: $parentCaseTypeDraft,
-				caseClosed: $caseClosed,
-				hasGeforceerd: $hasForceer
-			);
-			if ($ruleResult['valid'] === false) {
-				return new JSONResponse(
-					data: $this->buildValidationError(ruleResult: $ruleResult),
-					statusCode: $ruleResult['status']
-				);
-			}
+	/**
+	 * The business rules of a write, built on first use.
+	 *
+	 * @return ZgwWriteRules
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function writeRules(): ZgwWriteRules {
+		return ($this->writeParts['rules'] ??= new ZgwWriteRules(
+			zgw: $this,
+			rules: $this->businessRulesService,
+			objectService: $this->objectService
+		));
+	}//end writeRules()
 
-			$enrichedBody = $ruleResult['enrichedBody'];
+	/**
+	 * The create and update of one object, built on first use.
+	 *
+	 * @return ZgwResourceWrite
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function resourceWrite(): ZgwResourceWrite {
+		return ($this->writeParts['write'] ??= new ZgwResourceWrite(
+			zgw: $this,
+			rules: $this->writeRules(),
+			mapping: $this->writeMapping(),
+			store: new ZgwWriteStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
+		));
+	}//end resourceWrite()
 
-			// Extract direct OpenRegister fields that bypass Twig inbound mapping
-			// (used for array fields like documentTypes/caseTypes that Twig cannot handle).
-			$directFields = $enrichedBody['_directFields'] ?? [];
-			unset($enrichedBody['_directFields']);
+	/**
+	 * The decidiq store when this route writes a new besluit and decidiq carries it, else null.
+	 *
+	 * @param ResourceRoute $route The route.
+	 *
+	 * @return DecidiqDecisionStore|null The store, or null to write to the mapped schema
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 */
+	private function besluitStoreFor(ResourceRoute $route): ?DecidiqDecisionStore {
+		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
+			return null;
+		}
 
-			$inboundMapping = $this->createInboundMapping(mappingConfig: $mappingConfig);
-			$englishData = $this->applyInboundMapping(
-				body: $enrichedBody,
-				mapping: $inboundMapping,
-				mappingConfig: $mappingConfig
-			);
+		// `??` and not `=== null`: an instance built without its constructor
+		// (the golden tests) has the property uninitialised.
+		$store = ($this->besluitStore ?? null);
+		if ($store === null || $store->receivesNewDecisions() === false) {
+			return null;
+		}
 
-			// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
-			if (is_array($englishData) === false) {
-				return new JSONResponse(
-					data: ['detail' => 'Invalid mapping result'],
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
-
-			// Merge direct fields into mapped data (array fields that Twig drops).
-			if (empty($directFields) === false) {
-				$englishData = array_merge($englishData, $directFields);
-			}
-
-			$object = $this->objectService->saveObject(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema'],
-				object: $englishData
-			);
-
-			$objectData = $object;
-			if (is_array($object) === false) {
-				$objectData = $object->jsonSerialize();
-			}
-
-			$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
-
-			$baseUrl = $this->buildBaseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-			$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-
-			$mapped = $this->applyOutboundMapping(
-				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
-			);
-
-			$resourceUrl = $baseUrl . '/' . $objectUuid;
-			$this->publishNotification(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				resourceUrl: $resourceUrl,
-				action: 'create'
-			);
-
-			return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW create error: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return new JSONResponse(
-				data: ['detail' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}//end try
-	}//end handleCreate()
+		return $store;
+	}//end besluitStoreFor()
 
 	/**
 	 * Generic show (get single) operation for a ZGW resource.
@@ -1088,7 +1048,7 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function handleShow(
 		IRequest $request,
@@ -1096,49 +1056,47 @@ class ZgwService {
 		string $resource,
 		string $uuid,
 	): JSONResponse {
-		if ($this->objectService === null) {
-			return $this->unavailableResponse();
-		}
+		return $this->showRoute(route: new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid));
+	}//end handleShow()
 
-		$mappingConfig = $this->loadMappingConfig(zgwApi: $zgwApi, resource: $resource);
-		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $zgwApi, resource: $resource);
+	/**
+	 * Read and map the stored object a route names, or answer why it cannot be shown.
+	 *
+	 * @param ResourceRoute $route The route, with the object id.
+	 *
+	 * @return JSONResponse The mapped object, or the 503, 404 or store failure answer
+	 *
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 */
+	private function showRoute(ResourceRoute $route): JSONResponse {
+		$mappingConfig = $this->mappingOrRefusal(route: $route);
+		if ($mappingConfig instanceof JSONResponse) {
+			return $mappingConfig;
 		}
 
 		try {
-			$object = $this->objectService->find(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema'],
-				id: $uuid
-			);
-
-			$baseUrl = $this->buildBaseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-			$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-
-			$objectData = $object;
-			if (is_array($object) === false) {
-				$objectData = $object->jsonSerialize();
-			}
-
-			$mapped = $this->applyOutboundMapping(
-				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
-			);
-
-			return new JSONResponse(data: $mapped);
+			$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW show error: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return new JSONResponse(
-				data: ['detail' => 'Not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}//end try
-	}//end handleShow()
+			return $this->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
+		}
+
+		return $this->resourceShow()->show(route: $route, mappingConfig: $mappingConfig, records: $records);
+	}//end showRoute()
+
+	/**
+	 * The reader of one object of a resource, built on first use.
+	 *
+	 * @return ZgwResourceShow
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function resourceShow(): ZgwResourceShow {
+		if ($this->resourceShow === null) {
+			$this->resourceShow = new ZgwResourceShow(zgw: $this, objectService: $this->objectService, logger: $this->logger);
+		}
+
+		return $this->resourceShow;
+	}//end resourceShow()
 
 	/**
 	 * Generic update (PUT/PATCH) operation for a ZGW resource.
@@ -1154,215 +1112,91 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   — ZGW scope flags from middleware
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleUpdate(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
 		string $uuid,
-		bool $partial = false,
-		?bool $parentZtDraft = null,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		bool $partial,
+		?bool $parentZtDraft,
+		?bool $caseClosed,
+		bool $hasForceer,
 	): JSONResponse {
 		// Resolve UUID from URL path — Nextcloud's getParam() merges JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
-		$uuid = $this->resolvePathUuid(request: $request, uuid: $uuid);
+		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $this->resolvePathUuid(request: $request, uuid: $uuid));
+		$action = match ($partial) { true => 'patch', default => 'update' };
+		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
 
-		if ($this->objectService === null) {
-			return $this->unavailableResponse();
-		}
-
-		$mappingConfig = $this->loadMappingConfig(zgwApi: $zgwApi, resource: $resource);
-		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $zgwApi, resource: $resource);
-		}
-
-		try {
-			$body = $this->getRequestBody(request: $request);
-
-			$action = 'update';
-			if ($partial === true) {
-				$action = 'patch';
-			}
-
-			$existingObj = $this->objectService->find(
-				$uuid,
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			);
-
-			$existingData = $existingObj;
-			if (is_array($existingObj) === false) {
-				$existingData = $existingObj->jsonSerialize();
-			}
-
-			$ruleResult = $this->businessRulesService->validate(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				action: $action,
-				body: $body,
-				existingObject: $existingData,
-				objectService: $this->objectService,
-				mappingConfig: $mappingConfig,
-				parentCaseTypeDraft: $parentZtDraft,
-				caseClosed: $caseClosed,
-				hasGeforceerd: $hasForceer
-			);
-			if ($ruleResult['valid'] === false) {
-				return new JSONResponse(
-					data: $this->buildValidationError(ruleResult: $ruleResult),
-					statusCode: $ruleResult['status']
-				);
-			}
-
-			$enrichedBody = $ruleResult['enrichedBody'];
-
-			// Extract direct OpenRegister fields that bypass Twig inbound mapping.
-			$directFields = $enrichedBody['_directFields'] ?? [];
-			unset($enrichedBody['_directFields']);
-
-			$inboundMapping = $this->createInboundMapping(mappingConfig: $mappingConfig);
-			$englishData = $this->applyInboundMapping(
-				body: $enrichedBody,
-				mapping: $inboundMapping,
-				mappingConfig: $mappingConfig
-			);
-
-			// Merge direct fields into mapped data (array fields that Twig drops).
-			if (empty($directFields) === false) {
-				$englishData = array_merge($englishData, $directFields);
-			}
-
-			$englishData['id'] = $uuid;
-
-			// For partial updates (PATCH), merge with existing object data.
-			if ($partial === true) {
-				$existing = $this->objectService->find(
-					$uuid,
-					register: $mappingConfig['sourceRegister'],
-					schema: $mappingConfig['sourceSchema']
-				);
-				$existingData = $existing->jsonSerialize();
-
-				unset($existingData['@self'], $existingData['id'], $existingData['organisation']);
-
-				if (isset($existingData['identifier']) === true
-					&& is_int($existingData['identifier']) === true
-				) {
-					$existingData['identifier'] = (string)$existingData['identifier'];
-				}
-
-				// Track which keys were originally arrays before json_encode for Twig.
-				$arrayKeys = [];
-				foreach ($existingData as $key => $value) {
-					if (is_array($value) === true) {
-						$arrayKeys[] = $key;
-						$existingData[$key] = json_encode($value);
-					}
-				}
-
-				$bodyKeys = array_keys($body);
-				$reverseMap = $mappingConfig['reverseMapping'] ?? [];
-				$validKeys = [];
-				foreach ($reverseMap as $engKey => $twigTpl) {
-					if (preg_match_all('/\{\{\s*(\w+)/', $twigTpl, $matches) === 1) {
-						foreach ($matches[1] as $zgwField) {
-							if (in_array($zgwField, $bodyKeys, true) === true) {
-								$validKeys[] = $engKey;
-							}
-						}
-					}
-				}
-
-				$patchData = [];
-				foreach ($validKeys as $key) {
-					if (isset($englishData[$key]) === true) {
-						$patchData[$key] = $englishData[$key];
-					}
-				}
-
-				$englishData = array_merge($existingData, $patchData);
-
-				// Determine which English fields are stored as JSON strings
-				// (their reverse-mapping template uses json_encode).
-				$jsonStringFields = [];
-				foreach ($reverseMap as $engKey => $twigTpl) {
-					if (strpos($twigTpl, 'json_encode') !== false) {
-						$jsonStringFields[] = $engKey;
-					}
-				}
-
-				// Restore fields that were originally arrays, but skip fields
-				// that are stored as JSON strings in the schema (productsOrServices,
-				// referenceProcess, relatedCaseTypes, etc.). Those must remain as
-				// JSON-encoded strings for OpenRegister validation.
-				foreach ($arrayKeys as $key) {
-					if (in_array($key, $jsonStringFields, true) === true) {
-						continue;
-					}
-
-					if (isset($englishData[$key]) === true && is_string($englishData[$key]) === true) {
-						$decoded = json_decode($englishData[$key], true);
-						if (is_array($decoded) === true) {
-							$englishData[$key] = $decoded;
-						}
-					}
-				}
-			}//end if
-
-			// Apply _directFields after PATCH merge to ensure they override correctly.
-			if (empty($directFields) === false) {
-				$englishData = array_merge($englishData, $directFields);
-			}
-
-			$object = $this->objectService->saveObject(
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema'],
-				object: $englishData,
-				uuid: $uuid
-			);
-
-			$baseUrl = $this->buildBaseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-			$outboundMapping = $this->createOutboundMapping(mappingConfig: $mappingConfig);
-
-			$objectData = $object;
-			if (is_array($object) === false) {
-				$objectData = $object->jsonSerialize();
-			}
-
-			$mapped = $this->applyOutboundMapping(
-				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
-			);
-
-			$this->publishNotification(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				resourceUrl: $baseUrl . '/' . $uuid,
-				action: 'update'
-			);
-
-			return new JSONResponse(data: $mapped);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW update error (' . $resource . ' ' . $uuid . '): ' . $e->getMessage(),
-				['exception' => $e, 'trace' => $e->getTraceAsString()]
-			);
-			return new JSONResponse(
-				data: ['detail' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}//end try
+		return $this->updateRoute(route: $route, flags: $flags);
 	}//end handleUpdate()
+
+	/**
+	 * Update the stored object a route names, or answer why it cannot be read.
+	 *
+	 * @param ResourceRoute $route The route, with the object id.
+	 * @param RuleFlags     $flags The action (update or patch) and parent state flags.
+	 *
+	 * @return JSONResponse The updated object, or the refusal
+	 */
+	private function updateRoute(ResourceRoute $route, RuleFlags $flags): JSONResponse {
+		$draft = $this->existingWrite(route: $route, operation: 'ZGW update');
+		if ($draft instanceof JSONResponse) {
+			return $draft;
+		}
+
+		$records = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $draft->mapping);
+
+		return $this->resourceWrite()->update(draft: $draft, flags: $flags, records: $records);
+	}//end updateRoute()
+
+	/**
+	 * The write on a stored object, or the answer when the store, the mapping or the object is missing.
+	 *
+	 * @param ResourceRoute $route     The route, with the object id.
+	 * @param string        $operation What the request asks (`ZGW delete`), for the log
+	 *
+	 * @return ResourceWrite|JSONResponse The write, or the 503, 404 or 403 answer
+	 */
+	private function existingWrite(ResourceRoute $route, string $operation): ResourceWrite|JSONResponse {
+		$mappingConfig = $this->mappingOrRefusal(route: $route);
+		if ($mappingConfig instanceof JSONResponse) {
+			return $mappingConfig;
+		}
+
+		$records      = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
+		$existingData = $this->storedObject()->read(route: $route, mappingConfig: $mappingConfig, operation: $operation, records: $records);
+		if ($existingData instanceof JSONResponse) {
+			return $existingData;
+		}
+
+		return new ResourceWrite(route: $route, mapping: $mappingConfig, existing: $existingData);
+	}//end existingWrite()
+
+	/**
+	 * The inbound and outbound mapping of a write, built on first use.
+	 *
+	 * @return ZgwWriteMapping
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function writeMapping(): ZgwWriteMapping {
+		return ($this->writeParts['mapping'] ??= new ZgwWriteMapping(zgw: $this));
+	}//end writeMapping()
+
+	/**
+	 * The reader of the stored object an update or delete acts on, built on first use.
+	 *
+	 * @return ZgwStoredObject
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function storedObject(): ZgwStoredObject {
+		return ($this->writeParts['stored'] ??= new ZgwStoredObject(zgw: $this, objectService: $this->objectService));
+	}//end storedObject()
 
 	/**
 	 * Generic destroy (delete) operation for a ZGW resource.
@@ -1377,61 +1211,70 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — ZGW scope flags from middleware
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function handleDestroy(
 		IRequest $request,
 		string $zgwApi,
 		string $resource,
 		string $uuid,
-		?bool $parentZtDraft = null,
-		?bool $caseClosed = null,
-		bool $hasForceer = true,
+		?bool $parentZtDraft,
+		?bool $caseClosed,
+		bool $hasForceer,
 	): JSONResponse {
-		if ($this->objectService === null) {
-			return $this->unavailableResponse();
+		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
+		$flags = new RuleFlags(action: 'destroy', parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
+
+		return $this->destroyRoute(route: $route, flags: $flags);
+	}//end handleDestroy()
+
+	/**
+	 * Delete the stored object a route names, or answer why it cannot be read.
+	 *
+	 * @param ResourceRoute $route The route, with the object id.
+	 * @param RuleFlags     $flags The destroy action and parent state flags.
+	 *
+	 * @return JSONResponse The answer, or the refusal
+	 */
+	private function destroyRoute(ResourceRoute $route, RuleFlags $flags): JSONResponse {
+		$write = $this->existingWrite(route: $route, operation: 'ZGW delete');
+		if ($write instanceof JSONResponse) {
+			return $write;
 		}
 
-		$mappingConfig = $this->loadMappingConfig(zgwApi: $zgwApi, resource: $resource);
-		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $zgwApi, resource: $resource);
-		}
+		return $this->resourceDestroy()->destroy(write: $write, flags: $flags);
+	}//end destroyRoute()
 
+	/**
+	 * The delete of one stored object, built on first use.
+	 *
+	 * @return ZgwResourceDestroy
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function resourceDestroy(): ZgwResourceDestroy {
+		return ($this->writeParts['destroy'] ??= new ZgwResourceDestroy(
+			zgw: $this,
+			rules: $this->writeRules(),
+			objectService: $this->objectService
+		));
+	}//end resourceDestroy()
+
+	/**
+	 * Publish the notification of a delete that happened, logging a failure instead of answering it.
+	 *
+	 * @param IRequest $request The request.
+	 * @param string $zgwApi The ZGW API group.
+	 * @param string $resource The ZGW resource name.
+	 * @param string $uuid The deleted object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function notifyDeleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 		try {
-			$existingObj = $this->objectService->find(
-				$uuid,
-				register: $mappingConfig['sourceRegister'],
-				schema: $mappingConfig['sourceSchema']
-			);
-
-			$existingData = $existingObj;
-			if (is_array($existingObj) === false) {
-				$existingData = $existingObj->jsonSerialize();
-			}
-
-			$ruleResult = $this->businessRulesService->validate(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				action: 'destroy',
-				body: [],
-				existingObject: $existingData,
-				objectService: $this->objectService,
-				mappingConfig: $mappingConfig,
-				parentCaseTypeDraft: $parentZtDraft,
-				caseClosed: $caseClosed,
-				hasGeforceerd: $hasForceer
-			);
-			if ($ruleResult['valid'] === false) {
-				return new JSONResponse(
-					data: $this->buildValidationError(ruleResult: $ruleResult),
-					statusCode: $ruleResult['status']
-				);
-			}
-
-			$this->objectService->deleteObject(uuid: $uuid);
-
 			$baseUrl = $this->buildBaseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
 			$this->publishNotification(
 				zgwApi: $zgwApi,
@@ -1439,19 +1282,13 @@ class ZgwService {
 				resourceUrl: $baseUrl . '/' . $uuid,
 				action: 'destroy'
 			);
-
-			return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 		} catch (\Throwable $e) {
 			$this->logger->error(
-				'ZGW delete error: ' . $e->getMessage(),
-				['exception' => $e]
+				'ZGW delete of {resource} {uuid} happened, but its notification failed: ' . $e->getMessage(),
+				['resource' => $resource, 'uuid' => $uuid, 'exception' => $e]
 			);
-			return new JSONResponse(
-				data: ['detail' => 'Not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}//end try
-	}//end handleDestroy()
+		}
+	}//end notifyDeleted()
 
 	/**
 	 * Handle audit trail index — proxies to OpenRegister's audit trail.
@@ -1463,7 +1300,7 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function handleAudittrailIndex(
 		IRequest $request,
@@ -1471,56 +1308,7 @@ class ZgwService {
 		string $resource,
 		string $uuid,
 	): JSONResponse {
-		$resourceUrl = $this->buildBaseUrl(
-			request: $request,
-			zgwApi: $zgwApi,
-			resource: $resource
-		) . '/' . $uuid;
-
-		// Fetch real audit trail from OpenRegister.
-		$entries = [];
-		if ($this->objectService !== null) {
-			try {
-				$logs = $this->objectService->getLogs($uuid, [], false, false);
-				foreach ($logs as $log) {
-					$entries[] = $this->mapAuditTrailToZgw(
-						log: $log,
-						resourceUrl: $resourceUrl,
-						resource: $resource
-					);
-				}
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Failed to fetch audit trail for ' . $uuid . ': ' . $e->getMessage()
-				);
-			}
-		}
-
-		// If no entries found, return a synthetic creation entry.
-		if (empty($entries) === true) {
-			$entries[] = [
-				'uuid' => $uuid . '-audit-1',
-				// `bron` and `applicatieId` are FROZEN at `procest`. They are the
-				// ZGW audit-trail SOURCE identifiers this app writes into the
-				// external zaaksysteem's audit trail; every entry already written
-				// carries them and consumers filter on them, so renaming would
-				// split one system's history into two. `applicatieWeergave` is a
-				// display label and does follow the brand.
-				'bron' => 'procest',
-				'applicatieId' => 'procest',
-				'applicatieWeergave' => 'Dossiq',
-				'action' => 'create',
-				'actieWeergave' => 'Object aangemaakt',
-				'result' => 200,
-				'hoofdObject' => $resourceUrl,
-				'resource' => $resource,
-				'resourceUrl' => $resourceUrl,
-				'resourceWeergave' => $resource,
-				'aanmaakdatum' => date('c'),
-			];
-		}
-
-		return new JSONResponse(data: $entries);
+		return $this->auditTrailIndex(route: new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid));
 	}//end handleAudittrailIndex()
 
 	/**
@@ -1534,7 +1322,7 @@ class ZgwService {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function handleAudittrailShow(
 		IRequest $request,
@@ -1543,121 +1331,61 @@ class ZgwService {
 		string $uuid,
 		string $auditUuid,
 	): JSONResponse {
-		$resourceUrl = $this->buildBaseUrl(
-			request: $request,
-			zgwApi: $zgwApi,
-			resource: $resource
-		) . '/' . $uuid;
+		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
 
-		// Try to find the specific audit trail entry from OpenRegister.
-		if ($this->objectService !== null) {
-			try {
-				$logs = $this->objectService->getLogs($uuid, [], false, false);
-				foreach ($logs as $log) {
-					$logData = $log;
-					if (is_array($log) === false) {
-						$logData = $log->jsonSerialize();
-					}
-
-					if (($logData['uuid'] ?? '') === $auditUuid) {
-						return new JSONResponse(
-							data: $this->mapAuditTrailToZgw(log: $log, resourceUrl: $resourceUrl, resource: $resource)
-						);
-					}
-				}
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Failed to fetch audit trail entry ' . $auditUuid . ': ' . $e->getMessage()
-				);
-			}
-		}//end if
-
-		// Fallback: return a synthetic entry with the requested UUID.
-		return new JSONResponse(
-			data: [
-				'uuid' => $auditUuid,
-				// `bron` and `applicatieId` are FROZEN at `procest`. They are the
-				// ZGW audit-trail SOURCE identifiers this app writes into the
-				// external zaaksysteem's audit trail; every entry already written
-				// carries them and consumers filter on them, so renaming would
-				// split one system's history into two. `applicatieWeergave` is a
-				// display label and does follow the brand.
-				'bron' => 'procest',
-				'applicatieId' => 'procest',
-				'applicatieWeergave' => 'Dossiq',
-				'action' => 'create',
-				'actieWeergave' => 'Object aangemaakt',
-				'result' => 200,
-				'hoofdObject' => $resourceUrl,
-				'resource' => $resource,
-				'resourceUrl' => $resourceUrl,
-				'resourceWeergave' => $resource,
-				'aanmaakdatum' => date('c'),
-			]
-		);
+		return $this->auditTrailEntry(route: $route, auditUuid: $auditUuid);
 	}//end handleAudittrailShow()
 
 	/**
-	 * Map an OpenRegister AuditTrail entry to ZGW audittrail format.
+	 * The audit trail of one object, or one synthetic creation entry when it has none.
 	 *
-	 * @param object|array $log The OpenRegister audit trail entry
-	 * @param string $resourceUrl The ZGW resource URL
-	 * @param string $resource The ZGW resource name
+	 * @param ResourceRoute $route The route, with the object id.
 	 *
-	 * @return array ZGW-formatted audit trail entry
+	 * @return JSONResponse
 	 */
-	private function mapAuditTrailToZgw(
-		object|array $log,
-		string $resourceUrl,
-		string $resource,
-	): array {
-		$logData = $log;
-		if (is_array($log) === false) {
-			$logData = $log->jsonSerialize();
+	private function auditTrailIndex(ResourceRoute $route): JSONResponse {
+		return new JSONResponse(data: $this->auditTrail()->entries(audited: $this->auditedResource(route: $route)));
+	}//end auditTrailIndex()
+
+	/**
+	 * One entry of an object's audit trail, or a synthetic one under the asked uuid when it is not found.
+	 *
+	 * @param ResourceRoute $route     The route, with the object id.
+	 * @param string        $auditUuid The audit trail entry UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private function auditTrailEntry(ResourceRoute $route, string $auditUuid): JSONResponse {
+		return new JSONResponse(data: $this->auditTrail()->entry(audited: $this->auditedResource(route: $route), auditUuid: $auditUuid));
+	}//end auditTrailEntry()
+
+	/**
+	 * The object an audit trail is read for, with its ZGW URL.
+	 *
+	 * @param ResourceRoute $route The route, with the object id.
+	 *
+	 * @return ZgwAuditedResource
+	 */
+	private function auditedResource(ResourceRoute $route): ZgwAuditedResource {
+		$url = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource) . '/' . $route->uuid;
+
+		return new ZgwAuditedResource(resource: $route->resource, uuid: $route->uuid, url: $url);
+	}//end auditedResource()
+
+	/**
+	 * The reader of OpenRegister's audit trail in the ZGW shape, built on first use.
+	 *
+	 * @return ZgwAuditTrail
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function auditTrail(): ZgwAuditTrail {
+		if ($this->auditTrail === null) {
+			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);
 		}
 
-		// Map OpenRegister action names to ZGW actie names.
-		$actionMap = [
-			'save' => 'create',
-			'create' => 'create',
-			'update' => 'update',
-			'patch' => 'partial_update',
-			'delete' => 'destroy',
-			'lock' => 'create',
-			'unlock' => 'destroy',
-			'publish' => 'update',
-			'depublish' => 'update',
-			'referential_integrity.cascade_delete' => 'destroy',
-		];
-
-		$actionDisplayMap = [
-			'create' => 'Object aangemaakt',
-			'update' => 'Object bijgewerkt',
-			'partial_update' => 'Object deels bijgewerkt',
-			'destroy' => 'Object verwijderd',
-			'list' => 'Objecten opgevraagd',
-			'retrieve' => 'Object opgevraagd',
-		];
-
-		$orAction = $logData['action'] ?? 'create';
-		$zgwAction = $actionMap[$orAction] ?? $orAction;
-		$weergave = $actionDisplayMap[$zgwAction] ?? ucfirst($orAction);
-
-		return [
-			'uuid' => $logData['uuid'] ?? '',
-			'bron' => 'procest',
-			'applicatieId' => $logData['user'] ?? 'procest',
-			'applicatieWeergave' => $logData['userName'] ?? 'Dossiq',
-			'action' => $zgwAction,
-			'actieWeergave' => $weergave,
-			'result' => 200,
-			'hoofdObject' => $resourceUrl,
-			'resource' => $resource,
-			'resourceUrl' => $resourceUrl,
-			'resourceWeergave' => $resource,
-			'aanmaakdatum' => $logData['created'] ?? date('c'),
-		];
-	}//end mapAuditTrailToZgw()
+		return $this->auditTrail;
+	}//end auditTrail()
 
 	/**
 	 * Resolve whether a zaak is closed (has einddatum set).
@@ -1667,81 +1395,14 @@ class ZgwService {
 	 *
 	 * @return bool|null True if closed, false if open, null if N/A
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) — sub-resource lookup with multiple guard clauses
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      — sub-resource lookup with multiple guard clauses
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function resolveZaakClosed(string $resource, array $existingData): ?bool {
-		if ($resource === 'zaken') {
-			$endDate = $existingData['endDate'] ?? null;
-			return $endDate !== null && $endDate !== '';
-		}
-
-		$caseSubResources = [
-			'statussen',
-			'resultaten',
-			'rollen',
-			'zaakeigenschappen',
-			'zaakinformatieobjecten',
-			'zaakobjecten',
-			'klantcontacten',
-		];
-		if (in_array($resource, $caseSubResources, true) === false) {
-			return null;
-		}
-
-		$zaakUuid = $existingData['case'] ?? ($existingData['zaak'] ?? null);
-		if ($zaakUuid === null || $zaakUuid === '') {
-			return null;
-		}
-
-		if (preg_match(
-			'/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i',
-			(string)$zaakUuid,
-			$matches
-		) === 1
-		) {
-			$zaakUuid = $matches[1];
-		}
-
-		try {
-			$caseConfig = $this->zgwMappingService->getMapping('case');
-			if ($caseConfig === null) {
-				return null;
-			}
-
-			$case = $this->objectService->find(
-				$zaakUuid,
-				register: $caseConfig['sourceRegister'],
-				schema: $caseConfig['sourceSchema']
-			);
-			if ($case === null) {
-				return null;
-			}
-
-			$caseData = $case;
-			if (is_array($case) === false) {
-				$caseData = $case->jsonSerialize();
-			}
-
-			$endDate = $caseData['endDate'] ?? null;
-
-			return $endDate !== null && $endDate !== '';
-		} catch (\Throwable $e) {
-			// WF3a fix: fail-CLOSED on any unexpected error. Returning true
-			// (= zaak is closed) rather than null prevents a transient OR error
-			// or crafted UUID from bypassing closed-zaak protection (zrc-007).
-			// Callers check `$caseClosed === true && $hasGeforceerd === false`
-			// so returning true with no geforceerd scope → 403. This is the
-			// safe default: a consumer who genuinely needs to write must have
-			// the zaken.geforceerd-bijwerken scope.
-			$this->logger->error(
-				'Could not resolve zaak closed status — returning true (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return true;
-		}//end try
+		return $this->getParentStateResolver()->resolveZaakClosed(
+			objectService: $this->objectService,
+			resource: $resource,
+			existingData: $existingData
+		);
 	}//end resolveZaakClosed()
 
 	/**
@@ -1752,78 +1413,14 @@ class ZgwService {
 	 *
 	 * @return bool|null True if closed, false if open, null if N/A
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) — sub-resource lookup with multiple guard clauses
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      — sub-resource lookup with multiple guard clauses
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function resolveZaakClosedFromBody(string $resource, array $body): ?bool {
-		if ($resource === 'zaken') {
-			return null;
-		}
-
-		$caseSubResources = [
-			'statussen',
-			'resultaten',
-			'rollen',
-			'zaakeigenschappen',
-			'zaakinformatieobjecten',
-			'zaakobjecten',
-			'klantcontacten',
-		];
-		if (in_array($resource, $caseSubResources, true) === false) {
-			return null;
-		}
-
-		$caseUrl = $body['case'] ?? null;
-		if ($caseUrl === null || $caseUrl === '') {
-			return null;
-		}
-
-		if (preg_match(
-			'/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i',
-			(string)$caseUrl,
-			$matches
-		) !== 1
-		) {
-			return null;
-		}
-
-		$zaakUuid = $matches[1];
-
-		try {
-			$caseConfig = $this->zgwMappingService->getMapping('case');
-			if ($caseConfig === null) {
-				return null;
-			}
-
-			$case = $this->objectService->find(
-				$zaakUuid,
-				register: $caseConfig['sourceRegister'],
-				schema: $caseConfig['sourceSchema']
-			);
-			if ($case === null) {
-				return null;
-			}
-
-			$caseData = $case;
-			if (is_array($case) === false) {
-				$caseData = $case->jsonSerialize();
-			}
-
-			$endDate = $caseData['endDate'] ?? null;
-
-			return $endDate !== null && $endDate !== '';
-		} catch (\Throwable $e) {
-			// WF3b fix: fail-CLOSED on any unexpected error. See resolveZaakClosed
-			// for rationale — returning true prevents closed-zaak bypass when the
-			// zaak lookup throws (e.g. transient OR error or crafted body URL).
-			$this->logger->error(
-				'Could not resolve zaak closed status from body — returning true (fail-closed)',
-				['exception' => $e->getMessage()]
-			);
-			return true;
-		}//end try
+		return $this->getParentStateResolver()->resolveZaakClosedFromBody(
+			objectService: $this->objectService,
+			resource: $resource,
+			body: $body
+		);
 	}//end resolveZaakClosedFromBody()
 
 	/**
@@ -1834,71 +1431,14 @@ class ZgwService {
 	 *
 	 * @return bool|null True if draft, false if published, null if N/A
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) — sub-resource lookup with multiple guard clauses
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      — sub-resource lookup with multiple guard clauses
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function resolveParentZaaktypeDraft(string $resource, array $existingData): ?bool {
-		$subResources = [
-			'statustypen',
-			'resultaattypen',
-			'roltypen',
-			'eigenschappen',
-			'zaaktype-informatieobjecttypen',
-		];
-
-		if (in_array($resource, $subResources, true) === false) {
-			return null;
-		}
-
-		$zaaktypeUuid = $existingData['caseType'] ?? null;
-		if ($zaaktypeUuid === null || $zaaktypeUuid === '') {
-			return null;
-		}
-
-		if (preg_match(
-			'/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i',
-			(string)$zaaktypeUuid,
-			$matches
-		) === 1
-		) {
-			$zaaktypeUuid = $matches[1];
-		}
-
-		try {
-			$caseTypeConfig = $this->zgwMappingService->getMapping('caseType');
-			if ($caseTypeConfig === null) {
-				return null;
-			}
-
-			$caseType = $this->objectService->find(
-				$zaaktypeUuid,
-				register: $caseTypeConfig['sourceRegister'],
-				schema: $caseTypeConfig['sourceSchema']
-			);
-			if ($caseType === null) {
-				return null;
-			}
-
-			$ztData = $caseType;
-			if (is_array($caseType) === false) {
-				$ztData = $caseType->jsonSerialize();
-			}
-
-			$isDraft = $ztData['isDraft'] ?? ($ztData['concept'] ?? true);
-
-			if ($isDraft === false || $isDraft === 'false' || $isDraft === '0' || $isDraft === 0) {
-				return false;
-			}
-
-			return true;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not resolve parent zaaktype draft status: ' . $e->getMessage()
-			);
-			return null;
-		}//end try
+		return $this->getParentStateResolver()->resolveParentZaaktypeDraft(
+			objectService: $this->objectService,
+			resource: $resource,
+			existingData: $existingData
+		);
 	}//end resolveParentZaaktypeDraft()
 
 	/**
@@ -1912,73 +1452,29 @@ class ZgwService {
 	 *
 	 * @return bool|null True if draft, false if published, null if N/A
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) — sub-resource lookup with multiple guard clauses
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      — sub-resource lookup with multiple guard clauses
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function resolveParentZaaktypeDraftFromBody(string $resource, array $body): ?bool {
-		$subResources = [
-			'statustypen',
-			'resultaattypen',
-			'roltypen',
-			'eigenschappen',
-			'zaaktype-informatieobjecttypen',
-		];
-
-		if (in_array($resource, $subResources, true) === false) {
-			return null;
-		}
-
-		$caseTypeRef = $body['caseType'] ?? null;
-		if ($caseTypeRef === null || $caseTypeRef === '') {
-			return null;
-		}
-
-		// Extract UUID from URL or plain UUID.
-		if (preg_match(
-			'/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i',
-			(string)$caseTypeRef,
-			$matches
-		) !== 1
-		) {
-			return null;
-		}
-
-		$zaaktypeUuid = $matches[1];
-
-		try {
-			$caseTypeConfig = $this->zgwMappingService->getMapping('caseType');
-			if ($caseTypeConfig === null) {
-				return null;
-			}
-
-			$caseType = $this->objectService->find(
-				$zaaktypeUuid,
-				register: $caseTypeConfig['sourceRegister'],
-				schema: $caseTypeConfig['sourceSchema']
-			);
-			if ($caseType === null) {
-				return null;
-			}
-
-			$ztData = $caseType;
-			if (is_array($caseType) === false) {
-				$ztData = $caseType->jsonSerialize();
-			}
-
-			$isDraft = $ztData['isDraft'] ?? ($ztData['concept'] ?? true);
-
-			if ($isDraft === false || $isDraft === 'false' || $isDraft === '0' || $isDraft === 0) {
-				return false;
-			}
-
-			return true;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Could not resolve parent zaaktype draft from body: ' . $e->getMessage()
-			);
-			return null;
-		}//end try
+		return $this->getParentStateResolver()->resolveParentZaaktypeDraftFromBody(
+			objectService: $this->objectService,
+			resource: $resource,
+			body: $body
+		);
 	}//end resolveParentZaaktypeDraftFromBody()
+
+	/**
+	 * The resolver for the parent zaak and parent zaaktype answers, built on first use.
+	 *
+	 * @return ZgwParentStateResolver
+	 */
+	private function getParentStateResolver(): ZgwParentStateResolver {
+		if ($this->parentStateResolver === null) {
+			$this->parentStateResolver = new ZgwParentStateResolver(
+				zgwMappingService: $this->zgwMappingService,
+				logger: $this->logger
+			);
+		}
+
+		return $this->parentStateResolver;
+	}//end getParentStateResolver()
 }//end class

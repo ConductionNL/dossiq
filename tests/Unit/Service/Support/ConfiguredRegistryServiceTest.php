@@ -24,11 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
+use OCA\Dossiq\Service\IntegrationStatusService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredRegistryService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Unit tests for ConfiguredRegistryService.
@@ -152,7 +155,9 @@ class ConfiguredRegistryServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed> The saved object.
 			 */
-			public function saveObject(string $register, string $schema, array $object): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$this->calls[] = ['save', $register, $schema, $object];
 				return ($object + ['id' => 'generated']);
 			}//end saveObject()
@@ -166,7 +171,10 @@ class ConfiguredRegistryServiceTest extends TestCase {
 			 *
 			 * @return bool Always true.
 			 */
-			public function deleteObject(string $uuid, string $register = '', string $schema = ''): bool {
+			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
+				$uuid = $deletion->uuid;
+				$register = $deletion->target->register ?? '';
+				$schema = $deletion->target->schema ?? '';
 				$this->calls[] = ['delete', $uuid, $register, $schema];
 				return true;
 			}//end deleteObject()
@@ -186,6 +194,7 @@ class ConfiguredRegistryServiceTest extends TestCase {
 		return new ConfiguredRegistryService(
 			settingsService: $this->settingsService,
 			logger: $this->logger,
+			integrationStatus: $this->createMock(IntegrationStatusService::class),
 		);
 	}//end subject()
 
@@ -390,7 +399,7 @@ class ConfiguredRegistryServiceTest extends TestCase {
 	 *
 	 * `ObjectService::deleteObject()`'s first parameter is `$uuid`. Passing
 	 * `id:` raises "Unknown named parameter $id" at runtime — the bug that made
-	 * InspectionChecklistService::deleteChecklist() 500 on every call. This
+	 * ChecklistTemplateStore::delete() 500 on every call. This
 	 * test fails if that regression returns.
 	 *
 	 * @return void

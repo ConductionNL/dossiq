@@ -1,0 +1,172 @@
+<?php
+
+/**
+ * Tests for ZgwResourceList: one page of a ZGW resource.
+ *
+ * @category  Tests
+ * @package   OCA\Dossiq\Tests\Unit\Service\Zgw
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
+
+use OCA\Dossiq\Service\ZgwPaginationHelper;
+use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\ZgwResourceList;
+use OCP\IRequest;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The window, the store searched, the mapping asked of the ZGW service and the envelope.
+ *
+ * @covers \OCA\Dossiq\Service\Zgw\ZgwResourceList
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
+ */
+final class ZgwResourceListTest extends TestCase {
+
+	/**
+	 * The queries the store searched.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $searched = [];
+
+	/**
+	 * The page and page size the envelope was built with.
+	 *
+	 * @var array<int, array{0: int, 1: int}>
+	 */
+	private array $windows = [];
+
+	/**
+	 * The lister over a store holding one row, a ZGW service whose answers are markers, and a recording envelope.
+	 *
+	 * @return ZgwResourceList
+	 */
+	private function lister(): ZgwResourceList {
+		$searched = &$this->searched;
+		$windows  = &$this->windows;
+
+		$store = new class($searched) {
+			/**
+			 * @param array $searched The recorded queries.
+			 */
+			public function __construct(private array &$searched) {
+			}
+
+			/**
+			 * @param array $requestParams The parameters.
+			 * @param mixed $register      The register.
+			 * @param mixed $schema        The schema.
+			 *
+			 * @return array The query.
+			 */
+			public function buildSearchQuery(array $requestParams, mixed $register = null, mixed $schema = null): array {
+				return $requestParams + ['@register' => $register, '@schema' => $schema];
+			}
+
+			/**
+			 * @param array $query The query.
+			 *
+			 * @return array The one stored row.
+			 */
+			public function searchObjectsPaginated(array $query): array {
+				$this->searched[] = $query;
+				return ['results' => [['id' => 'local']], 'total' => 1];
+			}
+		};
+
+		$zgw = $this->createMock(originalClassName: ZgwService::class);
+		$zgw->method('translateQueryParams')->willReturn(['status' => 'open']);
+		$zgw->method('buildBaseUrl')->willReturn('https://host.example/zaken');
+		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
+		$zgw->method('applyOutboundMapping')->willReturnCallback(
+			static fn (array $objectData, object $mapping): array => ['url' => $objectData['id'], 'via' => $mapping->name]
+		);
+
+		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
+		$pagination->method('wrapResults')->willReturnCallback(
+			static function (array $mappedObjects, int $totalCount, int $page, int $pageSize) use (&$windows): array {
+				$windows[] = [$page, $pageSize];
+				return ['count' => $totalCount, 'results' => $mappedObjects];
+			}
+		);
+
+		return new ZgwResourceList(zgw: $zgw, pagination: $pagination, objectService: $store);
+	}//end lister()
+
+	/**
+	 * A route on the zaken collection with these parameters.
+	 *
+	 * @param array<string, mixed> $params The parameters.
+	 *
+	 * @return ResourceRoute
+	 */
+	private function route(array $params): ResourceRoute {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParams')->willReturn($params);
+
+		return new ResourceRoute(request: $request, api: 'zaken', resource: 'zaken');
+	}//end route()
+
+	/**
+	 * Without decidiq's records the mapped schema is searched in the clamped window.
+	 *
+	 * @return void
+	 */
+	public function testWithoutRecordsTheMappedSchemaIsSearchedInTheWindow(): void {
+		$response = $this->lister()->page(
+			route: $this->route(params: ['page' => '2', 'pageSize' => '250']),
+			mappingConfig: ['sourceRegister' => '5', 'sourceSchema' => '50'],
+			records: null
+		);
+
+		self::assertSame(
+			expected: [['status' => 'open', '_limit' => 100, '_offset' => 100, '@register' => '5', '@schema' => '50']],
+			actual: $this->searched
+		);
+		self::assertSame(expected: [[2, 100]], actual: $this->windows);
+		self::assertSame(expected: ['count' => 1, 'results' => [['url' => 'local', 'via' => 'out']]], actual: $response->getData());
+	}//end testWithoutRecordsTheMappedSchemaIsSearchedInTheWindow()
+
+	/**
+	 * With decidiq's records both stores are paged, the local one through the mapped schema.
+	 *
+	 * @return void
+	 */
+	public function testWithRecordsBothStoresArePaged(): void {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->expects(self::once())->method('pageOverBothStores')->willReturnCallback(
+			static function (array $filters, int $offset, int $limit, callable $localSearch): array {
+				$local = $localSearch(['_limit' => $limit, '_offset' => $offset]);
+				return ['results' => array_merge([['id' => 'decidiq']], $local['results'])];
+			}
+		);
+
+		$response = $this->lister()->page(
+			route: $this->route(params: []),
+			mappingConfig: ['sourceRegister' => '5', 'sourceSchema' => '50'],
+			records: $records
+		);
+
+		self::assertSame(expected: [['_limit' => 20, '_offset' => 0, '@register' => '5', '@schema' => '50']], actual: $this->searched);
+		self::assertSame(expected: [[1, 20]], actual: $this->windows);
+		self::assertSame(expected: 2, actual: $response->getData()['count']);
+		self::assertSame(expected: ['decidiq', 'local'], actual: array_column($response->getData()['results'], 'url'));
+	}//end testWithRecordsBothStoresArePaged()
+}//end class

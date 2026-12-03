@@ -1,0 +1,158 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The Supervision plan page is manifest config over nextcloud-vue widgets:
+ * a year field, the four figures, completion per category, the quarterly
+ * overview and the frequency by risk, every one read from the year's
+ * progress endpoint, so the page stores nothing of its own.
+ *
+ * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+ * @spec openspec/changes/supervision-plan-page/tasks.md#task-3
+ */
+
+import fs from 'fs'
+import path from 'path'
+import { describe, expect, it } from 'vitest'
+import en from '../../l10n/en.json'
+import nl from '../../l10n/nl.json'
+import fragment from '../../src/manifest.d/99-supervision-plan.json'
+import manifest from '../../src/manifest.json'
+
+const PROGRESS = '/apps/dossiq/api/supervision-plans/year/@workspace.year/progress'
+const page = fragment.pages.find((p) => p.id === 'SupervisionPlan')
+const widget = (id) => page.config.widgets.find((w) => w.id === id)
+const ROUTES = fs.readFileSync(path.resolve(__dirname, '../../appinfo/routes.php'), 'utf8')
+
+describe('the Supervision plan page', () => {
+	it('is a dashboard at /inspection-plan, reached from its card on Reports and not from a menu entry', () => {
+		expect(page).toMatchObject({ route: '/inspection-plan', type: 'dashboard', title: 'Supervision plan' })
+		expect(fragment.menu).toBeUndefined()
+		const cards = manifest.pages.find((p) => p.id === 'Reports').config.cards
+		expect(cards).toContainEqual(expect.objectContaining({ id: 'SupervisionPlan', route: 'SupervisionPlan', label: 'Supervision plan' }))
+		expect(page.config.allowEdit).toBe(false)
+	})
+
+	it('opens on a year the reader can change, written to @workspace.year', () => {
+		expect(widget('supervision-plan-year')).toMatchObject({
+			type: 'workspace-filter',
+			content: { style: 'input', inputType: 'year', writes: '@workspace.year' },
+		})
+	})
+
+	it('reads every figure from the year progress endpoint the routes declare', () => {
+		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/progress'")
+		const reading = page.config.widgets.filter((w) => w.type !== 'workspace-filter' && w.id !== 'supervision-plan-proposal')
+		expect(reading.length).toBeGreaterThan(0)
+		for (const w of reading) {
+			expect(w.content.endpointSource.url, w.id).toBe(PROGRESS)
+		}
+	})
+
+	it('shows the board\'s four figures: scheduled, completed, completion and capacity against demand', () => {
+		const fields = ['scheduled', 'completed', 'completion', 'capacity'].map((key) => widget(`supervision-plan-${key}`).content.valueField)
+		expect(fields).toEqual(['scheduled', 'completed', 'completion', 'capacityHours'])
+		expect(widget('supervision-plan-scheduled').content.caption).toBe('{breakdown}')
+		expect(widget('supervision-plan-completed').content.caption).toBe('{cancelled} cancelled, {remaining} still to do')
+		expect(widget('supervision-plan-completion').content.format.suffix).toBe('%')
+		expect(widget('supervision-plan-capacity').content.label).toBe('Capacity and demand')
+		expect(widget('supervision-plan-capacity').content.caption).toContain('{demandHours}')
+	})
+
+	it('draws a bar row per category with its "15 of 40 · 38%", the quarter tiles and the risk rows', () => {
+		const rows = widget('supervision-plan-per-category')
+		expect(rows.type).toBe('record-list')
+		expect(rows.content).toMatchObject({
+			presentation: 'rows',
+			title: '{name}',
+			trailing: '{completed} of {planned} · {completion}%',
+			bar: { valueField: 'completed', maxField: 'planned' },
+		})
+		// "3 cancelled · 22 still to do · 2 inspectors", the inspectors left out while none is assigned.
+		expect(rows.content.meta.text).toBe('{cancelled} cancelled · {remaining} still to do · {inspectors} inspectors')
+		expect(rows.content.meta.cases.map((c) => [c.when.value, c.text])).toEqual([
+			[0, '{cancelled} cancelled · {remaining} still to do'],
+			[1, '{cancelled} cancelled · {remaining} still to do · 1 inspector'],
+		])
+		expect(rows.content.endpointSource.responsePath).toBe('categories')
+		expect(widget('supervision-plan-categories')).toBeUndefined()
+
+		const quarters = widget('supervision-plan-quarters')
+		expect(quarters).toMatchObject({ type: 'stat-grid', content: { columns: 4, tiles: 'box' } })
+		expect(quarters.content.cells.map((c) => c.valueField)).toEqual(['quarter.scheduled', 'quarter.completed', 'quarter.cancelled', 'quarter.remaining'])
+
+		const risk = widget('supervision-plan-risk')
+		expect(risk).toMatchObject({ type: 'record-list', content: { presentation: 'table' } })
+		expect(risk.content.endpointSource.responsePath).toBe('riskProfiles')
+		expect(risk.content.columns.map((c) => c.label)).toEqual(['Risk', 'Frequency', 'Objects', 'Inspections a year'])
+		expect(risk.content.columns[0].tone.map).toEqual({ high: 'error', medium: 'warning', low: 'success' })
+		expect(risk.content.columns[1].value).toEqual(['Every {everyMonths} months', 'Every {everyYears} years', '{yearly}'])
+		expect(risk.content.valueLabels).toEqual({ profile: { high: 'High', medium: 'Medium', low: 'Low' }, yearly: { true: 'Yearly' } })
+	})
+
+	it('says under the tiles where the pace ends, only while it falls short', () => {
+		const forecast = widget('supervision-plan-forecast')
+		expect(forecast).toMatchObject({
+			type: 'record-list',
+			content: { presentation: 'notice', variant: 'error', emptyText: '', endpointSource: { url: PROGRESS, responsePath: 'forecast' } },
+		})
+		expect(forecast.content.title).toContain('{pace|number}')
+		expect(forecast.content.title).toContain('{neededPerMonth}')
+		expect(page.config.layout.find((cell) => cell.widgetId === 'supervision-plan-forecast').showTitle).toBe(false)
+	})
+
+	it('names the year in its title once one is chosen', () => {
+		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
+	})
+
+	it('shows the suggested schedule per category from the year proposal endpoint, which writes nothing', () => {
+		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/schedule-proposal'")
+		const proposal = widget('supervision-plan-proposal').content
+		expect(proposal.endpointSource).toEqual({
+			url: '/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal',
+			responsePath: 'categories',
+		})
+		expect(proposal.columns.map((c) => c.key)).toEqual(['name', 'demand', 'proposed', 'firstDate', 'lastDate'])
+		expect(proposal.columns.filter((c) => c.formatter === 'date').map((c) => c.key)).toEqual(['firstDate', 'lastDate'])
+		expect(page.config.headerActions ?? []).toEqual([])
+	})
+
+	it('places every widget exactly once, and nothing that is not declared', () => {
+		const placed = page.config.layout.map((cell) => cell.widgetId)
+		expect([...placed].sort()).toEqual(page.config.widgets.map((w) => w.id).sort())
+		for (const cell of page.config.layout) {
+			expect(cell.gridX + cell.gridWidth, cell.widgetId).toBeLessThanOrEqual(12)
+		}
+	})
+
+	it('has an English source and a Dutch translation for every label it shows', () => {
+		const card = manifest.pages.find((p) => p.id === 'Reports').config.cards.find((c) => c.id === 'SupervisionPlan')
+		const texts = new Set([page.title, page.config.description, card.label, card.description, card.meta, ...page.config.titleWhen.map((e) => e.title)])
+		for (const w of page.config.widgets) {
+			texts.add(w.title)
+			if (w.subtitle) texts.add(w.subtitle)
+			for (const key of ['label', 'caption', 'submitLabel', 'emptyText', 'emptyLabel', 'meta', 'trailing', 'title']) {
+				if (typeof w.content[key] === 'string' && w.content[key] !== '') texts.add(w.content[key])
+			}
+			for (const meta of [w.content.meta?.text, ...(w.content.meta?.cases || []).map((c) => c.text)]) {
+				if (meta) texts.add(meta)
+			}
+			for (const c of Array.isArray(w.content.columns) ? w.content.columns : []) {
+				if (c.label) texts.add(c.label)
+				for (const v of Array.isArray(c.value) ? c.value : []) texts.add(v)
+			}
+			for (const c of w.content.cells || []) texts.add(c.label)
+			for (const labels of Object.values(w.content.valueLabels || {})) {
+				for (const label of Object.values(labels)) texts.add(label)
+			}
+			for (const s of w.content.endpointSource?.series || []) texts.add(s.name)
+		}
+		for (const text of texts) {
+			// A template of tokens only ("{breakdown}", "{name}") has no words to translate.
+			if (/^(\{[\w.|]+\}[\s·%]*)+$/.test(text)) continue
+			expect(en.translations[text], text).toBe(text)
+			expect(nl.translations[text], text).toBeTruthy()
+			expect(nl.translations[text], text).not.toBe(text)
+		}
+	})
+})

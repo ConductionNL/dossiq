@@ -38,7 +38,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
+use OCA\Dossiq\Service\IntegrationStatusService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -50,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
-class ConfiguredRegistryService {
+class ConfiguredRegistryService implements ConfiguredRegistryServiceInterface {
 
 	use SearchesObjects;
 
@@ -70,12 +75,14 @@ class ConfiguredRegistryService {
 	 *
 	 * @param SettingsService $settingsService Settings (config + ObjectService).
 	 * @param LoggerInterface $logger Logger.
+	 * @param IntegrationStatusService $integrationStatus Records the Store card's status.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly IntegrationStatusService $integrationStatus,
 	) {
 	}//end __construct()
 
@@ -165,9 +172,8 @@ class ConfiguredRegistryService {
 		}
 
 		$saved = $context['objectService']->saveObject(
-			register: $context['register'],
-			schema: $context['schema'],
-			object: $data
+			object: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $context['register'], schema: $context['schema']))
 		);
 
 		return $this->toArray(value: $saved, fallback: $data);
@@ -183,7 +189,7 @@ class ConfiguredRegistryService {
 	 * ⚠️ The identifier parameter is named `$uuid`, NOT `$id`. Passing `id:` as
 	 * a named argument raises `Unknown named parameter $id` at runtime, which
 	 * the caller then reports as a generic save/delete failure. This is not
-	 * hypothetical: `InspectionChecklistService::deleteChecklist()` shipped with
+	 * hypothetical: `ChecklistTemplateStore::delete()` (then InspectionChecklistService) shipped with
 	 * exactly that mistake and its admin Delete button 500'd on every use.
 	 *
 	 * @param string $schemaConfigKey Config key naming the schema.
@@ -204,11 +210,46 @@ class ConfiguredRegistryService {
 		}
 
 		$context['objectService']->deleteObject(
-			uuid: $id,
-			register: $context['register'],
-			schema: $context['schema']
+			new ObjectDeletion(
+				uuid: $id,
+				target: new ObjectFindTarget(register: $context['register'], schema: $context['schema'])
+			)
 		);
 	}//end delete()
+
+	/**
+	 * Record what the saved registry means for the Store card.
+	 *
+	 * The Store's own settings do not go through the generic settings save, so
+	 * the Integrations page would never hear about them. This lives here rather
+	 * than in the controller because the question it answers — is a registry
+	 * configured — is this service's question, and because the controller is at
+	 * the coupling ceiling: one more collaborator there is a PHPMD failure, and
+	 * a `@SuppressWarnings` would buy the same code a worse home.
+	 *
+	 * A registry with no address resolves nothing, whatever else is filled in,
+	 * so the URL is the whole requirement.
+	 *
+	 * @param string $registryUrl The saved registry URL.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function recordStoreStatus(string $registryUrl): void {
+		$status = 'unconfigured';
+		$message = 'Not checked yet';
+		if (trim($registryUrl) !== '') {
+			$status = 'configured';
+			$message = 'Registry at ' . trim($registryUrl);
+		}
+
+		$this->integrationStatus->record(
+			key: 'store',
+			status: $status,
+			message: $message
+		);
+	}//end recordStoreStatus()
 
 	/**
 	 * Resolve the ObjectService, register and schema for a config key.

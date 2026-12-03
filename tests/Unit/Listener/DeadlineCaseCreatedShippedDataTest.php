@@ -26,8 +26,8 @@ use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\TermijnService;
-use OCA\Dossiq\Service\TermijnTimerService;
+use OCA\Dossiq\Service\TermService;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Tests\Unit\Service\FakeTermijnStore;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -53,7 +53,12 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Listener\DeadlineCaseCreatedListener
  * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
- * @uses \OCA\Dossiq\Service\TermijnService
+ * @uses \OCA\Dossiq\Service\TermService
+ * @uses \OCA\Dossiq\Service\Intake\ReceiptMoment
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
+ * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class DeadlineCaseCreatedShippedDataTest extends TestCase {
 
@@ -145,7 +150,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 			},
 		);
 
-		$timers = $this->createMock(TermijnTimerService::class);
+		$timers = $this->createMock(originalClassName: TermTimerService::class);
 		$timers->method('armBeslistermijn')->willReturnCallback(
 			function (array $instance, array $definitie): string {
 				$timerId = 'timer-' . (string)($instance['id'] ?? '');
@@ -161,7 +166,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$listener = new DeadlineCaseCreatedListener(
-			new TermijnService($settings, $logger, $timers),
+			new TermService(settingsService: $settings, logger: $logger, timerService: $timers),
 			$schemaSlugs,
 			new CaseTypeSlugResolver($settings, $logger),
 			$logger,
@@ -268,7 +273,7 @@ class DeadlineCaseCreatedShippedDataTest extends TestCase {
 		$logger->expects(self::never())->method('debug');
 
 		$listener = new DeadlineCaseCreatedListener(
-			new TermijnService($settings, $this->createMock(LoggerInterface::class)),
+			new TermService(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			$schemaSlugs,
 			new CaseTypeSlugResolver($settings, $logger),
 			$logger,

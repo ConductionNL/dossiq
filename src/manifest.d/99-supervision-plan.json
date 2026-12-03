@@ -1,0 +1,420 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "supervision-plan-page",
+		"board": "DqSupervisionPlan",
+		"why": "A year's supervision plan as one page: the year, the four figures, completion per category, the quarterly overview with its forecast and the frequency by risk profile. Every figure reads GET /api/supervision-plans/year/{year}/progress, which counts completed and cancelled from the field inspections in the reader's own scope, so nothing on the page is stored on the plan. The page is reached from its card on Reports (ADR-112: reports are one page of cards, not a menu branch), not from a menu entry of its own. The year field writes @workspace.year and starts on the current year. The map of planned inspections is not on the page yet: a planned inspection has no coordinates until it is visited (gpsLocation), so it waits on a geocoded location (tasks.md task 2)."
+	},
+	"pages": [
+		{
+			"id": "SupervisionPlan",
+			"route": "/inspection-plan",
+			"type": "dashboard",
+			"title": "Supervision plan",
+			"config": {
+				"description": "Planned, completed and cancelled inspections per category, counted from the inspections",
+				"titleWhen": [
+					{
+						"when": {
+							"workspace": "year",
+							"op": "notEmpty"
+						},
+						"title": "Supervision plan {workspace.year}"
+					}
+				],
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"appId": "dossiq",
+				"pageId": "SupervisionPlan",
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"widgets": [
+					{
+						"id": "supervision-plan-year",
+						"type": "workspace-filter",
+						"title": "Year",
+						"content": {
+							"style": "input",
+							"inputType": "year",
+							"writes": "@workspace.year",
+							"label": "Year",
+							"submitLabel": "Show plan"
+						}
+					},
+					{
+						"id": "supervision-plan-scheduled",
+						"type": "stat",
+						"title": "Scheduled",
+						"content": {
+							"label": "Scheduled",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+							},
+							"valueField": "scheduled",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"caption": "{breakdown}"
+						}
+					},
+					{
+						"id": "supervision-plan-completed",
+						"type": "stat",
+						"title": "Completed",
+						"content": {
+							"label": "Completed",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+							},
+							"valueField": "completed",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"caption": "{cancelled} cancelled, {remaining} still to do"
+						}
+					},
+					{
+						"id": "supervision-plan-completion",
+						"type": "stat",
+						"title": "Completion",
+						"content": {
+							"label": "Completion",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+							},
+							"valueField": "completion",
+							"format": {
+								"style": "decimal",
+								"decimals": 0,
+								"suffix": "%"
+							},
+							"caption": "of the annual target"
+						}
+					},
+					{
+						"id": "supervision-plan-capacity",
+						"type": "stat",
+						"title": "Capacity and demand",
+						"content": {
+							"label": "Capacity and demand",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+							},
+							"valueField": "capacityHours",
+							"format": {
+								"style": "decimal",
+								"decimals": 0,
+								"suffix": " h"
+							},
+							"caption": "available; {demandHours} hours needed by risk"
+						}
+					},
+					{
+						"id": "supervision-plan-per-category",
+						"type": "record-list",
+						"title": "Planned and completed per category",
+						"subtitle": "Completed inspections against the number in the plan, per category",
+						"_note": "Board DqSupervisionPlan: one row per category, its name, a bar of completed against planned, the cancelled and still-to-do line under it and 'N of M · P%' at the end; the line names how many people inspect the category (distinct inspectorRef), left out while none is assigned.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"responsePath": "categories"
+							},
+							"presentation": "rows",
+							"title": "{name}",
+							"meta": {
+								"cases": [
+									{
+										"when": {
+											"field": "inspectors",
+											"op": "eq",
+											"value": 0
+										},
+										"text": "{cancelled} cancelled · {remaining} still to do"
+									},
+									{
+										"when": {
+											"field": "inspectors",
+											"op": "eq",
+											"value": 1
+										},
+										"text": "{cancelled} cancelled · {remaining} still to do · 1 inspector"
+									}
+								],
+								"text": "{cancelled} cancelled · {remaining} still to do · {inspectors} inspectors"
+							},
+							"trailing": "{completed} of {planned} · {completion}%",
+							"bar": {
+								"valueField": "completed",
+								"maxField": "planned"
+							},
+							"emptyText": "This plan has no categories yet"
+						}
+					},
+					{
+						"id": "supervision-plan-quarters",
+						"type": "stat-grid",
+						"title": "Quarterly overview",
+						"subtitle": "The current quarter · scheduled, completed, cancelled and remaining",
+						"_note": "Board DqSupervisionPlan: four boxed tiles for the quarter the reader is in (a past year's last quarter, a coming year's first), read from `quarter` of the progress answer. The forecast notice under them is not built: a notice widget cannot read an endpoint yet.",
+						"content": {
+							"columns": 4,
+							"tiles": "box",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+							},
+							"cells": [
+								{
+									"label": "Scheduled",
+									"valueField": "quarter.scheduled",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								},
+								{
+									"label": "Completed",
+									"valueField": "quarter.completed",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								},
+								{
+									"label": "Cancelled",
+									"valueField": "quarter.cancelled",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								},
+								{
+									"label": "Remaining",
+									"valueField": "quarter.remaining",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "supervision-plan-forecast",
+						"type": "record-list",
+						"title": "Forecast",
+						"_note": "Board DqSupervisionPlan: the error notice under the quarter tiles while the year's pace falls short of the plan: the pace a month so far, where it ends and what a month it takes from now to December. Read from `forecast` of the progress answer, which holds a row only for the running year and only while it falls short (the board draws no on-track notice); an empty list says nothing.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"responsePath": "forecast"
+							},
+							"presentation": "notice",
+							"variant": "error",
+							"title": "Forecast: at this pace you will not reach the annual target. At {pace|number} inspections a month you end at {projected} of {target}. For {target} you need {neededPerMonth} inspections a month until December, or adjust the plan.",
+							"emptyText": ""
+						}
+					},
+					{
+						"id": "supervision-plan-proposal",
+						"type": "object-table",
+						"title": "Suggested schedule",
+						"_note": "supervision-plan-page task 3, scenario 'The proposal waits for approval': the dates the risk frequency asks for, cut evenly to the capacity, on working days from today, highest risk first. It is read from GET /api/supervision-plans/year/{year}/schedule-proposal, which writes nothing (written: false), so nothing is planned by showing it. Accepting it (planning the inspections) is not offered: a field inspection needs a case and an inspector, which the proposal does not choose.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal",
+								"responsePath": "categories"
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Category",
+									"cellClass": "cn-cell--wrap"
+								},
+								{
+									"key": "demand",
+									"label": "Demanded by risk",
+									"class": "cn-table-col--end"
+								},
+								{
+									"key": "proposed",
+									"label": "Proposed",
+									"class": "cn-table-col--end"
+								},
+								{
+									"key": "firstDate",
+									"label": "First visit",
+									"formatter": "date"
+								},
+								{
+									"key": "lastDate",
+									"label": "Last visit",
+									"formatter": "date"
+								}
+							],
+							"emptyText": "Nothing to propose for this year"
+						}
+					},
+					{
+						"id": "supervision-plan-risk",
+						"type": "record-list",
+						"title": "Frequency by risk",
+						"subtitle": "An object's risk profile follows from its earlier inspections and sets how often it returns in the plan",
+						"_note": "Board DqSupervisionPlan: one row per risk profile across the categories, high first, with the frequency in words and the objects; read from `riskProfiles` of the progress answer. The board's 'Next inspection' column waits on a next-visit date per object, which the records do not hold; the inspections a year stand in its place.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"responsePath": "riskProfiles"
+							},
+							"presentation": "table",
+							"valueLabels": {
+								"profile": {
+									"high": "High",
+									"medium": "Medium",
+									"low": "Low"
+								},
+								"yearly": {
+									"true": "Yearly"
+								}
+							},
+							"columns": [
+								{
+									"label": "Risk",
+									"value": "{profile}",
+									"tone": {
+										"field": "profile",
+										"map": {
+											"high": "error",
+											"medium": "warning",
+											"low": "success"
+										},
+										"default": "default"
+									}
+								},
+								{
+									"label": "Frequency",
+									"value": [
+										"Every {everyMonths} months",
+										"Every {everyYears} years",
+										"{yearly}"
+									]
+								},
+								{
+									"label": "Objects",
+									"value": "{objects}",
+									"align": "end"
+								},
+								{
+									"label": "Inspections a year",
+									"value": "{demand}",
+									"align": "end"
+								}
+							],
+							"emptyText": "No risk frequency recorded for this plan"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "supervision-plan-year",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"sizeToContent": true
+					},
+					{
+						"id": 2,
+						"widgetId": "supervision-plan-scheduled",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 3,
+						"widgetId": "supervision-plan-completed",
+						"gridX": 3,
+						"gridY": 1,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 4,
+						"widgetId": "supervision-plan-completion",
+						"gridX": 6,
+						"gridY": 1,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 5,
+						"widgetId": "supervision-plan-capacity",
+						"gridX": 9,
+						"gridY": 1,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 6,
+						"widgetId": "supervision-plan-per-category",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 7,
+						"widgetId": "supervision-plan-quarters",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 6,
+						"gridHeight": 3,
+						"sizeToContent": true
+					},
+					{
+						"id": 11,
+						"widgetId": "supervision-plan-forecast",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
+					},
+					{
+						"id": 9,
+						"widgetId": "supervision-plan-risk",
+						"gridX": 6,
+						"gridY": 5,
+						"gridWidth": 6,
+						"gridHeight": 3,
+						"sizeToContent": true
+					},
+					{
+						"id": 10,
+						"widgetId": "supervision-plan-proposal",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"sizeToContent": true
+					}
+				]
+			}
+		}
+	]
+}

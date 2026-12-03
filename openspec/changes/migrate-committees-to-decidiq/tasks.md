@@ -26,7 +26,7 @@
   - GIVEN a second run THEN nothing is created
   - GIVEN no session THEN the writes still succeed (runAsSystem), and a failure to obtain one FAILS rather than warning
   - GIVEN the test fake THEN it implements `runAsSystem()`, so removing the wrapper breaks the suite
-- [x] Implement — `lib/Repair/MigrateCommitteesToDecidiq.php`, dispatching through `lib/Service/Bezwaar/CommitteeDelegationService.php`
+- [x] Implement — `lib/Repair/MigrateCommitteesToDecidiq.php`, dispatching through `lib/Service/Objection/CommitteeDelegationService.php`
 - [x] Test
 
 ### Task 2: Roster fan-out
@@ -38,14 +38,47 @@
 - [x] Implement — the roster is built by `CommitteeDelegationService::rosterOf()`; the fan-out to Person + Membership happens in decidiq's `GovernanceBodyCommandService`
 - [x] Test — including the chair-repeated-in-members case, which would otherwise silently demote the chair
 
+> **Re-verified 2026-09-10.** Tasks 1, 2 and 5 hold up against the code.
+> Task 3 is genuinely absent and, unlike most of what is left in this app's
+> open changes, it waits on NOBODY: both decidiq prerequisites are merged, so
+> this is unstarted work rather than blocked work. It is also not small.
+> `lib/Service/Objection/AdvisoryCommitteeService.php` is 672 lines and reads
+> the committee locally in `assignToCommittee()` before it validates
+> `active`, and the same resolution has to move in
+> `PanelIndependenceChecker.php`, `ObjectionAdviceRequestedListener.php`,
+> `ObjectionAuditTrail.php`, `SettingsService.php` and
+> `Settings/SchemaSlugMap.php`. The constraint that makes it a design job
+> rather than a search-and-replace is that ADR-022/066 forbid reading
+> decidiq's register directly, so the read needs a seam on decidiq's side to
+> resolve through, the way the write already goes through
+> `CommitteeDelegationService`. Until it lands, committees are written to
+> decidiq and read back from dossiq, which is the drift this change exists
+> to end.
+
 ### Task 3: Read path with a permanent fallback
 - **spec_ref**: `...#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally`
-- **files**: `lib/Service/Bezwaar/AdvisoryCommitteeService.php`, `lib/Service/Bezwaar/PanelIndependenceChecker.php`, `lib/Listener/BezwaarAdviceRequestedListener.php`, `lib/Service/Bezwaar/BezwaarAuditTrail.php`, `lib/Service/SettingsService.php`, `lib/Service/Settings/SchemaSlugMap.php`
+- **files**: `lib/Service/Objection/AdvisoryCommitteeService.php`, `lib/Service/Objection/PanelIndependenceChecker.php`, `lib/Listener/ObjectionAdviceRequestedListener.php`, `lib/Service/Objection/ObjectionAuditTrail.php`, `lib/Service/SettingsService.php`, `lib/Service/Settings/SchemaSlugMap.php`
 - **acceptance_criteria**:
   - GIVEN decidiq absent THEN reads fall back locally with no error
   - GIVEN a migrated committee with `active: false` THEN the archive refusal still fires
-- [ ] Implement
-- [ ] Test
+- [x] Implement — `lib/Service/Governance/GovernanceBodyReader.php` asks decidiq over
+  its read seam (`GovernanceBodyStateRequestedEvent`, decidiq#1694) by
+  `governanceBodyId` or (`dossiq`, committee id), the key the write raised the
+  body under, and lays `active`, the name and the roster over the local row.
+  Not answered, failed, or not yet migrated: the local row, no error.
+  `AdvisoryCommitteeService::assertCommitteeAcceptsReferrals()` resolves through
+  it before the archive check. Of the files first listed here, only
+  `AdvisoryCommitteeService` reads the committee to decide anything:
+  `PanelIndependenceChecker` reads no committee row,
+  `ObjectionAdviceRequestedListener` reaches it through `autoAssignDefaultCommittee()`,
+  and `ObjectionAuditTrail`, `SettingsService` and `SchemaSlugMap` only name the
+  schema key.
+- [x] Test — `tests/Unit/Service/Governance/GovernanceBodyReaderTest.php`: a found
+  body overrides active, name and roster and is asked by the write's key;
+  absent, failing and not-migrated all fall back; a committee archived in
+  decidiq refuses a new referral through the real `AdvisoryCommitteeService`;
+  without decidiq the local row decides. The event stub mirrors decidiq#1694
+  (`tests/Stubs/Decidiq/Event/GovernanceBodyStateRequestedEvent.php`).
 
 ### Task 4: Retire the local schema
 - **spec_ref**: all

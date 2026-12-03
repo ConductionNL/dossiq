@@ -34,12 +34,18 @@
 			{{ error }}
 		</NcNoteCard>
 
-		<NcEmptyContent v-if="!loading && !tenantId">
+		<!--
+			The words go in `name`. NcEmptyContent renders the slots icon,
+			name, description and action and no default slot, so the text that
+			sat in #default never reached the page and the section showed a
+			bare icon (round-4 cloud check).
+		-->
+		<NcEmptyContent
+			v-if="!loading && !tenantId"
+			data-testid="tenant-onboarding-empty"
+			:name="t('dossiq', 'Select a tenant to view onboarding progress.')">
 			<template #icon>
 				<AccountTie :size="48" />
-			</template>
-			<template #default>
-				{{ t('dossiq', 'Select a tenant to view onboarding progress.') }}
 			</template>
 		</NcEmptyContent>
 
@@ -62,10 +68,10 @@
 					:key="step.step"
 					class="tenant-onboarding__step"
 					:class="{
-						'tenant-onboarding__step--done': step.status === 'complete',
+						'tenant-onboarding__step--done': step.status === 'completed',
 					}">
 					<div class="tenant-onboarding__step-icon">
-						<CheckCircle v-if="step.status === 'complete'" :size="22" />
+						<CheckCircle v-if="step.status === 'completed'" :size="22" />
 						<CircleOutline v-else :size="22" />
 					</div>
 					<div class="tenant-onboarding__step-body">
@@ -84,7 +90,7 @@
 						</div>
 					</div>
 					<NcButton
-						v-if="step.status !== 'complete'"
+						v-if="step.status !== 'completed'"
 						size="small"
 						variant="primary"
 						:disabled="markingStep === step.step"
@@ -176,6 +182,61 @@ const STEP_LABELS = {
 	welcome_email: 'Welcome email',
 }
 
+/**
+ * The url of one onboarding route of a tenant.
+ *
+ * @param {string} tenantId The tenant (OpenRegister organisation) uuid.
+ * @param {string} path The route below `/onboarding/`, already encoded.
+ * @return {string} The url.
+ */
+function onboardingUrl(tenantId, path) {
+	return generateUrl(
+		'/apps/dossiq/api/saas/tenants/'
+			+ encodeURIComponent(tenantId)
+			+ '/onboarding/'
+			+ path,
+	)
+}
+
+/**
+ * What to say about a failed request: the server's message, the error's own,
+ * or the fallback sentence.
+ *
+ * @param {object} error The failure.
+ * @param {string} fallback The sentence when neither says anything.
+ * @return {string} The message.
+ */
+function failureMessage(error, fallback) {
+	return error?.response?.data?.message || error.message || fallback
+}
+
+/**
+ * The tenant options from OpenRegister's organisation list: a bare list or a
+ * `results` page, keeping the organisations that have a uuid.
+ *
+ * @param {Array|object} data The response body.
+ * @return {Array<{id: string, label: string}>} The options.
+ */
+function tenantOptionsFrom(data) {
+	const list = Array.isArray(data) ? data : data?.results || []
+	return list
+		.filter((org) => org && org.uuid)
+		.map((org) => ({
+			id: org.uuid,
+			label: org.name || org.slug || org.uuid,
+		}))
+}
+
+/**
+ * The go-live readiness the server returned inline, if any.
+ *
+ * @param {object|null} data The progress response body.
+ * @return {object|null} The readiness, or null.
+ */
+function reportedGoLive(data) {
+	return data?.goLive || data?.readiness || null
+}
+
 export default {
 	name: 'TenantOnboardingTab',
 	components: {
@@ -209,28 +270,28 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		selectedTenant() {
 			return this.tenantOptions.find((o) => o.id === this.tenantId) || null
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		steps() {
 			if (!this.progress) return []
 			return this.progress.steps || this.progress.tasks || []
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		totalSteps() {
 			return this.steps.length || 7
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		completedSteps() {
-			return this.steps.filter((s) => s.status === 'complete').length
+			return this.steps.filter((s) => s.status === 'completed').length
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		progressPercent() {
 			if (!this.totalSteps) return 0
 			return Math.round((this.completedSteps / this.totalSteps) * 100)
@@ -248,7 +309,7 @@ export default {
 		 *
 		 * @param {string} step The step key.
 		 * @return {string} The translated label, falling back to the key.
-		 * @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+		 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
 		 */
 		stepLabel(step) {
 			return t('dossiq', STEP_LABELS[step] || step)
@@ -259,7 +320,7 @@ export default {
 		 *
 		 * @param {object|null} opt The selected tenant option, or null to clear.
 		 * @return {void}
-		 * @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+		 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
 		 */
 		onTenantChange(opt) {
 			this.tenantId = opt ? opt.id : ''
@@ -268,82 +329,70 @@ export default {
 			if (this.tenantId) this.loadProgress()
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/**
+		 * List the tenants to onboard: OpenRegister's organisations.
+		 *
+		 * A tenant is an OpenRegister Organisation, and its uuid is the tenant
+		 * id the onboarding routes take. dossiq's own tenant list retired
+		 * with the tenant admin store.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+		 */
 		async loadTenants() {
 			this.loading = true
 			try {
 				const res = await axios.get(
-					generateUrl('/apps/dossiq/api/saas/tenants'),
+					generateUrl('/apps/openregister/api/organisations'),
 				)
-				const list = Array.isArray(res.data)
-					? res.data
-					: res.data?.results || []
-				this.tenantOptions = list.map((tn) => ({
-					id: tn.id || tn.tenantId,
-					label: tn.name || tn.label || tn.id,
-				}))
+				this.tenantOptions = tenantOptionsFrom(res.data)
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e.message
-					|| t('dossiq', 'Failed to load tenants')
+				this.error = failureMessage(e, t('dossiq', 'Failed to load tenants'))
 			} finally {
 				this.loading = false
 			}
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		async loadProgress() {
 			if (!this.tenantId) return
 			this.loading = true
 			this.error = null
 			try {
-				const res = await axios.get(
-					generateUrl(
-						'/apps/dossiq/api/saas/tenants/'
-							+ encodeURIComponent(this.tenantId)
-							+ '/onboarding/progress',
-					),
-				)
+				const res = await axios.get(onboardingUrl(this.tenantId, 'progress'))
 				this.progress = res.data || null
 			} catch (e) {
-				if (e?.response?.status === 404) {
-					// Not initialised yet — offer to init.
-					await this.initialise()
-				} else {
-					this.error =
-						e?.response?.data?.message
-						|| e.message
-						|| t('dossiq', 'Failed to load progress')
-				}
+				await this.recoverProgress(e)
 			} finally {
 				this.loading = false
 			}
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/**
+		 * After a failed progress read: initialise a tenant that has none yet
+		 * (404), else name the failure.
+		 *
+		 * @param {object} e The failure.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+		 */
+		async recoverProgress(e) {
+			if (e?.response?.status === 404) {
+				// Not initialised yet — offer to init.
+				await this.initialise()
+				return
+			}
+			this.error = failureMessage(e, t('dossiq', 'Failed to load progress'))
+		},
+
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		async initialise() {
 			try {
-				await axios.post(
-					generateUrl(
-						'/apps/dossiq/api/saas/tenants/'
-							+ encodeURIComponent(this.tenantId)
-							+ '/onboarding/initialise',
-					),
-				)
-				const res = await axios.get(
-					generateUrl(
-						'/apps/dossiq/api/saas/tenants/'
-							+ encodeURIComponent(this.tenantId)
-							+ '/onboarding/progress',
-					),
-				)
+				await axios.post(onboardingUrl(this.tenantId, 'initialise'))
+				const res = await axios.get(onboardingUrl(this.tenantId, 'progress'))
 				this.progress = res.data
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e.message
-					|| t('dossiq', 'Failed to initialise')
+				this.error = failureMessage(e, t('dossiq', 'Failed to initialise'))
 			}
 		},
 
@@ -352,82 +401,62 @@ export default {
 		 *
 		 * @param {string} step The step key to complete.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+		 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
 		 */
 		async markComplete(step) {
 			this.markingStep = step
 			try {
 				await axios.post(
-					generateUrl(
-						'/apps/dossiq/api/saas/tenants/'
-							+ encodeURIComponent(this.tenantId)
-							+ '/onboarding/'
-							+ encodeURIComponent(step)
-							+ '/complete',
-					),
+					onboardingUrl(this.tenantId, encodeURIComponent(step) + '/complete'),
 				)
 				await this.loadProgress()
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e.message
-					|| t('dossiq', 'Failed to mark step complete')
+				this.error = failureMessage(e, t('dossiq', 'Failed to mark step complete'))
 			} finally {
 				this.markingStep = ''
 			}
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		async checkGoLive() {
 			this.checkingGoLive = true
 			try {
 				const res = await axios.get(
-					generateUrl(
-						'/apps/dossiq/api/saas/tenants/'
-							+ encodeURIComponent(this.tenantId)
-							+ '/onboarding/progress',
-					),
+					onboardingUrl(this.tenantId, 'progress'),
 					{ params: { check: 'go-live' } },
 				)
-				this.goLiveResult = res.data?.goLive || res.data?.readiness || null
-				// Fallback: if backend doesn't return goLive inline, derive ready=completedSteps===totalSteps.
-				if (!this.goLiveResult) {
-					this.goLiveResult = {
-						ready: this.completedSteps === this.totalSteps,
-						missing:
-							this.completedSteps === this.totalSteps
-								? []
-								: [t('dossiq', 'Open onboarding steps')],
-					}
-				}
+				this.goLiveResult = reportedGoLive(res.data) || this.derivedGoLive()
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e.message
-					|| t('dossiq', 'Go-live check failed')
+				this.error = failureMessage(e, t('dossiq', 'Go-live check failed'))
 			} finally {
 				this.checkingGoLive = false
 			}
 		},
 
-		/** @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
+		/**
+		 * Go-live readiness derived from the steps, for a backend that does
+		 * not return it inline: ready once every step is completed.
+		 *
+		 * @return {{ready: boolean, missing: Array<string>}} The readiness.
+		 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+		 */
+		derivedGoLive() {
+			const ready = this.completedSteps === this.totalSteps
+			return {
+				ready,
+				missing: ready ? [] : [t('dossiq', 'Open onboarding steps')],
+			}
+		},
+
+		/** @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md */
 		async activate() {
 			this.activating = true
 			try {
-				await axios.post(
-					generateUrl(
-						'/apps/dossiq/api/saas/tenants/'
-							+ encodeURIComponent(this.tenantId)
-							+ '/onboarding/activate',
-					),
-				)
+				await axios.post(onboardingUrl(this.tenantId, 'activate'))
 				await this.loadProgress()
 				await this.checkGoLive()
 			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e.message
-					|| t('dossiq', 'Activate failed')
+				this.error = failureMessage(e, t('dossiq', 'Activate failed'))
 			} finally {
 				this.activating = false
 			}
@@ -437,23 +466,26 @@ export default {
 </script>
 
 <style scoped>
+/* A section of the admin card: no frame of its own. The tenant field and
+   Refresh stack at the content edge, as board DqAdminAdvanced draws them. */
 .tenant-onboarding {
-	padding: 16px;
-	max-width: 1000px;
-	margin: 0 auto;
+	padding: 0;
 }
 
 .tenant-onboarding__header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
 	margin-bottom: 16px;
 }
 
 .tenant-onboarding__controls {
 	display: flex;
-	gap: 8px;
-	align-items: center;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+	max-width: 560px;
+}
+
+.tenant-onboarding__controls > :first-child {
+	align-self: stretch;
 }
 
 .tenant-onboarding__progress {
@@ -504,7 +536,7 @@ export default {
 }
 
 .tenant-onboarding__step-icon {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 
 .tenant-onboarding__step-body {
@@ -538,7 +570,7 @@ export default {
 	gap: 12px;
 	padding: 12px;
 	background: var(--color-success);
-	color: var(--color-main-background);
+	color: var(--color-success-text);
 	border-radius: var(--border-radius);
 }
 
@@ -547,7 +579,7 @@ export default {
 	gap: 12px;
 	padding: 12px;
 	background: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 	border-radius: var(--border-radius);
 }
 

@@ -5,15 +5,16 @@
  *
  * Orchestrates the full beschikking lifecycle: composition (via the Docudesk
  * template-engine adapter), mandaat-verificatie at the akkoord step, eIDAS-TSP
- * signing (via the OpenConnector signing adapter), Berichtenbox delivery, the
+ * signing (via the OpenConnector signing adapter), delivery through the
+ * requester notice sender (sent only when a transport took it), the
  * field-edit immutability contract, and the verifiable audit-pakket export.
  *
  * All state changes go through StateMachineService, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
- * {@see BeschikkingRepository}, the authority rules in {@see MandaatVerifier},
- * the export in {@see AuditPacketBuilder}, and the Awb 6:7 objection period in
- * {@see BezwaarTermijnScheduler}.
+ * {@see DecisionDocumentRepository}, the authority rules in {@see MandaatVerifier},
+ * the export in {@see \OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder}, and the Awb 6:7 objection period in
+ * {@see ObjectionTermScheduler}.
  *
  * Special-category identifiers (BSN) are never logged raw; only masked.
  *
@@ -31,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/beschikking-generatie/tasks.md#T14
+ * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
  */
 
 declare(strict_types=1);
@@ -39,62 +40,94 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
-use OCA\Dossiq\Service\Beschikking\ArchivalAdapterInterface;
-use OCA\Dossiq\Service\Beschikking\AuditPacketBuilder;
-use OCA\Dossiq\Service\Beschikking\BeschikkingRepository;
-use OCA\Dossiq\Service\Beschikking\BezwaarTermijnScheduler;
-use OCA\Dossiq\Service\Beschikking\MandaatVerifier;
-use OCA\Dossiq\Service\Beschikking\SigningAdapterInterface;
-use OCA\Dossiq\Service\Beschikking\TemplateEngineAdapterInterface;
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
+use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
+use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DecisionDocument\SuccessorRequest;
+use OCA\Dossiq\Service\DecisionDocument\TemplateEngineAdapterInterface;
+use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use RuntimeException;
 
 /**
  * Beschikking lifecycle orchestrator.
  *
- * @spec openspec/changes/beschikking-generatie/tasks.md#T14
+ * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
+ *
+ * Sending a beschikking ({@see DecisionDocumentSending}) and asking for its
+ * signature ({@see DecisionSignatureRequest}) are classes of their own, as
+ * is what is kept of it, the archived copy and the audit packet
+ * ({@see DecisionDocumentArchive}) (method-decomposition slice 8fp); the service keeps the lifecycle order,
+ * the mandate, the number and the successors. `CoordinatorRequirement`, the
+ * seat a case type may insist on, is checked inside the signature request, so
+ * every caller of `onderteken()` still meets it.
+ *
+ * @spec openspec/changes/method-decomposition/tasks.md
  */
-class BeschikkingService {
+class BeschikkingService implements BeschikkingServiceInterface {
 
 	/**
-	 * Fields that may NOT be edited once a beschikking is immutable.
+	 * The document series beschikkingen are numbered in (decision 167).
+	 *
+	 * @var string
+	 */
+	public const NUMBER_SERIES = 'beschikking';
+
+	/**
+	 * The prefix when the case type configures none under
+	 * `documentSeries.beschikking.prefix`.
+	 *
+	 * @var string
+	 */
+	public const NUMBER_PREFIX = 'B';
+
+	/**
+	 * The kinds a successor may be: a wijzigingsbeschikking or an intrekkingsbeschikking.
+	 * Kept as an alias; the request owns the list.
 	 *
 	 * @var array<int, string>
 	 */
-	private const CONTENT_FIELDS = [
-		'rationale',
-		'decision',
-		'addressee',
-		'decisionType',
-		'legalRemediesClause',
-		'feeAmount',
-		'templateId',
-	];
+	public const SUCCESSOR_KINDS = SuccessorRequest::KINDS;
+
+	/**
+	 * A signing request filinq took and has not concluded. Kept as an alias;
+	 * the signature request owns it.
+	 *
+	 * @var string
+	 */
+	public const SIGNING_REQUESTED = DecisionSignatureRequest::REQUESTED;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param StateMachineService $stateMachine The state-machine guard.
-	 * @param BerichtenboxRoutingService $berichtenbox The Berichtenbox routing service.
+	 * @param DecisionDocumentSending $sending Sends the beschikking and, only when a transport took it, marks it sent.
+	 * @param DecisionSignatureRequest $signatureRequest Asks filinq for the signature.
+	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
 	 * @param TemplateEngineAdapterInterface $templateAdapter The Docudesk template adapter.
-	 * @param SigningAdapterInterface $signingAdapter The OpenConnector TSP adapter.
-	 * @param ArchivalAdapterInterface $archivalAdapter The OpenRegister archival adapter.
-	 * @param BeschikkingRepository $repository Beschikking persistence.
+	 * @param DecisionDocumentRepository $repository Beschikking persistence.
 	 * @param MandaatVerifier $mandateVerifier Mandaat resolution + verification.
-	 * @param AuditPacketBuilder $auditPacket Verifiable audit-pakket assembly.
-	 * @param BezwaarTermijnScheduler $bezwaarScheduler Awb 6:7 bezwaartermijn scheduling.
+	 * @param CaseRemedy $remedy The remedy clause this case's decisions carry.
+	 * @param DocumentSeriesNumberer $numberer Issues the beschikking's number from its document series (decision 167).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
-		private readonly BerichtenboxRoutingService $berichtenbox,
+		private readonly DecisionDocumentSending $sending,
+		private readonly DecisionSignatureRequest $signatureRequest,
+		private readonly DecisionDocumentArchive $archive,
 		private readonly TemplateEngineAdapterInterface $templateAdapter,
-		private readonly SigningAdapterInterface $signingAdapter,
-		private readonly ArchivalAdapterInterface $archivalAdapter,
-		private readonly BeschikkingRepository $repository,
+		private readonly DecisionDocumentRepository $repository,
 		private readonly MandaatVerifier $mandateVerifier,
-		private readonly AuditPacketBuilder $auditPacket,
-		private readonly BezwaarTermijnScheduler $bezwaarScheduler,
+		private readonly CaseRemedy $remedy,
+		private readonly DocumentSeriesNumberer $numberer,
 	) {
 	}//end __construct()
 
@@ -107,7 +140,10 @@ class BeschikkingService {
 	 *
 	 * @return array<string, mixed> The created beschikking, with `_required` flags on missing fields.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T05
+	 * @throws RefusedException 503 when no number can be reserved for it.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function compose(string $caseId, ?string $templateId = null, array $overrides = []): array {
 		if ($caseId === '') {
@@ -118,37 +154,111 @@ class BeschikkingService {
 		$resolvedTemplate = ($templateId ?? 'tpl-default');
 		$version = $this->templateAdapter->resolveVersion($resolvedTemplate, $effectiveDate);
 
-		$composition = $this->templateAdapter->render(
-			$version['templateId'],
-			['caseId' => $caseId, 'overrides' => $overrides],
-		);
-
-		$decision = [
-			'caseId' => $caseId,
-			'decisionType' => (string)($overrides['decisionType'] ?? 'toekenning'),
-			'templateId' => $version['templateId'],
-			'draftVersion' => 1,
-			'currentStatus' => 'draft',
-			'compositeContent' => $composition,
-			'addressee' => (array)($overrides['addressee'] ?? []),
-			'decision' => (array)($overrides['decision'] ?? []),
-			'rationale' => ($overrides['rationale'] ?? null),
-		];
+		$decision = $this->newDecision(caseId: $caseId, version: $version, overrides: $overrides);
+		$decision = $this->withOverrideFields(decision: $decision, overrides: $overrides);
 
 		$saved = $this->repository->save(decision: $decision);
 		return $this->markRequiredFields(decision: $saved);
 	}//end compose()
 
 	/**
+	 * Render the chosen template version and build the beschikking draft around it.
+	 *
+	 * @param string               $caseId    The case UUID.
+	 * @param array<string, mixed> $version   The resolved template version.
+	 * @param array<string, mixed> $overrides Optional geadresseerde/field overrides.
+	 *
+	 * @return array<string, mixed> The beschikking to save.
+	 *
+	 * @throws RefusedException 503 when no number can be reserved for it.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function newDecision(string $caseId, array $version, array $overrides): array {
+		$composition = $this->templateAdapter->render(
+			$version['templateId'],
+			['caseId' => $caseId, 'overrides' => $overrides],
+		);
+
+		return [
+			'caseId' => $caseId,
+			// THE NUMBER IS WRITTEN HERE, AT BIRTH (decision 167). It was
+			// declared and never written, so the first beschikking served would
+			// have reached the Berichtenbox and its audit packet with an empty
+			// reference. Reserved before the save: a save that then fails
+			// spends a number, which leaves a gap, and a gap is allowed where a
+			// repeat is not. A correction is composed here too, so it gets its
+			// own new number rather than a suffix on the one it replaces.
+			'reference' => $this->numberer->issue(caseId: $caseId, series: self::NUMBER_SERIES, defaultPrefix: self::NUMBER_PREFIX),
+			'decisionType' => (string)($overrides['decisionType'] ?? 'toekenning'),
+			'templateId' => $version['templateId'],
+			// The resolved version is STORED, not just resolved. It was
+			// computed here and dropped on the floor: every beschikking
+			// recorded which template made it and never which version of it,
+			// so a template edited after a decision issued left the appeal
+			// against that decision reading the wrong text. `draftVersion`
+			// below counts re-renders of this beschikking and answers a
+			// different question.
+			'templateVersion' => $version['version'],
+			'draftVersion' => 1,
+			'currentStatus' => 'draft',
+			'compositeContent' => $composition,
+			'rationale' => ($overrides['rationale'] ?? null),
+			// 🔴 THE CLAUSE COMES FROM THE CASE TYPE, NOT FROM THE TEMPLATE
+			// (REQ-DEC-03). Two case types sharing one template print
+			// different terms, and a change in the law is one configuration
+			// change rather than forty template edits with a guess about
+			// which were missed. A case type that declares no remedy prints
+			// nothing here and is warned about at publication; a default
+			// clause would put a term nobody chose onto a decision somebody
+			// has to act on.
+			'legalRemediesClause' => $this->remedy->clauseFor(caseId: $caseId),
+		];
+	}//end newDecision()
+
+	/**
+	 * Copy the non-empty object fields and the successor pointer from the overrides.
+	 *
+	 * @param array<string, mixed> $decision  The beschikking to save.
+	 * @param array<string, mixed> $overrides Optional geadresseerde/field overrides.
+	 *
+	 * @return array<string, mixed> The beschikking to save.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 */
+	private function withOverrideFields(array $decision, array $overrides): array {
+		// Only when there is something in them. Both are `type: object`, and
+		// an empty PHP array is saved as the JSON LIST `[]`, which the
+		// schema refuses: a compose with no addressee yet was a failed save.
+		foreach (['addressee', 'decision'] as $objectField) {
+			$value = (array)($overrides[$objectField] ?? []);
+			if ($value !== []) {
+				$decision[$objectField] = $value;
+			}
+		}
+
+		// The successor's backward pointer (REQ-BES-012), set only by
+		// issueSuccessor(). The create route never forwards it.
+		$supersedes = trim((string)($overrides['supersedes'] ?? ''));
+		if ($supersedes !== '') {
+			$decision['supersedes'] = $supersedes;
+		}
+
+		return $decision;
+	}//end withOverrideFields()
+
+	/**
 	 * Load a single beschikking by id. [T06]
 	 *
-	 * Delegates to {@see BeschikkingRepository::find()}.
+	 * Delegates to {@see DecisionDocumentRepository::find()}.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T06
 	 */
 	public function find(string $decisionId): ?array {
 		return $this->repository->find(decisionId: $decisionId);
@@ -163,34 +273,18 @@ class BeschikkingService {
 	 * @return array<string, mixed> The updated beschikking.
 	 *
 	 * @throws RuntimeException On a missing beschikking, invalid transition, or insufficient mandaat.
+	 * @throws RefusedException When the mandate scheme could not be read, so the mandate cannot be checked.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T07
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function akkoord(string $decisionId, string $approvedBy): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->validateTransition($current, 'approved-mandate') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
+		$this->requireTransition(current: $current, target: 'approved-mandate');
 
-		$regeling = $this->mandateVerifier->resolveMandaatRegeling(caseType: (string)($decision['caseType'] ?? ''));
-		$level = $this->mandateVerifier->resolveNiveauForUser(
-			regeling: $regeling,
-			decision: $decision,
-			approvedBy: $approvedBy
-		);
-
-		if ($level === null) {
-			throw new RuntimeException('mandaat_insufficient');
-		}
-
-		$decision['mandateGranted'] = [
-			'mandateSchemeId' => (string)($regeling['id'] ?? ($regeling['@self']['slug'] ?? '')),
-			'mandateLevel' => $level,
-			'approvedBy' => $approvedBy,
-			'approvedDate' => (new DateTimeImmutable())->format('c'),
-		];
+		$decision['mandateGranted'] = $this->grantedMandate(decision: $decision, approvedBy: $approvedBy);
 		$decision['currentStatus'] = 'approved-mandate';
 
 		$saved = $this->repository->save(decision: $decision);
@@ -205,64 +299,86 @@ class BeschikkingService {
 	}//end akkoord()
 
 	/**
-	 * Sign the beschikking via the TSP and transition to ondertekend. [T08]
+	 * Refuse a transition the state machine does not allow.
 	 *
-	 * @param string $decisionId The beschikking UUID.
-	 * @param string $tspProvider The TSP provider slug.
-	 * @param string $signatory The signer's Nextcloud UID.
+	 * @param string $current The current status.
+	 * @param string $target  The status to move to.
 	 *
-	 * @return array<string, mixed> The updated beschikking.
+	 * @return void
 	 *
-	 * @throws RuntimeException On a missing beschikking or invalid transition.
+	 * @throws RuntimeException On an invalid transition.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T08
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
 	 */
-	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$current = (string)($decision['currentStatus'] ?? '');
-
-		if ($this->stateMachine->validateTransition($current, 'signed') === false) {
+	private function requireTransition(string $current, string $target): void {
+		if ($this->stateMachine->validateTransition($current, $target) === false) {
 			throw new RuntimeException('invalid_transition');
 		}
+	}//end requireTransition()
 
-		$fileId = (string)(($decision['compositeContent']['fileId'] ?? ''));
-		$signature = $this->signingAdapter->sign($fileId, $signatory, $tspProvider);
+	/**
+	 * The mandate the approver holds for this beschikking.
+	 *
+	 * @param array<string, mixed> $decision   The beschikking.
+	 * @param string               $approvedBy The approver's Nextcloud UID.
+	 *
+	 * @return array<string, mixed> The `mandateGranted` record.
+	 *
+	 * @throws RuntimeException When the approver's mandaat is insufficient.
+	 * @throws RefusedException When the mandate scheme could not be read, so the mandate cannot be checked.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
+	 */
+	private function grantedMandate(array $decision, string $approvedBy): array {
+		$regeling = $this->mandateVerifier->resolveMandaatRegeling(caseType: (string)($decision['caseType'] ?? ''));
+		$level = $this->mandateVerifier->resolveNiveauForUser(regeling: $regeling, decision: $decision, approvedBy: $approvedBy);
 
-		$decision['signature'] = [
-			'tspProvider' => $tspProvider,
-			'tspProviderEidasId' => (string)($signature['tspProviderEidasId'] ?? ''),
-			'signatory' => $signatory,
-			'signingMoment' => (string)($signature['signingMoment'] ?? ''),
-			'kind' => 'gekwalificeerde-elektronische-handtekening',
-			'certificateSerialNumber' => (string)($signature['certificateSerialNumber'] ?? ''),
-			'validationRapportId' => (string)($signature['validationRapportId'] ?? ''),
+		if ($level === null) {
+			throw new RuntimeException('mandaat_insufficient');
+		}
+
+		return [
+			'mandateSchemeId' => (string)($regeling['id'] ?? ($regeling['@self']['slug'] ?? '')),
+			'mandateLevel' => $level,
+			'approvedBy' => $approvedBy,
+			'approvedDate' => (new DateTimeImmutable())->format('c'),
 		];
-		$decision['compositeContent']['fileId'] = (string)($signature['signedBestandId'] ?? $fileId);
-		$decision['currentStatus'] = 'signed';
+	}//end grantedMandate()
 
-		$saved = $this->repository->save(decision: $decision);
-		$this->stateMachine->logTransition(
-			$decisionId,
-			$current,
-			'signed',
-			[
-				'actor' => $signatory,
-				'actorType' => 'employee',
-				'trigger' => 'manual',
-				'evidenceMaterial' => [
-					'kind' => 'tsp-handtekening-rapport',
-					'rapportId' => (string)($signature['validationRapportId'] ?? ''),
-				],
-			],
-		);
-
-		return $saved;
+	/**
+	 * Ask filinq to have the beschikking signed. [T08]
+	 *
+	 * Nothing is signed here. Filinq takes the request, the signer signs in
+	 * filinq's flow, and filinq concludes the request: SigningConclusionRecorder then
+	 * moves the decision to signed, or marks the request not concluded. Until
+	 * then the decision keeps its status and carries `signing.state = requested`.
+	 * Filinq ends every request it took, at the latest after its expiry
+	 * (`signing_request_expiry_days`, 30 by default), so no decision waits on it
+	 * without end.
+	 *
+	 * @param string $decisionId The beschikking UUID.
+	 * @param string $tspProvider The provider the caller named; recorded, filinq chooses its own.
+	 * @param string $signatory The signer's Nextcloud UID.
+	 *
+	 * @return array<string, mixed> The beschikking, waiting on the signature.
+	 *
+	 * @throws RuntimeException invalid_transition; signing_in_progress while a request is open;
+	 *                          signing_unavailable when filinq is absent or did not take the request.
+	 *
+	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {
+		return $this->signatureRequest->request(decisionId: $decisionId, tspProvider: $tspProvider, signatory: $signatory);
 	}//end onderteken()
 
 	/**
-	 * Deliver the beschikking via Berichtenbox and transition to verzonden. [T09]
+	 * Send the beschikking to the requester and, only when a transport took it, transition to sent. [T09]
 	 *
-	 * Creates a BezwaarTrigger with a 6-week bezwaartermijn (Awb 6:7).
+	 * Creates a BezwaarTrigger with the objection term (Awb 6:7) once the
+	 * letter went out. A beschikking no transport took stays where it was: no
+	 * status change, no clock, no public line. An internal line says why, and
+	 * the refusal carries the transport's sentence (decision 148).
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 * @param string $actor The dispatching user's UID.
@@ -270,45 +386,15 @@ class BeschikkingService {
 	 * @return array<string, mixed> The updated beschikking.
 	 *
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
+	 * @throws RefusedException When no transport took the beschikking.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T09
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function verzend(string $decisionId, string $actor): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$current = (string)($decision['currentStatus'] ?? '');
-
-		if ($this->stateMachine->validateTransition($current, 'sent') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
-
-		$dispatch = $this->berichtenbox->routeToBerichtenbox($decision);
-
-		$bekendmaking = (new DateTimeImmutable())->format('Y-m-d');
-		$term = $this->bezwaarScheduler->computeTermijn(bekendmaking: $bekendmaking);
-
-		$decision['dispatch'] = $dispatch;
-		$decision['announcementDate'] = $bekendmaking;
-		$decision['objectionTermEndDate'] = $term['endDate'];
-		$decision['reminderDate'] = $term['herinnering'];
-		$decision['currentStatus'] = 'sent';
-
-		$saved = $this->repository->save(decision: $decision);
-
-		$this->bezwaarScheduler->createBezwaarTrigger(
-			decisionId: $decisionId,
-			bekendmaking: $bekendmaking,
-			endDate: $term['endDate'],
-			herinnering: $term['herinnering'],
-		);
-
-		$this->stateMachine->logTransition(
-			$decisionId,
-			$current,
-			'sent',
-			['actor' => $actor, 'actorType' => 'employee', 'trigger' => 'manual'],
-		);
-
-		return $saved;
+		return $this->sending->send(decisionId: $decisionId, actor: $actor);
 	}//end verzend()
 
 	/**
@@ -321,19 +407,12 @@ class BeschikkingService {
 	 *
 	 * @throws RuntimeException 'immutable' when the beschikking is ondertekend or later and a content field is touched.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T11
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T11
 	 */
 	public function updateFields(string $decisionId, array $updates): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$status = (string)($decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->isImmutable($status) === true) {
-			foreach (array_keys($updates) as $field) {
-				if (in_array($field, self::CONTENT_FIELDS, true) === true) {
-					throw new RuntimeException('immutable');
-				}
-			}
-		}
+		$this->stateMachine->assertMutable(stored: $decision, changed: $updates);
 
 		foreach ($updates as $field => $value) {
 			$decision[$field] = $value;
@@ -357,7 +436,7 @@ class BeschikkingService {
 	 *
 	 * @return bool True when the level may sign this decision within its limit.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T14
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T14
 	 */
 	public function verifyMandaat(
 		array $regeling,
@@ -378,7 +457,7 @@ class BeschikkingService {
 	/**
 	 * Assemble and PKCS#7-sign the verifiable audit-pakket ZIP. [T10]
 	 *
-	 * Delegates to {@see AuditPacketBuilder::build()}.
+	 * Delegates to {@see DecisionDocumentArchive::auditPacket()}.
 	 *
 	 * @param string $decisionId The beschikking UUID.
 	 *
@@ -386,12 +465,11 @@ class BeschikkingService {
 	 *
 	 * @throws RuntimeException On a missing beschikking or when ZIP support is unavailable.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T10
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T10
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function exportAuditPacket(string $decisionId): string {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-
-		return $this->auditPacket->build(decisionId: $decisionId, decision: $decision);
+		return $this->archive->auditPacket(decisionId: $decisionId);
 	}//end exportAuditPacket()
 
 	/**
@@ -403,47 +481,114 @@ class BeschikkingService {
 	 *
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
 	 *
-	 * @spec openspec/changes/beschikking-generatie/tasks.md#T13
+	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function archive(string $decisionId): array {
-		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$current = (string)($decision['currentStatus'] ?? '');
+		return $this->archive->archive(decisionId: $decisionId);
+	}//end archive()
 
-		if ($this->stateMachine->validateTransition($current, 'archived') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
+	/**
+	 * Issue a successor to a signed beschikking.
+	 *
+	 * @param string               $originalId The beschikking being corrected or withdrawn.
+	 * @param string               $kind       `amendment` or `withdrawal`.
+	 * @param array<string, mixed> $overrides  Content of the successor: rationale, decision, addressee.
+	 * @param string|null          $templateId The template; the original's when null.
+	 *
+	 * @return array<string, mixed> The successor, a draft with its own number.
+	 *
+	 * @throws RefusedException 422 for an unknown kind; 409 when the original is
+	 *                          still a draft or has already been replaced.
+	 * @throws \RuntimeException 'not_found' when the original does not exist.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/numbered-document-series/spec.md
+	 */
+	public function issueSuccessor(string $originalId, string $kind, array $overrides = [], ?string $templateId = null): array {
+		return $this->issue(
+			request: new SuccessorRequest(originalId: $originalId, kind: $kind, overrides: $overrides, templateId: $templateId)
+		);
+	}//end issueSuccessor()
 
-		$metadata = [
-			'schema' => 'TMLO-1.2',
-			'identificatieKenmerk' => (string)($decision['reference'] ?? ''),
-			'aggregatieniveau' => 'Archiefstuk',
-			'creatieDatum' => (string)(($decision['mandateGranted']['approvedDate'] ?? '')),
-			'announcementDate' => (string)($decision['announcementDate'] ?? ''),
-			'vertrouwelijkheid' => 'vertrouwelijk',
-			'bewaartermijn' => 'P15Y',
-		];
+	/**
+	 * Issue the successor a request describes, as issueSuccessor() does.
+	 *
+	 * @param SuccessorRequest $request The original, the kind, the written content and the template.
+	 *
+	 * @return array<string, mixed> The successor, a draft with its own number.
+	 *
+	 * @throws RefusedException 422 for an unknown kind; 409 when the original is
+	 *                          still a draft or has already been replaced.
+	 * @throws \RuntimeException 'not_found' when the original does not exist.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function issue(SuccessorRequest $request): array {
+		$request->assertKnownKind();
 
-		$fileId = (string)(($decision['compositeContent']['fileId'] ?? ''));
-		$result = $this->archivalAdapter->ingest($decisionId, $fileId, $metadata);
+		$original = $this->repository->requireBeschikking(decisionId: $request->originalId);
+		$this->refuseASuccessorOfADraft(original: $original);
+		$this->refuseASecondSuccessor(original: $original);
 
-		$decision['archive'] = [
-			'archivedOn' => (new DateTimeImmutable())->format('c'),
-			'archiveId' => (string)$result['archiveId'],
-			'tmloMetadata' => $metadata,
-			'destructionDate' => (string)$result['destructionDate'],
-		];
-		$decision['currentStatus'] = 'archived';
-
-		$saved = $this->repository->save(decision: $decision);
-		$this->stateMachine->logTransition(
-			$decisionId,
-			$current,
-			'archived',
-			['actor' => 'systeem', 'actorType' => 'systeem', 'trigger' => 'automatic'],
+		$successor = $this->compose(
+			caseId: $request->caseIdFrom(original: $original),
+			templateId: $request->templateFrom(original: $original),
+			overrides: $request->fieldsFrom(original: $original),
 		);
 
-		return $saved;
-	}//end archive()
+		$original['id'] = $request->originalId;
+		$original['supersededBy'] = (string)($successor['id'] ?? '');
+		$this->repository->save(decision: $original);
+
+		return $successor;
+	}//end issue()
+
+	/**
+	 * Refuse a successor to a beschikking that has not been signed.
+	 *
+	 * @param array<string, mixed> $original The stored original.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 409 when the original is still a draft.
+	 */
+	private function refuseASuccessorOfADraft(array $original): void {
+		if ($this->stateMachine->isImmutable(status: (string)($original['currentStatus'] ?? '')) === false) {
+			throw new RefusedException(
+				rule: 'successor-of-a-draft',
+				sentence: 'This beschikking has not been signed yet. Change the draft instead of issuing a correction.',
+			);
+		}
+	}//end refuseASuccessorOfADraft()
+
+	/**
+	 * Refuse when the original already names a successor, and name that one.
+	 *
+	 * @param array<string, mixed> $original The stored original.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 409 naming the successor to correct instead.
+	 */
+	private function refuseASecondSuccessor(array $original): void {
+		$successorId = trim((string)($original['supersededBy'] ?? ''));
+		if ($successorId === '') {
+			return;
+		}
+
+		$successor = $this->repository->find(decisionId: $successorId);
+		$reference = trim((string)($successor['reference'] ?? ''));
+		if ($reference === '') {
+			$reference = $successorId;
+		}
+
+		throw new RefusedException(
+			rule: 'already-superseded',
+			sentence: 'This beschikking has already been replaced by '.$reference.'. Correct that beschikking instead.',
+		);
+	}//end refuseASecondSuccessor()
 
 	/**
 	 * Flag required-but-empty fields with `_required` markers.

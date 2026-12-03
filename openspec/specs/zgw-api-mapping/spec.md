@@ -37,7 +37,9 @@ The ZGW standard defines 5 APIs:
 - **NRC - Notificaties API** (Notifications) -- v1.0.0
 
 All API endpoints are served by OpenRegister. Dossiq stores the mapping configuration and ZGW-specific metadata. The Endpoint entity's `inputMapping`/`outputMapping` fields provide the bridge between ZGW routes and Mapping entities.
+
 ## Requirements
+
 ### Requirement: Mapping engine MUST support ZGW-specific Twig filters and functions
 The existing `MappingExtension` and `MappingRuntime` classes MUST provide all Twig filters and functions needed for ZGW field transformation, including enum translation (outbound and inbound), URL-to-UUID extraction, and URL construction.
 

@@ -1,0 +1,4 @@
+## 1. Config
+
+- [x] 1.1 case-ai-activity allowCreate false, export, footnote; en/nl (tests/vitest/aiActivityRowsAndDownload.spec.js, red on development)
+- [x] 1.2 Live check after nextcloud-vue and hermiq land: rows from the example data, Downloaden for an ai-oversight member. Read live 2026-11-29 (same stack), Pieter Jansen (ai-oversight) on Woo case 2026-4880: the four example records (20 nov 09:16 draft Aangepast, 09:14 question Gebruikt, 19 nov 14:41 refusal-ground Afgewezen, 14:40 summary Niet gebruikt), "Downloaden" and no Add, and "Downloaden mag alleen wie de rol AI-toezicht heeft." The download first answered 412 (the button navigates, hermiq's route asked for a CSRF token); fixed in hermiq#2131, after which it answers 200 text/csv with the four rows, and 403 for Lars de Koning, who is not in ai-oversight.

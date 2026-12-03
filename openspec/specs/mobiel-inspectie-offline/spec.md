@@ -22,6 +22,14 @@ The system SHALL allow inspectors to synchronize their daily schedule to local s
 
 #### Scenario: Download daily schedule with cases and checklists
 
+@e2e exclude The day sync this scenario describes no longer exists in dossiq.
+062d9dede removed the mobile-inspection frontend together with the DailySync,
+Sync and Inspection backend, so there is no "Dag synchroniseren" action, no
+progress indicator, no `ready_offline` flag and no /api/sync route to drive.
+The service worker in public/service-worker.js survives, and
+tests/e2e/spec-coverage/service-worker-scope.spec.ts still guards its CSP and
+its pass-through, but neither proves a download.
+
 - **GIVEN** an inspector opens the mobiel-inspectie PWA at the office with active network connection
 - **WHEN** they tap "Dag synchroniseren" (Synchronize day)
 - **THEN** the system SHALL download:
@@ -35,7 +43,10 @@ The system SHALL allow inspectors to synchronize their daily schedule to local s
 
 #### Scenario: Sync updates incomplete sync on connection loss
 
-@e2e exclude Resumable chunked download is a Service Worker / browser-network concern; not deterministically drivable headless. Replay-ordering logic is covered by tests/vitest/syncQueueEngine.spec.js.
+@e2e exclude resumable chunked download is a Service Worker and browser-network
+concern, not deterministically drivable headless. The replay-ordering engine
+this reason used to name was removed by 062d9dede with the rest of the
+orphaned mobile-inspection backend, so nothing in this app tests it.
 
 - **GIVEN** a sync download is in progress (15% complete) when network connection drops
 - **WHEN** the inspector taps "Dag synchroniseren" again and network is restored
@@ -44,7 +55,7 @@ The system SHALL allow inspectors to synchronize their daily schedule to local s
 
 #### Scenario: Sync size warning for slow connections
 
-@e2e exclude Connection-speed estimation depends on the Network Information API + a live throttled link; not headless-drivable. Size-manifest math is server-side (MapTileService) + unit-tested.
+@e2e exclude Connection-speed estimation depends on the Network Information API + a live throttled link; not headless-drivable. The size-manifest math was `MapTileService`, retired on 2026-09-18 as dark; see the note under "Pre-download map tiles for case addresses".
 
 - **GIVEN** the inspector is on a 3G connection with bandwidth ~1 Mbps
 - **WHEN** they initiate sync for a schedule that totals 48 MB
@@ -231,11 +242,14 @@ The system SHALL detect network reconnection and automatically replay all queued
 
 ### Requirement: Conflict Detection and Resolution for Concurrent Edits
 
-The system SHALL detect when a colleague has edited the same case while the inspector was offline, surface the conflict clearly, and allow the inspector to choose a resolution (keep local, accept server, or manually merge).
+The system SHALL detect when a colleague has edited the same case while the inspector was offline, surface the conflict clearly, and allow the inspector to keep one of the two versions: the one on the device or the one at the office.
 
 #### Scenario: Detect conflict on sync replay
 
-@e2e exclude Requires an offline-created result + a concurrent server edit to trigger a 409; not headless-deterministic. Conflict classification + record building is covered by PHPUnit (SyncControllerTest, ConflictDetectionServiceTest) and vitest (classifyConflict).
+@e2e exclude requires an offline-created result and a concurrent server edit to
+trigger a 409, which is not headless-deterministic. The conflict classification
+backend was removed by 062d9dede, so the two PHPUnit classes this reason used
+to name no longer exist here and this scenario has no coverage.
 
 - **GIVEN** inspector Anja completed a checklist offline with answer "goedgekeurd" for "Keuring afgewerkt?"
 - **AND** while she was offline, her colleague Piet (back at the office) changed the same case's inspection status to "afgekeurd"
@@ -246,33 +260,48 @@ The system SHALL detect when a colleague has edited the same case while the insp
   - `clientVersion`: Anja's ChecklistResult record (including her answer)
   - `serverVersion`: Piet's updated record (including his status change)
   - `conflictType: "concurrent_edit"`
+  - `targetRegister`, `targetSchema` and `targetId`: the object the update was written to
+  - `conflictFields`: the dot paths of the fields both sides changed
 
 #### Scenario: Show conflict merge UI to inspector
 
-@e2e exclude The merge modal only renders once a ConflictRecord exists in the local store (requires an offline-created conflict); not headless-deterministic. The side-by-side field diff is unit-tested (diffVersions) and the modal renders it via ConflictResolverModal.vue.
+@e2e exclude a conflict record with both versions is example-set data on the measured instance; the card is covered by nextcloud-vue's CnConflictResolveCard suite and tests/vitest/inspectionConflictCard.spec.js reads its configuration.
 
-- **GIVEN** a ConflictRecord has been created
-- **WHEN** the inspector views the case or sync detail
-- **THEN** the system SHALL display a merge dialog with side-by-side comparison:
-  - **Left side (My Version)**: "Keuring afgewerkt?: goedgekeurd" (Anja's local answer, timestamped 2026-05-22 09:15)
-  - **Right side (Server Version)**: "Status: afgekeurd" (Piet's update, timestamped 2026-05-22 11:30)
-  - Three buttons: "Mijn versie gebruiken" (keep mine), "Serverversie accepteren" (accept server), "Handmatig samenvoegen" (manual merge)
+- **GIVEN** a ConflictRecord without a resolution, whose `conflictFields` names the finding text Pieter changed on his phone and the office changed meanwhile
+- **WHEN** Pieter opens the sync frame of Inspectie in het veld
+- **THEN** the system SHALL show, under the outbox, a card "Conflict: welke tekst houdt u?"
+- **AND** the line `Op dit toestel: "Bijgebouw 4 bij 6 meter, in de groenstrook."`
+- **AND** the line `Op kantoor: "Bijgebouw circa 24 m², zonder vergunning."`
+- **AND** two buttons, "Deze houden" and "Die van kantoor"
+- **AND** when more than one field differs, each pair of lines under the field's name
 
 #### Scenario: Inspector resolves conflict
 
-@e2e exclude Resolution flow needs a live ConflictRecord; not headless-deterministic. The resolve → re-queue / discard policy is covered by PHPUnit (SyncControllerTest client_wins/server_wins) and vitest (resolveConflictChoice).
+@e2e exclude the resolve endpoint is SIG's (see FOR-SIG in this change) and has not shipped; the card's request is covered by nextcloud-vue's CnConflictResolveCard suite.
 
-- **GIVEN** the merge UI is displayed
-- **WHEN** the inspector taps "Mijn versie gebruiken"
-- **THEN** the system SHALL:
-  - Mark the ConflictRecord with `resolution: "client_wins"`, `resolvedBy: "user:anja.bakker"`, `resolvedAt: [timestamp]`
-  - Retry the sync operation with a force-update flag (instructing OR to accept the client version)
-  - Log the resolution in the case's audit trail: "Anja Bakker: conflict resolution at 2026-05-22 12:00:00 — chose local version"
-  - Display confirmation: "Jouw versie is opgeslagen."
+- **GIVEN** the conflict card is shown and dossiq announces the capability `conflictResolution`
+- **WHEN** the inspector taps "Deze houden"
+- **THEN** the system SHALL post `{ "resolution": "client_wins" }` to `/apps/dossiq/api/conflict-records/{id}/resolve`
+- **AND** the server SHALL write the device's value at each of `conflictFields` onto the target object, as the inspector, when the office value is still the one in `serverVersion`
+- **AND** mark the ConflictRecord with `resolution: "client_wins"`, `resolvedBy` the inspector's uid from the session and `resolvedAt` now
+- **AND** mark the linked syncQueue row `synced`
+- **AND** the card SHALL leave the frame
+- **WHEN** the inspector taps "Die van kantoor" instead
+- **THEN** the same request carries `server_wins`, nothing is written to the target object, and the record and the outbox row are marked the same way
+
+#### Scenario: The endpoint has not shipped
+
+- **GIVEN** dossiq does not announce the capability `conflictResolution`
+- **THEN** the card SHALL still show both texts
+- **AND** both buttons SHALL be disabled and described as "Een tekst kiezen kan nog niet. Uw wijziging blijft in de wachtrij."
+- **AND** no request SHALL be sent
 
 #### Scenario: Permission lost during offline work
 
-@e2e exclude Requires revoking case permission while offline to force a 403 on replay; not headless-deterministic. Terminal permission_lost handling is covered by PHPUnit (SyncControllerTest) and vitest (classifyConflict/isConflictRetryable).
+@e2e exclude requires revoking case permission while offline to force a 403 on
+replay, which is not headless-deterministic. The terminal permission_lost
+handling went with the sync backend in 062d9dede, so the PHPUnit class this
+reason used to name no longer exists here.
 
 - **GIVEN** an inspector worked offline on a sensitive case (e.g., social-welfare home visit)
 - **AND** while she was offline, a manager revoked her read permission on that case
@@ -288,7 +317,11 @@ The system SHALL pre-download relevant map tiles (PDOK BRT background, cadaster 
 
 #### Scenario: Pre-download map tiles for case addresses
 
-@e2e exclude PDOK tile pre-download + IndexedDB tile cache is a Service Worker concern; not headless-deterministic. Tile enumeration / size estimate math is server-side + unit-tested (MapTileServiceTest).
+@e2e exclude PDOK tile pre-download + IndexedDB tile cache is a Service Worker concern; not headless-deterministic.
+
+> **Not implemented, and the server half has been removed.** `MapTileService` enumerated the tiles in a bounding box and estimated the download, was unit-tested, and had no caller of any kind: no route answered a manifest, `public/service-worker.js` pre-caches nothing (its `install` handler is `skipWaiting()` alone), and no view offers a download-this-area gesture. It was retired on 2026-09-18 rather than left dark. What DOES happen today is that the worker caches tiles cache-first at request time, so an inspector who looked at the map before leaving keeps those tiles.
+>
+> The plumbing for a real pre-download is already in place: the CSP on the worker's own response (`DashboardController::serviceWorker()`) allows `connect-src 'self'` and `https://service.pdok.nl`, so a worker CAN fetch a manifest from this Nextcloud and CAN fetch tiles. What is missing is the manifest endpoint, a `precache-tiles` message handler in the worker, and the gesture, which the spec hangs off the "Dag synchroniseren" surface that does not exist either. Rebuild the enumeration beside its consumer; the arithmetic is in git history at the commit that removed this file.
 
 - **GIVEN** the daily sync downloads cases in a radius around the city center (52.0692°N, 5.3039°E)
 - **WHEN** the system calculates map tile coverage for zoom levels 10-18
@@ -339,7 +372,10 @@ The system SHALL record all conflict resolution decisions in an immutable audit 
 
 #### Scenario: Audit log entry for conflict resolution
 
-@e2e exclude Immutable audit-trail persistence depends on a resolved live ConflictRecord + the OR audit log; not headless-deterministic. The conflict-resolution record (resolvedBy/resolvedAt/resolution) is built + asserted by PHPUnit (ConflictDetectionService.applyResolution, SyncControllerTest).
+@e2e exclude immutable audit-trail persistence depends on a resolved live
+ConflictRecord and the OpenRegister audit log, and is not headless-deterministic.
+The conflict-resolution record building was removed by 062d9dede, so the
+PHPUnit class this reason used to name no longer exists here.
 
 - **GIVEN** inspector Anja resolves a conflict by choosing her local version
 - **WHEN** the resolution is processed
@@ -368,3 +404,25 @@ The system SHALL record all conflict resolution decisions in an immutable audit 
 
 ---
 
+### Requirement: Resolving a conflict record writes the chosen value and marks the record resolved
+
+The system SHALL offer `POST /apps/dossiq/api/conflict-records/{id}/resolve` with a body `{ "resolution": "client_wins" | "server_wins" }`. It SHALL check access before it writes anything: the caller SHALL be able to read the conflict record, and for `client_wins` SHALL be allowed to update the target object. A record that already has a resolution SHALL be refused with 409. For `client_wins` the system SHALL compare the target's current values at `conflictFields` with `serverVersion`; when the office changed the text again, it SHALL refuse with 409, store the new office values as `serverVersion` and leave the record open. Otherwise it SHALL write the device's values at `conflictFields` onto the target as the caller. `resolvedBy` SHALL be the session user, never a value from the body. The system SHALL announce the endpoint as the capability `dossiq.conflictResolution`.
+
+#### Scenario: The office changed the text again
+
+@e2e exclude needs a second concurrent office edit between showing the card and choosing; SIG covers it with a PHPUnit test of the service.
+
+- **GIVEN** an open conflict whose `serverVersion` holds "Bijgebouw circa 24 m², zonder vergunning."
+- **AND** a colleague has since changed the finding to "Bijgebouw 24 m², vergunning aangevraagd."
+- **WHEN** the inspector chooses "Deze houden"
+- **THEN** the system SHALL answer 409 with "Op kantoor is de tekst intussen opnieuw gewijzigd. Kies opnieuw."
+- **AND** store the new office text as `serverVersion`, so the card shows it on the next read
+- **AND** write nothing to the target object
+
+#### Scenario: Someone without access to the case
+
+@e2e exclude access is decided by OpenRegister's RBAC on the target schema; SIG covers it with a PHPUnit test of the controller.
+
+- **GIVEN** a user who can read the conflict record but may not update the target object
+- **WHEN** they choose "Deze houden"
+- **THEN** the system SHALL answer 403 and write nothing

@@ -1,0 +1,127 @@
+{
+    "no questions, no start points": [
+        {
+            "type": "greeting",
+            "showDate": false
+        },
+        {
+            "type": "cases",
+            "collection": "mijnZaken",
+            "open": true,
+            "limit": 5,
+            "label": "Lopende zaken",
+            "display": "compact",
+            "showAll": true,
+            "yourTurn": [
+                "applicant"
+            ]
+        },
+        {
+            "type": "inbox",
+            "collection": "berichten",
+            "limit": 3,
+            "label": "Nieuwe berichten",
+            "display": "list"
+        },
+        {
+            "type": "inbox",
+            "collection": "berichten",
+            "limit": 5,
+            "label": "Recent",
+            "display": "recent"
+        }
+    ],
+    "questions to answer": [
+        {
+            "type": "greeting",
+            "showDate": false
+        },
+        {
+            "type": "tasks",
+            "collection": "vragenAanU",
+            "dueField": "hersteltermijn",
+            "titleFields": [
+                "summary"
+            ],
+            "subtitleFields": [
+                "caseTitle"
+            ],
+            "label": "Wat u nog moet doen",
+            "display": "highlight",
+            "tone": "warning",
+            "dueInLine": true,
+            "buttonLabel": "Document toevoegen",
+            "buttonLabelField": "actionLabel"
+        },
+        {
+            "type": "cases",
+            "collection": "mijnZaken",
+            "open": true,
+            "limit": 5,
+            "label": "Lopende zaken",
+            "display": "compact",
+            "showAll": true,
+            "yourTurn": [
+                "applicant"
+            ]
+        },
+        {
+            "type": "inbox",
+            "collection": "berichten",
+            "limit": 3,
+            "label": "Nieuwe berichten",
+            "display": "list"
+        },
+        {
+            "type": "inbox",
+            "collection": "berichten",
+            "limit": 5,
+            "label": "Recent",
+            "display": "recent"
+        }
+    ],
+    "start points and a label": [
+        {
+            "type": "greeting",
+            "showDate": false
+        },
+        {
+            "type": "cta",
+            "page": "start-vergunning",
+            "label": "Vergunning aanvragen",
+            "groupHeading": "Wat kan ik regelen",
+            "groupLead": "Dit kunt u meteen online regelen."
+        },
+        {
+            "type": "cta",
+            "page": "start-melding",
+            "label": "Melding doen"
+        },
+        {
+            "type": "cases",
+            "collection": "mijnZaken",
+            "open": true,
+            "limit": 5,
+            "label": "Uw zaken",
+            "display": "compact",
+            "showAll": true,
+            "yourTurn": [
+                "applicant"
+            ]
+        },
+        {
+            "type": "inbox",
+            "collection": "berichten",
+            "limit": 3,
+            "label": "Nieuwe berichten",
+            "display": "list"
+        },
+        {
+            "type": "inbox",
+            "collection": "berichten",
+            "limit": 5,
+            "label": "Recent",
+            "display": "recent"
+        }
+    ]
+}

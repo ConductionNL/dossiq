@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
+
+use OCA\Dossiq\Service\Transitions\TransitionAsk;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * How an ask says the move went through the assistant.
+ *
+ * @covers \OCA\Dossiq\Service\Transitions\TransitionAsk
+ *
+ * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+ */
+class TransitionAskTest extends TestCase {
+
+	/**
+	 * An ask is made by hand until it is given a via, and giving one leaves the original as it was.
+	 *
+	 * @return void
+	 */
+	public function testAViaIsGivenToACopy(): void {
+		$byHand = new TransitionAsk(caseId: 'case-1', transitionId: 't1', userId: 'jan', resultTypeId: 'rt-1');
+
+		$through = $byHand->withVia(via: 'assistant');
+
+		self::assertSame(expected: '', actual: $byHand->via());
+		self::assertSame(expected: 'assistant', actual: $through->via());
+		self::assertSame(
+			expected: ['case-1', 't1', 'jan', 'rt-1'],
+			actual: [$through->caseId, $through->transitionId, $through->userId, $through->resultTypeId]
+		);
+	}//end testAViaIsGivenToACopy()
+}//end class

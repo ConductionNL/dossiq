@@ -1,0 +1,151 @@
+<?php
+
+/**
+ * OpenRegister DecisionChangeRequestedEvent
+ *
+ * Asked before someone other than the decider changes a decider-owned
+ * decision, so the app that owns the subject can answer who may: a case's
+ * reviewer access, a team's coordinator, a procedure's supervisor group.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Event
+ * @package  OCA\OpenRegister\Event
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Event;
+
+use OCA\OpenRegister\Db\Decision;
+use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
+
+/**
+ * A vetoable question: may this user change this decision?
+ *
+ * OpenRegister answers first from the declared policy (a member of a
+ * supervisor group may). A listener may then allow or refuse. It is never
+ * dispatched for the decider themselves or for an administrator, who always
+ * may, and never under `open` ownership.
+ *
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+ */
+class DecisionChangeRequestedEvent extends AbstractDecisionRequestEvent {
+
+	/**
+	 * Why a listener refused, when it did.
+	 *
+	 * @var string|null
+	 */
+	private ?string $reason = null;
+
+	/**
+	 * Whether a listener has refused: a refusal is sticky.
+	 *
+	 * @var bool
+	 */
+	private bool $refused = false;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Decision              $decision The decision someone wants to change.
+	 * @param string                $actorId  The user who wants to change it.
+	 * @param ReviewPolicyInterface $policy   The policy that applies.
+	 * @param array<string, mixed>  $subject  What the decision is on: subjectType,
+	 *                                        subjectId and, when known, register,
+	 *                                        schema, objectUuid and fileId.
+	 * @param bool                  $allowed  OpenRegister's own answer from the policy.
+	 *
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+	 */
+	public function __construct(
+		private readonly Decision $decision,
+		string $actorId,
+		ReviewPolicyInterface $policy,
+		array $subject,
+		private bool $allowed,
+	) {
+		parent::__construct(actorId: $actorId, policy: $policy, subject: $subject);
+	}//end __construct()
+
+	/**
+	 * The decision someone wants to change.
+	 *
+	 * @return Decision The decision.
+	 *         OpenRegister main declares DecisionInterface; the stub declares no
+	 *         type, so it says nothing the real class does not.
+	 *
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+	 */
+	public function getDecision() {
+		return $this->decision;
+	}//end getDecision()
+
+	/**
+	 * Let the change through, unless a listener has already refused it.
+	 *
+	 * A refusal is a veto and stays: with two apps listening, the order they
+	 * are registered in must not turn one app's refusal into the other's allow.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+	 */
+	public function allow(): void {
+		if ($this->refused === true) {
+			return;
+		}
+
+		$this->allowed = true;
+		$this->reason = null;
+	}//end allow()
+
+	/**
+	 * Refuse the change.
+	 *
+	 * @param string $reason Why, for the log; the caller is told only who decided.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+	 */
+	public function refuse(string $reason): void {
+		$this->refused = true;
+		$this->allowed = false;
+		$this->reason = $reason;
+	}//end refuse()
+
+	/**
+	 * The answer after every listener has had its say.
+	 *
+	 * @return bool True when the change may go through.
+	 *
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+	 */
+	public function isAllowed(): bool {
+		return $this->allowed;
+	}//end isAllowed()
+
+	/**
+	 * Why a listener refused.
+	 *
+	 * @return string|null The reason, or null.
+	 *
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
+	 */
+	public function getReason(): ?string {
+		return $this->reason;
+	}//end getReason()
+}//end class

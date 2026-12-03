@@ -24,9 +24,11 @@ use OCA\Dossiq\Service\BesluitMigrationService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The duck-typed slice of OpenRegister's ObjectService this migration uses.
@@ -54,7 +56,7 @@ interface BesluitMigrationObjectServiceStub {
 	 *
 	 * @return array<string, mixed> The stored object.
 	 */
-	public function saveObject(array $object, int|string $register, int|string $schema, ?string $uuid = null): array;
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array;
 }
 
 /**
@@ -62,6 +64,8 @@ interface BesluitMigrationObjectServiceStub {
  * duplicating on a re-run, losing the case link, and detaching too early.
  */
 final class BesluitMigrationServiceTest extends TestCase {
+	use MakesCaseDateNormaliser;
+
 
 	/**
 	 * Objects written by the ObjectService stub during a run.
@@ -130,7 +134,10 @@ final class BesluitMigrationServiceTest extends TestCase {
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, int|string $register, int|string $schema, ?string $uuid = null): array {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->written[] = $object;
 				return $object;
 			}
@@ -144,7 +151,8 @@ final class BesluitMigrationServiceTest extends TestCase {
 			$appManager,
 			$this->container(),
 			$settings,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->caseDates()
 		);
 
 	}//end service()
@@ -240,6 +248,7 @@ final class BesluitMigrationServiceTest extends TestCase {
 			'id' => $id,
 			'title' => 'Vergunning verleend',
 			'case' => 'zaak-1',
+			'decisionType' => 'https://ztc.example/besluittypen/3',
 			'description' => 'De vergunning is verleend.',
 			'explanation' => 'Voldoet aan de voorwaarden.',
 			'governingBody' => 'college',
@@ -250,6 +259,27 @@ final class BesluitMigrationServiceTest extends TestCase {
 			'responsibleOrganisation' => 'gemeente',
 		];
 	}//end besluit()
+
+	/**
+	 * The whole summary of a blocked run, and of a dry run that meets a row
+	 * without an id.
+	 *
+	 * @return void
+	 */
+	public function testTheSummaryKeepsItsWholeShape(): void {
+		$blocked = $this->service('', [$this->besluit('a')])->migrate(commit: true);
+		$this->assertSame(['status', 'total', 'migrated', 'skipped', 'failed', 'detached', 'message'], array_keys($blocked));
+		$this->assertSame(['blocked', 0, 0, 0, 0, false], array_slice(array_values($blocked), 0, 6));
+		$this->assertNotSame('', $blocked['message']);
+
+		$noId = $this->besluit('a');
+		unset($noId['id']);
+		$dry = $this->service('166', [$noId, $this->besluit('b')])->migrate(commit: false);
+		$this->assertSame(
+			['status' => 'ok', 'total' => 2, 'migrated' => 1, 'skipped' => 0, 'failed' => 1, 'detached' => false, 'message' => ''],
+			$dry
+		);
+	}//end testTheSummaryKeepsItsWholeShape()
 
 	/**
 	 * Without decidiq there is nothing to migrate onto, and the run must say so
@@ -340,8 +370,10 @@ final class BesluitMigrationServiceTest extends TestCase {
 
 		// decidiq declares `decisionDate` as `date-time` where this app declares
 		// `date`. OpenRegister validates on write, so an unwidened value does not
-		// move the besluit at all.
-		$this->assertSame('2026-09-01T00:00:00+00:00', $written['decisionDate']);
+		// move the besluit at all. The widening is midnight in the administered
+		// zone since openspec/changes/one-date-write-path; it used to be midnight
+		// UTC, which reads as the previous evening for every Dutch reader.
+		$this->assertSame(expected: '2026-09-01T00:00:00+02:00', actual: $written['decisionDate']);
 		$this->assertSame('2026-09-02', $written['deliveryDate'], 'a `date` target stays a date');
 		$this->assertSame('2026-09-02', $written['deliveryDate']);
 		$this->assertSame('2026-09-03', $written['publicationDate']);
@@ -355,6 +387,27 @@ final class BesluitMigrationServiceTest extends TestCase {
 		$this->assertSame('dossiq', $written['sourceApp']);
 
 	}//end testTheProjectionKeepsEveryFieldAndRoutesTheCase()
+
+	/**
+	 * A migrated besluit has the shape a BRC write through the seam has: the
+	 * ZGW besluit vocabulary entry, the ZTC besluittype in its own field, and a
+	 * decision already taken.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
+	 *
+	 * @return void
+	 */
+	public function testAMigratedBesluitIsATakenZgwBesluit(): void {
+		$this->service(localSchema: '166', sources: [$this->besluit(id: 'a')])->migrate(commit: true);
+
+		$written = $this->written[0];
+
+		$this->assertSame(expected: 'zgw-besluit', actual: $written['decisionType']);
+		$this->assertSame(expected: 'https://ztc.example/besluittypen/3', actual: $written['besluittype']);
+		$this->assertSame(expected: 'decided', actual: $written['lifecycle']);
+		$this->assertSame(expected: 'adopted', actual: $written['outcome']);
+
+	}//end testAMigratedBesluitIsATakenZgwBesluit()
 
 	/**
 	 * A second run skips what is already across. The provenance stamp is the

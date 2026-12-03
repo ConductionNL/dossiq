@@ -3,8 +3,19 @@
 /**
  * Dossiq Notificatie Service
  *
- * Handles ZGW notification (NRC) publishing — finds matching subscriptions
- * and delivers notifications via HTTP POST to registered callback URLs.
+ * Handles ZGW notification (NRC) publishing: finds the subscriptions
+ * (abonnementen) listening on the channel and hands one delivery per
+ * subscription to Integriq, which owns every outbound call (hydra ADR-094).
+ *
+ * PER ABONNEMENT (decisions of 29 Nov 2026, dossiq-delivers-nothing phase 3):
+ * each abonnement gets a Source of its own in Integriq
+ * ({@see self::SOURCE_EVENT} with `forRecord()`), holding its callback URL and
+ * its Authorization value; the delivery request ({@see self::DELIVERY_EVENT},
+ * kind `zgw-notificatie`) names that Source and carries only the notification
+ * body. No URL and no credential travels in a payload, and the callback's
+ * host is judged by Integriq (Nextcloud's remote-host rule) where the Source
+ * is made, so dossiq keeps no HTTP client and no address list of its own here.
+ * Without Integriq nothing is delivered, and that is logged.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -18,6 +29,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,36 +37,53 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use DateTime;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\GuzzleException;
-use OCA\Dossiq\Support\SuppressesWarnings;
+use OCA\Dossiq\Kernel\AppIdentity;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
- * Service for publishing ZGW notifications to subscribers.
- *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ * Service for publishing ZGW notifications to subscribers, through Integriq.
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
  */
 class NotificatieService {
 
-	use SuppressesWarnings;
+	/**
+	 * Integriq's find-or-create Source command, named rather than imported so dossiq runs without Integriq.
+	 *
+	 * @var string
+	 */
+	public const SOURCE_EVENT = 'OCA\\Integriq\\Event\\SourceRequestedEvent';
 
 	/**
-	 * RFC1918 + loopback + link-local CIDR blocks to deny (SSRF protection).
+	 * Integriq's delivery-request command (ADR-041), named for the same reason.
 	 *
-	 * @var string[]
+	 * @var string
 	 */
-	private const BLOCKED_CIDRS = [
-		'10.0.0.0/8',
-		'172.16.0.0/12',
-		'192.168.0.0/16',
-		'127.0.0.0/8',
-		'169.254.0.0/16',
-		'::1/128',
-		'fc00::/7',
-	];
+	public const DELIVERY_EVENT = 'OCA\\Integriq\\Event\\DeliveryRequestedEvent';
+
+	/**
+	 * What this service delivers, as named on the Integriq seam.
+	 *
+	 * @var string
+	 */
+	public const DELIVERY_KIND = 'zgw-notificatie';
+
+	/**
+	 * The prefix of the discriminator that names an abonnement's own Source.
+	 *
+	 * @var string
+	 */
+	public const DISCRIMINATOR_PREFIX = 'abonnement-';
+
+	/**
+	 * The request timeout an abonnement's Source gets, in seconds (the old direct POST's).
+	 *
+	 * @var int
+	 */
+	private const TIMEOUT = 10;
 
 	/**
 	 * The OpenRegister ObjectService (loaded dynamically).
@@ -68,12 +97,16 @@ class NotificatieService {
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
 	 * @param LoggerInterface $logger The logger
+	 * @param IEventDispatcher $dispatcher Carries the Source and delivery requests to Integriq
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
 		private readonly LoggerInterface $logger,
+		private readonly IEventDispatcher $dispatcher,
 	) {
 		$this->loadOpenRegisterServices();
 	}//end __construct()
@@ -112,7 +145,7 @@ class NotificatieService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function publish(
 		string $channel,
@@ -132,19 +165,30 @@ class NotificatieService {
 			'kenmerken' => $characteristics,
 		];
 
+		$this->deliverOrWarn(notification: $notification);
+	}//end publish()
+
+	/**
+	 * Deliver the notification, logging a warning when delivery fails.
+	 *
+	 * @param array $notification The notification payload
+	 *
+	 * @return void
+	 */
+	private function deliverOrWarn(array $notification): void {
 		try {
 			$this->deliver(notification: $notification);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'Failed to deliver notification',
 				[
-					'notificationChannel' => $channel,
-					'action' => $action,
+					'notificationChannel' => $notification['notificationChannel'],
+					'action' => $notification['action'],
 					'exception' => $e->getMessage(),
 				]
 			);
 		}
-	}//end publish()
+	}//end deliverOrWarn()
 
 	/**
 	 * Find matching subscriptions and deliver the notification.
@@ -165,6 +209,19 @@ class NotificatieService {
 			return;
 		}
 
+		$subscriptions = $this->subscriptions(abonnementMapping: $abonnementMapping);
+
+		$this->deliverToAll(subscriptions: $subscriptions, notification: $notification);
+	}//end deliver()
+
+	/**
+	 * Every stored subscription.
+	 *
+	 * @param array $abonnementMapping The abonnement mapping (`sourceRegister`, `sourceSchema`)
+	 *
+	 * @return array The subscriptions, as stored
+	 */
+	private function subscriptions(array $abonnementMapping): array {
 		$query = $this->objectService->buildSearchQuery(
 			requestParams: [],
 			register: $abonnementMapping['sourceRegister'],
@@ -172,9 +229,18 @@ class NotificatieService {
 		);
 		$result = $this->objectService->searchObjectsPaginated(query: $query);
 
-		$subscriptions = $result['results'] ?? [];
-		$client = new Client(['timeout' => 10]);
+		return $result['results'] ?? [];
+	}//end subscriptions()
 
+	/**
+	 * Deliver the notification to each subscription.
+	 *
+	 * @param array $subscriptions The subscriptions, as stored
+	 * @param array $notification  The notification payload
+	 *
+	 * @return void
+	 */
+	private function deliverToAll(array $subscriptions, array $notification): void {
 		foreach ($subscriptions as $subscription) {
 			$subData = $subscription;
 			if (is_array($subscription) === false) {
@@ -182,234 +248,194 @@ class NotificatieService {
 			}
 
 			$this->deliverToSubscription(
-				client: $client,
 				subscription: $subData,
 				notification: $notification
 			);
 		}
-	}//end deliver()
+	}//end deliverToAll()
 
 	/**
-	 * Deliver notification to a single subscription if it matches.
+	 * Hand the notification for one subscription to Integriq, if the subscription listens to its channel.
 	 *
-	 * @param Client $client The HTTP client
 	 * @param array $subscription The subscription data
 	 * @param array $notification The notification payload
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
-	private function deliverToSubscription(
-		Client $client,
-		array $subscription,
-		array $notification,
-	): void {
-		$kanalen = $subscription['kanalen'] ?? [];
-
-		// Check if this subscription listens to the notification channel.
-		$matches = false;
-		foreach ($kanalen as $channelConfig) {
-			if (($channelConfig['name'] ?? '') === $notification['notificationChannel']) {
-				$matches = true;
-				break;
-			}
-		}
-
-		if ($matches === false) {
+	private function deliverToSubscription(array $subscription, array $notification): void {
+		if ($this->listensTo(subscription: $subscription, notification: $notification) === false) {
 			return;
 		}
 
-		$callbackUrl = $subscription['callbackUrl'] ?? '';
-		$auth = $subscription['auth'] ?? '';
-
-		if ($callbackUrl === '') {
+		$callbackUrl = trim((string)($subscription['callbackUrl'] ?? ''));
+		$abonnementId = self::subscriptionId(subscription: $subscription);
+		if ($callbackUrl === '' || $abonnementId === '') {
 			return;
 		}
 
-		// SSRF guard: validate callback URL before making outbound request.
-		if ($this->isSafeCallbackUrl(url: $callbackUrl) === false) {
+		if (class_exists('\\' . self::SOURCE_EVENT) === false || class_exists('\\' . self::DELIVERY_EVENT) === false) {
 			$this->logger->warning(
-				'Notification delivery blocked: callback URL failed SSRF check',
-				['callbackUrl' => substr($callbackUrl, 0, 100)]
+				'Notification not delivered: Integriq, which makes outbound calls, is not installed',
+				['notificationChannel' => $notification['notificationChannel'], 'abonnement' => $abonnementId]
 			);
 			return;
 		}
 
-		try {
-			$headers = ['Content-Type' => 'application/json'];
-			if ($auth !== '') {
-				$headers['Authorization'] = $auth;
-			}
+		$sourceId = $this->sourceFor(abonnementId: $abonnementId, callbackUrl: $callbackUrl, auth: (string)($subscription['auth'] ?? ''));
+		if ($sourceId === null) {
+			return;
+		}
 
-			$client->post(
-				$callbackUrl,
-				[
-					'json' => $notification,
-					'headers' => $headers,
-				]
-			);
-
-			$this->logger->info(
-				'Notification delivered',
-				[
-					'notificationChannel' => $notification['notificationChannel'],
-					'callbackUrl' => $callbackUrl,
-				]
-			);
-		} catch (GuzzleException $e) {
-			$this->logger->warning(
-				'Notification delivery failed',
-				[
-					'callbackUrl' => $callbackUrl,
-					'exception' => $e->getMessage(),
-				]
-			);
-		}//end try
+		$this->requestDelivery(abonnementId: $abonnementId, sourceId: $sourceId, notification: $notification);
 	}//end deliverToSubscription()
 
 	/**
-	 * Validate that a callback URL is safe to POST to (SSRF guard).
+	 * The uuid of the abonnement's own Source in Integriq, found, created or updated on request.
 	 *
-	 * Requires https scheme and verifies that the hostname resolves only to
-	 * public IP addresses — blocks RFC1918, loopback, link-local, and cloud
-	 * metadata endpoints (169.254.169.254).
+	 * @param string $abonnementId The abonnement's uuid.
+	 * @param string $callbackUrl  Its callback URL.
+	 * @param string $auth         Its Authorization value, or '' for none.
 	 *
-	 * @param string $url The callback URL to validate
+	 * @return string|null The Source uuid, or null after logging why there is none.
 	 *
-	 * @return bool True if the URL is safe for outbound delivery
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
-	private function isSafeCallbackUrl(string $url): bool {
-		$parsed = parse_url($url);
-		$scheme = strtolower($parsed['scheme'] ?? '');
+	private function sourceFor(string $abonnementId, string $callbackUrl, string $auth): ?string {
+		// Integriq with integriq#4150 or later: forRecord() asks for the abonnement's own Source.
+		$eventClass = '\\' . self::SOURCE_EVENT;
+		$event = (new $eventClass(
+			sourceApp: AppIdentity::APP_ID,
+			baseUrl: $callbackUrl,
+			purpose: 'the ZGW notificaties callback of an abonnement',
+			timeoutSeconds: self::TIMEOUT,
+		))->forRecord(discriminator: self::discriminator(abonnementId: $abonnementId), authorization: $auth);
 
-		// Only allow https for subscriber callbacks.
-		if ($scheme !== 'https') {
-			return false;
+		try {
+			$this->dispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$event->refuse(refusal: 'the request failed: ' . $e->getMessage());
 		}
 
-		$host = $parsed['host'] ?? '';
-		if ($host === '') {
-			return false;
-		}
-
-		// DNS pin: resolve all A/AAAA records and block private ranges.
-		$records = $this->withoutWarnings(
-			operation: static function () use ($host): mixed {
-				return dns_get_record($host, (DNS_A | DNS_AAAA));
-			}
-		);
-		if ($records === false || count($records) === 0) {
+		$sourceId = trim((string)$event->getSourceId());
+		if ($event->isHandled() === false || $sourceId === '') {
+			// Integriq refuses a callback whose host this instance may not call, a fragment, or a slug it does not own.
 			$this->logger->warning(
-				'NRC callback SSRF: DNS resolution returned no records',
-				['host' => $host, 'detail' => $this->lastSuppressedWarning()]
+				'Notification not delivered: Integriq refused the callback',
+				['abonnement' => $abonnementId, 'callbackUrl' => substr($callbackUrl, 0, 100), 'reason' => (string)$event->getRefusal()]
 			);
-			return false;
+			return null;
 		}
 
-		foreach ($records as $record) {
-			$ipAddress = $record['ip'] ?? ($record['ipv6'] ?? null);
-			if ($ipAddress === null) {
-				continue;
-			}
-
-			foreach (self::BLOCKED_CIDRS as $cidr) {
-				if ($this->ipInCidr(ipAddress: $ipAddress, cidr: $cidr) === true) {
-					$this->logger->warning(
-						'NRC callback SSRF: host resolves to private/loopback address',
-						['host' => $host, 'ip' => $ipAddress, 'cidr' => $cidr]
-					);
-					return false;
-				}//end if
-			}
-		}
-
-		return true;
-	}//end isSafeCallbackUrl()
+		return $sourceId;
+	}//end sourceFor()
 
 	/**
-	 * Check if an IP address falls within a CIDR range (IPv4 and IPv6).
+	 * Ask Integriq to deliver the notification to the abonnement's Source.
 	 *
-	 * @param string $ipAddress The IP address to test
-	 * @param string $cidr The CIDR block (e.g. '10.0.0.0/8')
+	 * @param string $abonnementId The abonnement's uuid.
+	 * @param string $sourceId     Its Source in Integriq.
+	 * @param array  $notification The notification payload
 	 *
-	 * @return bool True if the IP is within the range
+	 * @return void
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
 	 */
-	private function ipInCidr(string $ipAddress, string $cidr): bool {
-		$isIpv6Cidr = str_contains($cidr, ':');
-		$isIpv6Ip = str_contains($ipAddress, ':');
+	private function requestDelivery(string $abonnementId, string $sourceId, array $notification): void {
+		$event = $this->deliveryEvent(abonnementId: $abonnementId, sourceId: $sourceId, notification: $notification);
 
-		if ($isIpv6Cidr === true && $isIpv6Ip === true) {
-			return $this->ipv6InCidr(ipAddress: $ipAddress, cidr: $cidr);
-		}//end if
+		try {
+			$this->dispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->warning('Notification delivery request failed', ['abonnement' => $abonnementId, 'exception' => $e->getMessage()]);
+			return;
+		}
 
-		if ($isIpv6Cidr === false && $isIpv6Ip === false) {
-			return $this->ipv4InCidr(ipAddress: $ipAddress, cidr: $cidr);
-		}//end if
+		if ($event->isHandled() === false || (int)$event->getMatchedSubscriptions() === 0) {
+			$this->logger->warning(
+				'Notification not delivered: Integriq did not route it',
+				['abonnement' => $abonnementId, 'notificationChannel' => $notification['notificationChannel']]
+			);
+			return;
+		}
 
-		// Address family mismatch: an IPv4 address never falls inside an IPv6
-		// block and vice versa, so the CIDR simply does not apply.
+		$this->logger->info(
+			'Notification handed to Integriq',
+			['abonnement' => $abonnementId, 'notificationChannel' => $notification['notificationChannel'], 'eventId' => (string)$event->getResultId()]
+		);
+	}//end requestDelivery()
+
+	/**
+	 * The delivery request for one abonnement: its Source and the notification, nothing else.
+	 *
+	 * @param string $abonnementId The abonnement's uuid.
+	 * @param string $sourceId     Its Source in Integriq.
+	 * @param array  $notification The notification payload
+	 *
+	 * @return object The DeliveryRequestedEvent.
+	 */
+	private function deliveryEvent(string $abonnementId, string $sourceId, array $notification): object {
+		$eventClass = '\\' . self::DELIVERY_EVENT;
+		$mapping = (array)$this->zgwMappingService->getMapping(resourceKey: 'abonnement');
+
+		return new $eventClass(
+			sourceApp: AppIdentity::APP_ID,
+			subjectRegister: (string)($mapping['sourceRegister'] ?? ''),
+			subjectSchema: (string)($mapping['sourceSchema'] ?? ''),
+			subjectId: $abonnementId,
+			subjectLabel: 'abonnement ' . $abonnementId,
+			deliveryKind: self::DELIVERY_KIND,
+			channel: (string)$notification['notificationChannel'],
+			payload: ['targetSource' => $sourceId, 'body' => $notification],
+			correlationId: bin2hex(random_bytes(16)),
+			externalReference: (string)$notification['resourceUrl'],
+		);
+	}//end deliveryEvent()
+
+	/**
+	 * The uuid of a stored subscription.
+	 *
+	 * @param array $subscription The subscription data
+	 *
+	 * @return string The uuid, or '' when it has none.
+	 */
+	private static function subscriptionId(array $subscription): string {
+		$id = ($subscription['id'] ?? $subscription['uuid'] ?? $subscription['@self']['id'] ?? '');
+
+		return trim((string)$id);
+	}//end subscriptionId()
+
+	/**
+	 * The discriminator of an abonnement's own Source: letters, digits and dashes only.
+	 *
+	 * @param string $abonnementId The abonnement's uuid.
+	 *
+	 * @return string The discriminator.
+	 *
+	 * @spec openspec/changes/dossiq-delivers-nothing/tasks.md
+	 */
+	public static function discriminator(string $abonnementId): string {
+		$safe = trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $abonnementId), '-');
+
+		return substr(self::DISCRIMINATOR_PREFIX . strtolower($safe), 0, 64);
+	}//end discriminator()
+
+	/**
+	 * Whether the subscription listens to the notification's channel.
+	 *
+	 * @param array $subscription The subscription.
+	 * @param array $notification The notification.
+	 *
+	 * @return bool
+	 */
+	private function listensTo(array $subscription, array $notification): bool {
+		foreach (($subscription['kanalen'] ?? []) as $channelConfig) {
+			if (($channelConfig['name'] ?? '') === $notification['notificationChannel']) {
+				return true;
+			}
+		}
+
 		return false;
-	}//end ipInCidr()
-
-	/**
-	 * Check if an IPv6 address falls within an IPv6 CIDR range.
-	 *
-	 * Compares the packed 16-byte representations byte by byte for the whole
-	 * bytes of the prefix, then masks the single partial byte (if any).
-	 *
-	 * @param string $ipAddress The IPv6 address to test
-	 * @param string $cidr The IPv6 CIDR block (e.g. 'fc00::/7')
-	 *
-	 * @return bool True if the address is within the range
-	 */
-	private function ipv6InCidr(string $ipAddress, string $cidr): bool {
-		[$network, $prefix] = explode('/', $cidr);
-		$prefixLen = (int)$prefix;
-		$networkBin = inet_pton($network);
-		$inputBin = inet_pton($ipAddress);
-		if ($networkBin === false || $inputBin === false) {
-			return false;
-		}//end if
-
-		$fullBytes = intdiv($prefixLen, 8);
-		$remainBits = $prefixLen % 8;
-		for ($i = 0; $i < $fullBytes; $i++) {
-			if ($networkBin[$i] !== $inputBin[$i]) {
-				return false;
-			}//end if
-		}
-
-		if ($remainBits > 0 && $fullBytes < 16) {
-			$mask = (0xFF << (8 - $remainBits)) & 0xFF;
-			if ((ord($networkBin[$fullBytes]) & $mask) !== (ord($inputBin[$fullBytes]) & $mask)) {
-				return false;
-			}//end if
-		}//end if
-
-		return true;
-	}//end ipv6InCidr()
-
-	/**
-	 * Check if an IPv4 address falls within an IPv4 CIDR range.
-	 *
-	 * @param string $ipAddress The IPv4 address to test
-	 * @param string $cidr The IPv4 CIDR block (e.g. '10.0.0.0/8')
-	 *
-	 * @return bool True if the address is within the range
-	 */
-	private function ipv4InCidr(string $ipAddress, string $cidr): bool {
-		[$network, $prefix] = explode('/', $cidr);
-		$prefixLen = (int)$prefix;
-		$networkLong = ip2long($network);
-		$ipLong = ip2long($ipAddress);
-		if ($networkLong === false || $ipLong === false) {
-			return false;
-		}//end if
-
-		$mask = 0;
-		if ($prefixLen > 0) {
-			$mask = ~0 << (32 - $prefixLen);
-		}//end if
-
-		return ($ipLong & $mask) === ($networkLong & $mask);
-	}//end ipv4InCidr()
+	}//end listensTo()
 }//end class

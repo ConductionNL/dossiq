@@ -1,0 +1,558 @@
+{
+  "caseType": {
+    "id": "b3c1a000-0000-4000-a000-0000000005ab",
+    "identifier": "subsidie",
+    "title": "Subsidie",
+    "category": "Subsidies",
+    "grantChain": true,
+    "headerActions": ["pay-advance", "grant-settle"],
+    "primaryAction": "grant-settle",
+    "description": "Subsidieaanvraag- en verstrekkingsproces conform Awb titel 4.2 en de gemeentelijke subsidieverordening",
+    "purpose": "Behandeling van subsidieaanvragen van ontvangst tot beschikking",
+    "trigger": "Subsidieaanvraag van een aanvrager onder een subsidieregeling",
+    "subject": "Aanvraag tot subsidieverstrekking",
+    "processingDeadline": "P13W",
+    "extensionAllowed": true,
+    "extensionPeriod": "P8W",
+    "suspensionAllowed": true,
+    "pauseReasons": [
+      {
+        "key": "aanvulling-aanvrager",
+        "name": "Aanvulling gevraagd bij de aanvrager",
+        "category": "applicant",
+        "waitingOn": "applicant",
+        "legalBasis": "Awb 4:5, hersteltermijn"
+      },
+      {
+        "key": "uitstel-aanvrager",
+        "name": "Uitstel met instemming van de aanvrager",
+        "category": "applicant",
+        "waitingOn": "applicant",
+        "legalBasis": "Awb 4:15 lid 1 sub b"
+      }
+    ],
+    "internalOrExternal": "extern",
+    "publicationRequired": false,
+    "isDraft": false,
+    "confidentiality": "zaakvertrouwelijk",
+    "initialStatus": "b3c1a000-0000-4000-a000-00005ab50001",
+    "overviewCards": [
+      "case-overview-sections",
+      "case-payment-schedule"
+    ],
+    "tabs": [
+      "overview",
+      "case-files",
+      "case-grant-reports",
+      "case-grant-decisions",
+      "case-timeline-panel",
+      "case-grant-advances",
+      "case-parties-card",
+      "case-related-cases-card",
+      "case-notes-tab",
+      "case-archival-panel"
+    ],
+    "sideCards": [
+      "side-payment-amounts",
+      "side-requester",
+      "case-banner-stack"
+    ],
+    "overviewSections": [
+      {
+        "id": "verlening",
+        "title": "Verlening",
+        "columns": 2,
+        "rows": [
+          {
+            "label": "Aanvrager",
+            "field": "aanvrager",
+            "source": "grant-chain",
+            "template": "{@case.initiatorDisplayName}"
+          },
+          {
+            "label": "Regeling",
+            "field": "regeling",
+            "source": "grant-chain",
+            "template": "{granting.scheme}"
+          },
+          {
+            "label": "Aangevraagd",
+            "field": "aangevraagd",
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.requestedAmount|currency} op {@case.receivedAt|date}",
+                "en": "{granting.requestedAmount|currency} on {@case.receivedAt|date}"
+              },
+              {
+                "nl": "{granting.requestedAmount|currency} op {@case.startDate|date}",
+                "en": "{granting.requestedAmount|currency} on {@case.startDate|date}"
+              },
+              "{granting.requestedAmount|currency}"
+            ]
+          },
+          {
+            "label": "Verleend",
+            "field": "verleend",
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.grantedAmount|currency}, beschikking van {granting.decisionDate|date}",
+                "en": "{granting.grantedAmount|currency}, decision of {granting.decisionDate|date}"
+              },
+              "{granting.grantedAmount|currency}"
+            ]
+          },
+          {
+            "label": "Beschikking",
+            "field": "beschikking",
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.decisionType} van {granting.decisionDate|date}",
+                "en": "{granting.decisionType} of {granting.decisionDate|date}"
+              },
+              "{granting.decisionNumber}"
+            ],
+            "maps": {
+              "granting.decisionType": {
+                "verleningsbeschikking": {
+                  "nl": "Verleningsbeschikking",
+                  "en": "Grant decision"
+                },
+                "wijzigingsbeschikking": {
+                  "nl": "Wijzigingsbeschikking",
+                  "en": "Amending decision"
+                },
+                "vaststellingsbeschikking": {
+                  "nl": "Vaststellingsbeschikking",
+                  "en": "Settlement decision"
+                }
+              }
+            }
+          },
+          {
+            "label": "Periode",
+            "field": "periode",
+            "source": "grant-chain",
+            "template": [
+              {
+                "nl": "{granting.termStart|date} tot {granting.termEnd|date}",
+                "en": "{granting.termStart|date} to {granting.termEnd|date}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verantwoording",
+        "title": "Verantwoording en vaststelling",
+        "rows": [
+          {
+            "label": "Tussenrapportage",
+            "field": "tussenrapportage",
+            "source": "grant-accountability",
+            "template": [
+              {
+                "nl": "Periode tot {interimReports.0.periodEnd|date}, beoordeeld als {interimReports.0.opinion} op {interimReports.0.assessedOn|date}",
+                "en": "Period to {interimReports.0.periodEnd|date}, assessed as {interimReports.0.opinion} on {interimReports.0.assessedOn|date}"
+              },
+              {
+                "nl": "Periode tot {interimReports.0.periodEnd|date}, {interimReports.0.status}",
+                "en": "Period to {interimReports.0.periodEnd|date}, {interimReports.0.status}"
+              },
+              {
+                "nl": "Nog geen tussenrapportage",
+                "en": "No interim report yet"
+              }
+            ],
+            "maps": {
+              "interimReports.0.status": {
+                "expected": {
+                  "nl": "verwacht",
+                  "en": "expected"
+                },
+                "submitted": {
+                  "nl": "ingediend",
+                  "en": "submitted"
+                },
+                "in_assessment": {
+                  "nl": "in beoordeling",
+                  "en": "being assessed"
+                },
+                "approved": {
+                  "nl": "goedgekeurd",
+                  "en": "approved"
+                },
+                "rejected": {
+                  "nl": "afgekeurd",
+                  "en": "rejected"
+                },
+                "gedeeltelijk_approved": {
+                  "nl": "gedeeltelijk goedgekeurd",
+                  "en": "partly approved"
+                }
+              }
+            }
+          },
+          {
+            "label": "Eindverantwoording",
+            "field": "eindverantwoording",
+            "source": "grant-chain",
+            "template": [
+              "{executions.0.status}",
+              {
+                "nl": "Nog niet ingediend",
+                "en": "Not submitted yet"
+              }
+            ],
+            "maps": {
+              "executions.0.status": {
+                "granted": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "in_execution": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "interim_report_received": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "interim_report_assessed": {
+                  "nl": "Nog niet ingediend",
+                  "en": "Not submitted yet"
+                },
+                "determination_requested": {
+                  "nl": "Ingediend, vaststelling gevraagd",
+                  "en": "Submitted, settlement requested"
+                },
+                "determined": {
+                  "nl": "Ingediend en vastgesteld",
+                  "en": "Submitted and settled"
+                },
+                "recovery_gestart": {
+                  "nl": "Ingediend en vastgesteld",
+                  "en": "Submitted and settled"
+                },
+                "completed": {
+                  "nl": "Ingediend en vastgesteld",
+                  "en": "Submitted and settled"
+                }
+              }
+            }
+          },
+          {
+            "label": "Vaststelling",
+            "field": "vaststelling",
+            "source": "settlements",
+            "template": [
+              {
+                "nl": "{settlements.0.determinedAmount|currency}, vastgesteld op {settlements.0.determinationDate|date}",
+                "en": "{settlements.0.determinedAmount|currency}, settled on {settlements.0.determinationDate|date}"
+              },
+              "{settlements.0.status}",
+              {
+                "nl": "Nog niet",
+                "en": "Not yet"
+              }
+            ],
+            "maps": {
+              "settlements.0.status": {
+                "draft": {
+                  "nl": "In voorbereiding",
+                  "en": "Being prepared"
+                },
+                "determined": {
+                  "nl": "Vastgesteld",
+                  "en": "Settled"
+                }
+              }
+            }
+          },
+          {
+            "label": "Terugvordering",
+            "field": "terugvordering",
+            "source": "grant-accountability",
+            "template": [
+              {
+                "nl": "{recoveries.0.amount|currency}, {recoveries.0.status}",
+                "en": "{recoveries.0.amount|currency}, {recoveries.0.status}"
+              },
+              {
+                "nl": "Nog geen voorstel",
+                "en": "No proposal yet"
+              }
+            ],
+            "maps": {
+              "recoveries.0.status": {
+                "draft": {
+                  "nl": "voorstel, wacht op de manager",
+                  "en": "proposal, awaiting the manager"
+                },
+                "opgelegd": {
+                  "nl": "opgelegd",
+                  "en": "imposed"
+                },
+                "gedeeltelijk_paid": {
+                  "nl": "deels terugbetaald",
+                  "en": "partly paid back"
+                },
+                "paid": {
+                  "nl": "terugbetaald",
+                  "en": "paid back"
+                },
+                "in_invorderingsprocedure": {
+                  "nl": "in invordering",
+                  "en": "in collection"
+                },
+                "recovery_completed": {
+                  "nl": "afgerond",
+                  "en": "completed"
+                }
+              }
+            }
+          }
+        ],
+        "table": {
+          "title": {
+            "nl": "Bewijsstukken",
+            "en": "Evidence"
+          },
+          "source": "grant-accountability",
+          "path": "evidence",
+          "columns": [
+            {
+              "label": {
+                "nl": "Bestand",
+                "en": "File"
+              },
+              "value": [
+                "{title}",
+                {
+                  "nl": "Zonder titel",
+                  "en": "Untitled"
+                }
+              ],
+              "sub": "sha256 {sha256|short}"
+            },
+            {
+              "label": {
+                "nl": "Soort",
+                "en": "Kind"
+              },
+              "value": "{kind}"
+            },
+            {
+              "label": {
+                "nl": "Bewaren tot",
+                "en": "Keep until"
+              },
+              "value": [
+                "{keepUntil|date}",
+                {
+                  "nl": "Niet ingesteld",
+                  "en": "Not set"
+                }
+              ]
+            },
+            {
+              "label": {
+                "nl": "Archief",
+                "en": "Archive"
+              },
+              "value": "{archiveStatus}",
+              "pill": {
+                "field": "archiveStatus",
+                "tones": {
+                  "active": "success",
+                  "archived": "neutral",
+                  "verwijderd": "error"
+                }
+              }
+            }
+          ],
+          "maps": {
+            "kind": {
+              "aanvraagdocument": {
+                "nl": "Aanvraagdocument",
+                "en": "Application document"
+              },
+              "budget": {
+                "nl": "Begroting",
+                "en": "Budget"
+              },
+              "projectplan": {
+                "nl": "Projectplan",
+                "en": "Project plan"
+              },
+              "cofinancieringsverklaring": {
+                "nl": "Cofinancieringsverklaring",
+                "en": "Co-financing statement"
+              },
+              "voortgangsrapport": {
+                "nl": "Tussenrapportage",
+                "en": "Progress report"
+              },
+              "timesheet": {
+                "nl": "Urenstaat",
+                "en": "Timesheet"
+              },
+              "invoice": {
+                "nl": "Kostenbewijs",
+                "en": "Cost evidence"
+              },
+              "bankafschrift": {
+                "nl": "Bankafschrift",
+                "en": "Bank statement"
+              },
+              "auditorsStatement": {
+                "nl": "Accountantsverklaring",
+                "en": "Auditor's statement"
+              },
+              "eindrapport": {
+                "nl": "Eindverslag",
+                "en": "Final report"
+              },
+              "deelnemerslijst": {
+                "nl": "Deelnemerslijst",
+                "en": "List of participants"
+              },
+              "ander": {
+                "nl": "Anders",
+                "en": "Other"
+              }
+            },
+            "archiveStatus": {
+              "active": {
+                "nl": "Actief",
+                "en": "Active"
+              },
+              "archived": {
+                "nl": "Gearchiveerd",
+                "en": "Archived"
+              },
+              "verwijderd": {
+                "nl": "Vernietigd",
+                "en": "Destroyed"
+              }
+            }
+          },
+          "emptyText": {
+            "nl": "Nog geen bewijsstukken op deze zaak",
+            "en": "No evidence on this case yet"
+          }
+        },
+        "notes": [
+          {
+            "nl": "De soort wordt herkend bij het uploaden of uit een lijst gekozen; de bewaartermijn komt uit de regeling. Is de zaak afgerond en elke termijn bereikt, dan bundelt de nachtelijke archiefstap de stukken als PDF/A en draagt ze over aan filinq met de bewaarcode. Een stuk dat aan de vaststelling hangt staat vast; elke inzage wordt gelogd.",
+            "en": "The kind is recognised on upload or picked from a list; the retention term comes from the scheme. Once the case is closed and every term has passed, the nightly archive step bundles the documents as PDF/A and hands them to filinq with their retention code. A document tied to the settlement is fixed; every view is logged."
+          },
+          {
+            "nl": "Bij de vaststelling vergelijk je de werkelijke kosten met het verleende bedrag. Is er te veel betaald, dan stelt dossiq een terugvordering voor op deze zaak, die een manager eerst goedkeurt.",
+            "en": "At the settlement you compare the actual costs with the granted amount. If too much was paid, dossiq proposes a recovery on this case, which a manager approves first."
+          }
+        ]
+      }
+    ]
+  },
+  "propertyDefinitions": [
+    {
+      "id": "6b127247-1e7f-5417-a154-86d437395640",
+      "name": "beschiktBedrag",
+      "definition": "Beschikt bedrag",
+      "description": "Het bedrag in euro dat de beschikking verleent (Awb art. 4:29). Verplicht voordat de aanvraag naar Beschikt gaat.",
+      "propertyType": "number",
+      "minimum": 0,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "b3c1a000-0000-4000-a000-00005ab50001",
+      "phase": "Ontvangst",
+      "name": "Ontvangen",
+      "description": "Subsidieaanvraag is ontvangen en geregistreerd",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab",
+      "role": "intake",
+      "colour": "blue"
+    },
+    {
+      "id": "2318408c-cb66-5b32-b06a-7809499ec77f",
+      "phase": "Beoordeling",
+      "name": "In behandeling",
+      "description": "Aanvraag wordt inhoudelijk beoordeeld (volledigheid, regeling, begroting)",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab",
+      "role": "in-progress",
+      "colour": "purple"
+    },
+    {
+      "id": "7d1c6a40-5b1e-5c55-9f3a-1e2d6f0a4b21",
+      "phase": "Voorschotten",
+      "name": "Voorschotten",
+      "description": "De subsidie is verleend en de voorschotten lopen. De zaak sluit na de vaststelling.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab",
+      "role": "in-progress",
+      "colour": "purple"
+    },
+    {
+      "id": "c1ae2604-721a-54ec-9300-7b0d1c8f9e91",
+      "name": "Beschikt",
+      "description": "Subsidie is verleend bij beschikking (Awb art. 4:29 e.v.)",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab",
+      "role": "closed",
+      "colour": "green"
+    },
+    {
+      "id": "93b1b54f-4571-587e-a505-29c0952d342a",
+      "name": "Afgewezen",
+      "description": "Subsidieaanvraag is afgewezen",
+      "order": 5,
+      "isFinal": true,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab",
+      "colour": "red"
+    },
+    {
+      "id": "5f7731b9-e67d-59be-a98d-71321ca7a5af",
+      "offPath": true,
+      "name": "Ingetrokken",
+      "description": "Aanvraag is ingetrokken door de aanvrager",
+      "order": 90,
+      "isFinal": true,
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab",
+      "colour": "grey"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "aa7237c2-1df3-56f4-bd1d-7a514cc50b6a",
+      "name": "Aanvrager",
+      "description": "De partij die de subsidie aanvraagt",
+      "genericRole": "initiator",
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab"
+    },
+    {
+      "id": "d2eb9bf5-15e6-52b9-b778-a4e774c6d0ed",
+      "name": "Behandelaar subsidie",
+      "description": "Ambtenaar die de subsidieaanvraag behandelt",
+      "genericRole": "handler",
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab"
+    },
+    {
+      "id": "a1d4219c-1431-57ac-886d-192576fda455",
+      "name": "Budgethouder",
+      "description": "Verantwoordelijke voor het subsidieplafond en de beschikking",
+      "genericRole": "decision_maker",
+      "caseType": "b3c1a000-0000-4000-a000-0000000005ab"
+    }
+  ]
+}

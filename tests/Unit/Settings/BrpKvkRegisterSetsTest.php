@@ -9,7 +9,10 @@
  * seeds (personen-mock personas, 11-proef valid; KvK-published fictitious
  * companies incl the four pinned numbers), provenance descriptions on
  * every row, and the additive initiator projection fields on the case
- * schema (union-merge guard: required arrays untouched).
+ * schema (union-merge guard: required arrays untouched). Also covers the
+ * requester provider declaration (`implements` on both party schemas, with
+ * `case.requester` still a semantic reference) and the secrecy indication
+ * (`indicatieGeheim` + `logReads` on brpPerson, one flagged seed persona).
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Settings
@@ -32,6 +35,17 @@ use PHPUnit\Framework\TestCase;
  */
 class BrpKvkRegisterSetsTest extends TestCase {
 	private const PINNED_KVK = ['69599084', '68750110', '69599068', '55344526'];
+
+	/**
+	 * The canonical semantic type a requester provider implements (ADR-048).
+	 */
+	private const REQUESTER_URI = 'https://openregister.app/ns#Requester';
+
+	/**
+	 * The seeded persona that carries `geheimhoudingPersoonsgegevens` in the
+	 * personen-mock test-data.json — the one row the seed may flag.
+	 */
+	private const PROTECTED_BSN = '999990792';
 
 	/**
 	 * @var array<string,mixed>
@@ -104,6 +118,70 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testEveryPropertyCarriesTitleAndDescription()
 
 	/**
+	 * A KvK company names the company it belongs to, and the party annotation
+	 * points OpenRegister's tree read at that property, so a mandate for a
+	 * group reaches the companies below it (portaliq party tree, REQ-PTV-001).
+	 * Without the edge every group mandate reaches its root alone.
+	 *
+	 * @return void
+	 */
+	public function testKvkCompanyDeclaresItsParentForThePartyTree(): void {
+		$company = $this->fragment['components']['schemas']['kvkCompany'];
+
+		$this->assertSame('kvkCompany', ($company['properties']['parentOrganisation']['$ref'] ?? null));
+		$this->assertSame('uuid', ($company['properties']['parentOrganisation']['format'] ?? null));
+		$this->assertSame(
+			'parentOrganisation',
+			($company['configuration']['x-openregister-party']['parentProperty'] ?? null)
+		);
+		$this->assertGreaterThan(0, (int)($company['configuration']['x-openregister-party']['maxDepth'] ?? 0));
+
+	}//end testKvkCompanyDeclaresItsParentForThePartyTree()
+
+	/**
+	 * A KvK company carries OpenRegister's registered-organisation party
+	 * profile (openregister organisation-register-profile): it declares the
+	 * profile and every profile property under the profile's name and type, so
+	 * the shared organisation page reads the same paths in dossiq and pipelinq.
+	 * None is required, so the change is additive.
+	 *
+	 * @return void
+	 */
+	public function testKvkCompanyCarriesTheRegisteredOrganisationProfile(): void {
+		$company = $this->fragment['components']['schemas']['kvkCompany'];
+
+		$this->assertSame('registered-organisation', ($company['configuration']['x-openregister-party']['profile'] ?? null));
+		$expected = [
+			'legalStatus'          => 'string',
+			'statutoryName'        => 'string',
+			'statutorySeat'        => 'string',
+			'incorporatedOn'       => 'string',
+			'registeredOn'         => 'string',
+			'deregisteredOn'       => 'string',
+			'financialYearEnd'     => 'string',
+			'employees'            => 'integer',
+			'activityCodes'        => 'array',
+			'establishments'       => 'array',
+			'officers'             => 'array',
+			'beneficialOwners'     => 'array',
+			'relatedOrganisations' => 'array',
+		];
+		foreach ($expected as $name => $type) {
+			$this->assertSame($type, ($company['properties'][$name]['type'] ?? null), $name);
+		}
+
+		$officer = $company['properties']['officers']['items']['properties'];
+		$this->assertSame(['name', 'partyRef', 'role', 'authority', 'since', 'until', 'birthDate', 'residence'], array_keys($officer));
+		$this->assertSame('date', $officer['since']['format']);
+		$owner = $company['properties']['beneficialOwners']['items']['properties'];
+		$this->assertArrayHasKey('natureOfInterest', $owner);
+		$this->assertArrayHasKey('interestBand', $owner);
+		$this->assertSame('boolean', $company['properties']['establishments']['items']['properties']['main']['type']);
+		$this->assertSame(['kvkNumber', 'tradeName'], $company['required']);
+
+	}//end testKvkCompanyCarriesTheRegisteredOrganisationProfile()
+
+	/**
 	 * Ten personen-mock personas are seeded, every BSN passes the
 	 * 11-proef (so OR's bsn format can never reject the import), and
 	 * every row carries the fictitious-fixture provenance description.
@@ -128,6 +206,28 @@ class BrpKvkRegisterSetsTest extends TestCase {
 		$this->assertSame($bsns, array_unique($bsns), 'seed BSNs must be unique');
 
 	}//end testSeedPersonsArePinnedMockPersonas()
+
+	/**
+	 * The seeded persons keep the slug brp-<BSN> (coordinator decision
+	 * 29 Nov 2026, option c): the BSNs are fictitious personen-mock test
+	 * numbers and OpenRegister freezes a slug once set, so a reslug would
+	 * duplicate rows on existing installs. The schema description says so.
+	 *
+	 * @spec openspec/changes/contacts-domain/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testSeedSlugsCarryTheFictitiousBsnOnPurpose(): void {
+		foreach ($this->seedRows(schema: 'brpPerson') as $person) {
+			$this->assertSame(expected: 'brp-' . $person['citizenServiceNumber'], actual: $person['@self']['slug']);
+			$this->assertStringContainsString(needle: 'geen echte persoon', haystack: $person['description']);
+		}
+
+		$description = $this->fragment['components']['schemas']['brpPerson']['description'];
+		$this->assertStringContainsString(needle: 'keep the slug brp-<BSN> on purpose', haystack: $description);
+		$this->assertStringContainsString(needle: 'official fictitious test number', haystack: $description);
+
+	}//end testSeedSlugsCarryTheFictitiousBsnOnPurpose()
 
 	/**
 	 * Ten KvK-published fictitious companies are seeded including the
@@ -156,6 +256,138 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testSeedCompaniesIncludePinnedFixtures()
 
 	/**
+	 * Both party schemas declare themselves providers of the canonical
+	 * ns#Requester semantic type, and `case.requester` keeps its
+	 * `referenceSemanticType` rather than becoming a `$ref` to one of them
+	 * (REQ-IS-4) — the semantic handoff writes through that reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/initiator-selection/spec.md
+	 */
+	public function testPartySchemasImplementRequester(): void {
+		$schemas = $this->fragment['components']['schemas'];
+
+		foreach (['brpPerson', 'kvkCompany'] as $slug) {
+			// UNDER `configuration`, which is where the importer reads it and
+			// where `case` already declares ns#Case. At the schema's top level
+			// the key parses, imports and is never read: the discovery endpoint
+			// would answer "no provider" and the field would stay disabled with
+			// nothing reporting why. Asserted at the exact path for that reason,
+			// and the top level is asserted EMPTY so the wrong one cannot pass.
+			$this->assertContains(
+				self::REQUESTER_URI,
+				($schemas[$slug]['configuration']['implements'] ?? []),
+				"{$slug} must declare ns#Requester under configuration.implements"
+			);
+			$this->assertArrayNotHasKey(
+				'implements',
+				$schemas[$slug],
+				"{$slug}: a schema-level `implements` is never read"
+			);
+		}
+
+		$requester = $this->caseSchema()['properties']['requester'];
+		$this->assertSame(
+			self::REQUESTER_URI,
+			($requester['referenceSemanticType'] ?? ''),
+			'case.requester must keep its semantic reference'
+		);
+		$this->assertArrayNotHasKey(
+			'$ref',
+			$requester,
+			'case.requester must not be bound to one schema (the handoff writes through the semantic type)'
+		);
+
+	}//end testPartySchemasImplementRequester()
+
+	/**
+	 * brpPerson carries the optional secrecy indication defaulting to
+	 * false, and logs every read so a BSN reveal is recorded by
+	 * OpenRegister rather than by dossiq (REQ-BRP-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/brp-register/spec.md
+	 */
+	public function testBrpPersonCarriesIndicatieGeheim(): void {
+		$person = $this->fragment['components']['schemas']['brpPerson'];
+
+		$this->assertArrayHasKey('indicatieGeheim', $person['properties']);
+		$flag = $person['properties']['indicatieGeheim'];
+		$this->assertSame('boolean', $flag['type']);
+		$this->assertFalse($flag['default'], 'the indication defaults to false');
+		$this->assertNotEmpty($flag['title'] ?? '', 'ADR-011 title');
+		$this->assertNotEmpty($flag['description'] ?? '', 'ADR-011 description');
+		$this->assertNotContains(
+			'indicatieGeheim',
+			$person['required'],
+			'the property is additive: rows without it stay valid'
+		);
+
+		// Same placement argument as `implements`: the flag lives under
+		// configuration.x-openregister-processing, the shape `case` and
+		// `contactmoment` already use. A top-level `logReads` is inert, and an
+		// inert one means a BSN reveal is never logged while the card claims
+		// the platform is logging it.
+		$processing = ($person['configuration']['x-openregister-processing'] ?? []);
+		$this->assertTrue(
+			($processing['logReads'] ?? false),
+			'brpPerson must log reads so the reveal is a platform-logged read'
+		);
+		$this->assertArrayNotHasKey(
+			'logReads',
+			$person,
+			'a schema-level `logReads` is never read'
+		);
+		$this->assertSame(
+			'citizenServiceNumber',
+			($processing['subjectIdFields']['burger'] ?? ''),
+			'the logged read must name the person it is about'
+		);
+
+	}//end testBrpPersonCarriesIndicatieGeheim()
+
+	/**
+	 * Exactly one of the ten seeded personas is protected, and its BSN is
+	 * the personen-mock persona that carries
+	 * `geheimhoudingPersoonsgegevens` — taken from the fixture, never
+	 * invented (REQ-BRP-003).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/brp-register/spec.md
+	 */
+	public function testExactlyOneSeedPersonaIsProtected(): void {
+		$persons = $this->seedRows(schema: 'brpPerson');
+
+		$protected = array_values(array_filter(
+			$persons,
+			static fn (array $row): bool => ($row['indicatieGeheim'] ?? false) === true
+		));
+
+		$this->assertCount(1, $protected, 'exactly one seeded persona is protected');
+		$this->assertSame(self::PROTECTED_BSN, $protected[0]['citizenServiceNumber']);
+		$this->assertStringContainsString(
+			'geheimhoudingPersoonsgegevens',
+			$protected[0]['description'],
+			'the row must name the mock field it was taken from'
+		);
+
+		// Every other row is silent on the flag, so "unprotected" is the
+		// absence of the property rather than an explicit false — which is
+		// what makes the property additive for rows written before it.
+		foreach ($persons as $person) {
+			if ($person['citizenServiceNumber'] === self::PROTECTED_BSN) {
+				continue;
+			}
+
+			$this->assertArrayNotHasKey('indicatieGeheim', $person);
+		}
+
+	}//end testExactlyOneSeedPersonaIsProtected()
+
+	/**
 	 * The case schema carries the three optional initiator projection
 	 * fields with ADR-011 titles, initiatorType is the fixed enum, and
 	 * none of them landed in the required array (additive guarantee).
@@ -163,11 +395,7 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCaseSchemaInitiatorFieldsAreAdditive(): void {
-		$register = json_decode(
-			(string)file_get_contents(__DIR__ . '/../../../lib/Settings/dossiq_register.json'),
-			true
-		);
-		$case = $register['components']['schemas']['case'];
+		$case = $this->caseSchema();
 
 		foreach (['initiatorType', 'initiatorSourceId', 'initiatorDisplayName'] as $field) {
 			$this->assertArrayHasKey($field, $case['properties'], "case.{$field} must exist");
@@ -208,6 +436,21 @@ class BrpKvkRegisterSetsTest extends TestCase {
 		$this->assertNotEmpty($required, 'case.required must be intact in the monolith');
 
 	}//end testMergedRegisterSurvivesFragmentUnion()
+
+	/**
+	 * The `case` schema from the register monolith.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function caseSchema(): array {
+		$register = json_decode(
+			(string)file_get_contents(__DIR__ . '/../../../lib/Settings/dossiq_register.json'),
+			true
+		);
+
+		return $register['components']['schemas']['case'];
+
+	}//end caseSchema()
 
 	/**
 	 * Seed rows for a schema.

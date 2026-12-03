@@ -5,7 +5,7 @@
  * Gate-19 spec-coverage tests for the case-email-integration spec.
  *
  * Scope here is strictly the dossiq-authored UI surfaces this change ships:
- * the shared-mailbox admin settings panel (EmailSettings.vue, rendered inside
+ * the shared-mailbox admin settings panel (the section-mailbox fields, rendered inside
  * Nextcloud's admin settings at /settings/admin/dossiq) and the absence of
  * any per-user SMTP-send credential fields on it. Leaf display/linking,
  * IMAP ingest, Docudesk PDF archival and NC Mail draft-open are backend /
@@ -18,10 +18,28 @@
  * present, guarding against a 5xx render.
  */
 
-import { expect, test } from '@playwright/test'
-import { loadAllAdminSections } from '../helpers/nav.ts'
+import type { Locator, Page } from '@playwright/test'
 
-const ADMIN_SETTINGS_URL = '/settings/admin/dossiq'
+import { expect, test } from '@playwright/test'
+import { openAdminTab } from '../helpers/nav.ts'
+
+/**
+ * The shared-mailbox section, on the admin page's System tab.
+ *
+ * @param page The page.
+ * @return The section, scrolled into view.
+ */
+async function openMailboxSection(page: Page): Promise<Locator> {
+	await openAdminTab(page, /^(System|Systeem)/)
+	// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
+	await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 }).catch(() => {})
+	const section = page.locator('#section-mailbox')
+	await section.scrollIntoViewIfNeeded({ timeout: 30_000 }).catch(() => {})
+	await expect(
+		section.getByRole('heading', { name: /Case email: shared mailbox|Zaakmail/i }),
+	).toBeVisible({ timeout: 30_000 })
+	return section
+}
 
 test.describe('case-email-integration spec coverage', () => {
 	// The dossiq admin settings page is very heavy (1.9MB DOM, 20+ sections)
@@ -33,24 +51,10 @@ test.describe('case-email-integration spec coverage', () => {
 	test('shared-mailbox settings render without per-user SMTP send fields', async ({
 		page,
 	}) => {
-		await page.goto(ADMIN_SETTINGS_URL, { waitUntil: 'domcontentloaded' })
-		await expect(page).not.toHaveURL(/login/, { timeout: 10000 })
+		const section = await openMailboxSection(page)
 
-		// The admin settings page renders its sections progressively; the Case
-		// Email — Shared Mailbox section is near the bottom, so load all
-		// sections into the DOM before asserting.
-		await loadAllAdminSections(page)
-		const heading = page.getByRole('heading', {
-			name: /Case Email|Shared Mailbox/i,
-		})
-		await heading
-			.first()
-			.scrollIntoViewIfNeeded({ timeout: 15000 })
-			.catch(() => {})
-		await expect(heading.first()).toBeVisible({ timeout: 15000 })
-
-		// Shared-mailbox IMAP host field is present.
-		await expect(page.locator('#email_imap_host')).toBeVisible({
+		// The folder intake reads is there (default INBOX).
+		await expect(section.getByLabel('Folder', { exact: true })).toBeVisible({
 			timeout: 10000,
 		})
 
@@ -66,39 +70,31 @@ test.describe('case-email-integration spec coverage', () => {
 		).toHaveCount(0)
 	})
 
-	// FIXME(#719): the "Test connection" button exists in EmailSettings.vue
-	// but does not render on the admin page even after every section has been
-	// scrolled in. The sibling test above loads the same page successfully.
-	// @e2e openspec/specs/case-email-integration/spec.md#composer-is-the-leaf-nc-mail-not-a-dossiq-component
-	test('settings expose a Test connection control, not an outbound composer', async ({
+	// The shared mailbox reads a Nextcloud Mail account: Mail holds the host
+	// and the password, so dossiq stores which account and folder intake
+	// reads, and has no IMAP host of its own to test (testImap was removed
+	// with the host and password fields, EmailSettingsController::saveSettings).
+	// What stays to assert is the other half of the scenario: the section
+	// configures intake and offers no outbound composer.
+	//
+	// @e2e exclude This used to cite "Composer is the leaf / NC Mail, not a
+	// dossiq component", which is about the case compose flow opening an NC Mail
+	// draft. This test reads admin-settings controls and never opens a case. That
+	// scenario is now excluded in the spec because the Mail draft handoff is not
+	// built: prefillDraft returns a subject and body, and nothing opens a draft.
+	test('the mailbox section picks a Nextcloud Mail account and offers no outbound composer', async ({
 		page,
 	}) => {
-		test.fixme(
-			true,
-			'FIXME(#719): the "Test connection" button exists in EmailSettings.vue but does not render on the admin page even after every section has been scrolled in. The sibling test above loads the same page successfully.',
-		)
-		await page.goto(ADMIN_SETTINGS_URL, { waitUntil: 'domcontentloaded' })
-		await expect(page).not.toHaveURL(/login/, { timeout: 10000 })
+		const section = await openMailboxSection(page)
 
-		await loadAllAdminSections(page)
-		const heading = page.getByRole('heading', {
-			name: /Case Email|Shared Mailbox/i,
+		await expect(section.getByLabel('Intake mail account')).toBeVisible({
+			timeout: 10000,
 		})
-		await heading
-			.first()
-			.scrollIntoViewIfNeeded({ timeout: 15000 })
-			.catch(() => {})
-		await expect(heading.first()).toBeVisible({ timeout: 15000 })
-
-		// The shared-mailbox panel offers a Test-connection action (IMAP smoke
-		// test) — dossiq never ships a send/compose control here. The actions
-		// sit below the section heading, so scroll them into view before
-		// asserting on the heavy admin page.
-		const testConn = page.getByRole('button', { name: 'Test connection' })
-		await testConn.scrollIntoViewIfNeeded({ timeout: 15000 }).catch(() => {})
-		await expect(testConn).toBeVisible({ timeout: 10000 })
+		await expect(section.getByRole('button', { name: 'Save', exact: true })).toBeVisible({
+			timeout: 10000,
+		})
 		await expect(
-			page.getByRole('button', { name: 'Save mailbox settings' }),
-		).toBeVisible({ timeout: 10000 })
+			section.getByRole('button', { name: /compose|send|verstuur|opstellen/i }),
+		).toHaveCount(0)
 	})
 })

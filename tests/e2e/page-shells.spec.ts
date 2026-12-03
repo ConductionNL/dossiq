@@ -21,12 +21,11 @@
  *                                            "This page is empty" placeholder
  *   route does not resolve                 → falls back to the Dashboard
  *
- * The middle case is not hypothetical: `/public/consultations/:token` is in
- * exactly that state today (page `ExternalConsultationResponse` is declared in
- * `src/manifest.d/consultation-public.json`, its component is not in
- * `src/customComponents.js`), which is why it has no test here. A heading
- * assertion tells those three apart; `.app-content` being visible does not,
- * because it is visible in all three.
+ * The middle case is not hypothetical: `/public/consultations/:token` was in
+ * exactly that state until case-sharing-mints-access-links deleted the page,
+ * its controller and its two routes, because nothing ever minted the token
+ * they read. A heading assertion tells those three apart; `.app-content` being
+ * visible does not, because it is visible in all three.
  *
  * The three public pages are token-addressed and deliberately use a token that
  * CANNOT resolve, so no fixture has to be seeded and the branch under test is
@@ -56,10 +55,10 @@ import {
  * @param route   app-relative route, from `helpers/page-components.ts`
  * @param heading the heading text this screen renders unconditionally
  */
-async function expectPageShell(page, route: string, heading: string) {
+async function expectPageShell(page, route: string, heading: string, level = 2) {
 	await navToRoute(page, route)
 	await expect(
-		page.getByRole('heading', { name: heading, level: 2 }).first(),
+		page.getByRole('heading', { name: heading, level }).first(),
 	).toBeVisible({ timeout: 15000 })
 	// A rendered heading rules out the Dashboard fallback and the empty-page
 	// placeholder; this rules out a shell that rendered around a 500.
@@ -70,7 +69,9 @@ test.describe('Dashboard page shells', () => {
 	test('process mining dashboard renders its bottleneck-analysis heading', async ({
 		page,
 	}) => {
-		await expectPageShell(page, ProcessMiningDashboard, 'Process mining')
+		// A manifest dashboard's title is its page header, a level-1 heading;
+		// the page is titled "Process analysis" in the manifest.
+		await expectPageShell(page, ProcessMiningDashboard, 'Process analysis', 1)
 	})
 
 	// Tenant onboarding was retired as an app page by page-topology-cleanup (B3)
@@ -79,7 +80,9 @@ test.describe('Dashboard page shells', () => {
 	test('tenant onboarding renders as an administration section', async ({
 		page,
 	}) => {
-		await page.goto(`/index.php${TenantOnboardingAdminSettings}`)
+		// The admin page is tabbed (tab in the fragment, tabs mount lazily);
+		// the Tenant onboarding card sits on the Advanced tab.
+		await page.goto(`/index.php${TenantOnboardingAdminSettings}#advanced`)
 		// AdminRoot mounts its sections lazily as the viewport reaches them, and
 		// this one is 14th of 16 — well below the fold on first paint. Without
 		// scrolling them in, the assertion fails for position rather than for
@@ -94,7 +97,8 @@ test.describe('Dashboard page shells', () => {
 	test('termijn dashboard renders its deadline-monitoring heading', async ({
 		page,
 	}) => {
-		await expectPageShell(page, TermijnDashboard, 'Deadline monitoring')
+		// The page header: a level-1 heading, as on every manifest dashboard.
+		await expectPageShell(page, TermijnDashboard, 'Deadline monitoring', 1)
 	})
 })
 

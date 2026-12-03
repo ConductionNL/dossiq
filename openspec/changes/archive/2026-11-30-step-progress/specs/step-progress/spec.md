@@ -1,0 +1,44 @@
+# step-progress Delta: step-progress
+
+**Status**: proposed
+**Scope**: dossiq
+**OpenSpec changes**:
+
+- [step-progress](../../)
+
+## Purpose
+
+Show where a case stands in its statuses, in the case list and on the case page, and mark a status it skipped.
+
+## ADDED Requirements
+
+### Requirement: A case type turns on step progress
+
+A case type SHALL carry `stepProgress` (boolean, default false). With it a case of that type SHALL show its step chip in
+the case header and SHALL draw a status it passed without reaching as missed in the stage strip and the step column.
+Without it the case page SHALL look as before.
+
+#### Scenario: A KvK annual-account case
+
+- **GIVEN** a case of a type from the handelsregister packages, which set `stepProgress: true`
+- **WHEN** the case page opens
+- **THEN** the header shows "Stap 4 van 5" and a skipped status is red with "Gemist" beside it
+
+#### Scenario: Any other case type
+
+- **GIVEN** a case of a type without `stepProgress`
+- **WHEN** the case page opens
+- **THEN** the header shows no step chip and no status reads as missed
+
+### Requirement: The case list and the case page show the step progress
+
+The Cases list SHALL offer a `step` column (`widget: "steps"`, hidden by default, not sortable) that shows "Stap x van y"
+and a dot per status, reading the case's blueprint. The case page SHALL declare a `steps` header chip gated on
+`@context.caseType.stepProgress`, and its `case-stages` widget SHALL set `missedWhenSkipped` to
+`caseType.stepProgress`.
+
+#### Scenario: A list that shows the step
+
+- **GIVEN** a saved view whose `columns` include `step`
+- **WHEN** the work queue renders
+- **THEN** each case shows "Stap x van y" with its dots, and a screen reader hears the step's name

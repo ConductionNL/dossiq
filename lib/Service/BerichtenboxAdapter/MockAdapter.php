@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\BerichtenboxAdapter;
 
 use DateTime;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -32,7 +33,7 @@ use Psr\Log\LoggerInterface;
  *
  * Simulates message sending and read status without external API calls.
  *
- * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
 class MockAdapter implements BerichtenboxAdapterInterface {
 	/**
@@ -53,28 +54,48 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 	 * @param string $body Plain text body.
 	 * @param string $typeCode Bericht type code.
 	 * @param string|null $attachment Optional attachment content (base64).
+	 * @param string $category What the letter is; the mock keeps no opt-out list.
+	 * @param string $caseRef The case the letter is about.
 	 *
 	 * @return array<string, string> Mock send result with a generated messageId.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function sendMessage(
 		string $bsn,
 		string $subject,
 		string $body,
 		string $typeCode,
 		?string $attachment = null,
+		string $category = 'case-update',
+		string $caseRef = '',
 	): array {
+		return $this->simulatedSend(
+			maskedBsn: substr($bsn, 0, 4) . '*****',
+			letter: ['subject' => $subject, 'typeCode' => $typeCode, 'hasAttachment' => $attachment !== null]
+		);
+	}//end sendMessage()
+
+	/**
+	 * Log a simulated send under a fresh message id and answer as a sent message.
+	 *
+	 * @param string                                                        $maskedBsn The BSN with all but its first four digits masked.
+	 * @param array{subject: string, typeCode: string, hasAttachment: bool} $letter    What the log names of the letter.
+	 *
+	 * @return array<string, string> Mock send result with a generated messageId.
+	 */
+	private function simulatedSend(string $maskedBsn, array $letter): array {
 		$messageId = 'mock-' . bin2hex(random_bytes(8));
 
 		$this->logger->info(
 			'MockBerichtenbox: Message sent',
 			[
 				'messageId' => $messageId,
-				'bsn' => substr($bsn, 0, 4) . '*****',
-				'subject' => $subject,
-				'typeCode' => $typeCode,
-				'hasAttachment' => $attachment !== null,
+				'bsn' => $maskedBsn,
+				'subject' => $letter['subject'],
+				'typeCode' => $letter['typeCode'],
+				'hasAttachment' => $letter['hasAttachment'],
 			]
 		);
 
@@ -83,22 +104,5 @@ class MockAdapter implements BerichtenboxAdapterInterface {
 			'status' => 'sent',
 			'sentAt' => (new DateTime())->format('c'),
 		];
-	}//end sendMessage()
-
-	/**
-	 * Simulate a read-status check.
-	 *
-	 * @param string $messageId The external message id.
-	 *
-	 * @return array<string, mixed> Mock read status (always read 1h ago).
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function getReadStatus(string $messageId): array {
-		// Simulate: messages are "read" after they've existed for a while.
-		return [
-			'read' => true,
-			'readAt' => (new DateTime('-1 hour'))->format('c'),
-		];
-	}//end getReadStatus()
+	}//end simulatedSend()
 }//end class
