@@ -2107,6 +2107,10 @@
         "version": "1.0.0",
         "digest": "e0b59ae0162c390025ddee6b8702917b34769903c0be9784c157612e2220a039"
     },
+    "lib/Settings/register.d/99-supplier-contract-term.json::supplierContract": {
+        "version": "1.4.0",
+        "digest": "cbb9bcbfc5fbc702d41e7ae7093330f369419334ef02d337a036db1f84b9fc34"
+    },
     "lib/Settings/register.d/99-template-category.json::workflowTemplate": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
