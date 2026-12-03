@@ -27,11 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
-use OCA\Dossiq\Listener\SubmissionClosingDateGuard;
+use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses \OCA\Dossiq\Listener\SubmissionClosingDateGuard
+ * @uses \OCA\Dossiq\Listener\SubmissionClosingDateMarker
  */
 class AanbestedingTenderChainTest extends TestCase {
 
@@ -244,7 +244,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClosingDateGuardReadsFieldsTheBidAndTheTenderHave(): void {
-		$fields = SubmissionClosingDateGuard::SUBMISSIONS['bid_schema'];
+		$fields = SubmissionClosingDateMarker::SUBMISSIONS['bid_schema'];
 		$bid = (array)self::json(path: 'lib/Settings/register.d/88-tender-records.json')['components']['schemas']['bid'];
 		$names = array_column((array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['propertyDefinitions'], 'name');
 
