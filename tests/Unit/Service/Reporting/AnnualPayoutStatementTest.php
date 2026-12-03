@@ -65,7 +65,6 @@ class AnnualPayoutStatementTest extends TestCase {
 		$this->assertSame(
 			[
 				'year' => 2026,
-				'jaar' => 2026,
 				'rows' => [
 					['reference' => 'REF-1', 'bedragCents' => 35700, 'actualPaymentDate' => '2026-04-20', 'betalingsreferentie' => 'ERP-1', 'status' => 'paid', 'legalBasis' => 'AWB 4:17', 'iban' => 'NL91ABNA0417164300'],
 					['reference' => 'REF-2', 'bedragCents' => 1250, 'actualPaymentDate' => '2026-11-02', 'betalingsreferentie' => '', 'status' => '', 'legalBasis' => '', 'iban' => ''],

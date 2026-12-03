@@ -339,7 +339,7 @@ class StatutoryTermParityTest extends TestCase {
 		self::assertSame(1, $row['running']);
 		self::assertSame(1, $row['suspended']);
 		self::assertSame(50.0, $row['metShare']);
-		self::assertSame(50.0, $row['binnenTermijnPct'], 'The published share is the same figure.');
+		self::assertSame(50.0, $row['withinTermPct'], 'The published share is the same figure.');
 	}//end testTermsReportCountsEveryOutcome()
 
 	/**
@@ -358,7 +358,7 @@ class StatutoryTermParityTest extends TestCase {
 
 		self::assertSame(2, $row['running']);
 		self::assertNull($row['metShare']);
-		self::assertNull($row['binnenTermijnPct']);
+		self::assertNull($row['withinTermPct']);
 	}//end testAShareOfNothingIsNotFullCompliance()
 
 	/**
