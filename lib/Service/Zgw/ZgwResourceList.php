@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -59,6 +60,38 @@ class ZgwResourceList {
 		private readonly object $objectService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The answer to a list request: 404 for a disabled mapping, the page, or a 500 that names nothing of a failure.
+	 *
+	 * @param ResourceRoute $route         The request, API group and resource
+	 * @param array         $mappingConfig The mapping configuration
+	 * @param \Closure      $records       Gives decidiq's besluiten when this route reads both stores, else null
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function answer(ResourceRoute $route, array $mappingConfig, \Closure $records): JSONResponse {
+		if (($mappingConfig['enabled'] ?? true) === false) {
+			return new JSONResponse(
+				data: ['detail' => "ZGW mapping for {$route->api}/{$route->resource} is disabled"],
+				statusCode: Http::STATUS_NOT_FOUND
+			);
+		}
+
+		try {
+			return $this->page(route: $route, mappingConfig: $mappingConfig, records: $records());
+		} catch (\Throwable $e) {
+			$this->zgw->getLogger()->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
+
+			return new JSONResponse(
+				data: ['detail' => 'Internal server error'],
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}//end try
+	}//end answer()
 
 	/**
 	 * Search one page of a resource and map it outbound.

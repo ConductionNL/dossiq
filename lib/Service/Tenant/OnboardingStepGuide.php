@@ -138,7 +138,8 @@ class OnboardingStepGuide implements OnboardingStepGuideInterface {
 		}
 
 		if ($status === 'completed') {
-			$when = date_create_immutable((string)($row['completedAt'] ?? ''));
+			// IL10N::l() formats only a mutable \DateTime; anything else, an immutable one included, reads as 1 Jan 1970.
+			$when = date_create((string)($row['completedAt'] ?? ''));
 			if ((string)($row['completedAt'] ?? '') === '' || $when === false) {
 				return $this->l10n->t('Done');
 			}
