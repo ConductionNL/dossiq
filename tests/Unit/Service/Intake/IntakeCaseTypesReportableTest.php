@@ -23,6 +23,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
  * @uses \OCA\Dossiq\Service\Intake\JointFilingDeclarations
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class IntakeCaseTypesReportableTest extends TestCase {
 
@@ -71,6 +72,19 @@ class IntakeCaseTypesReportableTest extends TestCase {
 		self::assertSame(expected: 'ct-1', actual: $this->caseTypes(objectService: $store)->reportable()[0]['label']);
 		self::assertSame(expected: [], actual: $this->caseTypes(objectService: null)->reportable());
 	}//end testAnUntitledCaseTypeReadsAsItsIdAndNoStoreOffersNothing()
+
+	/**
+	 * A title stored as a language map, as an installed package stores it, is offered as its Dutch text.
+	 *
+	 * @return void
+	 */
+	public function testALanguageMapTitleIsOfferedAsText(): void {
+		$store = new InMemoryRegister();
+		$title = ['nl' => 'Melding van een vermoeden van een misstand'];
+		$store->seed(schema: 'caseType', uuid: 'ct-1', row: ['identifier' => 'x', 'title' => $title, 'portalReportDeclaration' => self::DECLARATION]);
+
+		self::assertSame(expected: 'Melding van een vermoeden van een misstand', actual: $this->caseTypes(objectService: $store)->reportable()[0]['label']);
+	}//end testALanguageMapTitleIsOfferedAsText()
 
 	/**
 	 * The startable case types, the joint filings and the report case types share one read of the catalogue.

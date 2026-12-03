@@ -43,6 +43,7 @@ namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\IntakeCaseTypesInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\ReadsConfiguredSource;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
@@ -335,14 +336,10 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 				continue;
 			}
 
-			$label = trim((string)($row['title'] ?? ''));
-			if ($label === '') {
-				$label = $id;
-			}
-
 			$offered[] = [
 				'id' => $id,
-				'label' => $label,
+				// A title is stored as a language map ({"nl": "..."}) on an installed package.
+				'label' => (new LanguageMapText())->textOr(value: ($row['title'] ?? null), fallback: $id),
 				'register' => (string)$source[1],
 				'schema' => (string)$source[2],
 			];
