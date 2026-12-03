@@ -2087,6 +2087,10 @@
         "version": "1.75.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-interim-report-received.json::interimReport": {
+        "version": "1.1.0",
+        "digest": "c2f089c65f183681c52cb5f85b4c0e029f7d3d430f45a65bc7ab6a8c8b4cce63"
+    },
     "lib/Settings/register.d/99-objection-registered-by.json::objection": {
         "version": "1.1.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
