@@ -186,19 +186,22 @@ the complaint's Termijn card MUST lead its acknowledgement row with it (board Dq
 
 A case type MAY declare `overdueEscalation: { genericRole }`. On the term rung where a case's term runs out, the
 Nextcloud users holding a role of that generic kind on the case MUST be notified, once, and the case MUST record
-`overdueEscalatedAt` and `overdueEscalatedTo`. The complaint type escalates to its `coordinator`. Under Verlopen the
-case type's expired cases that were escalated MUST read as a notice (board DqComplaints: "Escalatie naar de
-klachtencoördinator. De coördinator kreeg de melding op 28 okt; de klacht blijft bovenaan tot hij is afgehandeld.").
+`overdueEscalatedAt`, `overdueEscalatedTo` and `overdueEscalatedRole`. The complaint type escalates to its `coordinator`. Under Verlopen the
+case type's escalated expired cases MUST read as a notice naming the role (board DqComplaints: "Escalatie naar
+de klachtencoördinator").
 
 #### Scenario: The coordinator hears of a complaint past its term
 @e2e exclude PHPUnit tests/Unit/Service/Term/TermRoleNoticeTest.php; the rung fires on OpenRegister's engine timer, checked live in 4.2
 - **GIVEN** a complaint with Joris Vink as Klachtencoördinator, whose term ran out
 - **WHEN** the term rung for the end of the term fires
-- **THEN** Joris Vink gets the notification that the case's term ran out, and the case records when and to whom
+- **THEN** Joris Vink gets the notification that the case's term ran out, and the case records when, to whom and
+  under which role (Klachtencoördinator)
 - **AND** a second firing tells nobody
 
 #### Scenario: The handler sees which expired complaints were escalated
 @e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** two expired complaints of which one was escalated on 3 December
 - **WHEN** the handler opens any complaint
-- **THEN** Verlopen lists both, and the notice under it reads "Escalatie. <number>: gemeld op 3 dec; de zaak blijft bovenaan tot hij is afgehandeld." for the escalated one only
+- **THEN** Verlopen lists both, and the notice under it reads "Escalatie. <number>: naar de Klachtencoördinator, gemeld op 3 dec; de zaak blijft bovenaan tot hij is afgehandeld." for the escalated one only
+- **AND** a case escalated under a role type without a name reads "Escalatie. <number>: gemeld op 3 dec; ..."
+
