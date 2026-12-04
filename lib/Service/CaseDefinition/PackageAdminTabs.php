@@ -81,7 +81,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 *         The tabs; none when the ledger cannot be read.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	public function installed(): array {
 		$declared = [];
@@ -128,7 +128,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The tabs, with each list as items.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function withItems(array $tabs): array {
 		$rows = $this->rowsById(tabs: $tabs);
@@ -153,7 +153,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 *
 	 * @return array<string, array<string, array<string, mixed>>> Rows by slug and id; an item not found is absent.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function rowsById(array $tabs): array {
 		$ids = [];
@@ -202,7 +202,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @return array<string, array<int, array<string, mixed>>> Ledger rows by package id;
 	 *         empty when the ledger cannot be read.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function ledgersBySet(array $sets): array {
 		$sets = array_map('strval', $sets);
@@ -277,7 +277,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @return array<string, array<int, array{0: string, 1: string}>> The `[slug, id]` pairs by list.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function lists(array $names, array $ledger, array $slugs): array {
 		$lists = [];
@@ -332,7 +332,7 @@ class PackageAdminTabs implements PackageAdminTabsInterface {
 	 * @return array{id: string, title: string, status: string} The item.
 	 *
 	 * @spec openspec/changes/vth-cases-run-end-to-end
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function item(string $id, array $row): array {
 		return [

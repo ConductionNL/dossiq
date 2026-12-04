@@ -17,12 +17,12 @@ registerTranslations()
 
 // The shell reads the open tab from the fragment (tabInFragment); an older
 // ?tab=<id>#section-<x> address becomes #<id> first, then the section scrolls
-// into view once its tab has drawn (openspec/changes/admin-settings-tabs).
+// into view once its tab has drawn (openspec/changes/archive/2026-12-04-admin-settings-tabs).
 const section = moveTabQueryToFragment()
 
 // The form answered the page's settings reads in its own request; the
 // sections take those answers instead of sending a burst of GETs at load
-// (openspec/changes/admin-settings-tabs 2.3).
+// (openspec/changes/archive/2026-12-04-admin-settings-tabs 2.3).
 seedSettingsReads(adminBootReads())
 
 const app = createApp(AdminRoot)

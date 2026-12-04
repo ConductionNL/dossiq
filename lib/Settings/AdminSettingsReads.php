@@ -51,7 +51,7 @@ use Throwable;
  * an admin-only action) is simply left for the page to send, and refused
  * again. An action that throws is left out the same way.
  *
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 class AdminSettingsReads {
 	/**
@@ -86,7 +86,7 @@ class AdminSettingsReads {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	public function answers(): array {
 		$answers = [];
@@ -108,7 +108,7 @@ class AdminSettingsReads {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function answerOf(string $controller, string $action): mixed {
 		try {
