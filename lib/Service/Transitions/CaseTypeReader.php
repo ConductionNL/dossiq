@@ -184,6 +184,22 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	}//end statusPublicLabels()
 
 	/**
+	 * What a status is told to mean to the applicant, per language its public
+	 * description carries; never the handler's `description`.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => description; empty when it keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicDescriptions(string $statusTypeId): array {
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, render: false);
+
+		return $this->textsByLanguage(value: ($row['publicDescription'] ?? null));
+	}//end statusPublicDescriptions()
+
+	/**
 	 * The non-empty texts of a language map, by language.
 	 *
 	 * @param mixed $value A language map, or anything else.
