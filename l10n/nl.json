@@ -59,9 +59,9 @@
         "4-digit gemeente CBS code (e.g. 0307 for Amersfoort).": "Viercijferige CBS-gemeentecode (bijvoorbeeld 0307 voor Amersfoort).",
         "6 weeks from publication": "6 weken na publicatie",
         "<slug>/<uuid> of the older checklist this template was folded from, so the fold runs once per source": "<slug>/<uuid> van de oudere checklist waaruit dit sjabloon is overgenomen, zodat de overname één keer per bron loopt",
-        "_%1$s (%2$s complaint, from %3$s to %2$s)_::_%1$s (%2$s complaints, from %3$s to %2$s)_": [
-            "%1$s (%2$s klacht, van %3$s naar %2$s)",
-            "%1$s (%2$s klachten, van %3$s naar %2$s)"
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": [
+            "%1$s (%n klacht, van %2$s naar %n)",
+            "%1$s (%n klachten, van %2$s naar %n)"
         ],
         "_%n as substitute_::_%n as substitute_": [
             "%n als waarnemer",
