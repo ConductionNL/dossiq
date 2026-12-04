@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\PageBootReads;
 use OCA\Dossiq\Controller\Support\PublicAssetDownloads;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Kernel\AppIdentity;
@@ -123,14 +124,17 @@ class DashboardController extends Controller {
 	 * @param IInitialState $initialState Page initial state, for the roadmap feature list.
 	 * @param IAppConfig    $appConfig    App configuration.
 	 * @param SurfaceLoadEvents $surfaces The Files and Viewer load events a page dispatches.
+	 * @param PageBootReads|null $bootReads The GETs every page's shell asks at boot, answered with the page.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/page-carries-its-boot-reads/specs/page-boot-reads/spec.md#requirement-every-dossiq-page-carries-the-reads-its-shell-asks-at-boot
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IInitialState $initialState,
 		private readonly IAppConfig $appConfig,
 		private readonly SurfaceLoadEvents $surfaces,
+		private readonly ?PageBootReads $bootReads=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->assets = new PublicAssetDownloads();
@@ -180,6 +184,7 @@ class DashboardController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/page-carries-its-boot-reads/specs/page-boot-reads/spec.md#requirement-every-dossiq-page-carries-the-reads-its-shell-asks-at-boot
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->surfaces->forPage();
@@ -192,6 +197,7 @@ class DashboardController extends Controller {
 			$this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'staff_app_name', default: '')
 		);
 		$this->initialState->provideInitialState('config', $this->listConfig());
+		$this->bootReads?->provideTo(state: $this->initialState);
 
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()

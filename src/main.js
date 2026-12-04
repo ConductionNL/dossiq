@@ -38,6 +38,7 @@ import menuLayoutFull from './menu-layout.json'
 import menuLayoutSimple from './menu-layout.simple.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { installBootReads } from './services/bootReads.js'
 import { installCaseLiveUpdates } from './services/caseLiveUpdates.js'
 import { installFilesSurfaces } from './services/filesSurfaces.js'
 import formatters from './services/formatters.js'
@@ -100,6 +101,9 @@ registerIcons(appIcons)
 // once any detail page had been visited. Register the catalog explicitly, the
 // way doriath and hermiq do, before the first page renders.
 registerBuiltinDashboardWidgets()
+
+// The GETs every page's shell asks at boot come with the page (PageBootReads).
+installBootReads()
 
 try {
 	registerTranslations()
