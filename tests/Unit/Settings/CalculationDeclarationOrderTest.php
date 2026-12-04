@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * notice's materialChangeOpen came before isMaterialChange and stayed false on
  * every first save.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/public-procurement-publications/spec.md
+ * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md
  */
 class CalculationDeclarationOrderTest extends TestCase {
 	/**

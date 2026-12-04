@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -155,7 +155,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function testTheEvaluationIsTheBoardsMatrix(): void {
 		$ranking = self::simpleWidgets()['case-tender-ranking'];
@@ -287,7 +287,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function testEveryTenderStepHasItsWhatNowCard(): void {
 		$package  = self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json');
