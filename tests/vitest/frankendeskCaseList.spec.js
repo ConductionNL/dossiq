@@ -92,6 +92,13 @@ describe('the frankendesk example set\'s overlay', () => {
 		expect(overrides.sidebar).toEqual({ enabled: false })
 	})
 
+	it('draws Export and New case beside the title, as the board', () => {
+		expect(view().overrides.headerButtons).toEqual([
+			{ action: 'export', label: 'Export', icon: 'Upload' },
+			{ action: 'add', variant: 'primary' },
+		])
+	})
+
 	it('draws the case type select after the segment switch, over the case types by title', () => {
 		expect(view().overrides.filterSelects).toEqual([
 			{ field: 'caseType', label: 'Case type', source: { register: 'dossiq', schema: 'caseType', labelField: 'title' } },
@@ -114,6 +121,7 @@ describe('the frankendesk example set\'s overlay', () => {
 			myCases.overrides.segmentFiltersLabel, ...myCases.overrides.segmentFilters.map((entry) => entry.label),
 			...myCases.overrides.filterSelects.map((entry) => entry.label),
 			myCases.overrides.countText, myCases.overrides.searchPlaceholder,
+			...myCases.overrides.headerButtons.filter((button) => button.label).map((button) => button.label),
 			...myCases.overrides.columns.map((col) => col.label),
 			...myCases.overrides.quickFilters.map((tab) => tab.label),
 			...overlay().menu.filter((item) => item.label).map((item) => item.label),
