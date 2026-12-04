@@ -178,4 +178,31 @@ class FrankendeskCaseListRowsTest extends TestCase {
 		$this->assertSame(expected: '{{object:fd-werkplek-mobilidade.id}}', actual: $requests[0]['data']['case']);
 		$this->assertSame(expected: 'open', actual: $requests[0]['data']['state']);
 	}//end testTheWaitingCaseHasAnOpenRequest()
+
+	/**
+	 * Every handler of a case in the set is in dossiq-medewerkers, the group the
+	 * dossiq register admits; without it the handler reads the case but not its
+	 * case type or status (seen live: ids in the list's Type and Status columns).
+	 *
+	 * @return void
+	 */
+	public function testEveryHandlerMayReadTheCaseTypes(): void {
+		$members = [];
+		foreach ($this->json(path: 'example-sets/frankendesk.json')['groups'] ?? [] as $group) {
+			$members[$group['group']] = $group['members'];
+		}
+
+		foreach ($this->cases() as $number => $case) {
+			$assignee = (string) ($case['data']['assignee'] ?? '');
+			if (preg_match(pattern: '/^\{\{cast:([a-z]+)\./', subject: $assignee, matches: $match) === 1) {
+				$assignee = $match[1];
+			}
+
+			if ($assignee === '') {
+				continue;
+			}
+
+			$this->assertContains(needle: $assignee, haystack: ($members['dossiq-medewerkers'] ?? []), message: "$number: handler $assignee");
+		}
+	}//end testEveryHandlerMayReadTheCaseTypes()
 }//end class
