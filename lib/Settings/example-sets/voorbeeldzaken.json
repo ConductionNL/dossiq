@@ -1786,6 +1786,62 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "besluitnemer"
 					}
+				},
+				"veld-gevraagdbesluit": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "gevraagdBesluit"
+					}
+				},
+				"veld-soortnota": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortNota"
+					}
+				},
+				"veld-dossier": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "dossier"
+					}
+				},
+				"veld-rubricering": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "rubricering"
+					}
+				},
+				"veld-openbaarheid": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "openbaarheid"
+					}
+				},
+				"veld-kernpunt1": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kernpunt1"
+					}
+				},
+				"veld-kernpunt2": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kernpunt2"
+					}
+				},
+				"veld-kernpunt3": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "kernpunt3"
+					}
 				}
 			},
 			"data": {
@@ -1831,6 +1887,46 @@
 						"propertyDefinition": "{{lookup:veld-besluitnemer}}",
 						"name": "besluitnemer",
 						"value": "Minister (ministerstaf)"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-gevraagdbesluit}}",
+						"name": "gevraagdBesluit",
+						"value": "Instemmen met de hoofdlijnen van het wetsvoorstel digitale toegang overheidsdiensten en met de brief aan de Tweede Kamer over de uitkomst van de internetconsultatie."
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortnota}}",
+						"name": "soortNota",
+						"value": "Beslisnota"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-dossier}}",
+						"name": "dossier",
+						"value": "Wdto (DOS-2026-014)"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-rubricering}}",
+						"name": "rubricering",
+						"value": "Departementaal vertrouwelijk"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-openbaarheid}}",
+						"name": "openbaarheid",
+						"value": "Openbaar na besluit, met de Kamerbrief"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-kernpunt1}}",
+						"name": "kernpunt1",
+						"value": "Elke overheidsdienst wordt binnen twee jaar na inwerkingtreding ook digitaal toegankelijk, met een loket als vangnet voor wie dat niet kan of wil."
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-kernpunt2}}",
+						"name": "kernpunt2",
+						"value": "Gemeenten en uitvoerders krijgen een invoeringstermijn van 24 maanden in plaats van 18; dat is de belangrijkste uitkomst van de internetconsultatie."
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-kernpunt3}}",
+						"name": "kernpunt3",
+						"value": "De Kamer krijgt de hoofdlijnen en het consultatieverslag in één brief, zodat het wetsvoorstel in het eerste kwartaal van 2027 naar de Raad van State kan."
 					}
 				],
 				"tags": [
