@@ -62,7 +62,7 @@ class CaseContactDirectoryTest extends TestCase {
 	/**
 	 * A case the intake filed names its requester the way the term notices read it.
 	 *
-	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	public function testTheRequesterAddressOfAFiledRequestIsTheApplicants(): void {
 		$directory = new CaseContactDirectory();

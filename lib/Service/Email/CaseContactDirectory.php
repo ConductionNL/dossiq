@@ -67,7 +67,7 @@ class CaseContactDirectory {
 	 * @return array<int, string> The lowercase addresses, without duplicates.
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
-	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	public function applicantAddresses(array $caseData): array {
 		$emails = $this->collectPrimaryContactEmails(caseData: $caseData);
