@@ -35,7 +35,7 @@ generates the two files Nextcloud serves from it:
 - `l10n/<lang>.js`, everything the browser translates (for `en`, without the entries equal to their key);
 - `l10n/<lang>.json`, only the keys PHP translates (`scripts/backend-l10n-keys.js`), without the
   entries equal to their key. Nextcloud decodes this file whole the first time a request translates
-  one dossiq string, so it stays small: about 1.5 KB for English instead of 1.4 MB.
+  one dossiq string, so it stays small: under 1 KB for English and about 85 KB for Dutch, instead of 1.4 MB.
 
 `npm run check:l10n-js` fails when either generated file is stale.
 

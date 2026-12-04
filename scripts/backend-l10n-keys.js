@@ -19,7 +19,7 @@
 // WHAT COUNTS AS A BACKEND KEY
 //
 //   A catalogue key is a backend key when it appears as a string literal
-//   anywhere in the server tree: lib/, templates/ and appinfo/, in PHP, JSON
+//   anywhere in the server tree's code: lib/, templates/ and appinfo/, in PHP
 //   and XML. That is a deliberate superset. It covers the literal
 //   `$l->t('…')` calls, and also every key PHP translates through a variable,
 //   because in dossiq each such key is itself written somewhere in that tree:
@@ -28,6 +28,14 @@
 //   Literals joined with PHP's `.` count as the one string they make, and in a
 //   template only the code between `<?php` and `?>` is read. A plural key
 //   `_<singular>_::_<plural>_` counts when both forms appear.
+//
+//   JSON in that tree (schemas, seeds, example sets: 5,900 of the 6,900 keys
+//   the scan found when it read JSON) is NOT read by default: PHP translates
+//   none of it unless a dynamic site below passes it to t(), and every dynamic
+//   site is declared. Audited 4 Dec 2026: all nine declared sites take their
+//   keys from PHP literals. A site that does read a JSON file names it under
+//   `json` (paths relative to the app root), and that file's strings count.
+//   Reading every JSON file made l10n/nl.json 878 KB instead of about 85 KB.
 //
 //   What the superset cannot see is a key that reaches `t()` from OUTSIDE the
 //   tree (another app's sentence, a stored row). So every call of `t()` or
@@ -55,8 +63,11 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 /** The directories whose files the server reads. */
 const SERVER_DIRS = ['lib', 'templates', 'appinfo']
 
-/** The file types in those directories that can carry a translatable string. */
-const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
+/**
+ * The file types in those directories whose strings PHP can translate. JSON
+ * counts only for the files a declared site names under `json`.
+ */
+const SERVER_EXTENSIONS = ['.php', '.xml']
 
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
@@ -360,6 +371,10 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
+			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+		) {
+			problems.push(`site names a json file that does not exist: ${site}`)
+		} else if (
 			entry.source === 'external'
 			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
 		) {
@@ -389,6 +404,12 @@ function scan(root = REPO_ROOT) {
 		}
 	}
 	const declared = declaredSites(root)
+	for (const rel of [...new Set(Object.values(declared).flatMap((entry) => entry.json || []))]) {
+		const file = path.join(root, rel)
+		if (fs.existsSync(file)) {
+			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) => literals.add(l))
+		}
+	}
 	const external = Object.values(declared)
 		.filter((entry) => entry.source === 'external')
 		.flatMap((entry) => entry.keys || [])
