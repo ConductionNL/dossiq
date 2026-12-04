@@ -132,4 +132,25 @@ describe('DqContracts supplier list', () => {
 		const nature = readJson('lib', 'Settings', 'register.d', '40-kcc-werkplek.json').components.schemas.contactmoment.properties.nature
 		expect(nature.enum).toContain('complaint')
 	})
+
+	it('names the contract of the supplier\'s latest breach after the breach count', () => {
+		const pages = readJson('src', 'manifest.d', '70-privacy-and-procurement.json').pages
+		const cards = [
+			pages.find((page) => page.id === 'SupplierDetail').config.widgets.find((widget) => widget.id === 'supplier-performance'),
+			pages.find((page) => page.id === 'Contracts').config.afterList.find((card) => card.id === 'contracts-supplier-performance'),
+		]
+		for (const card of cards) {
+			const sla = card.content.fields.find((field) => field.label === 'SLA met')
+			const [count, contract] = sla.parts[1].parts
+			expect(sla.parts[1].separator).toBe(' ')
+			expect(count.countFrom.filter).toEqual({ supplier: '@objectId', slaBreached: true })
+			expect(contract).toEqual({
+				firstFrom: { register: 'dossiq', schema: 'supplierDelivery', filter: { supplier: '@objectId', slaBreached: true }, sort: { field: 'deliveredAt', dir: 'desc' } },
+				path: 'contract',
+				label: 'in contract',
+				resolve: { register: 'dossiq', schema: 'supplierContract', labelField: 'number' },
+			})
+			expect(nl[contract.label]).toBe('in contract')
+		}
+	})
 })

@@ -4720,6 +4720,7 @@ OC.L10N.register(
         "In assessment": "In beoordeling",
         "In behandeling": "In behandeling",
         "In collection": "In invordering",
+        "in contract": "in contract",
         "In deliberation": "In beraad",
         "In execution": "In uitvoering",
         "In force now": "Geldt nu",
