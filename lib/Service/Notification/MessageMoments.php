@@ -29,7 +29,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\Support\ReferenceId;
 /**
  * Reads which message moments a case save reached.
  *
- * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
  */
 final class MessageMoments {
 
@@ -77,7 +77,7 @@ final class MessageMoments {
 	 *
 	 * @return array<int, array{moment: string, occurrence: string}> The moments and their occurrences.
 	 *
-	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	public function reached(array $after, array $before, callable $isFinal): array {
 		$moments = [];

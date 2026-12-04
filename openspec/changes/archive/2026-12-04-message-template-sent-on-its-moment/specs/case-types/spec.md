@@ -32,3 +32,9 @@ who opted out; besluit and statutory templates SHALL.
 - **GIVEN** a template on case-received
 - **WHEN** a case of that type is created
 - **THEN** only the acknowledgement of receipt goes out, not the template beside it
+
+#### Scenario: The shipped templates say what kind of mail they are
+
+- **GIVEN** the shipped templates Ontvangstbevestiging, Informatieverzoek and Besluit
+- **THEN** Ontvangstbevestiging and Informatieverzoek are of message category statutory and Besluit of besluit
+- **AND** the Besluit template reaches an applicant who opted out, and goes out while the opt-out cannot be asked

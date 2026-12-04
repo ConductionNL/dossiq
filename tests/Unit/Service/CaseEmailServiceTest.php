@@ -942,7 +942,7 @@ class CaseEmailServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	public function testATemplateIsSentWithTheSubjectItsStoreWrites(): void {
 		$service = $this->serviceWithCase(
