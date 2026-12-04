@@ -92,7 +92,7 @@ named change is archived.
   ConductionNL/nextcloud-vue#1176 and is not built here; the change ships
   a not-set lens instead, which needs no facet payload
   > Done: the change is archived as 2026-11-28-case-search-declares-its-fields (checked 3 Dec 2026).
-- [ ] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
+- [x] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
   over 30 Nov 2026 by integriq; the facade is built, verified live and
   archived there): declare the `caseObject` types as objecttypes in
   `lib/Settings/objecttypes.json` (a list under `objecttypes`, each entry
@@ -104,6 +104,17 @@ named change is archived.
   `zaakobjecten` routes (ZrcController) are the Zaken API and stay. Which
   types to declare is the open part: `caseObject` is the case-to-object link
   (ZaakObject), so the objecttypes are the kinds of object it points at
+  > Done 4 Dec 2026: `lib/Settings/objecttypes.json` declares `permit`
+  > (Vergunning, uuid 4a574bbd-521d-5c9c-92db-d19b52f3cfff, register `dossiq`,
+  > no pinned versions): the object of a decided case another supplier reads,
+  > enforcement by plate and address, integriq's own example of an Objecten
+  > object. DECISION (lane): `caseObject` itself is not declared, it is the
+  > link the Zaken API serves as zaakobjecten; the other kinds it points at
+  > (pand, adres, perceel) are BAG/BRK records dossiq does not hold. More types
+  > follow by adding an entry. Live NC 34.0.6 + PostgreSQL 16, OpenRegister
+  > main 246a8e23, integriq development: the reader returns the entry as
+  > declared by dossiq, /api/v2/objecttypes lists it, the version read serves
+  > the permit schema's jsonSchema. Test: tests/vitest/objecttypesDeclared.spec.js.
 - [ ] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
