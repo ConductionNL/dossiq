@@ -50,6 +50,23 @@ class EvaluationMatrix {
 	public const COUNTED_STATES = ['submitted', 'calibrated', 'finalised'];
 
 	/**
+	 * The tender's answer that holds the day the tender closes for bids.
+	 *
+	 * @var string
+	 */
+	public const CLOSING_FIELD = 'sluiting';
+
+	/**
+	 * Dutch month abbreviations, for a closing day written as text ("13 okt 2026, 12:00").
+	 *
+	 * @var array<string, int>
+	 */
+	private const MONTHS = [
+		'jan' => 1, 'feb' => 2, 'mrt' => 3, 'maa' => 3, 'apr' => 4, 'mei' => 5, 'jun' => 6,
+		'jul' => 7, 'aug' => 8, 'sep' => 9, 'okt' => 10, 'nov' => 11, 'dec' => 12,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScoringRecords            $records The tender's records.
@@ -74,14 +91,33 @@ class EvaluationMatrix {
 	 *
 	 * @return array<string, mixed> `formula` ({key, title} or null), `criteria` ({key, label, weight} in order),
 	 *                              `evaluators` (who handed in scores), `expectedEvaluators` (the case's
-	 *                              holders of a role that scores submissions, null when none is declared)
-	 *                              and `rows` (ranked).
+	 *                              holders of a role that scores submissions, null when none is declared),
+	 *                              `awaitingEvaluators` (how many of those have not scored yet, null likewise),
+	 *                              `received` (bids in on or before the closing day, withdrawn ones left
+	 *                              out), `late` (bids in after it), `unassessed` (bids still waiting for
+	 *                              the check on exclusion grounds and suitability), `closesAt` (the closing day as the
+	 *                              tender holds it, or null), `closesOn` (that day as Y-m-d, or null)
+	 *                              and `rows` (ranked). The counts serve the tender's "Wat nu?" checklist.
 	 *
 	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function forCase(string $caseId): array {
+		$case        = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
 		$criteria    = $this->criteria(caseId: $caseId);
-		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
+		$all         = $this->records->submissionsOf(caseId: $caseId);
+		$submissions = array_values(
+			array_filter(
+				$all,
+				static fn (array $row): bool => in_array((string)($row['state'] ?? ''), ScoringRecords::SCORABLE_STATES, true)
+			)
+		);
+		$inTender    = array_values(array_filter($all, static fn (array $row): bool => (string)($row['state'] ?? '') !== 'withdrawn'));
+		$late        = count(array_filter($inTender, static fn (array $row): bool => (string)($row['timeliness'] ?? '') === 'late'));
+		$unassessed  = count(array_filter($inTender, static fn (array $row): bool => (string)($row['state'] ?? '') === 'received'));
+		$closesAt    = trim((string)$this->value->caseValue(case: $case, field: self::CLOSING_FIELD));
+		if ($closesAt === '') {
+			$closesAt = null;
+		}
 		$counted     = array_values(
 			array_filter(
 				$this->records->evaluationsOf(caseId: $caseId, submissions: $submissions),
@@ -97,14 +133,66 @@ class EvaluationMatrix {
 			$rows[] = $this->row(submission: $submission, criteria: $criteria, evaluations: $counted, names: $names);
 		}
 
+		$evaluators = count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted)));
+		$expected   = $this->expectedEvaluators(caseId: $caseId);
+		$awaiting   = null;
+		if ($expected !== null) {
+			$awaiting = max(0, ($expected - $evaluators));
+		}
+
 		return [
-			'formula' => $this->formula(caseId: $caseId),
+			'formula' => $this->formula(case: $case),
 			'criteria' => $criteria,
-			'evaluators' => count(array_unique(array_map(static fn (array $e): string => (string)($e['evaluator'] ?? ''), $counted))),
-			'expectedEvaluators' => $this->expectedEvaluators(caseId: $caseId),
+			'evaluators' => $evaluators,
+			'expectedEvaluators' => $expected,
+			'awaitingEvaluators' => $awaiting,
+			'received' => (count($inTender) - $late),
+			'late' => $late,
+			'unassessed' => $unassessed,
+			'closesAt' => $closesAt,
+			'closesOn' => $this->closingDay(text: (string)$closesAt),
 			'rows' => $this->ranked(rows: $rows),
 		];
 	}//end forCase()
+
+	/**
+	 * The closing day as Y-m-d, from a date ("2026-10-13", "2026-10-13T12:00")
+	 * or the Dutch text a tender may hold ("13 okt 2026, 12:00"). Null when it
+	 * reads as neither.
+	 *
+	 * @param string $text The tender's closing answer.
+	 *
+	 * @return string|null The day.
+	 */
+	private function closingDay(string $text): ?string {
+		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $text, $iso) === 1) {
+			return $this->validDay(year: (int)$iso[1], month: (int)$iso[2], day: (int)$iso[3]);
+		}
+
+		if (preg_match('/^(\d{1,2})\s+([a-z]{3})[a-z.]*\s+(\d{4})/i', trim($text), $dutch) === 1) {
+			$month = (self::MONTHS[strtolower($dutch[2])] ?? 0);
+			return $this->validDay(year: (int)$dutch[3], month: $month, day: (int)$dutch[1]);
+		}
+
+		return null;
+	}//end closingDay()
+
+	/**
+	 * A calendar day as Y-m-d, or null when it does not exist.
+	 *
+	 * @param int $year  The year.
+	 * @param int $month The month.
+	 * @param int $day   The day.
+	 *
+	 * @return string|null The day.
+	 */
+	private function validDay(int $year, int $month, int $day): ?string {
+		if (checkdate($month, $day, $year) === false) {
+			return null;
+		}
+
+		return sprintf('%04d-%02d-%02d', $year, $month, $day);
+	}//end validDay()
 
 	/**
 	 * How many evaluators the tender waits for: its holders of a role whose
@@ -247,13 +335,12 @@ class EvaluationMatrix {
 	/**
 	 * The scoring formula the tender names, for the matrix's footnote.
 	 *
-	 * @param string $caseId The tender case uuid.
+	 * @param array<string, mixed> $case The tender case.
 	 *
 	 * @return array{key: string, title: string}|null The formula, or null when the tender names none.
 	 */
-	private function formula(string $caseId): ?array {
-		$case = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
-		$key  = trim((string)$this->value->caseValue(case: $case, field: ScoringSheet::FORMULA_FIELD));
+	private function formula(array $case): ?array {
+		$key = trim((string)$this->value->caseValue(case: $case, field: ScoringSheet::FORMULA_FIELD));
 		if ($key === '') {
 			return null;
 		}
