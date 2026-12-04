@@ -10,3 +10,13 @@
 ## Decisions to confirm
 - The board's Parafen route, Documenten list, Termijn anchor, Gekoppeld, Taken and Verloop side
   cards are not in this change; they follow per card.
+
+## Paraaf buttons (task 4)
+The board's three header buttons are the case type's own transition buttons (case-type-transition-actions).
+`label` is a plain string and the beleidsnota package is also used in English (La Frankendesk's
+hot-desking policy), so `transitionActions` becomes translatable in the caseType schema: OpenRegister's
+TranslationHandler resolves a language-keyed value of any type, so `{ "nl": [...], "en": [...] }` hands
+each reader one list, and a plain list (the KvK packages) is not language-keyed and stays as it is.
+Paraaf zetten and Paraaf met opmerking move the note to Vastgesteld (the decision); the per-signatory
+parafen route has no status of its own in this package. request-information stays in headerActions so
+La Frankendesk keeps its button.

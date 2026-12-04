@@ -38,9 +38,66 @@
       "publicationRequired": false,
       "isDraft": false,
       "stepProgress": true,
+      "transitionActions": {
+        "nl": [
+          {
+            "id": "return-to-writer",
+            "label": "Terug naar opsteller",
+            "to": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
+            "reason": {
+              "label": "Wat moet de opsteller aanpassen?",
+              "required": true
+            }
+          },
+          {
+            "id": "sign-with-remark",
+            "label": "Paraaf met opmerking",
+            "to": "d53330e3-d5a8-5247-82fd-a04edb9b82cc",
+            "reason": {
+              "label": "Je opmerking bij de paraaf",
+              "required": true
+            }
+          },
+          {
+            "id": "sign",
+            "label": "Paraaf zetten",
+            "to": "d53330e3-d5a8-5247-82fd-a04edb9b82cc",
+            "icon": "Check"
+          }
+        ],
+        "en": [
+          {
+            "id": "return-to-writer",
+            "label": "Back to the writer",
+            "to": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
+            "reason": {
+              "label": "What should the writer change?",
+              "required": true
+            }
+          },
+          {
+            "id": "sign-with-remark",
+            "label": "Initial with a remark",
+            "to": "d53330e3-d5a8-5247-82fd-a04edb9b82cc",
+            "reason": {
+              "label": "Your remark with the initials",
+              "required": true
+            }
+          },
+          {
+            "id": "sign",
+            "label": "Initial",
+            "to": "d53330e3-d5a8-5247-82fd-a04edb9b82cc",
+            "icon": "Check"
+          }
+        ]
+      },
       "headerActions": [
-        "request-information"
+        "request-information",
+        "return-to-writer",
+        "sign-with-remark"
       ],
+      "primaryAction": "sign",
       "tabs": [
         "overview",
         "case-files",
