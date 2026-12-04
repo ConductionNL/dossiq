@@ -9997,7 +9997,7 @@
 				"start": "{{datetime:0 15:30}}",
 				"end": "{{datetime:0 16:00}}",
 				"location": "online",
-				"description": "De nieuwe verdeling van de aandelen naast de inschrijving van de bv leggen.",
+				"description": "geldt vanaf 1 december · online sessie van {{cast:iris.displayName}}",
 				"attendees": [
 					{
 						"name": "{{cast:iris.displayName}}",
