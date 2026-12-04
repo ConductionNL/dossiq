@@ -2927,6 +2927,7 @@
 				"visibility": "public",
 				"message": "Verzoek ontvangen. Ontvangstbevestiging verstuurd naar uw Berichtenbox. De beslistermijn van vier weken begint de dag na ontvangst.",
 				"fields": {
+					"portalTranslations": {"en": {"message": "Request received. Acknowledgement sent to your Berichtenbox. The four-week decision period starts the day after receipt."}},
 					"channel": "berichtenbox",
 					"sentAt": "{{datetime:-28 16:13}}"
 				}
@@ -2941,6 +2942,7 @@
 				"visibility": "public",
 				"message": "Zaak toegewezen aan Femke de Wit, Team Woo. Uw verzoek is in behandeling.",
 				"fields": {
+					"portalTranslations": {"en": {"message": "Case assigned to Femke de Wit, Team Woo. Your request is being handled."}},
 					"act": "picked-up",
 					"to": "{{cast:femke.displayName}}"
 				}
@@ -2955,6 +2957,7 @@
 				"visibility": "public",
 				"message": "Documenten verzameld bij de directie Beleid: 14 documenten gevonden.",
 				"fields": {
+					"portalTranslations": {"en": {"message": "Documents gathered at directie Beleid: 14 documents found."}},
 					"act": "added",
 					"count": 14
 				}
@@ -2969,6 +2972,7 @@
 				"visibility": "public",
 				"message": "Het ministerie verlengt de beslistermijn met twee weken: er zijn meer documenten dan verwacht. Bericht in uw Berichtenbox.",
 				"fields": {
+					"portalTranslations": {"en": {"message": "The ministry extends the decision period by two weeks: there are more documents than expected. Message in your Berichtenbox."}},
 					"event": "verleng",
 					"term": "statutory",
 					"occurredAt": "{{datetime:0 10:05}}",

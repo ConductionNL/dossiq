@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\Dossiq\Portal\PortalCaseDocuments;
+use OCA\Dossiq\Repair\DeclareTimelineKinds;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -72,7 +72,7 @@ class VoorbeeldzakenCaseHistoryTest extends TestCase {
 		$this->assertCount(expectedCount: 4, haystack: $entries);
 
 		$declared = [];
-		foreach (TimelineKindsInterface::DECLARATIONS as $declaration) {
+		foreach (DeclareTimelineKinds::declarations() as $declaration) {
 			$declared[$declaration['slug']] = $declaration;
 		}
 
