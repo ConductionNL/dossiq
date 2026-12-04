@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.217.0",
+	"version": "2.220.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -3891,7 +3891,8 @@
 				"properties": {
 					"children": { "items": { "$ref": "#/$defs/headerAction" } },
 					"tabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button shows (2.155.0)." },
-					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." }
+					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." },
+					"labelFrom": { "type": "string", "minLength": 1, "description": "On a detail page: a path in the record's context (`@context.caseType.sessions.0.actionLabel`, `@object.kind`) whose value, a string or a language map read in the user's language, the action shows as its label; `label` stays the fallback when the path answers nothing (header-action-label-from)." }
 				},
 				"unevaluatedProperties": false
 			}
@@ -4970,7 +4971,7 @@
 								"stagesFrom": {
 									"type": "string",
 									"minLength": 1,
-									"description": "A field path, read like a `visibleWhen` field, whose value holds the stages in the `stages` shape, e.g. `@context.caseType.nextStep`, so each case type keeps its own stage texts and checklist. The declared `stages` apply otherwise (2.129.0)."
+									"description": "A field path, read like a `visibleWhen` field, whose value holds the stages in the `stages` shape, e.g. `@context.caseType.nextStep`, so each case type keeps its own stage texts and checklist. The declared `stages` apply otherwise (2.129.0). An object with `stages` may also name `field`, the dot-path its stages are keyed on."
 								},
 								"variants": {
 									"type": "array",
@@ -4987,6 +4988,7 @@
 										}
 									}
 								},
+								"source": { "type": "object", "additionalProperties": false, "required": ["url"], "description": "next-step-checklist-tokens: for every stage that names none of its own, an endpoint whose answer (at `responsePath`) the card reads under `@source`, for counts the record does not hold (bids received, evaluators who scored). `url` and `params` take `@objectId` and `@object.<field>`. Read again for another record and after each save; while it reads, or after a failed read, tokens over `@source` stay empty.", "properties": { "url": { "type": "string", "minLength": 1 }, "method": { "type": "string", "enum": ["GET", "POST"], "default": "GET" }, "params": { "type": "object", "additionalProperties": true }, "responsePath": { "type": "string" } } },
 								"title": {
 									"anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }],
 									"description": "i18n key / heading used by a stage that names none. May name record fields as `{path}` tokens; a list is candidates, the first whose fields all have a value is used."
@@ -5002,6 +5004,7 @@
 											"title": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / heading of the card for this stage. May name record fields as `{path}` tokens (`What now? Step 2: {statusPublicLabel|lower}`); a list is candidates, the first whose fields all have a value is used." },
 											"after": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / one line under the button saying what follows. Takes `{path}` tokens and candidates as `title` does." },
 											"afterTitle": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / a bold sentence above `after`, for a stage whose side states something instead of offering a button (contact-moment-parts). Takes tokens and candidates as `after` does." },
+											"source": { "type": "object", "additionalProperties": false, "required": ["url"], "description": "next-step-checklist-tokens: an endpoint whose answer (at `responsePath`) the card reads under `@source`, for counts the record does not hold (bids received, evaluators who scored). `url` and `params` take `@objectId` and `@object.<field>`. Read again for another record and after each save; while it reads, or after a failed read, tokens over `@source` stay empty.", "properties": { "url": { "type": "string", "minLength": 1 }, "method": { "type": "string", "enum": ["GET", "POST"], "default": "GET" }, "params": { "type": "object", "additionalProperties": true }, "responsePath": { "type": "string" } } },
 											"checklist": {
 												"type": "array",
 												"description": "What this stage still needs. An empty list shows no card.",
@@ -5010,8 +5013,8 @@
 													"additionalProperties": false,
 													"required": ["label"],
 													"properties": {
-														"label": { "type": "string", "minLength": 1, "description": "i18n key / text of the item." },
-														"hint": { "type": "string", "description": "i18n key / short note after the label, for example '2 of 5 done'." },
+														"label": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / text of the item. Takes `{path}` tokens and candidates as `title` does, also over `@source.<path>` when the stage reads a `source` (`[\"{@source.submissions} bids received\", \"The bids are in\"]`); an item none of whose candidates fills is left out (next-step-checklist-tokens, 2.220.0)." },
+														"hint": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / short note after the label, for example '2 of 5 done'. Takes tokens and candidates as `label` does." },
 														"doneField": { "type": "string", "minLength": 1, "description": "Dot-path on the record. The item is done when it holds a value; a list counts when it is not empty." },
 														"doneWhen": { "type": "object", "description": "A local visibleWhen condition ({ field, op, value } or { all | any }). The item is done when it is true. Wins over `doneField`." },
 														"done": { "type": "boolean", "description": "A fixed state, for an item the record cannot answer." }
@@ -5105,7 +5108,7 @@
 						"tabsFrom": {
 							"type": "string",
 							"minLength": 1,
-							"description": "type='detail': a field path, read like a `visibleWhen` field, whose value picks the tabs of the page's tabs widgets and their order for this record, e.g. `@context.caseType.tabs` (DqAanbesteding). A non-empty list of tab ids keeps those tabs in that order; otherwise the declared tabs stay, and edit mode shows them all (2.128.0)."
+							"description": "type='detail': a field path, read like a `visibleWhen` field, whose value picks the tabs of the page's tabs widgets and their order for this record, e.g. `@context.caseType.tabs` (DqAanbesteding). A non-empty list of tab ids keeps those tabs in that order; otherwise the declared tabs stay, and edit mode shows them all (2.128.0). A tab declared `pinned: true` stays when the pick leaves it out, right after the picked tab declared before it."
 						},
 						"quickActionsFrom": {
 							"oneOf": [
