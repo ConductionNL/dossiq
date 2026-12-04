@@ -164,6 +164,8 @@
         "{order} · {label}",
         "{consentText}",
         "{consentText} {sharedText}",
-        "in contract"
+        "in contract",
+        "{profile}: {objects}, {frequency}",
+        "%n object"
     ]
 }
