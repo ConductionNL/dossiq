@@ -41,6 +41,11 @@ use DateTimeImmutable;
 class SupervisionPlannedMap {
 
 	/**
+	 * How many route clusters the board proposes.
+	 */
+	private const CLUSTERS = 3;
+
+	/**
 	 * The map answer for one month.
 	 *
 	 * @param list<array<string, mixed>>               $inspections The plan's field inspections.
@@ -70,7 +75,7 @@ class SupervisionPlannedMap {
 				<=> [(string)($b['scheduledAt'] ?? ''), (string)($b['location'] ?? '')]
 		);
 
-		$features = [];
+		$placed   = [];
 		$unplaced = [];
 		foreach ($planned as $inspection) {
 			$caseId = self::caseIdOf(reference: (string)($inspection['caseRef'] ?? ''));
@@ -86,21 +91,20 @@ class SupervisionPlannedMap {
 				continue;
 			}
 
-			$number = (count($features) + 1);
-			$where  = trim((string)($inspection['location'] ?? ''));
+			$where = trim((string)($inspection['location'] ?? ''));
 			if ($where === '') {
 				$where = (string)($point['address'] ?? '');
 			}
 
-			$row['markerNumber'] = $number;
-			$row['label']        = trim($number.'. '.$where);
-			$row['address']      = (string)($point['address'] ?? '');
-			$features[]          = [
-				'type'       => 'Feature',
-				'geometry'   => ['type' => 'Point', 'coordinates' => [(float)$point['lng'], (float)$point['lat']]],
-				'properties' => $row,
-			];
+			$row['where']     = $where;
+			$row['address']   = (string)($point['address'] ?? '');
+			$row['inspector'] = trim((string)($inspection['inspectorRef'] ?? ''));
+			$row['lat']       = (float)$point['lat'];
+			$row['lng']       = (float)$point['lng'];
+			$placed[]         = $row;
 		}//end foreach
+
+		[$features, $clusters] = $this->numberByCluster(groups: $this->clustersOf(rows: $placed));
 
 		return [
 			'type'     => 'FeatureCollection',
@@ -108,9 +112,170 @@ class SupervisionPlannedMap {
 			'total'    => count($planned),
 			'placed'   => count($features),
 			'features' => $features,
+			'clusters' => $clusters,
 			'unplaced' => $unplaced,
 		];
 	}//end place()
+
+	/**
+	 * The placed inspections grouped into at most three clusters of nearby addresses, for a route per cluster.
+	 *
+	 * K-means over the address points, seeded with the earliest inspection and then
+	 * each time the point farthest from the seeds so far, so the same month always
+	 * gives the same clusters. A cluster comes in the order of its earliest date.
+	 *
+	 * @param list<array<string, mixed>> $rows The placed rows, in date order.
+	 *
+	 * @return list<list<array<string, mixed>>> The clusters, each in date order.
+	 */
+	private function clustersOf(array $rows): array {
+		$k = min(self::CLUSTERS, count($rows));
+		if ($k === 0) {
+			return [];
+		}
+
+		$centres = [[$rows[0]['lat'], $rows[0]['lng']]];
+		while (count($centres) < $k) {
+			$far  = 0;
+			$best = -1.0;
+			foreach ($rows as $index => $row) {
+				$near = min(array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres));
+				if ($near > $best) {
+					$best = $near;
+					$far  = $index;
+				}
+			}
+
+			$centres[] = [$rows[$far]['lat'], $rows[$far]['lng']];
+		}
+
+		$assigned = [];
+		for ($round = 0; $round < 20; $round++) {
+			$next = [];
+			foreach ($rows as $index => $row) {
+				$distances      = array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres);
+				$next[$index]   = (int)array_search(min($distances), $distances, true);
+			}
+
+			if ($next === $assigned) {
+				break;
+			}
+
+			$assigned = $next;
+			foreach (array_keys($centres) as $c) {
+				$members = array_values(array_filter($rows, static fn (array $row, int $index): bool => $assigned[$index] === $c, ARRAY_FILTER_USE_BOTH));
+				if ($members !== []) {
+					$centres[$c] = [array_sum(array_column($members, 'lat')) / count($members), array_sum(array_column($members, 'lng')) / count($members)];
+				}
+			}
+		}//end for
+
+		$groups = [];
+		foreach ($rows as $index => $row) {
+			$groups[$assigned[$index]][] = $row;
+		}
+
+		usort($groups, static fn (array $a, array $b): int => $a[0]['scheduledAt'] <=> $b[0]['scheduledAt']);
+
+		return $groups;
+	}//end clustersOf()
+
+	/**
+	 * Number the placed inspections cluster by cluster, and describe each cluster.
+	 *
+	 * @param list<list<array<string, mixed>>> $groups The clusters.
+	 *
+	 * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} The features and the clusters:
+	 *         `number`, `count`, `first`, `last`, `streets`, `categories`, `days`, `inspectors` and `km`
+	 *         (the route through its addresses in number order).
+	 */
+	private function numberByCluster(array $groups): array {
+		$features = [];
+		$clusters = [];
+		foreach ($groups as $index => $group) {
+			$first = (count($features) + 1);
+			$km    = 0.0;
+			foreach ($group as $at => $row) {
+				$number = (count($features) + 1);
+				if ($at > 0) {
+					$km += $this->kilometres(lat1: $group[($at - 1)]['lat'], lng1: $group[($at - 1)]['lng'], lat2: $row['lat'], lng2: $row['lng']);
+				}
+
+				$properties = [
+					'caseId'       => $row['caseId'],
+					'category'     => $row['category'],
+					'scheduledAt'  => $row['scheduledAt'],
+					'markerNumber' => $number,
+					'label'        => trim($number.'. '.$row['where']),
+					'address'      => $row['address'],
+					'cluster'      => ($index + 1),
+				];
+				$features[] = [
+					'type'       => 'Feature',
+					'geometry'   => ['type' => 'Point', 'coordinates' => [$row['lng'], $row['lat']]],
+					'properties' => $properties,
+				];
+			}
+
+			$clusters[] = [
+				'number'     => ($index + 1),
+				'count'      => count($group),
+				'first'      => $first,
+				'last'       => count($features),
+				'streets'    => self::distinct(values: array_map(static fn (array $row): string => self::streetOf(where: $row['where']), $group)),
+				'categories' => self::distinct(values: array_column($group, 'category')),
+				'days'       => count(self::distinct(values: array_map(static fn (array $row): string => substr($row['scheduledAt'], 0, 10), $group))),
+				'inspectors' => count(self::distinct(values: array_column($group, 'inspector'))),
+				'km'         => round($km, 1),
+			];
+		}//end foreach
+
+		return [$features, $clusters];
+	}//end numberByCluster()
+
+	/**
+	 * The street of an address in words: "Molenweg 4" is Molenweg.
+	 *
+	 * @param string $where The address.
+	 *
+	 * @return string The street, or the whole text when it names no number.
+	 */
+	private static function streetOf(string $where): string {
+		if (preg_match('/^(.*?\D)\s*\d.*$/u', trim($where), $match) === 1) {
+			return trim($match[1], " \t,");
+		}
+
+		return trim($where);
+	}//end streetOf()
+
+	/**
+	 * The non-empty values, once each, in their first order.
+	 *
+	 * @param list<string> $values The values.
+	 *
+	 * @return list<string> The distinct values.
+	 */
+	private static function distinct(array $values): array {
+		return array_values(array_unique(array_filter($values, static fn (string $value): bool => $value !== '')));
+	}//end distinct()
+
+	/**
+	 * The distance between two points over the earth's surface, in kilometres.
+	 *
+	 * @param float $lat1 First latitude.
+	 * @param float $lng1 First longitude.
+	 * @param float $lat2 Second latitude.
+	 * @param float $lng2 Second longitude.
+	 *
+	 * @return float The distance.
+	 */
+	private function kilometres(float $lat1, float $lng1, float $lat2, float $lng2): float {
+		$dLat = deg2rad($lat2 - $lat1);
+		$dLng = deg2rad($lng2 - $lng1);
+		$a    = (sin($dLat / 2) ** 2) + (cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLng / 2) ** 2));
+
+		return 6371.0 * 2 * atan2(sqrt($a), sqrt(1 - $a));
+	}//end kilometres()
 
 	/**
 	 * The address point of a case from its case-location records.

@@ -87,4 +87,50 @@ class SupervisionPlannedMapTest extends TestCase {
 			actual: $map->pointOf(records: [['latitude' => 52.0, 'longitude' => 5.0, 'formattedAddress' => 'Drawn by hand']])
 		);
 	}//end testTheAddressPointPrefersTheBagLocation()
+
+	/**
+	 * Placed inspections fall into at most three clusters of nearby addresses, numbered cluster by cluster.
+	 *
+	 * @return void
+	 */
+	public function testThePlacedInspectionsAreClusteredForARoute(): void {
+		$at          = [
+			'n1' => [52.160, 5.380], 'n2' => [52.161, 5.381], 'n3' => [52.162, 5.382],
+			's1' => [52.100, 5.380], 's2' => [52.101, 5.381],
+			'e1' => [52.130, 5.480],
+		];
+		$dates       = ['n1' => '2026-11-02', 's1' => '2026-11-03', 'e1' => '2026-11-04', 'n2' => '2026-11-05', 's2' => '2026-11-06', 'n3' => '2026-11-05'];
+		$streets     = ['n1' => 'Noordstraat', 'n2' => 'Noordweg', 'n3' => 'Noordplein', 's1' => 'Zuidstraat', 's2' => 'Zuidweg', 'e1' => 'Oostlaan'];
+		$inspections = [];
+		$locations   = [];
+		foreach ($at as $case => [$lat, $lng]) {
+			$inspections[]    = [
+				'caseRef'      => $case,
+				'planCategory' => 'cat-1',
+				'scheduledAt'  => $dates[$case],
+				'location'     => $streets[$case].' 1',
+				'inspectorRef' => 'insp-'.$case[0],
+			];
+			$locations[$case] = ['lat' => $lat, 'lng' => $lng, 'address' => ''];
+		}
+
+		$map = (new SupervisionPlannedMap())->place(
+			inspections: $inspections,
+			categories: [['id' => 'cat-1', 'name' => 'Horeca']],
+			locations: $locations,
+			month: new DateTimeImmutable('2026-11-01')
+		);
+
+		$this->assertCount(expectedCount: 3, haystack: $map['clusters']);
+		$this->assertSame(
+			expected: ['1. Noordstraat 1', '2. Noordplein 1', '3. Noordweg 1', '4. Zuidstraat 1', '5. Zuidweg 1', '6. Oostlaan 1'],
+			actual: array_map(static fn (array $f): string => $f['properties']['label'], $map['features'])
+		);
+		$north = $map['clusters'][0];
+		$this->assertSame(expected: [1, 3, 3, 2, 1], actual: [$north['number'], $north['count'], $north['last'], $north['days'], $north['inspectors']]);
+		$this->assertSame(expected: ['Noordstraat', 'Noordplein', 'Noordweg'], actual: $north['streets']);
+		$this->assertSame(expected: ['Horeca'], actual: $north['categories']);
+		$this->assertEqualsWithDelta(expected: 0.4, actual: $north['km'], delta: 0.05);
+		$this->assertSame(expected: [4, 5], actual: [$map['clusters'][1]['first'], $map['clusters'][1]['last']]);
+	}//end testThePlacedInspectionsAreClusteredForARoute()
 }//end class

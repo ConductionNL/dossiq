@@ -359,7 +359,7 @@
 						"id": "supervision-plan-map",
 						"type": "map",
 						"title": "Inspections on the map",
-						"_note": "Board DqSupervisionPlan 'Inspecties op de kaart': the coming month's planned inspections, numbered in date order, each at its case's address point from the BAG (the case-location the case carries; a planned inspection has no coordinates of its own until it is visited). GET /api/supervision-plans/planned-map. The month does not follow the year field: it is always the coming one, as the board draws it.",
+						"_note": "Board DqSupervisionPlan 'Inspecties op de kaart': the coming month's planned inspections, numbered cluster by cluster (the route clusters listed under it), in date order within a cluster, each at its case's address point from the BAG (the case-location the case carries; a planned inspection has no coordinates of its own until it is visited). GET /api/supervision-plans/planned-map. The month does not follow the year field: it is always the coming one, as the board draws it.",
 						"content": {
 							"headerSubtitle": {
 								"one": "{total} planned inspection next month, at its address from the BAG",
@@ -399,6 +399,23 @@
 							],
 							"rowRoute": "CaseDetail",
 							"rowIdField": "caseId",
+							"emptyText": ""
+						}
+					},
+					{
+						"id": "supervision-plan-clusters",
+						"type": "record-list",
+						"title": "Route clusters",
+						"_note": "Board DqSupervisionPlan, under the map: the placed inspections in at most three clusters of nearby addresses (k-means over the address points, seeded with the earliest inspection), numbered cluster by cluster so each cluster is one range of pins, each worded server-side (SupervisionClusterWords): its streets, the range, the categories, the days and inspectors already planned and the route length through its addresses in number order.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/planned-map",
+								"responsePath": "clusters"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{summary}",
+							"trailing": "{countText}",
 							"emptyText": ""
 						}
 					}
@@ -523,6 +540,16 @@
 						"gridWidth": 12,
 						"gridHeight": 6,
 						"sizeToContent": true
+					},
+					{
+						"id": 15,
+						"widgetId": "supervision-plan-clusters",
+						"gridX": 0,
+						"gridY": 22,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
 					}
 				]
 			}
