@@ -1,5 +1,5 @@
 {
-	"$comment": "The policy file of the La Frankendesk movie 'working from the mailbox' (English, FRANKENDESK-MOVIE.md): the hot-desking policy of the Joint Office as a policy note case (2026-0421, case type beleidsnota, which carries English names; install it with `occ dossiq:package:install beleidsnota` before the set), handled by Inês Carvalho, in internal alignment, with Lukas Novák (head of the Digital policy unit; an account of the launchpad frankendesk-boards seed, so it is written as its uid) as decision maker. The set gives this case type a document type 'Policy brief' (nl 'Beleidsnotitie') whose starting document is example-sets/frankendesk/Policy brief.docx, so Inês makes the brief from the case (Documents > New document > Policy brief) and it opens in the office editor. The Deck board 'Hot-desking policy' has the lists Incoming, In progress, For decision and Done (written in that order: a list is written where its first card is), shared with all staff, every card linked to the case. In the movie Inês opens Anneli Koskinen's mail 'Draft hot-desking policy: comments by Friday', links it to this case in the mail panel and adds a note, a task and a card (which lands in Incoming with the mail linked). decidiq's part of this set holds the approval route and the draft decision.",
+	"$comment": "The policy file of the La Frankendesk movie 'working from the mailbox' (English, FRANKENDESK-MOVIE.md): the hot-desking policy of the Joint Office as a policy note case (2026-0421, case type beleidsnota, which carries English names; install it with `occ dossiq:package:install beleidsnota` before the set), handled by Inês Carvalho, in internal alignment, with Lukas Novák (head of the Digital policy unit, in OpenRegister's frankendesk cast) as decision maker. The set gives this case type a document type 'Policy brief' (nl 'Beleidsnotitie') whose starting document is example-sets/frankendesk/Policy brief.docx, so Inês makes the brief from the case (Documents > New document > Policy brief) and it opens in the office editor. The Deck board 'Hot-desking policy' has the lists Incoming, In progress, For decision and Done (written in that order: a list is written where its first card is), shared with all staff, every card linked to the case. In the movie Inês opens Anneli Koskinen's mail 'Draft hot-desking policy: comments by Friday', links it to this case in the mail panel and adds a note, a task and a card (which lands in Incoming with the mail linked). decidiq's part of this set holds the approval route and the draft decision.",
 	"objects": [
 		{
 			"key": "fd-hot-desking-policy",
@@ -162,10 +162,10 @@
 				}
 			},
 			"data": {
-				"name": "Lukas Novák",
+				"name": "{{cast:lukas.displayName}}",
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:fd-hot-desking-policy.id}}",
-				"participant": "lukas",
+				"participant": "{{cast:lukas.uid}}",
 				"description": "Head of the Digital policy unit; signs the policy off."
 			}
 		},
@@ -287,7 +287,7 @@
 				],
 				"color": "1f4e8c",
 				"assignees": [
-					"lukas"
+					"{{cast:lukas.uid}}"
 				],
 				"due": "{{date:2}}",
 				"labels": [
