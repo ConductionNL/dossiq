@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Catalogue;
 use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 
 /**
@@ -129,7 +130,7 @@ final class LinkableObjectTypesTest extends TestCase {
 			 */
 			public function find(mixed ...$args): object {
 				if ($this->own === null) {
-					throw new RuntimeException('no such register');
+					throw new DoesNotExistException('no such register');
 				}
 				$own = $this->own;
 				return new class($own) {

@@ -132,6 +132,7 @@ class OutcomePublisherTest extends TestCase {
 				'status' => 'published',
 				'publicationKind' => 'woo-besluit',
 				'wooCategory' => 'infocat014',
+				'soortHandeling' => 'vaststelling',
 				'caseReference' => 'case-1',
 				'sourceIdentifiers' => [['system' => 'dossiq', 'identifier' => 'case-1', 'public' => false]],
 				'period' => ['from' => '2025-01-01', 'to' => '2025-12-31'],

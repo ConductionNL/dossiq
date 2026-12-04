@@ -418,7 +418,7 @@
       "isFinal": false,
       "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
       "role": "intake",
-      "colour": "blue"
+      "colour": "orange"
     },
     {
       "id": "5715f8d4-37ad-516c-a747-c238cf21dbf4",
@@ -428,7 +428,7 @@
       "isFinal": false,
       "caseType": "14db1386-9585-5645-9f45-74483ea5322d",
       "role": "in-progress",
-      "colour": "orange"
+      "colour": "purple"
     },
     {
       "id": "a4f73754-e589-58a6-bba8-d45aaf27ea10",
