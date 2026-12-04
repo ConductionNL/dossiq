@@ -60,7 +60,7 @@ to a compliance control it cannot demonstrate at runtime.
 #### Scenario: A tenant whose records arrive without onboarding still has its anchor
 
 - **GIVEN** a tenant whose mandates, billing events or other tenant records are written by an example set or an import, not by onboarding
-- **WHEN** the first such record (one that names the tenant in `tenantRef`) is created
+- **WHEN** the first such record (one that names the tenant in `tenantRef`) is saved
 - **THEN** the system MUST make sure the tenant's audit anchor exists
 - **AND** the tenant's later audit entries MUST be persisted on it
 

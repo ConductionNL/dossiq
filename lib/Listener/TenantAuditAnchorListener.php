@@ -10,7 +10,7 @@
  * none: the Zuiddrecht set's Gemeente Waterland logged every tenant audit entry
  * and persisted none of them.
  *
- * A created record that names a tenant (`tenantRef`) now makes sure the anchor
+ * A saved record that names a tenant (`tenantRef`) now makes sure the anchor
  * exists. TenantService::ensureAuditAnchor() is idempotent, and each tenant is
  * looked up at most once per process.
  *
@@ -38,6 +38,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\Kernel\Contracts\TenantServiceInterface;
 use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -79,7 +80,7 @@ class TenantAuditAnchorListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Ensure the anchor of the tenant the created record names.
+	 * Ensure the anchor of the tenant the saved record names.
 	 *
 	 * @param Event $event The event.
 	 *
@@ -88,12 +89,20 @@ class TenantAuditAnchorListener implements IEventListener {
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent) === false) {
+		$object = null;
+		if (($event instanceof ObjectCreatedEvent) === true) {
+			$object = $event->getObject();
+		} else if (($event instanceof ObjectUpdatedEvent) === true) {
+			// An example set's install reaches dossiq as updates of its records.
+			$object = $event->getNewObject();
+		}
+
+		if ($object === null) {
 			return;
 		}
 
 		try {
-			$data = (array)$event->getObject()->getObject();
+			$data = (array)$object->getObject();
 			$tenant = (new ReferenceId())->idOf(value: ($data[self::TENANT_FIELD] ?? ''));
 			if ($tenant === '' || isset($this->seen[$tenant]) === true) {
 				return;

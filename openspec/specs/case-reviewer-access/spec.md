@@ -279,9 +279,8 @@ REQ-CRA-004.
 dossiq's own writers reconcile a case right after they create one of its private records. A
 private record created any other way (an example set, an import, a direct write through
 OpenRegister) SHALL also reach the people on its case: when an object of a schema whose
-authorization scope is `private` is created naming a case in `case` or `caseRef`, or an update
-fills that field in or changes it (an example set fills its references after the create), the system
-SHALL queue one reconcile of that case (`CaseRecordGrantsJob`, at most one queued per case),
+authorization scope is `private` is created or updated naming a case in `case` or `caseRef`
+(an example set's install reaches dossiq as updates), the system SHALL queue one reconcile of that case (`CaseRecordGrantsJob`, at most one queued per case),
 which runs `CaseReviewerAccess::reconcile()` as the background service account, as the upgrade
 walk does (REQ-CRA-012).
 

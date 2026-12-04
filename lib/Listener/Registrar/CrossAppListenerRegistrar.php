@@ -374,5 +374,9 @@ class CrossAppListenerRegistrar {
 			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
 			'OCA\\Dossiq\\Listener\\TenantAuditAnchorListener'
 		);
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
+			'OCA\\Dossiq\\Listener\\TenantAuditAnchorListener'
+		);
 	}//end registerPortalListeners()
 }//end class

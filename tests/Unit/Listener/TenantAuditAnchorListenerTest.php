@@ -104,17 +104,17 @@ class TenantAuditAnchorListenerTest extends TestCase {
 	}//end testARecordWithoutATenantEnsuresNothing()
 
 	/**
-	 * Only a create counts: an update is the tenant's own lifecycle, already anchored.
+	 * An update counts too: an example set's install reaches dossiq as updates.
 	 *
 	 * @return void
 	 */
-	public function testAnUpdateEnsuresNothing(): void {
-		$this->tenants->expects($this->never())->method('ensureAuditAnchor');
+	public function testAnUpdateEnsuresTheAnchor(): void {
+		$this->tenants->expects($this->once())->method('ensureAuditAnchor')->with('org-waterland');
 		$entity = new ObjectEntity();
 		$entity->setObject(['tenantRef' => 'org-waterland']);
 
 		$this->listener->handle(event: new ObjectUpdatedEvent(newObject: $entity, oldObject: null));
-	}//end testAnUpdateEnsuresNothing()
+	}//end testAnUpdateEnsuresTheAnchor()
 
 	/**
 	 * A failing anchor write never fails the record's save.

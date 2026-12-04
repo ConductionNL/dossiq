@@ -172,12 +172,14 @@ class CaseRecordGrantsListenerTest extends TestCase {
 	}//end testAnUpdateThatFillsInTheCaseQueuesIt()
 
 	/**
-	 * An update that keeps the case queues nothing: the writer already reconciled it.
+	 * An update of a record that already named its case queues it too: an example
+	 * set's install reaches dossiq as such updates.
 	 *
 	 * @return void
 	 */
-	public function testAnUpdateThatKeepsTheCaseQueuesNothing(): void {
-		$this->jobList->expects($this->never())->method('add');
+	public function testAnUpdateThatKeepsTheCaseQueuesIt(): void {
+		$this->jobList->method('has')->willReturn(false);
+		$this->jobList->expects($this->once())->method('add')->with(CaseRecordGrantsJob::class, ['caseId' => 'case-3']);
 
 		$this->listener->handle(
 			event: new ObjectUpdatedEvent(
@@ -185,7 +187,7 @@ class CaseRecordGrantsListenerTest extends TestCase {
 				oldObject: $this->entity(schema: '210', data: ['caseRef' => 'case-3', 'classification' => 'niet_openbaar'])
 			)
 		);
-	}//end testAnUpdateThatKeepsTheCaseQueuesNothing()
+	}//end testAnUpdateThatKeepsTheCaseQueuesIt()
 
 	/**
 	 * A case already queued is not queued twice.

@@ -12,10 +12,9 @@
  * invisible to the handler and the Woo decision counted none of them.
  *
  * This listener closes that path for every writer. It is cheap on purpose: it
- * looks only at an object whose schema is private and that names a case it did
- * not name before (created, or its case filled in or changed by an update, which
- * is how an example set fills its references), and queues one reconcile job per
- * case, which is idempotent.
+ * looks only at a saved object whose schema is private and that names a case,
+ * and queues one reconcile job per case (none while one is queued), which is
+ * idempotent.
  *
  * @category Listener
  * @package  OCA\Dossiq\Listener
@@ -95,7 +94,7 @@ class CaseRecordGrantsListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Queue the case's reconcile when a private record came to name it.
+	 * Queue the case's reconcile when a private record of it was saved.
 	 *
 	 * @param Event $event The event.
 	 *
@@ -106,12 +105,12 @@ class CaseRecordGrantsListener implements IEventListener {
 	public function handle(Event $event): void {
 		try {
 			if (($event instanceof ObjectCreatedEvent) === true) {
-				$this->consider(new: $event->getObject(), old: null);
+				$this->consider(new: $event->getObject());
 				return;
 			}
 
 			if (($event instanceof ObjectUpdatedEvent) === true) {
-				$this->consider(new: $event->getNewObject(), old: $event->getOldObject());
+				$this->consider(new: $event->getNewObject());
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -122,24 +121,23 @@ class CaseRecordGrantsListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * Queue the reconcile when the record names a case it did not name before.
+	 * Queue the reconcile of the case the saved record names.
+	 *
+	 * Every save of a private record counts, not only a create or a changed
+	 * case: an example set's install reaches dossiq as updates of records that
+	 * already name their case. A case already queued is not queued again.
 	 *
 	 * @param ObjectEntity|null $new The record as saved.
-	 * @param ObjectEntity|null $old The record before the save, or null for a create.
 	 *
 	 * @return void
 	 */
-	private function consider(?ObjectEntity $new, ?ObjectEntity $old): void {
+	private function consider(?ObjectEntity $new): void {
 		if ($new === null) {
 			return;
 		}
 
 		$caseId = $this->caseOf(data: (array)$new->getObject());
 		if ($caseId === '') {
-			return;
-		}
-
-		if ($old !== null && $this->caseOf(data: (array)$old->getObject()) === $caseId) {
 			return;
 		}
 
