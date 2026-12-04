@@ -154,7 +154,7 @@ OC.L10N.register(
         "8 weeks": "8 weken",
         "<slug>/<uuid> of the older checklist this template was folded from, so the fold runs once per source": "<slug>/<uuid> van de oudere checklist waaruit dit sjabloon is overgenomen, zodat de overname één keer per bron loopt",
         "> 90 dagen": "> 90 dagen",
-        "_%1$s (%2$s complaint, from %3$s to %2$s)_::_%1$s (%2$s complaints, from %3$s to %2$s)_": ["%1$s (%2$s klacht, van %3$s naar %2$s)","%1$s (%2$s klachten, van %3$s naar %2$s)"],
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": ["%1$s (%n klacht, van %2$s naar %n)","%1$s (%n klachten, van %2$s naar %n)"],
         "_%n as substitute_::_%n as substitute_": ["%n als waarnemer","%n als waarnemer"],
         "_%n at %s_::_%n at %s_": ["%n bij %s","%n bij %s"],
         "_%n attachment goes with it: {names}_::_%n attachments go with it: {names}_": ["%n bijlage gaat mee: {names}","%n bijlagen gaan mee: {names}"],
