@@ -31,16 +31,15 @@ describe('propertyDefinition form layout fields', () => {
 		}
 	})
 
-	it('does not map them onto the case form until OpenRegister accepts the roles', () => {
-		// OpenRegister refuses an extends-form role it does not know, and one
-		// refusal rejects the whole case schema at import
-		// (ShippedDeclarationsOpenRegisterAcceptsTest). It accepts only
-		// hideOnCreate as a form role today, so sort, group and placeholder
-		// are mapped once it learns them.
+	it('maps them onto the case form as OpenRegister\'s layout roles', () => {
+		// OpenRegister accepts sort, group and placeholder as extends-form roles
+		// since openregister#11163; an older one refuses the whole case schema.
+		const fragment = read('lib/Settings/register.d/99-case-form-layout-roles.json')
+		const map = fragment.components.schemas.case.properties.caseType['x-openregister-extends-form'].map
 		expect(extendsForm.definitions.schema).toBe('propertyDefinition')
-		for (const role of ['sort', 'group', 'placeholder']) {
-			expect(extendsForm.map).not.toHaveProperty(role)
-		}
+		expect(map).toEqual({ sort: 'order', group: 'group', placeholder: 'placeholder' })
+		const vocabulary = read('tests/schemas/openregister-accepted-vocabulary.json')
+		expect(vocabulary.extendsForm.formRoles).toEqual(expect.arrayContaining(['sort', 'group', 'placeholder']))
 	})
 
 	it('lets an administrator set them on the attribute catalogue form', () => {

@@ -228,5 +228,12 @@ named change is archived.
     > ExtendingFormDeclarationInterface::FORM_ROLES carries them (openregister#11163; nextcloud-vue
     > already orders by `sort`; group and placeholder need its dynamicProperties
     > to read them). Test: tests/vitest/propertyDefinitionFormLayout.spec.js.
+    > Done 4 Dec 2026: OpenRegister's FORM_ROLES carries `sort`, `group` and
+    > `placeholder` since openregister#11163 (main, 25 Nov), so the case form's
+    > map names them: `sort: order`, `group: group`, `placeholder: placeholder`
+    > in `lib/Settings/register.d/99-case-form-layout-roles.json` (case 1.76.0).
+    > The vocabulary snapshot is re-read from a running OpenRegister main.
+    > Tests: tests/vitest/propertyDefinitionFormLayout.spec.js,
+    > ShippedDeclarationsOpenRegisterAcceptsTest.
   - [ ] 15.7 With openregister: the portal flag on a property, on the field and
     not on the form (decision D16 in buildiq `competitor-parity-2026-09` 2.2).
