@@ -44,7 +44,7 @@ interface SessionServiceInterface {
 	 *
 	 * @throws \RuntimeException When the case or its case type cannot be read.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
 	 */
 	public function sessionsFor(string $caseId): array;
 
@@ -63,7 +63,7 @@ interface SessionServiceInterface {
 	 * @throws \InvalidArgumentException When the session is not declared or the plan breaks its rules.
 	 * @throws \RuntimeException When the register cannot be reached or refuses the write.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function schedule(
 		string $caseId,
@@ -102,7 +102,7 @@ interface SessionServiceInterface {
 	 * @throws \InvalidArgumentException When the session cannot be waived or the reason is empty.
 	 * @throws \RuntimeException When the register cannot be reached or refuses the write.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
 	public function waive(
 		string $caseId,
@@ -123,7 +123,7 @@ interface SessionServiceInterface {
 	 * @throws \InvalidArgumentException When there are no entries or a late one has no reason.
 	 * @throws \RuntimeException When the session cannot be read or written.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function recordAttendance(string $sessionId, array $entries): array;
 }//end interface

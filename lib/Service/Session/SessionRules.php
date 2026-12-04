@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use InvalidArgumentException;
 /**
  * The rules one session definition sets.
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
  */
 final class SessionRules {
 
@@ -61,7 +61,7 @@ final class SessionRules {
 	 *
 	 * @return DateTimeImmutable The inspection deadline.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function inspectionDeadline(DateTimeImmutable $scheduled): DateTimeImmutable {
 		return $scheduled->sub(new DateInterval('P' . $this->definition->inspectionFloorDays . 'D'));
@@ -77,7 +77,7 @@ final class SessionRules {
 	 *
 	 * @throws InvalidArgumentException When the floor is breached.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function assertInspectionFloor(DateTimeImmutable $scheduled, DateTimeImmutable $now): void {
 		$days = $this->definition->inspectionFloorDays;
@@ -97,7 +97,7 @@ final class SessionRules {
 	 *
 	 * @throws InvalidArgumentException When the list does not fit.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function assertInvitees(array $invitees): void {
 		if (count($invitees) < $this->definition->minInvitees) {
@@ -128,7 +128,7 @@ final class SessionRules {
 	 *
 	 * @return DateTimeImmutable The freeze moment.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function attendanceFreezesAt(DateTimeImmutable $scheduled): DateTimeImmutable {
 		return $scheduled->add(new DateInterval('PT' . $this->definition->attendanceGraceHours . 'H'));
@@ -144,7 +144,7 @@ final class SessionRules {
 	 *
 	 * @throws InvalidArgumentException When a late entry has no correction reason.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function assertAttendance(array $entries, bool $closed): void {
 		if ($closed === false) {
@@ -175,7 +175,7 @@ final class SessionRules {
 	 *
 	 * @throws InvalidArgumentException When minutes or consent are missing.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function assertMinutes(string $summary, string $document, string $audio, string $consent): void {
 		if ($this->definition->minutesRequired === true && $summary === '' && $document === '') {
@@ -197,7 +197,7 @@ final class SessionRules {
 	 *
 	 * @throws InvalidArgumentException When a stored denial would change.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function assertDenialKept(string $stored, string $asked): void {
 		if ($stored === 'denied' && $asked !== 'denied') {
@@ -213,7 +213,7 @@ final class SessionRules {
 	 *
 	 * @return array<int, array<string, mixed>> The stamped invitees.
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function stampInvitees(array $invitees, DateTimeImmutable $when): array {
 		$stamped = [];
