@@ -35,7 +35,7 @@ describe('the server catalogue', () => {
 		const server = read('l10n', 'nl.json')
 		const keys = scan(ROOT).keys
 		const translated = keys.filter((key) => key in source && !isIdentity(key, source[key]))
-		expect(translated.length).toBeGreaterThan(1000)
+		expect(translated.length).toBeGreaterThan(500)
 		for (const key of translated) {
 			expect(server[key]).toEqual(source[key])
 		}

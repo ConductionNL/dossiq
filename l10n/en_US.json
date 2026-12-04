@@ -2,15 +2,12 @@
     "translations": {
         "Betaald": "Paid",
         "In behandeling": "In progress",
-        "Naam": "Name",
         "Vastgesteld": "Adopted",
         "Advies": "Advice",
         "BAC-advies": "Committee advice",
-        "Beroep": "Appeal",
         "Beslissing op bezwaar": "Decision on objection",
         "Besluitvorming": "Decision-making",
         "Bezwaar": "Objection",
-        "Commissie": "Committee",
         "Subsidie": "Grant"
     },
     "plurals": ""
