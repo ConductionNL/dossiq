@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\Access\CaseRecordLookup;
+use OCA\Dossiq\Service\CaseDocuments\CaseFolderNames;
 use OCA\Dossiq\Service\CaseDocuments\StartingDocuments;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -65,9 +66,28 @@ class StartingDocumentsTest extends TestCase {
 	 */
 	private array $onCase = [];
 
+	/**
+	 * The file names in the case's folder, null when the folder cannot be listed.
+	 *
+	 * @var list<string>|null
+	 */
+	private ?array $inFolder = [];
+
+	/**
+	 * How often the whole dossier was read.
+	 *
+	 * @var integer
+	 */
+	private int $dossierReads = 0;
+
 	protected function setUp(): void {
 		$this->documents = $this->createMock(CaseDocumentsService::class);
-		$this->documents->method('getDossierForCase')->willReturnCallback(fn (): array => ['informatieobjecten' => $this->onCase]);
+		$this->documents->method('getDossierForCase')->willReturnCallback(
+			function (): array {
+				$this->dossierReads++;
+				return ['informatieobjecten' => $this->onCase];
+			}
+		);
 		$this->documents->method('uploadDocument')->willReturnCallback(
 			function (string $caseId, string $fileName, string $content, array $metadata): array {
 				$this->uploads[] = ['caseId' => $caseId, 'fileName' => $fileName, 'content' => $content, 'metadata' => $metadata];
@@ -105,7 +125,17 @@ class StartingDocumentsTest extends TestCase {
 		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
-		return new StartingDocuments(cases: $cases, caseTypes: $caseTypes, resolver: $resolver, documents: $this->documents, l10nFactory: $l10n);
+		$folderNames = $this->createMock(originalClassName: CaseFolderNames::class);
+		$folderNames->method('namesOf')->willReturnCallback(fn (): ?array => $this->inFolder);
+
+		return new StartingDocuments(
+			cases: $cases,
+			caseTypes: $caseTypes,
+			resolver: $resolver,
+			documents: $this->documents,
+			l10nFactory: $l10n,
+			folderNames: $folderNames
+		);
 	}//end service()
 
 	/**
@@ -161,12 +191,29 @@ class StartingDocumentsTest extends TestCase {
 	}//end testMakingOneFilesTheStartingFileOnTheCaseUnderItsType()
 
 	public function testASecondOneIsNumberedRatherThanWrittenOverTheFirst(): void {
-		$this->onCase = [['fileName' => 'Collegeadvies 2026-0042.docx'], ['fileName' => 'collegeadvies 2026-0042 (2).docx']];
+		$this->inFolder = ['Collegeadvies 2026-0042.docx', 'collegeadvies 2026-0042 (2).docx'];
 
 		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
 
 		self::assertSame('Collegeadvies 2026-0042 (3).docx', $this->uploads[0]['fileName']);
+		// The names come from the case's folder; the whole dossier is not read for them.
+		self::assertSame(expected: 0, actual: $this->dossierReads);
 	}//end testASecondOneIsNumberedRatherThanWrittenOverTheFirst()
+
+	/**
+	 * A folder that cannot be listed is not read as an empty one: the dossier's names count.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeListedFallsBackToTheDossier(): void {
+		$this->inFolder = null;
+		$this->onCase = [['fileName' => 'Collegeadvies 2026-0042.docx']];
+
+		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame(expected: 'Collegeadvies 2026-0042 (2).docx', actual: $this->uploads[0]['fileName']);
+		self::assertSame(expected: 1, actual: $this->dossierReads);
+	}//end testAFolderThatCannotBeListedFallsBackToTheDossier()
 
 	public function testATypeTheCaseTypeDoesNotOfferIsNotFiled(): void {
 		$service = $this->service(types: [self::advice()]);

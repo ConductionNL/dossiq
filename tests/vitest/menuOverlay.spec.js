@@ -285,6 +285,30 @@ describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => 
 		expect(views.find((view) => view.slug === 'policy-notes').filters.caseTypeIdentifier).toBe('beleidsnota')
 	})
 
+	it('draws the Kamervragen board while the Kamervragen view is active (board rijkshuisstijl/DqKamervragen)', () => {
+		const views = built().pages.find((page) => page.id === 'Cases').config.defaultSavedViews
+		const overrides = views.find((view) => view.slug === 'parliamentary-questions').overrides
+		expect(overrides.title).toBe('Kamervragen')
+		expect(overrides.headerButtons.map((button) => button.label)).toEqual(['Exporteren', 'Kamervragen registreren'])
+		expect(overrides.statRow.map((tile) => tile.content.label)).toEqual([
+			'open in de afdeling', 'termijn binnen 5 dagen', 'uitstelbericht verstuurd', 'op tijd beantwoord in 2026',
+		])
+		for (const tile of overrides.statRow) {
+			const filters = tile.content.source.kind === 'ratio'
+				? [tile.content.source.numerator.filter, tile.content.source.denominator.filter]
+				: [tile.content.source.filter]
+			for (const filter of filters) {
+				expect(filter.caseTypeIdentifier, tile.id).toBe('kamervragen')
+			}
+		}
+		expect(overrides.quickFilters.map((tab) => tab.label)).toEqual(['Open', 'Termijn deze week', 'Uitstel gevraagd', 'Beantwoord'])
+		expect(overrides.quickFilterStyle).toBe('tabs')
+		expect(overrides.lockedFilters.caseTypeIdentifier).toBe('kamervragen')
+		expect(overrides.columns.map((column) => column.label)).toEqual([
+			'Nummer', 'Onderwerp, vragensteller en dossier', 'Ontvangen', 'Termijn', 'Stap', 'Behandelaar',
+		])
+	})
+
 	it('labels the create button Nieuwe nota and keeps the simple profile\'s New case form', () => {
 		const action = withProfileOverlay(simpleFile, JSON.parse(entry.value)).nav.primaryAction
 		const profile = simpleFile.nav.primaryAction

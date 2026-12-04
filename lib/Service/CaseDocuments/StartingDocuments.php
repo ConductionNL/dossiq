@@ -75,6 +75,7 @@ class StartingDocuments {
 	 * @param CaseTypeResolver     $resolver        The case type and its ancestors.
 	 * @param CaseDocumentsService $documents       Files a document on a case.
 	 * @param IFactory             $l10nFactory     The reader's language, for the type's name.
+	 * @param CaseFolderNames      $folderNames     The names already in the case's folder.
 	 *
 	 * @return void
 	 */
@@ -84,6 +85,7 @@ class StartingDocuments {
 		private readonly CaseTypeResolver $resolver,
 		private readonly CaseDocumentsService $documents,
 		private readonly IFactory $l10nFactory,
+		private readonly CaseFolderNames $folderNames,
 	) {
 	}//end __construct()
 
@@ -273,9 +275,19 @@ class StartingDocuments {
 	 * @return string
 	 */
 	private function freeName(string $caseId, string $fileName): string {
+		// The names in the case's folder, where the new file lands; the whole
+		// dossier only when the folder cannot be listed.
+		$names = $this->folderNames->namesOf(caseId: $caseId);
+		if ($names === null) {
+			$names = array_map(
+				static fn (mixed $document): string => (string)($document['fileName'] ?? ''),
+				(array)($this->documents->getDossierForCase(caseId: $caseId)['informatieobjecten'] ?? [])
+			);
+		}
+
 		$taken = [];
-		foreach ((array)($this->documents->getDossierForCase(caseId: $caseId)['informatieobjecten'] ?? []) as $document) {
-			$taken[strtolower((string)($document['fileName'] ?? ''))] = true;
+		foreach ($names as $name) {
+			$taken[strtolower($name)] = true;
 		}
 
 		$base = pathinfo($fileName, PATHINFO_FILENAME);
