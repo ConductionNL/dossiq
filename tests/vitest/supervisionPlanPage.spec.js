@@ -56,10 +56,17 @@ describe('the Supervision plan page', () => {
 
 	it('reads every figure from the year progress endpoint the routes declare', () => {
 		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/progress'")
-		const reading = page.config.widgets.filter((w) => w.type !== 'workspace-filter' && w.id !== 'supervision-plan-proposal')
+		const onTheMap = ['supervision-plan-map', 'supervision-plan-unplaced', 'supervision-plan-clusters']
+		const reading = page.config.widgets.filter((w) => w.type !== 'workspace-filter' && w.id !== 'supervision-plan-proposal' && !onTheMap.includes(w.id))
 		expect(reading.length).toBeGreaterThan(0)
 		for (const w of reading) {
 			expect(w.content.endpointSource.url, w.id).toBe(PROGRESS)
+		}
+		// The map and its route clusters read the coming month's planned inspections, not the year (#8097, #8099).
+		expect(ROUTES).toContain("'url' => '/api/supervision-plans/planned-map'")
+		expect(widget('supervision-plan-map').content.markers.dataSource.url).toBe('/apps/dossiq/api/supervision-plans/planned-map')
+		for (const id of onTheMap.slice(1)) {
+			expect(widget(id).content.endpointSource.url, id).toBe('/apps/dossiq/api/supervision-plans/planned-map')
 		}
 	})
 
