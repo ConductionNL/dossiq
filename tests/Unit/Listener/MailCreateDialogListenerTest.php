@@ -67,9 +67,17 @@ class MailCreateDialogListenerTest extends TestCase {
 	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function testMailsPageCarriesTheTranslatedCaseTitle(): void {
-		$state = $this->createMock(IInitialState::class);
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text === 'Case' ? 'Zaak' : $text);
+		$state = $this->createMock(originalClassName: IInitialState::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text): string {
+				if ($text === 'Case') {
+					return 'Zaak';
+				}
+
+				return $text;
+			}
+		);
 		$state->expects($this->once())->method('provideInitialState')->with('mailCaseTitle', 'Zaak');
 
 		$listener = new MailCreateDialogListener(initialState: $state, l10n: $l10n);
