@@ -78,6 +78,12 @@ class OverviewWords {
 		'caseDecisionDue'   => ['Decision expected on', 'Verwacht besluit op'],
 		'caseReceivedOn'    => ['Received on', 'Ontvangen op'],
 		'casePublishedDoc'  => ['Published decision', 'Gepubliceerd besluit'],
+		// The resident's case page: its blocks and the case list's name.
+		'caseTasks'         => ['Your tasks for this case', 'Uw taken bij deze zaak'],
+		'caseDetails'       => ['Details of your case', 'Gegevens'],
+		'caseDocuments'     => ['Documents of your case', 'Stukken'],
+		'caseWrite'         => ['Write a message', 'Bericht sturen'],
+		'myCases'           => ['My cases', 'Mijn zaken'],
 	];
 
 	/**
@@ -131,8 +137,8 @@ class OverviewWords {
 	}//end sayWritten()
 
 	/**
-	 * Collections with their column and detail labels in the language of the
-	 * call: each label is written in Dutch, and one that is a word here reads
+	 * Collections with their own, column and detail labels in the language of
+	 * the call: each label is written in Dutch, and one that is a word here reads
 	 * in the call's language; any other stays as written.
 	 *
 	 * @param array<int|string, mixed> $collections The collections.
@@ -145,6 +151,10 @@ class OverviewWords {
 		foreach ($collections as $key => $collection) {
 			if (is_array($collection) === false) {
 				continue;
+			}
+
+			if (is_string(($collection['label'] ?? null)) === true) {
+				$collections[$key]['label'] = $this->sayWritten(written: $collection['label']);
 			}
 
 			foreach (['columns', 'fieldConfigs'] as $part) {

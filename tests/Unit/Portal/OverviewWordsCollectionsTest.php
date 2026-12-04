@@ -58,6 +58,7 @@ class OverviewWordsCollectionsTest extends TestCase {
 	public function testTheCaseLabelsReadInTheCallsLanguage(): void {
 		$collections = [
 			'mijnZaken' => [
+				'label'        => 'Mijn zaken',
 				'columns'      => PortalContributionProvider::CITIZEN_CASE_COLUMNS,
 				'fieldConfigs' => PortalContributionProvider::CITIZEN_CASE_DETAIL_LABELS + ['eigenVeld' => ['label' => 'Eigen veld'], 'zonder' => ['render' => 'date']],
 			],
@@ -71,6 +72,7 @@ class OverviewWordsCollectionsTest extends TestCase {
 			array_column($spoken['mijnZaken']['columns'], 'label')
 		);
 		$this->assertSame('badge', $spoken['mijnZaken']['columns'][2]['render']);
+		$this->assertSame('My cases', $spoken['mijnZaken']['label']);
 		$labels = array_map(static fn (array $config): ?string => ($config['label'] ?? null), $spoken['mijnZaken']['fieldConfigs']);
 		$this->assertSame(
 			[
