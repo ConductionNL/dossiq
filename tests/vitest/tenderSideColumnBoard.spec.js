@@ -8,7 +8,7 @@
  * the procurement and contract figures the contracts register counts.
  * The tender case type lists them in its side column.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 import fs from 'fs'

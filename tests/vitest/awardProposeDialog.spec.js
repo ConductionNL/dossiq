@@ -10,7 +10,7 @@
  * server words it. Also checks the header action is offered on a tender case
  * type only and that the registry knows the dialog.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

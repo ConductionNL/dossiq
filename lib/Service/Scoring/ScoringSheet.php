@@ -53,7 +53,7 @@ use OCP\IL10N;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class ScoringSheet implements ScoringSheetInterface {
@@ -84,14 +84,14 @@ class ScoringSheet implements ScoringSheetInterface {
 	/**
 	 * The state an evaluation is created in: its lifecycle's initial state.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private const EVALUATION_INITIAL_STATE = 'draft';
 
 	/**
 	 * The state a scored evaluation is handed in to, through the `submit` transition.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private const EVALUATION_SUBMITTED_STATE = 'submitted';
 
@@ -109,7 +109,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
@@ -132,7 +132,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> The sheet.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function forCase(string $caseId, string $userId): array {
 		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
@@ -200,7 +200,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{evaluationId, total}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function score(string $caseId, string $submissionId, array $scores, string $userId): array {
 		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
@@ -272,7 +272,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{key, record, fixed, inputs}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function formulaFor(string $caseId, array $submissions): array {
 		$case = $this->formulaCase(caseId: $caseId, submissions: $submissions);
@@ -315,7 +315,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> The case, or [] when it cannot be read.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function formulaCase(string $caseId, array $submissions): array {
 		$case = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
@@ -343,7 +343,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{values, entered}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function valuesFor(array $formula, array $submission, array $submissions, array $scores): array {
 		$entered = [];
@@ -383,7 +383,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{id}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function storeEvaluation(array $submission, string $caseId, array $scores, float $total, string $userId): array {
 		$objectService = $this->settings->getObjectService();
@@ -454,7 +454,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed>|null The submission.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function submissionById(array $submissions, string $submissionId): ?array {
 		foreach ($submissions as $submission) {

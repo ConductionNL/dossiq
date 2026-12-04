@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
  */
 class LateSubmissionAdmissionGuard implements IEventListener {
 
@@ -86,7 +86,7 @@ class LateSubmissionAdmissionGuard implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
 	#[Override]
 	public function handle(Event $event): void {

@@ -7,7 +7,7 @@
  * qualification level (verlopen once the qualification lapsed) and its
  * status, and offers a way to add a supplier.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 import fs from 'fs'
