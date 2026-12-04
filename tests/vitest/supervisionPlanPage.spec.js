@@ -54,16 +54,17 @@ describe('the Supervision plan page', () => {
 		})
 	})
 
-	it('offers the board\'s Year | Quarter beside the year: Quarter counts the first three figures and the category rows over the quarter', () => {
+	it('offers the board\'s Year | Quarter on the header line: Quarter counts the first three figures and the category rows over the quarter', () => {
 		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
-		expect(widget('supervision-plan-period')).toMatchObject({
-			type: 'workspace-filter',
-			content: { style: 'chips', writes: '@workspace.period', default: 'year' },
-		})
-		expect(widget('supervision-plan-period').content.options.map((o) => o.value)).toEqual(['year', 'quarter'])
-		for (const o of widget('supervision-plan-period').content.options) {
+		const filters = page.config.pageFilters || []
+		expect(filters).toHaveLength(1)
+		expect(filters[0]).toMatchObject({ key: 'period', control: 'segmented', placement: 'description', default: 'year' })
+		expect(filters[0].options.map((o) => o.value)).toEqual(['year', 'quarter'])
+		for (const o of filters[0].options) {
 			expect(nl.translations[o.label], o.label).toBeTruthy()
 		}
+		expect(nl.translations[filters[0].label]).toBeTruthy()
+		expect(page.config.widgets.find((w) => w.id === 'supervision-plan-period')).toBeUndefined()
 		const following = ['scheduled', 'completed', 'completion', 'per-category']
 		for (const id of following) {
 			expect(widget(`supervision-plan-${id}`).content.endpointSource.params, id).toEqual({ period: '@workspace.period?' })
@@ -73,8 +74,7 @@ describe('the Supervision plan page', () => {
 		}
 		expect(widget('supervision-plan-completion').content.caption).toBe('{targetLine}')
 		expect(nl.translations["of the quarter's target"]).toBe('van het kwartaaldoel')
-		const layout = page.config.layout.find((l) => l.widgetId === 'supervision-plan-period')
-		expect(layout).toMatchObject({ gridY: 0 })
+		expect(page.config.layout.find((l) => l.widgetId === 'supervision-plan-year')).toMatchObject({ gridY: 0, gridWidth: 12 })
 	})
 
 	it('reads every figure from the year progress endpoint the routes declare', () => {
