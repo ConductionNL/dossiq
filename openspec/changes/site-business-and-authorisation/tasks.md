@@ -17,8 +17,15 @@ switcher and the acting-for bar already exist in portaliq.
       a write (stamped `mandateField`, or a claim on the `X-Portal-Subject` assertion), and a
       business session's "Zaken" matches its own `kvk:` party.
   - Done 4 Dec 2026 (helper-portaliq-2), portaliq#3523 (change `session-party-reaches-the-case-app`, archived): a create action's `partyField` is written by portaliq with `kvk:<n>` for an eHerkenning session carrying its company's number, else `subject:<ref>`, over the client's body; a company session's Mijn zaken also reads every collection with a `mandateField` by its company (typed and bare). Chosen over an assertion claim: a create writes the case directly (decision 179), no assertion reaches dossiq on that path.
-- [ ] 0.2 Ruben: a mandate scope finer than case types ("bekijken, aanvullen, aanvragen") is
+- [x] 0.2 Ruben: a mandate scope finer than case types ("bekijken, aanvullen, aanvragen") is
       a portaliq change; confirm it is wanted.
+      DECISION (helper-dossiq-2, 4 Dec 2026, RUBEN ASLEEP, lane's recommendation): not in this
+      change and not built now. The board's "Zaken bekijken, aanvullen en nieuwe aanvragen doen"
+      is the mandate's scope line, which `portalMandate.label` already shows as written; what a
+      mandate enforces stays its case types (`portalMandate.caseTypes`), which covers the board's
+      other example ("Mag alleen bezwaren indienen en volgen"). A per-act scope that refuses an
+      act is a portaliq change to propose when a board or a customer names an act a mandate must
+      refuse; nothing in dossiq waits on it.
 
 ## 1. Audience
 
