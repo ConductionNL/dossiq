@@ -274,6 +274,24 @@ REQ-CRA-004.
 - **WHEN** the step runs
 - **THEN** the output SHALL be a warning that the reconcile did not finish, never "0 cases reconciled", and the session SHALL be put back
 
+### Requirement: A record written outside dossiq's writers is shared too (REQ-CRA-013)
+
+dossiq's own writers reconcile a case right after they create one of its private records. A
+private record created any other way (an example set, an import, a direct write through
+OpenRegister) SHALL also reach the people on its case: when an object of a schema whose
+authorization scope is `private` is created naming a case in `case` or `caseRef`, or an update
+fills that field in or changes it (an example set fills its references after the create), the system
+SHALL queue one reconcile of that case (`CaseRecordGrantsJob`, at most one queued per case),
+which runs `CaseReviewerAccess::reconcile()` as the background service account, as the upgrade
+walk does (REQ-CRA-012).
+
+#### Scenario: An example set's assessments reach the handler
+
+- **GIVEN** an example set that writes Woo document assessments on a Woo request case handled by Pieter
+- **WHEN** the set is installed and the queued reconcile has run
+- **THEN** Pieter SHALL read the assessments of his case
+- **AND** the Woo decision he assembles SHALL count them
+
 ### Requirement: A case with private records changes hands only through a supervisor (REQ-CRA-005)
 
 When an update changes the `assignee` of a case whose case type declares reviewer access and that
