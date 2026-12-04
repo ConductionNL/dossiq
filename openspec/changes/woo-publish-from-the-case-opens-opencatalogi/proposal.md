@@ -6,21 +6,30 @@ kind: code
 
 ## Why
 
-`a-delivered-set-is-written-by-publishing-only` (archived 2026-12-04) removed the hand-made delivered set and named
-"Publish (Woo)" under More as the way a set is made. That action is still a confirm-only `api-call` to
-`POST /api/cases/{id}/woo/publish`. The drawn board `opencatalogi/OcPublish` shows the publish as a screen: what is
-published (the decision and the public documents), the catalogue, the publication date, the information category and
-a toggle to tell the requester. Decision 256 places that screen in opencatalogi, so dossiq links out to it rather than
-drawing its own dialog.
+`a-delivered-set-is-written-by-publishing-only` (archived 2026-12-04) named "Publish (Woo)" under More as the way a
+delivered set is made. This change was opened to make that action link out to an opencatalogi publish screen that
+takes a case reference (decision 256: publishing is opencatalogi's screen, dossiq links out).
+
+The drawn boards settle where the link-out sits, and it is not before the publish:
+
+- `opencatalogi/OcPublish` notes: "Publiceren (Woo) staat alleen bij de behandelaar van de zaak en vraagt eerst een
+  bevestiging. Na het publiceren toont de zaak: Gepubliceerd: publicatie bekijken." Its own publish dialog lists a
+  publication that "de behandelaar publiceerde ... vanuit de zaak" with an "Open zaak" link back.
+- `dossiq/DqDecision` and `dossiq/DqCaseDocuments` draw Publish (Woo) under More on the case.
+
+So the publish stays on the case (the `CasePublishDialog` the case already opens: what goes along, what never does,
+then a confirm), and the link out to opencatalogi is "Published: view the publication" afterwards. opencatalogi has
+no publish screen that takes a case reference, and the board draws none.
+
+That link was broken: dossiq wrote `wooPublicationUrl` as `/index.php/apps/opencatalogi/<catalogSlug>/<id>`, a path
+no opencatalogi page route answers (its publication page is `/publications/:catalogSlug/:id`; the catch-all serves
+the app shell, which matches no route). The intake side (`CollectionCaseLinks::publicationPath`, the objectUrl of a
+case's linked publication) built the same wrong path.
 
 ## What changes
 
-- "Publish (Woo)" on a Woo request opens opencatalogi's publish screen for this case, carrying the case so the screen
-  can read its decision and public documents, in place of the confirm-only call.
-- The delivered set is still written by the publish itself (the requirement of the archived change stands).
-- Without opencatalogi the action stays the confirm-only call it is today.
-
-## Depends on
-
-opencatalogi's publish screen (board OcPublish) taking a case reference. If it does not yet, that is opencatalogi's
-half and is built there first.
+- The publication link dossiq writes on a case (`wooPublicationUrl`, and the case-object `objectUrl` of a collected
+  publication) points at opencatalogi's publication page, `/index.php/apps/opencatalogi/publications/<catalogSlug>/<id>`.
+- Publish (Woo) keeps publishing from the case after its dialog's confirm; no opencatalogi screen is built for it.
+- Cases already published keep their stored link until they are published again (no repair step: a wrong link opens
+  the opencatalogi app, not a page of somebody else's).

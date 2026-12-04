@@ -215,7 +215,7 @@ class WooPublicationJourneyTest extends TestCase {
 
 		$case = $this->store->row(schema: 'case', uuid: self::CASE);
 		self::assertSame('published', $case['wooPublicationStatus']);
-		self::assertSame('https://gemeente.test/index.php/apps/opencatalogi/publication/pub-1', $case['wooPublicationUrl']);
+		self::assertSame('https://gemeente.test/index.php/apps/opencatalogi/publications/publication/pub-1', $case['wooPublicationUrl']);
 		self::assertSame('Parkeerbeleid centrum', $case['title']);
 	}//end testPublishingUpdatesTheCaseAndReturnsToTheDossier()
 
