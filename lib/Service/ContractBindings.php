@@ -273,7 +273,6 @@ use OCA\Dossiq\Kernel\Contracts\GemachtigdeRoleTypeSeederInterface;
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Kernel\Contracts\GuardedCitizenLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
-use OCA\Dossiq\Kernel\Contracts\HearingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\HermiqAiFeatureClientInterface;
 use OCA\Dossiq\Kernel\Contracts\HermiqAssistantClientInterface;
 use OCA\Dossiq\Kernel\Contracts\HouseholdCasesInterface;
@@ -510,7 +509,6 @@ use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Service\Objection\DecisionService;
-use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
@@ -1092,7 +1090,6 @@ final class ContractBindings {
 		GeneratedDocumentFilerInterface::class => GeneratedDocumentFiler::class,
 		GuardedCitizenLookupInterface::class => GuardedCitizenLookup::class,
 		HandlerActsAsSystemInterface::class => HandlerActsAsSystem::class,
-		HearingServiceInterface::class => HearingService::class,
 		HermiqAiFeatureClientInterface::class => HermiqAiFeatureClient::class,
 		HermiqAssistantClientInterface::class => HermiqAssistantClient::class,
 		HouseholdCasesInterface::class => HouseholdCases::class,

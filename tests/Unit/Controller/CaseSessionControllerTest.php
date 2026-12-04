@@ -275,6 +275,88 @@ class CaseSessionControllerTest extends TestCase {
 	}//end testRefusedMinutesAnswerTheirRule()
 
 	/**
+	 * A handler records the attendance of the case's own session.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 */
+	public function testAHandlerRecordsTheAttendanceOfTheCasesSession(): void {
+		$entries      = [['invitee' => 'Bezwaarmaker', 'present' => true]];
+		$this->params = ['entries' => $entries];
+		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->sessions->method('sessionsFor')->with('case-1')->willReturn(['definitions' => [], 'sessions' => [['id' => 'session-1']]]);
+		$this->sessions->expects($this->once())->method('recordAttendance')
+			->with('session-1', $entries)
+			->willReturn(['id' => 'session-1', 'attendance' => $entries]);
+
+		$response = $this->controller()->attendance(caseId: 'case-1', sessionId: ' session-1 ');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['id' => 'session-1', 'attendance' => $entries], actual: $response->getData());
+	}//end testAHandlerRecordsTheAttendanceOfTheCasesSession()
+
+	/**
+	 * Attendance for another case's session, by a non-handler, or refused by the grace window writes nothing or answers the rule.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 */
+	public function testAttendanceIsGuardedAndAnswersItsRule(): void {
+		$this->params = ['entries' => [['invitee' => 'Bezwaarmaker', 'present' => false]]];
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(true, false, true);
+		$this->sessions->method('sessionsFor')->willReturn(['definitions' => [], 'sessions' => [['@self' => ['id' => 'session-9']]]]);
+		$this->sessions->expects($this->once())->method('recordAttendance')
+			->willThrowException(new InvalidArgumentException('After the grace window each entry needs a correction reason.'));
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->attendance(caseId: 'case-1', sessionId: 'session-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->attendance(caseId: 'case-1', sessionId: 'session-9')->getStatus());
+		$late = $this->controller()->attendance(caseId: 'case-1', sessionId: 'session-9');
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $late->getStatus());
+		$this->assertSame(expected: ['message' => 'After the grace window each entry needs a correction reason.'], actual: $late->getData());
+	}//end testAttendanceIsGuardedAndAnswersItsRule()
+
+	/**
+	 * A handler records a waiver of a waivable session; the caller records it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 */
+	public function testAHandlerRecordsAWaiver(): void {
+		$this->params = ['sessionKey' => ' hoorzitting ', 'reason' => ' De bezwaarmaker ziet af van horen. '];
+		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->sessions->expects($this->once())->method('waive')
+			->with('case-1', 'hoorzitting', 'pieter', 'De bezwaarmaker ziet af van horen.', [])
+			->willReturn(['id' => 'session-2', 'status' => 'afgezien']);
+
+		$response = $this->controller()->waive(caseId: 'case-1');
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(expected: ['id' => 'session-2', 'status' => 'afgezien'], actual: $response->getData());
+	}//end testAHandlerRecordsAWaiver()
+
+	/**
+	 * A waiver the session refuses answers its rule; a non-handler writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 */
+	public function testARefusedWaiverAnswersItsRule(): void {
+		$this->params = ['sessionKey' => 'hoorgesprek', 'reason' => 'Geen tijd.'];
+		$this->caseAccess->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(false, true);
+		$this->sessions->expects($this->once())->method('waive')
+			->willThrowException(new InvalidArgumentException('Hoorgesprek cannot be waived.'));
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->waive(caseId: 'case-1')->getStatus());
+		$refused = $this->controller()->waive(caseId: 'case-1');
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refused->getStatus());
+		$this->assertSame(expected: ['message' => 'Hoorgesprek cannot be waived.'], actual: $refused->getData());
+	}//end testARefusedWaiverAnswersItsRule()
+
+	/**
 	 * The controller over the doubles, its request answering the test's params.
 	 *
 	 * @return CaseSessionController

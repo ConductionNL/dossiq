@@ -88,4 +88,42 @@ interface SessionServiceInterface {
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 	 */
 	public function addMinutes(string $sessionId, array $payload): array;
+	/**
+	 * Record that a party waived a session the case type lets them waive.
+	 *
+	 * @param string               $caseId        The case.
+	 * @param string               $sessionKey    The `sessions[]` entry.
+	 * @param string               $chairpersonId Who records the waiver for the session.
+	 * @param string               $reason        Why it was waived.
+	 * @param array<string, mixed> $payload       Extra fields (invitees, ...).
+	 *
+	 * @return array<string, mixed> The stored session.
+	 *
+	 * @throws \InvalidArgumentException When the session cannot be waived or the reason is empty.
+	 * @throws \RuntimeException When the register cannot be reached or refuses the write.
+	 *
+	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 */
+	public function waive(
+		string $caseId,
+		string $sessionKey,
+		string $chairpersonId,
+		string $reason,
+		array $payload = [],
+	): array;
+
+	/**
+	 * Add attendance entries to a stored session; after its grace window each entry needs a correction reason.
+	 *
+	 * @param string                           $sessionId The session.
+	 * @param array<int, array<string, mixed>> $entries   Each {invitee, present, arrivalTime?, correctionReason?}.
+	 *
+	 * @return array<string, mixed> The updated session.
+	 *
+	 * @throws \InvalidArgumentException When there are no entries or a late one has no reason.
+	 * @throws \RuntimeException When the session cannot be read or written.
+	 *
+	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 */
+	public function recordAttendance(string $sessionId, array $entries): array;
 }//end interface
