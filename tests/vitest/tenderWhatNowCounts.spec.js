@@ -11,7 +11,7 @@
  * next-step-checklist-tokens). Each item ends on the plain text, which shows
  * while the matrix reads or when it cannot be read.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
  */
 import fs from 'fs'
 import path from 'path'

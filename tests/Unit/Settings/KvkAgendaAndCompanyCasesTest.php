@@ -114,4 +114,16 @@ class KvkAgendaAndCompanyCasesTest extends TestCase {
 		);
 		$this->assertSame(expected: 'Rooster balie zaterdag 5 december', actual: $ruud[4]['data']['summary']);
 	}//end testRuudsAppointmentsCarryTheTeamLeadBoardsLines()
+
+	/**
+	 * Sanne's work instruction session carries the meta line kvk/LpStart prints under it in "Vandaag eerst".
+	 *
+	 * @return void
+	 */
+	public function testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine(): void {
+		$sanne = array_values(array_filter($this->set()['appointments'], static fn (array $row): bool => $row['key'] === 'kvk-ubo-sanne'));
+
+		$this->assertSame(expected: 'Werkinstructie UBO-opgave 2.3', actual: $sanne[0]['data']['summary']);
+		$this->assertSame(expected: 'geldt vanaf 1 december · online sessie van {{cast:iris.displayName}}', actual: $sanne[0]['data']['description']);
+	}//end testSannesWorkInstructionSessionCarriesTheStartBoardsMetaLine()
 }//end class

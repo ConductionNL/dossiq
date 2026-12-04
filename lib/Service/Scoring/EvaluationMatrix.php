@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
  */
 class EvaluationMatrix {
 
@@ -75,7 +75,7 @@ class EvaluationMatrix {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function __construct(
 		private readonly ScoringRecords $records,
@@ -99,7 +99,7 @@ class EvaluationMatrix {
 	 *                              tender holds it, or null), `closesOn` (that day as Y-m-d, or null)
 	 *                              and `rows` (ranked). The counts serve the tender's "Wat nu?" checklist.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function forCase(string $caseId): array {
 		$case        = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);

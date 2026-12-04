@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const reports = read('src/manifest.json').pages.find((page) => page.id === 'Reports')
 const card = reports.config.cards.find((entry) => entry.id === 'Archiving')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the Archiving report card', () => {
 	it('names no route, so it cannot double a menu entry', () => {

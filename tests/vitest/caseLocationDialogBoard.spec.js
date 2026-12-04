@@ -18,7 +18,7 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(() => Promise.resolve
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 function mountDialog() {
 	return mount(CaseLocationDialog, {

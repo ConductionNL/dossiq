@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const config = read('src/manifest.d/67-environment-organisations.json').pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail').config
 const fields = config.widgets.find((widget) => widget.id === 'organisation-quota').content.fields
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('organisation quota (DqTenant)', () => {
 	it('runs cases, storage, users, as the board does, and keeps the requests after them', () => {

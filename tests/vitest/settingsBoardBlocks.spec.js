@@ -168,6 +168,6 @@ describe('the setup wizard', () => {
 	it('names its first step Welcome', () => {
 		const manifest = JSON.parse(read('src', 'manifest.json'))
 		expect(manifest.setup.steps[0]).toMatchObject({ id: 'welcome', title: 'Welcome' })
-		expect(JSON.parse(read('l10n', 'nl.json')).translations.Welcome).toBe('Welkom')
+		expect(JSON.parse(read('l10n', 'source', 'nl.json')).translations.Welcome).toBe('Welkom')
 	})
 })

@@ -234,7 +234,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		test.skip(skipReason !== '', skipReason)
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-kept-marked-late
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-a-late-bid-is-kept-marked-late
 	/**
 	 * Move a seeded record along its declared lifecycle. OpenRegister starts a
 	 * new bid in `received` and a new evaluation in `draft` and refuses a create
@@ -293,7 +293,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		expect((await showObject(api, 'bid', bidId)).state).toBe('admissible')
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
 	test('the evaluation lists the bids by the formula total, highest first', async ({ page }) => {
 		const closing = day(-3)
 		const caseId = await tenderCase('ranking', 'Beoordeling', { sluiting: closing })
@@ -360,7 +360,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		expect(await rows.locator('td:last-child').allTextContents(), 'ranked 1 to 3').toEqual(['1', '2', '3'])
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-the-formula-ranks-the-bids
 	test('scoring a bid applies the price-quality formula to its criterion scores', async ({ page }) => {
 		const caseId = await tenderCase('scoring', 'Beoordeling', { sluiting: day(-3) })
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
@@ -453,7 +453,7 @@ test.describe('A tender is worked end to end on its case page', () => {
 		await expect(row).toContainText('Published')
 	})
 
-	// @e2e openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#scenario-the-award-waits-for-the-standstill
+	// @e2e openspec/specs/dossiq-procurement-tender-management/spec.md#scenario-the-award-waits-for-the-standstill
 	test('making the award final before the standstill ends is refused, naming the end date', async () => {
 		// The award decision went out today, so the 20 calendar days of
 		// standstill (Aw 2012 art. 2.127, the package's seeded term) end in 20

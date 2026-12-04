@@ -20,7 +20,7 @@ const page = readJson('src', 'menu-layout.simple.json').pages.find((entry) => en
 const widget = (id) => page.configAppend.widgets.find((entry) => entry.id === id)
 const tabs = widget('case-type-panels').content.tabs
 const tab = (id) => tabs.find((entry) => entry.id === id)
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the Rights card on the case type Overview (DqCaseTypeOverview)', () => {
 	const summary = widget('case-type-rights-summary')

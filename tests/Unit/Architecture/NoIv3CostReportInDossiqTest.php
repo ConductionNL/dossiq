@@ -160,7 +160,7 @@ class NoIv3CostReportInDossiqTest extends TestCase {
 		$this->assertSame(expected: 'shillinq', actual: $from['requiresApp']);
 		$this->assertSame(expected: 'Install Shillinq to choose from the BBV list.', actual: $from['missingText']);
 
-		$nl = $this->json(relative: 'l10n/nl.json')['translations'];
+		$nl = $this->json(relative: 'l10n/source/nl.json')['translations'];
 		$this->assertSame(expected: 'Installeer Shillinq om uit de BBV-lijst te kiezen.', actual: $nl[$from['missingText']] ?? null);
 	}//end testTheCaseTypeFieldReadsShillinqsCatalogue()
 

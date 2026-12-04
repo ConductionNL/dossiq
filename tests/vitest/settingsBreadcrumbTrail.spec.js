@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const simple = read('src/menu-layout.simple.json')
 const organisations = read('src/manifest.d/67-environment-organisations.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const SETTINGS = { label: 'Settings', href: '/index.php/settings/admin/dossiq' }
 
 /**

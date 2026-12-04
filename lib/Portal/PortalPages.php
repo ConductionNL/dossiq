@@ -210,7 +210,7 @@ class PortalPages {
 				'menu' => false,
 				'record' => ['collection' => CitizenManifest::PERMIT_COLLECTION, 'titleFields' => ['title'], 'heading' => 'record'],
 				'blocks' => [
-					['type' => 'detail', 'collection' => CitizenManifest::PERMIT_COLLECTION, 'label' => 'Gegevens', 'timeline' => false],
+					['type' => 'detail', 'collection' => CitizenManifest::PERMIT_COLLECTION, 'label' => $this->words->say(name: 'caseDetails'), 'timeline' => false],
 				],
 			],
 		];
@@ -384,7 +384,7 @@ class PortalPages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-greets-and-names-its-lists-req-rod-001
-	 * @spec openspec/changes/site-business-and-authorisation/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-pages-are-declared-and-none-of-them-is-a-menu-entry-req-srpd-005
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-greets-and-names-its-lists-req-rod-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
@@ -532,21 +532,21 @@ class PortalPages {
 				'recordField' => 'case',
 				'dueField' => 'hersteltermijn',
 				'titleFields' => ['summary'],
-				'label' => 'Uw taken bij deze zaak',
+				'label' => $this->words->say(name: 'caseTasks'),
 			];
 		}
 
 		// "Gegevens" over the facts without a second history under them, then
 		// "Stukken" with the add button beside it, as the Zaak board orders
 		// them (portaliq#1253).
-		$blocks[] = ['type' => 'detail', 'collection' => 'mijnZaken', 'label' => 'Gegevens', 'timeline' => false];
-		$blocks[] = ['type' => 'documents', 'collection' => 'mijnZaken', 'label' => 'Stukken', 'upload' => true];
+		$blocks[] = ['type' => 'detail', 'collection' => 'mijnZaken', 'label' => $this->words->say(name: 'caseDetails'), 'timeline' => false];
+		$blocks[] = ['type' => 'documents', 'collection' => 'mijnZaken', 'label' => $this->words->say(name: 'caseDocuments'), 'upload' => true];
 		$blocks[] = ['type' => 'timeline', 'collection' => 'mijnZaken'];
 		// A way to write, landing the open case in the reply's recordField.
 		// The bezwaar and the klacht declare `onCase`, so portaliq lists them
 		// in the case screen below with their window.
 		if ($this->declares(rows: $actions, id: 'replyToMessage') === true) {
-			$blocks[] = ['type' => 'cta', 'action' => 'replyToMessage', 'label' => 'Bericht sturen', 'withRecord' => true];
+			$blocks[] = ['type' => 'cta', 'action' => 'replyToMessage', 'label' => $this->words->say(name: 'caseWrite'), 'withRecord' => true];
 		}
 
 		// The case screen as the board's notice: the closed-window sentence,

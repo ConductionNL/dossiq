@@ -1,0 +1,104 @@
+<?php
+
+/**
+ * OverviewWords::collectionsSpoken(): the case collections' labels read in
+ * the language of the contribution call.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Portal
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Portal;
+
+use OCA\Dossiq\Portal\OverviewWords;
+use OCA\Dossiq\Portal\PortalContributionProvider;
+use OCP\IL10N;
+use OCP\L10N\IFactory;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The column and detail labels of the resident's case collections.
+ *
+ * @covers \OCA\Dossiq\Portal\OverviewWords
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+ */
+class OverviewWordsCollectionsTest extends TestCase {
+	/**
+	 * Words that answer in "English": the key itself.
+	 *
+	 * @return OverviewWords The words.
+	 */
+	private function englishWords(): OverviewWords {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->willReturn($l10n);
+
+		return new OverviewWords(l10n: $factory);
+	}//end englishWords()
+
+	/**
+	 * Every column and detail label dossiq writes reads in English; a label
+	 * a deployment chose itself, and anything that is not a label, stays.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseLabelsReadInTheCallsLanguage(): void {
+		$collections = [
+			'mijnZaken' => [
+				'label'        => 'Mijn zaken',
+				'columns'      => PortalContributionProvider::CITIZEN_CASE_COLUMNS,
+				'fieldConfigs' => PortalContributionProvider::CITIZEN_CASE_DETAIL_LABELS + ['eigenVeld' => ['label' => 'Eigen veld'], 'zonder' => ['render' => 'date']],
+			],
+			'leeg' => 'geen collectie',
+		];
+
+		$spoken = $this->englishWords()->collectionsSpoken(collections: $collections);
+
+		$this->assertSame(
+			['Case number', 'Subject', 'Status', 'Outcome', 'Started on', 'Ready by', 'Term runs from', 'Received outside office hours'],
+			array_column($spoken['mijnZaken']['columns'], 'label')
+		);
+		$this->assertSame('badge', $spoken['mijnZaken']['columns'][2]['render']);
+		$this->assertSame('My cases', $spoken['mijnZaken']['label']);
+		$labels = array_map(static fn (array $config): ?string => ($config['label'] ?? null), $spoken['mijnZaken']['fieldConfigs']);
+		$this->assertSame(
+			[
+				'assignedGroupPublicName' => 'Handled by',
+				'statusPublicDescription' => 'About the status',
+				'resultPublicDescription' => 'About the outcome',
+				'endDate'                 => 'End date',
+				'plannedDecisionDate'     => 'Decision expected on',
+				'receivedAt'              => 'Received on',
+				'wooPublicationUrl'       => 'Published decision',
+				'eigenVeld'               => 'Eigen veld',
+				'zonder'                  => null,
+			],
+			$labels
+		);
+		$this->assertSame('geen collectie', $spoken['leeg']);
+	}//end testTheCaseLabelsReadInTheCallsLanguage()
+
+	/**
+	 * Without translations the labels stay Dutch, as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTranslationsTheLabelsStayDutch(): void {
+		$collections = ['mijnZaken' => ['columns' => PortalContributionProvider::CITIZEN_CASE_COLUMNS]];
+
+		$this->assertSame($collections, (new OverviewWords())->collectionsSpoken(collections: $collections));
+	}//end testWithoutTranslationsTheLabelsStayDutch()
+}//end class

@@ -132,6 +132,13 @@ the place, or print another line instead, the location SHALL carry that line.
   "met Esmée Vos en Bas Wolters · terugbelverzoeken", "online · Iris Brouwer" and "met facilitair", in that order
 - AND the last one is titled "Rooster balie zaterdag 5 december"
 
+#### Scenario: Sanne's work instruction session
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne's appointment "Werkinstructie UBO-opgave 2.3" is read
+- THEN its description is "geldt vanaf 1 december · online sessie van Iris Brouwer", the meta line kvk/LpStart
+  prints under it in "Vandaag eerst"
+
 ### Requirement: The KvK set gives Sanne her saved views in the menu
 
 Dossiq's part of the `kvk` example set MUST declare two private saved views owned by Sanne Verhoeven, named

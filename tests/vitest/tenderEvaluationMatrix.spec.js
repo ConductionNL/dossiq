@@ -8,7 +8,7 @@
  * weight, the price under the bidder, the total and the rank, and says so when
  * the matrix cannot be read.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

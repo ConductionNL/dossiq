@@ -52,7 +52,7 @@ function findSchema(node, name) {
 	}
 	return null
 }
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the supplier detail page', () => {
 	it('is the one detail page of the supplier schema, under the Suppliers list', () => {

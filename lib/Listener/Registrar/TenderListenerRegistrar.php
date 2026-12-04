@@ -29,7 +29,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * coupling ceiling; it is called from the place the submission listeners were
  * registered, so the order of every binding stays as it was.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
  */
 final class TenderListenerRegistrar {
 
@@ -45,7 +45,7 @@ final class TenderListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 * @spec openspec/specs/dossiq-procurement-publication-platform/spec.md#requirement-req-ppp-004
 	 */
 	public function register(IRegistrationContext $context): void {

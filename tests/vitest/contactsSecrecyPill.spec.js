@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const contacts = read('src/manifest.json').pages.find((page) => page.id === 'Contacts' && page.config.schema === 'brpPerson').config
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('contacts list secrecy pill (DqContacts)', () => {
 	it('puts "Geheimhouding" beside the BSN of a protected resident', () => {

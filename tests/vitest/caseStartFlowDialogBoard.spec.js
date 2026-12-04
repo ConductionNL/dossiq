@@ -13,7 +13,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const flows = [
 	{ id: 'f-1', title: 'Zienswijze derde vragen', description: 'Stuurt een brief en wacht 2 weken' },

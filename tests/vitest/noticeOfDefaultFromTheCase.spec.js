@@ -30,7 +30,7 @@ const manifest = JSON.parse(
 )
 const registrySource = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 const nl = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
 ).translations
 const CASE_ID = '11111111-1111-4111-8111-111111111111'
 

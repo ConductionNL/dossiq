@@ -35,7 +35,7 @@ describe('the processing-time period switch', () => {
 	})
 
 	it('carries a Dutch translation for every word suffix on its tiles', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		const suffixes = page.config.widgets
 			.map((widget) => widget.content?.format?.suffix)
 			.filter((suffix) => typeof suffix === 'string' && /[a-z]/i.test(suffix))

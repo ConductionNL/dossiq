@@ -67,6 +67,23 @@ class ApplicantTermNoteListener implements IEventListener {
 	public const PLANNED_FIELD = 'plannedDecisionDate';
 
 	/**
+	 * The case field holding the applicant's words in other languages:
+	 * `{"en": {"statusPublicLabel": "In progress", "termNote": "..."}}`. The
+	 * portal reads a field in the reader's language from it (portaliq
+	 * PortalFieldProjector); the Dutch stays in the fields themselves.
+	 *
+	 * @var string
+	 */
+	public const TRANSLATIONS_FIELD = 'portalTranslations';
+
+	/**
+	 * The languages besides Dutch the term note is written in.
+	 *
+	 * @var array<int, string>
+	 */
+	private const NOTE_LANGUAGES = ['en'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface   $settingsService Schema id bridge.
@@ -179,6 +196,14 @@ class ApplicantTermNoteListener implements IEventListener {
 		$changes = [];
 		foreach ($fields as $field => $value) {
 			$stored = ($case[$field] ?? null);
+			if ($field === self::TRANSLATIONS_FIELD) {
+				if (json_encode($stored) !== json_encode($value)) {
+					$changes[$field] = $value;
+				}
+
+				continue;
+			}
+
 			if ((string)($stored ?? '') !== (string)($value ?? '')) {
 				$changes[$field] = $value;
 			}
@@ -198,12 +223,19 @@ class ApplicantTermNoteListener implements IEventListener {
 	 */
 	private function noteFields(array $case): ?array {
 		try {
+			$period = fn (string $caseTypeId): string => $this->caseTypes->read(caseTypeId: $caseTypeId)['extensionPeriod'];
 			$fields = $this->note->fieldsFor(
 				case: $case,
 				deadline: (string)($case['deadline'] ?? ''),
-				extensionPeriod: fn (string $caseTypeId): string => $this->caseTypes->read(caseTypeId: $caseTypeId)['extensionPeriod'],
+				extensionPeriod: $period,
 			);
-			return array_merge($fields, [self::PLANNED_FIELD => $this->plannedDay(case: $case)]);
+			return array_merge(
+				$fields,
+				[
+					self::PLANNED_FIELD      => $this->plannedDay(case: $case),
+					self::TRANSLATIONS_FIELD => $this->translations(case: $case, extensionPeriod: $period),
+				]
+			);
 		} catch (Throwable $e) {
 			// The save goes on with what it carried; the next save puts the
 			// note right. A sentence is never a reason to refuse a save.
@@ -214,6 +246,60 @@ class ApplicantTermNoteListener implements IEventListener {
 			return null;
 		}
 	}//end noteFields()
+
+	/**
+	 * The applicant's words in the languages besides Dutch: the status label
+	 * the statusType carries in that language, and the term note.
+	 *
+	 * @param array<string, mixed>     $case            What the save will hold.
+	 * @param callable(string): string $extensionPeriod Answers the extension period of a case type id.
+	 *
+	 * @return array<string, array<string, string>>|null Language => field => text, or null when there is none.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	private function translations(array $case, callable $extensionPeriod): ?array {
+		$translations = [];
+		foreach ($this->caseTypes->statusPublicLabels(statusTypeId: $this->statusId(case: $case)) as $language => $label) {
+			if ($language !== 'nl') {
+				$translations[$language]['statusPublicLabel'] = $label;
+			}
+		}
+
+		foreach (self::NOTE_LANGUAGES as $language) {
+			$note = $this->note->noteIn(case: $case, extensionPeriod: $extensionPeriod, language: $language);
+			if ($note !== '') {
+				$translations[$language]['termNote'] = $note;
+			}
+		}
+
+		ksort($translations);
+		if ($translations === []) {
+			return null;
+		}
+
+		return $translations;
+	}//end translations()
+
+	/**
+	 * The id of the status the case sits in, a uuid or a reference.
+	 *
+	 * @param array<string, mixed> $case What the save will hold.
+	 *
+	 * @return string The statusType id, or ''.
+	 */
+	private function statusId(array $case): string {
+		$status = ($case['status'] ?? '');
+		if (is_array($status) === true) {
+			$status = ($status['id'] ?? ($status['uuid'] ?? ($status['@self']['id'] ?? '')));
+		}
+
+		if (is_string($status) === false) {
+			return '';
+		}
+
+		return trim($status);
+	}//end statusId()
 
 	/**
 	 * The day the handler plans to decide: the date part of `plannedEndDate`.
