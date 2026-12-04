@@ -15,7 +15,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const page = read('src/manifest.json').pages.find((entry) => entry.id === 'TaskDetail')
 const history = page.config.widgets.find((widget) => widget.id === 'task-history')
 const sideHistory = page.config.sideColumn.find((widget) => widget.id === 'side-history')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the task history', () => {
 	it('words the engine\'s actions', () => {

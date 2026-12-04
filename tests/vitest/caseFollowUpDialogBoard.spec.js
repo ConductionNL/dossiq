@@ -13,7 +13,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: { results: [] } })), post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))

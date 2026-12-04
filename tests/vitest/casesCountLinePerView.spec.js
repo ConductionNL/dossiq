@@ -14,7 +14,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const ROOT = path.resolve(__dirname, '../..')
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8')).pages.find((page) => page.id === 'Cases').config

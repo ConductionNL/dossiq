@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 const read = (...parts) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', ...parts), 'utf8'))
 const cases = read('src', 'manifest.json').pages.find((entry) => entry.id === 'Cases')
 const register = read('lib', 'Settings', 'dossiq_register.json')
-const nl = read('l10n', 'nl.json').translations
+const nl = read('l10n', 'source', 'nl.json').translations
 
 describe('the label chip on the cases list (DqCases)', () => {
 	it('names the tags filter Label, in Dutch too', () => {

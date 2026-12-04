@@ -24,7 +24,7 @@ const config = fragment.pages[0].config
 const action = config.actions.find((candidate) => candidate.id === 'file-on-case')
 const routes = fs.readFileSync(path.join(root, 'appinfo/routes.php'), 'utf8')
 const registry = fs.readFileSync(path.join(root, 'src/registry.js'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('filing a mailbox message on a case', () => {
 	it('is offered on every row as the one Link to case, before New case', () => {

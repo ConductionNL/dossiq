@@ -46,7 +46,7 @@ class ConfigLexiconTest extends TestCase {
 		$this->assertSame(ValueType::STRING, $entries[0]->getValueType());
 		$this->assertSame('Search cases, documents or contacts', ConfigLexicon::SEARCH_PLACEHOLDER);
 
-		$nl = json_decode((string) file_get_contents(__DIR__.'/../../../l10n/nl.json'), true);
+		$nl = json_decode((string) file_get_contents(__DIR__.'/../../../l10n/source/nl.json'), true);
 		$this->assertSame('Zoek zaken, documenten of contacten', $nl['translations'][ConfigLexicon::SEARCH_PLACEHOLDER]);
 	}
 

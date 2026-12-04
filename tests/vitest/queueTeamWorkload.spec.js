@@ -49,7 +49,7 @@ describe('the queue\'s Team today card', () => {
 	})
 
 	it('has Dutch for its count labels', () => {
-		const nl = readJson('l10n', 'nl.json').translations
+		const nl = readJson('l10n', 'source', 'nl.json').translations
 		expect(nl['{count} case']).toBe('{count} zaak')
 		expect(nl['{count} cases']).toBe('{count} zaken')
 	})

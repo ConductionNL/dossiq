@@ -159,8 +159,8 @@ describe('the kvk example set\'s overlay', () => {
 			'Open (state)', 'Termijn deze week', 'Wacht op ondernemer', 'Afgesloten',
 		])
 		// 'Open' alone is the verb (nl 'Openen'); the state key reads 'Open' in both.
-		expect(readJson('l10n', 'nl.json').translations['Open (state)']).toBe('Open')
-		expect(readJson('l10n', 'en.json').translations['Open (state)']).toBe('Open')
+		expect(readJson('l10n', 'source', 'nl.json').translations['Open (state)']).toBe('Open')
+		expect(readJson('l10n', 'source', 'en.json').translations['Open (state)']).toBe('Open')
 		// The shipped views stay; the overlay only adds one.
 		expect(views.some((item) => item.slug === 'team-queue')).toBe(true)
 	})

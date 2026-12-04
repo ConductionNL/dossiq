@@ -15,7 +15,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 import { ruleRows } from '../../src/services/schemaRules.js'
 

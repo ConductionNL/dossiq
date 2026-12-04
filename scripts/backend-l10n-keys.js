@@ -8,12 +8,13 @@
 //
 //   Nextcloud decodes an app's WHOLE l10n/<lang>.json whenever PHP translates
 //   one of its strings: every page that renders a dossiq dashboard widget title
-//   pays for 1.36 MB of nl.json (~6.5 ms per render, perf-K2, 29 Nov 2026),
+//   paid for 1.36 MB of nl.json (~6.5 ms per render, perf-K2, 29 Nov 2026),
 //   while PHP uses a few percent of those keys. The browser reads only
 //   l10n/<lang>.js. The decision (FINISH-ORDER.md DECISIONS, 29 Nov 2026,
 //   "fleet backend l10n catalogue size", option (a)) is to let the .json hold
 //   only what PHP translates, with this scanner FIRST, so a key the server
 //   translates is never dropped and rendered in English.
+//   scripts/build-l10n-js.js writes that slice from l10n/source/<lang>.json.
 //
 // WHAT COUNTS AS A BACKEND KEY
 //
@@ -376,7 +377,7 @@ function siteProblems(found, declared) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
 			.translations || {}
 	const literals = new Set()
 	const sites = []

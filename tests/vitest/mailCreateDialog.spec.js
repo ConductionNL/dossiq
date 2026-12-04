@@ -54,7 +54,7 @@ describe('the Mail-page entry', () => {
 	})
 
 	it('titles it through core\'s t(), so a Dutch Mail page reads Zaak', async () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		window.t = (app, text) => (app === 'dossiq' && nl[text]) || text
 		try {
 			await import('../../src/mail-create-dialog.js')

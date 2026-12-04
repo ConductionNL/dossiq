@@ -29,7 +29,7 @@ const pages = [
 	...readJson('src/manifest.d/70-privacy-and-procurement.json').pages,
 	...readJson('src/manifest.json').pages,
 ]
-const nl = readJson('l10n/nl.json').translations
+const nl = readJson('l10n/source/nl.json').translations
 
 describe.each(['Contracts', 'Suppliers', 'SupplierUsers'])('page tabs on %s', (id) => {
 	const tabs = pages.find((page) => page.id === id).config.pageTabs

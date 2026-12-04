@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
 const config = read('src/manifest.json').pages.find((page) => page.id === 'FlowDetail').config
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const flow = read('lib/Settings/example-sets/zuiddrecht.d/60-regulier-case-type-flow.json').flows[0].data
 
 describe('the flow page as board DqFlow draws it', () => {

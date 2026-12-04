@@ -16,7 +16,7 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = expandedManifest().pages
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const config = (id) => pages.find((page) => page.id === id).config
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s Tickets card', (pageId) => {

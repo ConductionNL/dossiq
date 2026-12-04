@@ -18,7 +18,7 @@ vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({
 const { default: formatters } = await import('../../src/services/formatters.js')
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 const myWork = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((view) => view.slug === 'my-work')
 
 describe('the covered-for line', () => {

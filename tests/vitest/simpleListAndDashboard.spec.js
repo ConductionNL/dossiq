@@ -677,7 +677,7 @@ describe('the landing page', () => {
 		expect(range.enabled).toBe(true)
 		const preset = range.presets.find((entry) => entry.id === range.default.preset)
 		expect(preset.period).toBe('month')
-		const nl = readJson('l10n', 'nl.json').translations
+		const nl = readJson('l10n', 'source', 'nl.json').translations
 		expect(nl[dashboard.config.description]).toBe('Hoe het team ervoor staat · {dateRange}, alle teams waar u in zit')
 	})
 
@@ -861,7 +861,7 @@ describe('the landing page', () => {
 		const bar = widget('simple-per-step')
 		expect(bar.title).toBe('My {count} cases per step')
 		expect(bar.content.headerCount).toBe(true)
-		const nl = readJson('l10n', 'nl.json').translations
+		const nl = readJson('l10n', 'source', 'nl.json').translations
 		expect(nl[bar.title]).toBe('Mijn {count} zaken per stap')
 	})
 
@@ -1005,7 +1005,7 @@ describe('the case type list', () => {
 	it('says the count line and the search placeholder in Dutch', () => {
 		// A Dutch reader saw "38 case types": the key was in the manifest and
 		// in no catalogue, so the library drew it as written.
-		const nl = JSON.parse(read('l10n', 'nl.json')).translations
+		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		// DqCaseTypes: "14 zaaktypen · 9 meegeleverd, 5 eigen".
 		expect(nl[list.config.headerMeta]).toBe('{total} zaaktypen · {count:shipped} meegeleverd, {count:own} eigen')
 		// DqCaseTypes draws the field as "Zoek een zaaktype".
@@ -1021,7 +1021,7 @@ describe('the case type list', () => {
 	})
 
 	it('names each case type shipped or own under its title, as DqCaseTypes does ("Meegeleverd · Woo")', () => {
-		const nl = JSON.parse(read('l10n', 'nl.json')).translations
+		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		const title = list.config.columns.find((column) => column.key === 'title')
 		// The line ends in the case type's open cases, as DqCaseTypes draws
 		// "Meegeleverd · Omgevingsvergunning · 19 lopende zaken" (#7889).

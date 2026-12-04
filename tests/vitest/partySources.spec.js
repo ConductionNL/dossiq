@@ -86,14 +86,14 @@ describe('party sources', () => {
 			// The Add party form shows two pickers; its participant carries its own test id.
 			expect(override.testid).toBe(field === 'participant' ? 'participant-picker-search' : 'initiator-picker-search')
 		}
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		expect(nl['Kind of requester']).toBe('Soort aanvrager')
 		expect(nl['born {birth.date|date} · BSN {citizenServiceNumber|masked}']).toBe('geboren {birth.date|date} · BSN {citizenServiceNumber|masked}')
 		expect(nl['trade name {tradeName} · CoC number {kvkNumber}']).toBe('handelsnaam {tradeName} · KvK-nummer {kvkNumber}')
 	})
 
 	it('fills the company line with the translated KvK prefix', () => {
-		expect(read('l10n', 'nl.json').translations['CoC {kvkNumber}']).toBe('KvK {kvkNumber}')
+		expect(read('l10n', 'source', 'nl.json').translations['CoC {kvkNumber}']).toBe('KvK {kvkNumber}')
 	})
 
 	it('adds the reader\'s contacts for the start-a-case picker', () => {

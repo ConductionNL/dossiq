@@ -37,8 +37,8 @@ const iconsSource = read('src', 'icons.js')
 const adminRoot = read('src', 'views', 'settings', 'AdminRoot.vue')
 const registrySource = read('src', 'registry.js')
 const integriqSource = read('src', 'utils', 'integriqConnections.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = manifest.pages.find((p) => p.id === 'Integrations')
 const menuEntry = manifest.menu.find((m) => m.id === 'IntegrationsMenu')

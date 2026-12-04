@@ -10,7 +10,7 @@
  * @spec openspec/specs/case-types/spec.md
  */
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import { ruleRows } from '../../src/services/schemaRules.js'
 
 const KINDS = {
