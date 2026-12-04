@@ -126,6 +126,11 @@
     },
     "vendorExtensionPrefix": "x-",
     "allowedValues": {
+        "portal": [
+            "none",
+            "read",
+            "edit"
+        ],
         "matchType": [
             "exact",
             "prefix",

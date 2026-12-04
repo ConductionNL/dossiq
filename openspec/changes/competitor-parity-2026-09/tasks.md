@@ -235,5 +235,15 @@ named change is archived.
     > The vocabulary snapshot is re-read from a running OpenRegister main.
     > Tests: tests/vitest/propertyDefinitionFormLayout.spec.js,
     > ShippedDeclarationsOpenRegisterAcceptsTest.
-  - [ ] 15.7 With openregister: the portal flag on a property, on the field and
+  - [x] 15.7 With openregister: the portal flag on a property, on the field and
     not on the form (decision D16 in buildiq `competitor-parity-2026-09` 2.2).
+    > Done 4 Dec 2026: OpenRegister's half is its change
+    > `a-property-says-what-the-portal-may-do-with-it` (property key `portal`:
+    > none, read, edit; PortalPropertyPolicy). A case type's question carries
+    > `portal` (none by default) on `propertyDefinition` 1.12.0, set on the
+    > attribute catalogue form (PropertyDefinitions includeFields), and the case
+    > form's extends-form map hands it to the generated field (`portal: portal`,
+    > case 1.77.0), in `lib/Settings/register.d/99-field-portal-level.json`.
+    > Live NC 34.0.6 + PostgreSQL 16, OpenRegister main 246a8e23: both schemas
+    > imported, a question saved with `read` keeps it, one without reads `none`,
+    > `write` is refused 400. Test: tests/vitest/propertyDefinitionFormLayout.spec.js.
