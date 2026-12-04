@@ -9,13 +9,9 @@
 			"source": "tree",
 			"from": "the access-purpose refusals' sentences, written in lib/ where each is thrown"
 		},
-		"lib/Controller/CaseActsController.php::refusedUnlessHandler::$sentence": {
+		"lib/Controller/Support/CaseActCalls.php::translated::$sentence": {
 			"source": "tree",
-			"from": "the literal two lines above the call"
-		},
-		"lib/Controller/CaseActsController.php::answered::$sentence": {
-			"source": "tree",
-			"from": "the literal two lines above the call"
+			"from": "the literal each caller passes as sentence: (CaseActCalls, CaseActsController::refusedUnlessHandler)"
 		},
 		"lib/Controller/PortalWooRequestController.php::refusalBody::$sentence": {
 			"source": "tree",
