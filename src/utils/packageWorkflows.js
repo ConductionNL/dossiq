@@ -8,7 +8,7 @@
  * first active checklist as a phone shows it. Pure, so the admin tab only
  * fetches and draws.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 import { translate as t } from '@nextcloud/l10n'
@@ -19,7 +19,7 @@ import { translate as t } from '@nextcloud/l10n'
  *
  * @param {object} flow The workflowTemplate object.
  * @return {boolean} Whether it is the active route.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function flowIsActive(flow) {
 	if (flow?.lifecycleStatus) {
@@ -34,7 +34,7 @@ export function flowIsActive(flow) {
  *
  * @param {object} flow The workflowTemplate object.
  * @return {''|'activate'|'deactivate'} The act.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function flowAct(flow) {
 	if (flowIsActive(flow)) {
@@ -51,7 +51,7 @@ export function flowAct(flow) {
  * @param {Array<{id: string, title?: string}>} listed The flows the package installed.
  * @param {Array<object>} objects The workflowTemplate objects read.
  * @return {Array<{id: string, title: string, version: string, active: boolean, state: string, act: string}>} The rows.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function workflowRows(listed, objects) {
 	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [String(object?.id ?? object?.['@self']?.id ?? ''), object]))
@@ -82,7 +82,7 @@ export function workflowRows(listed, objects) {
  * @param {Array<{id: string}>} listed The checklists the package installed.
  * @param {Array<object>} objects The inspectionChecklistTemplate objects read.
  * @return {object|null} The checklist, or null.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function previewChecklist(listed, objects) {
 	const byId = new Map((Array.isArray(objects) ? objects : []).map((object) => [String(object?.id ?? ''), object]))
@@ -97,7 +97,7 @@ export function previewChecklist(listed, objects) {
  *
  * @param {object|null} checklist The checklist.
  * @return {Array<{number: number, label: string, kind: string, required: boolean, help: string}>} The questions.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function previewQuestions(checklist) {
 	const byOrder = (a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0)
