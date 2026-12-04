@@ -16,6 +16,19 @@ message goes out while nothing sends it. A handler reads the table as a promise 
   Mail account; the moment is mapped to the case events dossiq already emits. No procedure names in code.
 - An applicant who opted out of non-statutory messages receives only what the law requires, as the table's note says.
 
+## What already sends on a moment (read before building)
+
+Three senders exist, each with its own idea of a moment; this change joins them rather than adding a fourth:
+
+- `AcknowledgementService` owns the statutory receipt (`CaseTypeAcknowledgement::MOMENT_RECEIVED`), queued by
+  `AcknowledgementOnCreateListener`.
+- `Notification\ApplicantMessage` sends what a case type declares in `notificationMoments` (switched on per moment),
+  used by `Intake\AdmissibilityJudgement`; it never fails the act that asked for it.
+- `Notification\RequesterNoticeSender` sends the term notices (`MOMENTS`, REQ-WRN-006).
+
+So the likely shape: an emailTemplate's `moment` names which template `ApplicantMessage` renders for a declared
+`notificationMoments` entry, and the receipt keeps its own path. Map the six emailTemplate moments onto those names.
+
 ## Not decided here
 
 Which moments are statutory (and so sent despite an opt-out), and whether a template without a channel falls back to
