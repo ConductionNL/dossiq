@@ -26,7 +26,8 @@ describe('DqContracts supplier list', () => {
 		expect(list).toMatchObject({ id: 'contracts-supplier-list', type: 'record-list' })
 		expect(nl[list.title]).toBe('Leverancierslijst')
 		expect(list.content).toMatchObject({ register: 'dossiq', schema: 'supplier', title: '{legalName}' })
-		expect(nl[list.content.meta]).toBe('Kwalificatieniveau: {qualificationStanding}')
+		expect(list.content.meta.parts.map((part) => nl[part])).toEqual(['Kwalificatieniveau: {qualificationStanding}', 'Laatste levering: {lastDelivery|date}'])
+		expect(list.content.aggregates.lastDelivery).toEqual({ register: 'dossiq', schema: 'supplierDelivery', op: 'max', field: 'deliveredAt', where: { supplier: '@self.id' } })
 		const levels = list.content.valueLabels.qualificationStanding
 		expect([nl[levels.qualified], nl[levels.provisional], nl[levels.expired]]).toEqual(['volledig', 'basis', 'verlopen'])
 		expect(nl[list.content.pill.labels.active]).toBe('Actief')

@@ -5318,6 +5318,7 @@
         "Last contact on": "Laatst contact op",
         "Last day of the absence period (inclusive); required": "Laatste dag van de afwezigheid (deze dag telt mee); verplicht",
         "Last day of the accrual this band covers; leave it out on the final band.": "Laatste dag van de opbouw die onder deze schijf valt; laat dit weg bij de laatste schijf.",
+        "Last delivery: {lastDelivery|date}": "Laatste levering: {lastDelivery|date}",
         "Last Error": "Laatste fout",
         "Last error": "Laatste fout",
         "Last error message recorded on failure": "Laatste foutmelding die bij een mislukking is vastgelegd",
