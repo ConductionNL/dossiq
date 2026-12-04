@@ -308,7 +308,7 @@ describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => 
 		const overrides = views.find((view) => view.slug === 'parliamentary-questions').overrides
 		expect(overrides.title).toBe('Kamervragen')
 		expect(overrides.headerButtons.map((button) => button.label)).toEqual(['Exporteren', 'Kamervragen registreren'])
-		expect(overrides.statRow.map((tile) => tile.content.label)).toEqual([
+		expect(overrides.statRow.map((tile) => tile.content.caption)).toEqual([
 			'open in de afdeling', 'termijn binnen 5 dagen', 'uitstelbericht verstuurd', 'op tijd beantwoord in 2026',
 		])
 		for (const tile of overrides.statRow) {
@@ -319,7 +319,7 @@ describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => 
 				expect(filter.caseTypeIdentifier, tile.id).toBe('kamervragen')
 			}
 		}
-		expect(overrides.quickFilters.map((tab) => tab.label)).toEqual(['Open', 'Termijn deze week', 'Uitstel gevraagd', 'Beantwoord'])
+		expect(overrides.quickFilters.map((tab) => tab.label)).toEqual(['Open (state)', 'Termijn deze week', 'Uitstel gevraagd', 'Beantwoord'])
 		expect(overrides.quickFilterStyle).toBe('tabs')
 		expect(overrides.lockedFilters.caseTypeIdentifier).toBe('kamervragen')
 		expect(overrides.columns.map((column) => column.label)).toEqual([
