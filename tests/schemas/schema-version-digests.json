@@ -912,8 +912,8 @@
         "digest": "246ca7d38a8c946fe5e81190e023190abc57eba78527cca430bf32ab00ff9c04"
     },
     "lib/Settings/register.d/25-unregistered-organisation.json::unregisteredOrganisation": {
-        "version": "1.0.0",
-        "digest": "91ecc3355bd93762e51fb3f44646161d812b859cd117b0998d171c346c57bd63"
+        "version": "1.0.1",
+        "digest": "06585bdb81dea76eebcbeba0b259cb5e43561c7fcab8521d3856b603cfb89708"
     },
     "lib/Settings/register.d/30-beschikking.json::beschikking": {
         "version": "1.2.0",

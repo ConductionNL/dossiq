@@ -28,6 +28,8 @@
       "case": {
         "properties": {
           "portalTheme": {
+            "matchType": "exact",
+            "inputControl": "select",
             "type": "string",
             "maxLength": 64,
             "title": "Portal theme",
