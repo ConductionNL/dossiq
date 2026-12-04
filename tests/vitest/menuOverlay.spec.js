@@ -197,6 +197,11 @@ describe('the kvk example set\'s overlay', () => {
 		const rest = detail.config.headerActions.filter((action) => !quick.has(action.id))
 		expect(rest.map((action) => action.id)).toEqual(['create-portal-account'])
 		expect(rest[0].visibleWhen).toBeTruthy()
+		// Nieuwe zaak is the primary button, Wijziging doorgeven the outline, Uittreksel plain.
+		const variant = (id) => detail.config.headerActions.find((action) => action.id === id).variant
+		expect(variant('new-case-for-contact')).toBe('primary')
+		expect(variant('kvk-report-change')).toBe('outline')
+		expect(variant('kvk-extract')).toBeUndefined()
 		// Other sets keep the company page's own header.
 		const plain = build(simpleFile).pages.find((page) => page.id === 'OrganisationDetail')
 		expect(plain.config.headerActions.map((action) => action.id)).toContain('log-contact')

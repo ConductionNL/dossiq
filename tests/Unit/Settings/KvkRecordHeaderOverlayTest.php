@@ -102,7 +102,10 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 			expected: ['showRefresh' => false, 'showHelpLinks' => false, 'showMarkUnread' => false, 'showOpenSidebar' => false],
 			actual: $company['config']['actionsMenu']
 		);
-		$this->assertSame(expected: ['headerActions' => ['log-contact' => null]], actual: $company['configPatch']);
+		$this->assertSame(
+			expected: ['headerActions' => ['log-contact' => null, 'new-case-for-contact' => ['variant' => 'primary']]],
+			actual: $company['configPatch']
+		);
 	}//end testEditSitsInTheMenuOnACaseAndACompanyDrawsNoMenu()
 
 	/**
