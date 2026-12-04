@@ -20599,12 +20599,12 @@
 				"note": "Missing: the VTH admin page (workflows, leges, beschikking templates, DSO), placing the VTH panels on the case, and callers for the VTH template and DSO intake.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/vth-cases-run-end-to-end",
+					"openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end",
 					"openspec/changes/case-definition-packages"
 				],
 				"requirement": [
-					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
-					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
+					"openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
+					"openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
 				],
 				"change": "vth-cases-run-end-to-end"
 			},

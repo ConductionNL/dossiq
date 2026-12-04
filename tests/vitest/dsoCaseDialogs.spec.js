@@ -7,7 +7,7 @@
  * authority or shared in a collaboration from the case page, through the
  * case's DSO routes.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

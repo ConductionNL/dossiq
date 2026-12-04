@@ -448,7 +448,7 @@ class DsoController extends Controller {
 	 * @return JSONResponse The mapped error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	private function failure(\Exception $exception, array $endpoint): JSONResponse {
 		['action' => $action, 'message' => $message] = $endpoint;

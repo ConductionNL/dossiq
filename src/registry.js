@@ -555,7 +555,7 @@ const registry = {
 		_note: "CaseDetail `notice-of-default-register` header action, boards DqCase and DqDeadlines. Posts to /api/notices-of-default with the case id, so the server picks the case's statutory decision term, checks the caller may change the case, and refuses a notice while the term runs (409, nothing stored). A form over the noticeOfDefault schema would store a premature notice and start no accrual.",
 	},
 
-	// @spec openspec/changes/vth-cases-run-end-to-end
+	// @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	DsoForwardDialog: {
 		kind: 'modal',
 		component: DsoForwardDialog,
@@ -563,7 +563,7 @@ const registry = {
 		_note: "CaseDetail `dso-forward` header action, on a case whose source is the DSO. Posts to /api/dso/cases/{caseId}/doorsturen, where the server checks the caller may change the case, sends the forward and records it on the case history; a declared form over a schema could not send anything to the DSO.",
 	},
 
-	// @spec openspec/changes/vth-cases-run-end-to-end
+	// @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	DsoCollaborationDialog: {
 		kind: 'modal',
 		component: DsoCollaborationDialog,

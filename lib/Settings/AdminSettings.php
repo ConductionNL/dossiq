@@ -100,7 +100,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/admin-settings/spec.md
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function getForm(): TemplateResponse {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);

@@ -1031,7 +1031,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string, count?: number}>} The tabs.
 		 * @spec openspec/specs/admin-settings/spec.md
-		 * @spec openspec/changes/vth-cases-run-end-to-end
+		 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 		 */
 		adminTabs() {
 			return this.withCounts([
@@ -1718,7 +1718,7 @@ export default {
 		 * in a package tab drawn per package, so its ref is a list.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/vth-cases-run-end-to-end
+		 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 		 */
 		openNewChecklist() {
 			const editor = [].concat(this.$refs.checklists ?? [])[0]

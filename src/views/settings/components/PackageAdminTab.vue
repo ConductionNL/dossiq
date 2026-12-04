@@ -10,7 +10,7 @@
   package declares the lists, the server reads what it installed from the
   shipped-set ledger. Board DqVthSettings, last card.
 
-  @spec openspec/changes/vth-cases-run-end-to-end
+  @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 -->
 <template>
 	<div class="dq-package-tab" :data-testid="`package-tab-${pkg.id}`">
@@ -132,7 +132,7 @@ export default {
 		 * The declared lists, in declared order, with their rows ready to draw.
 		 *
 		 * @return {Array<{name: string, label: string, state: string, items: Array<object>}>} The lists.
-		 * @spec openspec/changes/vth-cases-run-end-to-end
+		 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 		 */
 		lists() {
 			const lists = this.pkg?.lists && typeof this.pkg.lists === 'object' ? this.pkg.lists : {}

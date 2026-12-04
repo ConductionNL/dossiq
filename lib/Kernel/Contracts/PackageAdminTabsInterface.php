@@ -46,7 +46,7 @@ interface PackageAdminTabsInterface {
 	 *         lists: array<string, array<int, array{id: string, title: string, status: string}>>}>
 	 *         The tabs; none when the ledger cannot be read.
 	 *
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function installed(): array;
 }//end interface

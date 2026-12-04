@@ -7,7 +7,7 @@
  * (count and state); Open unfolds the items it installed here, each opening
  * the editor the app has for it.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 import { mount } from '@vue/test-utils'
