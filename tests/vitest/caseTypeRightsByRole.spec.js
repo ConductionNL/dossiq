@@ -7,7 +7,7 @@
  * endpoint. The full department x confidentiality matrix stays on the Rights
  * tab, which Edit opens.
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  */
 
 import fs from 'fs'
