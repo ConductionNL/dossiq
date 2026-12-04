@@ -24,6 +24,13 @@
 			]
 		}
 	],
+	"appConfig": [
+		{
+			"key": "menu_overlay",
+			"$comment": "The navigation of board rijkshuisstijl/Sidebar (app dossiq) for the ministry: Dashboard and Mijn werk on top, then the caption Beleid en wetgeving over Dossiers (all cases), Nota's and Kamervragen (saved views over the case types beleidsnota and kamervragen; Kamervragen counts its open cases as an attention count) and Taken, then Relaties with Organisaties before Personen, and Hulp en werkwijzen in the footer. No Werkvoorraad, Werkbord or Objecten, which the board does not draw. Applied over the simple structure profile (MenuOverlay). The board's Te paraferen entry is not here: Dossiq has no list of the reader's pending paraaf tasks to point it at.",
+			"value": "{\"menu\":[{\"id\":\"CasesCaption\",\"type\":\"caption\",\"label\":\"Beleid en wetgeving\"},{\"id\":\"Cases\",\"label\":\"Dossiers\",\"icon\":\"FolderOutline\"},{\"id\":\"PolicyNotesMenu\",\"label\":\"Nota's\",\"icon\":\"FileDocumentEditOutline\",\"route\":\"Cases\",\"query\":{\"savedView\":\"default:policy-notes\"},\"order\":23},{\"id\":\"ParliamentaryQuestionsMenu\",\"label\":\"Kamervragen\",\"icon\":\"CommentQuestionOutline\",\"route\":\"Cases\",\"query\":{\"savedView\":\"default:parliamentary-questions\"},\"order\":25,\"counterVariant\":\"attention\",\"count\":{\"register\":\"dossiq\",\"schema\":\"case\",\"filter\":{\"caseType\":\"ba12a6b8-0ce6-597d-a454-9c1caae80476\",\"isFinalStatus\":false,\"statusHiddenInLists\":false,\"isDraft\":false,\"isTemplate\":false}}},{\"id\":\"OrganisationsMenu\",\"order\":82},{\"id\":\"Contacts\",\"label\":\"Personen\",\"order\":84,\"icon\":\"AccountOutline\"},{\"id\":\"Documentation\",\"label\":\"Hulp en werkwijzen\"}],\"removals\":[\"Queue\",\"WorkflowBoard\",\"CaseObjectsMenu\"],\"pages\":[{\"id\":\"Cases\",\"configAppend\":{\"defaultSavedViews\":[{\"slug\":\"policy-notes\",\"icon\":\"FileDocumentEditOutline\",\"name\":\"Nota's\",\"description\":\"Nota's\",\"secondary\":true,\"filters\":{\"caseTypeIdentifier\":\"beleidsnota\",\"statusHiddenInLists\":false,\"isDraft\":false},\"sort\":[{\"key\":\"deadline\",\"order\":\"asc\"}],\"overrides\":{\"title\":\"Nota's\",\"showTitle\":true}},{\"slug\":\"parliamentary-questions\",\"icon\":\"CommentQuestionOutline\",\"name\":\"Kamervragen\",\"description\":\"Kamervragen\",\"secondary\":true,\"filters\":{\"caseTypeIdentifier\":\"kamervragen\",\"statusHiddenInLists\":false,\"isDraft\":false},\"sort\":[{\"key\":\"deadline\",\"order\":\"asc\"}],\"overrides\":{\"title\":\"Kamervragen\",\"showTitle\":true}}]}}]}"
+		}
+	],
 	"objects": [
 		{
 			"key": "mvz-organisatie-voorbode",
