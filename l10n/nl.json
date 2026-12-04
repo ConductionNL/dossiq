@@ -91,6 +91,7 @@
         "%s cases per month": "%s zaken per maand",
         "%s could not be read, so this list is incomplete.": "%s kon niet gelezen worden, dus deze lijst is niet compleet.",
         "%s has not been asked for yet. Start it in decidiq, then come back to this act.": "%s is nog niet aangevraagd. Vraag het aan in decidiq en kom daarna terug naar deze handeling.",
+        "%s km": "%s km",
         "%s MB of storage": "%s MB opslag",
         "%s mentioned you in a note": "%s heeft u genoemd in een notitie",
         "%s needs a status to move the case to: either a \"role\" or a literal \"status\" name.": "%s heeft een status nodig om de zaak naartoe te zetten: een \"role\" of een letterlijke \"status\"-naam.",
@@ -214,6 +215,14 @@
         "_%n draft_::_%n drafts_": [
             "%n concept",
             "%n concept"
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspectie",
+            "%n inspecties"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspecteur",
+            "%n inspecteurs"
         ],
         "_%n item_::_%n items_": [
             "%n onderdeel",
@@ -2187,6 +2196,9 @@
         "Cloud": "Cloud",
         "Cloud ID": "Cloud-id",
         "Cloud URL": "Cloud-URL",
+        "Cluster %1$s · %2$s": "Cluster %1$s · %2$s",
+        "Cluster %1$s · %2$s and surroundings": "Cluster %1$s · %2$s en omgeving",
+        "Cluster %s": "Cluster %s",
         "CMMN case-file event on the referenced case-file item that satisfies this sentry: 'set' when the item first receives a value, 'changed' on any subsequent update.": "CMMN-gebeurtenis op het genoemde case-file-item die aan deze sentry voldoet: 'set' zodra het item voor het eerst een waarde krijgt, 'changed' bij elke volgende wijziging.",
         "CMMN plan-item type: 'stage' nests other plan items in a sub-plan, 'humanTask' is completed by a case worker, 'milestone' marks a point-in-time achievement with no work of its own.": "Soort CMMN-planitem: 'stage' nest andere planitems in een subplan, 'humanTask' wordt door een behandelaar afgerond en 'milestone' markeert een bereikt punt zonder eigen werk.",
         "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.": "Runtimetoestand van het CMMN-plan, met planItemStates, milestones, caseFile en eventLog. Alleen de zaakmodelengine schrijft erin. Het veld is er wanneer het handlingModel van het zaaktype 'cmmn' is, en leeg voor zaken die met BPMN worden afgehandeld.",
@@ -4989,6 +5001,7 @@
         "Inspect flow runs": "Processen inzien",
         "Inspect raw data": "Ruwe gegevens inzien",
         "Inspection": "Inspectie",
+        "Inspection %s": "Inspectie %s",
         "Inspection Available From": "Ter inzage vanaf",
         "Inspection Checklist": "Inspectiechecklist",
         "Inspection checklist": "Inspectiechecklist",
@@ -5010,6 +5023,7 @@
         "Inspection-of-file deadline = scheduledDate - 7 days (Awb art. 7:4 lid 2). Computed by HearingService on save.": "Termijn voor inzage in het dossier: scheduledDate min zeven dagen (Awb art. 7:4 lid 2). Bij opslaan berekend door HearingService.",
         "inspectionChecklistTemplate reference chosen at run start": "Verwijzing naar het inspectionChecklistTemplate dat bij de start van de ronde is gekozen",
         "Inspections": "Inspecties",
+        "Inspections %1$s to %2$s": "Inspecties %1$s tot en met %2$s",
         "Inspections a year": "Inspecties per jaar",
         "Inspections in the plan for {year}": "Inspecties in het plan voor {year}",
         "Inspections on the map": "Inspecties op de kaart",
@@ -5404,6 +5418,7 @@
         "Legesverordening 2026": "Legesverordening 2026",
         "Legesverordening importeren": "Legesverordening importeren",
         "Legesverordeningen": "Legesverordeningen",
+        "less than 1 km": "minder dan 1 km",
         "Let the case go": "Vrijgeven",
         "Let the requester know the case is completed": "De verzoeker laten weten dat de zaak is afgehandeld",
         "Let {initiatorDisplayName} know the case is completed": "{initiatorDisplayName} laten weten dat de zaak is afgehandeld",
@@ -8733,6 +8748,7 @@
         "Rollen": "Rollen",
         "Rolling average handling time in seconds": "Voortschrijdend gemiddelde van de behandeltijd in seconden",
         "Roster & term": "Bezetting en zittingstermijn",
+        "Route clusters": "Clusters voor een route",
         "Route-aanpassing (manager)": "Route-aanpassing (manager)",
         "Routed at": "Toegewezen op",
         "Routed to": "Toegewezen aan",

@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Csv\CsvWriter;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanWords;
+use OCA\Dossiq\Service\Inspection\SupervisionClusterWords;
 use OCA\Dossiq\Service\Inspection\SupervisionPlannedMap;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
 use DateTimeImmutable;
@@ -233,7 +234,7 @@ class SupervisionPlanController extends Controller {
 	 *
 	 * The page's map reads it with a plain fetch, which carries no CSRF token; the read writes nothing.
 	 *
-	 * @return JSONResponse A FeatureCollection with `month`, `total`, `placed` and `unplaced`, or the refusal.
+	 * @return JSONResponse A FeatureCollection with `month`, `total`, `placed`, `clusters` (worded) and `unplaced`, or the refusal.
 	 *
 	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
 	 */
@@ -269,7 +270,9 @@ class SupervisionPlanController extends Controller {
 			}
 		}
 
-		return new JSONResponse($this->map->place(inspections: $inspections, categories: $categories, locations: $points, month: $month));
+		$map = $this->map->place(inspections: $inspections, categories: $categories, locations: $points, month: $month);
+
+		return new JSONResponse((new SupervisionClusterWords(l10n: $this->l10n))->wordMap(map: $map));
 	}//end plannedMap()
 
 	/**

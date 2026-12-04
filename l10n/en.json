@@ -91,6 +91,7 @@
         "%s cases per month": "%s cases per month",
         "%s could not be read, so this list is incomplete.": "%s could not be read, so this list is incomplete.",
         "%s has not been asked for yet. Start it in decidiq, then come back to this act.": "%s has not been asked for yet. Start it in decidiq, then come back to this act.",
+        "%s km": "%s km",
         "%s MB of storage": "%s MB of storage",
         "%s mentioned you in a note": "%s mentioned you in a note",
         "%s needs a status to move the case to: either a \"role\" or a literal \"status\" name.": "%s needs a status to move the case to: either a \"role\" or a literal \"status\" name.",
@@ -214,6 +215,14 @@
         "_%n draft_::_%n drafts_": [
             "%n draft",
             "%n drafts"
+        ],
+        "_%n inspection_::_%n inspections_": [
+            "%n inspection",
+            "%n inspections"
+        ],
+        "_%n inspector_::_%n inspectors_": [
+            "%n inspector",
+            "%n inspectors"
         ],
         "_%n item_::_%n items_": [
             "%n item",
@@ -2187,6 +2196,9 @@
         "Cloud": "Cloud",
         "Cloud ID": "Cloud ID",
         "Cloud URL": "Cloud URL",
+        "Cluster %1$s · %2$s": "Cluster %1$s · %2$s",
+        "Cluster %1$s · %2$s and surroundings": "Cluster %1$s · %2$s and surroundings",
+        "Cluster %s": "Cluster %s",
         "CMMN case-file event on the referenced case-file item that satisfies this sentry: 'set' when the item first receives a value, 'changed' on any subsequent update.": "CMMN case-file event on the referenced case-file item that satisfies this sentry: 'set' when the item first receives a value, 'changed' on any subsequent update.",
         "CMMN plan-item type: 'stage' nests other plan items in a sub-plan, 'humanTask' is completed by a case worker, 'milestone' marks a point-in-time achievement with no work of its own.": "CMMN plan-item type: 'stage' nests other plan items in a sub-plan, 'humanTask' is completed by a case worker, 'milestone' marks a point-in-time achievement with no work of its own.",
         "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.": "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.",
@@ -4989,6 +5001,7 @@
         "Inspect flow runs": "Inspect flow runs",
         "Inspect raw data": "Inspect raw data",
         "Inspection": "Inspection",
+        "Inspection %s": "Inspection %s",
         "Inspection Available From": "Inspection Available From",
         "Inspection Checklist": "Inspection Checklist",
         "Inspection checklist": "Inspection checklist",
@@ -5010,6 +5023,7 @@
         "Inspection-of-file deadline = scheduledDate - 7 days (Awb art. 7:4 lid 2). Computed by HearingService on save.": "Inspection-of-file deadline = scheduledDate - 7 days (Awb art. 7:4 lid 2). Computed by HearingService on save.",
         "inspectionChecklistTemplate reference chosen at run start": "inspectionChecklistTemplate reference chosen at run start",
         "Inspections": "Inspections",
+        "Inspections %1$s to %2$s": "Inspections %1$s to %2$s",
         "Inspections a year": "Inspections a year",
         "Inspections in the plan for {year}": "Inspections in the plan for {year}",
         "Inspections on the map": "Inspections on the map",
@@ -5404,6 +5418,7 @@
         "Legesverordening 2026": "Fee ordinance 2026",
         "Legesverordening importeren": "Import fee ordinance",
         "Legesverordeningen": "Fee ordinances",
+        "less than 1 km": "less than 1 km",
         "Let the case go": "Let the case go",
         "Let the requester know the case is completed": "Let the requester know the case is completed",
         "Let {initiatorDisplayName} know the case is completed": "Let {initiatorDisplayName} know the case is completed",
@@ -8733,6 +8748,7 @@
         "Rollen": "Rollen",
         "Rolling average handling time in seconds": "Rolling average handling time in seconds",
         "Roster & term": "Roster & term",
+        "Route clusters": "Route clusters",
         "Route-aanpassing (manager)": "Route override (manager)",
         "Routed at": "Routed at",
         "Routed to": "Routed to",
