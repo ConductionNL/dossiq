@@ -20,7 +20,7 @@ const { default: formatters } = await import('../../src/services/formatters.js')
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const queue = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue')
 
 describe('the team queue row line', () => {

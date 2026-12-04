@@ -14,8 +14,8 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import en from '../../l10n/en.json'
-import nl from '../../l10n/nl.json'
+import en from '../../l10n/source/en.json'
+import nl from '../../l10n/source/nl.json'
 import fragment from '../../src/manifest.d/99-supervision-plan.json'
 import manifest from '../../src/manifest.json'
 

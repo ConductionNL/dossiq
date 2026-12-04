@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8')).translations
 const card = manifest.pages.find((page) => page.id === 'LhsRecommendationDetail').config.sideColumn.find((entry) => entry.id === 'side-classification')
 const [behaviour, consequence, cell, version] = card.content.fields
 

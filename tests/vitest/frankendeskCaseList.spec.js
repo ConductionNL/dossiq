@@ -28,8 +28,8 @@ const fragments = fs
 	.map((name) => readJson('src', 'manifest.d', name))
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 const build = (file) => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, file)
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const set = readJson('lib', 'Settings', 'example-sets', 'frankendesk.json')
 const entry = (set.appConfig || []).find((item) => item.key === OVERLAY_SETTING)

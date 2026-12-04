@@ -20,7 +20,7 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 const caseDetail = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').config
 const notice = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-tender-confidential')
 const tenderType = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType.find((row) => row.title === 'Aanbesteding')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqTender side column', () => {
 	it('lists Termijn, Wie, the confidentiality notice, Contract, the self-declarations and the figures before Status', () => {

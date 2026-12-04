@@ -17,7 +17,7 @@ const root = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 const layout = read('src/menu-layout.simple.json')
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 /**
  * The first object at any depth whose id is `id`.

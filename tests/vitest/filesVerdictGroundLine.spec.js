@@ -46,7 +46,7 @@ describe('the case files Assessment column cites the ground', () => {
 	})
 
 	it('translates the ground line', () => {
-		expect(readJson('l10n', 'en.json').translations['ground {reviewGrounds|values}']).toBe('ground {reviewGrounds|values}')
-		expect(readJson('l10n', 'nl.json').translations['ground {reviewGrounds|values}']).toBe('grond {reviewGrounds|values}')
+		expect(readJson('l10n', 'source', 'en.json').translations['ground {reviewGrounds|values}']).toBe('ground {reviewGrounds|values}')
+		expect(readJson('l10n', 'source', 'nl.json').translations['ground {reviewGrounds|values}']).toBe('grond {reviewGrounds|values}')
 	})
 })

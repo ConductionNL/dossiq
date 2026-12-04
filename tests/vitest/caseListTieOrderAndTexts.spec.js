@@ -26,7 +26,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const manifest = read('src/manifest.json')
 const simple = read('src/menu-layout.simple.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const cases = manifest.pages.find((page) => page.id === 'Cases').config
 const simpleCases = simple.pages.find((page) => page.id === 'Cases').config
 const queue = cases.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides

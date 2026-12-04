@@ -22,7 +22,7 @@ const widget = (id) => page.configAppend.widgets.find((entry) => entry.id === id
 const tabs = widget('case-type-panels').content.tabs
 const tab = (id) => tabs.find((entry) => entry.id === id)
 const schema = readJson('lib', 'Settings', 'register.d', '99-email-template-moment-and-channel.json').components.schemas.emailTemplate
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('Messages to the applicant (DqCaseType)', () => {
 	const messages = widget('case-type-messages')

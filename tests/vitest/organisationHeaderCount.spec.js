@@ -16,7 +16,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const pages = read('src/manifest.d/67-environment-organisations.json').pages
 const detail = pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail').config
 const list = pages.find((entry) => entry.id === 'EnvironmentOrganisations').config
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('organisation header count (DqTenant)', () => {
 	it('counts the organisations the list shows', () => {

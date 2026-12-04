@@ -55,8 +55,8 @@ const grant = readJson(
 	'case-type.json',
 ).caseType
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const GRANTS = {
 	field: '@context.caseType.category',
 	op: 'in',

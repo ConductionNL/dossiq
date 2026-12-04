@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
 const card = simple.config.sideColumn.find((widget) => widget.id === 'side-case-type-versions')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the case type versions card', () => {
 	it('labels a draft, a closed version and the version in force', () => {

@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const contracts = readJson('src', 'manifest.d', '70-privacy-and-procurement.json').pages.find((page) => page.id === 'Contracts').config
 const supplier = readJson('lib', 'Settings', 'register.d', '99-supplier-qualification-standing.json').components.schemas.supplier
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqContracts supplier list', () => {
 	it('lists the suppliers after the contracts, with their standing and status, and a way to add one', () => {

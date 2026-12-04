@@ -45,6 +45,6 @@ describe('the Templates page folders', () => {
 	})
 
 	it('reads All templates in Dutch', () => {
-		expect(readJson('l10n/nl.json').translations['All templates']).toBe('Alle sjablonen')
+		expect(readJson('l10n/source/nl.json').translations['All templates']).toBe('Alle sjablonen')
 	})
 })

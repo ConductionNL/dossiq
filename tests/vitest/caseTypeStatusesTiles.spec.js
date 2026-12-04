@@ -19,7 +19,7 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 const layout = readJson('src', 'menu-layout.simple.json')
 const page = layout.pages.find((entry) => entry.id === 'CaseTypeDetail')
 const statuses = page.configAppend.widgets.find((widget) => widget.id === 'case-type-statuses').content
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the Statuses card on the case type Overview', () => {
 	it('draws the statuses as tiles in order', () => {

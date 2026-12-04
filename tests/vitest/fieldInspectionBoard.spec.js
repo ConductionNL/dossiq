@@ -16,8 +16,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const page = read('src/manifest.d/72-field-inspection.json').pages[0]
 const widget = (id) => page.config.widgets.find((entry) => entry.id === id)
 
@@ -65,7 +65,7 @@ describe('the field inspection board', () => {
 	it('says each day card\'s time, checklist and question count, dropping what is empty', () => {
 		const meta = widget('inspections-today').content.meta
 		expect(meta.parts).toEqual(['{scheduledAt|time}', '{checklistTemplateRef.name}', '{checklistTemplateRef.sections|count:items} questions'])
-		const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[meta.parts[2]]).toBe('{checklistTemplateRef.sections|count:items} vragen')
 	})
 
@@ -74,7 +74,7 @@ describe('the field inspection board', () => {
 		expect(note.content.connection).toBe('offline')
 		expect(note.content.visibleWhen.source).toMatchObject({ register: 'dossiq', schema: 'syncQueue' })
 		expect(note.content.visibleWhen.source.filter.status).toEqual(widget('inspection-sync-queue').content.filter.status)
-		const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[note.content.text]).toBe('{value} wijzigingen wachten op bereik. Ze gaan vanzelf mee zodra u online bent.')
 	})
 
@@ -92,7 +92,7 @@ describe('the field inspection board', () => {
 		const checklist = frames.frames.find((f) => f.key === 'checklist')
 		expect(checklist.titleFrom).toEqual({ source: { register: 'dossiq', schema: 'fieldInspection', filter: { inspectorRef: '@me', status: 'in_progress' }, sort: { field: 'startedAt', dir: 'desc' } }, field: 'location' })
 		expect(frames.status.syncedFrom).toEqual({ source: { register: 'dossiq', schema: 'syncQueue', filter: { status: 'synced' } }, field: 'lastAttemptAt' })
-		const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[frames.status.offlineSyncedText]).toBe('Offline · gesynchroniseerd om {time}')
 	})
 

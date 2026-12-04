@@ -244,7 +244,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			)
 		);
 
-		$catalogue = (array)json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true);
+		$catalogue = (array)json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true);
 		$dutch = (array)($catalogue['translations'] ?? []);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(

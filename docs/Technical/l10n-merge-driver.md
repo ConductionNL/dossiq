@@ -11,7 +11,7 @@ git config merge.l10n.driver 'node tools/merge-l10n.js %O %A %B %P'
 
 ## Why it exists
 
-`l10n/en.json` and `l10n/nl.json` used to grow at the bottom. Every new key went after the last one. Two branches that each add a string therefore wrote the same last line, and git refused the merge.
+`l10n/source/en.json` and `l10n/source/nl.json` (then `l10n/en.json` and `l10n/nl.json`) used to grow at the bottom. Every new key went after the last one. Two branches that each add a string therefore wrote the same last line, and git refused the merge.
 
 That cost was real. Of the last 20 merged pull requests, 14 touched both catalogues. One branch needed five merge cycles to land.
 
@@ -63,7 +63,7 @@ Nothing about this changes:
 
 ```bash
 npm run test:l10n:write   # extracts new keys into en.json, sorts both catalogues
-# translate the new keys in l10n/nl.json
+# translate the new keys in l10n/source/nl.json, then npm run l10n:build
 npm run l10n:build        # regenerates the browser catalogues
 npm run test:l10n         # must exit 0
 ```
