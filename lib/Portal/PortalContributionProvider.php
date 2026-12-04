@@ -980,7 +980,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
 		$collections = $this->pages->words->collectionsSpoken(collections: $manifest->collections());
-		$actions = $manifest->actions();
+		$actions = $this->pages->words->actionsSpoken(actions: $manifest->actions());
 
 		return [
 			// The menu group in the portal's language (it is written in Dutch).

@@ -15,3 +15,9 @@ The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the naviga
 - GIVEN open Kamervragen cases
 - THEN the Kamervragen entry MUST open the cases list on the saved view over case type kamervragen
 - AND it MUST show their count as an attention count
+
+#### Scenario: The create button reads Nieuwe nota
+- GIVEN an instance with the voorbeeldzaken example set installed
+- WHEN Dossiq draws its navigation's create button (and the workplace header repeats it)
+- THEN its label MUST read Nieuwe nota, as boards `rijkshuisstijl/Sidebar` and `rijkshuisstijl/Header` draw it
+- AND it MUST open the simple profile's New case form unchanged
