@@ -166,6 +166,7 @@
             {
                 "caseType": "ct-new",
                 "title": "Open",
+                "statusHistory": "[{\"status\":\"ct-new-s1\",\"date\":\"2026-11-02\"}]",
                 "workflowTemplate": "tpl-new-ct-new",
                 "workflowVersion": 1
             }
@@ -1281,6 +1282,7 @@
             {
                 "caseType": "ct-new",
                 "title": "Open",
+                "statusHistory": "[{\"status\":\"ct-new-s1\",\"date\":\"2026-11-02\"}]",
                 "workflowTemplate": "tpl-new-ct-new",
                 "workflowVersion": 1
             }
