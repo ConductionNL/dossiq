@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 use OCA\Dossiq\Controller\DashboardController;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Controller\Support\AdminCaller;
+use OCA\Dossiq\Controller\Support\PageBootReads;
 use OCA\Dossiq\Kernel\Contracts\PackageAdminTabsInterface;
 use OCA\Dossiq\Kernel\Contracts\QueueUrgencySettingsInterface;
 use OCA\Dossiq\Repair\InitializeSettings;
@@ -190,7 +191,7 @@ class BespokeServiceRegistrarTest extends TestCase {
 	}//end recordingContainer()
 
 	/**
-	 * The dashboard controller is built from the request, initial state, app config and event dispatcher.
+	 * The dashboard controller is built from the request, initial state, app config, event dispatcher and boot reads.
 	 *
 	 * @return void
 	 */
@@ -203,6 +204,14 @@ class BespokeServiceRegistrarTest extends TestCase {
 					'OCP\\AppFramework\\Services\\IInitialState' => $this->createMock(IInitialState::class),
 					'OCP\\IAppConfig' => $this->createMock(IAppConfig::class),
 					'OCP\\EventDispatcher\\IEventDispatcher' => $this->createMock(IEventDispatcher::class),
+					PageBootReads::class => new PageBootReads(
+						container: $this->createMock(originalClassName: ContainerInterface::class),
+						adminCaller: new AdminCaller(
+							userSession: $this->createMock(originalClassName: IUserSession::class),
+							groupManager: $this->createMock(originalClassName: IGroupManager::class)
+						),
+						logger: $this->createMock(originalClassName: LoggerInterface::class)
+					),
 				],
 				asked: $asked
 			)
@@ -210,7 +219,7 @@ class BespokeServiceRegistrarTest extends TestCase {
 
 		$this->assertInstanceOf(DashboardController::class, $controller);
 		$this->assertSame(
-			['OCP\\IRequest', 'OCP\\AppFramework\\Services\\IInitialState', 'OCP\\IAppConfig', 'OCP\\EventDispatcher\\IEventDispatcher'],
+			['OCP\\IRequest', 'OCP\\AppFramework\\Services\\IInitialState', 'OCP\\IAppConfig', 'OCP\\EventDispatcher\\IEventDispatcher', PageBootReads::class],
 			$asked
 		);
 	}//end testTheDashboardControllerIsBuilt()

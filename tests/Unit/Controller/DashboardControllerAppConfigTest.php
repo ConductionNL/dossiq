@@ -85,7 +85,14 @@ final class DashboardControllerAppConfigTest extends TestCase {
 			initialState: $initialState,
 			appConfig: $appConfig,
 			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			bootReads: new PageBootReads(container: $this->createMock(originalClassName: ContainerInterface::class), adminCaller: new AdminCaller(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $this->createMock(originalClassName: IGroupManager::class)), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			bootReads: new PageBootReads(
+				container: $this->createMock(originalClassName: ContainerInterface::class),
+				adminCaller: new AdminCaller(
+					userSession: $this->createMock(originalClassName: IUserSession::class),
+					groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
+			),
 		);
 		$controller->page();
 

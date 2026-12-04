@@ -26,8 +26,7 @@ use OCA\Dossiq\Controller\PreferencesController;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Controller\SetupController;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\DataResponse;
-use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Services\IInitialState;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -119,7 +118,8 @@ final class PageBootReads {
 			'/api/manifest'                               => fn (): mixed => $this->container->get(ManifestController::class)->manifest(),
 			'/api/settings'                               => fn (): mixed => $this->container->get(SettingsController::class)->index(),
 			'/api/me/team'                                => fn (): mixed => $this->container->get(MyTeamController::class)->show(),
-			'/api/preferences/'.self::SAVED_VIEW_MENU     => fn (): mixed => $this->container->get(PreferencesController::class)->getPreference(key: self::SAVED_VIEW_MENU),
+			'/api/preferences/'.self::SAVED_VIEW_MENU     => fn (): mixed => $this->container->get(PreferencesController::class)
+				->getPreference(key: self::SAVED_VIEW_MENU),
 		];
 
 		$carried = [];
@@ -150,7 +150,8 @@ final class PageBootReads {
 			return null;
 		}
 
-		if (($response instanceof JSONResponse === false && $response instanceof DataResponse === false)
+		// JSONResponse and DataResponse both carry getData().
+		if ($response instanceof Response === false || method_exists($response, 'getData') === false
 			|| $response->getStatus() !== Http::STATUS_OK
 		) {
 			return null;

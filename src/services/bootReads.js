@@ -79,7 +79,11 @@ export function answerBootRead(config, reads) {
 	}
 	const data = reads.get(path)
 	reads.delete(path)
-	config.adapter = () => Promise.resolve({ data, status: 200, statusText: 'OK', headers: {}, config, request: null })
+	// A task later, not a microtask: the answers land after the boot task, so they
+	// do not hold the first paint (they answered within the boot task otherwise).
+	config.adapter = () => new Promise((resolve) => {
+		setTimeout(() => resolve({ data, status: 200, statusText: 'OK', headers: {}, config, request: null }), 0)
+	})
 	return config
 }
 

@@ -93,7 +93,14 @@ class DashboardControllerContractTest extends TestCase {
 			initialState: $this->createMock(originalClassName: IInitialState::class),
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			bootReads: new PageBootReads(container: $this->createMock(originalClassName: ContainerInterface::class), adminCaller: new AdminCaller(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $this->createMock(originalClassName: IGroupManager::class)), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			bootReads: new PageBootReads(
+				container: $this->createMock(originalClassName: ContainerInterface::class),
+				adminCaller: new AdminCaller(
+					userSession: $this->createMock(originalClassName: IUserSession::class),
+					groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
+			),
 		);
 	}//end setUp()
 
@@ -155,7 +162,14 @@ class DashboardControllerContractTest extends TestCase {
 			initialState: $initialState,
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			bootReads: new PageBootReads(container: $this->createMock(originalClassName: ContainerInterface::class), adminCaller: new AdminCaller(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $this->createMock(originalClassName: IGroupManager::class)), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			bootReads: new PageBootReads(
+				container: $this->createMock(originalClassName: ContainerInterface::class),
+				adminCaller: new AdminCaller(
+					userSession: $this->createMock(originalClassName: IUserSession::class),
+					groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
+			),
 		);
 
 		$controller->page();
