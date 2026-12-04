@@ -205,10 +205,12 @@ describe('what a follower actually hears', () => {
 		const rule = caseNotifications.caseMovedForItsFollowers
 
 		expect(rule, 'the case schema addresses no followers').toBeTruthy()
-		// `transition` and not `updated`: ObjectTransitionedEvent fires when
-		// the status engine moves the case, where `updated` fires on every
-		// save and a follower would hear about every field edit.
-		expect(rule.trigger.type).toBe('transition')
+		// `updated` on a changed `status` (#7777): ObjectTransitionedEvent only
+		// fires from OpenRegister's own TransitionEngine, while dossiq moves a
+		// case with a save. The condition is what keeps a follower from
+		// hearing about every field edit, so it must stay.
+		expect(rule.trigger.type).toBe('updated')
+		expect(rule.trigger.condition).toEqual({ field: 'status', operator: 'changed' })
 		expect(rule.enabled).toBe(true)
 		expect(rule.recipients).toEqual([{ watchers: true }])
 	})

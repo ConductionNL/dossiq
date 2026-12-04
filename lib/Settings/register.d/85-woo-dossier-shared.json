@@ -49,6 +49,8 @@
             "visible": false
           },
           "plannedDecisionDate": {
+            "matchType": "range",
+            "inputControl": "date-range",
             "type": "string",
             "format": "date",
             "readOnly": true,

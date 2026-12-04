@@ -546,6 +546,8 @@
         "A supplier contract is about to end": "A supplier contract is about to end",
         "A supplier gets a new message": "A supplier gets a new message",
         "A supplier invoice is almost due": "A supplier invoice is almost due",
+        "A supplier is reminded to renew a qualification": "A supplier is reminded to renew a qualification",
+        "A supplier qualification is about to expire": "A supplier qualification is about to expire",
         "A Talk conversation, started from this case": "A Talk conversation, started from this case",
         "A target case and relation type are required.": "A target case and relation type are required.",
         "A task is assigned to me": "A task is assigned to me",

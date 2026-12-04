@@ -546,6 +546,8 @@
         "A supplier contract is about to end": "Een leverancierscontract loopt bijna af",
         "A supplier gets a new message": "Een leverancier krijgt een nieuw bericht",
         "A supplier invoice is almost due": "De betaaltermijn van een leveranciersfactuur loopt bijna af",
+        "A supplier is reminded to renew a qualification": "Een leverancier krijgt een herinnering om een kwalificatie te vernieuwen",
+        "A supplier qualification is about to expire": "Een kwalificatie van een leverancier verloopt bijna",
         "A Talk conversation, started from this case": "Een gesprek in Talk, gestart vanuit deze zaak",
         "A target case and relation type are required.": "Een doelzaak en aard relatie zijn verplicht.",
         "A task is assigned to me": "Een taak wordt aan mij toegewezen",

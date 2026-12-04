@@ -22,6 +22,8 @@
         "version": "1.68.0",
         "properties": {
           "statusStage": {
+            "matchType": "exact",
+            "inputControl": "select",
             "type": "string",
             "readOnly": true,
             "title": "Status stage",
