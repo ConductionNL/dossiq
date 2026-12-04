@@ -64,6 +64,23 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 	}//end testACaseDrawsItsBreadcrumbAboveAndItsButtonsOnTheTitleRow()
 
 	/**
+	 * An annual-accounts filing case draws its buttons under the header line (kvk/DqCaseAnnualAccounts),
+	 * every other case keeps them on the title row (kvk/DqCaseSoleProprietorship).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAFilingCaseDrawsItsButtonsUnderTheHeaderLine(): void {
+		$config = $this->pageOverlays()['CaseDetail']['config'];
+
+		$this->assertSame(
+			expected: ['field' => 'caseTypeIdentifier', 'value' => 'kvk-deponering-jaarrekening'],
+			actual: $config['headerActionsBelowWhen']
+		);
+	}//end testAFilingCaseDrawsItsButtonsUnderTheHeaderLine()
+
+	/**
 	 * A company draws its breadcrumb above the header and keeps its own header keys.
 	 *
 	 * @return void
