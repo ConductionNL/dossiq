@@ -35,8 +35,8 @@ namespace OCA\Dossiq\Service\Catalogue;
 
 use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Service\SettingsService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
-use Throwable;
 
 /**
  * Lists the object types a case can link, by name.
@@ -115,7 +115,8 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 
 	/**
 	 * The ids of the schemas in dossiq's own register, as keys. A register
-	 * that is not configured or does not resolve leaves nothing out.
+	 * that is not configured or no longer exists leaves nothing out; any other
+	 * failure of the lookup is not hidden.
 	 *
 	 * @return array<string, true> The schema ids.
 	 */
@@ -129,7 +130,7 @@ class LinkableObjectTypes implements LinkableObjectTypesInterface {
 		try {
 			// A read of configuration, not of objects.
 			$ids = (array)$mapper->find($register, false, false)->getSchemas();
-		} catch (Throwable) {
+		} catch (DoesNotExistException) {
 			return [];
 		}
 
