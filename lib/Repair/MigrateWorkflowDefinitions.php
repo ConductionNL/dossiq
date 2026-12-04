@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\JsonEncodedStringPropertiesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowLifecycleGuardInterface;
@@ -65,6 +66,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 * @param WorkflowDefinitionServiceInterface $workflowService The workflow definition service
 	 * @param LoggerInterface $logger The logger interface
 	 * @param WorkflowLifecycleGuardInterface $lifecycle Says whether a stored definition is a draft.
+	 * @param JsonEncodedStringPropertiesInterface $jsonProperties Restores the declared string shape of JSON-encoded properties before a write.
 	 * @param BackfilledTemplateShape $shape Builds the steps and transitions of a basis template from the ordered status types.
 	 * @param BackfilledTemplateLabels $labels Names a basis template, and heals one stored as "Array".
 	 */
@@ -73,6 +75,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 		private WorkflowDefinitionServiceInterface $workflowService,
 		private LoggerInterface $logger,
 		private readonly WorkflowLifecycleGuardInterface $lifecycle,
+		private readonly JsonEncodedStringPropertiesInterface $jsonProperties,
 		private readonly BackfilledTemplateShape $shape = new BackfilledTemplateShape(),
 		private readonly BackfilledTemplateLabels $labels = new BackfilledTemplateLabels(),
 	) {
@@ -468,12 +471,15 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 			try {
 				$target->save(
 					schema: $target->schemas->cases,
-					object: $this->withPin(
-						row: $case,
-						pin: [
+					// A stored case may hold a JSON-encoded property as an array (an
+					// example set writes statusHistory that way); the schema wants a string.
+					object: $this->jsonProperties->mergeForWrite(
+						stored: $this->withPin(row: $case, pin: []),
+						updates: [
 							'workflowTemplate' => $caseType->templateId,
 							'workflowVersion' => 1,
-						]
+						],
+						schemaSlug: 'case'
 					),
 					uuid: (string)$case['id']
 				);

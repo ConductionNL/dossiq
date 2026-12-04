@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\MigrateWorkflowDefinitions;
+use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
@@ -140,7 +141,7 @@ class MigrateWorkflowDefinitionsGoldenTest extends TestCase {
 					self::statusRow(id: 'ct-noid-tpl-s1', caseType: 'ct-noid-tpl', order: 1),
 				],
 				'35' => [
-					['id' => 'case-open', 'caseType' => 'ct-new', 'title' => 'Open', '@self' => ['y' => 2]],
+					['id' => 'case-open', 'caseType' => 'ct-new', 'title' => 'Open', 'statusHistory' => [['status' => 'ct-new-s1', 'date' => '2026-11-02']], '@self' => ['y' => 2]],
 					['id' => 'case-pinned', 'caseType' => 'ct-new', 'workflowTemplate' => 'tpl-old'],
 					['caseType' => 'ct-new', 'title' => 'no id'],
 					['id' => 'case-fail', 'caseType' => 'ct-new'],
@@ -315,6 +316,7 @@ class MigrateWorkflowDefinitionsGoldenTest extends TestCase {
 			workflowService: $workflow,
 			logger: $logger,
 			lifecycle: new WorkflowLifecycleGuard($this->createMock(WorkflowDefinitionRepository::class), $this->createMock(LoggerInterface::class)),
+			jsonProperties: new JsonEncodedStringProperties(),
 		);
 		$step->run($output);
 
