@@ -174,8 +174,20 @@ describe('the kvk example set\'s overlay', () => {
 		const detail = pages.find((page) => page.id === 'OrganisationDetail')
 		expect(detail.config.breadcrumb).toEqual({ label: 'Ondernemingen', route: 'Organisations' })
 		expect(detail.config.statusPill).toEqual({ field: 'legalStatus', variant: 'success' })
-		expect(detail.config.headerFields).toEqual([{ key: 'kvkNumber', format: 'mono' }])
+		// The KVK number moves off the pills row into the facts under the name.
+		expect(detail.config.headerFields).toEqual([])
+		expect(detail.config.headerFacts.map((fact) => [fact.label, fact.text])).toEqual([
+			['KVK-nummer', '{kvkNumber}'],
+			['Hoofdvestiging', '{establishments.0.identifier}'],
+			['Bezoekadres', '{address.streetName} {address.houseNumber}, {address.postcode|postcode} {address.place}'],
+		])
+		expect(detail.config.headerFacts[1].when).toEqual({ field: 'establishments.0.main', value: true })
 		expect(detail.config.headerMeta).toBe('ingeschreven {registeredOn|longdate:year}')
+		// A continued company names its predecessor, as DqCompany's 'voortzetting van ...'.
+		expect(detail.config.headerMetaWhen).toEqual([{
+			when: { field: 'relatedOrganisations.0.relation', value: 'voorganger' },
+			text: 'ingeschreven {registeredOn|longdate:year} · voortzetting van {relatedOrganisations.0.name}',
+		}])
 		expect(detail.config.headerMetaCounts).toBeUndefined()
 		// The register cards of the template stay.
 		expect(detail.config.widgets.length).toBe(build(simpleFile).pages.find((page) => page.id === 'OrganisationDetail').config.widgets.length)
@@ -217,6 +229,12 @@ describe('the kvk example set\'s overlay', () => {
 		}
 		// The board's company has its registration date for the meta line.
 		expect(companies.find((object) => object.key === 'bedrijf-groenwerkbv').data.registeredOn).toBeTruthy()
+		// ...and the facts and predecessor DqCompany draws.
+		const groenwerk = companies.find((object) => object.key === 'bedrijf-groenwerkbv').data
+		// (quoted from openregister's kvk cast, which holds the values themselves)
+		expect(groenwerk.establishments).toBe('{{cast:groenwerkbv.establishments}}')
+		expect(groenwerk.relatedOrganisations).toBe('{{cast:groenwerkbv.relatedOrganisations}}')
+		expect(groenwerk.address.postcode).toBe('{{cast:groenwerkbv.address.postcode}}')
 	})
 
 	it('names only answers the kvk cases carry', () => {

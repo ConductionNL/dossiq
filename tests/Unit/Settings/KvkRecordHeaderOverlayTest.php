@@ -209,6 +209,31 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 	}//end testALateOpenCaseMarksItsHeaderLate()
 
 	/**
+	 * Beside the case-type chip and the status pill a case reads one muted
+	 * line: its number, its step and its handler, "HR-2026-0412 · stap 4 van 5
+	 * · behandelaar Sanne Verhoeven" (kvk/DqCaseSoleProprietorship,
+	 * kvk/DqCaseAnnualAccounts).
+	 *
+	 * @return void
+	 */
+	public function testACaseReadsNumberStepAndHandlerOnThePillsRow(): void {
+		$config = $this->pageOverlays()['CaseDetail']['config'];
+
+		$this->assertTrue(condition: $config['headerFieldsPlain']);
+		$fields = $config['headerFields'];
+		$this->assertSame(expected: 'identifier', actual: $fields[0]);
+		$this->assertSame(expected: 'steps', actual: $fields[1]['format']);
+		$this->assertSame(expected: 'stap {current} van {total}', actual: $fields[1]['widgetProps']['text']);
+		$this->assertFalse(condition: $fields[1]['widgetProps']['dots']);
+		$this->assertSame(
+			expected: '/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId',
+			actual: $fields[1]['widgetProps']['stepsSource']['url']
+		);
+		$this->assertSame(expected: ['key' => 'assignee', 'text' => 'behandelaar {assignee|user}'], actual: $fields[2]);
+		$this->assertCount(expectedCount: 3, haystack: $fields);
+	}//end testACaseReadsNumberStepAndHandlerOnThePillsRow()
+
+	/**
 	 * A company draws the building tile left of its name (kvk/DqCompany).
 	 *
 	 * @return void
@@ -218,4 +243,15 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 
 		$this->assertSame(expected: ['icon' => 'OfficeBuildingOutline'], actual: $config['headerTile']);
 	}//end testACompanyDrawsTheBuildingTile()
+
+	/**
+	 * A company's tab strip is the header card's last row (kvk/DqCompany).
+	 *
+	 * @return void
+	 */
+	public function testACompanyDrawsItsTabsInTheHeaderCard(): void {
+		$config = $this->pageOverlays()['OrganisationDetail']['config'];
+
+		$this->assertTrue(condition: $config['tabsInHeader']);
+	}//end testACompanyDrawsItsTabsInTheHeaderCard()
 }//end class
