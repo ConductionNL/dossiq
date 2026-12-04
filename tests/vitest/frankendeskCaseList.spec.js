@@ -84,6 +84,13 @@ describe('the frankendesk example set\'s overlay', () => {
 		expect(view().overrides.quickFilterPlacement).toBe('row')
 	})
 
+	it('draws no bulk band before a selection, no view switch and no Filter button, as the board', () => {
+		const { overrides } = view()
+		expect(overrides.bulkBandAlways).toBe(false)
+		expect(overrides.viewModes).toEqual(['table'])
+		expect(overrides.sidebar).toEqual({ enabled: false })
+	})
+
 	it('draws the case type select after the segment switch, over the case types by title', () => {
 		expect(view().overrides.filterSelects).toEqual([
 			{ field: 'caseType', label: 'Case type', source: { register: 'dossiq', schema: 'caseType', labelField: 'title' } },
