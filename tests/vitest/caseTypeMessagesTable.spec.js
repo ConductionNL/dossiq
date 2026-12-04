@@ -7,7 +7,7 @@
  * under it. The template editor stays on the page, on a Message templates
  * tab under the tab strip's Actions menu, and Add a message opens it.
  *
- * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md#requirement-the-case-type-page-lists-its-messages
  */
 
 import fs from 'fs'

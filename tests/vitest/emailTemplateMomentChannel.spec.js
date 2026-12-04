@@ -6,7 +6,7 @@
  * The message template editor sets when a message goes out (a case event)
  * and how it reaches the applicant, and saves both with the template.
  *
- * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -214,7 +214,7 @@ class EmailTemplateService implements EmailTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The payload with the delivery fields.
 	 *
-	 * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
 	 */
 	private function withDelivery(array $payload, array $delivery): array {
 		foreach (['moment', 'channel', 'messageCategory'] as $field) {
