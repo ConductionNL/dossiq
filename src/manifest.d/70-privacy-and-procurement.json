@@ -179,11 +179,13 @@
 							"fields": [
 								{
 									"label": "Delivered on time",
-									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months"
+									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								},
 								{
 									"label": "Deviations",
-									"template": "{values.avg_deviationPoints:number}% of the deliveries"
+									"template": "{values.avg_deviationPoints:number}% of the deliveries",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
 							"footnote": "Derived from the registers (deliveries), not kept separately.",
@@ -565,11 +567,13 @@
 							"fields": [
 								{
 									"label": "Delivered on time",
-									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months"
+									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								},
 								{
 									"label": "Deviations",
-									"template": "{values.avg_deviationPoints:number}% of the deliveries"
+									"template": "{values.avg_deviationPoints:number}% of the deliveries",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
 							"footnote": "Derived from the registers (deliveries), not kept separately.",
