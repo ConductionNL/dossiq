@@ -29,6 +29,7 @@ OC.L10N.register(
         "_%n option_::_%n options_": ["%n option","%n options"],
         "_%n property_::_%n properties_": ["%n property","%n properties"],
         "_%n published_::_%n published_": ["%n published","%n published"],
+        "_%n report in this group_::_%n reports in this group_": ["%n report in this group","%n reports in this group"],
         "_%n user %s_::_%n users %s_": ["%n user %s","%n users %s"],
         "_%n week_::_%n weeks_": ["%n week","%n weeks"],
         "_%n year_::_%n years_": ["%n year","%n years"],
