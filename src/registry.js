@@ -1147,7 +1147,7 @@ const registry = {
 	// A `component:` tab for the same reason CaseTermsTab is: no CnObjectSidebar
 	// built-in can read the case type's declaration, ask hermiq where a feature
 	// runs, run one on a document, or read the report group.
-	// @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+	// @spec openspec/specs/ai-features-on-the-case/spec.md
 	CaseAiFeaturesPanel: {
 		kind: 'page',
 		component: CaseAiFeaturesPanel,
