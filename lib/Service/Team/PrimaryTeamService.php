@@ -222,18 +222,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public static function queueGroupIdsOfTeams(array $teams): array {
-		$groups = [];
-		foreach ($teams as $team) {
-			$own = (array)($team['groupIds'] ?? [($team['groupId'] ?? '')]);
-			foreach ($own as $group) {
-				$group = trim((string)$group);
-				if ($group !== '' && in_array($group, $groups, true) === false) {
-					$groups[] = $group;
-				}
-			}
-		}
-
-		return $groups;
+		return (new TeamQueueGroupIds())->groupIdsOf(teams: $teams);
 	}//end queueGroupIdsOfTeams()
 
 	/**
