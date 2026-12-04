@@ -38,7 +38,7 @@ use OCP\IL10N;
 /**
  * Reads the mandate register into one Decide cell per role.
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  * @spec openspec/changes/method-decomposition/tasks.md
  */
 class RoleMandateCeilings {
@@ -66,7 +66,7 @@ class RoleMandateCeilings {
 	 *
 	 * @return array<string, string> The cell per role.
 	 *
-	 * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function byRole(array $caseType, string $caseTypeId, array $roles): array {

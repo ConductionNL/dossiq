@@ -61,7 +61,7 @@ describe('the Geavanceerd admin tab', () => {
 
 describe('no stub ships on the admin page', () => {
 	/**
-	 * @spec openspec/changes/admin-dead-settings-cards-removed/specs/admin-settings/spec.md#requirement-no-admin-card-promises-what-it-does-not-do
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-no-admin-card-promises-what-it-does-not-do
 	 */
 	it('has no "this panel will host" placeholder and no mandate settings card nothing reads', () => {
 		const fields = fs.readFileSync(path.join(ROOT, 'src/views/settings/adminFields.js'), 'utf8')
