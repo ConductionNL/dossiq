@@ -135,9 +135,10 @@ class IntakeCaseTypes implements IntakeCaseTypesInterface {
 			$context = ['setting' => self::SETTING, 'path' => $path, 'reference' => $reference];
 			if ($this->usesShippedDefault() === true) {
 				$this->logger->debug('Dossiq intake: no case type answers to the shipped reference', $context);
-			} else {
-				$this->logger->warning('Dossiq intake: no case type answers to the configured reference', $context);
+				return '';
 			}
+
+			$this->logger->warning('Dossiq intake: no case type answers to the configured reference', $context);
 		}
 
 		return $this->resolved[$reference];
