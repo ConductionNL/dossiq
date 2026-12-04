@@ -115,7 +115,8 @@ class SupervisionPlanController extends Controller {
 		$figures = $this->progress->measure(
 			plan: ($read['plan'] ?? []),
 			categories: ($read['categories'] ?? []),
-			inspections: ($read['inspections'] ?? [])
+			inspections: ($read['inspections'] ?? []),
+			period: $this->periodAsked()
 		);
 
 		return new JSONResponse((new SupervisionPlanWords(l10n: $this->l10n))->wordFigures(figures: $figures));
@@ -288,6 +289,21 @@ class SupervisionPlanController extends Controller {
 
 		return (new DateTimeImmutable('first day of next month'))->setTime(0, 0);
 	}//end monthAsked()
+
+	/**
+	 * The period the figures count, from `period`: `quarter` for the board's Kwartaal, else the year.
+	 *
+	 * @return string SupervisionPlanProgress::QUARTER or ::YEAR.
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+	 */
+	private function periodAsked(): string {
+		if (strtolower((string)$this->request->getParam('period', '')) === SupervisionPlanProgress::QUARTER) {
+			return SupervisionPlanProgress::QUARTER;
+		}
+
+		return SupervisionPlanProgress::YEAR;
+	}//end periodAsked()
 
 	/**
 	 * Whether the request asks for the CSV download.

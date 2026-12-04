@@ -6751,6 +6751,7 @@ OC.L10N.register(
         "Of the": "Van de",
         "of the %s": "van de %s",
         "of the annual target": "van het jaardoel",
+        "of the quarter's target": "van het kwartaaldoel",
         "Off": "Uit",
         "Off by default. Tick it to put this contact on the timeline the applicant reads.": "Staat standaard uit. Vink het aan om dit contact op de tijdlijn te zetten die de aanvrager leest.",
         "Off for the team": "Uit voor het team",
