@@ -3025,6 +3025,7 @@
 								{
 									"widgetId": "case-grant-advances",
 									"label": "Advances",
+									"icon": "CashFast",
 									"overflow": true,
 									"_overflowNote": "DqGrant draws Overzicht, Documenten, Rapportages, Besluiten, Historie and Meer; the advances stand on the overview as the payment schedule, so their list goes under More.",
 									"visibleWhen": {

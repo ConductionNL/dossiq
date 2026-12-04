@@ -47,6 +47,8 @@
         "version": "1.66.0",
         "properties": {
           "deadlineOpensAt": {
+            "matchType": "range",
+            "inputControl": "date-range",
             "type": "string",
             "readOnly": true,
             "title": "Deadline window opens",

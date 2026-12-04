@@ -127,6 +127,17 @@ const SILENT = [
 	// only dossiq-sensitive reads them, so no desk list searches or filters on them.
 	'subjectBsn',
 	'sensitiveProperties',
+	// The co-applicant's pseudonymous portal subject (#7597): a one-way
+	// reference dossiq seats as a role row, never typed into a search box.
+	'coApplicantSubject',
+	// The case type's acknowledgement term copied as an ISO 8601 duration
+	// (#7861), a calculation the acknowledgement row reads, never a filter.
+	'acknowledgementTerm',
+	// How the deadline rule produced the deadline (0bec9e9ad, anchored terms):
+	// rows of objects written by CaseAnchoredDeadlineListener.
+	'deadlineBasis',
+	// The site form's answers as filed (#7828): a JSON document, never a filter.
+	'intakeAnswers',
 ]
 
 /**
