@@ -80,6 +80,13 @@
 			]
 		},
 		{
+			"group": "opencatalogi-publishers",
+			"displayName": "opencatalogi-publishers",
+			"members": [
+				"pieter"
+			]
+		},
+		{
 			"group": "zuiddrecht-fysiek-domein",
 			"displayName": "Fysiek domein",
 			"members": [],
