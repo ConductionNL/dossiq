@@ -261,6 +261,13 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			$payload['sourceIdentifiers'] = [['system' => 'dossiq', 'identifier' => $caseId, 'public' => false]];
 		}
 
+		// The organisation that publishes is the one that owns the case. OpenCatalogi
+		// requires it on a published publication and reads its DiWoo publisher from it.
+		$organisation = (string)($case['@self']['organisation'] ?? ($case['organisation'] ?? ''));
+		if ($organisation !== '') {
+			$payload['organization'] = $organisation;
+		}
+
 		$from = (string)($case['wooRequest']['periodeVan'] ?? '');
 		$to = (string)($case['wooRequest']['periodeTot'] ?? '');
 		if ($from !== '' || $to !== '') {

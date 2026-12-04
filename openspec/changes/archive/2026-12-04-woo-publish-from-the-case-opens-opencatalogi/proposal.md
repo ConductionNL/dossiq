@@ -26,10 +26,15 @@ no opencatalogi page route answers (its publication page is `/publications/:cata
 the app shell, which matches no route). The intake side (`CollectionCaseLinks::publicationPath`, the objectUrl of a
 case's linked publication) built the same wrong path.
 
+The live pass found a second break on the same path: opencatalogi's publication schema requires `organization` (the
+OpenRegister organisation uuid) on a published publication and reads its DiWoo publisher from it. dossiq's payload never
+sent it, so every Publish (Woo) from a case was refused ("Field organization is required in state published").
+
 ## What changes
 
 - The publication link dossiq writes on a case (`wooPublicationUrl`, and the case-object `objectUrl` of a collected
   publication) points at opencatalogi's publication page, `/index.php/apps/opencatalogi/publications/<catalogSlug>/<id>`.
+- The publication payload names the organisation that owns the case as `organization`.
 - Publish (Woo) keeps publishing from the case after its dialog's confirm; no opencatalogi screen is built for it.
 - Cases already published keep their stored link until they are published again (no repair step: a wrong link opens
   the opencatalogi app, not a page of somebody else's).

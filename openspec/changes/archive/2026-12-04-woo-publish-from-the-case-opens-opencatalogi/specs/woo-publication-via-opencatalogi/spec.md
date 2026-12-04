@@ -22,3 +22,15 @@ dialog's confirm (board opencatalogi/OcPublish).
 - **GIVEN** the publication catalogue slug `publication` and a publication `pub-1`
 - **WHEN** dossiq writes the publication link on the case
 - **THEN** the path is `/index.php/apps/opencatalogi/publications/publication/pub-1`
+
+### Requirement: The publication names the organisation that owns the case
+
+The publication dossiq writes for a Woo decision SHALL carry `organization`, the OpenRegister organisation that owns
+the case, so opencatalogi accepts it as published and derives its DiWoo publisher from it.
+
+#### Scenario: A Zuiddrecht case publishes as Gemeente Zuiddrecht
+
+- **GIVEN** a Woo request owned by the organisation Gemeente Zuiddrecht
+- **WHEN** its decision is published from the case
+- **THEN** the publication's `organization` is Gemeente Zuiddrecht's uuid
+- **AND** opencatalogi accepts the publication
