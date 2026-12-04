@@ -172,6 +172,8 @@
 									"metrics[1][metric]": "avg",
 									"metrics[1][field]": "deviationPoints",
 									"metrics[2][metric]": "count",
+									"metrics[3][metric]": "avg",
+									"metrics[3][field]": "slaPoints",
 									"filter[supplier]": "@objectId",
 									"filter[deliveredAt][gte]": "@today-365d"
 								}
@@ -185,6 +187,19 @@
 								{
 									"label": "Deviations",
 									"template": "{values.avg_deviationPoints:number}% of the deliveries",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "SLA met",
+									"parts": [
+										{ "path": "values.avg_slaPoints", "format": "number", "decimals": 0, "phrase": "{n}%" },
+										{
+											"countFrom": { "register": "dossiq", "schema": "supplierDelivery", "filter": { "supplier": "@objectId", "slaBreached": true } },
+											"phrase": "{n} breaches",
+											"phraseOne": "1 breach",
+											"phraseZero": "no breaches"
+										}
+									],
 									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
@@ -560,6 +575,8 @@
 									"metrics[1][metric]": "avg",
 									"metrics[1][field]": "deviationPoints",
 									"metrics[2][metric]": "count",
+									"metrics[3][metric]": "avg",
+									"metrics[3][field]": "slaPoints",
 									"filter[supplier]": "@objectId",
 									"filter[deliveredAt][gte]": "@today-365d"
 								}
@@ -573,6 +590,19 @@
 								{
 									"label": "Deviations",
 									"template": "{values.avg_deviationPoints:number}% of the deliveries",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "SLA met",
+									"parts": [
+										{ "path": "values.avg_slaPoints", "format": "number", "decimals": 0, "phrase": "{n}%" },
+										{
+											"countFrom": { "register": "dossiq", "schema": "supplierDelivery", "filter": { "supplier": "@objectId", "slaBreached": true } },
+											"phrase": "{n} breaches",
+											"phraseOne": "1 breach",
+											"phraseZero": "no breaches"
+										}
+									],
 									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
