@@ -138,6 +138,10 @@ const SILENT = [
 	'deadlineBasis',
 	// The site form's answers as filed (#7828): a JSON document, never a filter.
 	'intakeAnswers',
+	// The applicant's words in the portal's other languages (#8145): a map
+	// dossiq writes on save and portaliq reads per language, `visible: false`,
+	// never typed into a search box or offered as a filter.
+	'portalTranslations',
 ]
 
 /**

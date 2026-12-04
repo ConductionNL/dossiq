@@ -29,7 +29,7 @@
 					}
 				],
 				"allowEdit": false,
-				"_headerActionsNote": "As board DqSupervisionPlan: Download saves the year's figures as a CSV (a row per category and the total), Suggest a schedule saves the proposed visit dates per category as a CSV. Both read the year on the page and write nothing.",
+				"_headerActionsNote": "As board DqSupervisionPlan: Download saves the year's figures as a CSV (a row per category and the total), Suggest a schedule saves the proposed visit dates per category as a CSV. Both read the year on the page and write nothing. Set categories and capacity opens the Supervision plan card on the VTH tab of dossiq's admin settings, where the plan and its categories are edited (board DqVthSettings).",
 				"headerActions": [
 					{
 						"id": "supervision-plan-download",
@@ -42,6 +42,12 @@
 						"label": "Suggest a schedule",
 						"icon": "CalendarClock",
 						"href": "/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv"
+					},
+					{
+						"id": "supervision-plan-settings",
+						"label": "Set categories and capacity",
+						"icon": "CogOutline",
+						"href": "/index.php/settings/admin/dossiq?tab=vth#section-supervision-plan"
 					}
 				],
 				"showActionsMenu": false,

@@ -36,7 +36,7 @@ describe('the Supervision plan page', () => {
 	it('offers the board\'s Download and Suggest a schedule as CSV links for the year on the page, which write nothing', () => {
 		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
 		const actions = page.config.headerActions
-		expect(actions.map((a) => a.label)).toEqual(['Download', 'Suggest a schedule'])
+		expect(actions.map((a) => a.label)).toEqual(['Download', 'Suggest a schedule', 'Set categories and capacity'])
 		expect(actions[0].href).toBe(`${PROGRESS}?format=csv`)
 		expect(actions[1].href).toBe('/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv')
 		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/schedule-proposal'")
