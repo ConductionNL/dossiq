@@ -60,7 +60,7 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 		$config = $this->pageOverlays()['CaseDetail']['config'];
 
 		$this->assertSame(expected: 'above', actual: $config['breadcrumbPlacement']);
-		$this->assertFalse($config['headerActionsBelow']);
+		$this->assertFalse(condition: $config['headerActionsBelow']);
 	}//end testACaseDrawsItsBreadcrumbAboveAndItsButtonsOnTheTitleRow()
 
 	/**
@@ -91,9 +91,56 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 	public function testEditSitsInTheMenuOnACaseAndACompany(): void {
 		$pages = $this->pageOverlays();
 
-		$this->assertTrue($pages['CaseDetail']['config']['editInMenu']);
-		$this->assertTrue($pages['OrganisationDetail']['config']['editInMenu']);
+		$this->assertTrue(condition: $pages['CaseDetail']['config']['editInMenu']);
+		$this->assertTrue(condition: $pages['OrganisationDetail']['config']['editInMenu']);
 	}//end testEditSitsInTheMenuOnACaseAndACompany()
+
+	/**
+	 * A company's row is the board's (kvk/DqCompany): Uittreksel, Wijziging doorgeven and
+	 * Nieuwe zaak, the first two starting a case of the package's own case type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testACompanyDrawsTheBoardsThreeButtons(): void {
+		$page = $this->pageOverlays()['OrganisationDetail'];
+
+		$this->assertSame(
+			expected: ['kvk-extract', 'kvk-report-change', 'new-case-for-contact'],
+			actual: $page['config']['quickActions']
+		);
+
+		$caseTypes = [
+			'kvk-extract'       => ['handelsregister-kwaliteit', 'kvk-uittreksel'],
+			'kvk-report-change' => ['handelsregister-mutaties', 'kvk-wijziging-gegevens'],
+		];
+		$actions   = $page['configAppend']['headerActions'];
+		$this->assertSame(expected: array_keys($caseTypes), actual: array_column($actions, 'id'));
+		foreach ($actions as $action) {
+			[$package, $identifier] = $caseTypes[$action['id']];
+			$this->assertSame(expected: '@objectId', actual: $action['props']['requester']);
+			$this->assertSame(expected: $this->packageCaseTypeId(package: $package, identifier: $identifier), actual: $action['props']['caseType']);
+		}
+	}//end testACompanyDrawsTheBoardsThreeButtons()
+
+	/**
+	 * The id a case type package ships for one of its case types.
+	 *
+	 * @param string $package    The package folder.
+	 * @param string $identifier The case type identifier.
+	 *
+	 * @return string The id, '' when the package does not ship it.
+	 */
+	private function packageCaseTypeId(string $package, string $identifier): string {
+		$json = (string)file_get_contents(__DIR__.'/../../../lib/Settings/packages/'.$package.'/case-type.json');
+		$found = '';
+		if (preg_match('/"id":\s*"([0-9a-f-]{36})",\s*"identifier":\s*"'.preg_quote($identifier, '/').'"/', $json, $match) === 1) {
+			$found = $match[1];
+		}
+
+		return $found;
+	}//end packageCaseTypeId()
 
 	/**
 	 * A company draws its breadcrumb above the header and keeps its own header keys.
@@ -104,7 +151,7 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 		$config = $this->pageOverlays()['OrganisationDetail']['config'];
 
 		$this->assertSame(expected: 'above', actual: $config['breadcrumbPlacement']);
-		$this->assertArrayHasKey('statusPill', $config);
+		$this->assertArrayHasKey(key: 'statusPill', array: $config);
 	}//end testACompanyDrawsItsBreadcrumbAbove()
 
 	/**
