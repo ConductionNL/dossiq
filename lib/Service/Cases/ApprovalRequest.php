@@ -158,7 +158,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 * Raise the decidiq decision the gate waits on.
 	 *
 	 * @param array<string, mixed>                                                                             $case    The case.
-	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate and its asker.
+	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate.
 	 *
 	 * @return string The decision reference.
 	 *
