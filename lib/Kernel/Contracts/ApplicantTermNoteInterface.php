@@ -52,4 +52,17 @@ interface ApplicantTermNoteInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
 	 */
 	public function fieldsFor(array $case, string $deadline, callable $extensionPeriod): array;
+
+	/**
+	 * The sentence about the term in one language, or '' when there is nothing to say.
+	 *
+	 * @param array<string, mixed>     $case            The case being saved.
+	 * @param callable(string): string $extensionPeriod Answers the ISO 8601 extension period of a case type id.
+	 * @param string                   $language        The language code (`nl`, `en`).
+	 *
+	 * @return string The sentence, or ''.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-decision-date-and-the-state-of-the-term-req-wds-002
+	 */
+	public function noteIn(array $case, callable $extensionPeriod, string $language): string;
 }//end interface

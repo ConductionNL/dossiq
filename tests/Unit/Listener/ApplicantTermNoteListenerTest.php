@@ -94,6 +94,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 				'case_schema' => 'case-schema-id',
 				'case_type_schema' => 'caseType',
 				'termijn_instance_schema' => 'deadlineInstance',
+				'status_type_schema' => 'statusType',
 				default => '',
 			}
 		);
@@ -382,4 +383,53 @@ class ApplicantTermNoteListenerTest extends TestCase {
 			CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
 		);
 	}//end testItIsRegisteredBelowTheTermDeadline()
+/**
+	 * The applicant's words travel in English beside the Dutch: the status's
+	 * public label in English and the term note in English.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function testTheWordsAreWrittenInEnglishBesideTheDutch(): void {
+		$this->seedTerm();
+		$this->objects->seed('statusType', ['id' => 'st-1', 'name' => ['nl' => 'Toets register B', 'en' => 'Check register B'], 'publicLabel' => ['nl' => 'In behandeling', 'en' => 'In progress']]);
+		$modified = $this->update([
+			'caseType' => 'ct-1',
+			'status' => 'st-1',
+			'deadline' => '2026-10-20',
+			'extensionCount' => 1,
+			'activity' => (string)json_encode([['type' => 'extend', 'reason' => 'Wij moeten derden om hun mening vragen.', 'newEndDate' => '2026-11-03']]),
+		])->getModifiedData();
+
+		self::assertSame(
+			['en' => ['statusPublicLabel' => 'In progress', 'termNote' => 'We extended the term by two weeks. The reason: Wij moeten derden om hun mening vragen.']],
+			$modified['portalTranslations']
+		);
+	}//end testTheWordsAreWrittenInEnglishBesideTheDutch()
+
+	/**
+	 * A public label in Dutch only never lets the internal name speak English;
+	 * a status without a public label speaks its name; unchanged words are not
+	 * written again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function testOnlyThePublicLabelsLanguagesCount(): void {
+		$this->seedTerm();
+		$this->objects->seed('statusType', ['id' => 'st-nl', 'name' => ['nl' => 'Toets register B', 'en' => 'Check register B'], 'publicLabel' => ['nl' => 'In behandeling']]);
+		$this->objects->seed('statusType', ['id' => 'st-name', 'name' => ['nl' => 'Ontvangen', 'en' => 'Received']]);
+		$base = ['caseType' => 'ct-1', 'deadline' => '2026-11-03', 'legalDecisionDate' => '2026-11-03', 'termNote' => ''];
+
+		$dutchOnly = $this->update(array_merge($base, ['status' => 'st-nl']))->getModifiedData();
+		self::assertArrayNotHasKey('portalTranslations', $dutchOnly, 'No English words: nothing to write over the empty field.');
+
+		$named = $this->update(array_merge($base, ['status' => 'st-name']))->getModifiedData();
+		self::assertSame(['en' => ['statusPublicLabel' => 'Received']], $named['portalTranslations']);
+
+		$again = $this->update(array_merge($base, ['status' => 'st-name', 'portalTranslations' => ['en' => ['statusPublicLabel' => 'Received']]]))->getModifiedData();
+		self::assertArrayNotHasKey('portalTranslations', $again);
+	}//end testOnlyThePublicLabelsLanguagesCount()
 }//end class

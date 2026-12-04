@@ -248,4 +248,37 @@ class ApplicantTermNoteTest extends TestCase {
 			'The schema declares the date, so the validator would refuse a wrong one.'
 		);
 	}//end testTheFieldsFitTheRealCaseSchema()
+/**
+	 * The note in English says the same as the Dutch, a typed reason as typed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function testTheNoteReadsInEnglish(): void {
+		$note = new ApplicantTermNote();
+		$period = static fn (string $caseTypeId): string => 'P1M';
+
+		self::assertSame(
+			'The term is on hold since 6 October 2026. It runs again once we have your answer.',
+			$note->noteIn(case: ['waitingOnApplicant' => true, 'waitingOnApplicantSince' => '2026-10-06T09:12:00+02:00'], extensionPeriod: $period, language: 'en')
+		);
+		self::assertSame(
+			'The term is on hold. It runs again once we have your answer.',
+			$note->noteIn(case: ['waitingOnApplicant' => true], extensionPeriod: $period, language: 'en')
+		);
+		self::assertSame(
+			'We extended the term by one month. The reason: drukte',
+			$note->noteIn(case: ['extensionCount' => 1, 'activity' => [['type' => 'extend', 'reason' => 'drukte']]], extensionPeriod: $period, language: 'en')
+		);
+		self::assertSame(
+			'We extended the term by four weeks.',
+			$note->noteIn(case: ['extensionCount' => 1, 'activity' => []], extensionPeriod: static fn (string $id): string => 'P28D', language: 'en')
+		);
+		self::assertSame('', $note->noteIn(case: [], extensionPeriod: $period, language: 'en'));
+		self::assertSame(
+			'Wij hebben de termijn met een maand verlengd.',
+			$note->noteIn(case: ['extensionCount' => 1], extensionPeriod: $period, language: 'xx')
+		);
+	}//end testTheNoteReadsInEnglish()
 }//end class

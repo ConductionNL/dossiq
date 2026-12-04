@@ -84,19 +84,23 @@ final class StatusPublicLabels {
 	/**
 	 * What the applicant reads for this status.
 	 *
+	 * In a language the label lacks, the Dutch public label is read, never
+	 * the name in that language: the name is written for a handler.
+	 *
 	 * @param array<string, mixed> $statusType The stored statusType row.
+	 * @param string               $language   The reader's language, '' for Dutch first.
 	 *
 	 * @return string The public label, the name when there is none, or ''.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public function publicLabelOf(array $statusType): string {
-		$label = $this->textOf(value: ($statusType['publicLabel'] ?? null));
+	public function publicLabelOf(array $statusType, string $language = ''): string {
+		$label = $this->textOf(value: ($statusType['publicLabel'] ?? null), language: $language);
 		if ($label !== '') {
 			return $label;
 		}
 
-		return $this->textOf(value: ($statusType['name'] ?? null));
+		return $this->textOf(value: ($statusType['name'] ?? null), language: $language);
 	}//end publicLabelOf()
 
 	/**
@@ -107,13 +111,14 @@ final class StatusPublicLabels {
 	 * nobody chose.
 	 *
 	 * @param array<string, mixed> $statusType The stored statusType row.
+	 * @param string               $language   The reader's language, '' for Dutch first.
 	 *
 	 * @return string The public description, or ''.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	public function publicDescriptionOf(array $statusType): string {
-		return $this->textOf(value: ($statusType['publicDescription'] ?? null));
+	public function publicDescriptionOf(array $statusType, string $language = ''): string {
+		return $this->textOf(value: ($statusType['publicDescription'] ?? null), language: $language);
 	}//end publicDescriptionOf()
 
 	/**

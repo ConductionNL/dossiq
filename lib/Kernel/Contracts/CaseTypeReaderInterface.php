@@ -47,6 +47,18 @@ interface CaseTypeReaderInterface {
 	public function isFinalStatus(string $statusTypeId): bool;
 
 	/**
+	 * What a status says to the applicant, per language the statusType carries:
+	 * its publicLabel in that language, else its name in that language.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => label; empty when the status keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicLabels(string $statusTypeId): array;
+
+	/**
 	 * The payment rule one case type declares, or null when it declares none.
 	 *
 	 * Kept apart from {@see read()} on purpose. That method answers a fixed

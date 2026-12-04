@@ -635,6 +635,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -1007,7 +1008,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -1128,6 +1130,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -1378,6 +1381,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -2279,6 +2283,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -2652,7 +2657,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -2773,6 +2779,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -3023,6 +3030,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -3859,6 +3867,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -4231,7 +4240,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -4352,6 +4362,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -4602,6 +4613,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
