@@ -15735,7 +15735,8 @@
 					"openspec/specs/woo-publication-via-opencatalogi :: Publish a WOO decision to OpenCatalogi"
 				],
 				"plan": [
-					"openspec/changes/a-delivered-set-is-written-by-publishing-only",
+					"openspec/changes/archive/2026-12-04-a-delivered-set-is-written-by-publishing-only",
+					"openspec/changes/woo-publish-from-the-case-opens-opencatalogi",
 					"openspec/changes/woo-decision-records-what-was-withheld"
 				]
 			},
@@ -17426,7 +17427,7 @@
 					"openspec/specs/woo-case-type :: Redaction via Docudesk integration"
 				],
 				"plan": [
-					"openspec/changes/a-delivered-set-is-written-by-publishing-only",
+					"openspec/changes/archive/2026-12-04-a-delivered-set-is-written-by-publishing-only",
 					"openspec/changes/a-verdict-marks-its-document-in-scope",
 					"openspec/changes/resident-start-points-have-a-page",
 					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections",

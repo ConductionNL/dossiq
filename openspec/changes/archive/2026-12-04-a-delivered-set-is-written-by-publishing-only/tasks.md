@@ -9,4 +9,5 @@
 
 ## 2. Open
 
-- [ ] 2.1 Link out to opencatalogi's publish screen (board OcPublish, decision 256) in place of the confirm-only action (separate change)
+- [x] 2.1 Link out to opencatalogi's publish screen (board OcPublish, decision 256) in place of the confirm-only action (separate change)
+  - [moved: woo-publish-from-the-case-opens-opencatalogi] (4 Dec 2026, helper-dossiq-3): the proposal names the publish dialog a follow-up, not in this change.

@@ -12,7 +12,7 @@
  * publish wrote, so the list offers no Add, and the way to publish is the
  * Publish (Woo) action.
  *
- * @spec openspec/changes/a-delivered-set-is-written-by-publishing-only/specs/woo-publication-via-opencatalogi/spec.md
+ * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-delivered-set-must-be-written-by-publishing-only
  */
 
 import fs from 'fs'
