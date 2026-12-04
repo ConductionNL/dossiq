@@ -81,19 +81,29 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 	}//end testAFilingCaseDrawsItsButtonsUnderTheHeaderLine()
 
 	/**
-	 * A case and a company keep Edit in the Meer menu, so the header row holds only
-	 * the record's own moves as kvk/DqCaseSoleProprietorship and kvk/DqCompany draw them.
+	 * A case keeps Edit in the Meer menu, so the header row holds only the record's own
+	 * moves as kvk/DqCaseSoleProprietorship draws them. A company draws no Meer at all
+	 * (kvk/DqCompany): no Edit (its facts change through Wijziging doorgeven), no Record
+	 * contact in the header, and the menu's own entries off.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function testEditSitsInTheMenuOnACaseAndACompany(): void {
+	public function testEditSitsInTheMenuOnACaseAndACompanyDrawsNoMenu(): void {
 		$pages = $this->pageOverlays();
 
 		$this->assertTrue(condition: $pages['CaseDetail']['config']['editInMenu']);
-		$this->assertTrue(condition: $pages['OrganisationDetail']['config']['editInMenu']);
-	}//end testEditSitsInTheMenuOnACaseAndACompany()
+
+		$company = $pages['OrganisationDetail'];
+		$this->assertArrayNotHasKey(key: 'editInMenu', array: $company['config']);
+		$this->assertFalse(condition: $company['config']['showEditAction']);
+		$this->assertSame(
+			expected: ['showRefresh' => false, 'showHelpLinks' => false, 'showMarkUnread' => false, 'showOpenSidebar' => false],
+			actual: $company['config']['actionsMenu']
+		);
+		$this->assertSame(expected: ['headerActions' => ['log-contact' => null]], actual: $company['configPatch']);
+	}//end testEditSitsInTheMenuOnACaseAndACompanyDrawsNoMenu()
 
 	/**
 	 * A company's row is the board's (kvk/DqCompany): Uittreksel, Wijziging doorgeven and

@@ -181,6 +181,28 @@ describe('the kvk example set\'s overlay', () => {
 		expect(detail.config.widgets.length).toBe(build(simpleFile).pages.find((page) => page.id === 'OrganisationDetail').config.widgets.length)
 	})
 
+	it('draws a kvk company header with the board\'s three actions and no Meer (kvk/DqCompany)', () => {
+		const pages = build(withProfileOverlay(simpleFile, JSON.parse(entry.value))).pages
+		const detail = pages.find((page) => page.id === 'OrganisationDetail')
+		expect(detail.config.quickActions).toEqual(['kvk-extract', 'kvk-report-change', 'new-case-for-contact'])
+		// The facts come from the Handelsregister and change through Wijziging doorgeven: no Edit.
+		expect(detail.config.showEditAction).toBe(false)
+		expect(detail.config.editInMenu).toBeUndefined()
+		// The menu's own entries are off, so with nothing else in it the menu is not drawn.
+		expect(detail.config.actionsMenu).toEqual({ showRefresh: false, showHelpLinks: false, showMarkUnread: false, showOpenSidebar: false })
+		const ids = detail.config.headerActions.map((action) => action.id)
+		expect(ids).not.toContain('log-contact')
+		// What stays outside the three buttons is only portaliq's Create account, which shows where a portal offers one.
+		const quick = new Set(detail.config.quickActions)
+		const rest = detail.config.headerActions.filter((action) => !quick.has(action.id))
+		expect(rest.map((action) => action.id)).toEqual(['create-portal-account'])
+		expect(rest[0].visibleWhen).toBeTruthy()
+		// Other sets keep the company page's own header.
+		const plain = build(simpleFile).pages.find((page) => page.id === 'OrganisationDetail')
+		expect(plain.config.headerActions.map((action) => action.id)).toContain('log-contact')
+		expect(plain.config.actionsMenu).toBeUndefined()
+	})
+
 	it('reads header fields the kvk companies carry', () => {
 		const companies = set.objects.filter((object) => object.schema === 'kvkCompany')
 		expect(companies.length).toBeGreaterThan(0)
