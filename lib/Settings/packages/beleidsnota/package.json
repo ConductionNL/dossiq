@@ -2,11 +2,11 @@
   "id": "beleidsnota",
   "title": "Beleidsnota",
   "summary": "Case type for a policy note from first draft to adoption: draft, internal alignment, legal review, decision.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "requires": [],
   "parts": [
     "case-type"
   ],
   "install": "on-request",
-  "description": "One generic case type for writing and adopting a policy note: Opstellen, Interne afstemming, Juridische toets, Ter besluitvorming, Vastgesteld, with step progress. Term P56D, extension P28D. Roles for the commissioner, the writer, consulted parties and the decision maker. Installed on request: occ dossiq:package:install beleidsnota. The case type, statuses, roles and results carry Dutch and English, so each reader gets their own language."
+  "description": "One generic case type for writing and adopting a policy note: Opstellen, Interne afstemming, Juridische toets, Ter besluitvorming, Vastgesteld, with step progress. Term P56D, extension P28D. Roles for the commissioner, the writer, consulted parties and the decision maker. The Nota document type names a starting document (documents/Nota.docx), so the writer makes the note from the case and it opens in the office editor. Installed on request: occ dossiq:package:install beleidsnota. The case type, statuses, roles and results carry Dutch and English, so each reader gets their own language."
 }
