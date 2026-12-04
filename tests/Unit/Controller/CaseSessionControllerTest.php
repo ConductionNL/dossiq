@@ -279,7 +279,7 @@ class CaseSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function testAHandlerRecordsTheAttendanceOfTheCasesSession(): void {
 		$entries      = [['invitee' => 'Bezwaarmaker', 'present' => true]];
@@ -301,7 +301,7 @@ class CaseSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
 	 */
 	public function testAttendanceIsGuardedAndAnswersItsRule(): void {
 		$this->params = ['entries' => [['invitee' => 'Bezwaarmaker', 'present' => false]]];
@@ -322,7 +322,7 @@ class CaseSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
 	public function testAHandlerRecordsAWaiver(): void {
 		$this->params = ['sessionKey' => ' hoorzitting ', 'reason' => ' De bezwaarmaker ziet af van horen. '];
@@ -342,7 +342,7 @@ class CaseSessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
 	 */
 	public function testARefusedWaiverAnswersItsRule(): void {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'reason' => 'Geen tijd.'];

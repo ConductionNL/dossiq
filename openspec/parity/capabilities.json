@@ -13854,7 +13854,7 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type",
-					"openspec/changes/case-session-with-parties-and-minutes"
+					"openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes"
 				],
 				"requirement": [
 					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
@@ -17491,7 +17491,7 @@
 					"openspec/specs/bezwaar-lifecycle :: Bezwaar Objection Object Schema"
 				],
 				"plan": [
-					"openspec/changes/case-session-with-parties-and-minutes",
+					"openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes",
 					"openspec/changes/creating-into-deliberation-runs-the-panel-check",
 					"openspec/changes/every-move-into-deliberation-runs-the-panel-check",
 					"openspec/changes/migrate-committees-to-decidiq",
