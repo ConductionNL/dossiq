@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * The window, the store searched, the mapping asked of the ZGW service and the envelope.
@@ -52,6 +53,13 @@ final class ZgwResourceListTest extends TestCase {
 	 * @var array<int, array{0: int, 1: int}>
 	 */
 	private array $windows = [];
+
+	/**
+	 * The errors logged through the ZGW service's logger.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $errors = [];
 
 	/**
 	 * The lister over a store holding one row, a ZGW service whose answers are markers, and a recording envelope.
@@ -98,6 +106,15 @@ final class ZgwResourceListTest extends TestCase {
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping): array => ['url' => $objectData['id'], 'via' => $mapping->name]
 		);
+
+		$errors = &$this->errors;
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string $message) use (&$errors): void {
+				$errors[] = $message;
+			}
+		);
+		$zgw->method('getLogger')->willReturn($logger);
 
 		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
@@ -169,4 +186,63 @@ final class ZgwResourceListTest extends TestCase {
 		self::assertSame(expected: 2, actual: $response->getData()['count']);
 		self::assertSame(expected: ['decidiq', 'local'], actual: array_column($response->getData()['results'], 'url'));
 	}//end testWithRecordsBothStoresArePaged()
+
+	/**
+	 * A disabled mapping is a 404 naming the route, and neither store is read.
+	 *
+	 * @return void
+	 */
+	public function testADisabledMappingIsA404AndReadsNothing(): void {
+		$asked    = 0;
+		$response = $this->lister()->answer(
+			route: $this->route(params: []),
+			mappingConfig: ['enabled' => false],
+			records: static function () use (&$asked): ?DecidiqBesluitRecords {
+				$asked++;
+				return null;
+			}
+		);
+
+		self::assertSame(expected: 404, actual: $response->getStatus());
+		self::assertSame(expected: ['detail' => 'ZGW mapping for zaken/zaken is disabled'], actual: $response->getData());
+		self::assertSame(expected: 0, actual: $asked);
+		self::assertSame(expected: [], actual: $this->searched);
+	}//end testADisabledMappingIsA404AndReadsNothing()
+
+	/**
+	 * An enabled mapping answers the page, with the records the route was given.
+	 *
+	 * @return void
+	 */
+	public function testAnEnabledMappingAnswersThePage(): void {
+		$response = $this->lister()->answer(
+			route: $this->route(params: []),
+			mappingConfig: ['sourceRegister' => '5', 'sourceSchema' => '50'],
+			records: static fn (): ?DecidiqBesluitRecords => null
+		);
+
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: ['local'], actual: array_column($response->getData()['results'], 'url'));
+		self::assertSame(expected: [], actual: $this->errors);
+	}//end testAnEnabledMappingAnswersThePage()
+
+	/**
+	 * A failure, also while reading decidiq's records, is a 500 that names nothing of it; the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsA500ThatNamesNothing(): void {
+		$response = $this->lister()->answer(
+			route: $this->route(params: []),
+			mappingConfig: [],
+			records: static function (): ?DecidiqBesluitRecords {
+				throw new \RuntimeException('decidiq down');
+			}
+		);
+
+		self::assertSame(expected: 500, actual: $response->getStatus());
+		self::assertSame(expected: ['detail' => 'Internal server error'], actual: $response->getData());
+		self::assertSame(expected: ['ZGW list error: decidiq down'], actual: $this->errors);
+		self::assertSame(expected: [], actual: $this->searched);
+	}//end testAFailureIsA500ThatNamesNothing()
 }//end class

@@ -21768,7 +21768,7 @@
 				],
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/case-access-card-lists-team-and-group-grants",
+					"openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants",
 					"openspec/changes/people-tab-access-card",
 					"openspec/changes/archive/2026-12-02-woo-request-scoped-access"
 				]
@@ -21902,7 +21902,7 @@
 				"requirement": "openregister:openspec/changes/rbac-department-role-matrix/specs/rbac-scopes :: A schema declares a department by role matrix keyed on an object field",
 				"plan": [
 					"openspec/changes/a-handling-team-opens-its-unclaimed-cases",
-					"openspec/changes/case-access-card-lists-team-and-group-grants"
+					"openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants"
 				]
 			},
 			"evidence": {
