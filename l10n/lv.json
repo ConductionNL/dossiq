@@ -2,6 +2,7 @@
     "translations": {
         "Address": "Adrese",
         "No": "Nē",
+        "My cases": "Manas lietas",
         "Send a message": "Sūtīt ziņojumu",
         "Add": "Pievienot",
         "Admin-rechten vereist": "Nepieciešamas administratora tiesības",
@@ -26,6 +27,7 @@
         "Overdue": "Nokavēts",
         "Stap": "Solis",
         "Status": "Statuss",
+        "Subject": "Temats",
         "Task": "Uzdevums",
         "The document cannot be deleted.": "Dokumentu nevar dzēst.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokumentu nevar dzēst: pastāv saistīti ObjectInformatieObjecten.",
@@ -72,6 +74,7 @@
         "destroy": "iznīcināt",
         "Document": "Dokuments",
         "E-mail": "E-pasts",
+        "End date": "Beigu datums",
         "Failed to delete checklist": "Neizdevās dzēst kontrolsarakstu",
         "high": "augsts",
         "In progress": "Norisinās",
@@ -82,6 +85,7 @@
         "max": "maks.",
         "medium": "vidējs",
         "Monthly SLA Trend": "Mēneša SLA tendence",
+        "Outcome": "Iznākums",
         "pending": "gaida",
         "Person": "Persona",
         "Point": "Punkts",
@@ -95,6 +99,7 @@
         "SLA Compliance %%": "SLA atbilstība %%",
         "SLA Target: {days}d": "SLA mērķis: {days}d",
         "unknown": "nezināms",
+        "weeks": "nedēļas",
         "Withdrawn": "Atsaukts",
         "Workflow": "Darbplūsma"
     }

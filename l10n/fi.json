@@ -2,6 +2,7 @@
     "translations": {
         "Address": "Osoite",
         "No": "Ei",
+        "My cases": "Omat asiat",
         "Send a message": "Lähetä viesti",
         "Add": "Lisää",
         "Admin-rechten vereist": "Vaaditaan ylläpitäjän oikeudet",
@@ -26,6 +27,7 @@
         "Overdue": "Myöhässä",
         "Stap": "Vaihe",
         "Status": "Tila",
+        "Subject": "Aihe",
         "Task": "Tehtävä",
         "The document cannot be deleted.": "Asiakirjaa ei voi poistaa.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Asiakirjaa ei voi poistaa: siihen liittyy ObjectInformatieObjecten-kohteita.",
@@ -72,6 +74,7 @@
         "destroy": "tuhoa",
         "Document": "Asiakirja",
         "E-mail": "Sähköposti",
+        "End date": "Päättymispäivä",
         "Failed to delete checklist": "Tarkistuslistan poistaminen epäonnistui",
         "high": "korkea",
         "In progress": "Käynnissä",
@@ -82,6 +85,7 @@
         "max": "enint.",
         "medium": "keskitaso",
         "Monthly SLA Trend": "Kuukausittainen SLA-trendi",
+        "Outcome": "Lopputulos",
         "pending": "odottaa",
         "Person": "Henkilö",
         "Point": "Piste",
@@ -95,6 +99,7 @@
         "SLA Compliance %%": "SLA:n noudattaminen %%",
         "SLA Target: {days}d": "SLA-tavoite: {days}d",
         "unknown": "tuntematon",
+        "weeks": "viikkoa",
         "Withdrawn": "Peruutettu",
         "Workflow": "Työnkulku"
     }

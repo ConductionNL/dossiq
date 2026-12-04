@@ -789,7 +789,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// case collection is the resident's declaration, scoped by the same
 		// `portalSubject`, so a company reads only what it filed itself
 		// (portal-case-list-declarations D1).
-		$contribution['collections'][] = (new CitizenManifest())->caseCollection();
+		$contribution['collections'][] = $this->pages->words->sayCollections(collections: [(new CitizenManifest())->caseCollection()])[0];
 		$contribution['pages'] = $this->pages->forCollections(
 			collections: $contribution['collections'],
 			actions: $contribution['actions'],
@@ -975,7 +975,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			startCaseTypes: ($this->caseTypes?->startable() ?? []),
 			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
-		$collections = $manifest->collections();
+		$collections = $this->pages->words->sayCollections(collections: $manifest->collections());
 		$actions = $manifest->actions();
 
 		return [

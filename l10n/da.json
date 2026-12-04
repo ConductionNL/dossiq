@@ -2,6 +2,7 @@
     "translations": {
         "Address": "Adresse",
         "No": "Nej",
+        "My cases": "Mine sager",
         "Send a message": "Send en besked",
         "Add": "Tilføj",
         "Admin-rechten vereist": "Administratorrettigheder påkrævet",
@@ -25,6 +26,7 @@
         "Opstellen": "Udarbejd",
         "Overdue": "Forsinket",
         "Stap": "Trin",
+        "Subject": "Emne",
         "Task": "Opgave",
         "The document cannot be deleted.": "Dokumentet kan ikke slettes.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Dokumentet kan ikke slettes: der er relaterede ObjectInformatieObjecten.",
@@ -73,6 +75,7 @@
         "Decision on objection": "Afgørelse om indsigelse",
         "destroy": "destruér",
         "Document": "Dokument",
+        "End date": "Slutdato",
         "Failed to delete checklist": "Tjeklisten kunne ikke slettes",
         "Gemeente": "Kommune",
         "Geweigerd": "Afslået",
@@ -87,6 +90,7 @@
         "medium": "mellem",
         "Monthly SLA Trend": "Månedlig SLA-tendens",
         "Onderwerp is verplicht": "Emne er påkrævet",
+        "Outcome": "Udfald",
         "pending": "afventer",
         "Point": "Punkt",
         "Processing Time Distribution": "Fordeling af behandlingstid",
@@ -101,6 +105,7 @@
         "Teamleider": "Teamleder",
         "unknown": "ukendt",
         "van": "fra",
+        "weeks": "uger",
         "Withdrawn": "Trukket tilbage",
         "Zaak": "Sag"
     }

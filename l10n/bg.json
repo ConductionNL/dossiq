@@ -2,6 +2,7 @@
     "translations": {
         "Address": "Адрес",
         "No": "Не",
+        "My cases": "Моите дела",
         "Send a message": "Изпращане на съобщение",
         "Add": "Добавяне",
         "Admin-rechten vereist": "Изискват се администраторски права",
@@ -26,6 +27,7 @@
         "Overdue": "Просрочено",
         "Stap": "Стъпка",
         "Status": "Статус",
+        "Subject": "Тема",
         "Task": "Задача",
         "The document cannot be deleted.": "Документът не може да бъде изтрит.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Документът не може да бъде изтрит: има свързани ObjectInformatieObjecten.",
@@ -75,6 +77,7 @@
         "destroy": "унищожаване",
         "Document": "Документ",
         "E-mail": "Имейл",
+        "End date": "Крайна дата",
         "Failed to delete checklist": "Изтриването на контролния списък е неуспешно",
         "high": "висок",
         "In progress": "В процес на изпълнение",
@@ -86,6 +89,7 @@
         "medium": "среден",
         "Monthly SLA Trend": "Месечна тенденция на SLA",
         "Onderwerp is verplicht": "Темата е задължителна",
+        "Outcome": "Резултат",
         "pending": "в изчакване",
         "Person": "Лице",
         "Point": "Точка",
@@ -99,6 +103,7 @@
         "SLA Compliance %%": "Спазване на SLA %%",
         "SLA Target: {days}d": "Цел по SLA: {days}д",
         "unknown": "неизвестно",
+        "weeks": "седмици",
         "Withdrawn": "Оттеглено",
         "Workflow": "Работен процес"
     }
