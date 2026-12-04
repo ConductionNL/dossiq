@@ -25,6 +25,7 @@
         "Opstellen": "Sporządź",
         "Overdue": "Po terminie",
         "Stap": "Krok",
+        "Subject": "Temat",
         "Task": "Zadanie",
         "The document cannot be deleted.": "Nie można usunąć dokumentu.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Nie można usunąć dokumentu: istnieją powiązane ObjectInformatieObjecten.",
@@ -70,6 +71,7 @@
         "Decision on objection": "Decyzja w sprawie sprzeciwu",
         "destroy": "zniszcz",
         "Document": "Dokument",
+        "End date": "Data zakończenia",
         "Failed to delete checklist": "Nie udało się usunąć listy kontrolnej",
         "high": "wysoki",
         "In progress": "W toku",
@@ -80,6 +82,7 @@
         "max": "maks.",
         "medium": "średni",
         "Monthly SLA Trend": "Miesięczny trend SLA",
+        "Outcome": "Wynik",
         "pending": "oczekujące",
         "Person": "Osoba",
         "Point": "Punkt",
@@ -93,6 +96,7 @@
         "SLA Compliance %%": "Zgodność z SLA %%",
         "SLA Target: {days}d": "Cel SLA: {days}d",
         "unknown": "nieznane",
+        "weeks": "tygodni",
         "Withdrawn": "Wycofano",
         "Workflow": "Przepływ pracy"
     }

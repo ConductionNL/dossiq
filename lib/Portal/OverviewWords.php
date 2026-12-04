@@ -62,6 +62,22 @@ class OverviewWords {
 		'companyRequests' => ['Requests of your company', 'Verzoeken van uw bedrijf'],
 		'companyCases'    => ['Open cases of your company', 'Lopende zaken van uw bedrijf'],
 		'sharedCases'     => ['Shared cases', 'Gedeelde zaken'],
+		// The column and detail labels of the resident's case collections.
+		'caseNumber'        => ['Case number', 'Zaaknummer'],
+		'caseSubject'       => ['Subject', 'Onderwerp'],
+		'caseStatus'        => ['Status', 'Status'],
+		'caseOutcome'       => ['Outcome', 'Uitkomst'],
+		'caseStartedOn'     => ['Started on', 'Gestart op'],
+		'caseReadyBy'       => ['Ready by', 'Uiterlijk klaar op'],
+		'caseTermFrom'      => ['Term runs from', 'Termijn loopt vanaf'],
+		'caseOutsideHours'  => ['Received outside office hours', 'Ontvangen buiten kantoortijd'],
+		'caseHandledBy'     => ['Handled by', 'Behandeld door'],
+		'caseStatusNote'    => ['About the status', 'Toelichting op de status'],
+		'caseOutcomeNote'   => ['About the outcome', 'Toelichting op de uitkomst'],
+		'caseEndDate'       => ['End date', 'Einddatum'],
+		'caseDecisionDue'   => ['Decision expected on', 'Verwacht besluit op'],
+		'caseReceivedOn'    => ['Received on', 'Ontvangen op'],
+		'casePublishedDoc'  => ['Published decision', 'Gepubliceerd besluit'],
 	];
 
 	/**
@@ -113,4 +129,38 @@ class OverviewWords {
 
 		return $written;
 	}//end sayWritten()
+
+	/**
+	 * Collections with their column and detail labels in the language of the
+	 * call: each label is written in Dutch, and one that is a word here reads
+	 * in the call's language; any other stays as written.
+	 *
+	 * @param array<int|string, mixed> $collections The collections.
+	 *
+	 * @return array<int|string, mixed> The collections, labels spoken.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function collectionsSpoken(array $collections): array {
+		foreach ($collections as $key => $collection) {
+			if (is_array($collection) === false) {
+				continue;
+			}
+
+			foreach (['columns', 'fieldConfigs'] as $part) {
+				$entries = ($collection[$part] ?? []);
+				if (is_array($entries) === false) {
+					continue;
+				}
+
+				foreach ($entries as $at => $entry) {
+					if (is_array($entry) === true && is_string(($entry['label'] ?? null)) === true) {
+						$collections[$key][$part][$at]['label'] = $this->sayWritten(written: $entry['label']);
+					}
+				}
+			}
+		}
+
+		return $collections;
+	}//end collectionsSpoken()
 }//end class

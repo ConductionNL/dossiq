@@ -975,7 +975,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			startCaseTypes: ($this->caseTypes?->startable() ?? []),
 			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
-		$collections = $manifest->collections();
+		$collections = $this->pages->words->collectionsSpoken(collections: $manifest->collections());
 		$actions = $manifest->actions();
 
 		return [
