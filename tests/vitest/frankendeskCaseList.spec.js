@@ -126,4 +126,49 @@ describe('the frankendesk example set\'s overlay', () => {
 			}
 		}
 	})
+
+	it('draws the navigation words and icons of board Sidebar', () => {
+		const manifest = build(withProfileOverlay(simpleFile, overlay()))
+		const item = (id) => manifest.menu.find((entry) => entry.id === id)
+		expect(item('Queue').label).toBe('Team work queue')
+		expect(item('CasesCaption').label).toBe('Shared workplaces')
+		expect(item('CaseTypesMenu').icon).toBe('Book')
+		expect(item('Contacts').label).toBe('Persons')
+		expect(item('Contacts').icon).toBe('Account')
+		expect(item('Documentation').label).toBe('Help')
+		expect(manifest.nav.settingsLabel).toBe('Settings')
+		expect(item('WorkGroup').count).toEqual({ register: 'dossiq', schema: 'case', filter: { assignee: '@me', isFinalStatus: false, statusHiddenInLists: false, isDraft: false, isTemplate: false } })
+		expect(item('Queue').count).toEqual({ register: 'dossiq', schema: 'case', filter: { assignedGroup: '@myTeam', isFinalStatus: false, statusHiddenInLists: false, isDraft: false, isTemplate: false } })
+		expect(item('WorkGroup').counterVariant).toBeUndefined()
+		for (const text of ['Team work queue', 'Shared workplaces', 'Persons', 'Help', 'Settings']) {
+			expect(en[text], text).toBe(text)
+			expect(nl[text], text).toBeTruthy()
+			expect(nl[text], text).not.toBe(text)
+		}
+		expect(nl['Team work queue']).toBe('Werkvoorraad team')
+		expect(nl.Persons).toBe('Personen')
+		expect(nl.Help).toBe('Hulp')
+		expect(nl.Settings).toBe('Instellingen')
+	})
+
+	it('ships the two views board Sidebar pins under My views', () => {
+		const views = build(withProfileOverlay(simpleFile, overlay())).pages
+			.find((page) => page.id === 'Cases').config.defaultSavedViews
+		const onboardings = views.find((item) => item.slug === 'onboardings-this-month')
+		const waiting = views.find((item) => item.slug === 'awaiting-organisation')
+		expect(onboardings.filters).toEqual({
+			caseType: '20a2df1a-202e-5e1f-a716-16fcb279025f',
+			'deadline[gte]': '@monthStart',
+			'deadline[lte]': '@monthEnd',
+		})
+		expect(waiting.filters).toEqual({ isFinalStatus: false, waitingOnApplicant: true })
+		const caseType = readJson('lib', 'Settings', 'packages', 'organisatie-onboarding', 'case-type.json').caseType
+		expect(caseType.id).toBe(onboardings.filters.caseType)
+		expect(nl[onboardings.name]).toBe('Onboardings deze maand')
+		expect(nl[waiting.name]).toBe('Wacht op de organisatie')
+		for (const view of [onboardings, waiting]) {
+			expect(en[view.name]).toBe(view.name)
+			expect(nl[view.description]).toBeTruthy()
+		}
+	})
 })
