@@ -47,6 +47,16 @@ describe('the Supervision plan page', () => {
 		}
 	})
 
+	it('shows Set categories and capacity to administrators only, the readers the VTH admin tab opens for', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const settings = page.config.headerActions.find((a) => a.id === 'supervision-plan-settings')
+		expect(settings.href).toBe('/index.php/settings/admin/dossiq?tab=vth#section-supervision-plan')
+		expect(settings.visibleWhen).toEqual({ readerGroups: ['admin'] })
+		for (const a of page.config.headerActions.filter((x) => x !== settings)) {
+			expect(a.visibleWhen, a.id).toBeUndefined()
+		}
+	})
+
 	it('opens on a year the reader can change, written to @workspace.year', () => {
 		expect(widget('supervision-plan-year')).toMatchObject({
 			type: 'workspace-filter',
