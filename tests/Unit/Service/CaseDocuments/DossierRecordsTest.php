@@ -139,6 +139,23 @@ class DossierRecordsTest extends TestCase {
 	}//end testTheDocumentsOfACaseAreItsResolvedJoins()
 
 	/**
+	 * The documents are read in one search and come back in the order of the joins.
+	 *
+	 * @return void
+	 */
+	public function testTheDocumentsFollowTheJoinsOrder(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1', 'informatieobject' => 'doc-2']);
+		$this->register->seed(schema: 'zio', uuid: 'j-2', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+		$this->register->seed(schema: 'io', uuid: 'doc-1', row: ['title' => 'Brief']);
+		$this->register->seed(schema: 'io', uuid: 'doc-2', row: ['title' => 'Besluit']);
+		$this->register->seed(schema: 'io', uuid: 'doc-3', row: ['title' => 'Van een andere zaak']);
+
+		$documents = $this->records()->documentsOf(caseId: 'case-1');
+
+		$this->assertSame(expected: ['Besluit', 'Brief'], actual: array_column($documents, 'title'));
+	}//end testTheDocumentsFollowTheJoinsOrder()
+
+	/**
 	 * Find and patch read and change one record; both need OpenRegister.
 	 *
 	 * @return void

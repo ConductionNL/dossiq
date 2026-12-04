@@ -215,17 +215,39 @@ final class DossierRecords {
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
 	private function joinedDocuments(InformatieobjectStore $store, array $joins): array {
-		$documents = [];
+		$ids = [];
 		foreach ($joins as $join) {
 			$infoId = (string)($join['informatieobject'] ?? '');
-			if ($infoId === '') {
-				continue;
+			if ($infoId !== '') {
+				$ids[] = $infoId;
 			}
+		}
 
-			$doc = $this->findObjectAsArray(objectService: $store->objectService, register: $store->register, schema: $store->infoSchema, id: $infoId);
+		if ($ids === []) {
+			return [];
+		}
 
-			if ($doc !== null) {
-				$documents[] = $doc;
+		// ONE READ FOR THE WHOLE CASE, NOT ONE PER DOCUMENT. Every document of
+		// the case is asked for by id in a single search, so a case with twenty
+		// documents costs one OpenRegister read instead of twenty (making a
+		// starting document read the dossier for its file name: ~110 ms of
+		// that request). The same access rules apply as to a single find.
+		$byId = [];
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $store->objectService,
+			register: $store->register,
+			schema: $store->infoSchema,
+			filters: ['_ids' => array_values(array_unique($ids)), '_limit' => count(array_unique($ids))],
+		);
+		foreach ($rows as $row) {
+			$byId[(string)($row['id'] ?? '')] = $row;
+		}
+
+		// In the order of the joins, as before.
+		$documents = [];
+		foreach ($ids as $infoId) {
+			if (isset($byId[$infoId]) === true) {
+				$documents[] = $byId[$infoId];
 			}
 		}
 
