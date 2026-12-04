@@ -1440,6 +1440,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -3005,6 +3006,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -4570,6 +4572,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"

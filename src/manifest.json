@@ -4905,12 +4905,15 @@
 										"type": "integration",
 										"integrationId": "decidesk-decisions",
 										"appName": "Decidiq",
+										"visibleWhen": {
+											"appInstalled": "decidiq"
+										},
 										"props": {
 											"surface": "sidebar-tab"
 										},
 										"title": "Decisions",
 										"subtitle": "From decision making in decidiq, shown on the case",
-										"_note": "The Decisions tab: the decidiq decisions leaf (ADR-019/ADR-022), as the library integration widget. decidiq kept the leaf id `decidesk-decisions` across its rename, so that string is the contract, not the app id. A mount-mode leaf is mounted with `surface: sidebar-tab`, the look it had as a tab; when decidiq's leaf is not loaded the tab says \"Decidiq not available\". A decision is an OUTCOME of the case rather than correspondence or a related case, so it earns a tab rather than a section of one. A sidebar tab until the sidebar copies were retired. Labelled in English like every other tab: tab labels are read verbatim out of the manifest with no t() on the path, and the l10n gate refuses a key whose English value is the Dutch word. \"Decisions\" already maps to \"Besluiten\" in nl.json."
+										"_note": "The Decisions tab: the decidiq decisions leaf (ADR-019/ADR-022), as the library integration widget. decidiq kept the leaf id `decidesk-decisions` across its rename, so that string is the contract, not the app id. A mount-mode leaf is mounted with `surface: sidebar-tab`, the look it had as a tab; on an install without decidiq the section is left out (visibleWhen appInstalled, nextcloud-vue#2781), so a decision the case recorded itself is not followed by \"Decidiq not available\"; with decidiq installed but its leaf not loaded the section says \"Decidiq not available\". A decision is an OUTCOME of the case rather than correspondence or a related case, so it earns a tab rather than a section of one. A sidebar tab until the sidebar copies were retired. Labelled in English like every other tab: tab labels are read verbatim out of the manifest with no t() on the path, and the l10n gate refuses a key whose English value is the Dutch word. \"Decisions\" already maps to \"Besluiten\" in nl.json."
 									}
 								},
 								{
@@ -14640,7 +14643,8 @@
 					"maxLength",
 					"order",
 					"group",
-					"placeholder"
+					"placeholder",
+					"portal"
 				],
 				"_folderSidebarNote": "`source: \"field\"` and not `source: \"facet\"`: CnFolderSidebar's validator takes custom, field and files only, and a sidebar declared as a facet falls through to `custom`, finds no `folders` array and renders an empty pane. The shape is the one `#CaseTypes` carries. Since nextcloud-vue 2.42.0 the `field` source PREFERS the facet, which OpenRegister computes over the whole query with pagination stripped, so a category is reachable even when all of its attributes sit on a later page; `facetable: true` on `propertyDefinition.category` plus this block is the whole contract and the object store adds `_facets=extend` on its own. AN ATTRIBUTE WITH NO CATEGORY GETS ITS FOLDER FROM THE SCHEMA DEFAULT, not from this pane: `fieldTree()` skips a row whose grouping value is null, undefined or empty, so there is nowhere here to name an empty bucket, and `category` defaults to Uncategorised on the register instead. ⚠️ The facet arrives up to an hour stale, because OpenRegister caches the response and no object write invalidates it (OpenRegister#3560), so a category added today may get no folder today.",
 				"folderSidebar": {

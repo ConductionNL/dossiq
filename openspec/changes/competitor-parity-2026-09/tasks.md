@@ -92,7 +92,7 @@ named change is archived.
   ConductionNL/nextcloud-vue#1176 and is not built here; the change ships
   a not-set lens instead, which needs no facet payload
   > Done: the change is archived as 2026-11-28-case-search-declares-its-fields (checked 3 Dec 2026).
-- [ ] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
+- [x] 27 Row 12.3, dossiq's half of integriq `objecten-api-facade` (handed
   over 30 Nov 2026 by integriq; the facade is built, verified live and
   archived there): declare the `caseObject` types as objecttypes in
   `lib/Settings/objecttypes.json` (a list under `objecttypes`, each entry
@@ -104,6 +104,17 @@ named change is archived.
   `zaakobjecten` routes (ZrcController) are the Zaken API and stay. Which
   types to declare is the open part: `caseObject` is the case-to-object link
   (ZaakObject), so the objecttypes are the kinds of object it points at
+  > Done 4 Dec 2026: `lib/Settings/objecttypes.json` declares `permit`
+  > (Vergunning, uuid 4a574bbd-521d-5c9c-92db-d19b52f3cfff, register `dossiq`,
+  > no pinned versions): the object of a decided case another supplier reads,
+  > enforcement by plate and address, integriq's own example of an Objecten
+  > object. DECISION (lane): `caseObject` itself is not declared, it is the
+  > link the Zaken API serves as zaakobjecten; the other kinds it points at
+  > (pand, adres, perceel) are BAG/BRK records dossiq does not hold. More types
+  > follow by adding an entry. Live NC 34.0.6 + PostgreSQL 16, OpenRegister
+  > main 246a8e23, integriq development: the reader returns the entry as
+  > declared by dossiq, /api/v2/objecttypes lists it, the version read serves
+  > the permit schema's jsonSchema. Test: tests/vitest/objecttypesDeclared.spec.js.
 - [ ] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
@@ -228,5 +239,22 @@ named change is archived.
     > ExtendingFormDeclarationInterface::FORM_ROLES carries them (openregister#11163; nextcloud-vue
     > already orders by `sort`; group and placeholder need its dynamicProperties
     > to read them). Test: tests/vitest/propertyDefinitionFormLayout.spec.js.
-  - [ ] 15.7 With openregister: the portal flag on a property, on the field and
+    > Done 4 Dec 2026: OpenRegister's FORM_ROLES carries `sort`, `group` and
+    > `placeholder` since openregister#11163 (main, 25 Nov), so the case form's
+    > map names them: `sort: order`, `group: group`, `placeholder: placeholder`
+    > in `lib/Settings/register.d/99-case-form-layout-roles.json` (case 1.76.0).
+    > The vocabulary snapshot is re-read from a running OpenRegister main.
+    > Tests: tests/vitest/propertyDefinitionFormLayout.spec.js,
+    > ShippedDeclarationsOpenRegisterAcceptsTest.
+  - [x] 15.7 With openregister: the portal flag on a property, on the field and
     not on the form (decision D16 in buildiq `competitor-parity-2026-09` 2.2).
+    > Done 4 Dec 2026: OpenRegister's half is its change
+    > `a-property-says-what-the-portal-may-do-with-it` (property key `portal`:
+    > none, read, edit; PortalPropertyPolicy). A case type's question carries
+    > `portal` (none by default) on `propertyDefinition` 1.12.0, set on the
+    > attribute catalogue form (PropertyDefinitions includeFields), and the case
+    > form's extends-form map hands it to the generated field (`portal: portal`,
+    > case 1.77.0), in `lib/Settings/register.d/99-field-portal-level.json`.
+    > Live NC 34.0.6 + PostgreSQL 16, OpenRegister main 246a8e23: both schemas
+    > imported, a question saved with `read` keeps it, one without reads `none`,
+    > `write` is refused 400. Test: tests/vitest/propertyDefinitionFormLayout.spec.js.

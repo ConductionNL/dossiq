@@ -1851,6 +1851,10 @@
         "version": "1.57.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-form-layout-roles.json::case": {
+        "version": "1.76.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-grants-read.json::case": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -2082,6 +2086,14 @@
     "lib/Settings/register.d/99-evaluation-calibration-flow.json::evaluation": {
         "version": "1.1.0",
         "digest": "42f55b7f777f38d92a5fdba54c85384ad49edf8952c29883d631ce429eb729ff"
+    },
+    "lib/Settings/register.d/99-field-portal-level.json::case": {
+        "version": "1.77.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-field-portal-level.json::propertyDefinition": {
+        "version": "1.12.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-intake-obligation-claim.json::case": {
         "version": "1.75.0",
