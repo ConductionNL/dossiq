@@ -11,9 +11,9 @@
  * adminTabs() order: general, system, integrations, mail, ..., advanced last.
  *
  * NOT RUN IN THE LANE THAT WROTE IT. Written so the nightly and the live lane
- * own it (openspec/changes/admin-settings-tabs/tasks.md 2.2).
+ * own it (openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md 2.2).
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 
 import { expect, test } from '@playwright/test'

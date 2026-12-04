@@ -1459,6 +1459,76 @@ Rows: `11.24` (dossiq matrix).
 - **WHEN** an administrator looks for the allowed websites
 - **THEN** the block says they are set in the portal app and in Nextcloud, and offers no field
 
+### Requirement: Integrations MUST list the apps dossiq needs and works with
+
+The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
+
+#### Scenario: An app installed under its former id
+@e2e exclude The pill is read from the page's initial state; tests/Unit/Settings/DependencyAppsTest.php covers the lookup.
+
+- **GIVEN** an instance that has integriq installed as `openconnector`
+- **WHEN** an administrator opens Integrations
+- **THEN** Integriq reads "looked up as openconnector" and Present
+
+### Requirement: Integrations MUST carry the terms, the queue urgency, the search index run and the Woo refusal grounds
+
+After the Kadaster card the tab SHALL show one table of every statutory term (basis, duration, version, counts in, on a closed day, valid, status) with Add definition, Urgency in the queue beside the Search index, and the Woo refusal grounds with Add ground. Saving the urgency SHALL send only the values that changed.
+
+#### Scenario: A search index that never ran
+@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
+
+- **GIVEN** OpenRegister reports no maintenance run
+- **WHEN** an administrator opens Integrations
+- **THEN** Latest run reads Never, Duration "no run yet" and Indexed "nothing yet", never an empty value
+
+#### Scenario: Indexed counts by the schema slugs OpenRegister answers
+@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
+
+- **GIVEN** OpenRegister answers a run and `indexed` with `case` 118 and `document` 7, keyed by schema slug
+- **WHEN** an administrator opens Integrations
+- **THEN** Indexed reads "118 cases, 7 documents", and a slug other than `case` or `document` is not named
+
+#### Scenario: Update now
+@e2e exclude Needs OpenRegister's run endpoint.
+
+- **WHEN** an administrator presses Update now
+- **THEN** dossiq asks OpenRegister to queue a maintenance run as a background job and says so, or shows OpenRegister's refusal
+
+### Requirement: Advanced MUST show the search index rows and the command that rebuilds
+
+The Advanced tab SHALL show, after the KCC settings, the rows in the tables and in the index when OpenRegister reports them, the last run with its duration, and `occ openregister:tables:search-index rebuild`. When OpenRegister does not answer the card SHALL say what went wrong instead of drawing a table of zeros.
+
+#### Scenario: OpenRegister does not answer
+@e2e exclude tests/vitest/settingsBoardBlocks.spec.js covers the rows; the notice is the component's error branch.
+
+- **GIVEN** the search index status request fails
+- **THEN** the card reads "OpenRegister does not answer" with the error, and no figures
+
+### Requirement: The admin page keeps the open tab in the address fragment
+
+The admin settings page SHALL keep the open tab in the address fragment (`#<tab id>`), follow the fragment when it changes, and fall back to the last tab opened in this browser when the fragment names no tab. An address that names the tab in the query (`?tab=<id>`, optionally followed by `#section-<x>`) SHALL still open that tab and bring the named section into view.
+
+#### Scenario: A link to a tab
+- GIVEN an administrator opening `/settings/admin/dossiq#system`
+- THEN the System tab is open
+- WHEN they open the Mail tab
+- THEN the address reads `#mail`, as a new history entry
+- WHEN they go Back
+- THEN the address reads `#system` and the System tab is open again
+
+#### Scenario: An old address
+- GIVEN an administrator opening `/settings/admin/dossiq?tab=advanced#section-term-definitions-all`
+- THEN the address becomes `/settings/admin/dossiq#advanced`, the Advanced tab is open and the term definitions card is scrolled into view
+
+### Requirement: The admin page is one delegated settings panel
+
+dossiq SHALL register one admin settings panel. Its delegation SHALL hand a delegated administrator the configuration keys of the Mail tab's shared mailbox settings.
+
+#### Scenario: Delegating the mailbox
+- GIVEN the admin settings panel
+- THEN `getAuthorizedAppConfig()` lists `email_mail_account_id` and `email_imap_folder` for dossiq
+- AND `appinfo/info.xml` registers no second `<admin>` panel
+
 ## Non-Functional Requirements
 
 - **Performance**: Case type list MUST load within 1 second for up to 50 case types. Case type detail view (including all linked type definitions) MUST load within 2 seconds.
@@ -1523,48 +1593,3 @@ This spec is highly specific and implementation-ready. Requirements are well-str
 1. Should the admin settings enforce backend validation (server-side) or is frontend validation sufficient for MVP?
 2. How should the system handle case type versioning -- can a published case type be edited, or must it be unpublished first?
 3. Should delete of status types cascade to status records on existing cases?
-
-### Requirement: Integrations MUST list the apps dossiq needs and works with
-
-The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
-
-#### Scenario: An app installed under its former id
-@e2e exclude The pill is read from the page's initial state; tests/Unit/Settings/DependencyAppsTest.php covers the lookup.
-
-- **GIVEN** an instance that has integriq installed as `openconnector`
-- **WHEN** an administrator opens Integrations
-- **THEN** Integriq reads "looked up as openconnector" and Present
-
-### Requirement: Integrations MUST carry the terms, the queue urgency, the search index run and the Woo refusal grounds
-
-After the Kadaster card the tab SHALL show one table of every statutory term (basis, duration, version, counts in, on a closed day, valid, status) with Add definition, Urgency in the queue beside the Search index, and the Woo refusal grounds with Add ground. Saving the urgency SHALL send only the values that changed.
-
-#### Scenario: A search index that never ran
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
-
-- **GIVEN** OpenRegister reports no maintenance run
-- **WHEN** an administrator opens Integrations
-- **THEN** Latest run reads Never, Duration "no run yet" and Indexed "nothing yet", never an empty value
-
-#### Scenario: Indexed counts by the schema slugs OpenRegister answers
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
-
-- **GIVEN** OpenRegister answers a run and `indexed` with `case` 118 and `document` 7, keyed by schema slug
-- **WHEN** an administrator opens Integrations
-- **THEN** Indexed reads "118 cases, 7 documents", and a slug other than `case` or `document` is not named
-
-#### Scenario: Update now
-@e2e exclude Needs OpenRegister's run endpoint.
-
-- **WHEN** an administrator presses Update now
-- **THEN** dossiq asks OpenRegister to queue a maintenance run as a background job and says so, or shows OpenRegister's refusal
-
-### Requirement: Advanced MUST show the search index rows and the command that rebuilds
-
-The Advanced tab SHALL show, after the KCC settings, the rows in the tables and in the index when OpenRegister reports them, the last run with its duration, and `occ openregister:tables:search-index rebuild`. When OpenRegister does not answer the card SHALL say what went wrong instead of drawing a table of zeros.
-
-#### Scenario: OpenRegister does not answer
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js covers the rows; the notice is the component's error branch.
-
-- **GIVEN** the search index status request fails
-- **THEN** the card reads "OpenRegister does not answer" with the error, and no figures

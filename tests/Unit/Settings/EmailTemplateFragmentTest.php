@@ -142,7 +142,7 @@ class EmailTemplateFragmentTest extends TestCase {
 	/**
 	 * The admin page delegates the intake config keys and no credential at all
 	 * (the separate EmailSettings panel was folded into AdminSettings,
-	 * openspec/changes/admin-settings-tabs).
+	 * openspec/changes/archive/2026-12-04-admin-settings-tabs).
 	 *
 	 * 🔴 THE ASSERTION GOT STRONGER, NOT WEAKER. It used to say the password
 	 * was not DELEGATED, which left it stored and merely un-delegated. Nextcloud

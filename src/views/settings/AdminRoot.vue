@@ -1694,7 +1694,7 @@ export default {
 	/**
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	async created() {
 		fetchAdminTabCounts().then((counts) => {

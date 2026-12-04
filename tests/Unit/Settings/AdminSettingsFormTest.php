@@ -161,7 +161,7 @@ class AdminSettingsFormTest extends TestCase {
 	 * seeds its sections instead of sending them (admin-settings-tabs 2.3);
 	 * without the reads it provides none.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 *
 	 * @return void
 	 */
@@ -243,7 +243,7 @@ class AdminSettingsFormTest extends TestCase {
 	 * The form registers in the dossiq section, first, delegating the Mail
 	 * tab's shared mailbox keys.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 *
 	 * @return void
 	 */
@@ -269,7 +269,7 @@ class AdminSettingsFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
 	public function testInfoXmlRegistersOneAdminPanel(): void {
 		$xml = simplexml_load_file(filename: dirname(path: __DIR__, levels: 3).'/appinfo/info.xml');
