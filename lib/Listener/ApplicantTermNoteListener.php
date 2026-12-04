@@ -249,7 +249,8 @@ class ApplicantTermNoteListener implements IEventListener {
 
 	/**
 	 * The applicant's words in the languages besides Dutch: the status label
-	 * the statusType carries in that language, and the term note.
+	 * and description the statusType carries in that language, and the term
+	 * note.
 	 *
 	 * @param array<string, mixed>     $case            What the save will hold.
 	 * @param callable(string): string $extensionPeriod Answers the extension period of a case type id.
@@ -260,9 +261,16 @@ class ApplicantTermNoteListener implements IEventListener {
 	 */
 	private function translations(array $case, callable $extensionPeriod): ?array {
 		$translations = [];
-		foreach ($this->caseTypes->statusPublicLabels(statusTypeId: $this->statusId(case: $case)) as $language => $label) {
+		$status = $this->statusId(case: $case);
+		foreach ($this->caseTypes->statusPublicLabels(statusTypeId: $status) as $language => $label) {
 			if ($language !== 'nl') {
 				$translations[$language]['statusPublicLabel'] = $label;
+			}
+		}
+
+		foreach ($this->caseTypes->statusPublicDescriptions(statusTypeId: $status) as $language => $description) {
+			if ($language !== 'nl') {
+				$translations[$language]['statusPublicDescription'] = $description;
 			}
 		}
 
