@@ -13,9 +13,10 @@ switcher and the acting-for bar already exist in portaliq.
 ## 0. Decisions
 
 - [x] 0.1a Typed party form agreed: portaliq REQ-SMR-001 (`kvk:` plus 8 digits, `subject:`).
-- [ ] 0.1 Portaliq takes up the two asks in the proposal: the session's party reaches dossiq on
+- [x] 0.1 Portaliq takes up the two asks in the proposal: the session's party reaches dossiq on
       a write (stamped `mandateField`, or a claim on the `X-Portal-Subject` assertion), and a
       business session's "Zaken" matches its own `kvk:` party.
+  - Done 4 Dec 2026 (helper-portaliq-2), portaliq#3523 (change `session-party-reaches-the-case-app`, archived): a create action's `partyField` is written by portaliq with `kvk:<n>` for an eHerkenning session carrying its company's number, else `subject:<ref>`, over the client's body; a company session's Mijn zaken also reads every collection with a `mandateField` by its company (typed and bare). Chosen over an assertion claim: a create writes the case directly (decision 179), no assertion reaches dossiq on that path.
 - [ ] 0.2 Ruben: a mandate scope finer than case types ("bekijken, aanvullen, aanvragen") is
       a portaliq change; confirm it is wanted.
 
@@ -27,8 +28,9 @@ switcher and the acting-for bar already exist in portaliq.
 
 ## 2. Party and branch
 
-- [ ] 2.1 (half: `case.portalParty` in `register.d/75-portal-case-declarations.json`; `WooRequestIntake` writes `subject:<subjectRef>`, `IntakeFanOut` carries a submission's party; `WooRequestIntakeTest` asserts it, `BackfillPortalPartyTest` that a BSN-shaped value is refused. The `kvk:` and mandate rows wait on portaliq signing the company or mandate into the assertion: Q-dossiq-L2-5) `case.portalParty` in a register fragment; `WooRequestIntake` and `IntakeFanOut`
+- [x] 2.1 (half: `case.portalParty` in `register.d/75-portal-case-declarations.json`; `WooRequestIntake` writes `subject:<subjectRef>`, `IntakeFanOut` carries a submission's party; `WooRequestIntakeTest` asserts it, `BackfillPortalPartyTest` that a BSN-shaped value is refused. The `kvk:` and mandate rows wait on portaliq signing the company or mandate into the assertion: Q-dossiq-L2-5) `case.portalParty` in a register fragment; `WooRequestIntake` and `IntakeFanOut`
       write it from the session (design D2).
+  - Done 4 Dec 2026 (helper-portaliq-2): the other half. Every resident case filing (`CitizenManifest::residentCaseFiling()`, so bezwaar, klacht, the portal starts and the joint filing, and `startWooVerzoekAlgemeen`) declares `partyField: portalParty`, so portaliq (#3523) writes the `kvk:` row for a company and `subject:` otherwise; a mandate row for a new case waits on portaliq's create path taking a mandate (not offered today; writes on an existing case already record it). The intake's `subject:` fallback (`CaseTypeIntake::partyChange`) keeps a value portaliq wrote. Test `CitizenManifestTest::testEveryCaseFilingNamesThePartyField`, goldens updated (the new key only).
   - unit: one test per row of the D2 table, and that no BSN is ever written
 - [x] 2.2 (`CitizenManifest::PARTY_FIELD`; `PortalCaseDeclarationsTest::testTheCaseListNamesThePartyAMandateReaches`) `mandateField: 'portalParty'` and `portalParty` in the projection on `mijnZaken`.
 - [x] 2.3 (the business manifest is the resident's, so it carries `branchField` from portal-case-list-declarations 3.2) `portalBranch` and `branchField` for `business` (`portal-case-list-declarations`
