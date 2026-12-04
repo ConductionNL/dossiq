@@ -54,7 +54,7 @@ describe('enforcement recommendations on the case page', () => {
 	})
 
 	it('has a Dutch value for every label it shows', () => {
-		const nl = readJson('l10n/nl.json').translations
+		const nl = readJson('l10n/source/nl.json').translations
 		for (const label of [section.label, section.widget.content.emptyText, ...section.widget.content.columns.map((c) => c.label)]) {
 			expect(nl[label], label).toBeTruthy()
 		}

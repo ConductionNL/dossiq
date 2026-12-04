@@ -22,8 +22,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const caseDetail = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const card = caseDetail.configAppend.widgets.find((widget) => widget.id === 'case-access-card')
 const sectionOf = (url) => card.content.sections.find((section) => section.endpointSource.url.includes(url))
 const links = sectionOf('/api/access-links/case/')

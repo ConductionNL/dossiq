@@ -284,7 +284,7 @@ final class TaskToolsTest extends TestCase {
 		$title = $method->getAttributes(McpTool::class)[0]->newInstance()->titleOn(method: $method);
 
 		self::assertSame(expected: 'Create a task', actual: $title);
-		$dutch = json_decode((string)file_get_contents(__DIR__.'/../../../../l10n/nl.json'), true);
+		$dutch = json_decode((string)file_get_contents(__DIR__.'/../../../../l10n/source/nl.json'), true);
 		self::assertArrayHasKey(key: $title, array: $dutch['translations']);
 	}//end testTheToolHasATranslatedTitle()
 }//end class

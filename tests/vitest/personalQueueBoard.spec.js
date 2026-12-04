@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 
 const queue = readJson('src', 'manifest.json').pages.find((page) => page.id === 'PersonalQueue')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
 
 describe('DqYourQueue', () => {

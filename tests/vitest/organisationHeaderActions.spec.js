@@ -57,7 +57,7 @@ describe('organisation history', () => {
 
 	it('has a History tab after Billing', () => {
 		expect(tabs.map((tab) => tab.label)).toEqual(['Overview', 'Users', 'Mandates', 'Billing', 'Record history'])
-		expect(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations[tabs[4].label]).toBe('Historie')
+		expect(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations[tabs[4].label]).toBe('Historie')
 	})
 
 	it('reads the organisation\'s lifecycle entries from OpenRegister\'s audit trail', () => {

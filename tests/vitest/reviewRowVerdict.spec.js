@@ -20,7 +20,7 @@ vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({
 
 const panels = require('./helpers/casePanels.js')
 const { default: formatters } = await import('../../src/services/formatters.js')
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 const REVIEW = '@context.caseType.documentReview.enabled'
 const props = panels.caseWidget('case-files').props

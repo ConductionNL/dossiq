@@ -13913,12 +13913,12 @@
 				"note": "Built per tenders-run-on-the-tender-case-type 4.3 (groups 1 to 3 live). The competitor rating stays as audited on 7 Oct; re-rating moves the audit tallies with it. Still open on the board (4.2): the material change after publication (REQ-PPP-004), SLA and complaints in Prestaties.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/tenders-run-on-the-tender-case-type",
+					"openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type",
 					"openspec/changes/archive/2026-11-24-screens-round12-domain-lists"
 				],
 				"requirement": [
 					"openspec/specs/dossiq-procurement-tender-management :: REQ-TND-001 — Tenders SHALL be modelled as dossiq cases (`schema:Project`), not as a parallel domain object",
-					"openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management :: A tender is worked end to end on its case page (REQ-TND-CASE-01)"
+					"openspec/specs/dossiq-procurement-tender-management/spec.md :: A tender is worked end to end on its case page (REQ-TND-CASE-01)"
 				]
 			},
 			"evidence": {
@@ -16213,7 +16213,7 @@
 				],
 				"plan": [
 					"openspec/changes/mandated-case-steps-read-unscoped",
-					"openspec/changes/site-business-and-authorisation"
+					"openspec/changes/archive/2026-12-04-site-business-and-authorisation"
 				]
 			},
 			"evidence": {
@@ -22206,7 +22206,7 @@
 				],
 				"plan": [
 					"openspec/changes/mandated-case-steps-read-unscoped",
-					"openspec/changes/site-business-and-authorisation",
+					"openspec/changes/archive/2026-12-04-site-business-and-authorisation",
 					"openspec/changes/archive/2026-11-24-woo-dossier-shared-with-the-requester"
 				]
 			},

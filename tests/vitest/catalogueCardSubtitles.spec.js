@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const widgets = read('src/manifest.d/64-catalogue.json').pages[0].config.widgets
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const widget = (id) => widgets.find((entry) => entry.id === id)
 
 describe('the catalogue card subtitles (DqCatalogue)', () => {

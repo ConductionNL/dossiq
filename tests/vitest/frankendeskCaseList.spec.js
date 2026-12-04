@@ -28,8 +28,8 @@ const fragments = fs
 	.map((name) => readJson('src', 'manifest.d', name))
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 const build = (file) => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, file)
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const set = readJson('lib', 'Settings', 'example-sets', 'frankendesk.json')
 const entry = (set.appConfig || []).find((item) => item.key === OVERLAY_SETTING)
@@ -82,6 +82,14 @@ describe('the frankendesk example set\'s overlay', () => {
 	it('draws the state tabs as underlined tabs on a row of their own above the switch', () => {
 		expect(view().overrides.quickFilterStyle).toBe('tabs')
 		expect(view().overrides.quickFilterPlacement).toBe('row')
+	})
+
+	it('draws no bulk band before a selection, no view switch and no Filter button, as the board', () => {
+		const { overrides } = view()
+		expect(overrides.bulkBandAlways).toBe(false)
+		expect(overrides.viewModes).toEqual(['table'])
+		expect(overrides.viewSwitch).toEqual(['table'])
+		expect(overrides.sidebar).toEqual({ enabled: false })
 	})
 
 	it('draws the case type select after the segment switch, over the case types by title', () => {

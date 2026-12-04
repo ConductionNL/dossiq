@@ -125,7 +125,7 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 * @return boolean True when the case is dossiq's and the act was recorded.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/site-business-and-authorisation/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function recordWrite(string $caseId, string $act, array $fields, string $occurredAt, array $mandate=[]): bool {
 		if ($this->isKnownAct(caseId: $caseId, act: $act) === false) {

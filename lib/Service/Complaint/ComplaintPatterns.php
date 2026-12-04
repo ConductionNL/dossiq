@@ -253,14 +253,15 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 * @return string The phrase.
 	 */
 	private function risePhrase(array $byCategory, int $index): string {
-		$count = $byCategory['counts'][$index];
 		$before = (string)$byCategory['previousCounts'][$index];
 
+		// The count is %n: Nextcloud picks the plural form only through %n, and
+		// a plural without it renders both forms joined by a pipe.
 		return $this->l10n->n(
-			'%1$s (%2$s complaint, from %3$s to %2$s)',
-			'%1$s (%2$s complaints, from %3$s to %2$s)',
-			$count,
-			[$byCategory['labels'][$index], (string)$count, $before]
+			'%1$s (%n complaint, from %2$s to %n)',
+			'%1$s (%n complaints, from %2$s to %n)',
+			$byCategory['counts'][$index],
+			[$byCategory['labels'][$index], $before]
 		);
 	}//end risePhrase()
 

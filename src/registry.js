@@ -455,7 +455,7 @@ const registry = {
 		_note: "CaseDetail `advice-from-decision-table` header action, board DqEnforcement (REQ-LHS-CASE-01). Reads the inputs and outcomes of the decision table the case type names from /api/decision-advice/case/{caseId}/form, asks /api/decision-advice/recommend (the server stores the advice on the case) and records acceptance or a deviation with a reason through /api/decision-advice/override, which refuses a deviation without one. Named for what it does, not for a procedure: the case type's configuration decides which table it asks.",
 	},
 
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
+	// @spec openspec/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
 	AnswerPublishDialog: {
 		kind: 'modal',
 		component: AnswerPublishDialog,
@@ -471,7 +471,7 @@ const registry = {
 		_note: "A notice's action that creates one record with values the manifest fixes, after the reader confirms (board DqTender, Rectificatie aanmaken: a draft corrigendum for the tender, from the material change notice). Posts to OpenRegister's object endpoint and refreshes the page; the schema's own rules answer the write. Generic over register, schema and values.",
 	},
 
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	// @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	BidScoreDialog: {
 		kind: 'modal',
 		component: BidScoreDialog,
@@ -537,7 +537,7 @@ const registry = {
 		propsSchema: {},
 		_note: "CaseDetail `session-minutes` header action (complaints-are-a-case-type 4.2, board DqComplaints 'Verslag vastleggen'). Reads the case's sessions (GET /api/cases/{caseId}/sessions), offers those without minutes, and posts the minutes to POST /api/cases/{caseId}/sessions/{sessionId}/minutes; the server closes the session as held and marks the case (sessionMinutesAt) so its checklist ticks the step.",
 	},
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	// @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	AwardProposeDialog: {
 		kind: 'modal',
 		component: AwardProposeDialog,
@@ -982,7 +982,7 @@ const registry = {
 	},
 
 	// --- The evaluation matrix of a tender (tenders-run-on-the-tender-case-type 4.2, board DqTender). ---
-	// @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	// @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	'tender-evaluation-matrix': {
 		// @custom-widget-ratchet exclude the board's columns are the tender's own award criteria, one per awardCriterion record with its weight, and each cell averages the handed-in evaluations of one bid; an object-list has fixed manifest columns and lists one row per evaluation record, so it can draw neither the per-bidder rows nor criterion columns that differ per tender
 		kind: 'widget',

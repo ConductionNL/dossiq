@@ -1,7 +1,7 @@
 OC.L10N.register(
     "dossiq",
     {
-        "_%1$s (%2$s complaint, from %3$s to %2$s)_::_%1$s (%2$s complaints, from %3$s to %2$s)_": ["%1$s (%2$s complaint, from %3$s to %2$s)","%1$s (%2$s complaints, from %3$s to %2$s)"],
+        "_%1$s (%n complaint, from %2$s to %n)_::_%1$s (%n complaints, from %2$s to %n)_": ["%1$s (%n complaint, from %2$s to %n)","%1$s (%n complaints, from %2$s to %n)"],
         "_%n as substitute_::_%n as substitute_": ["%n as substitute","%n as substitute"],
         "_%n at %s_::_%n at %s_": ["%n at %s","%n at %s"],
         "_%n attachment goes with it: {names}_::_%n attachments go with it: {names}_": ["%n attachment goes with it: {names}","%n attachments go with it: {names}"],

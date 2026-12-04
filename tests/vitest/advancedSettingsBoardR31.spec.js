@@ -22,7 +22,7 @@ describe('the advanced settings, r31', () => {
 			expect(tab).toContain(`{{ t('dossiq', '${head}') }}`)
 		}
 		expect(tab).not.toContain('deadline-definitions-tab__description')
-		const nl = JSON.parse(read('l10n', 'nl.json')).translations
+		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		expect(nl.Basis).toBe('Grondslag')
 		expect(nl['Closed day']).toBe('Gesloten dag')
 	})

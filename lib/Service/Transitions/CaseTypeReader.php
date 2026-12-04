@@ -156,6 +156,72 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	}//end isFinalStatus()
 
 	/**
+	 * What a status says to the applicant, per language the statusType carries.
+	 *
+	 * `publicLabel` and `name` are `translatable`, so the stored row holds
+	 * them as language maps (`{"nl": "In behandeling", "en": "In progress"}`).
+	 * When the status declares a public label, only its languages count: the
+	 * name is written for a handler, and a public label in Dutch alone must
+	 * not let the English page show the internal name. Without a public label
+	 * the name's languages count, the fallback `statusPublicLabel` applies.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => label; empty when the status keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicLabels(string $statusTypeId): array {
+		// Unrendered: a rendered read resolves each translatable field to the
+		// request's language, and this needs every language the row holds.
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, render: false);
+		$public = $this->textsByLanguage(value: ($row['publicLabel'] ?? null));
+		if ($public !== [] || (is_string(($row['publicLabel'] ?? null)) === true && trim($row['publicLabel']) !== '')) {
+			return $public;
+		}
+
+		return $this->textsByLanguage(value: ($row['name'] ?? null));
+	}//end statusPublicLabels()
+
+	/**
+	 * What a status is told to mean to the applicant, per language its public
+	 * description carries; never the handler's `description`.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => description; empty when it keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicDescriptions(string $statusTypeId): array {
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, render: false);
+
+		return $this->textsByLanguage(value: ($row['publicDescription'] ?? null));
+	}//end statusPublicDescriptions()
+
+	/**
+	 * The non-empty texts of a language map, by language.
+	 *
+	 * @param mixed $value A language map, or anything else.
+	 *
+	 * @return array<string, string> Language code => text.
+	 */
+	private function textsByLanguage(mixed $value): array {
+		$texts = [];
+		if (is_array($value) === false) {
+			return $texts;
+		}
+
+		foreach ($value as $language => $text) {
+			if (is_string($language) === true && is_string($text) === true && trim($text) !== '') {
+				$texts[$language] = trim($text);
+			}
+		}
+
+		return $texts;
+	}//end textsByLanguage()
+
+	/**
 	 * Whether a statusType belongs to a case type.
 	 *
 	 * Asked of the CHILD, because `statusType.caseType` is where the relation
@@ -200,12 +266,13 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @param string $schemaKey The app-config key naming the schema.
 	 * @param string $id The row's UUID.
+	 * @param bool   $render False reads the row as stored, every language of a translatable field kept.
 	 *
 	 * @return array<string, mixed> The row, empty when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	private function findRow(string $schemaKey, string $id): array {
+	private function findRow(string $schemaKey, string $id, bool $render=true): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null || $id === '') {
 			return [];
@@ -218,7 +285,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 		}
 
 		try {
-			return $this->toArray(value: $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema)));
+			return $this->toArray(value: $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render)));
 		} catch (\Throwable $e) {
 			return [];
 		}

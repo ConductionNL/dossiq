@@ -9,7 +9,7 @@
  *
  * WHY E2E RATHER THAN A UNIT TEST ON THE JSON. Nextcloud loads
  * `l10n/<lang>.js` at RUNTIME; the l10n coverage checker reads
- * `l10n/<lang>.json`. Two different artefacts, and they had already drifted
+ * `l10n/source/<lang>.json`. Two different artefacts, and they had already drifted
  * here — `en.js` held 779 entries against 3246 in `en.json`. A test that reads
  * the JSON proves nothing about what the browser received.
  *

@@ -562,7 +562,7 @@ export default {
 		 *
 		 * @param {Array<object>} types The allowed case types.
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 		 */
 		availableCaseTypes(types) {
 			if (types.length === 1 && !this.selectedCaseType) {
