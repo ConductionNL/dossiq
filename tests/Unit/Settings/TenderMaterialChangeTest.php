@@ -190,7 +190,7 @@ class TenderMaterialChangeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWaivedChangeStaysQuietUntilTheChangeDiffers(): void {
-		$schema = self::json(path: 'lib/Settings/register.d/99-publication-notice-material-change-waiver.json')['components']['schemas']['publicationNotice'];
+		$schema = self::json(path: 'lib/Settings/register.d/99-publication-notice-waiver-of-material-change.json')['components']['schemas']['publicationNotice'];
 		$open   = $schema['configuration']['x-openregister-calculations']['materialChangeOpen']['expression'];
 
 		$this->assertSame([['prop' => 'isMaterialChange'], false], $open['and'][0]['eq'][0]['coalesce']);
