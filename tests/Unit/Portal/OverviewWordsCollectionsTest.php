@@ -92,6 +92,29 @@ class OverviewWordsCollectionsTest extends TestCase {
 	}//end testTheCaseLabelsReadInTheCallsLanguage()
 
 	/**
+	 * The turn's value words on a case tag read in the call's language too,
+	 * on the collection and on the field; a word dossiq does not know stays.
+	 *
+	 * @return void
+	 */
+	public function testTheTurnWordsReadInTheCallsLanguage(): void {
+		$turn        = ['applicant' => 'Wacht op u', 'us' => 'In behandeling', 'other' => 'Eigen woord', 'odd' => 3];
+		$collections = [
+			'mijnZaken' => [
+				'fieldConfigs' => ['portalTurn' => ['valueLabels' => $turn]],
+				'valueLabels'  => ['portalTurn' => $turn],
+			],
+		];
+
+		$spoken   = $this->englishWords()->collectionsSpoken(collections: $collections);
+		$expected = ['applicant' => 'Waiting for you', 'us' => 'In progress', 'other' => 'Eigen woord', 'odd' => 3];
+
+		$this->assertSame($expected, $spoken['mijnZaken']['fieldConfigs']['portalTurn']['valueLabels']);
+		$this->assertSame($expected, $spoken['mijnZaken']['valueLabels']['portalTurn']);
+		$this->assertSame($collections, (new OverviewWords())->collectionsSpoken(collections: $collections));
+	}//end testTheTurnWordsReadInTheCallsLanguage()
+
+	/**
 	 * Without translations the labels stay Dutch, as before.
 	 *
 	 * @return void

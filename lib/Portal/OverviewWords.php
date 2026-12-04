@@ -84,6 +84,9 @@ class OverviewWords {
 		'caseDocuments'     => ['Documents of your case', 'Stukken'],
 		'caseWrite'         => ['Write a message', 'Bericht sturen'],
 		'myCases'           => ['My cases', 'Mijn zaken'],
+		// The turn words on a resident's case tag (CitizenCaseCollection::TURN_WORDS).
+		'caseWaitsForYou'   => ['Waiting for you', 'Wacht op u'],
+		'caseInProgress'    => ['In progress', 'In behandeling'],
 	];
 
 	/**
@@ -167,10 +170,40 @@ class OverviewWords {
 					if (is_array($entry) === true && is_string(($entry['label'] ?? null)) === true) {
 						$collections[$key][$part][$at]['label'] = $this->sayWritten(written: $entry['label']);
 					}
+
+					if (is_array($entry) === true && is_array(($entry['valueLabels'] ?? null)) === true) {
+						$collections[$key][$part][$at]['valueLabels'] = $this->wordsSpoken(words: $entry['valueLabels']);
+					}
+				}
+			}
+
+			foreach (($collection['valueLabels'] ?? []) as $field => $words) {
+				if (is_array($words) === true) {
+					$collections[$key]['valueLabels'][$field] = $this->wordsSpoken(words: $words);
 				}
 			}
 		}
 
 		return $collections;
 	}//end collectionsSpoken()
+
+	/**
+	 * A field's value words (`{value: word}`) in the language of the call; a word
+	 * that is not one here, or not a string, stays as written.
+	 *
+	 * @param array<string, mixed> $words The words by value.
+	 *
+	 * @return array<string, mixed> The words.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	private function wordsSpoken(array $words): array {
+		foreach ($words as $value => $word) {
+			if (is_string($word) === true) {
+				$words[$value] = $this->sayWritten(written: $word);
+			}
+		}
+
+		return $words;
+	}//end wordsSpoken()
 }//end class

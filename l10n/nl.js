@@ -12554,6 +12554,7 @@ OC.L10N.register(
         "Waiting for resident": "Wacht op inwoner",
         "Waiting for someone from {candidates}": "Wacht op iemand van {candidates}",
         "Waiting for the holder": "Wacht op de behandelaar",
+        "Waiting for you": "Wacht op u",
         "Waiting for your signature": "Wacht op jouw akkoord",
         "Waiting for {field}": "Wacht op {field}",
         "Waiting in the intake inbox": "Wacht in de intakepostbus",
