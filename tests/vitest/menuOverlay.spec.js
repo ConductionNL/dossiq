@@ -284,4 +284,12 @@ describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => 
 		expect(slugs).toEqual(expect.arrayContaining(['policy-notes', 'parliamentary-questions']))
 		expect(views.find((view) => view.slug === 'policy-notes').filters.caseTypeIdentifier).toBe('beleidsnota')
 	})
+
+	it('labels the create button Nieuwe nota and keeps the simple profile\'s New case form', () => {
+		const action = withProfileOverlay(simpleFile, JSON.parse(entry.value)).nav.primaryAction
+		const profile = simpleFile.nav.primaryAction
+		expect(action.label).toBe('Nieuwe nota')
+		expect(action.action.label).toBe('Nieuwe nota')
+		expect({ ...action, label: profile.label, action: { ...action.action, label: profile.action.label } }).toEqual(profile)
+	})
 })
