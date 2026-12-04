@@ -21683,7 +21683,7 @@
 				"plan": [
 					"openspec/changes/capability-rows-say-the-whole-capability",
 					"openspec/changes/archive/2026-11-30-admin-data-access",
-					"openspec/changes/case-type-rights-by-role"
+					"openspec/changes/archive/2026-12-04-case-type-rights-by-role"
 				]
 			},
 			"evidence": {
@@ -22311,7 +22311,7 @@
 					"openregister:openspec/changes/rbac-department-role-matrix/specs/rbac-scopes :: An admin edits the matrix as a grid with a per-user preview",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/role-routing-via-or-rbac :: An administrator edits the role matrix as a grid (REQ-CRS-15)"
 				],
-				"plan": "openspec/changes/case-type-rights-by-role"
+				"plan": "openspec/changes/archive/2026-12-04-case-type-rights-by-role"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/AdminSettings.vue:1034,1188,1258 Lokale brugere section adds a privilege by type, sensitivity, KLE and organisation unit; appinfo/routes.php:104 delete privilege; lib/Controller/AdminController.php:222,239 revoke and bulk grant profiles | round 2 drive: procest/opencase/round2/code-census.md:177 \"Users and privileges: `/settings/local-users/{userId}/privileges`.\"",

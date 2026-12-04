@@ -2348,6 +2348,18 @@ The Overview's Rights card SHALL show per role the decision right from the activ
 - **THEN** the card reads Intaker · Eigen team · Fase 1 · Nee · Toevoegen; Vergunningverlener · Alle · Alle fasen · Tot € 50.000 · Alles; Toezichthouder · Alle · Nee · Nee · Lezen
 - @e2e exclude {projection covered by PHPUnit and the card by vitest; the board pixel pass checks the drawn card}
 
+### Requirement: The Overview shows a case type's rights per role
+
+The case type Overview SHALL show the rights matrix as one row per role with what the role may see, whether it
+handles and decides, and what it may do with documents. The full matrix SHALL stay on the Rights tab.
+
+#### Scenario: A permit case type
+
+- **GIVEN** a matrix granting Vergunningverlener read, update and delete in Vergunningen and list in Toezicht, and no mandate for Vergunningverlener
+- **THEN** its row reads Vergunningen, Toezicht · Alle fasen · Nee · Alles
+- **AND** Bewerken opens the Rights tab with the department x confidentiality matrix
+- @e2e exclude {projection covered by PHPUnit tests/Unit/Service/CaseType/CaseTypeRightsByRoleTest.php and the card by vitest tests/vitest/caseTypeRightsByRole.spec.js; the board pixel pass checks the drawn card}
+
 ### Requirement: A procedure ships as a package on disk (REQ-CT-46)
 
 The app SHALL install case definition packages from `lib/Settings/packages/<id>/`. A package SHALL carry a `package.json` manifest with `id` (equal to its directory name), `title`, `version` (major.minor.patch), `requires` (a list of capability names), `parts` (a non-empty list of `case-type`, `flows`, `seed`, `settings`) and optionally `install` (`auto`, the default, or `on-request`). Every row a package carries SHALL have a fixed UUID `id`, used once in the package. The installer SHALL refuse a package that breaks any of these rules, naming each break, and SHALL write nothing for it.
