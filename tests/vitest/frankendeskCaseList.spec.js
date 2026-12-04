@@ -88,6 +88,7 @@ describe('the frankendesk example set\'s overlay', () => {
 		const { overrides } = view()
 		expect(overrides.bulkBandAlways).toBe(false)
 		expect(overrides.viewModes).toEqual(['table'])
+		expect(overrides.viewSwitch).toEqual(['table'])
 		expect(overrides.sidebar).toEqual({ enabled: false })
 	})
 
