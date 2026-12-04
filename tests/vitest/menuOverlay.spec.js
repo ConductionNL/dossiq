@@ -253,3 +253,35 @@ describe('the kvk example set\'s overlay', () => {
 		}
 	})
 })
+
+describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => {
+	const set = readJson('lib', 'Settings', 'example-sets', 'voorbeeldzaken.json')
+	const entry = set.appConfig.find((row) => row.key === 'menu_overlay')
+	const built = () => build(withProfileOverlay(simpleFile, JSON.parse(entry.value)))
+
+	it('draws the board\'s groups: Beleid en wetgeving over Dossiers, Nota\'s, Kamervragen and Taken, then Relaties', () => {
+		const menu = built().menu
+		const ids = main(menu).filter((id) => !['Documentation'].includes(id))
+		expect(ids).toEqual([
+			'Dashboard', 'WorkGroup',
+			'CasesCaption', 'Cases', 'PolicyNotesMenu', 'ParliamentaryQuestionsMenu', 'Tasks',
+			'RelationsCaption', 'OrganisationsMenu', 'Contacts',
+		])
+		expect(byId(menu, 'CasesCaption').label).toBe('Beleid en wetgeving')
+		expect(byId(menu, 'Cases').label).toBe('Dossiers')
+		expect(byId(menu, 'Contacts').label).toBe('Personen')
+		expect(byId(menu, 'Documentation').label).toBe('Hulp en werkwijzen')
+	})
+
+	it('opens Nota\'s and Kamervragen on saved views over their case types, Kamervragen with an attention count', () => {
+		const { menu, pages } = built()
+		const questions = byId(menu, 'ParliamentaryQuestionsMenu')
+		expect(questions.query).toEqual({ savedView: 'default:parliamentary-questions' })
+		expect(questions.counterVariant).toBe('attention')
+		expect(questions.count.filter).toMatchObject({ isFinalStatus: false, isDraft: false })
+		const views = pages.find((page) => page.id === 'Cases').config.defaultSavedViews
+		const slugs = views.map((view) => view.slug)
+		expect(slugs).toEqual(expect.arrayContaining(['policy-notes', 'parliamentary-questions']))
+		expect(views.find((view) => view.slug === 'policy-notes').filters.caseTypeIdentifier).toBe('beleidsnota')
+	})
+})
