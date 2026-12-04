@@ -2316,6 +2316,19 @@
                                 "prop": "@ref.result.publicExplanation"
                             }
                         },
+                        "waitingOn": {
+                            "type": "string",
+                            "materialise": true,
+                            "description": "Who the case waits on, taken from the status it sits in (statusType.waitingOn). Materialised for the reason statusHiddenInLists is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and a team count has to narrow on it server-side. A status that declares nothing coalesces to `us`, so a case type nobody has annotated counts as ours to move rather than as an empty fourth bucket. After editing a statusType's waitingOn, run occ openregister:rematerialise-calculations.",
+                            "expression": {
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.waitingOn"
+                                    },
+                                    "us"
+                                ]
+                            }
+                        },
                         "portalTurn": {
                             "type": "string",
                             "materialise": true,
@@ -2413,19 +2426,6 @@
                                             ""
                                         ]
                                     }
-                                ]
-                            }
-                        },
-                        "waitingOn": {
-                            "type": "string",
-                            "materialise": true,
-                            "description": "Who the case waits on, taken from the status it sits in (statusType.waitingOn). Materialised for the reason statusHiddenInLists is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and a team count has to narrow on it server-side. A status that declares nothing coalesces to `us`, so a case type nobody has annotated counts as ours to move rather than as an empty fourth bucket. After editing a statusType's waitingOn, run occ openregister:rematerialise-calculations.",
-                            "expression": {
-                                "coalesce": [
-                                    {
-                                        "prop": "@ref.statusType.waitingOn"
-                                    },
-                                    "us"
                                 ]
                             }
                         },

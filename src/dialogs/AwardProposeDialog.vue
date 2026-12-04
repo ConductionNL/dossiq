@@ -13,7 +13,7 @@
   case's flow makes the award final after the standstill term. A refusal is
   shown as the server words it.
 
-  @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+  @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 -->
 <template>
 	<NcDialog
@@ -121,7 +121,7 @@ export default {
 		 *
 		 * @return {Array<object>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		ranked() {
 			return [...this.submissions].sort((a, b) => (b.total ?? -Infinity) - (a.total ?? -Infinity))
@@ -132,7 +132,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		bidOptions() {
 			return this.ranked.map((row) => {
@@ -146,7 +146,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		proposedNow() {
 			const lot = this.selected?.lot ?? ''
@@ -158,7 +158,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
 			return this.submissions.find((row) => row.id === this.bidId) ?? null
@@ -169,7 +169,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		canPropose() {
 			return this.bidId !== null && this.bidId !== this.proposedNow?.id
@@ -188,7 +188,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async load() {
 			this.loading = true
@@ -215,7 +215,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async propose() {
 			if (this.canPropose === false || this.saving) {

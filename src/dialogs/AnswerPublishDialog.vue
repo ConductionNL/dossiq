@@ -12,7 +12,7 @@
   not decide that. Generic over the schema: the manifest names the question
   schema and the field that points at the case.
 
-  @spec openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
+  @spec openspec/specs/dossiq-procurement-tender-management/spec.md#requirement-a-tender-is-worked-end-to-end-on-its-case-page-req-tnd-case-01
 -->
 <template>
 	<NcDialog
@@ -124,7 +124,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		questionOptions() {
 			return this.questions.map((question) => ({
@@ -138,7 +138,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
 			return this.questions.find((question) => question.id === this.questionId) ?? null
@@ -149,7 +149,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		submitLabel() {
 			return this.saving ? t('dossiq', 'Publishing …') : t('dossiq', 'Publish answer')
@@ -160,7 +160,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		canPublish() {
 			return this.saving === false && this.selected !== null && this.answer.trim() !== ''
@@ -173,7 +173,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
 			this.answer = String(this.selected?.answer ?? '')
@@ -193,7 +193,7 @@ export default {
 		 * @param {string} [id] The question id.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		objectUrl(id = '') {
 			const base = `/apps/openregister/api/objects/${encodeURIComponent(this.register)}/${encodeURIComponent(this.schema)}`
@@ -206,7 +206,7 @@ export default {
 		 * @param {object} question The question record.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		labelOf(question) {
 			const text = String(question.question ?? '').replace(/\s+/g, ' ').trim()
@@ -221,7 +221,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async load() {
 			this.loading = true
@@ -250,7 +250,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async publish() {
 			if (this.canPublish === false) {

@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Support\ReadsRegisterRows;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 class ScoringRecords {
 	use ReadsRegisterRows;
@@ -112,7 +112,7 @@ class ScoringRecords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
@@ -128,7 +128,7 @@ class ScoringRecords {
 	 *
 	 * @return list<array<string, mixed>> The submissions.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function scorableSubmissions(string $caseId): array {
 		return array_values(
@@ -146,7 +146,7 @@ class ScoringRecords {
 	 *
 	 * @return list<array<string, mixed>> The bids.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function submissionsOf(string $caseId): array {
 		return $this->rows(filters: ['schema' => self::SUBMISSION_SCHEMA, 'case' => $caseId]);
@@ -160,7 +160,7 @@ class ScoringRecords {
 	 *
 	 * @return array<string, array<string, mixed>> The evaluations.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function evaluationsBy(string $userId, array $submissions): array {
 		$found = [];
@@ -183,7 +183,7 @@ class ScoringRecords {
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function formulaRecord(string $key): ?array {
 		foreach ($this->rows(filters: ['schema' => self::FORMULA_SCHEMA, 'key' => $key]) as $record) {
@@ -202,7 +202,7 @@ class ScoringRecords {
 	 *
 	 * @return array<int, array<string, mixed>> The criterion records, in the register's order.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function criteriaOf(string $caseId): array {
 		return array_values(
@@ -221,7 +221,7 @@ class ScoringRecords {
 	 *
 	 * @return array<int, array<string, mixed>> The evaluations whose bid is one of the submissions.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function evaluationsOf(string $caseId, array $submissions): array {
 		$bids    = [];
@@ -255,7 +255,7 @@ class ScoringRecords {
 	 *
 	 * @return array<int, string> The participants; empty when no role on the case scores.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function scoringParticipants(string $caseId): array {
 		$roles = array_values(
@@ -292,7 +292,7 @@ class ScoringRecords {
 	 *
 	 * @return array<string, string> Name by supplier uuid; a supplier that cannot be read is left out.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function supplierNames(array $ids): array {
 		$names = [];
@@ -315,7 +315,7 @@ class ScoringRecords {
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function rows(array $filters): array {
 		$found = [];

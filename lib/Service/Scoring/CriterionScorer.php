@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IL10N;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
  */
 class CriterionScorer {
 
@@ -58,7 +58,7 @@ class CriterionScorer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -73,7 +73,7 @@ class CriterionScorer {
 	 *
 	 * @return array<string, string> Label by criterion key, such as "Prijs (40%)".
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function inputs(array $criteria): array {
 		usort($criteria, static fn (array $a, array $b): int => ((int)($a['order'] ?? 0) <=> (int)($b['order'] ?? 0)));
@@ -109,7 +109,7 @@ class CriterionScorer {
 	 *
 	 * @return array{entered: array<string, float>, total: float}|array{refusal: string}
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function score(array $criteria, array $scores): array {
 		$entered  = [];

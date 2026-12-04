@@ -1,0 +1,328 @@
+{
+	"$comment": "The policy file of the La Frankendesk movie 'working from the mailbox' (English, FRANKENDESK-MOVIE.md): the hot-desking policy of the Joint Office as a policy note case (2026-0421, case type beleidsnota, which carries English names; install it with `occ dossiq:package:install beleidsnota` before the set), handled by Inês Carvalho, in internal alignment, with Lukas Novák (head of the Digital policy unit, in OpenRegister's frankendesk cast) as decision maker. The set gives this case type a document type 'Policy brief' (nl 'Beleidsnotitie') whose starting document is example-sets/frankendesk/Policy brief.docx, so Inês makes the brief from the case (Documents > New document > Policy brief) and it opens in the office editor. The Deck board 'Hot-desking policy' has the lists Incoming, In progress, For decision and Done (written in that order: a list is written where its first card is), shared with all staff, every card linked to the case. In the movie Inês opens Anneli Koskinen's mail 'Draft hot-desking policy: comments by Friday', links it to this case in the mail panel and adds a note, a task and a card (which lands in Incoming with the mail linked). decidiq's part of this set holds the approval route and the draft decision.",
+	"objects": [
+		{
+			"key": "fd-hot-desking-policy",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"status-opstellen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Opstellen"
+					}
+				},
+				"status-interne-afstemming": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Interne afstemming"
+					}
+				},
+				"veld-beleidsterrein": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "beleidsterrein"
+					}
+				},
+				"veld-besluitnemer": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "besluitnemer"
+					}
+				}
+			},
+			"data": {
+				"identifier": "2026-0421",
+				"title": "Hot-desking policy for the Joint Office",
+				"description": "One policy for every member agency in the shared building: booking desks through one system, releasing a desk that is not used by 10:00, quiet rooms for two hours at most, lockers at the end of the day. Draft 0.3 takes in the member agencies' comments; the steering group discusses it next week, then the head of unit signs it off.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-interne-afstemming}}",
+				"intakeChannel": "email",
+				"communicationChannel": "email",
+				"confidentiality": "intern",
+				"assignee": "{{cast:ines.uid}}",
+				"assignedGroup": "{{cast:digitalpolicy.gid}}",
+				"startDate": "{{date:-21}}",
+				"receivedAt": "{{datetime:-21 09:00}}",
+				"currentStatusEnteredAt": "{{datetime:-7 10:00}}",
+				"lastActivityAt": "{{datetime:0 08:40}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-opstellen}}",
+						"enteredAt": "{{datetime:-21 09:00}}"
+					},
+					{
+						"status": "{{lookup:status-interne-afstemming}}",
+						"enteredAt": "{{datetime:-7 10:00}}"
+					}
+				],
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-beleidsterrein}}",
+						"name": "beleidsterrein",
+						"value": "Shared workplaces, desk and room booking"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-besluitnemer}}",
+						"name": "besluitnemer",
+						"value": "Lukas Novák, head of the Digital policy unit"
+					}
+				],
+				"tags": [
+					"hot-desking",
+					"policy",
+					"shared-workplaces"
+				]
+			}
+		},
+		{
+			"key": "fd-hot-desking-policy-writer",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Opsteller"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:ines.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:fd-hot-desking-policy.id}}",
+				"participant": "{{cast:ines.uid}}",
+				"description": "Joint Office, adviser on shared workplaces; writes the policy brief."
+			}
+		},
+		{
+			"key": "fd-hot-desking-policy-consulted",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Geconsulteerde partij"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:anneli.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:fd-hot-desking-policy.id}}",
+				"participant": "{{cast:anneli.uid}}",
+				"description": "Joint Office; collected the member agencies' comments in draft 0.3."
+			}
+		},
+		{
+			"key": "fd-hot-desking-policy-decision-maker",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Besluitnemer"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:lukas.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:fd-hot-desking-policy.id}}",
+				"participant": "{{cast:lukas.uid}}",
+				"description": "Head of the Digital policy unit; signs the policy off."
+			}
+		},
+		{
+			"key": "fd-doctype-policy-brief",
+			"register": "dossiq",
+			"schema": "documentType",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsnota"
+					}
+				}
+			},
+			"data": {
+				"name": {
+					"en": "Policy brief",
+					"nl": "Beleidsnotitie"
+				},
+				"description": {
+					"en": "The policy brief itself: the proposal, the key points and the approvals, for whoever signs it off.",
+					"nl": "De beleidsnotitie zelf: het voorstel, de kernpunten en de akkoorden, voor wie haar vaststelt."
+				},
+				"isRequired": false,
+				"caseType": "{{lookup:caseType}}",
+				"startingFile": "example-sets/frankendesk/Policy brief.docx"
+			}
+		}
+	],
+	"deckCards": [
+		{
+			"key": "fd-card-quiet-rooms",
+			"data": {
+				"object": "{{object:fd-hot-desking-policy.id}}",
+				"board": "Hot-desking policy",
+				"list": "Incoming",
+				"title": "Quiet rooms: three agencies ask for whole-day bookings",
+				"description": "Lukas has the question from three member agencies; the draft says two hours at most. Decide whether the rule stays before the steering group.",
+				"owner": "{{cast:ines.uid}}",
+				"shareWith": [
+					"{{cast:staff.gid}}"
+				],
+				"color": "1f4e8c",
+				"assignees": [
+					"{{cast:ines.uid}}"
+				],
+				"due": "{{date:3}}",
+				"labels": [
+					{
+						"title": "Question",
+						"color": "0b7285"
+					}
+				]
+			}
+		},
+		{
+			"key": "fd-card-draft-comments",
+			"data": {
+				"object": "{{object:fd-hot-desking-policy.id}}",
+				"board": "Hot-desking policy",
+				"list": "In progress",
+				"title": "Comments on draft 0.3 to Anneli",
+				"description": "Desk release at 10:00 and the quiet rooms in particular; Anneli wants them by Friday for the steering group.",
+				"owner": "{{cast:ines.uid}}",
+				"shareWith": [
+					"{{cast:staff.gid}}"
+				],
+				"color": "1f4e8c",
+				"assignees": [
+					"{{cast:ines.uid}}",
+					"{{cast:anneli.uid}}"
+				],
+				"due": "{{date:1}}",
+				"labels": [
+					{
+						"title": "Policy",
+						"color": "1f4e8c"
+					}
+				]
+			}
+		},
+		{
+			"key": "fd-card-occupancy",
+			"data": {
+				"object": "{{object:fd-hot-desking-policy.id}}",
+				"board": "Hot-desking policy",
+				"list": "In progress",
+				"title": "November occupancy figures in the annex",
+				"description": "61 percent of desks used on average; Tuesday and Thursday busiest, Wednesday below 40 percent (Zofia's figures).",
+				"owner": "{{cast:ines.uid}}",
+				"shareWith": [
+					"{{cast:staff.gid}}"
+				],
+				"color": "1f4e8c",
+				"assignees": [
+					"{{cast:ines.uid}}"
+				],
+				"due": "{{date:4}}",
+				"labels": [
+					{
+						"title": "Figures",
+						"color": "5c940d"
+					}
+				]
+			}
+		},
+		{
+			"key": "fd-card-desk-sensors",
+			"data": {
+				"object": "{{object:fd-hot-desking-policy.id}}",
+				"board": "Hot-desking policy",
+				"list": "For decision",
+				"title": "Desk sensors: report faults to facilities, not to the unit",
+				"description": "Agency North's fourth-floor sensors show empty desks as taken. Proposal: faults go to the building's facilities desk; the policy names it.",
+				"owner": "{{cast:ines.uid}}",
+				"shareWith": [
+					"{{cast:staff.gid}}"
+				],
+				"color": "1f4e8c",
+				"assignees": [
+					"{{cast:lukas.uid}}"
+				],
+				"due": "{{date:2}}",
+				"labels": [
+					{
+						"title": "Decision",
+						"color": "c2410c"
+					}
+				]
+			}
+		},
+		{
+			"key": "fd-card-consultation",
+			"data": {
+				"object": "{{object:fd-hot-desking-policy.id}}",
+				"board": "Hot-desking policy",
+				"list": "Done",
+				"title": "Member agencies consulted",
+				"description": "Eleven agencies replied; their comments are in draft 0.3.",
+				"owner": "{{cast:ines.uid}}",
+				"shareWith": [
+					"{{cast:staff.gid}}"
+				],
+				"color": "1f4e8c",
+				"assignees": [
+					"{{cast:anneli.uid}}"
+				],
+				"due": "{{date:-3}}",
+				"labels": [
+					{
+						"title": "Consultation",
+						"color": "6d28d9"
+					}
+				],
+				"done": "{{datetime:-3 16:00}}"
+			}
+		}
+	]
+}
