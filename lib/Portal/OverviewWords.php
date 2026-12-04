@@ -87,6 +87,15 @@ class OverviewWords {
 		// The turn words on a resident's case tag (CitizenCaseCollection::TURN_WORDS).
 		'caseWaitsForYou'   => ['Waiting for you', 'Wacht op u'],
 		'caseInProgress'    => ['In progress', 'In behandeling'],
+		// The resident's message forms (PortalConversation, the answer form).
+		'replySend'         => ['Send a reply', 'Antwoorden'],
+		'replyAnswer'       => ['Reply', 'Beantwoorden'],
+		'replyYourAnswer'   => ['Your answer', 'Uw antwoord'],
+		'replyMessage'      => ['Your message', 'Uw bericht'],
+		'replyAttachments'  => ['Attachments', 'Bijlagen'],
+		'replyWhichCase'    => ['Which case is your message about?', 'Over welke zaak gaat uw bericht?'],
+		'askAboutCase'      => ['Ask a question about this case', 'Stel een vraag over deze zaak'],
+		'askWhat'           => ['What would you like to know?', 'Wat wilt u weten?'],
 	];
 
 	/**
@@ -186,6 +195,22 @@ class OverviewWords {
 
 		return $collections;
 	}//end collectionsSpoken()
+
+	/**
+	 * Actions with their own and their fields' labels in the language of the
+	 * call. An action is written like a collection (a `label`, `fieldConfigs`
+	 * with a `label` each), so the same rule applies: a label that is a word
+	 * here reads in the call's language, any other stays as written.
+	 *
+	 * @param array<int|string, mixed> $actions The actions.
+	 *
+	 * @return array<int|string, mixed> The actions, labels spoken.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function actionsSpoken(array $actions): array {
+		return $this->collectionsSpoken(collections: $actions);
+	}//end actionsSpoken()
 
 	/**
 	 * A field's value words (`{value: word}`) in the language of the call; a word
