@@ -24,6 +24,12 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Controller\Support\AdminCaller;
+use OCA\Dossiq\Controller\Support\PageBootReads;
+use OCP\IGroupManager;
+use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * The files tab on a case opens a file in the Viewer. The Viewer is a script
@@ -56,6 +62,7 @@ class DashboardControllerFilesSurfacesTest extends TestCase
             initialState: $this->createMock(originalClassName: IInitialState::class),
             appConfig: $this->createMock(originalClassName: IAppConfig::class),
             surfaces: new SurfaceLoadEvents(eventDispatcher: $dispatcher),
+            bootReads: new PageBootReads(container: $this->createMock(originalClassName: ContainerInterface::class), adminCaller: new AdminCaller(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $this->createMock(originalClassName: IGroupManager::class)), logger: $this->createMock(originalClassName: LoggerInterface::class)),
         );
     }//end controllerExpecting()
 

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Registrar;
 
 use OCA\Dossiq\Controller\DashboardController;
+use OCA\Dossiq\Controller\Support\PageBootReads;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Controller\SettingsController;
 use OCA\Dossiq\Repair\InitializeSettings;
@@ -82,6 +83,7 @@ class BespokeServiceRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/changes/page-carries-its-boot-reads/specs/page-boot-reads/spec.md#requirement-every-dossiq-page-carries-the-reads-its-shell-asks-at-boot
 	 */
 	private function registerDashboardController(IRegistrationContext $context): void {
 		$context->registerService(
@@ -91,7 +93,8 @@ class BespokeServiceRegistrar {
 					request: $c->get('OCP\\IRequest'),
 					initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
 					appConfig: $c->get('OCP\\IAppConfig'),
-					surfaces: new SurfaceLoadEvents(eventDispatcher: $c->get('OCP\\EventDispatcher\\IEventDispatcher'))
+					surfaces: new SurfaceLoadEvents(eventDispatcher: $c->get('OCP\\EventDispatcher\\IEventDispatcher')),
+					bootReads: $c->get(PageBootReads::class)
 				);
 			}
 		);

@@ -34,6 +34,12 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Controller\Support\AdminCaller;
+use OCA\Dossiq\Controller\Support\PageBootReads;
+use OCP\IGroupManager;
+use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\DashboardController
@@ -79,6 +85,7 @@ final class DashboardControllerAppConfigTest extends TestCase {
 			initialState: $initialState,
 			appConfig: $appConfig,
 			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			bootReads: new PageBootReads(container: $this->createMock(originalClassName: ContainerInterface::class), adminCaller: new AdminCaller(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $this->createMock(originalClassName: IGroupManager::class)), logger: $this->createMock(originalClassName: LoggerInterface::class)),
 		);
 		$controller->page();
 

@@ -38,6 +38,12 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Controller\Support\AdminCaller;
+use OCA\Dossiq\Controller\Support\PageBootReads;
+use OCP\IGroupManager;
+use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the PWA asset endpoints on the dossiq dashboard controller.
@@ -66,6 +72,7 @@ class DashboardControllerServiceWorkerTest extends TestCase {
 			initialState: $this->createMock(originalClassName: IInitialState::class),
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			surfaces: new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			bootReads: new PageBootReads(container: $this->createMock(originalClassName: ContainerInterface::class), adminCaller: new AdminCaller(userSession: $this->createMock(originalClassName: IUserSession::class), groupManager: $this->createMock(originalClassName: IGroupManager::class)), logger: $this->createMock(originalClassName: LoggerInterface::class)),
 		);
 	}//end setUp()
 
