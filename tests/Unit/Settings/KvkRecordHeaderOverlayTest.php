@@ -168,4 +168,15 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 
 		$this->assertSame(expected: ['icon' => 'OfficeBuildingOutline'], actual: $config['headerTile']);
 	}//end testACompanyDrawsTheBuildingTile()
+
+	/**
+	 * A company's tab strip is the header card's last row (kvk/DqCompany).
+	 *
+	 * @return void
+	 */
+	public function testACompanyDrawsItsTabsInTheHeaderCard(): void {
+		$config = $this->pageOverlays()['OrganisationDetail']['config'];
+
+		$this->assertTrue(condition: $config['tabsInHeader']);
+	}//end testACompanyDrawsItsTabsInTheHeaderCard()
 }//end class
