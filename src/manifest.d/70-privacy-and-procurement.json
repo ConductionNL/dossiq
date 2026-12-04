@@ -162,7 +162,7 @@
 						"id": "contracts-supplier-performance",
 						"type": "facts",
 						"title": "Performance: {legalName}",
-						"_note": "Board DqContracts Prestaties: <supplier>: the supplier page card supplier-performance, for the supplier the list beside it chose. SLA nagekomen and Klachten wait for SLA-breach records and complaints linked to a supplier.",
+						"_note": "Board DqContracts Prestaties: <supplier>: the supplier page card supplier-performance, for the supplier the list beside it chose. Klachten counts the KCC contact moments of nature complaint that name the supplier (contactmoment 1.10.0).",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/openregister/api/objects/aggregations/dossiq/supplierDelivery/value",
@@ -201,9 +201,20 @@
 										}
 									],
 									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "Complaints",
+									"parts": [
+										{
+											"countFrom": { "register": "dossiq", "schema": "contactmoment", "filter": { "supplier": "@objectId", "nature": "complaint" } },
+											"phrase": "{n} via customer contact",
+											"phraseZero": "none via customer contact"
+										}
+									],
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
-							"footnote": "Derived from the registers (deliveries), not kept separately.",
+							"footnote": "Derived from the registers (deliveries, SLA breaches, customer contact), not kept separately.",
 							"emptyText": "No deliveries in the last twelve months"
 						},
 						"selectionFrom": "contracts-supplier-list"
@@ -604,9 +615,20 @@
 										}
 									],
 									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "Complaints",
+									"parts": [
+										{
+											"countFrom": { "register": "dossiq", "schema": "contactmoment", "filter": { "supplier": "@objectId", "nature": "complaint" } },
+											"phrase": "{n} via customer contact",
+											"phraseZero": "none via customer contact"
+										}
+									],
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
-							"footnote": "Derived from the registers (deliveries), not kept separately.",
+							"footnote": "Derived from the registers (deliveries, SLA breaches, customer contact), not kept separately.",
 							"emptyText": "No deliveries in the last twelve months"
 						}
 					},
