@@ -81,6 +81,21 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 	}//end testAFilingCaseDrawsItsButtonsUnderTheHeaderLine()
 
 	/**
+	 * A case and a company keep Edit in the Meer menu, so the header row holds only
+	 * the record's own moves as kvk/DqCaseSoleProprietorship and kvk/DqCompany draw them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testEditSitsInTheMenuOnACaseAndACompany(): void {
+		$pages = $this->pageOverlays();
+
+		$this->assertTrue($pages['CaseDetail']['config']['editInMenu']);
+		$this->assertTrue($pages['OrganisationDetail']['config']['editInMenu']);
+	}//end testEditSitsInTheMenuOnACaseAndACompany()
+
+	/**
 	 * A company draws its breadcrumb above the header and keeps its own header keys.
 	 *
 	 * @return void
