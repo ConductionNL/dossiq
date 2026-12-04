@@ -246,7 +246,13 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 	): string {
 		return $this->dispatchFilled(
 			request: new DelegatedDecisionRequest(decisionType: $decisionType, externalReference: $externalReference),
-			fill: ['subject' => $subject, 'subjectId' => '', 'actorId' => (string)($context['actorId'] ?? ''), 'context' => $context, 'governanceBody' => trim($governanceBody)],
+			fill: [
+				'subject'        => $subject,
+				'subjectId'      => '',
+				'actorId'        => (string)($context['actorId'] ?? ''),
+				'context'        => $context,
+				'governanceBody' => trim($governanceBody),
+			],
 		);
 	}//end raiseDecision()
 
@@ -294,7 +300,7 @@ class ContractDecisionDelegationService implements ContractDecisionDelegationSer
 			'title' => (string)($subject['subjectLabel'] ?? ''),
 			'context' => $fill['context'],
 		];
-		// decidiq decides the walk under this body's domain; without one it
+		// Decidiq decides the walk under this body's domain; without one it
 		// resolves to the restricted domain, where nothing can be decided.
 		if (($fill['governanceBody'] ?? '') !== '') {
 			$request->payload['governanceBody'] = $fill['governanceBody'];

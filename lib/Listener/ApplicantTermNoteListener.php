@@ -43,6 +43,7 @@ use OCA\Dossiq\Kernel\Contracts\ApplicantTermNoteInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
@@ -104,6 +105,21 @@ class ApplicantTermNoteListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The object a create or an update carries.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The create or the update.
+	 *
+	 * @return ObjectEntity The object as it will be stored.
+	 */
+	private function entityOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ObjectEntity {
+		if ($event instanceof ObjectCreatingEvent) {
+			return $event->getObject();
+		}
+
+		return $event->getNewObject();
+	}//end entityOf()
+
+	/**
 	 * The payload being saved, when it is a case.
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The create or the update.
@@ -112,7 +128,8 @@ class ApplicantTermNoteListener implements IEventListener {
 	 */
 	private function casePayload(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?array {
 		try {
-			$entity  = ($event instanceof ObjectCreatingEvent) ? $event->getObject() : $event->getNewObject();
+			$entity = $this->entityOf(event: $event);
+
 			$payload = $entity->jsonSerialize();
 		} catch (Throwable $e) {
 			$this->logger->debug('Dossiq: the applicant term note listener could not read the payload: ' . $e->getMessage());
