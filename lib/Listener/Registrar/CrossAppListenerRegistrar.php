@@ -323,6 +323,14 @@ class CrossAppListenerRegistrar {
 			'OCA\\Dossiq\\Listener\\CaseCompletedSatisfactionListener'
 		);
 
+		// A case save that reached a message moment (a status change, a decision,
+		// the close) queues the case type's templates on it
+		// (message-template-sent-on-its-moment). After the save; FQN strings as above.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
+			'OCA\\Dossiq\\Listener\\MessageTemplateMomentListener'
+		);
+
 		// A case that names a BRP person or KvK company as requester asks
 		// OpenRegister to keep that row current from the source (contacts-domain
 		// 4.3, Tier B B22, openregister registry-subscriptions). After the save;
