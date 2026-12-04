@@ -546,7 +546,7 @@ class PortalPages {
 		// The bezwaar and the klacht declare `onCase`, so portaliq lists them
 		// in the case screen below with their window.
 		if ($this->declares(rows: $actions, id: 'replyToMessage') === true) {
-			$blocks[] = ['type' => 'cta', 'action' => 'replyToMessage', 'label' => 'Bericht sturen', 'withRecord' => true];
+			$blocks[] = ['type' => 'cta', 'action' => 'replyToMessage', 'label' => $this->words->say(name: 'caseWrite'), 'withRecord' => true];
 		}
 
 		// The case screen as the board's notice: the closed-window sentence,

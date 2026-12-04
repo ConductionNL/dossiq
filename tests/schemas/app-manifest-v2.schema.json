@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.220.0",
+	"version": "2.226.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -4567,7 +4567,8 @@
 											"labelField": { "type": "string" },
 											"colorField": { "type": "string" },
 											"warnWhenPast": { "type": "boolean" },
-											"widgetProps": { "type": "object", "description": "`format: steps` only: the step progress configuration, as the `steps` cell's widgetProps ({ stepsSource, currentField, missedWhenSkipped, label, dots })." },
+											"widgetProps": { "type": "object", "description": "`format: steps` only: the step progress configuration, as the `steps` cell's widgetProps ({ stepsSource, currentField, missedWhenSkipped, label, text, dots }); `text` is a template with {current}, {total} and {name} that replaces the visible label (\"stap {current} van {total}\")." },
+											"text": { "type": "string", "description": "A template filled from the record as headerMeta is (`{path}`, `{path|user}`, ...), shown instead of the field's value: \"behandelaar {assignee|user}\". No chip when no token has a value." },
 											"visibleWhen": { "type": "object", "description": "A local visibleWhen condition read off the record (and `@context.<name>` records); the chip shows only while it holds." }
 										}
 									}
@@ -6177,7 +6178,7 @@
 									"headerButtons": { "type": "array", "description": "The header buttons while the preset applies; same shape as config.headerButtons (index-scope-presentation)." },
 									"breadcrumb": { "description": "The breadcrumb while the preset applies; same shape as config.breadcrumb (index-scope-presentation).", "anyOf": [{ "$ref": "#/$defs/breadcrumbCrumb" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/breadcrumbCrumb" } }] },
 									"headerMeta": { "type": "string", "minLength": 1, "description": "The note after the breadcrumb while the preset applies (index-scope-presentation)." },
-									"afterList": { "type": "array", "description": "The cards after the list while the preset applies; same shape as config.afterList (index-scope-presentation).", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" } } } }
+									"afterList": { "type": "array", "description": "The cards after the list while the preset applies; same shape as config.afterList (index-scope-presentation).", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" }, "selectionFrom": { "type": "string", "minLength": 1 } } } }
 								}
 							}
 						},
@@ -6267,7 +6268,8 @@
 								"chips": { "type": "array", "description": "Pills under the description, one per entry whose field holds a value; the text reads through the entry's formatter, `colorMap` and `labels` work as on a pill (2.132.0). With `each`, a list field gives one pill per entry: `each` names the entry's field or is a template filled from the entry (card-list-chips).", "items": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "object", "additionalProperties": false, "required": ["field"], "properties": { "field": { "type": "string", "minLength": 1 }, "each": { "type": "string", "minLength": 1 }, "tones": { "type": "array", "description": "On a list chip (each): the first tone whose `when` (a visibleWhen condition read on the list entry) holds gives the chip its variant (card-list-chip-tones, 2.159.0).", "items": { "type": "object", "additionalProperties": false, "required": ["when", "variant"], "properties": { "when": { "type": "object" }, "variant": { "type": "string", "enum": ["default", "primary", "success", "warning", "error", "info", "purple", "teal"] } } } }, "resolve": { "type": "object", "additionalProperties": false, "description": "pill-color-field: the field holds the id of a record; the pill takes the tone that record's colour maps onto and shows its icon. Register and schema default to the field's reference.", "properties": { "register": { "type": "string", "minLength": 1 }, "schema": { "type": "string", "minLength": 1 }, "colorField": { "type": "string", "minLength": 1 }, "iconField": { "type": "string", "minLength": 1 } } }, "formatter": { "type": "string", "minLength": 1 }, "formatterOptions": { "type": "object" }, "colorMap": { "type": "object", "additionalProperties": { "type": "string", "enum": ["default", "primary", "success", "warning", "error", "info", "purple", "teal"] } }, "labels": { "type": "object", "additionalProperties": { "type": "string" } }, "variant": { "type": "string", "enum": ["default", "primary", "success", "warning", "error", "info", "purple", "teal"] } } }] } }
 							}
 						},
-						"afterList": { "type": "array", "description": "type='index': cards after the list, stacked full width in the listed order, the counterpart of statRow above it (index-scope-presentation). Each entry is a widget definition resolved like statRow's. A query preset or a folder scope can set its own. Maps to CnIndexPage `afterList`.", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" } } } },
+						"afterList": { "type": "array", "description": "type='index': cards after the list, stacked full width in the listed order, the counterpart of statRow above it (index-scope-presentation). Each entry is a widget definition resolved like statRow's. A query preset or a folder scope can set its own. Maps to CnIndexPage `afterList`.", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" }, "selectionFrom": { "type": "string", "minLength": 1, "description": "The id of a record list (content.selects) after the same list: this card shows the record that list chose, as on that record's detail page (@objectId, @object.<field>, {field} in the title), and waits until it has chosen one (list-chooses-the-record-beside-it)." } } } },
+						"afterListSection": { "type": "object", "additionalProperties": false, "description": "type='index': the section the cards after the list form: a title draws a heading with the subtitle under it; columns 'auto' sets the cards side by side, at least 300px each (list-chooses-the-record-beside-it, board DqContracts). Maps to CnIndexPage `afterListSection`.", "properties": { "title": { "type": "string" }, "subtitle": { "type": "string" }, "columns": { "type": "string", "enum": ["auto"] } } },
 						"statRow": {
 							"type": "array",
 							"default": [],
@@ -6352,6 +6354,82 @@
 								{ "$ref": "#/$defs/breadcrumbCrumb" },
 								{ "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/breadcrumbCrumb" } }
 							]
+						},
+						"breadcrumbPlacement": {
+							"type": "string",
+							"enum": ["row2", "above"],
+							"default": "row2",
+							"description": "type='detail', board look: where the breadcrumb is drawn; 'row2' in the header's second row beside the pills (DqZaak), 'above' on a line of its own above the header (the KVK detail boards; detail-breadcrumb-above-header). Maps to CnDetailPage `breadcrumbPlacement`."
+						},
+						"headerLine": {
+							"description": "type='detail': a line under the record's name filled from the record (detail-header-line-tile-state), as the KVK case boards draw who filed the case and when. A template like headerMeta's, or a list of { when?, text } where the first entry whose local visibleWhen holds (or that has no when) gives the template. Maps to CnDetailPage `headerLine`.",
+							"oneOf": [
+								{ "type": "string", "minLength": 1 },
+								{
+									"type": "array",
+									"minItems": 1,
+									"items": {
+										"type": "object",
+										"additionalProperties": false,
+										"required": ["text"],
+										"properties": {
+											"when": { "type": "object" },
+											"text": { "type": "string" }
+										}
+									}
+								}
+							]
+						},
+						"tabsInHeader": {
+							"type": "boolean",
+							"description": "type='detail': draw the tab strip of the body's tabs widget at the foot of the header card, across its full width above the body and the side column, as kvk/DqCompany draws it (detail-tabs-in-header). The widget keeps its panels and open tab; every tab is drawn in that strip and the widget's Actions menu beside the strip is not. Maps to CnDetailPage `tabsInHeader`."
+						},
+						"headerFacts": {
+							"type": "array",
+							"description": "type='detail': labelled facts under the record's name (detail-header-facts), a muted label and a bold value each, side by side, as kvk/DqCompany draws KVK-nummer, Hoofdvestiging and Bezoekadres. Each { key?, label, text, when? }: text a template like headerLine's ({path}, {path|format}, {path|postcode}), when an optional local visibleWhen; a fact whose when fails or whose text fills no token is left out. Maps to CnDetailPage `headerFacts`.",
+							"items": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["label", "text"],
+								"properties": {
+									"key": { "type": "string", "minLength": 1 },
+									"label": { "type": "string", "minLength": 1 },
+									"text": { "type": "string", "minLength": 1 },
+									"when": { "type": "object" }
+								}
+							}
+						},
+						"headerTile": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["icon"],
+							"description": "type='detail': a 64px tile with an icon beside the record's name (detail-header-line-tile-state), as kvk/DqCompany draws the company's building. `icon` an icon name CnIcon resolves; `when` an optional local visibleWhen on the record. Maps to CnDetailPage `headerTile`.",
+							"properties": {
+								"icon": { "type": "string", "minLength": 1 },
+								"when": { "type": "object" }
+							}
+						},
+						"headerStateWhen": {
+							"type": "array",
+							"description": "type='detail': states the header carries for the record (detail-header-line-tile-state). Every { when, state } whose local visibleWhen holds adds the class cn-detail-page__header--state-<state> and the name to data-header-state, so a theme can draw a late case's header (kvk/DqCaseAnnualAccounts). Maps to CnDetailPage `headerStateWhen`.",
+							"items": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["when", "state"],
+								"properties": {
+									"when": { "type": "object" },
+									"state": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+								}
+							}
+						},
+						"headerFieldsPlain": {
+							"type": "boolean",
+							"default": false,
+							"description": "type='detail': draw headerFields as one plain line of muted text with a middle dot between the values, without chip frames (detail-header-fields-plain), as the KVK case boards draw 'HR-2026-0412 · stap 4 van 5 · behandelaar Sanne Verhoeven' beside the pills. Maps to CnDetailPage `headerFieldsPlain`."
+						},
+						"headerActionsBelowWhen": {
+							"type": "object",
+							"description": "type='detail': put the header buttons on a row under the title only for the records this local visibleWhen holds for (detail-header-line-tile-state), so one page follows two boards: kvk/DqCaseAnnualAccounts draws a filing case's actions under the header line, kvk/DqCaseSoleProprietorship on the pills row. headerActionsBelow true puts them below for every record. Maps to CnDetailPage `headerActionsBelowWhen`."
 						},
 						"headerCard": {
 							"type": "boolean",

@@ -377,20 +377,7 @@ Dutch.
 - **THEN** it reads "What you still have to do", "What can I arrange", "Open cases", "New messages" and "Recent"
 - **AND** with Dutch chosen it reads "Wat u nog moet doen", "Wat kan ik regelen", "Lopende zaken", "Nieuwe berichten" and "Recent"
 
-### Requirement: The case page reads in the portal's language
-The words dossiq writes on the citizen case page (the `tasks` block on the case, the `detail`
-block, the `documents` block) and on its case collections (the collection label, the column
-labels, the `fieldConfigs` labels and the turn's value words) MUST be translated with dossiq's
-own translations by their English key, in the language portaliq forces for the call. In Dutch
-they MUST read as written ("Uw taken bij deze zaak", "Gegevens", "Stukken", "Zaaknummer",
-"Toelichting op de status", "Wacht op u"). Without translations (a unit test) they MUST read Dutch.
-
-#### Scenario: Esther reads her case in English
-@e2e exclude PHPUnit tests/Unit/Portal/PortalPagesTest.php::testTheCasePageReadsInTheLanguageOfTheCall reads the declaration
-- **GIVEN** the MijnOverheid (voorbeeld) portal, which serves Dutch and English
-- **WHEN** Esther opens one of her cases with the English language chosen
-- **THEN** it reads "Your tasks on this case", "Details of your case", "Documents of your case", "Case number" and "Status explanation"
-- **AND** with Dutch chosen it reads "Uw taken bij deze zaak", "Gegevens", "Stukken", "Zaaknummer" and "Toelichting op de status"### Requirement: A resident's writes on their own case are declared (REQ-PORTAL-013)
+### Requirement: A resident's writes on their own case are declared (REQ-PORTAL-013)
 The contribution MUST declare exactly one `type: update` action on `case`
 carrying `citizenWrite` with `typeField: caseType`, `typeRegister: dossiq` and
 `typeSchema: caseType`, scoped by `portalSubject`, whose `fields` whitelist
@@ -1607,7 +1594,7 @@ the case. The represented party MUST see the same entry. This is a new requireme
 
 ### Requirement: The applicant reads the case in the portal's language
 
-The case keeps the words the applicant reads, `statusPublicLabel` and `termNote`, in Dutch. Dossiq SHALL write the same words in the other languages it has them in, on every save of the case, into the case field `portalTranslations` (`{"<language>": {"<field>": "<text>"}}`), and SHALL name that field among the citizen case fields so the portal receives it. The status label in a language SHALL come from the statusType's `publicLabel` in that language; only when the status declares no public label SHALL its `name` count, so a Dutch-only public label never lets the handler's name reach an English page. The term note SHALL be written in English with the same period and day; a reason the handler typed SHALL stay as typed. Language that has nothing to say SHALL be left out; a case with none carries no translations. The public steps dossiq hands the portal (`caseSteps`) SHALL read each status's public label and description in the language of the contribution call, folded on the Dutch label so a step is the same step in every language; a language the public label lacks SHALL read its Dutch, never the name.
+The case keeps the words the applicant reads, `statusPublicLabel` and `termNote`, in Dutch. Dossiq SHALL write the same words in the other languages it has them in, on every save of the case, into the case field `portalTranslations` (`{"<language>": {"<field>": "<text>"}}`), and SHALL name that field among the citizen case fields so the portal receives it. The status label in a language SHALL come from the statusType's `publicLabel` in that language; only when the status declares no public label SHALL its `name` count, so a Dutch-only public label never lets the handler's name reach an English page. The term note SHALL be written in English with the same period and day; a reason the handler typed SHALL stay as typed. Language that has nothing to say SHALL be left out; a case with none carries no translations. The public steps dossiq hands the portal (`caseSteps`) SHALL read each status's public label and description in the language of the contribution call, folded on the Dutch label so a step is the same step in every language; a language the public label lacks SHALL read its Dutch, never the name. The column and detail labels of the resident's case collections (Zaaknummer, Onderwerp, Toelichting op de status, …) SHALL read in the language of the contribution call, as the page labels do; a label a deployment wrote itself SHALL stay as written. So SHALL the case page's own block labels (Uw taken bij deze zaak, Gegevens, Stukken, Bericht sturen) and the case list's name (Mijn zaken). So SHALL the turn words on a case tag (Wacht op u, In behandeling), on the collection's `valueLabels` and on `fieldConfigs.<field>.valueLabels`.
 
 #### Scenario: A Woo requester reads her case in English
 - **GIVEN** MVZ-2026-1187 sits in the status whose public label is `{"nl": "In behandeling", "en": "In progress"}` and its term was extended by four weeks
@@ -1616,3 +1603,11 @@ The case keeps the words the applicant reads, `statusPublicLabel` and `termNote`
 - **AND** `portalTranslations.en` reads `{"statusPublicLabel": "In progress", "termNote": "We extended the term by four weeks."}`
 - **AND** portaliq's English case page shows the badge "In progress", the steps Received, In progress, Decision, Decision taken, Completed, and the English term note
 - @e2e exclude a save-time field read by another app; covered by PHPUnit `ApplicantTermNoteListenerTest::testTheWordsAreWrittenInEnglishBesideTheDutch`, `testOnlyThePublicLabelsLanguagesCount`, `ApplicantTermNoteTest::testTheNoteReadsInEnglish` and `CaseStepsTest::testTheStepsReadInTheReadersLanguage`
+
+#### Scenario: The case's labels read in English
+- **GIVEN** MijnOverheid (voorbeeld) read in English
+- **WHEN** Esther opens MVZ-2026-1187
+- **THEN** the details read Case number, Subject, Status, About the status, Started on, Decision expected on, Ready by, Received on, Term runs from
+- **AND** the page reads Your tasks for this case, Write a message and Back to My cases
+- **AND** in Dutch they read Zaaknummer, Onderwerp, Status, Toelichting op de status, …
+- @e2e exclude labels read by another app; covered by PHPUnit `OverviewWordsCollectionsTest`

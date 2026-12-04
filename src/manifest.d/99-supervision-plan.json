@@ -265,6 +265,12 @@
 						"type": "record-list",
 						"title": "Forecast",
 						"_note": "Board DqSupervisionPlan: the error notice under the quarter tiles while the year's pace falls short of the plan: the pace a month so far, where it ends and what a month it takes from now to December. Read from `forecast` of the progress answer, which holds a row only for the running year and only while it falls short (the board draws no on-track notice); an empty list says nothing.",
+						"_visibleWhenNote": "Shown only while the progress answer holds a forecast row, so a year on pace (or with capacity to spare) draws no empty card frame.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+							"field": "forecast",
+							"op": "notEmpty"
+						},
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
@@ -281,6 +287,12 @@
 						"type": "record-list",
 						"title": "Capacity proposal",
 						"_note": "Board DqSupervisionPlan: the proposal under the frequency by risk while the plan asks more hours than it has: move that many low-risk inspections to the first quarter of next year, so the rest fits and every high-risk object keeps its frequency. Read from `capacitySuggestion` of the progress answer (SupervisionCapacitySuggestion: the longest low-risk inspections first, so the fewest move), which holds a row only while it is short and the low-risk inspections can close the gap. The board's Voorstel overnemen is not offered: moving an inspection is planning it, which the page does not do.",
+						"_visibleWhenNote": "Shown only while the progress answer holds a capacitySuggestion row, so a year on pace (or with capacity to spare) draws no empty card frame.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+							"field": "capacitySuggestion",
+							"op": "notEmpty"
+						},
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",

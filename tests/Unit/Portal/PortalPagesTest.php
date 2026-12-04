@@ -24,10 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
-use OCA\Dossiq\Portal\CitizenCaseCollection;
-use OCA\Dossiq\Portal\OverviewWords;
 use OCA\Dossiq\Portal\PortalPages;
-use OCA\Dossiq\Service\Transitions\StatusPublicLabels;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
@@ -156,63 +153,10 @@ class PortalPagesTest extends TestCase {
 			collections: $collections,
 			actions: [],
 			group: 'Zaken',
-			labels: ['lopendeZaken' => 'Onze lopende dossiers']
+			labels: ['lopendeZaken' => 'Zaken van mij']
 		);
-		$this->assertContains(needle: 'Onze lopende dossiers', haystack: array_column($own[0]['blocks'], 'label'));
+		$this->assertContains(needle: 'Zaken van mij', haystack: array_column($own[0]['blocks'], 'label'));
 	}//end testTheOverviewReadsInTheLanguageOfTheCall()
-
-	/**
-	 * The case page's headings and the case collection's labels and value words
-	 * read in the language of the call; without a translator they stay Dutch.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-reads-in-the-portals-language
-	 */
-	public function testTheCasePageReadsInTheLanguageOfTheCall(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $key): string => 'EN '.$key);
-		$factory = $this->createMock(originalClassName: IFactory::class);
-		$factory->method('get')->with('dossiq')->willReturn($l10n);
-
-		$collections = [
-			['id' => 'vragenAanU', 'schema' => 'request'],
-			['id' => 'mijnZaken', 'schema' => 'case'],
-		];
-		$caseLabels  = static function (array $pages): array {
-			$labels = [];
-			foreach ($pages as $page) {
-				foreach (($page['blocks'] ?? []) as $block) {
-					$onCase = (($block['type'] ?? '') === 'tasks' && ($block['recordField'] ?? null) === 'case');
-					if ($onCase === true || in_array($block['type'] ?? '', ['detail', 'documents'], true) === true) {
-						$labels[] = $block['label'];
-					}
-				}
-			}
-
-			return $labels;
-		};
-
-		$this->assertSame(
-			expected: ['EN Your tasks on this case', 'EN Details of your case', 'EN Documents of your case'],
-			actual: $caseLabels((new PortalPages(l10n: $factory))->forResident(collections: $collections, actions: [], group: 'Zaken'))
-		);
-		$this->assertSame(
-			expected: ['Uw taken bij deze zaak', 'Gegevens', 'Stukken'],
-			actual: $caseLabels((new PortalPages())->forResident(collections: $collections, actions: [], group: 'Zaken'))
-		);
-
-		$case = (new OverviewWords(l10n: $factory))->sayCollections(collections: [(new CitizenCaseCollection())->declaration()])[0];
-		$this->assertSame(expected: 'EN My cases', actual: $case['label']);
-		$this->assertSame(expected: 'EN Case number', actual: $case['columns'][0]['label']);
-		$this->assertSame(expected: 'EN Status explanation', actual: $case['fieldConfigs'][StatusPublicLabels::CASE_DESCRIPTION_FIELD]['label']);
-		$this->assertSame(expected: 'EN Waiting for you', actual: $case['fieldConfigs']['portalTurn']['valueLabels']['applicant']);
-		$this->assertSame(expected: 'EN In progress', actual: $case['valueLabels']['portalTurn']['us']);
-
-		$dutch = (new OverviewWords())->sayCollections(collections: [(new CitizenCaseCollection())->declaration()])[0];
-		$this->assertSame(expected: 'Zaaknummer', actual: $dutch['columns'][0]['label']);
-		$this->assertSame(expected: 'Wacht op u', actual: $dutch['valueLabels']['portalTurn']['applicant']);
-	}//end testTheCasePageReadsInTheLanguageOfTheCall()
 
 	/**
 	 * The page labels and the group dossiq writes in Dutch for a company
