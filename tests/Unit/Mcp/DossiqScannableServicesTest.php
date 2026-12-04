@@ -276,7 +276,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-only-the-create-tool-is-annotated-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-only-the-create-tool-is-annotated-for-intake
 	 */
 	public function testOnlyTheCreateToolCarriesTheIntakeMark(): void {
 		$marked = [];
@@ -300,7 +300,7 @@ class DossiqScannableServicesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
 	 */
 	public function testOnlyTheReadsAreOfferedToTheOutsideSurface(): void {
 		$offered = [];

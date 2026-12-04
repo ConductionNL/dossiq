@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+ * @spec openspec/specs/ai-features-on-the-case/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IL10N;
 /**
  * One item per report group, the most pressing one, carrying the group's size.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+ * @spec openspec/specs/ai-features-on-the-case/spec.md
  */
 class ReportGroupFold {
 
@@ -64,7 +64,7 @@ class ReportGroupFold {
 	 *
 	 * @return array<string, string> Item id to group id.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md
 	 */
 	public function groupsOf(array $items): array {
 		$groups = [];
@@ -91,7 +91,7 @@ class ReportGroupFold {
 	 *
 	 * @return array<int, array<string, mixed>> The items, one per group.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md
 	 */
 	public function fold(array $ordered, array $groups): array {
 		$sizes = array_count_values(

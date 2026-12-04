@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+ * @spec openspec/specs/ai-features-on-the-case/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
 /**
  * Two hundred reports read as one item with a count.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+ * @spec openspec/specs/ai-features-on-the-case/spec.md
  */
 class ReportGroupFoldTest extends TestCase {
 
