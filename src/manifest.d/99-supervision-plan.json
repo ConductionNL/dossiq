@@ -55,7 +55,26 @@
 				"appId": "dossiq",
 				"pageId": "SupervisionPlan",
 				"documentationUrl": "https://dossiq.conduction.nl",
-				"_periodNote": "As board DqSupervisionPlan: Year | Quarter beside the year. Quarter counts the four figures' first three (scheduled, completed, completion) and the per-category rows over the reader's quarter, the one the quarterly overview shows: a category's plan for the quarter is its inspections scheduled in it. Capacity and demand, the quarterly overview, the forecast and the risk rows stay on the year; the completion's caption (targetLine) says which target it is a share of.",
+				"_periodNote": "As board DqSupervisionPlan: Year | Quarter on the header line, after the plan's description (a page filter with placement description writes @workspace.period, as DqLeadTime's Month | Quarter | Year). Quarter counts the four figures' first three (scheduled, completed, completion) and the per-category rows over the reader's quarter, the one the quarterly overview shows: a category's plan for the quarter is its inspections scheduled in it. Capacity and demand, the quarterly overview, the forecast and the risk rows stay on the year; the completion's caption (targetLine) says which target it is a share of.",
+				"pageFilters": [
+					{
+						"key": "period",
+						"label": "Period",
+						"control": "segmented",
+						"placement": "description",
+						"default": "year",
+						"options": [
+							{
+								"value": "year",
+								"label": "Year"
+							},
+							{
+								"value": "quarter",
+								"label": "Quarter"
+							}
+						]
+					}
+				],
 				"widgets": [
 					{
 						"id": "supervision-plan-year",
@@ -67,27 +86,6 @@
 							"writes": "@workspace.year",
 							"label": "Year",
 							"submitLabel": "Show plan"
-						}
-					},
-					{
-						"id": "supervision-plan-period",
-						"type": "workspace-filter",
-						"title": "Period",
-						"content": {
-							"style": "chips",
-							"writes": "@workspace.period",
-							"label": "Period",
-							"options": [
-								{
-									"value": "year",
-									"label": "Year"
-								},
-								{
-									"value": "quarter",
-									"label": "Quarter"
-								}
-							],
-							"default": "year"
 						}
 					},
 					{
@@ -478,16 +476,7 @@
 						"widgetId": "supervision-plan-year",
 						"gridX": 0,
 						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"sizeToContent": true
-					},
-					{
-						"id": 16,
-						"widgetId": "supervision-plan-period",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
+						"gridWidth": 12,
 						"gridHeight": 1,
 						"sizeToContent": true
 					},
