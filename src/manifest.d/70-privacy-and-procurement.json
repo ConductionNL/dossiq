@@ -53,7 +53,7 @@
 						"id": "contracts-supplier-list",
 						"type": "record-list",
 						"title": "Supplier list",
-						"_note": "Board DqContracts Leveranciers, Leverancierslijst: the supplier register under the contracts, each supplier with its qualification standing (the level, or expired once the qualification lapsed: supplier.qualificationStanding) and its status as a pill, and a way to add a supplier. The board's last delivery and the qualification and performance panels wait on the deliveries and qualification registers (REQ-SUP-004, REQ-SUP-005).",
+						"_note": "Board DqContracts Leveranciers, Leverancierslijst: the supplier register under the contracts, each supplier with its qualification standing (the level, or expired once the qualification lapsed: supplier.qualificationStanding) and its last delivery (the latest supplierDelivery.deliveredAt of the supplier, a row aggregate; left out while it has none), its status as a pill, and a way to add a supplier. The qualification and performance panels for the chosen supplier sit on the supplier page (REQ-SUP-004, REQ-SUP-005).",
 						"content": {
 							"register": "dossiq",
 							"schema": "supplier",
@@ -66,7 +66,23 @@
 							"presentation": "rows",
 							"density": "compact",
 							"title": "{legalName}",
-							"meta": "Qualification level: {qualificationStanding}",
+							"aggregates": {
+								"lastDelivery": {
+									"register": "dossiq",
+									"schema": "supplierDelivery",
+									"op": "max",
+									"field": "deliveredAt",
+									"where": {
+										"supplier": "@self.id"
+									}
+								}
+							},
+							"meta": {
+								"parts": [
+									"Qualification level: {qualificationStanding}",
+									"Last delivery: {lastDelivery|date}"
+								]
+							},
 							"valueLabels": {
 								"qualificationStanding": {
 									"unqualified": "not qualified",

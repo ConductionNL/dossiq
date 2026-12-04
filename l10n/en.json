@@ -5318,6 +5318,7 @@
         "Last contact on": "Last contact on",
         "Last day of the absence period (inclusive); required": "Last day of the absence period (inclusive); required",
         "Last day of the accrual this band covers; leave it out on the final band.": "Last day of the accrual this band covers; leave it out on the final band.",
+        "Last delivery: {lastDelivery|date}": "Last delivery: {lastDelivery|date}",
         "Last Error": "Last Error",
         "Last error": "Last error",
         "Last error message recorded on failure": "Last error message recorded on failure",
