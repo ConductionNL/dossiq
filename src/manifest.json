@@ -4861,6 +4861,44 @@
 						"content": {
 							"sections": [
 								{
+									"label": "Decision",
+									"widget": {
+										"id": "case-recorded-decisions",
+										"type": "object-list",
+										"title": "Decision",
+										"_note": "The decisions recorded on this case in dossiq itself (schema decision, linked by its case), newest first: what a lifecycle step such as College-besluit's 'Besluit van het college vastleggen' writes when the case closes. Before this section the tab showed only decidiq's leaf, the advice and the decision letters, so a decision dossiq recorded was on no page. NO CREATE: a decision is written by its lifecycle step. Rows carry no rowRoute: there is no generic decision detail page.",
+										"content": {
+											"register": "dossiq",
+											"schema": "decision",
+											"allowCreate": false,
+											"filter": {
+												"case": "@objectId"
+											},
+											"sort": {
+												"field": "decisionDate",
+												"dir": "desc"
+											},
+											"limit": 25,
+											"columns": [
+												{
+													"key": "title",
+													"label": "Title"
+												},
+												{
+													"key": "decisionDate",
+													"label": "Decision date",
+													"format": "date"
+												},
+												{
+													"key": "governingBody",
+													"label": "Decided by"
+												}
+											],
+											"emptyText": "No decisions taken on this case yet"
+										}
+									}
+								},
+								{
 									"label": "Decisions",
 									"widget": {
 										"id": "case-decidiq-decisions",
