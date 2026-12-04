@@ -74,4 +74,56 @@ class KvkRecordHeaderOverlayTest extends TestCase {
 		$this->assertSame(expected: 'above', actual: $config['breadcrumbPlacement']);
 		$this->assertArrayHasKey('statusPill', $config);
 	}//end testACompanyDrawsItsBreadcrumbAbove()
+
+	/**
+	 * A case reads the boards' line under its name: an annual-accounts case its
+	 * last filing date and how late it is, a registration when it came in.
+	 *
+	 * @return void
+	 */
+	public function testACaseReadsTheBoardsLineUnderItsName(): void {
+		$lines = $this->pageOverlays()['CaseDetail']['config']['headerLine'];
+
+		$texts = array_column(array: $lines, column_key: 'text');
+		$this->assertSame(
+			expected: 'Uiterste deponeerdatum {deadline|longdate:year} · {deadline|days} dagen te laat',
+			actual: $texts[0]
+		);
+		$this->assertSame(expected: 'kvk-deponering-jaarrekening', actual: $lines[0]['when']['all'][0]['value']);
+		$this->assertContains(needle: 'Online ingediend op {receivedAt|longdate}', haystack: $texts);
+		// Every entry is conditional, so a case of another type draws no line.
+		foreach ($lines as $line) {
+			$this->assertArrayHasKey(key: 'when', array: $line);
+		}
+	}//end testACaseReadsTheBoardsLineUnderItsName()
+
+	/**
+	 * An open case past its deadline marks its header late, so the kvk theme
+	 * draws the top line red (kvk/DqCaseAnnualAccounts).
+	 *
+	 * @return void
+	 */
+	public function testALateOpenCaseMarksItsHeaderLate(): void {
+		$states = $this->pageOverlays()['CaseDetail']['config']['headerStateWhen'];
+
+		$this->assertSame(expected: 'late', actual: $states[0]['state']);
+		$this->assertSame(
+			expected: [
+				['field' => 'deadline', 'op' => 'lt', 'value' => '@today'],
+				['field' => 'isFinalStatus', 'op' => 'neq', 'value' => true],
+			],
+			actual: $states[0]['when']['all']
+		);
+	}//end testALateOpenCaseMarksItsHeaderLate()
+
+	/**
+	 * A company draws the building tile left of its name (kvk/DqCompany).
+	 *
+	 * @return void
+	 */
+	public function testACompanyDrawsTheBuildingTile(): void {
+		$config = $this->pageOverlays()['OrganisationDetail']['config'];
+
+		$this->assertSame(expected: ['icon' => 'OfficeBuildingOutline'], actual: $config['headerTile']);
+	}//end testACompanyDrawsTheBuildingTile()
 }//end class
