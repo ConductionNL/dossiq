@@ -466,7 +466,8 @@ interface TimelineKindsInterface {
 		[
 			'slug' => self::REPORTER_REVEALED,
 			'title' => 'Melder onthuld',
-			'description' => 'A custodian allowed the reveal of who made a report filed without an account. Names who asked, why and which fields were shown, never their values; read by the custodian group alone.',
+			'description' => 'A custodian allowed the reveal of who made a report filed without an account. Names who asked, why and '
+				.'which fields were shown, never their values; read by the custodian group alone.',
 			'properties' => [
 				'requestedBy' => ['type' => 'string'],
 				'custodian' => ['type' => 'string'],

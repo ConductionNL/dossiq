@@ -56,7 +56,8 @@ class PaymentScheduleOverview implements PaymentScheduleOverviewInterface {
 	 *
 	 * @param SettingsService                  $settings      Reaches OpenRegister's ObjectService.
 	 * @param OpenRegisterRowNormaliser        $rowNormaliser Reads a findAll() row as an array.
-	 * @param SettlementOverviewInterface|null $grantChain    The case's grant executions, for the totals of a case without a schedule; built over the same register when not given.
+	 * @param SettlementOverviewInterface|null $grantChain    The case's grant executions, for the totals of a case
+	 *                                                       without a schedule; built over the same register when not given.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
