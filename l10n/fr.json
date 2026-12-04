@@ -26,6 +26,7 @@
         "Overdue": "En retard",
         "Stap": "Étape",
         "Status": "Statut",
+        "Subject": "Objet",
         "Task": "Tâche",
         "The document cannot be deleted.": "Le document ne peut pas être supprimé.",
         "The document cannot be deleted: there are related ObjectInformatieObjecten.": "Le document ne peut pas être supprimé : il existe des ObjectInformatieObjecten liés.",
@@ -72,6 +73,7 @@
         "Decision": "Décision",
         "Decision on objection": "Décision sur réclamation",
         "destroy": "détruire",
+        "End date": "Date de fin",
         "Failed to delete checklist": "Échec de la suppression de la liste de contrôle",
         "high": "élevé",
         "In progress": "En cours",
@@ -81,6 +83,7 @@
         "low": "faible",
         "medium": "moyen",
         "Monthly SLA Trend": "Tendance mensuelle du SLA",
+        "Outcome": "Résultat",
         "pending": "en attente",
         "Person": "Personne",
         "Processing Time Distribution": "Distribution du temps de traitement",
@@ -93,6 +96,7 @@
         "SLA Compliance %%": "Conformité au SLA %%",
         "SLA Target: {days}d": "Cible SLA : {days}j",
         "unknown": "inconnu",
+        "weeks": "semaines",
         "Withdrawn": "Retiré",
         "Workflow": "Flux de travail"
     }
