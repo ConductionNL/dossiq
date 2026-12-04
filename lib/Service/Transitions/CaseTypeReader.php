@@ -156,6 +156,54 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	}//end isFinalStatus()
 
 	/**
+	 * What a status says to the applicant, per language the statusType carries.
+	 *
+	 * `publicLabel` and `name` are `translatable`, so the stored row holds
+	 * them as language maps (`{"nl": "In behandeling", "en": "In progress"}`).
+	 * When the status declares a public label, only its languages count: the
+	 * name is written for a handler, and a public label in Dutch alone must
+	 * not let the English page show the internal name. Without a public label
+	 * the name's languages count, the fallback `statusPublicLabel` applies.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => label; empty when the status keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicLabels(string $statusTypeId): array {
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId);
+		$public = $this->textsByLanguage(value: ($row['publicLabel'] ?? null));
+		if ($public !== [] || (is_string(($row['publicLabel'] ?? null)) === true && trim($row['publicLabel']) !== '')) {
+			return $public;
+		}
+
+		return $this->textsByLanguage(value: ($row['name'] ?? null));
+	}//end statusPublicLabels()
+
+	/**
+	 * The non-empty texts of a language map, by language.
+	 *
+	 * @param mixed $value A language map, or anything else.
+	 *
+	 * @return array<string, string> Language code => text.
+	 */
+	private function textsByLanguage(mixed $value): array {
+		$texts = [];
+		if (is_array($value) === false) {
+			return $texts;
+		}
+
+		foreach ($value as $language => $text) {
+			if (is_string($language) === true && is_string($text) === true && trim($text) !== '') {
+				$texts[$language] = trim($text);
+			}
+		}
+
+		return $texts;
+	}//end textsByLanguage()
+
+	/**
 	 * Whether a statusType belongs to a case type.
 	 *
 	 * Asked of the CHILD, because `statusType.caseType` is where the relation

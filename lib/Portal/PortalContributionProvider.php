@@ -247,6 +247,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// ("Verwacht besluit"; portal-case-page-next-step REQ-PCN-002). The
 		// date part of `plannedEndDate`, written by dossiq on every save.
 		'plannedDecisionDate',
+		// The words above in the other languages; the portal reads, never shows it.
+		'portalTranslations',
 	];
 
 	/**
