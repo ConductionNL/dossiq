@@ -112,9 +112,10 @@ class TaskCompletionEffectsListener implements IEventListener {
 		}
 
 		$caseId = (string)$task['case'];
-		if ($caseId === '') {
+		if ($caseId === '' || $this->onAnotherSchema(task: $task) === true) {
 			// A task on no case has no case to act on. Not an error: an
-			// engine task can belong to something that is not a dossiq case.
+			// engine task can belong to something that is not a dossiq case
+			// (a tenant's onboarding task names the tenant).
 			return;
 		}
 
@@ -192,6 +193,7 @@ class TaskCompletionEffectsListener implements IEventListener {
 				'title' => (string)($entity->getTitle() ?? ''),
 				'status' => (string)($entity->getState() ?? ''),
 				'case' => (string)($entity->getObjectUuid() ?? ''),
+				'schema' => (string)($entity->getSchemaId() ?? ''),
 				'metadata' => (($entity->getMetadata() ?? [])),
 			];
 		} catch (Throwable) {
@@ -204,6 +206,23 @@ class TaskCompletionEffectsListener implements IEventListener {
 
 		return $task;
 	}//end completedTask()
+
+	/**
+	 * Whether the task names a record of another schema than the case schema.
+	 *
+	 * Only when both are known ids; a task without a schema, or a case schema
+	 * configured by slug, is taken to be on a case as before.
+	 *
+	 * @param array<string, mixed> $task The completed task.
+	 *
+	 * @return bool
+	 */
+	private function onAnotherSchema(array $task): bool {
+		$taskSchema = (string)$task['schema'];
+		$caseSchema = $this->settings->getConfigValue(key: 'case_schema');
+
+		return ctype_digit($taskSchema) === true && ctype_digit($caseSchema) === true && $taskSchema !== $caseSchema;
+	}//end onAnotherSchema()
 
 	/**
 	 * Read the case a task is on, or null.
