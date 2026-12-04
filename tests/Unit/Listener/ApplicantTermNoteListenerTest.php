@@ -393,7 +393,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 */
 	public function testTheWordsAreWrittenInEnglishBesideTheDutch(): void {
 		$this->seedTerm();
-		$this->objects->seed('statusType', ['id' => 'st-1', 'name' => ['nl' => 'Toets register B', 'en' => 'Check register B'], 'publicLabel' => ['nl' => 'In behandeling', 'en' => 'In progress']]);
+		$this->objects->seed('statusType', ['id' => 'st-1', 'name' => ['nl' => 'Toets register B', 'en' => 'Check register B'], 'publicLabel' => ['nl' => 'In behandeling', 'en' => 'In progress'], 'description' => ['nl' => 'Intern', 'en' => 'Internal'], 'publicDescription' => ['nl' => 'Wij zoeken de documenten.', 'en' => 'We are looking for the documents.']]);
 		$modified = $this->update([
 			'caseType' => 'ct-1',
 			'status' => 'st-1',
@@ -403,7 +403,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 		])->getModifiedData();
 
 		self::assertSame(
-			['en' => ['statusPublicLabel' => 'In progress', 'termNote' => 'We extended the term by two weeks. The reason: Wij moeten derden om hun mening vragen.']],
+			['en' => ['statusPublicLabel' => 'In progress', 'statusPublicDescription' => 'We are looking for the documents.', 'termNote' => 'We extended the term by two weeks. The reason: Wij moeten derden om hun mening vragen.']],
 			$modified['portalTranslations']
 		);
 	}//end testTheWordsAreWrittenInEnglishBesideTheDutch()
