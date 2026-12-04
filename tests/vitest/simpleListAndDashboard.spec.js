@@ -1023,10 +1023,26 @@ describe('the case type list', () => {
 	it('names each case type shipped or own under its title, as DqCaseTypes does ("Meegeleverd · Woo")', () => {
 		const nl = JSON.parse(read('l10n', 'nl.json')).translations
 		const title = list.config.columns.find((column) => column.key === 'title')
-		expect(title.secondary).toBe('{@self.owner} · {subject}')
-		expect(title.secondaryLabels).toEqual({ '@self.owner': { __system__: 'Shipped', '*': 'Own case type' } })
+		// The line ends in the case type's open cases, as DqCaseTypes draws
+		// "Meegeleverd · Omgevingsvergunning · 19 lopende zaken" (#7889).
+		expect(title.secondary).toBe('{@self.owner} · {subject} · {own.openCases}')
+		expect(title.secondaryLabels).toEqual({
+			'@self.owner': { __system__: 'Shipped', '*': 'Own case type' },
+			'own.openCases': { 1: 'One open case', '*': '{n} open cases' },
+		})
+		// Counted over the rows themselves: the open cases of this case type.
+		expect(title.secondaryRefs).toEqual({
+			own: {
+				self: true,
+				counts: {
+					openCases: { register: 'dossiq', schema: 'case', where: { caseType: '@self.id', isFinalStatus: false } },
+				},
+			},
+		})
 		expect(nl.Shipped).toBe('Meegeleverd')
 		expect(nl['Own case type']).toBe('Eigen zaaktype')
+		expect(nl['One open case']).toBe('1 lopende zaak')
+		expect(nl['{n} open cases']).toBe('{n} lopende zaken')
 	})
 
 	it('has an Actions menu with the import dialog the case type page already owns', () => {

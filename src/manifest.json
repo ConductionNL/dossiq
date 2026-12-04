@@ -17372,7 +17372,6 @@
 					},
 					{
 						"id": "create-portal-account",
-						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads. The claims are what board kvk/PtOverview's card 'Je organisatie' draws: legal form, the establishment's address on one line, the main activity as code and name, and the partners (officers whose role is Vennoot) joined (portaliq object-account-composed-claims).",
 						"type": "open-modal",
 						"target": "CnActionDialog",
 						"label": "Create account",
@@ -17986,6 +17985,7 @@
 				"config": {
 					"documentationUrl": "https://dossiq.conduction.nl",
 					"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
+					"_headerActionsNote": "create-portal-account: portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads. The claims are what board kvk/PtOverview's card 'Je organisatie' draws: legal form, the establishment's address on one line, the main activity as code and name, and the partners (officers whose role is Vennoot) joined (portaliq object-account-composed-claims). The note sits here and not on the action: a header action takes no `_` keys in the schema the installed nextcloud-vue ships (unevaluatedProperties), so a note on it fails `npm run check:manifest`.",
 					"headerMetaCounts": {
 						"open": {
 							"register": "dossiq",
