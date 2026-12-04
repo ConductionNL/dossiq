@@ -68,6 +68,22 @@
       "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92"
     }
   ],
+  "documentTypes": [
+    {
+      "id": "84ba02da-7bc1-52e2-818d-130ed3f83fa2",
+      "name": {
+        "nl": "Nota",
+        "en": "Note"
+      },
+      "description": {
+        "nl": "De nota zelf: beslispunten, kernpunten en toelichting voor wie besluit.",
+        "en": "The note itself: decision points, key points and explanation for whoever decides."
+      },
+      "isRequired": false,
+      "caseType": "1a4f2598-b93f-53a5-a2c0-f209e6cb8a92",
+      "startingFile": "packages/beleidsnota/documents/Nota.docx"
+    }
+  ],
   "statusTypes": [
     {
       "id": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
