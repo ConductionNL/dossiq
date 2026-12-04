@@ -9,6 +9,7 @@ On MijnOverheid (voorbeeld) read in English, the case page's status badge said "
 - The case gets `portalTranslations`: per language besides Dutch, the applicant's words (`statusPublicLabel`, `termNote`). Written by `ApplicantTermNoteListener` on every save; named in `CITIZEN_CASE_FIELDS`.
 - `CaseTypeReader::statusPublicLabels()` reads the statusType's public label per language (its name only when it declares no public label).
 - `ApplicantTermNote::noteIn()` writes the term sentence in Dutch or English.
+- The public steps (`caseSteps`) read the status labels in the portal's language; they were read Dutch first although the provider call already speaks it.
 - portaliq (companion change `a-record-reads-in-the-readers-language`) reads a field in the reader's language from the row's `portalTranslations` and never shows the map.
 
 ## Decision (lane, Ruben offline)
