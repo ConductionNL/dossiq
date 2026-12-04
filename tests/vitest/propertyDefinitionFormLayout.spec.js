@@ -47,3 +47,27 @@ describe('propertyDefinition form layout fields', () => {
 		expect(page.config.includeFields).toEqual(expect.arrayContaining(['order', 'group', 'placeholder']))
 	})
 })
+
+describe('the portal level of a question (decision D16)', () => {
+	const fragment = read('lib/Settings/register.d/99-field-portal-level.json')
+
+	it('declares portal on propertyDefinition as none, read or edit, none by default', () => {
+		const portal = fragment.components.schemas.propertyDefinition.properties.portal
+		expect(portal).toMatchObject({ type: 'string', enum: ['none', 'read', 'edit'], default: 'none' })
+		expect(portal.title).toBeTruthy()
+		expect(portal.description).toBeTruthy()
+	})
+
+	it('hands it to the case form\'s field as OpenRegister\'s portal key, whose values it accepts', () => {
+		const map = fragment.components.schemas.case.properties.caseType['x-openregister-extends-form'].map
+		expect(map).toEqual({ portal: 'portal' })
+		const vocabulary = read('tests/schemas/openregister-accepted-vocabulary.json')
+		expect(vocabulary.keys).toContain('portal')
+		expect(vocabulary.allowedValues.portal).toEqual(['none', 'read', 'edit'])
+	})
+
+	it('lets an administrator set it on the attribute catalogue form', () => {
+		const page = manifest.pages.find((candidate) => candidate.id === 'PropertyDefinitions')
+		expect(page.config.includeFields).toContain('portal')
+	})
+})
