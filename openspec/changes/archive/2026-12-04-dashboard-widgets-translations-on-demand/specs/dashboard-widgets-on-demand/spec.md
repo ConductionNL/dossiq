@@ -25,3 +25,21 @@ once, before the first dossiq widget the Dashboard draws is mounted.
 - **GIVEN** the catalogue answers with an error
 - **WHEN** the Dashboard draws a dossiq widget
 - **THEN** the widget mounts with its English texts
+
+### Requirement: Mail's page carries no dossiq translations
+
+The script dossiq adds to Mail's page SHALL be added without dossiq's
+translation catalogue. The page SHALL carry the case section's title in the
+reader's language; the New case dialog SHALL load the catalogue when it opens,
+before it renders.
+
+#### Scenario: A Dutch reader opens Mail
+
+- **GIVEN** a Dutch reader
+- **WHEN** Mail's page loads
+- **THEN** `apps/dossiq/l10n/nl.js` is not requested and the panel's case section is titled "Zaak"
+
+#### Scenario: New case from a mail
+
+- **WHEN** the reader presses "+ New case from this mail"
+- **THEN** `apps/dossiq/l10n/nl.js` loads once, before the dialog renders in Dutch

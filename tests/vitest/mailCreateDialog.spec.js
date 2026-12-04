@@ -67,7 +67,46 @@ describe('the Mail-page entry', () => {
 	it('imports no package, so it waits on no shared chunk Mail\'s page never loads', () => {
 		const source = fs.readFileSync(path.join(ROOT, 'src', 'mail-create-dialog.js'), 'utf8')
 		const imports = [...source.matchAll(/^import\s.*?['"]([^'"]+)['"]/gm)].map((match) => match[1])
-		expect(imports).toEqual(['./publicPath.js'])
+		expect(imports).toEqual(['./l10nOnDemand.js', './publicPath.js'])
+	})
+
+	it('titles the section with the title the page carries, so it needs no catalogue (dashboard-widgets-translations-on-demand)', async () => {
+		const carried = document.createElement('input')
+		carried.type = 'hidden'
+		carried.id = 'initial-state-dossiq-mailCaseTitle'
+		carried.value = btoa(JSON.stringify('Zaak'))
+		document.body.appendChild(carried)
+		try {
+			await import('../../src/mail-create-dialog.js')
+			expect(window.OCA.OpenRegister.mailCreateDialogs[0].title).toBe('Zaak')
+		} finally {
+			carried.remove()
+		}
+	})
+
+	it('asks for no catalogue until the dialog opens, then loads it before the dialog (dashboard-widgets-translations-on-demand)', async () => {
+		const own = document.createElement('script')
+		own.src = 'http://localhost/apps/dossiq/js/dossiq-mail-create-dialog-l10nOnDemand.js?v=k1'
+		Object.defineProperty(document, 'currentScript', { value: own, configurable: true })
+		document.documentElement.setAttribute('lang', 'nl')
+		const dialog = vi.fn(() => 'opened')
+		vi.doMock('../../src/mailCreateDialog/openNewCaseDialog.js', () => ({ openNewCaseDialog: dialog }))
+		try {
+			await import('../../src/mail-create-dialog.js')
+			Object.defineProperty(document, 'currentScript', { value: null, configurable: true })
+			const tags = () => [...document.head.querySelectorAll('script')].filter((tag) => tag.src.includes('/l10n/'))
+			expect(tags()).toHaveLength(0)
+			const opening = window.OCA.OpenRegister.mailCreateDialogs[0].open({ subject: 'x' })
+			await vi.waitFor(() => expect(tags()).toHaveLength(1))
+			expect(tags()[0].src).toBe('http://localhost/apps/dossiq/l10n/nl.js?v=k1')
+			expect(dialog).not.toHaveBeenCalled()
+			tags()[0].onload()
+			await expect(opening).resolves.toBe('opened')
+		} finally {
+			vi.doUnmock('../../src/mailCreateDialog/openNewCaseDialog.js')
+			document.documentElement.removeAttribute('lang')
+			document.head.innerHTML = ''
+		}
 	})
 
 	it('creates the list when the panel has not loaded yet', async () => {
