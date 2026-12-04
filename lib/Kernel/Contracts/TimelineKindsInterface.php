@@ -190,6 +190,17 @@ interface TimelineKindsInterface {
 	public const REPORTER_REVEALED = 'melder-onthuld';
 
 	/**
+	 * The entry field that carries an entry's message in other languages,
+	 * `{<language>: {message: string}}`, declared on every kind. The portal's
+	 * case timeline reads the message in its reader's language from it
+	 * ({@see \OCA\Dossiq\Portal\OverviewWords::entriesSpoken()}).
+	 *
+	 * @var string
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	public const TRANSLATIONS_FIELD = 'portalTranslations';
+
+	/**
 	 * Every declaration, in the shape `TimelineKindService::declareKind()` takes.
 	 *
 	 * @var array<int, array<string, mixed>>

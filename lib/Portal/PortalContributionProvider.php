@@ -671,7 +671,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		}
 
 		try {
-			return $this->timeline->publicEntries(caseId: $caseId);
+			$entries = $this->timeline->publicEntries(caseId: $caseId);
 		} catch (Throwable $e) {
 			// THE BOUNDARY OWNS THIS DECISION, AND IT IS MADE ONCE. The reader
 			// logs at warning and rethrows rather than reporting an empty
@@ -682,7 +682,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// reason, so the two absences a portal can meet are handled in one
 			// place instead of two.
 			return [];
-		}
+		}//end try
+
+		// An entry written with its message in other languages reads in the
+		// portal's language, as the case's labels and steps do.
+		return $this->pages->words->entriesSpoken(entries: $entries);
 	}//end caseTimeline()
 
 	/**

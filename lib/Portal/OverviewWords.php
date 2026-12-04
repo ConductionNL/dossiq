@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCP\L10N\IFactory;
 
 /**
@@ -206,4 +207,77 @@ class OverviewWords {
 
 		return $words;
 	}//end wordsSpoken()
+
+	/**
+	 * Timeline entries in the language of the call: an entry whose fields carry
+	 * `portalTranslations.<language>.message` reads that message; any other
+	 * keeps the message as written. The translations map itself is not passed
+	 * on to the portal.
+	 *
+	 * @param array<int, mixed> $entries The public entries, as the reader answered them.
+	 *
+	 * @return array<int, mixed> The entries, messages spoken.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	public function entriesSpoken(array $entries): array {
+		$language = $this->language();
+		foreach ($entries as $at => $entry) {
+			if (is_array($entry) === false || is_array(($entry['fields'][TimelineKindsInterface::TRANSLATIONS_FIELD] ?? null)) === false) {
+				continue;
+			}
+
+			$translations = $entry['fields'][TimelineKindsInterface::TRANSLATIONS_FIELD];
+
+			unset($entries[$at]['fields'][TimelineKindsInterface::TRANSLATIONS_FIELD]);
+			$message = $this->translatedMessage(translations: $translations, language: $language);
+			if ($message !== null) {
+				$entries[$at]['message'] = $message;
+			}
+		}
+
+		return $entries;
+	}//end entriesSpoken()
+
+	/**
+	 * The message for one language out of an entry's translations map, by the
+	 * full language code first and then its primary subtag (`en_GB` -> `en`).
+	 *
+	 * @param array<mixed> $translations The entry's `portalTranslations`.
+	 * @param string|null  $language     The language of the call, null when unknown.
+	 *
+	 * @return string|null The message, or null when that language has none.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	private function translatedMessage(array $translations, ?string $language): ?string {
+		if ($language === null) {
+			return null;
+		}
+
+		$primary = strtolower(explode('_', str_replace('-', '_', $language))[0]);
+		foreach ([$language, $primary] as $code) {
+			$message = ($translations[$code]['message'] ?? null);
+			if (is_string($message) === true && trim($message) !== '') {
+				return $message;
+			}
+		}
+
+		return null;
+	}//end translatedMessage()
+
+	/**
+	 * The language of the call as dossiq's translations resolve it.
+	 *
+	 * @return string|null The language code, or null without translations.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	private function language(): ?string {
+		if ($this->l10n === null) {
+			return null;
+		}
+
+		return $this->l10n->get('dossiq')->getLanguageCode();
+	}//end language()
 }//end class
