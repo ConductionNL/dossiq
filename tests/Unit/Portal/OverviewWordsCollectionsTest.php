@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\OverviewWords;
+use OCA\Dossiq\Portal\PortalConversation;
 use OCA\Dossiq\Portal\PortalContributionProvider;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -113,6 +114,35 @@ class OverviewWordsCollectionsTest extends TestCase {
 		$this->assertSame($expected, $spoken['mijnZaken']['valueLabels']['portalTurn']);
 		$this->assertSame($collections, (new OverviewWords())->collectionsSpoken(collections: $collections));
 	}//end testTheTurnWordsReadInTheCallsLanguage()
+
+	/**
+	 * The resident's message forms read in the call's language: the reply
+	 * and the question from the case page, their button and field labels;
+	 * the ids, schema and guards stay as they are.
+	 *
+	 * @return void
+	 */
+	public function testTheMessageFormsReadInTheCallsLanguage(): void {
+		$conversation = new PortalConversation();
+		$actions      = [$conversation->replyAction(), $conversation->askAction()];
+
+		$spoken = $this->englishWords()->actionsSpoken(actions: $actions);
+		$labels = static fn (array $action): array => array_map(static fn (array $config): ?string => ($config['label'] ?? null), $action['fieldConfigs']);
+
+		$this->assertSame('Send a reply', $spoken[0]['label']);
+		$this->assertSame(
+			['subject' => 'Subject', 'content' => 'Your message', 'attachments' => 'Attachments', 'caseId' => 'Which case is your message about?'],
+			$labels($spoken[0])
+		);
+		$this->assertSame('Ask a question about this case', $spoken[1]['label']);
+		$this->assertSame(
+			['caseId' => null, 'subject' => 'Subject', 'content' => 'What would you like to know?', 'attachments' => 'Attachments'],
+			$labels($spoken[1])
+		);
+		$this->assertSame(PortalConversation::REPLY_ACTION, $spoken[0]['id']);
+		$this->assertSame($actions[0]['crossRefs'], $spoken[0]['crossRefs']);
+		$this->assertSame($actions, (new OverviewWords())->actionsSpoken(actions: $actions));
+	}//end testTheMessageFormsReadInTheCallsLanguage()
 
 	/**
 	 * Without translations the labels stay Dutch, as before.
