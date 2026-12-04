@@ -13,6 +13,9 @@
 #       the starting document of the College-besluit Collegeadvies type
 #   lib/Settings/example-sets/voorbeeldzaken/Nota hoofdlijnen Wdto v3.docx
 #       the ministry example set's nota, with its three review comments
+#   lib/Settings/example-sets/frankendesk/Policy brief.docx
+#       the English starting document of the La Frankendesk set's policy
+#       brief, for the Joint Office for Shared Workplaces
 #
 # A starting document is copied onto the case as it is (StartingDocuments
 # ::file); nothing fills it. The tinted fields are placeholders the writer
@@ -29,6 +32,16 @@
 # (red, blue, red in 6 : 3 : 1). Its logo is thematiq's
 # img/logos/zuiddrecht.svg (EUPL-1.2), rendered to assets/zuiddrecht-logo.png.
 #
+# The Policy brief uses thematiq's frankendesk token set as design-system
+# screens-src/frankendesk/tokens/frankendesk-v2.css records it: bleu France
+# #000091 for the mark, the kicker, the numbers and the panel edge, the soft
+# blue #E3E3FD for the fields and the panel, ink #161616 for the headings, the
+# hairline #DDDDDD, and the tricolore seam (bleu France, the hairline grey,
+# rouge Marianne in three equal parts) as the one red on the page. Its mark
+# is the La Frankendesk emblem (design-system screens-src/frankendesk/logos/
+# emblem.svg, Conduction-made, EUPL-1.2) rendered to
+# assets/frankendesk-emblem.png. Everything on it is English.
+#
 # The type is Open Sans, not the token sets' Fira Sans: the documents open in
 # Euro-Office (ghcr.io/euro-office/documentserver), which ships Open Sans,
 # Liberation, DejaVu, Carlito and Ubuntu but no Fira Sans, substitutes an
@@ -37,7 +50,7 @@
 # humanist face it has that stands closest to Fira Sans.
 #
 #   python3 scripts/packages/build-documents.py          # writes all three
-#   python3 scripts/packages/build-documents.py nota     # one of nota, collegeadvies, wdto
+#   python3 scripts/packages/build-documents.py nota     # one of nota, collegeadvies, wdto, policy-brief
 #
 # Needs python-docx 1.2 or later (pip install python-docx).
 import sys
@@ -78,6 +91,20 @@ ZUIDDRECHT = {
     'hairline': 'E4E6EA',       # --nldesign-color-border
     'border_dark': '828A95',    # --nldesign-color-border-dark
     'accent': 'CC0000',         # --nldesign-color-error / brand stripe red
+}
+
+# thematiq css/tokens/frankendesk.css, as design-system frankendesk-v2.css records it
+FRANKENDESK = {
+    'primary': '000091',        # --fd-blue (bleu France): the mark, kicker, numbers, panel edge
+    'primary_hover': '1212FF',  # --fd-blue-hover
+    'primary_light': 'E3E3FD',  # --fd-blue-soft: fields and the decision panel
+    'heading': '161616',        # --fd-ink: headings stay ink, blue is for actions
+    'ink': '3A3A3A',            # --fd-text
+    'muted': '666666',          # --fd-muted (4.6 : 1 on the soft blue, 5.7 : 1 on white)
+    'hairline': 'DDDDDD',       # --fd-line
+    'border_dark': '929292',    # --fd-disabled
+    'accent': '000091',         # the demo line's lead: blue, the seam is the one red
+    'red': 'E1000F',            # --fd-red (rouge Marianne): the seam only
 }
 
 
@@ -139,6 +166,13 @@ def table_width(table, cm):
         tbl_pr.append(w)
     w.set(qn('w:type'), 'dxa')
     w.set(qn('w:w'), str(int(Cm(cm).twips)))
+
+
+def table_grid(table, widths_cm):
+    """The column widths in the table grid, which LibreOffice and the office editors read before the cells' own widths."""
+    grid = table._tbl.tblGrid
+    for col, cm in zip(grid.findall(qn('w:gridCol')), widths_cm):
+        col.set(qn('w:w'), str(int(Cm(cm).twips)))
 
 
 def table_no_borders(table):
@@ -330,8 +364,9 @@ class Frame:
         # Word's own heading names, so the editor's navigation and the writer's
         # heading shortcuts keep working. Heading 1 is the document title,
         # Heading 2 a section, Heading 3 a sub-section.
-        self.style('Heading 1', 'Normal', 18, bold=True, colour=c['primary'], before=2, after=6, line=1.15, keep_next=True)
-        self.style('Heading 2', 'Normal', 11.5, bold=True, colour=c['primary'], before=7, after=2, line=1.2, keep_next=True)
+        heading = c.get('heading', c['primary'])
+        self.style('Heading 1', 'Normal', 18, bold=True, colour=heading, before=2, after=6, line=1.15, keep_next=True)
+        self.style('Heading 2', 'Normal', 11.5, bold=True, colour=heading, before=7, after=2, line=1.2, keep_next=True)
         self.style('Heading 3', 'Normal', 10, bold=True, colour=c['ink'], before=8, after=2, line=1.2, keep_next=True)
         self.style('Body', 'Normal', 10, after=3, line=1.3)
         self.style('Kicker', 'Normal', 8.5, bold=True, colour=c['primary'], after=2, line=1.2, keep_next=True)
@@ -373,6 +408,7 @@ class Frame:
         table_no_borders(table)
         table_width(table, self.text_width_cm)
         value_cm = self.text_width_cm - label_cm
+        table_grid(table, (label_cm, value_cm))
         for label, value, placeholder in rows:
             k, v = table.add_row().cells
             k.width, v.width = Cm(label_cm), Cm(value_cm)
@@ -477,14 +513,19 @@ class Frame:
 
     # header and footer --------------------------------------------------------
 
-    def header(self, right_lines, left_build):
+    def header(self, right_lines, left_build, under=None, before=None, left_cm=8.5):
+        """under: (colour, size in eighths of a point) of the line under the header; the palette's primary at 1 pt by default.
+        before: builds what sits above the mark row (the seam), given the header. left_cm: the width of the mark's cell."""
         header = self.section.header
+        if before:
+            before(header)
         table = header.add_table(rows=1, cols=2, width=Cm(self.text_width_cm))
         table.autofit = False
         table_no_borders(table)
         table_width(table, self.text_width_cm)
         left, right = table.rows[0].cells
-        left.width, right.width = Cm(8.5), Cm(7.5)
+        left.width, right.width = Cm(left_cm), Cm(self.text_width_cm - left_cm)
+        table_grid(table, (left_cm, self.text_width_cm - left_cm))
         cell_valign(left, 'bottom')
         cell_valign(right, 'bottom')
         left_build(left)
@@ -505,10 +546,11 @@ class Frame:
         rule.style = self.doc.styles['Small']
         rule.paragraph_format.space_after = Pt(0)
         rule.paragraph_format.line_spacing = 0.6
-        paragraph_border(rule, 'bottom', size=8, colour=self.c['primary'], space=1)
+        colour, size = under or (self.c['primary'], 8)
+        paragraph_border(rule, 'bottom', size=size, colour=colour, space=1)
         return header
 
-    def footer(self, left_text, left_placeholder=None, note=None):
+    def footer(self, left_text, left_placeholder=None, note=None, words=('Pagina', 'van'), demo_lead='Dit is een demo. '):
         footer = self.section.footer
         p = footer.paragraphs[0]
         p.style = self.doc.styles['Small']
@@ -517,25 +559,25 @@ class Frame:
         p.add_run(left_text)
         if left_placeholder:
             self.field(p, left_placeholder)
-        p.add_run('\tPagina ')
+        p.add_run('\t' + words[0] + ' ')
         add_field(p, 'PAGE')
-        p.add_run(' van ')
+        p.add_run(' ' + words[1] + ' ')
         add_field(p, 'NUMPAGES')
         if note:
             n = footer.add_paragraph(style='Small')
             n.paragraph_format.space_before = Pt(2)
-            lead = n.add_run('Dit is een demo. ')
+            lead = n.add_run(demo_lead)
             lead.bold = True
             lead.font.color.rgb = rgb(self.c['accent'])
             n.add_run(note)
         return footer
 
-    def save(self, path, title, subject, creator):
+    def save(self, path, title, subject, creator, language='nl-NL'):
         self.doc.core_properties.title = title
         self.doc.core_properties.subject = subject
         self.doc.core_properties.author = creator
         self.doc.core_properties.comments = ''
-        self.doc.core_properties.language = 'nl-NL'
+        self.doc.core_properties.language = language
         path.parent.mkdir(parents=True, exist_ok=True)
         self.doc.save(path)
         print(path.relative_to(ROOT))
@@ -785,7 +827,105 @@ def build_collegeadvies():
     f.save(SETTINGS / 'packages' / 'besluitvorming' / 'documents' / 'Collegeadvies.docx', 'Collegeadvies', 'College-besluit', MUNICIPALITY)
 
 
-BUILDERS = {'nota': build_nota, 'collegeadvies': build_collegeadvies, 'wdto': build_wdto}
+# --- Policy brief (Joint Office for Shared Workplaces, La Frankendesk) --------
+
+JOINT_OFFICE = 'Joint Office for Shared Workplaces'
+BRIEF_DEMO = 'The Joint Office for Shared Workplaces is fictional; all people, cases and documents are invented.'
+
+
+def joint_office_mark(frame, cell):
+    """The La Frankendesk emblem with the organisation's name beside it, in bleu France."""
+    p = cell.paragraphs[0]
+    p.style = frame.doc.styles['Meta']
+    p.paragraph_format.space_after = Pt(0)
+    p.add_run().add_picture(str(ASSETS / 'frankendesk-emblem.png'), height=Cm(1.0))
+    run = p.add_run('  ' + JOINT_OFFICE)
+    run.bold = True
+    run.font.size = Pt(11.5)
+    run.font.color.rgb = rgb(frame.c['primary'])
+
+
+def tricolore_seam(frame, header):
+    """The seam that opens every La Frankendesk page: bleu France, the hairline grey, rouge Marianne, three equal parts."""
+    c = frame.c
+    table = header.add_table(rows=1, cols=3, width=Cm(frame.text_width_cm))
+    table.autofit = False
+    table_no_borders(table)
+    table_width(table, frame.text_width_cm)
+    third = frame.text_width_cm / 3
+    table_grid(table, (third, third, third))
+    for cell, fill in zip(table.rows[0].cells, (c['primary'], c['hairline'], c['red'])):
+        cell.width = Cm(third)
+        shade_cell(cell, fill)
+        p = cell.paragraphs[0]
+        p.style = frame.doc.styles['Small']
+        p.paragraph_format.line_spacing = 0.5
+        p.paragraph_format.space_after = Pt(0)
+        p.add_run(' ').font.size = Pt(2)
+    row_height(table.rows[0], 0.14)
+    table_margins(table, top=0, bottom=0, left=0, right=0)
+    # Two tables in a row would merge into one; a 2 pt paragraph keeps them apart.
+    gap = header.add_paragraph(style='Small')
+    gap.paragraph_format.line_spacing = 1.0
+    gap.paragraph_format.space_after = Pt(4)
+    gap.add_run(' ').font.size = Pt(2)
+
+
+def build_policy_brief():
+    """The La Frankendesk set's English starting document: every value is a field."""
+    f = Frame(FRANKENDESK)
+    f.header(
+        [('Policy brief', True), ('For decision by the Director', False)],
+        lambda cell: joint_office_mark(f, cell),
+        under=(f.c['hairline'], 4),
+        before=lambda header: tricolore_seam(f, header),
+        left_cm=10.5,
+    )
+
+    org = f.doc.add_paragraph(style='Meta')
+    org.add_run(JOINT_OFFICE + '  ·  ')
+    f.field(org, 'Unit  ·  Team')
+    org.paragraph_format.space_after = Pt(12)
+
+    f.kicker('Policy brief')
+    f.title('Subject of the brief', placeholder=True)
+    f.meta_table([
+        ('To', 'the Director, through the Head of Unit', True),
+        ('From', 'unit', True),
+        ('Date', 'date', True),
+        ('Reference', 'reference', True),
+        ('Case number', 'case number', True),
+        ('Classification', 'Internal / Restricted', True),
+        ('Approvals', 'author, legal adviser, head of unit', True),
+    ])
+
+    def decision(cell):
+        f.cell_body(cell, 'The Director is asked:')
+        f.cell_numbered(cell, ['to approve ...', 'to take note of ...'], placeholder=True)
+
+    f.callout('Decision requested', decision)
+
+    for heading, text in [
+        ('Background', 'Why this brief is put to the Director now.'),
+        ('Key points', 'The main points in brief.'),
+        ('Analysis', 'Background, considerations and the advice of the parties involved.'),
+        ('Legal review', 'The outcome of the legal review.'),
+        ('Financial consequences', 'Costs, funding and consequences for the budget.'),
+        ('Communication', 'Who is informed, how and when.'),
+        ('Next steps', 'The steps after the decision.'),
+    ]:
+        f.heading(heading)
+        f.body(text, placeholder=True)
+
+    f.heading('Annexes')
+    f.numbered(['The documents that belong with this brief.'], placeholder=True)
+
+    f.footer(JOINT_OFFICE + '  ·  Policy brief  ·  ', left_placeholder='Classification', note=BRIEF_DEMO,
+             words=('Page', 'of'), demo_lead='This is a demo. ')
+    f.save(SETTINGS / 'example-sets' / 'frankendesk' / 'Policy brief.docx', 'Policy brief', 'Policy brief', JOINT_OFFICE, language='en-GB')
+
+
+BUILDERS = {'nota': build_nota, 'collegeadvies': build_collegeadvies, 'wdto': build_wdto, 'policy-brief': build_policy_brief}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or list(BUILDERS):
