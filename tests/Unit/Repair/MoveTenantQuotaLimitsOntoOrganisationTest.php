@@ -146,6 +146,20 @@ class MoveTenantQuotaLimitsOntoOrganisationTest extends TestCase {
 		$this->assertNull($this->done);
 	}
 
+	public function testTheTierTemplatesAreLeftAloneAndTheStepFinishes(): void {
+		$this->step(
+			rows: [
+				['id' => 'tpl-users', 'tenantRef' => '00000000-0000-0000-0000-000000000000', 'quotaType' => 'active_users', 'limit' => 5],
+				['id' => 'tpl-storage', 'tenantRef' => '00000000-0000-0000-0000-000000000002', 'quotaType' => 'storage_gb', 'limit' => 100],
+			],
+			orgWritable: false
+		)->run($this->createMock(IOutput::class));
+
+		$this->assertSame([], $this->organisationWrites);
+		$this->assertSame([], $this->saved);
+		$this->assertSame(MoveTenantQuotaLimitsOntoOrganisation::DONE, $this->done);
+	}
+
 	public function testRowsThatNeedNothingAreLeftAlone(): void {
 		$this->step(rows: [['id' => 'q-3', 'tenantRef' => 't-1', 'quotaType' => 'active_users', 'currentUsage' => 2]])
 			->run($this->createMock(IOutput::class));
