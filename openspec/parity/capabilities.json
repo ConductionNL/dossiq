@@ -14855,7 +14855,7 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/advice-and-consultation-on-the-case",
-					"openspec/changes/admin-dead-settings-cards-removed",
+					"openspec/changes/archive/2026-12-04-admin-dead-settings-cards-removed",
 					"openspec/changes/creating-into-deliberation-runs-the-panel-check",
 					"openspec/changes/every-move-into-deliberation-runs-the-panel-check"
 				],
@@ -22156,7 +22156,7 @@
 					"openspec/specs/mandaat-matrix :: Real-Time Authorization Verdict"
 				],
 				"plan": [
-					"openspec/changes/admin-dead-settings-cards-removed",
+					"openspec/changes/archive/2026-12-04-admin-dead-settings-cards-removed",
 					"openspec/changes/case-type-rights-enforced",
 					"openspec/changes/delegated-authority-guard"
 				]
