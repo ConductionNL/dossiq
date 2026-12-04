@@ -30,7 +30,6 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Listener\ObjectionDecisionListener;
-use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -91,13 +90,8 @@ class ObjectionListenerRegistrar {
 			listener: ObjectionAdviceRequestedListener::class
 		);
 
-		// Bezwaar-hearing default-session seeding when a bezwaar enters
-		// status "Hearing planned" — listener defers to
-		// HearingService::seedDefaultHearing.
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: ObjectionHearingScheduledListener::class
-		);
+		// The hoorzitting is a session of the case type, planned from the case
+		// (case-session-with-parties-and-minutes 2.3); nothing seeds one here.
 
 		// Bezwaar-decision guard: a bezwaar may only enter status
 		// "Decision on objection" when a published bezwaarDecision

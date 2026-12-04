@@ -172,6 +172,9 @@ $extra = [
     ['name' => 'caseSession#create', 'url' => '/api/cases/{caseId}/sessions', 'verb' => 'POST'],
     // Record a session's minutes from the case (complaints-are-a-case-type 4.2, board DqComplaints "Verslag vastleggen").
     ['name' => 'caseSession#minutes', 'url' => '/api/cases/{caseId}/sessions/{sessionId}/minutes', 'verb' => 'POST'],
+    // Waive a waivable session, and record a session's attendance (case-session-with-parties-and-minutes 2.3; replaces /api/bezwaar/hearings/{sessionId}/attendance).
+    ['name' => 'caseSession#waive', 'url' => '/api/cases/{caseId}/sessions/waive', 'verb' => 'POST'],
+    ['name' => 'caseSession#attendance', 'url' => '/api/cases/{caseId}/sessions/{sessionId}/attendance', 'verb' => 'POST'],
     // The scoring sheet of a case and the scoring of one submission with the case's formula (tenders-run-on-the-tender-case-type 3.2).
     // The evaluation matrix of a tender: per bid the average score per award criterion, the total and the rank (tenders 4.2, board DqTender).
     ['name' => 'scoring#matrix', 'url' => '/api/cases/{caseId}/scoring/matrix', 'verb' => 'GET'],
@@ -1053,11 +1056,8 @@ $extra = [
         // disposition and category routes retired with ComplaintService.
     ['name' => 'complaintPatterns#index',               'url' => '/api/complaints/patterns',           'verb' => 'GET'],
 
-        // ── Bezwaar hoorzitting (Awb art. 7:2) ────────────────────────────
-        // Attendance is append-only with a one-hour grace window and an
-        // awb-art-7:7 audit entry on late corrections; the `hearingSession`
-        // schema has no manifest page, so this is the only way in.
-    ['name' => 'bezwaarHearing#recordAttendance', 'url' => '/api/bezwaar/hearings/{sessionId}/attendance', 'verb' => 'POST'],
+        // ── Bezwaar hoorzitting (Awb art. 7:2): a session of the case type, planned,
+        // waived and attended through /api/cases/{caseId}/sessions (case-session-with-parties-and-minutes 2.3).
 
     // The advisory committee's move of an advice request (Awb 7:13). The only
     // writer DeliberationStartGuard lets into advice-issued or inadmissible.

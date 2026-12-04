@@ -11,7 +11,6 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Listener\ObjectionDecisionListener;
-use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar;
 use OCA\Dossiq\Service\InternalWriteMarker;
@@ -39,7 +38,6 @@ class ObjectionListenerRegistrarTest extends TestCase {
 		self::assertSame(
 			[
 				[ObjectUpdatedEvent::class, ObjectionAdviceRequestedListener::class, 0],
-				[ObjectUpdatedEvent::class, ObjectionHearingScheduledListener::class, 0],
 				[ObjectUpdatedEvent::class, ObjectionDecisionListener::class, 0],
 				[ObjectCreatingEvent::class, DeliberationStartGuard::class, 0],
 				[ObjectUpdatingEvent::class, DeliberationStartGuard::class, 0],

@@ -1,8 +1,9 @@
 {
-  "ceiling": 229,
+  "ceiling": 228,
   "measured": "2026-09-19",
   "window": 3,
   "about": [
+    "2026-12-04, case-session-with-parties-and-minutes 2.3: the bezwaar HearingService is retired onto the case's sessions, and `seedDefaultHearing()` with it. The ceiling went 229 to 228.",
     "2026-11-25, method-decomposition slice 8n: NextcloudMailGateway's work moved into five collaborators that name no Nextcloud Mail symbol, and its three degradations with it: `findAccount()` and `service()` to `Email/MailServices`, `attachments()` to `Email/MailMessageCalls`. Same sites, same answers and log lines; the ceiling stays.",
     "2026-11-24, method-decomposition slice 8cc: carrying the legacy onboarding rows moved from `TenantOnboardingService` into `Onboarding/LegacyStepRows`, and `legacyRows()` with it as `read()`. Same site, same answer; the ceiling stays.",
     "2026-11-23, email match readiness: `getEmailLinkService()` moved with the run checks into `Email/MatchRunReadiness`, and `emailLeafRefusal()` now resolves the leaf itself and refuses on a throw, so its catch no longer answers null. The ceiling went 231 to 230.",
@@ -183,13 +184,6 @@
       "occurrence": 1,
       "class": "read-miss",
       "reason": "`autoAssignDefaultCommittee()` answers `return null` when the read fails; the catch logs at error (\"Dossiq BAC: auto-assignment failed for bezwaar\"), so a failed read and an absent record are the same answer."
-    },
-    {
-      "file": "lib/Service/Objection/HearingService.php",
-      "method": "seedDefaultHearing",
-      "occurrence": 1,
-      "class": "read-miss",
-      "reason": "`seedDefaultHearing()` answers `return null` when the read fails; the catch logs at info (\"Dossiq hearing: seedDefaultHearing skipped for bezwaar\"), so a failed read and an absent record are the same answer."
     },
     {
       "file": "lib/Service/BurgerIdentificationService.php",
