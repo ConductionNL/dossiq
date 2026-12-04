@@ -12,7 +12,7 @@ import axios from '@nextcloud/axios'
  * IT MOCKS THE READS AND THE HTTP CLIENT, NOT THE GATEWAY, so a refusal goes
  * through the same AiFeatureRefusal and refusalSentence a real one does.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-unredacted-document-is-refused-in-words-a-handler-can-act-on
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

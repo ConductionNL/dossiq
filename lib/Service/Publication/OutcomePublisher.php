@@ -67,6 +67,13 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	public const PUBLICATION_KIND = 'woo-besluit';
 
 	/**
+	 * What happened to a published Woo decision on its publication date, from the
+	 * DiWoo documenthandelingen list: it was adopted. OpenCatalogi refuses a Woo
+	 * publication without it (DiWoo completeness, its REQ-DWP-003).
+	 */
+	public const DOCUMENT_HANDLING = 'vaststelling';
+
+	/**
 	 * The case's publication state once the decision is assembled (design D-2).
 	 */
 	public const STATUS_READY = 'ready';
@@ -251,6 +258,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			// OpenCatalogi's own information category: its Woo sitemap and the
 			// search facet read it (hydra woo-citizen-journey C6, as settled).
 			'wooCategory' => $category['code'],
+			'soortHandeling' => self::DOCUMENT_HANDLING,
 			'caseReference' => $caseId,
 		];
 
@@ -259,6 +267,13 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 		// publication-relations-place-and-source-ids 3.1, REQ-PRS-002).
 		if ($caseId !== '') {
 			$payload['sourceIdentifiers'] = [['system' => 'dossiq', 'identifier' => $caseId, 'public' => false]];
+		}
+
+		// The organisation that publishes is the one that owns the case. OpenCatalogi
+		// requires it on a published publication and reads its DiWoo publisher from it.
+		$organisation = (string)($case['@self']['organisation'] ?? ($case['organisation'] ?? ''));
+		if ($organisation !== '') {
+			$payload['organization'] = $organisation;
 		}
 
 		$from = (string)($case['wooRequest']['periodeVan'] ?? '');
@@ -595,6 +610,6 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	private function buildPublicationUrl(string $publicationId): string {
 		$catalogSlug = $this->settingsService->getConfigValue('woo_publication_catalog_slug', 'publication');
 
-		return '/index.php/apps/opencatalogi/' . $catalogSlug . '/' . $publicationId;
+		return '/index.php/apps/opencatalogi/publications/' . $catalogSlug . '/' . $publicationId;
 	}//end buildPublicationUrl()
 }//end class

@@ -35,15 +35,26 @@ class SupervisionPlanControllerTest extends TestCase {
 	 * @param string               $from The `from` parameter.
 	 * @param array<string, mixed> $year   The reader's answer to the year lookup.
 	 * @param string               $format The `format` parameter.
+	 * @param string               $period The `period` parameter.
 	 *
 	 * @return SupervisionPlanController The controller.
 	 */
-	private function controller(array $read, string $from='', array $year=['status' => 404], string $format='json'): SupervisionPlanController {
+	private function controller(
+		array $read,
+		string $from='',
+		array $year=['status' => 404],
+		string $format='json',
+		string $period=''
+	): SupervisionPlanController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
-			static function (string $key, mixed $default=null) use ($from, $format): mixed {
+			static function (string $key, mixed $default=null) use ($from, $format, $period): mixed {
 				if ($key === 'from') {
 					return $from;
+				}
+
+				if ($key === 'period' && $period !== '') {
+					return $period;
 				}
 
 				if ($key === 'format') {
@@ -127,6 +138,24 @@ class SupervisionPlanControllerTest extends TestCase {
 		$this->assertSame(expected: ['1 of 40', '0 of 60'], actual: array_column($data['categories'], 'label'));
 		$this->assertStringStartsWith(prefix: 'Annual supervision plan: 100 inspections across hospitality and construction', string: $data['description']);
 	}//end testProgressAnswersTheFigures()
+
+	/**
+	 * `period=quarter` (the board's Kwartaal) is passed to the measure and named in the answer, with the
+	 * completion's caption for a quarter; without it the figures count the year.
+	 *
+	 * @return void
+	 */
+	public function testTheQuarterIsAskedWithPeriod(): void {
+		$year    = $this->controller(read: $this->found())->progress(id: 'plan-2026')->getData();
+		$quarter = $this->controller(read: $this->found(), period: 'quarter')->progress(id: 'plan-2026')->getData();
+		$other   = $this->controller(read: $this->found(), period: 'week')->progress(id: 'plan-2026')->getData();
+
+		$this->assertSame(expected: 'year', actual: $year['period']);
+		$this->assertSame(expected: 'of the annual target', actual: $year['targetLine']);
+		$this->assertSame(expected: 'quarter', actual: $quarter['period']);
+		$this->assertSame(expected: "of the quarter's target", actual: $quarter['targetLine']);
+		$this->assertSame(expected: 'year', actual: $other['period']);
+	}//end testTheQuarterIsAskedWithPeriod()
 
 	/**
 	 * Each risk profile carries the line the board's Next inspection column reads.

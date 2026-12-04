@@ -32,7 +32,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Sends the templates of one reached moment.
  *
- * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+ * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
  */
 class MessageMomentJob extends QueuedJob {
 
@@ -94,7 +94,7 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	protected function run($argument): void {
 		$previous = $this->userSession->getUser();
@@ -119,7 +119,7 @@ class MessageMomentJob extends QueuedJob {
 	 *
 	 * @return array<int, string> The ids of the templates sent (or already sent before).
 	 *
-	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
 	 */
 	public function send(mixed $argument): array {
 		if (is_array($argument) === false) {

@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\Support\ReferenceId;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -119,7 +120,7 @@ class SubmissionClosingDateMarker implements IEventListener {
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;

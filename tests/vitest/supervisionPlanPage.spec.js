@@ -54,9 +54,34 @@ describe('the Supervision plan page', () => {
 		})
 	})
 
+	it('offers the board\'s Year | Quarter beside the year: Quarter counts the first three figures and the category rows over the quarter', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		expect(widget('supervision-plan-period')).toMatchObject({
+			type: 'workspace-filter',
+			content: { style: 'chips', writes: '@workspace.period', default: 'year' },
+		})
+		expect(widget('supervision-plan-period').content.options.map((o) => o.value)).toEqual(['year', 'quarter'])
+		for (const o of widget('supervision-plan-period').content.options) {
+			expect(nl.translations[o.label], o.label).toBeTruthy()
+		}
+		const following = ['scheduled', 'completed', 'completion', 'per-category']
+		for (const id of following) {
+			expect(widget(`supervision-plan-${id}`).content.endpointSource.params, id).toEqual({ period: '@workspace.period?' })
+		}
+		for (const id of ['capacity', 'quarters', 'forecast', 'risk']) {
+			expect(widget(`supervision-plan-${id}`).content.endpointSource.params, id).toBeUndefined()
+		}
+		expect(widget('supervision-plan-completion').content.caption).toBe('{targetLine}')
+		expect(nl.translations["of the quarter's target"]).toBe('van het kwartaaldoel')
+		const layout = page.config.layout.find((l) => l.widgetId === 'supervision-plan-period')
+		expect(layout).toMatchObject({ gridY: 0 })
+	})
+
 	it('reads every figure from the year progress endpoint the routes declare', () => {
 		expect(ROUTES).toContain("'url' => '/api/supervision-plans/year/{year}/progress'")
-		const reading = page.config.widgets.filter((w) => w.type !== 'workspace-filter' && w.id !== 'supervision-plan-proposal')
+		const MAP = '/apps/dossiq/api/supervision-plans/planned-map'
+		const reading = page.config.widgets.filter((w) => w.type !== 'workspace-filter' && w.type !== 'map'
+			&& w.id !== 'supervision-plan-proposal' && w.content.endpointSource.url !== MAP)
 		expect(reading.length).toBeGreaterThan(0)
 		for (const w of reading) {
 			expect(w.content.endpointSource.url, w.id).toBe(PROGRESS)

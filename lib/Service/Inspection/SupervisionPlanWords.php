@@ -66,7 +66,8 @@ final class SupervisionPlanWords {
 	}//end __construct()
 
 	/**
-	 * The progress answer with its words: `description` (the header line) and each risk profile's `nextInspections`.
+	 * The progress answer with its words: `description` (the header line), `targetLine` (what the completion is
+	 * a share of: the year's or the quarter's target) and each risk profile's `nextInspections`.
 	 *
 	 * @param array<string, mixed>   $figures The progress answer.
 	 * @param DateTimeImmutable|null $today   The day the plan is read on; now when null.
@@ -80,6 +81,10 @@ final class SupervisionPlanWords {
 
 		$figures['riskProfiles'] = $next->addTo(rows: (array)($figures['riskProfiles'] ?? []));
 		$figures['description']  = $this->lineOf(figures: $figures, today: ($today ?? new DateTimeImmutable()));
+		$figures['targetLine']   = $this->l10n->t('of the annual target');
+		if (($figures['period'] ?? '') === SupervisionPlanProgress::QUARTER) {
+			$figures['targetLine'] = $this->l10n->t('of the quarter\'s target');
+		}
 
 		return $figures;
 	}//end wordFigures()

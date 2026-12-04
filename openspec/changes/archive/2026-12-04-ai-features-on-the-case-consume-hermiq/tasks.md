@@ -80,10 +80,23 @@ under `tests/Unit/`, and its Vue specs under `tests/vitest/`.
     `caseAiFeaturesPanel.spec.js::shows the group count with the near-duplicates beside it`,
     `caseAiFeaturesApi.spec.js` (groupView). New scenario "A report shows the
     count of its group" added to the spec for what the case shows.
-- [ ] 4.3 Collapse a group into one item in the queue (scenario "Two hundred
+- [x] 4.3 Collapse a group into one item in the queue (scenario "Two hundred
   reports read as one item with a count"). Not built: the case list has no
   grouped-row rendering, and board DqCaseAssistant covers the case only. Needs
   a queue board, or a nextcloud-vue index grouping by `reportGroupId`.
+  - Built 4 Dec 2026 (helper-dossiq-1). DECISION (lane, RUBEN ASLEEP): "the
+    queue" is the handler's own queue (My work, `PersonalQueue`), which dossiq
+    serves itself (`GET /api/personal-queue`), so no library grouping is
+    needed; the team case list keeps one row per case. `ReportGroupFold` folds
+    the case items that share a `reportGroupId` after ordering: the group's
+    most pressing report keeps its place and carries `groupCount` and
+    `groupNote` ("200 reports in this group", nl "200 meldingen in deze
+    groep"), the group's other reports leave the list; a group of one, or an
+    item that is not a case, is unchanged. Each report stays its own case and
+    is confirmed on its own (4.2). The page shows the note under the title
+    through CnWorkQueue's `subField` (already in nextcloud-vue 2.312.0-dev.6).
+    Tests: `ReportGroupFoldTest` (two hundred reports read as one item with the
+    count; only a case is grouped; the personal queue shows the group once).
 - [x] 4.2 A group changes no confirmation of receipt: the count owed is read
   from the reports, never from the group.
   - `ReportGroupingConsumer::confirmationsOwed()` counts distinct reports and

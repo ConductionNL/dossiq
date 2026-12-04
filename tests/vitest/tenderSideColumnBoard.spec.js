@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const caseDetail = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').config
 const notice = caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-tender-confidential')
-const tenderType = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType
+const tenderType = readJson('lib', 'Settings', 'packages', 'aanbesteding', 'case-type.json').caseType.find((row) => row.title === 'Aanbesteding')
 const nl = readJson('l10n', 'nl.json').translations
 
 describe('DqTender side column', () => {

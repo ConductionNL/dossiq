@@ -183,10 +183,26 @@ invoice through the path its time intake already uses, or refuses in a way dossi
       `resource`) and returned as the month's `error`, so the events stay unbilled.
       Tests: `tests/Unit/Service/ShillinqIntegrationServiceTest.php` against
       `tests/Stubs/Shillinq/Event/BillablePeriodClosedEvent.php`, a verbatim copy of shillinq's class.
-- [ ] Live pass (decision 139): with both apps on one instance and a shillinq customer carrying a
+- [x] Live pass (decision 139): with both apps on one instance and a shillinq customer carrying a
       tenant id, run the tenant's monthly invoicing; see one draft invoice in shillinq and the
       events stamped with its id; run it again and see the same invoice; clear the reference and
       see the refusal on the tenant's audit trail.
+  - 4 Dec 2026, helper-portaliq-2 (NC 34.0.6 + PostgreSQL 16, OpenRegister main, dossiq development
+    ff4190ca, shillinq development 0.5.30-unstable.20261130174358, Zuiddrecht set, tenant Gemeente Waterland
+    36f5a1b1): before shillinq was enabled the run answered 409 'Shillinq is not installed, so no invoice was
+    drafted'; enabled with no customer carrying the tenant id, 409 'No shillinq customer carries the external
+    reference'. With customer DEB-WATERLAND (externalReference = the tenant id) the 2026-12 run exported
+    three events (452.40 EUR) as ONE draft BillableInvoice BIL-2026-0001 (547.40 incl. VAT), and each event
+    carries that invoice's id as invoiceRef. A second run answered 'no unbilled events'; with the three
+    stamps cleared, a third run answered the SAME invoice id and shillinq still holds one invoice (correlation
+    tenant:period). Reference cleared + one new event: 409 refusal, and OpenRegister's audit trail holds
+    procest.tenant.invoice.refused on the tenant anchor with the reason in resource.
+  - Seen beside it, not this task's: (1) a month carrying a case_refund event (unitPrice -1.20, the set's
+    2026-11) cannot become an invoice: shillinq refuses the line ('unitPriceCents should be at least 0';
+    its BillablePeriodInvoiceService also requires quantity > 0), so a credit line needs a shillinq decision
+    (queued). (2) The Zuiddrecht set's tenant had no audit anchor (no tenant object), so the refusal was
+    logged and not persisted (fail-closed, REQ-TOO-006) until onboarding/initialise created the anchor;
+    initialise then answered 409 because the set already wrote the onboarding steps.
 
 ## Re-verified 2026-10-10 against integriq `development` (lane L11, decision 156)
 

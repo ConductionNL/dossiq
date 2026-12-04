@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -87,7 +88,7 @@ class LateSubmissionAdmissionGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;

@@ -67,6 +67,7 @@ class CaseRemedy {
 	 * @param RemedyClauseDeclaration $declaration What that case type declares.
 	 * @param CaseTermsService        $terms       Binds the clock, on the administered calendar.
 	 * @param LoggerInterface         $logger      Says why a decision carries no clause.
+	 * @param SettingsService|null    $settings    Writes the day the decision was sent onto the case.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
@@ -177,7 +178,7 @@ class CaseRemedy {
 			return;
 		}
 
-		// decisionSentOn is readOnly on the case schema: the server's own
+		// The field decisionSentOn is readOnly on the case schema: the server's own
 		// account of when the decision went out. OpenRegister refuses a
 		// changed readOnly value from every caller ('Cannot modify readOnly
 		// property: decisionSentOn', every verzend answered 500, 30 Nov 2026

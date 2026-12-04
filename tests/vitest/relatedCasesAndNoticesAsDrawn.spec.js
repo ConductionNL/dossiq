@@ -43,7 +43,8 @@ function byId(node, id) {
 }
 
 describe('related cases as drawn', () => {
-	const content = byId(layout, 'case-related-cases-card').content
+	// The Related tab carries the same id (d3ccb7438), so read the widget itself.
+	const content = layout.pages.find((page) => page.id === 'CaseDetail').configAppend.widgets.find((widget) => widget.id === 'case-related-cases-card').content
 
 	it('heads a group by what the other case is to this one, for the label the relation type reads', () => {
 		const group = content.valueLabels.group
