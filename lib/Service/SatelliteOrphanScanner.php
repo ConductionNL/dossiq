@@ -81,7 +81,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	private const TIER_TEMPLATE_REFS = [
+	public const TIER_TEMPLATE_REFS = [
 		'00000000-0000-0000-0000-000000000000',
 		'00000000-0000-0000-0000-000000000001',
 		'00000000-0000-0000-0000-000000000002',

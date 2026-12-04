@@ -35,6 +35,7 @@ use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Kernel\Contracts\OrganisationQuotaLimitsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantQuotaServiceInterface;
+use OCA\Dossiq\Service\SatelliteOrphanScanner;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -199,7 +200,9 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 					$new = $this->rewritten(row: $row);
 				}
 
-				if ($row === null || $new === null) {
+				// The tier templates belong to no tenant and have no organisation
+				// to hand a limit to; tiers are initialised from TIER_DEFAULTS.
+				if ($row === null || $new === null || $this->isTierTemplate(row: $row) === true) {
 					continue;
 				}
 
@@ -218,6 +221,17 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 
 		return $tally;
 	}//end carry()
+
+	/**
+	 * Whether a row is one of the shipped tier quota templates.
+	 *
+	 * @param array<string, mixed> $row A stored tenantQuota row.
+	 *
+	 * @return bool
+	 */
+	private function isTierTemplate(array $row): bool {
+		return in_array((string)($row['tenantRef'] ?? ''), SatelliteOrphanScanner::TIER_TEMPLATE_REFS, true);
+	}//end isTierTemplate()
 
 	/**
 	 * Hand a user limit to the Organisation when it has none, then store the row.
