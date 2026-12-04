@@ -133,7 +133,7 @@ class CitizenManifestTest extends TestCase {
 	 * eHerkenning company, else `subject:<ref>`), so the company's cases list
 	 * for the company and a mandate reaches them.
 	 *
-	 * @spec openspec/changes/site-business-and-authorisation/tasks.md#2-party-and-branch
+	 * @spec openspec/changes/archive/2026-12-04-site-business-and-authorisation/tasks.md#2-party-and-branch
 	 *
 	 * @return void
 	 */
