@@ -50,6 +50,11 @@ class SupervisionPlanReader {
 	public const UNCONFIGURED = 503;
 
 	/**
+	 * The app config key of the case-location schema (SchemaSlugMap).
+	 */
+	private const LOCATION_SCHEMA_KEY = 'location_schema';
+
+	/**
 	 * The app config keys of the three schemas (SchemaSlugMap).
 	 */
 	private const SCHEMA_KEYS = [
@@ -157,6 +162,41 @@ class SupervisionPlanReader {
 
 		return ['status' => self::NOT_FOUND];
 	}//end idForYear()
+
+	/**
+	 * The case-location records of each case, read in the reader's own scope.
+	 *
+	 * @param list<string> $caseIds The case uuids.
+	 *
+	 * @return array<string, list<array<string, mixed>>> The records per case id; a case
+	 *                                                  without any, or a failed read, has none.
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 */
+	public function locationsOfCases(array $caseIds): array {
+		$objectService = $this->settings->getObjectService();
+		$register      = $this->settings->getConfigValue('register');
+		$schema        = $this->settings->getConfigValue(self::LOCATION_SCHEMA_KEY);
+		if ($objectService === null || $register === '' || $schema === '') {
+			return [];
+		}
+
+		$locations = [];
+		foreach (array_unique(array_filter($caseIds, static fn (string $id): bool => $id !== '')) as $caseId) {
+			try {
+				$locations[$caseId] = $this->searchObjectsAsArrays(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: ['case' => $caseId]
+				);
+			} catch (Throwable $e) {
+				$this->logger->warning('dossiq: the location of a case could not be read', ['exception' => $e, 'case' => $caseId]);
+			}
+		}
+
+		return $locations;
+	}//end locationsOfCases()
 
 	/**
 	 * The field inspections that name one of the categories.

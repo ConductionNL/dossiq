@@ -767,6 +767,7 @@ $extra = [
         // A supervision plan's figures, counted from its inspections, and a
         // proposed schedule that is shown before anything is planned
         // (supervision-plan-page).
+    ['name' => 'supervisionPlan#plannedMap',       'url' => '/api/supervision-plans/planned-map',           'verb' => 'GET'],
     ['name' => 'supervisionPlan#progressForYear',  'url' => '/api/supervision-plans/year/{year}/progress',   'verb' => 'GET'],
     ['name' => 'supervisionPlan#scheduleProposalForYear', 'url' => '/api/supervision-plans/year/{year}/schedule-proposal', 'verb' => 'GET'],
     ['name' => 'supervisionPlan#progress',         'url' => '/api/supervision-plans/{id}/progress',          'verb' => 'GET'],

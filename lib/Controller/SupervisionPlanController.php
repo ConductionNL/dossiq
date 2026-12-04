@@ -33,7 +33,9 @@ use OCA\Dossiq\Service\Csv\CsvWriter;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanProgress;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanReader;
 use OCA\Dossiq\Service\Inspection\SupervisionPlanWords;
+use OCA\Dossiq\Service\Inspection\SupervisionPlannedMap;
 use OCA\Dossiq\Service\Inspection\SupervisionScheduleProposal;
+use DateTimeImmutable;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -69,6 +71,7 @@ class SupervisionPlanController extends Controller {
 	 * @param SupervisionScheduleProposal $proposal Proposes the schedule.
 	 * @param IL10N                       $l10n     Translates the download's column labels, the next visits and the header line.
 	 * @param CsvWriter                   $csv      Writes the downloads.
+	 * @param SupervisionPlannedMap       $map      Places a month's planned inspections.
 	 *
 	 * @return void
 	 *
@@ -81,6 +84,7 @@ class SupervisionPlanController extends Controller {
 		private readonly SupervisionScheduleProposal $proposal,
 		private readonly IL10N $l10n,
 		private readonly CsvWriter $csv=new CsvWriter(),
+		private readonly SupervisionPlannedMap $map=new SupervisionPlannedMap(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -215,6 +219,72 @@ class SupervisionPlanController extends Controller {
 
 		return $this->proposalCsv(proposal: (array)$answer->getData(), year: $year);
 	}//end scheduleProposalForYear()
+
+	/**
+	 * The inspections planned for a month, at their case's address, for the plan page's map.
+	 *
+	 * The month is `month` (Y-m), else the coming month, as board DqSupervisionPlan
+	 * draws "20 geplande inspecties voor november" in October. It reads the plan of
+	 * that month's year; without one the answer is an empty map, not a refusal.
+	 *
+	 * @no-admin-idor-exempt The plan, its inspections and the cases' locations are read in the caller's own OpenRegister
+	 *                        scope (RBAC and multitenancy on), so a plan, an inspection or a location the caller may not
+	 *                        read is left out. It writes nothing.
+	 *
+	 * The page's map reads it with a plain fetch, which carries no CSRF token; the read writes nothing.
+	 *
+	 * @return JSONResponse A FeatureCollection with `month`, `total`, `placed` and `unplaced`, or the refusal.
+	 *
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function plannedMap(): JSONResponse {
+		$month = $this->monthAsked();
+		$found = $this->reader->idForYear(year: (int)$month->format('Y'));
+		if ($found['status'] === SupervisionPlanReader::NOT_FOUND) {
+			return new JSONResponse($this->map->place(inspections: [], categories: [], locations: [], month: $month));
+		}
+
+		if ($found['status'] !== SupervisionPlanReader::FOUND) {
+			return $this->refused(status: $found['status']);
+		}
+
+		$read = $this->reader->read(id: (string)($found['id'] ?? ''), withInspections: true);
+		if ($read['status'] !== SupervisionPlanReader::FOUND) {
+			return $this->refused(status: $read['status']);
+		}
+
+		$inspections = ($read['inspections'] ?? []);
+		$categories  = ($read['categories'] ?? []);
+		$caseIds     = array_column(
+			$this->map->place(inspections: $inspections, categories: $categories, locations: [], month: $month)['unplaced'],
+			'caseId'
+		);
+		$points      = [];
+		foreach ($this->reader->locationsOfCases(caseIds: $caseIds) as $caseId => $records) {
+			$point = $this->map->pointOf(records: $records);
+			if ($point !== null) {
+				$points[(string)$caseId] = $point;
+			}
+		}
+
+		return new JSONResponse($this->map->place(inspections: $inspections, categories: $categories, locations: $points, month: $month));
+	}//end plannedMap()
+
+	/**
+	 * The month the map shows: `month` (Y-m) when given, else the coming month.
+	 *
+	 * @return DateTimeImmutable The first day of that month.
+	 */
+	private function monthAsked(): DateTimeImmutable {
+		$asked = (string)$this->request->getParam('month', '');
+		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $asked) === 1) {
+			return new DateTimeImmutable($asked.'-01');
+		}
+
+		return (new DateTimeImmutable('first day of next month'))->setTime(0, 0);
+	}//end monthAsked()
 
 	/**
 	 * Whether the request asks for the CSV download.
