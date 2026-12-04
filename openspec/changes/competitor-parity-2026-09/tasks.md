@@ -135,10 +135,27 @@ named change is archived.
     > out; no layout, `items: []` or a failed read renders the manifest as is.
     > Tests: tests/vitest/servedPageLayout.spec.js (applyServedTabs,
     > applyServedHeader, applyServedLayout and the page wrapper), mutation-checked.
-  - [ ] 15.1b Served `widgets[]` (`{id, component, tab}`) are not placed: they
+  - [x] 15.1b Served `widgets[]` (`{id, component, tab}`) are not placed: they
     name a buildiq component (for example `CnMapWidget`) that dossiq's page has
     no registry entry for. Place one once buildiq and dossiq agree on how a
     served component is resolved.
+    > Done 4 Dec 2026 (helper-dossiq-3). DECISION (lane, Ruben asleep): a served
+    > component resolves through the case page's widget kinds (REQ-CRS-46,
+    > `src/services/servedWidgetKinds.js`), the vocabulary buildiq's `widgets`
+    > tabs already use: `Cn<Kind>Widget` is kind `<kind>` (`servedComponentKind`,
+    > so `CnMapWidget` is the case's location map), else the entry's `id` is read
+    > as a kind or a case page widget id. `applyServedWidgets`
+    > (`src/services/servedPageLayout.js`, run by `applyServedLayout` before the
+    > served tabs, so `tab` is matched on the manifest's tabs as the task panel's
+    > are) adds each one as the last section of the tab it names, in the served
+    > order, carrying `config` over the kind's template. Left out, as an unknown
+    > tab is: a component and id that resolve to nothing, a tab the page lacks,
+    > and a tab whose body is not a `sections` widget. Tests:
+    > tests/vitest/servedPageLayout.spec.js (applyServedWidgets),
+    > tests/vitest/caseTypePageWidgetKinds.spec.js (servedComponentKind, and
+    > buildiq's example answer on the real CaseDetail: `permit-map` lands on
+    > Overview as `case-location-map`), mutation-checked. Not run live (no
+    > buildiq in the sandbox).
   - [x] 15.2 Task panel: place the case's task list where the answered
     `taskList.panel.placement` says (`side`, `tab` beside the named `tabs`, or
     `none`), collapsed when `collapsed` is true (buildiq
