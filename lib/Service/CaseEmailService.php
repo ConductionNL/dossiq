@@ -401,7 +401,9 @@ class CaseEmailService implements CaseEmailServiceInterface {
 		$caseData = $this->repository->loadCaseVariables(caseId: $caseId);
 
 		// Resolve template variables.
-		$subjectPattern = (string)($template['subjectPattern'] ?? '');
+		// The template store writes `subject` (EmailTemplateService); `subjectPattern`
+		// is the older name, read when a row still carries only that one.
+		$subjectPattern = (string)($template['subject'] ?? ($template['subjectPattern'] ?? ''));
 		$bodyPattern = (string)($template['body'] ?? '');
 
 		// 🔴 REFUSED RATHER THAN SENT WITH A HOLE IN IT. `substituteVariables()`
