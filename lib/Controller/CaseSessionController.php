@@ -42,9 +42,9 @@ use OCP\IUserSession;
 use Throwable;
 
 /**
- * The declared sessions of a case: read them, plan one, and record its minutes.
+ * The declared sessions of a case: read them, plan or waive one, and record its attendance and minutes.
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
  */
 class CaseSessionController extends Controller {
 
@@ -76,7 +76,7 @@ class CaseSessionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-case-type-declares-the-sessions-a-case-holds-req-css-1
 	 */
 	#[NoAdminRequired]
 	public function index(string $caseId): JSONResponse {
@@ -105,7 +105,7 @@ class CaseSessionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	#[NoAdminRequired]
 	public function create(string $caseId): JSONResponse {
@@ -180,6 +180,93 @@ class CaseSessionController extends Controller {
 
 		return new JSONResponse($session);
 	}//end minutes()
+
+	/**
+	 * Add attendance entries to one of the case's sessions.
+	 *
+	 * A case the user may not change answers 403, and a session that is not
+	 * this case's answers 404, before anything is written. Inside the
+	 * session's grace window entries are added freely; after it each entry
+	 * needs a `correctionReason`, else 400 with the rule's sentence.
+	 *
+	 * @param string $caseId    The case UUID.
+	 * @param string $sessionId The session UUID.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-attendance-and-minutes-follow-the-session-definition-req-css-3
+	 */
+	#[NoAdminRequired]
+	public function attendance(string $caseId, string $sessionId): JSONResponse {
+		$caseId    = trim($caseId);
+		$sessionId = trim($sessionId);
+		$user      = $this->userSession->getUser();
+		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
+		}
+
+		$entries = $this->request->getParam('entries', []);
+		if (is_array($entries) === false) {
+			return new JSONResponse(['message' => 'Send the attendance entries as a list.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			if ($this->isSessionOf(caseId: $caseId, sessionId: $sessionId) === false) {
+				return new JSONResponse(['message' => 'This case holds no such session.'], Http::STATUS_NOT_FOUND);
+			}
+
+			$session = $this->sessions->recordAttendance(sessionId: $sessionId, entries: array_values($entries));
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (Throwable) {
+			return new JSONResponse(['message' => 'The attendance could not be recorded. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new JSONResponse($session);
+	}//end attendance()
+
+	/**
+	 * Record that a party waived a session the case type declares waivable.
+	 *
+	 * A case the user may not change answers 403 before anything is written.
+	 * A session that is not waivable, or a waiver without a reason, answers
+	 * 400 with the rule's sentence.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-party-waives-only-a-session-declared-waivable-req-css-4
+	 */
+	#[NoAdminRequired]
+	public function waive(string $caseId): JSONResponse {
+		$caseId = trim($caseId);
+		$user   = $this->userSession->getUser();
+		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
+		}
+
+		$payload = $this->request->getParam('payload', []);
+		if (is_array($payload) === false) {
+			return new JSONResponse(['message' => 'Send the payload as an object.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			$session = $this->sessions->waive(
+				caseId: $caseId,
+				sessionKey: trim((string)$this->request->getParam('sessionKey', '')),
+				chairpersonId: $this->chairpersonOf(user: $user),
+				reason: trim((string)$this->request->getParam('reason', '')),
+				payload: $payload,
+			);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (Throwable) {
+			return new JSONResponse(['message' => 'The waiver could not be recorded. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return new JSONResponse($session, Http::STATUS_CREATED);
+	}//end waive()
 
 	/**
 	 * Whether the case holds the session.

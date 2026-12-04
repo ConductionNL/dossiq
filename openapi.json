@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Dossiq",
-        "version": "0.4.79-unstable.20261203234339",
+        "version": "0.4.80-unstable.20261204005602",
         "description": "The JSON API of Dossiq, the case management app for Nextcloud: cases and their tasks, deadlines, decisions, documents, mandates, work queues, intake and the settings behind them. The case objects themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Dossiq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -106,10 +106,6 @@
         {
             "name": "bezwaar-decision",
             "description": "Draft a decision on an objection, and send it to be decided."
-        },
-        {
-            "name": "bezwaar-hearing",
-            "description": "Controller for bezwaar hearing (hoorzitting) attendance capture."
         },
         {
             "name": "brk",
@@ -3166,67 +3162,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/bezwaar/hearings/{sessionId}/attendance": {
-            "post": {
-                "operationId": "bezwaar-hearing-record-attendance",
-                "summary": "Append attendance entries to a hearingSession (REQ-BH-5)",
-                "description": "Append attendance entries to a hearingSession (REQ-BH-5). Within the one-hour grace window after the hearing concludes entries are appended freely; past the window the service requires a non-empty `correctionReason` per entry and writes an awb-art-7:7 audit entry. Neither rule is enforceable through a generic schema edit form, which is why this is a domain endpoint rather than manifest CRUD. The auth posture used to be `@NoAdminRequired` plus an explicit 401 and nothing else, on the reasoning that attendance is recorded by the behandelaar or the committee secretary, neither of whom is an administrator, so an admin-only posture would lock out exactly the roles that perform this task. That half was right — but \"not admin-only\" was implemented as \"any authenticated account\", which is a 401 where an authorisation check belongs. The posture is now per-case: the parent bezwaar case is resolved from the session and `CaseAccessGuard::hasCaseMutationAccess()` decides, which admits exactly the behandelaar the old comment was protecting. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "bezwaar-hearing"
-                ],
-                "parameters": [
-                    {
-                        "name": "sessionId",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the hearingSession.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "entries": {
-                                        "description": "The entries."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -17901,55 +17836,55 @@
             }
         },
         "/decision-advice/case/{caseId}/form": {
-          "get": {
-            "operationId": "decision-advice-form",
-            "summary": "Read what the advice dialog asks on a case",
-            "description": "The decision table the case type names (`caseType.adviceDecisionTable`), the inputs it declares with the values its rules use, and the outcomes a handler can choose. `available` is false when the case type names no table. Needs a signed-in Nextcloud user who may read the case.",
-            "tags": [
-              "decision-advice"
-            ],
-            "parameters": [
-              {
-                "name": "caseId",
-                "in": "path",
-                "required": true,
-                "description": "The case UUID.",
-                "schema": {
-                  "type": "string"
+            "get": {
+                "operationId": "decision-advice-form",
+                "summary": "Read what the advice dialog asks on a case",
+                "description": "The decision table the case type names (`caseType.adviceDecisionTable`), the inputs it declares with the values its rules use, and the outcomes a handler can choose. `available` is false when the case type names no table. Needs a signed-in Nextcloud user who may read the case.",
+                "tags": [
+                    "decision-advice"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
                 }
-              }
-            ],
-            "responses": {
-              "200": {
-                "description": "The request succeeded.",
-                "headers": {
-                  "API-Version": {
-                    "$ref": "#/components/headers/API-Version"
-                  }
-                },
-                "content": {
-                  "application/json": {
-                    "schema": {}
-                  }
-                }
-              },
-              "400": {
-                "$ref": "#/components/responses/Problem400"
-              },
-              "401": {
-                "$ref": "#/components/responses/Problem401"
-              },
-              "403": {
-                "$ref": "#/components/responses/Problem403"
-              },
-              "404": {
-                "$ref": "#/components/responses/Problem404"
-              },
-              "409": {
-                "$ref": "#/components/responses/Problem409"
-              }
             }
-          }
         },
         "/decision-advice/override": {
             "post": {
@@ -29431,6 +29366,164 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/sessions/{sessionId}/attendance": {
+            "post": {
+                "operationId": "case-session-attendance",
+                "summary": "Record the attendance of one of the case's sessions",
+                "description": "Add attendance entries to a session the case holds. Inside the session's grace window (`attendanceGraceHours` of its case type's `sessions[]` entry, one hour by default) entries are added freely; after it each entry needs a `correctionReason`, else 400 with the rule's sentence and nothing is written. A case the user may not change answers 403, and a session that is not this case's 404, before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-session"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sessionId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The session UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "entries"
+                                ],
+                                "properties": {
+                                    "entries": {
+                                        "type": "array",
+                                        "description": "Each {invitee, present, arrivalTime?, correctionReason?}.",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The attendance was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/sessions/waive": {
+            "post": {
+                "operationId": "case-session-waive",
+                "summary": "Record that a party waived one of the case's sessions",
+                "description": "Record a waiver of a session the case type declares waivable (`waivable` on its `sessions[]` entry), with the reason. A session that cannot be waived, or a waiver without a reason, answers 400 with the rule's sentence. A case the user may not change answers 403 before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-session"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "sessionKey",
+                                    "reason"
+                                ],
+                                "properties": {
+                                    "sessionKey": {
+                                        "type": "string",
+                                        "description": "The `sessions[]` entry of the case type."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "description": "Why the session was waived."
+                                    },
+                                    "payload": {
+                                        "type": "object",
+                                        "description": "Extra fields (invitees, ...)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The waiver was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }

@@ -14,6 +14,9 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
 - [ ] **T12** R9 mandate registry in decidiq
+  - Carries admin-dead-settings-cards-removed 4 (mandate half, moved 4 Dec 2026): the stored keys
+    `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no
+    reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).
 - [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
   - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
   - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).

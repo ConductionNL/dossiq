@@ -1529,6 +1529,14 @@ dossiq SHALL register one admin settings panel. Its delegation SHALL hand a dele
 - THEN `getAuthorizedAppConfig()` lists `email_mail_account_id` and `email_imap_folder` for dossiq
 - AND `appinfo/info.xml` registers no second `<admin>` panel
 
+### Requirement: No admin card promises what it does not do
+
+An admin settings card SHALL NOT show text saying a later delivery will fill it, and SHALL NOT offer only settings that nothing reads.
+
+#### Scenario: Mandate matrix settings
+- GIVEN the Geavanceerd tab
+- THEN there is no "Mandaatmatrix: systeeminstellingen" card, and no card reads "Dit paneel zal … bevatten"
+
 ## Non-Functional Requirements
 
 - **Performance**: Case type list MUST load within 1 second for up to 50 case types. Case type detail view (including all linked type definitions) MUST load within 2 seconds.
