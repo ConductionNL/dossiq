@@ -936,6 +936,28 @@ class CaseEmailServiceTest extends TestCase {
 	}//end testATemplateMarkedBesluitIsSentToAnOptedOutRecipient()
 
 	/**
+	 * A template's subject is the one the template store writes (`subject`), not
+	 * only the older `subjectPattern`: a template sent on its moment went out
+	 * with an empty subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/message-template-sent-on-its-moment/specs/case-types/spec.md#requirement-a-message-template-goes-out-on-its-moment
+	 */
+	public function testATemplateIsSentWithTheSubjectItsStoreWrites(): void {
+		$service = $this->serviceWithCase(
+			fromAddress: 'zaken@gemeente.nl',
+			allowlist: '*',
+			template: ['subject' => 'Er is een besluit genomen', 'body' => 'Uw besluit', 'messageCategory' => 'besluit'],
+		);
+		$this->mailer->expects($this->once())->method('sendMessage');
+
+		$result = $service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-1', to: 'burger@example.nl');
+
+		$this->assertSame('Er is een besluit genomen', $result['subject']);
+	}//end testATemplateIsSentWithTheSubjectItsStoreWrites()
+
+	/**
 	 * A template without a category is a case-update and respects the opt-out.
 	 *
 	 * @return void
