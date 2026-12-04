@@ -105,6 +105,7 @@ final class SentMailRecorderTest extends TestCase {
 					],
 					'public',
 					[],
+					[],
 				],
 			],
 			actual: $this->calls
