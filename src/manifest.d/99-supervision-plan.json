@@ -4,7 +4,7 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "supervision-plan-page",
 		"board": "DqSupervisionPlan",
-		"why": "A year's supervision plan as one page: the year, the four figures, completion per category, the quarterly overview with its forecast and the frequency by risk profile. Every figure reads GET /api/supervision-plans/year/{year}/progress, which counts completed and cancelled from the field inspections in the reader's own scope, so nothing on the page is stored on the plan. The page is reached from its card on Reports (ADR-112: reports are one page of cards, not a menu branch), not from a menu entry of its own. The year field writes @workspace.year and starts on the current year. The map of planned inspections is not on the page yet: a planned inspection has no coordinates until it is visited (gpsLocation), so it waits on a geocoded location (tasks.md task 2)."
+		"why": "A year's supervision plan as one page: the year, the four figures, completion per category, the quarterly overview with its forecast and the frequency by risk profile. Every figure reads GET /api/supervision-plans/year/{year}/progress, which counts completed and cancelled from the field inspections in the reader's own scope, so nothing on the page is stored on the plan. The page is reached from its card on Reports (ADR-112: reports are one page of cards, not a menu branch), not from a menu entry of its own. The year field writes @workspace.year and starts on the current year. The map shows the coming month's planned inspections at their case's address point from the BAG (a planned inspection has no coordinates of its own until it is visited); one whose case has no address point is listed apart."
 	},
 	"pages": [
 		{
@@ -354,6 +354,70 @@
 							],
 							"emptyText": "No risk frequency recorded for this plan"
 						}
+					},
+					{
+						"id": "supervision-plan-map",
+						"type": "map",
+						"title": "Inspections on the map",
+						"_note": "Board DqSupervisionPlan 'Inspecties op de kaart': the coming month's planned inspections, numbered cluster by cluster (the route clusters listed under it), in date order within a cluster, each at its case's address point from the BAG (the case-location the case carries; a planned inspection has no coordinates of its own until it is visited). GET /api/supervision-plans/planned-map. The month does not follow the year field: it is always the coming one, as the board draws it.",
+						"content": {
+							"headerSubtitle": {
+								"one": "{total} planned inspection next month, at its address from the BAG",
+								"other": "{total} planned inspections next month, at their address from the BAG"
+							},
+							"height": "360px",
+							"autoFit": true,
+							"ariaLabel": "Planned inspections next month on the map",
+							"markers": {
+								"dataSource": {
+									"url": "/apps/dossiq/api/supervision-plans/planned-map"
+								},
+								"popupField": "label"
+							},
+							"emptyText": "No planned inspection next month has an address on the map",
+							"errorText": "The planned inspections could not be loaded."
+						}
+					},
+					{
+						"id": "supervision-plan-unplaced",
+						"type": "record-list",
+						"title": "Not on the map",
+						"_note": "Board DqSupervisionPlan: an object without BAG coordinates is not on the map and is listed first, asking for its address. A row opens its case, where the location is added.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/planned-map",
+								"responsePath": "unplaced"
+							},
+							"presentation": "rows",
+							"title": [
+								"{label}",
+								"Inspection of {scheduledAt|longdate}"
+							],
+							"meta": [
+								"{category} · {scheduledAt|longdate} · no address from the BAG: complete the address on the case",
+								"No address from the BAG: complete the address on the case"
+							],
+							"rowRoute": "CaseDetail",
+							"rowIdField": "caseId",
+							"emptyText": ""
+						}
+					},
+					{
+						"id": "supervision-plan-clusters",
+						"type": "record-list",
+						"title": "Route clusters",
+						"_note": "Board DqSupervisionPlan, under the map: the placed inspections in at most three clusters of nearby addresses (k-means over the address points, seeded with the earliest inspection), numbered cluster by cluster so each cluster is one range of pins, each worded server-side (SupervisionClusterWords): its streets, the range, the categories, the days and inspectors already planned and the route length through its addresses in number order.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/planned-map",
+								"responsePath": "clusters"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{summary}",
+							"trailing": "{countText}",
+							"emptyText": ""
+						}
 					}
 				],
 				"layout": [
@@ -457,6 +521,35 @@
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true
+					},
+					{
+						"id": 13,
+						"widgetId": "supervision-plan-unplaced",
+						"gridX": 0,
+						"gridY": 14,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
+					},
+					{
+						"id": 14,
+						"widgetId": "supervision-plan-map",
+						"gridX": 0,
+						"gridY": 16,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"sizeToContent": true
+					},
+					{
+						"id": 15,
+						"widgetId": "supervision-plan-clusters",
+						"gridX": 0,
+						"gridY": 22,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
 					}
 				]
 			}

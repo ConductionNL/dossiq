@@ -17,6 +17,8 @@ OC.L10N.register(
         "_%n day remaining_::_%n days remaining_": ["%n day remaining","%n days remaining"],
         "_%n day_::_%n days_": ["%n day","%n days"],
         "_%n draft_::_%n drafts_": ["%n draft","%n drafts"],
+        "_%n inspection_::_%n inspections_": ["%n inspection","%n inspections"],
+        "_%n inspector_::_%n inspectors_": ["%n inspector","%n inspectors"],
         "_%n item_::_%n items_": ["%n item","%n items"],
         "_%n minute_::_%n minutes_": ["%n minute","%n minutes"],
         "_%n month_::_%n months_": ["%n month","%n months"],

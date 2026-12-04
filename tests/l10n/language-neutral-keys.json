@@ -163,6 +163,7 @@
         "Thematiq",
         "{order} · {label}",
         "{consentText}",
-        "{consentText} {sharedText}"
+        "{consentText} {sharedText}",
+        "in contract"
     ]
 }

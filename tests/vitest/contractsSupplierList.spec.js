@@ -99,13 +99,58 @@ describe('DqContracts supplier list', () => {
 		expect(performance.content.endpointSource.params).toMatchObject({ 'metrics[0][field]': 'onTimePoints', 'metrics[1][field]': 'deviationPoints', 'filter[supplier]': '@objectId', 'filter[deliveredAt][gte]': '@today-365d' })
 		expect(nl[performance.title]).toBe('Prestaties')
 		expect(nl[performance.content.fields[0].template]).toBe('{values.avg_onTimePoints:number}% van {values.count} leveringen, 12 maanden')
-		expect(nl[performance.content.footnote]).toBe('Afgeleid uit de registers (leveringen), niet apart bijgehouden.')
+		expect(nl[performance.content.footnote]).toBe('Afgeleid uit de registers (leveringen, SLA-overschrijdingen, klantcontact), niet apart bijgehouden.')
 		const deliveries = detail.widgets.find((widget) => widget.id === 'supplier-deliveries')
 		expect(deliveries.content).toMatchObject({ schema: 'supplierDelivery', filter: { supplier: '@objectId' }, sort: { field: 'deliveredAt', dir: 'desc' } })
 		const delivery = readJson('lib', 'Settings', 'register.d', '99-supplier-delivery.json').components.schemas.supplierDelivery
-		expect(Object.keys(delivery.configuration['x-openregister-calculations'])).toEqual(['onTimePoints', 'deviationPoints'])
+		expect(Object.keys(delivery.configuration['x-openregister-calculations'])).toEqual(['onTimePoints', 'deviationPoints', 'slaPoints'])
 		const rows = readJson('lib', 'Settings', 'example-sets', 'zuiddrecht.json').objects.filter((o) => o.schema === 'supplierDelivery')
 		const late = rows.filter((o) => o.data.deliveredAt !== o.data.dueAt)
 		expect([rows.length, late.length, rows.filter((o) => o.data.deviation).length]).toEqual([50, 3, 1])
+	})
+
+	it('counts a supplier\'s complaints as the KCC contact moments of nature complaint that name it, on its page and beside the supplier list', () => {
+		const pages = readJson('src', 'manifest.d', '70-privacy-and-procurement.json').pages
+		const cards = [
+			pages.find((page) => page.id === 'SupplierDetail').config.widgets.find((widget) => widget.id === 'supplier-performance'),
+			pages.find((page) => page.id === 'Contracts').config.afterList.find((card) => card.id === 'contracts-supplier-performance'),
+		]
+		for (const card of cards) {
+			const complaints = card.content.fields.find((field) => field.label === 'Complaints')
+			expect(nl[complaints.label]).toBe('Klachten')
+			expect(complaints.parts).toEqual([{
+				countFrom: { register: 'dossiq', schema: 'contactmoment', filter: { supplier: '@objectId', nature: 'complaint' } },
+				phrase: '{n} via customer contact',
+				phraseZero: 'none via customer contact',
+			}])
+			expect([nl[complaints.parts[0].phrase], nl[complaints.parts[0].phraseZero]]).toEqual(['{n} via klantcontact', 'geen via klantcontact'])
+			expect(card.content.fields.map((field) => field.label).slice(-2)).toEqual(['SLA met', 'Complaints'])
+		}
+		const contact = readJson('lib', 'Settings', 'register.d', '99-contact-moment-about-supplier.json').components.schemas.contactmoment
+		expect(contact.version).toBe('1.10.0')
+		expect(contact.properties.supplier).toMatchObject({ format: 'uuid', $ref: 'supplier', facetable: true })
+		const nature = readJson('lib', 'Settings', 'register.d', '40-kcc-werkplek.json').components.schemas.contactmoment.properties.nature
+		expect(nature.enum).toContain('complaint')
+	})
+
+	it('names the contract of the supplier\'s latest breach after the breach count', () => {
+		const pages = readJson('src', 'manifest.d', '70-privacy-and-procurement.json').pages
+		const cards = [
+			pages.find((page) => page.id === 'SupplierDetail').config.widgets.find((widget) => widget.id === 'supplier-performance'),
+			pages.find((page) => page.id === 'Contracts').config.afterList.find((card) => card.id === 'contracts-supplier-performance'),
+		]
+		for (const card of cards) {
+			const sla = card.content.fields.find((field) => field.label === 'SLA met')
+			const [count, contract] = sla.parts[1].parts
+			expect(sla.parts[1].separator).toBe(' ')
+			expect(count.countFrom.filter).toEqual({ supplier: '@objectId', slaBreached: true })
+			expect(contract).toEqual({
+				firstFrom: { register: 'dossiq', schema: 'supplierDelivery', filter: { supplier: '@objectId', slaBreached: true }, sort: { field: 'deliveredAt', dir: 'desc' } },
+				path: 'contract',
+				label: 'in contract',
+				resolve: { register: 'dossiq', schema: 'supplierContract', labelField: 'number' },
+			})
+			expect(nl[contract.label]).toBe('in contract')
+		}
 	})
 })
