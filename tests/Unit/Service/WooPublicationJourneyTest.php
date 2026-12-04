@@ -186,6 +186,7 @@ class WooPublicationJourneyTest extends TestCase {
 		self::assertTrue($result['available']);
 		self::assertSame('woo-besluit', $sent['publicationKind']);
 		self::assertSame('infocat014', $sent['wooCategory']);
+		self::assertSame('vaststelling', $sent['soortHandeling'], 'a published decision was adopted, not received');
 		self::assertSame(self::CASE, $sent['caseReference']);
 		self::assertSame(['from' => '2025-01-01', 'to' => '2025-12-31'], $sent['period']);
 		self::assertLessThanOrEqual(time(), strtotime($sent['publicationDate']));

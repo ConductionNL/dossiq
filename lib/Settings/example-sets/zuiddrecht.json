@@ -80,6 +80,13 @@
 			]
 		},
 		{
+			"group": "opencatalogi-publishers",
+			"displayName": "opencatalogi-publishers",
+			"members": [
+				"pieter"
+			]
+		},
+		{
 			"group": "zuiddrecht-fysiek-domein",
 			"displayName": "Fysiek domein",
 			"members": [],
@@ -8692,6 +8699,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-advies",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/advies-verlichting-fietspad.pdf",
+					"title": "Advies verlichting fietspad"
+				}
+			],
 			"data": {
 				"title": "Advies verlichting fietspad",
 				"fileName": "advies-verlichting-fietspad.pdf",
@@ -8743,6 +8756,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-mail-aannemer",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/mail-aannemer-planning.eml",
+					"title": "Mail aannemer over planning"
+				}
+			],
 			"data": {
 				"title": "Mail aannemer over planning",
 				"fileName": "mail-aannemer-planning.eml",
@@ -8797,6 +8816,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-raadsvoorstel",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/raadsvoorstel-fietspad-lindelaan.pdf",
+					"title": "Raadsvoorstel fietspad Lindelaan"
+				}
+			],
 			"data": {
 				"title": "Raadsvoorstel fietspad Lindelaan",
 				"fileName": "raadsvoorstel-fietspad-lindelaan.pdf",
@@ -8848,6 +8873,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-klachtenlijst",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/klachtenlijst-bewoners-lindelaan.xlsx",
+					"title": "Klachtenlijst bewoners Lindelaan"
+				}
+			],
 			"data": {
 				"title": "Klachtenlijst bewoners Lindelaan",
 				"fileName": "klachtenlijst-bewoners-lindelaan.xlsx",
@@ -8902,6 +8933,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-interne-notitie",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/interne-notitie-budget.docx",
+					"title": "Interne notitie budget"
+				}
+			],
 			"data": {
 				"title": "Interne notitie budget",
 				"fileName": "interne-notitie-budget.docx",
@@ -8956,6 +8993,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-offerte",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/offerte-lantaarnpalen.pdf",
+					"title": "Offerte lantaarnpalen"
+				}
+			],
 			"data": {
 				"title": "Offerte lantaarnpalen",
 				"fileName": "offerte-lantaarnpalen.pdf",
@@ -9007,6 +9050,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-plattegrond",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/plattegrond-lichtmasten.pdf",
+					"title": "Plattegrond lichtmasten"
+				}
+			],
 			"data": {
 				"title": "Plattegrond lichtmasten",
 				"fileName": "plattegrond-lichtmasten.pdf",

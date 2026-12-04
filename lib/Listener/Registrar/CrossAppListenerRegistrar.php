@@ -352,5 +352,14 @@ class CrossAppListenerRegistrar {
 			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
 			'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'
 		);
+
+		// An example set's rows raise no object events (OpenRegister writes them
+		// as a system operation), so dossiq catches up once the install is
+		// announced: the private records' grants and the tenants' audit anchors
+		// (REQ-CRA-013). An OpenRegister without the event never fires it.
+		$context->registerEventListener(
+			'OCA\\OpenRegister\\Event\\ExampleSetInstalledEvent',
+			'OCA\\Dossiq\\Listener\\ExampleSetInstalledListener'
+		);
 	}//end registerPortalListeners()
 }//end class
