@@ -56,8 +56,8 @@ switcher and the acting-for bar already exist in portaliq.
 
 ## 4. Validation
 
-- [ ] 4.1 `openspec validate site-business-and-authorisation --strict`, `npm run lint`,
+- [x] 4.1 (4 Dec 2026, helper-dossiq-2: `npm run lint` 0 errors; `composer check:strict` see the archive PR; the openspec CLI could not be fetched in the sandbox, so the delta was checked by hand: one ADDED section, four requirements, each with SHALL/MUST and a scenario) `openspec validate site-business-and-authorisation --strict`, `npm run lint`,
       `composer check:strict` once before push.
-- [ ] 4.2 Live on :8090 with a dev eHerkenning login mapped to `business` and a seeded
+- [x] 4.2 (4 Dec 2026, helper-dossiq-2, live on a sandbox Nextcloud 34.0.6 + PostgreSQL 16 with OpenRegister main 0e1d765f, dossiq development 9ab16b7d, portaliq development 4441406, packages bezwaar-beroep and subsidie; the eHerkenning login minted through portaliq's `PortalSessionService::issueSession(provider: 'eherkenning', kvk: ...)` because no broker is chosen (D1), then `GET /portal/api/my-cases` with its bearer. Company ACME (kvk 12345678) reads its bezwaar and subsidie case and not Blokker's; Blokker (kvk 87654321) holding a mandate for ACME with `caseTypes` [Bezwaar] reads its own bezwaar plus ACME's bezwaar, stamped `_mandate`, and not ACME's subsidie; control: a mandate with no case types reads both ACME cases; no bearer: 401) Live on :8090 with a dev eHerkenning login mapped to `business` and a seeded
       company mandate: the company's cases show; with a bezwaar-only mandate only bezwaren
       show.

@@ -16213,7 +16213,7 @@
 				],
 				"plan": [
 					"openspec/changes/mandated-case-steps-read-unscoped",
-					"openspec/changes/site-business-and-authorisation"
+					"openspec/changes/archive/2026-12-04-site-business-and-authorisation"
 				]
 			},
 			"evidence": {
@@ -22206,7 +22206,7 @@
 				],
 				"plan": [
 					"openspec/changes/mandated-case-steps-read-unscoped",
-					"openspec/changes/site-business-and-authorisation",
+					"openspec/changes/archive/2026-12-04-site-business-and-authorisation",
 					"openspec/changes/archive/2026-11-24-woo-dossier-shared-with-the-requester"
 				]
 			},
