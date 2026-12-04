@@ -8,7 +8,7 @@
  * OpenRegister's file upload for the new case; a failure keeps the case and
  * warns.
  *
- * @spec openspec/changes/mail-new-case-files-the-mail/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-case-made-from-a-mail-keeps-the-mail-and-its-attachments
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

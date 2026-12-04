@@ -10,7 +10,7 @@
  * Everything is read from Mail's own API as the signed-in user, so a mail the
  * person cannot open cannot be filed either.
  *
- * @spec openspec/changes/mail-new-case-files-the-mail/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-case-made-from-a-mail-keeps-the-mail-and-its-attachments
  */
 
 import axios from '@nextcloud/axios'

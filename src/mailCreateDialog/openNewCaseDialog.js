@@ -86,7 +86,7 @@ export function installPageContext(app) {
  * @param {object} context What the Mail panel passed (`register`, `schema`, `mail`).
  * @param {object} created The created case.
  * @return {Promise<void>}
- * @spec openspec/changes/mail-new-case-files-the-mail/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-case-made-from-a-mail-keeps-the-mail-and-its-attachments
  */
 export async function fileTheMail(context, created) {
 	const target = caseTarget(context, created)
