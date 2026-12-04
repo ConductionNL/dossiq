@@ -1945,7 +1945,8 @@
 							},
 							"hide": "/apps/dossiq/api/personal-queue/groups/{group}/hide",
 							"show": "/apps/dossiq/api/personal-queue/groups/{group}/show",
-							"emptyText": "Nothing is waiting on you."
+							"emptyText": "Nothing is waiting on you.",
+							"subField": "groupNote"
 						}
 					}
 				],
