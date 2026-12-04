@@ -59,9 +59,9 @@ to a compliance control it cannot demonstrate at runtime.
 
 #### Scenario: A tenant whose records arrive without onboarding still has its anchor
 
-- **GIVEN** a tenant whose mandates, billing events or other tenant records are written by an example set or an import, not by onboarding
-- **WHEN** the first such record (one that names the tenant in `tenantRef`) is saved
-- **THEN** the system MUST make sure the tenant's audit anchor exists
+- **GIVEN** a tenant whose mandates, billing events or other tenant records are written by an example set, not by onboarding
+- **WHEN** the set that wrote them has been installed
+- **THEN** the system MUST make sure the audit anchor of every tenant a tenant record names (`tenantRef`) exists
 - **AND** the tenant's later audit entries MUST be persisted on it
 
 #### Scenario: Tenant provisioning and status changes are audited

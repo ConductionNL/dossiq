@@ -160,40 +160,6 @@ class CaseRecordGrantsBackfill implements CaseRecordGrantsBackfillInterface {
 	}//end run()
 
 	/**
-	 * Reconcile the grants of one case, as the background service account.
-	 *
-	 * The walk run() makes, for one case: a record written outside dossiq's own
-	 * writers (an example set, an import) is shared with the case's assignee and
-	 * reviewers the moment its case is reconciled.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return array<string, mixed> The same answer run() gives, for this one case.
-	 *
-	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-record-written-outside-dossiqs-writers-is-shared-too-req-cra-013
-	 */
-	public function runForCase(string $caseId): array {
-		$answer = $this->blank();
-		try {
-			$answer['actor'] = $this->serviceAccount->require()->getUID();
-		} catch (ServiceAccountUnavailableException $e) {
-			$answer['status'] = 'no-service-account';
-			$this->logger->error(
-				'Dossiq reviewer access: case {case} NOT reconciled, there is no usable background service account',
-				['case' => $caseId, 'reason' => $e->getMessage()]
-			);
-			return $answer;
-		}
-
-		if ($this->giveTheGrantRight(caseTypes: $this->declaringCaseTypes()) === false) {
-			$answer['status'] = 'no-grant-right';
-			return $answer;
-		}
-
-		return $this->serviceAccount->runAs(fn (): array => $this->one(caseId: $caseId, answer: $answer));
-	}//end runForCase()
-
-	/**
 	 * Reconcile every declaring case as the signed-in caller: the administrator route.
 	 *
 	 * The route checks that the caller is an administrator; OpenRegister

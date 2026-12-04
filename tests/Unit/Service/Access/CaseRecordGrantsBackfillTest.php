@@ -332,25 +332,6 @@ class CaseRecordGrantsBackfillTest extends TestCase {
 		self::assertSame('', $this->signedIn);
 	}//end testWithoutTheSpecialRightInOpenRegisterNothingIsWalked()
 
-	public function testOneCaseIsReconciledAsTheServiceAccountAfterTheRightIsGiven(): void {
-		$answer = $this->backfill->runForCase(caseId: 'b-1');
-
-		self::assertSame(
-			['status' => 'reconciled', 'actor' => 'svc', 'cases' => 1, 'granted' => 2, 'revoked' => 1, 'refused' => 0, 'failed' => [], 'unfinished' => []],
-			$answer
-		);
-		self::assertSame([['case' => 'b-1', 'as' => 'svc']], $this->asked, 'only the case asked for, as the service account');
-		self::assertSame(['privateNote', 'reviewBatch'], $this->given[0]['schemas'] ?? null, 'the right on the private schemas comes first');
-		self::assertSame('', $this->signedIn);
-	}//end testOneCaseIsReconciledAsTheServiceAccountAfterTheRightIsGiven()
-
-	public function testOneCaseWithoutTheSpecialRightIsNotReconciled(): void {
-		$this->hasSpecialRights = false;
-
-		self::assertSame('no-grant-right', $this->backfill->runForCase(caseId: 'b-1')['status']);
-		self::assertSame([], $this->asked);
-	}//end testOneCaseWithoutTheSpecialRightIsNotReconciled()
-
 	public function testTheAdministratorRouteWalksAsTheAdministratorAndGivesNoRight(): void {
 		$this->signedIn = 'admin';
 

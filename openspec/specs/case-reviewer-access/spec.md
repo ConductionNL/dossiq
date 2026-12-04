@@ -274,22 +274,27 @@ REQ-CRA-004.
 - **WHEN** the step runs
 - **THEN** the output SHALL be a warning that the reconcile did not finish, never "0 cases reconciled", and the session SHALL be put back
 
-### Requirement: A record written outside dossiq's writers is shared too (REQ-CRA-013)
+### Requirement: A record's grants are made after an example set (REQ-CRA-013)
 
-dossiq's own writers reconcile a case right after they create one of its private records. A
-private record created any other way (an example set, an import, a direct write through
-OpenRegister) SHALL also reach the people on its case: when an object of a schema whose
-authorization scope is `private` is created or updated naming a case in `case` or `caseRef`
-(an example set's install reaches dossiq as updates), the system SHALL queue one reconcile of that case (`CaseRecordGrantsJob`, at most one queued per case),
-which runs `CaseReviewerAccess::reconcile()` as the background service account, as the upgrade
-walk does (REQ-CRA-012).
+An example set writes a case's private records through OpenRegister inside a system operation, so
+no object event reaches dossiq and no writer of dossiq shares them. When OpenRegister announces a
+finished install of a set that brought a dossiq fragment (`ExampleSetInstalledEvent`, OpenRegister
+REQ-EXS-025), the system SHALL run the reconcile walk of REQ-CRA-012 as the background service
+account, so the people on each case read its private records, and SHALL make sure every tenant a
+tenant record names (`tenantRef`) has its audit anchor. A failure SHALL be logged and SHALL NOT
+fail the install.
 
 #### Scenario: An example set's assessments reach the handler
 
 - **GIVEN** an example set that writes Woo document assessments on a Woo request case handled by Pieter
-- **WHEN** the set is installed and the queued reconcile has run
+- **WHEN** the set has been installed
 - **THEN** Pieter SHALL read the assessments of his case
 - **AND** the Woo decision he assembles SHALL count them
+
+#### Scenario: A set without a dossiq fragment
+
+- **WHEN** a set that brought no dossiq fragment is installed
+- **THEN** dossiq SHALL reconcile nothing for it
 
 ### Requirement: A case with private records changes hands only through a supervisor (REQ-CRA-005)
 

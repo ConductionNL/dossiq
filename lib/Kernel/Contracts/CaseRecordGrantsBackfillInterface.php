@@ -69,14 +69,4 @@ interface CaseRecordGrantsBackfillInterface {
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-by-an-administrator-req-cra-004
 	 */
 	public function runAsCaller(): array;
-	/**
-	 * Reconcile the grants of one case, as the background service account.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return array<string, mixed> The answer, as run() gives it, for this one case.
-	 *
-	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-record-written-outside-dossiqs-writers-is-shared-too-req-cra-013
-	 */
-	public function runForCase(string $caseId): array;
 }//end interface

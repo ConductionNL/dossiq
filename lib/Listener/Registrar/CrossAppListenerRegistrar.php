@@ -353,30 +353,13 @@ class CrossAppListenerRegistrar {
 			'OCA\\Dossiq\\Listener\\PortalReportReceivedListener'
 		);
 
-		// A private case record written outside dossiq's writers (an example
-		// set, an import) queues its case's reviewer-access reconcile, so the
-		// assignee and reviewers can read it: on create, and on an update that
-		// fills in or changes its case (a set fills references after the
-		// create). FQN strings as above.
+		// An example set's rows raise no object events (OpenRegister writes them
+		// as a system operation), so dossiq catches up once the install is
+		// announced: the private records' grants and the tenants' audit anchors
+		// (REQ-CRA-013). An OpenRegister without the event never fires it.
 		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
-			'OCA\\Dossiq\\Listener\\CaseRecordGrantsListener'
-		);
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
-			'OCA\\Dossiq\\Listener\\CaseRecordGrantsListener'
-		);
-
-		// A record that names a tenant makes sure the tenant's audit anchor
-		// exists, so its tenant audit entries persist (REQ-TOO-006) whichever
-		// way the record arrived. FQN strings as above.
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
-			'OCA\\Dossiq\\Listener\\TenantAuditAnchorListener'
-		);
-		$context->registerEventListener(
-			'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
-			'OCA\\Dossiq\\Listener\\TenantAuditAnchorListener'
+			'OCA\\OpenRegister\\Event\\ExampleSetInstalledEvent',
+			'OCA\\Dossiq\\Listener\\ExampleSetInstalledListener'
 		);
 	}//end registerPortalListeners()
 }//end class
