@@ -43,7 +43,11 @@ describe('the tender What now? counts', () => {
 
 	it('names how many of the evaluators have scored, ticking when none is awaited', () => {
 		const item = stages.beoordeling.checklist[2]
-		expect(item.label).toEqual(['{@source.evaluators} van de {@source.expectedEvaluators} beoordelaars hebben hun scores ingevuld', 'De beoordelaars hebben hun scores ingevuld'])
+		// The counts as words, as board DqTender writes them ("Twee van de drie"): nextcloud-vue's {n|words:...}.
+		expect(item.label).toEqual([
+			'{@source.evaluators|words:Nul:Eén:Twee:Drie:Vier:Vijf:Zes:Zeven:Acht:Negen:Tien:Elf:Twaalf} van de {@source.expectedEvaluators|words:nul:één:twee:drie:vier:vijf:zes:zeven:acht:negen:tien:elf:twaalf} beoordelaars hebben hun scores ingevuld',
+			'De beoordelaars hebben hun scores ingevuld',
+		])
 		expect(item.doneWhen).toEqual({ field: '@source.awaitingEvaluators', op: 'eq', value: 0 })
 	})
 

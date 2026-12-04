@@ -170,7 +170,7 @@
               },
               {
                 "label": [
-                  "{@source.evaluators} van de {@source.expectedEvaluators} beoordelaars hebben hun scores ingevuld",
+                  "{@source.evaluators|words:Nul:Eén:Twee:Drie:Vier:Vijf:Zes:Zeven:Acht:Negen:Tien:Elf:Twaalf} van de {@source.expectedEvaluators|words:nul:één:twee:drie:vier:vijf:zes:zeven:acht:negen:tien:elf:twaalf} beoordelaars hebben hun scores ingevuld",
                   "De beoordelaars hebben hun scores ingevuld"
                 ],
                 "doneWhen": {
