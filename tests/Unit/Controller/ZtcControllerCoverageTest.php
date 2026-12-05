@@ -277,9 +277,9 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: [['uuid' => 'a-1']], statusCode: 200);
 		$entry = new JSONResponse(data: ['uuid' => 'a-1'], statusCode: 200);
-		$this->zgw->expects(self::once())->method('handleAudittrailIndex')
+		$this->auditOf($this->zgw)->expects(self::once())->method('listAnswer')
 			->with($this->request, 'catalogi', 'zaaktypen', 'zt-1')->willReturn($list);
-		$this->zgw->expects(self::once())->method('handleAudittrailShow')
+		$this->auditOf($this->zgw)->expects(self::once())->method('entryAnswer')
 			->with($this->request, 'catalogi', 'zaaktypen', 'zt-1', 'a-1')->willReturn($entry);
 
 		$controller = $this->controller();
@@ -295,8 +295,8 @@ class ZtcControllerCoverageTest extends TestCase {
 	public function testTheAuditTrailAnswersTheJwtRefusal(): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 403);
 		$this->authOf($this->zgw)->method('refusal')->willReturn($refusal);
-		$this->zgw->expects(self::never())->method('handleAudittrailIndex');
-		$this->zgw->expects(self::never())->method('handleAudittrailShow');
+		$this->auditOf($this->zgw)->expects(self::never())->method('listAnswer');
+		$this->auditOf($this->zgw)->expects(self::never())->method('entryAnswer');
 
 		$controller = $this->controller();
 		self::assertSame(expected: $refusal, actual: $controller->audittrailIndex(resource: 'zaaktypen', uuid: 'zt-1'));

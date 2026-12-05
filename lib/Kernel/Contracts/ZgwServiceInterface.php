@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
@@ -195,46 +196,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function getZgwMappingService(): ZgwMappingServiceInterface;
-
-	/**
-	 * Handle audit trail index — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailIndex(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse;
-
-	/**
-	 * Handle audit trail show — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param string $auditUuid The audit trail entry UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		string $auditUuid,
-	): JSONResponse;
 
 	/**
 	 * Generic create operation for a ZGW resource.
@@ -426,4 +387,13 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function fieldMapping(): ZgwFieldMapping;
+
+	/**
+	 * The audit trail of the ZGW objects: the answer to a list and to one entry.
+	 *
+	 * @return ZgwAuditTrail
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function auditTrail(): ZgwAuditTrail;
 }//end interface

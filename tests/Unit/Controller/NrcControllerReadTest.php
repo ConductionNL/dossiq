@@ -83,8 +83,8 @@ class NrcControllerReadTest extends TestCase {
 		$this->authOf($this->zgw)->expects($this->exactly(4))->method('refusal')->with($this->request)->willReturn($refusal);
 		$this->zgw->expects($this->never())->method('handleIndex');
 		$this->zgw->expects($this->never())->method('handleShow');
-		$this->zgw->expects($this->never())->method('handleAudittrailIndex');
-		$this->zgw->expects($this->never())->method('handleAudittrailShow');
+		$this->auditOf($this->zgw)->expects($this->never())->method('listAnswer');
+		$this->auditOf($this->zgw)->expects($this->never())->method('entryAnswer');
 
 		$this->assertSame($refusal, $this->controller->index(resource: 'abonnement'));
 		$this->assertSame($refusal, $this->controller->show(resource: 'abonnement', uuid: 'u-1'));
@@ -131,10 +131,10 @@ class NrcControllerReadTest extends TestCase {
 		$list = new JSONResponse([['uuid' => 'a-1']]);
 		$one = new JSONResponse(['uuid' => 'a-1']);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->expects($this->once())->method('handleAudittrailIndex')
+		$this->auditOf($this->zgw)->expects($this->once())->method('listAnswer')
 			->with($this->request, 'notificaties', 'abonnement', 'u-1')
 			->willReturn($list);
-		$this->zgw->expects($this->once())->method('handleAudittrailShow')
+		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')
 			->with($this->request, 'notificaties', 'abonnement', 'u-1', 'a-1')
 			->willReturn($one);
 
