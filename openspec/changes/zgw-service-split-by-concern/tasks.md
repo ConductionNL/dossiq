@@ -42,8 +42,8 @@
       callers take OpenRegister's ObjectService through the container. `getLogger` has no reader in `lib/`
       since 5 Dec (dossiq-1, #8378 #8379 #8380 #8381 #8384 #8386 and this change): every ZGW controller and
       helper takes `LoggerInterface` from the container or from the part that builds it, and `MapsZgwRows`
-      reads its user's `$logger`. The getter stays until the tests that stub it (about 40 files, some read
-      `<zgw>->getLogger()` to hand the same double to a constructor) pass their logger directly.
+      reads its user's `$logger`. `getLogger` went 5 Dec too: the tests pass their logger to the
+      constructors, and it left `ZgwService` and `ZgwServiceInterface`.
       `ZrcUsageRights`, `ZrcEindstatus` and `ZrcStatusEffects` take `ZgwMappingService` through the
       container since 5 Dec; `getZgwMappingService` is left in the controller helpers (`ZrcCreateChecks`,
       `ZrcClosedCaseState`, `ZtcController`, `DrcDocumentDownload`, `ZrcCaseBodyChecks`, `ZrcDocumentLinkSync`).
@@ -93,6 +93,8 @@
       concern objects built by the container and injected, not built inside `ZgwService`.
       Measured 5 Dec after `getZgwMappingService` left: coupling 20; `CouplingBetweenObjects` still reported
       (the mapping store is still used by `loadMappingConfig`).
+      Measured 5 Dec after `getLogger` left: coupling 20; `CouplingBetweenObjects` still reported. Only
+      `getObjectService` is left of the getters.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the

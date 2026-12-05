@@ -107,7 +107,6 @@ class ZrcCreateGuardsTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
-		$zgw->method('getLogger')->willReturn($logger);
 		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$mappings->method('getMapping')->willThrowException(new \RuntimeException('products check reached'));
 		$this->partsOf($zgw)->method('body')->willReturnCallback(
@@ -138,7 +137,7 @@ class ZrcCreateGuardsTest extends TestCase {
 			statusEffects: $effects,
 			joinHoming: $homing,
 			mappings: $mappings,
-			logger: $zgw->getLogger(),
+			logger: $logger,
 		);
 	}//end controller()
 

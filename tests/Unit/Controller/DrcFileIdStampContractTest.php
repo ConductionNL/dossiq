@@ -126,7 +126,6 @@ class DrcFileIdStampContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
 		$this->documents  = $this->createMock(ZgwDocumentService::class);
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);

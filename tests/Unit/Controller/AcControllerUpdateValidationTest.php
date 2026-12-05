@@ -136,7 +136,6 @@ class AcControllerUpdateValidationTest extends TestCase {
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->authOf($this->zgwService)->method('consumers')->willReturn($this->mapper);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://example.test/applicaties');
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$this->controller = new AcController(
 			appName: 'dossiq',

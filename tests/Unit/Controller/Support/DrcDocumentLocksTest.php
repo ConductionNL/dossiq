@@ -85,7 +85,6 @@ class DrcDocumentLocksTest extends TestCase {
 
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
-		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 

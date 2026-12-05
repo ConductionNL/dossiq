@@ -85,7 +85,6 @@ final class ZtcTypeNameResolverTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'catalogi' && $resource === 'informatieobjecttypen') ? $mapping : null
 		);
-		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(LoggerInterface::class));
 		$this->partsOf($zgw)->method('replaceField')->willReturnCallback(
 			function (string $key, mixed $value): void {
 				$this->written[] = [$key, $value];

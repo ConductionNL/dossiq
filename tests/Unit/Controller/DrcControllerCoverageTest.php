@@ -302,7 +302,6 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn($scoped);
-		$zgw->method('getLogger')->willReturn($this->logger);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		if (is_callable($mapping) === true) {

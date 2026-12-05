@@ -153,7 +153,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			denied: fn (): JSONResponse => $this->denied,
-			logger: $zgw->getLogger()
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end gate()
 
@@ -170,7 +170,6 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$this->authOf($zgw)->method('authorisaties')->willReturn($autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
 		$zgw->method('getObjectService')->willReturn($this->store(row: $row));
-		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
 
 		return $zgw;
 	}//end zgw()

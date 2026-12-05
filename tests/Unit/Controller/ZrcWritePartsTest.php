@@ -32,6 +32,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The scope check the create checks and the delete route share, and the forbidden answer behind it
@@ -64,7 +65,7 @@ class ZrcWritePartsTest extends TestCase {
 				l10n: $l10n,
 				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
 				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $zgw->getLogger()
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
 			),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class)

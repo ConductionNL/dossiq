@@ -116,7 +116,6 @@ class DrcRelationSearchGoldenTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);

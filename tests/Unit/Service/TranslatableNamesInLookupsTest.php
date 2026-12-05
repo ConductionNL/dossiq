@@ -175,7 +175,7 @@ class TranslatableNamesInLookupsTest extends TestCase {
 	 */
 	public function testTheSameNameSearchUsesTheNameAsText(): void {
 		$lookup = $this->getMockBuilder(ZtcRelatedTypeLookup::class)
-			->setConstructorArgs([$this->createMock(ZgwService::class)])
+			->setConstructorArgs([$this->createMock(ZgwService::class), $this->createMock(LoggerInterface::class)])
 			->onlyMethods(['findIn'])
 			->getMock();
 		$lookup->method('findIn')->willReturn(['name' => ['nl' => 'Aanvraagformulier']]);

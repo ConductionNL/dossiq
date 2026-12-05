@@ -67,7 +67,6 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgwService->method('getObjectService')->willReturn(value: $this->store);
-		$zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => match ($resource) {
 				'gebruiksrechten' => $grMapping,

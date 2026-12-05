@@ -138,7 +138,6 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
-		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(fn (): ?array => $this->mapping);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: [], statusCode: 503));
 		$this->answersOf($zgw)->method('mappingNotFound')->willReturn(new JSONResponse(data: [], statusCode: 404));
@@ -177,7 +176,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 			);
 		}
 
-		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $zgw->getLogger());
+		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $logger);
 	}//end handler()
 
 	/**

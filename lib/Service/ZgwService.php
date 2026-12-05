@@ -263,17 +263,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getObjectService()
 
 	/**
-	 * Get the logger.
-	 *
-	 * @return LoggerInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getLogger(): LoggerInterface {
-		return $this->logger;
-	}//end getLogger()
-
-	/**
 	 * The error answers of the ZGW API (validation, unavailable store, missing mapping, store failures), built on first use.
 	 *
 	 * @return ZgwErrorAnswers
