@@ -1,5 +1,5 @@
 {
-  "_note": "search-result-declared (or-12 HANDOVER 5 Dec 2026, openregister platform-search-provider 3.1): OpenRegister's one search provider shows dossiq's records under dossiq's own identity, read from the deepLinks claims in src/manifest.json (dossiq registers no provider of its own). A schema says in x-openregister-search-result which property is a result's title, which its subline and which date orders it. The case declares its title and start date and keeps the subline its x-openregister-card summary gives (number, deadline, handler); a case type reads as its title with its identifier and version date; a decision as its title on its decision date; an organisation as its trade name with its KvK number; a person as its display name only (the citizen service number never reaches a search result). Each named property is a text or date property of its schema, which OpenRegister's schema save checks. Versions move so an existing instance re-imports the configuration.",
+  "_note": "search-result (or-12 NOTE 5 Dec 2026, openregister platform-search-provider 3.1): OpenRegister's one search provider shows dossiq's results under dossiq's own identity, read from the deep link claims in src/manifest.json (deepLinks). The two schemas a person searches for by name declare which property is the result's title, which its subline and which date orders the results (x-openregister-search-result), instead of OpenRegister guessing the first string property. A case reads as its title over its case number, newest start first; a case type as its title over its identifier, newest version first, the same title and subline dossiq's own CaseSearchProvider shows, so a case reads the same under either heading. The provider stays until OpenRegister's per-app identity is shown in Nextcloud's top bar (openregister platform-search-provider 2.1): today Nextcloud lists the one openregister_objects provider, so removing it would move cases under OpenRegister's heading. case moves to 1.83.0 and caseType to 1.69.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -11,6 +11,7 @@
         "configuration": {
           "x-openregister-search-result": {
             "titleProperty": "title",
+            "sublineProperty": "identifier",
             "orderDateProperty": "startDate"
           }
         }
@@ -22,32 +23,6 @@
             "titleProperty": "title",
             "sublineProperty": "identifier",
             "orderDateProperty": "versionDate"
-          }
-        }
-      },
-      "decision": {
-        "version": "1.3.0",
-        "configuration": {
-          "x-openregister-search-result": {
-            "titleProperty": "title",
-            "orderDateProperty": "decisionDate"
-          }
-        }
-      },
-      "kvkCompany": {
-        "version": "1.9.0",
-        "configuration": {
-          "x-openregister-search-result": {
-            "titleProperty": "tradeName",
-            "sublineProperty": "kvkNumber"
-          }
-        }
-      },
-      "brpPerson": {
-        "version": "1.9.0",
-        "configuration": {
-          "x-openregister-search-result": {
-            "titleProperty": "displayName"
           }
         }
       }

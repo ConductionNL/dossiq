@@ -1,8 +1,9 @@
 <?php
 
 /**
- * dossiq's schemas declare what their record says in the Nextcloud search bar, in the shape
- * OpenRegister's schema save accepts, and a person's citizen service number never reaches a result.
+ * The case and case type schemas declare the search result OpenRegister's one search
+ * provider draws for them, in the shape OpenRegister's schema save accepts, and both are
+ * claimed by dossiq's deep links so the results show under dossiq's own identity.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Settings
@@ -16,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/search-result-declared/spec.md#requirement-a-dossiq-record-reads-as-itself-in-the-nextcloud-search-bar-req-srd-001
+ * @spec openspec/specs/search-result/spec.md#requirement-a-case-and-a-case-type-say-how-they-read-as-a-search-result-req-dsr-001
  */
 
 declare(strict_types=1);
@@ -37,19 +38,11 @@ class SearchResultDeclarationTest extends TestCase {
 	private const ANNOTATION = 'x-openregister-search-result';
 
 	/**
-	 * The keys the annotation takes (SearchResultDeclaration::KEYS).
+	 * The schemas that declare a result, with title, subline and ordering date.
 	 */
-	private const KEYS = ['titleProperty', 'sublineProperty', 'orderDateProperty'];
-
-	/**
-	 * What each declaring schema says, and the version that makes an instance re-import it.
-	 */
-	private const EXPECTED = [
-		'brpPerson'  => ['1.9.0', ['titleProperty' => 'displayName']],
-		'case'       => ['1.83.0', ['titleProperty' => 'title', 'orderDateProperty' => 'startDate']],
-		'caseType'   => ['1.69.0', ['titleProperty' => 'title', 'sublineProperty' => 'identifier', 'orderDateProperty' => 'versionDate']],
-		'decision'   => ['1.3.0', ['titleProperty' => 'title', 'orderDateProperty' => 'decisionDate']],
-		'kvkCompany' => ['1.9.0', ['titleProperty' => 'tradeName', 'sublineProperty' => 'kvkNumber']],
+	private const DECLARED = [
+		'case'     => ['title', 'identifier', 'startDate'],
+		'caseType' => ['title', 'identifier', 'versionDate'],
 	];
 
 	/**
@@ -74,79 +67,60 @@ class SearchResultDeclarationTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Exactly the five schemas declare a result, each as expected, at or above its re-import version.
+	 * Both versions moved past the last shipped ones, so the configuration re-imports.
 	 *
 	 * @return void
 	 */
-	public function testTheDeclaringSchemasAndWhatTheySay(): void {
-		$declaring = [];
-		foreach ($this->schemas as $slug => $schema) {
-			if (array_key_exists(self::ANNOTATION, ($schema['configuration'] ?? [])) === true) {
-				$declaring[] = $slug;
-			}
-		}
-
-		sort($declaring);
-		$this->assertSame(expected: array_keys(self::EXPECTED), actual: $declaring);
-		foreach (self::EXPECTED as $slug => [$version, $declared]) {
-			$this->assertSame(expected: $declared, actual: $this->schemas[$slug]['configuration'][self::ANNOTATION], message: $slug);
-			$this->assertTrue(version_compare($this->schemas[$slug]['version'], $version, '>='), $slug . ' version');
-		}
-	}//end testTheDeclaringSchemasAndWhatTheySay()
+	public function testVersionsMovedPastTheLastShippedOnes(): void {
+		$this->assertTrue(version_compare($this->schemas['case']['version'], '1.83.0', '>='));
+		$this->assertTrue(version_compare($this->schemas['caseType']['version'], '1.69.0', '>='));
+	}//end testVersionsMovedPastTheLastShippedOnes()
 
 	/**
-	 * Every named property exists on its schema (what OpenRegister's SearchResultDeclaration::faults
-	 * checks on save) as readable text, never a uuid, and the ordering property is a date.
+	 * Each declaration names its title, subline and ordering date.
 	 *
 	 * @return void
 	 */
-	public function testEveryNamedPropertyIsReadableTextOrADate(): void {
-		foreach (array_keys(self::EXPECTED) as $slug) {
+	public function testEachSchemaDeclaresItsResult(): void {
+		foreach (self::DECLARED as $slug => [$title, $subline, $orderDate]) {
+			$block = ($this->schemas[$slug]['configuration'][self::ANNOTATION] ?? null);
+			$this->assertSame(
+				expected: ['titleProperty' => $title, 'sublineProperty' => $subline, 'orderDateProperty' => $orderDate],
+				actual: $block,
+				message: $slug
+			);
+		}
+	}//end testEachSchemaDeclaresItsResult()
+
+	/**
+	 * Every named property exists on the schema as text (OpenRegister's save check,
+	 * SearchResultDeclaration::faults), and the ordering property is a date.
+	 *
+	 * @return void
+	 */
+	public function testTheDeclarationNamesReadableProperties(): void {
+		foreach (array_keys(self::DECLARED) as $slug) {
 			$properties = $this->schemas[$slug]['properties'];
-			foreach ($this->schemas[$slug]['configuration'][self::ANNOTATION] as $key => $property) {
-				$this->assertContains(needle: $key, haystack: self::KEYS, message: $slug . '.' . $key);
-				$this->assertArrayHasKey(key: $property, array: $properties, message: $slug . '.' . $property);
+			$block      = $this->schemas[$slug]['configuration'][self::ANNOTATION];
+			foreach ($block as $key => $property) {
+				$this->assertArrayHasKey(key: $property, array: $properties, message: $slug . '.' . $key);
 				$this->assertSame(expected: 'string', actual: $properties[$property]['type'], message: $slug . '.' . $property);
-				$format = ($properties[$property]['format'] ?? null);
-				$this->assertNotSame(expected: 'uuid', actual: $format, message: $slug . '.' . $property . ' holds a uuid');
-				if ($key === 'orderDateProperty') {
-					$this->assertContains(needle: $format, haystack: ['date', 'date-time'], message: $slug . '.' . $property);
-				}
+				$this->assertNotSame(expected: 'uuid', actual: ($properties[$property]['format'] ?? null), message: $slug . '.' . $property . ' holds a uuid');
 			}
+
+			$this->assertSame(expected: 'date', actual: ($properties[$block['orderDateProperty']]['format'] ?? null), message: $slug);
 		}
-	}//end testEveryNamedPropertyIsReadableTextOrADate()
+	}//end testTheDeclarationNamesReadableProperties()
 
 	/**
-	 * A person's result shows no citizen service number: it is neither title nor subline.
+	 * Both schemas are claimed by dossiq's deep links, which is where OpenRegister reads the
+	 * identity the results show under.
 	 *
 	 * @return void
 	 */
-	public function testAPersonResultShowsNoCitizenServiceNumber(): void {
-		$declared = $this->schemas['brpPerson']['configuration'][self::ANNOTATION];
-		$this->assertArrayNotHasKey(key: 'sublineProperty', array: $declared);
-		$this->assertNotSame(expected: 'citizenServiceNumber', actual: $declared['titleProperty']);
-	}//end testAPersonResultShowsNoCitizenServiceNumber()
-
-	/**
-	 * The case keeps its card beside the search declaration: with no declared subline,
-	 * OpenRegister writes the card's summary (number, deadline, handler) under the result.
-	 *
-	 * @return void
-	 */
-	public function testTheCaseSublineStaysTheCardSummary(): void {
-		$configuration = $this->schemas['case']['configuration'];
-		$this->assertArrayNotHasKey(key: 'sublineProperty', array: $configuration[self::ANNOTATION]);
-		$this->assertSame(expected: ['identifier', 'deadline', 'assignee'], actual: $configuration['x-openregister-card']['summary']);
-	}//end testTheCaseSublineStaysTheCardSummary()
-
-	/**
-	 * Every schema search names keeps its deep link claim in the manifest, which is what makes
-	 * OpenRegister show it under dossiq's own search identity.
-	 *
-	 * @return void
-	 */
-	public function testEveryDeclaringSchemaIsClaimedByADeepLink(): void {
-		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
+	public function testDossiqClaimsBothSchemas(): void {
+		$root     = __DIR__ . '/../../..';
+		$manifest = json_decode((string)file_get_contents($root . '/src/manifest.json'), true);
 		$claimed  = [];
 		foreach (($manifest['deepLinks'] ?? []) as $link) {
 			if (($link['registerSlug'] ?? null) === 'dossiq') {
@@ -154,8 +128,19 @@ class SearchResultDeclarationTest extends TestCase {
 			}
 		}
 
-		foreach (array_keys(self::EXPECTED) as $slug) {
-			$this->assertContains(needle: $slug, haystack: $claimed, message: $slug . ' has no deep link claim');
+		foreach (array_keys(self::DECLARED) as $slug) {
+			$this->assertContains(needle: $slug, haystack: $claimed);
 		}
-	}//end testEveryDeclaringSchemaIsClaimedByADeepLink()
+	}//end testDossiqClaimsBothSchemas()
+
+	/**
+	 * Both schemas keep the configuration of the other fragments beside the declaration.
+	 *
+	 * @return void
+	 */
+	public function testSchemasKeepTheirOtherConfiguration(): void {
+		$this->assertArrayHasKey(key: 'x-openregister-card', array: $this->schemas['case']['configuration']);
+		$this->assertArrayHasKey(key: 'x-openregister-lifecycle', array: $this->schemas['case']['configuration']);
+		$this->assertArrayHasKey(key: 'x-openregister-shareable', array: $this->schemas['caseType']['configuration']);
+	}//end testSchemasKeepTheirOtherConfiguration()
 }//end class

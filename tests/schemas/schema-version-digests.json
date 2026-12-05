@@ -804,7 +804,7 @@
         "digest": "e37a0adaca52e32c69047e28defe2aeb8d55ebf266fe474288108a54ffee29cb"
     },
     "lib/Settings/dossiq_register.json::propertyDefinition": {
-        "version": "1.6.0",
+        "version": "1.6.1",
         "digest": "b4478fc7ca310f7ce4b0f0020f649f4ae8a3f9bb33b452893fcb3f0e14ee80ab"
     },
     "lib/Settings/dossiq_register.json::result": {
@@ -2179,25 +2179,25 @@
         "version": "1.4.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
-    "lib/Settings/register.d/99-search-result.json::brpPerson": {
+    "lib/Settings/register.d/99-search-result-records.json::brpPerson": {
         "version": "1.9.0",
         "digest": "48f69b3881e1f5e781e36b830420bf633a1a3358281c703bedc4660cc9099a1a"
     },
+    "lib/Settings/register.d/99-search-result-records.json::decision": {
+        "version": "1.3.0",
+        "digest": "921a958883ad9e2894534b544d33e99b4fb77a7587571073f53c05cc99f35e8d"
+    },
+    "lib/Settings/register.d/99-search-result-records.json::kvkCompany": {
+        "version": "1.9.0",
+        "digest": "862ca02c9baa5fb2c7f9922fce9877f952f3e432026d5107a975e3142c5b6092"
+    },
     "lib/Settings/register.d/99-search-result.json::case": {
         "version": "1.83.0",
-        "digest": "cdecdc64208c19ca235d0d58b51bef2d7da9b5af91f720662c00807c2f53c250"
+        "digest": "13febc163806dbbbf6633c10b80881acf4b1f831f651548d06283399e7bb2a6e"
     },
     "lib/Settings/register.d/99-search-result.json::caseType": {
         "version": "1.69.0",
         "digest": "755ad654ea865630c56b5e32d82ad0eaa41579357b5d434b779db81499bc3537"
-    },
-    "lib/Settings/register.d/99-search-result.json::decision": {
-        "version": "1.3.0",
-        "digest": "921a958883ad9e2894534b544d33e99b4fb77a7587571073f53c05cc99f35e8d"
-    },
-    "lib/Settings/register.d/99-search-result.json::kvkCompany": {
-        "version": "1.9.0",
-        "digest": "862ca02c9baa5fb2c7f9922fce9877f952f3e432026d5107a975e3142c5b6092"
     },
     "lib/Settings/register.d/99-status-stage.json::case": {
         "version": "1.68.0",
