@@ -916,8 +916,8 @@
         "digest": "06585bdb81dea76eebcbeba0b259cb5e43561c7fcab8521d3856b603cfb89708"
     },
     "lib/Settings/register.d/30-beschikking.json::beschikking": {
-        "version": "1.3.0",
-        "digest": "fa8771c111e893bdb76b68962fda21b67a87435bcc578431f3d72470341abfb6"
+        "version": "1.4.0",
+        "digest": "16aeb9f1561e0df340fea6d01825868946b70bcc32c9676832a6a68978d410e3"
     },
     "lib/Settings/register.d/30-beschikking.json::bezwaarTrigger": {
         "version": "1.0.1",

@@ -23,5 +23,6 @@
 
 ## 3. Phase 3: delete refused by state
 
-- [ ] 3.1 OpenRegister change: a lifecycle state block may refuse delete for everyone.
-- [ ] 3.2 Declare it on `signed` and later; delete `DecisionDocumentImmutabilityListener`.
+- [x] 3.1 OpenRegister change: a lifecycle state block may refuse delete for everyone (openregister#12187: `refusesDelete` + `refusesDeleteMessage`, permanent, soft and a move out of the schema, retention destruction excepted).
+- [x] 3.2 Declare it on `signed` and later; delete `DecisionDocumentImmutabilityListener` (and `StateMachineService::assertDeletable`).
+  - Live 5 Dec 2026 (NC 34 + PG 16, OpenRegister main + #12187, dossiq's guard switched off): soft and permanent DELETE of a signed beschikking 409 with the declared message; a draft deletes (204).
