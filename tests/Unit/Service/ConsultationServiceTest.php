@@ -296,6 +296,58 @@ class ConsultationServiceTest extends TestCase {
 	}//end testTheOverdueReadKeepsOnlyWhatTheReaderMayRead()
 
 	/**
+	 * An answered request with no obligation behind it settles nothing; one with an obligation meets it (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnObligationThatExistsIsSettled(): void {
+		$objectService = new class {
+			/**
+			 * The stored consultation.
+			 *
+			 * @param string                 $id      The object id.
+			 * @param ObjectFindOptions|null $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null): array {
+				return ['id' => $id, 'status' => 'legacy'];
+			}
+
+			/**
+			 * Accept a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository  = new ConsultationRepository($this->settings, $this->logger);
+		$obligations = $this->createMock(ObligationService::class);
+		$obligations->method('idForSource')->willReturnMap([['con-none', ''], ['con-held', 'obl-1']]);
+		$obligations->expects($this->once())->method('meet')->with('obl-1', $this->anything());
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $obligations,
+			),
+			dates: $this->caseDates(),
+		);
+
+		$service->updateStatus(consultationId: 'con-none', newStatus: 'closed');
+		$service->updateStatus(consultationId: 'con-held', newStatus: 'closed');
+	}//end testOnlyAnObligationThatExistsIsSettled()
+
+	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
 	 *
 	 * @return void
