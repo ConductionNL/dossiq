@@ -193,6 +193,7 @@
                 ],
                 "properties": {
                     "kvkNumber": {
+                        "x-openregister-identifier": "kvk",
                         "type": "string",
                         "pattern": "^[0-9]{8}$",
                         "title": "KvK-nummer",

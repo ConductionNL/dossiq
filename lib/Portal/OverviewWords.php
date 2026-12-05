@@ -160,43 +160,75 @@ class OverviewWords {
 	 * @return array<int|string, mixed> The collections, labels spoken.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function collectionsSpoken(array $collections): array {
 		foreach ($collections as $key => $collection) {
-			if (is_array($collection) === false) {
-				continue;
-			}
-
-			if (is_string(($collection['label'] ?? null)) === true) {
-				$collections[$key]['label'] = $this->sayWritten(written: $collection['label']);
-			}
-
-			foreach (['columns', 'fieldConfigs'] as $part) {
-				$entries = ($collection[$part] ?? []);
-				if (is_array($entries) === false) {
-					continue;
-				}
-
-				foreach ($entries as $at => $entry) {
-					if (is_array($entry) === true && is_string(($entry['label'] ?? null)) === true) {
-						$collections[$key][$part][$at]['label'] = $this->sayWritten(written: $entry['label']);
-					}
-
-					if (is_array($entry) === true && is_array(($entry['valueLabels'] ?? null)) === true) {
-						$collections[$key][$part][$at]['valueLabels'] = $this->wordsSpoken(words: $entry['valueLabels']);
-					}
-				}
-			}
-
-			foreach (($collection['valueLabels'] ?? []) as $field => $words) {
-				if (is_array($words) === true) {
-					$collections[$key]['valueLabels'][$field] = $this->wordsSpoken(words: $words);
-				}
+			if (is_array($collection) === true) {
+				$collections[$key] = $this->collectionSpoken(collection: $collection);
 			}
 		}
 
 		return $collections;
 	}//end collectionsSpoken()
+
+	/**
+	 * One collection with its own, column and detail labels spoken.
+	 *
+	 * @param array<int|string, mixed> $collection The collection.
+	 *
+	 * @return array<int|string, mixed> The collection, labels spoken.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function collectionSpoken(array $collection): array {
+		if (is_string(($collection['label'] ?? null)) === true) {
+			$collection['label'] = $this->sayWritten(written: $collection['label']);
+		}
+
+		foreach (['columns', 'fieldConfigs'] as $part) {
+			if (is_array(($collection[$part] ?? null)) === true) {
+				$collection[$part] = $this->fieldsSpoken(fields: $collection[$part]);
+			}
+		}
+
+		foreach (($collection['valueLabels'] ?? []) as $field => $words) {
+			if (is_array($words) === true) {
+				$collection['valueLabels'][$field] = $this->wordsSpoken(words: $words);
+			}
+		}
+
+		return $collection;
+	}//end collectionSpoken()
+
+	/**
+	 * Columns or detail fields with their label and value labels spoken.
+	 *
+	 * @param array<int|string, mixed> $fields The columns or fields.
+	 *
+	 * @return array<int|string, mixed> The fields, labels spoken.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function fieldsSpoken(array $fields): array {
+		foreach ($fields as $at => $field) {
+			if (is_array($field) === false) {
+				continue;
+			}
+
+			if (is_string(($field['label'] ?? null)) === true) {
+				$fields[$at]['label'] = $this->sayWritten(written: $field['label']);
+			}
+
+			if (is_array(($field['valueLabels'] ?? null)) === true) {
+				$fields[$at]['valueLabels'] = $this->wordsSpoken(words: $field['valueLabels']);
+			}
+		}
+
+		return $fields;
+	}//end fieldsSpoken()
 
 	/**
 	 * Actions with their own and their fields' labels in the language of the

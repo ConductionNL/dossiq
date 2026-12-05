@@ -302,6 +302,34 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testPartySchemasImplementRequester()
 
 	/**
+	 * The KvK number carries OpenRegister's identifier annotation, so another
+	 * app (pipelinq's agent panel) finds a dossiq company by a caller's KvK
+	 * number through OpenRegister's identifier match and opens dossiq's own page.
+	 *
+	 * The BSN does NOT, on purpose for now: it is shown only on request
+	 * (`authorization.reveal: explicit`), and OpenRegister refuses a filter on
+	 * such a property, so the match would fail on every call. Whether the match
+	 * may look a person up by BSN without a logged reveal is an open decision.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contacts-domain/specs/kcc-klantcontact-integratie/spec.md
+	 */
+	public function testTheKvkNumberIsFindableByIdentifier(): void {
+		$schemas = $this->fragment['components']['schemas'];
+
+		$this->assertSame(
+			expected: 'kvk',
+			actual: ($schemas['kvkCompany']['properties']['kvkNumber']['x-openregister-identifier'] ?? null)
+		);
+		$this->assertArrayNotHasKey(
+			key: 'x-openregister-identifier',
+			array: $schemas['brpPerson']['properties']['citizenServiceNumber'],
+			message: 'A reveal-only BSN cannot be filtered on; see the open decision before annotating it'
+		);
+	}//end testTheKvkNumberIsFindableByIdentifier()
+
+	/**
 	 * brpPerson carries the optional secrecy indication defaulting to
 	 * false, and logs every read so a BSN reveal is recorded by
 	 * OpenRegister rather than by dossiq (REQ-BRP-003).

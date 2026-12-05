@@ -1,0 +1,8 @@
+{
+  "spec_slug": "zgw-service-split-by-concern",
+  "title": "The shared ZGW service is split by concern",
+  "app": "dossiq",
+  "repo": "https://github.com/ConductionNL/dossiq",
+  "depends_on": ["method-decomposition"],
+  "issue": null
+}

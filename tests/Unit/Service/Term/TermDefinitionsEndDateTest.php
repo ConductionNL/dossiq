@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * The calendar-day count behind a term's end date.
  *
  * @covers \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  *
  * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
