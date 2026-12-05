@@ -3763,7 +3763,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `TermDefinitionReadingsTest` (3: the counting mode of every spelling, a planned definition's own mode, and
         no public static method left on `TermDefinitions` nor a `TermDefinitions::` call in `lib/`);
         `StatelessReadersTest` holds the reader to no static method.
-  - [x] 8cx Four small findings development reported without a suppression (TASK-VERIFY-006), each on code that
+  - [x] 8mf1 Four small findings development reported without a suppression (TASK-VERIFY-006), each on code that
         landed after 8cr. `SettingsService::reapplyDocumentClearances()` (MissingImport): `#[\Override]` is
         `#[Override]` with `use Override;`, the repo's form. `Transitions/CaseTypeReader::findRow()`
         (BooleanArgumentFlag, `$render`): a rendered and a stored read are two views, so the view is named
@@ -3783,6 +3783,15 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
   - [x] 8pr1 `Portal/PortalReportReveal`'s constructor loses a stale ExcessiveParameterList suppression. It takes six
         parameters; PHPMD's threshold is ten, and with the annotation removed PHPMD reports nothing for the file under
         both rulesets. No code change. `PortalReportRevealRecorderTest` 5/5 green.
+  - [x] 8pp1 `Portal/PortalPages` (1, unsuppressed: ExcessiveClassComplexity 51 against 50; it grew back past the
+        ceiling after 8ad). Looking up a declared collection or action by its id (`declares()`, `schemaOf()`) moved to
+        the new stateless reader `Portal/DeclaredRows`, bodies unchanged; the pages build it in their constructor
+        beside the collection pages and the overview words, so the constructor signature, the container and every
+        page are unchanged. phpmd: no finding on either file. Characterisation: `tests/Unit/Portal` (274, among them
+        `ResidentOverviewBlocksGoldenTest`, `PortalContributionManifestGoldenTest`, `ResidentStartPointsTest` and
+        `SharedCaseCollectionTest`), green before and unchanged after but for `@uses` lines. Own test:
+        `tests/Unit/Portal/DeclaredRowsTest` (3: the id compared as a string, the first match's schema, and no static
+        method on the reader nor a lookup left on the pages).
 
 ## Close-out (lane dossiq-1, 2026-12-05)
 
@@ -3796,4 +3805,3 @@ suppressions were put out of this change's scope at the 2026-10-10 re-rank and s
 every one still answers a real finding (the inherited-signature ones would trade the suppression for a coupling finding
 with `#[Override]`). The legacy TASK-DECOMP list above was written against the 2026-06 tree; each line now says which
 slice superseded it.
-
