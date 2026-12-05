@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
@@ -130,7 +131,8 @@ class DrcFileControllerTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class)
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
 		);
 
 		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));

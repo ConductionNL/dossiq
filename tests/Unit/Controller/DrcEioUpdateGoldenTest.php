@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
@@ -178,7 +179,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents);
+		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class));
 	}//end setUp()
 
 	/**

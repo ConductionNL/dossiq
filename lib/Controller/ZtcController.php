@@ -106,32 +106,16 @@ class ZtcController extends ZgwController {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param ZgwParentStateResolver|null $parentState Answers whether the parent zaaktype is a draft; built on first use when null.
+	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaaktype is a draft.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
-		private ?ZgwParentStateResolver $parentState=null,
+		private readonly ZgwParentStateResolver $parentState,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
-
-	/**
-	 * The resolver for the parent zaaktype's draft state, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
-	 */
-	private function parentState(): ZgwParentStateResolver {
-		$this->parentState ??= new ZgwParentStateResolver(
-			zgwMappingService: $this->zgwService->getZgwMappingService(),
-			logger: $this->zgwService->getLogger()
-		);
-
-		return $this->parentState;
-	}//end parentState()
 
 	/**
 	 * List resources of the given type.
@@ -225,7 +209,7 @@ class ZtcController extends ZgwController {
 
 		// Ztc-010: Resolve parent zaaktype draft status for sub-resource creation.
 		$body = $this->zgwService->requestParts()->body($this->request);
-		$parentCaseTypeDraft = $this->parentState()->resolveParentZaaktypeDraftFromBody(
+		$parentCaseTypeDraft = $this->parentState->resolveParentZaaktypeDraftFromBody(
 			objectService: $this->zgwService->getObjectService(),
 			resource: $resource,
 			body: $body
@@ -316,7 +300,7 @@ class ZtcController extends ZgwController {
 			);
 			$existingData = $this->objectToArray(row: $existingObj);
 
-			return $this->parentState()->resolveParentZaaktypeDraft(
+			return $this->parentState->resolveParentZaaktypeDraft(
 				objectService: $this->zgwService->getObjectService(),
 				resource: $resource,
 				existingData: $existingData
