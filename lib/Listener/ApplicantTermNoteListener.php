@@ -153,7 +153,7 @@ class ApplicantTermNoteListener implements IEventListener {
 			return null;
 		}
 
-		if (is_array($payload) === false || $this->isCaseSchema(object: $payload) === false) {
+		if ($this->isCaseSchema(object: $payload) === false) {
 			return null;
 		}
 

@@ -43,6 +43,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 class CaseTypeReader implements CaseTypeReaderInterface {
 
 	/**
+	 * A row as the request reads it: each translatable field in the request's language.
+	 */
+	private const VIEW_RENDERED = 'rendered';
+
+	/**
+	 * A row as stored: every language of a translatable field kept.
+	 */
+	private const VIEW_STORED = 'stored';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister + config.
@@ -174,7 +184,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	public function statusPublicLabels(string $statusTypeId): array {
 		// Unrendered: a rendered read resolves each translatable field to the
 		// request's language, and this needs every language the row holds.
-		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, render: false);
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, view: self::VIEW_STORED);
 		$public = $this->textsByLanguage(value: ($row['publicLabel'] ?? null));
 		if ($public !== [] || (is_string(($row['publicLabel'] ?? null)) === true && trim($row['publicLabel']) !== '')) {
 			return $public;
@@ -194,7 +204,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function statusPublicDescriptions(string $statusTypeId): array {
-		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, render: false);
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, view: self::VIEW_STORED);
 
 		return $this->textsByLanguage(value: ($row['publicDescription'] ?? null));
 	}//end statusPublicDescriptions()
@@ -264,15 +274,19 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	/**
 	 * Read one row of a configured schema by id.
 	 *
+	 * A rendered and a stored read are two views, not a flag: the view is named
+	 * (`VIEW_RENDERED`, `VIEW_STORED`).
+	 *
 	 * @param string $schemaKey The app-config key naming the schema.
-	 * @param string $id The row's UUID.
-	 * @param bool   $render False reads the row as stored, every language of a translatable field kept.
+	 * @param string $id        The row's UUID.
+	 * @param string $view      `VIEW_STORED` reads the row as stored, every language of a translatable field kept.
 	 *
 	 * @return array<string, mixed> The row, empty when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
-	private function findRow(string $schemaKey, string $id, bool $render=true): array {
+	private function findRow(string $schemaKey, string $id, string $view=self::VIEW_RENDERED): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null || $id === '') {
 			return [];
@@ -285,7 +299,9 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 		}
 
 		try {
-			return $this->toArray(value: $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema, render: $render)));
+			$options = new ObjectFindOptions(register: $register, schema: $schema, render: $view === self::VIEW_RENDERED);
+
+			return $this->toArray(value: $objectService->find($id, $options));
 		} catch (\Throwable $e) {
 			return [];
 		}

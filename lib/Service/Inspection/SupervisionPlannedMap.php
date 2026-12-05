@@ -127,6 +127,8 @@ class SupervisionPlannedMap {
 	 * @param list<array<string, mixed>> $rows The placed rows, in date order.
 	 *
 	 * @return list<list<array<string, mixed>>> The clusters, each in date order.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	private function clustersOf(array $rows): array {
 		$k = min(self::CLUSTERS, count($rows));
@@ -134,27 +136,12 @@ class SupervisionPlannedMap {
 			return [];
 		}
 
-		$centres = [[$rows[0]['lat'], $rows[0]['lng']]];
-		while (count($centres) < $k) {
-			$far  = 0;
-			$best = -1.0;
-			foreach ($rows as $index => $row) {
-				$near = min(array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres));
-				if ($near > $best) {
-					$best = $near;
-					$far  = $index;
-				}
-			}
-
-			$centres[] = [$rows[$far]['lat'], $rows[$far]['lng']];
-		}
-
+		$centres  = $this->seedCentres(rows: $rows, k: $k);
 		$assigned = [];
 		for ($round = 0; $round < 20; $round++) {
 			$next = [];
 			foreach ($rows as $index => $row) {
-				$distances      = array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres);
-				$next[$index]   = (int)array_search(min($distances), $distances, true);
+				$next[$index] = $this->nearestCentre(row: $row, centres: $centres);
 			}
 
 			if ($next === $assigned) {
@@ -162,13 +149,8 @@ class SupervisionPlannedMap {
 			}
 
 			$assigned = $next;
-			foreach (array_keys($centres) as $c) {
-				$members = array_values(array_filter($rows, static fn (array $row, int $index): bool => $assigned[$index] === $c, ARRAY_FILTER_USE_BOTH));
-				if ($members !== []) {
-					$centres[$c] = [array_sum(array_column($members, 'lat')) / count($members), array_sum(array_column($members, 'lng')) / count($members)];
-				}
-			}
-		}//end for
+			$centres  = $this->recentred(rows: $rows, assigned: $assigned, centres: $centres);
+		}
 
 		$groups = [];
 		foreach ($rows as $index => $row) {
@@ -179,6 +161,92 @@ class SupervisionPlannedMap {
 
 		return $groups;
 	}//end clustersOf()
+
+	/**
+	 * The first centres: the earliest inspection, then each time the point farthest from the seeds so far.
+	 *
+	 * @param list<array<string, mixed>> $rows The placed rows, in date order.
+	 * @param int                        $k    How many centres, at least one and at most the number of rows.
+	 *
+	 * @return list<array{0: float, 1: float}> The centres, as latitude and longitude.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function seedCentres(array $rows, int $k): array {
+		$centres = [[$rows[0]['lat'], $rows[0]['lng']]];
+		for ($seeded = 1; $seeded < $k; $seeded++) {
+			$far  = 0;
+			$best = -1.0;
+			foreach ($rows as $index => $row) {
+				$near = min($this->distancesTo(row: $row, centres: $centres));
+				if ($near > $best) {
+					$best = $near;
+					$far  = $index;
+				}
+			}
+
+			$centres[] = [$rows[$far]['lat'], $rows[$far]['lng']];
+		}
+
+		return $centres;
+	}//end seedCentres()
+
+	/**
+	 * The index of the centre nearest to a row; the first of equals.
+	 *
+	 * @param array<string, mixed>            $row     The row.
+	 * @param list<array{0: float, 1: float}> $centres The centres.
+	 *
+	 * @return int The centre's index.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function nearestCentre(array $row, array $centres): int {
+		$distances = $this->distancesTo(row: $row, centres: $centres);
+
+		return (int)array_search(min($distances), $distances, true);
+	}//end nearestCentre()
+
+	/**
+	 * The kilometres from a row to each centre, in centre order.
+	 *
+	 * @param array<string, mixed>            $row     The row.
+	 * @param list<array{0: float, 1: float}> $centres The centres.
+	 *
+	 * @return list<float> The distances.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function distancesTo(array $row, array $centres): array {
+		return array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres);
+	}//end distancesTo()
+
+	/**
+	 * Each centre moved to the mean of the rows assigned to it; a centre nobody is assigned to stays.
+	 *
+	 * @param list<array<string, mixed>>      $rows     The rows.
+	 * @param array<int, int>                 $assigned The centre index per row index.
+	 * @param list<array{0: float, 1: float}> $centres  The centres.
+	 *
+	 * @return list<array{0: float, 1: float}> The centres, moved.
+	 *
+	 * @spec openspec/changes/method-decomposition/tasks.md
+	 */
+	private function recentred(array $rows, array $assigned, array $centres): array {
+		$membersOf = [];
+		foreach ($rows as $index => $row) {
+			$membersOf[$assigned[$index]][] = $row;
+		}
+
+		foreach (array_keys($centres) as $c) {
+			$members = ($membersOf[$c] ?? []);
+			if ($members !== []) {
+				$centres[$c] = [array_sum(array_column($members, 'lat')) / count($members), array_sum(array_column($members, 'lng')) / count($members)];
+			}
+		}
+
+		return $centres;
+	}//end recentred()
 
 	/**
 	 * Number the placed inspections cluster by cluster, and describe each cluster.

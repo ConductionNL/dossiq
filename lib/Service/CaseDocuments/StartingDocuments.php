@@ -167,7 +167,7 @@ class StartingDocuments {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
 	 */
 	private function styled(array $type, string $content): string {
 		$style = ($type[StartingDocumentStyler::FIELD] ?? null);
