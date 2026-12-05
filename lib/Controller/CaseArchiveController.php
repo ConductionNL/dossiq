@@ -84,7 +84,7 @@ class CaseArchiveController extends Controller {
 	public function archive(string $caseId): JSONResponse {
 		$notify = in_array($this->request->getParam('notifyRequester', false), [true, 'true', '1', 1], true);
 
-		return $this->calls->guarded(
+		$response = $this->calls->guarded(
 			caseId: $caseId,
 			run: function () use ($caseId, $notify): array {
 				$archived = $this->calls->acts()->archive(
@@ -98,6 +98,11 @@ class CaseArchiveController extends Controller {
 				return $archived;
 			},
 		);
+		// One release with the declared action `archive` as its successor (object-actions-declared-and-run 5.3).
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.archive');
+
+		return $response;
 	}//end archive()
 
 	/**
