@@ -32,6 +32,8 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * Show, update, patch, destroy and index with a besluit in only one of the two stores.
@@ -175,7 +177,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return JSONResponse
 	 */
 	private function show(ZgwService $service, string $uuid): JSONResponse {
-		return $service->handleShow($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid);
+		return $service->resources()->show($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid);
 	}//end show()
 
 	/**
@@ -191,7 +193,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	private function update(ZgwService $service, string $uuid, array $params, bool $partial = false): JSONResponse {
 		$request = $this->request(uuid: $uuid, params: $params);
 
-		return $service->handleUpdate($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
+		return $service->resources()->update($request, 'besluiten', 'besluiten', $uuid, $partial, null, null, true);
 	}//end update()
 
 	/**
@@ -203,7 +205,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 	 * @return int The status
 	 */
 	private function destroy(ZgwService $service, string $uuid): int {
-		return $service->handleDestroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
+		return $service->resources()->destroy($this->request(uuid: $uuid), 'besluiten', 'besluiten', $uuid, null, null, true)->getStatus();
 	}//end destroy()
 
 	/**
@@ -324,7 +326,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 			}
 		);
 
-		$response = $this->service(records: $records)->handleIndex($this->request(), 'besluiten', 'besluiten');
+		$response = $this->service(records: $records)->resources()->index($this->request(), 'besluiten', 'besluiten');
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: 2, actual: $response->getData()['count']);
@@ -343,7 +345,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		$service = $this->service(records: $records);
 
 		self::assertSame(expected: 404, actual: $this->show(service: $service, uuid: self::IN_DECIDIQ)->getStatus());
-		self::assertSame(expected: 1, actual: $service->handleIndex($this->request(), 'besluiten', 'besluiten')->getData()['count']);
+		self::assertSame(expected: 1, actual: $service->resources()->index($this->request(), 'besluiten', 'besluiten')->getData()['count']);
 	}//end testWithoutDecidiqOnlyTheLocalSchemaIsRead()
 
 	/**
@@ -356,7 +358,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		$records->expects(self::never())->method('readsBeside');
 		$records->expects(self::never())->method('find');
 
-		$response = $this->service(records: $records)->handleShow($this->request(uuid: self::LOCAL), 'besluiten', 'besluitinformatieobjecten', self::LOCAL);
+		$response = $this->service(records: $records)->resources()->show($this->request(uuid: self::LOCAL), 'besluiten', 'besluitinformatieobjecten', self::LOCAL);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 	}//end testAnotherResourceReadsTheLocalSchemaAlone()
@@ -372,8 +374,8 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		$own = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$own->method('readsBeside')->willReturn(false);
 
-		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));
-		self::assertNull(actual: $this->service(records: $own)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '77']));
+		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));
+		self::assertNull(actual: $this->service(records: $own)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '77']));
 	}//end testDecidiqBesluitenAreOfferedForALocalMappingOnly()
 }//end class
 
@@ -468,20 +470,20 @@ class LocalBesluitObjects {
  */
 class BothStoresZgwService extends ZgwService {
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
+	 * The field mapping with plain entities.
 	 *
-	 * @return object The outbound mapping.
+	 * @var ZgwFieldMapping|null
 	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'out', 'mapping' => []];
-	}
+	private ?ZgwFieldMapping $plainMapping = null;
 
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
-	 *
-	 * @return object The inbound mapping.
+	 * @return ZgwFieldMapping The field mapping whose entities are plain objects.
 	 */
-	public function createInboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'in', 'mapping' => []];
+	public function fieldMapping(): ZgwFieldMapping {
+		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
+			inner: parent::fieldMapping(),
+			outbound: fn (array $mappingConfig): object => (object)['name' => 'out', 'mapping' => []],
+			inbound: fn (array $mappingConfig): object => (object)['name' => 'in', 'mapping' => []],
+		);
 	}
 }//end class

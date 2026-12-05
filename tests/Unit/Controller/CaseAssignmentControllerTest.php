@@ -206,6 +206,8 @@ class CaseAssignmentControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertTrue(condition: $response->getData()['mine']);
+		$this->assertSame(expected: 'true', actual: $response->getHeaders()['Deprecation']);
+		$this->assertSame(expected: 'x-openregister-action.claim', actual: $response->getHeaders()['X-Dossiq-Successor']);
 	}//end testClaimOnAFreeCaseRuns()
 
 	/**

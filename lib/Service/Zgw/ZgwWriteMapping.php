@@ -67,9 +67,8 @@ class ZgwWriteMapping {
 		$directFields = $enrichedBody['_directFields'] ?? [];
 		unset($enrichedBody['_directFields']);
 
-		$data = $this->zgw->applyInboundMapping(
+		$data = $this->zgw->fieldMapping()->inboundFor(
 			body: $enrichedBody,
-			mapping: $this->zgw->createInboundMapping(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 		if (empty($directFields) === false) {
@@ -119,9 +118,8 @@ class ZgwWriteMapping {
 
 		$route = $write->route;
 		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$mapped = $this->zgw->applyOutboundMapping(
+		$mapped = $this->zgw->fieldMapping()->outboundFor(
 			objectData: $objectData,
-			mapping: $this->zgw->createOutboundMapping(mappingConfig: $write->mapping),
 			mappingConfig: $write->mapping,
 			baseUrl: $baseUrl
 		);

@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\People\PersonLinkReader;
@@ -73,6 +72,18 @@ interface DossierObjectServiceStub {
 	public function searchObjects(array $query): array;
 
 	/**
+	 * Validate a sample without saving it.
+	 *
+	 * @param array      $object   The sample.
+	 * @param string|int $register Register slug.
+	 * @param string|int $schema   Schema slug.
+	 * @param string|null $id      The object the sample updates.
+	 *
+	 * @return object The verdict, carrying `errors`.
+	 */
+	public function validateObject(array $object, string|int $register, string|int $schema, ?string $id = null): object;
+
+	/**
 	 * Find one object.
 	 *
 	 * @param string $id Id.
@@ -115,7 +126,7 @@ interface DossierObjectServiceStub {
  *
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
  * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
@@ -140,13 +151,6 @@ class CaseDocumentsServiceTest extends TestCase {
 	 * @var ZgwDocumentService
 	 */
 	private ZgwDocumentService $documents;
-
-	/**
-	 * Real access guard (admin-clearance, permissive defaults).
-	 *
-	 * @var InformatieobjectAccessGuard
-	 */
-	private InformatieobjectAccessGuard $accessGuard;
 
 	/**
 	 * Service under test.
@@ -224,13 +228,11 @@ class CaseDocumentsServiceTest extends TestCase {
 				return ($map[$key] ?? $default);
 			}
 		);
-		$this->accessGuard = new InformatieobjectAccessGuard();
 		// A REAL lifecycle collaborator over the same mocked settings, so the
 		// status-transition tests below still exercise the production state
 		// machine end to end rather than a mock's canned answers.
 		$this->service = new CaseDocumentsService(
 			settingsService: $this->settings,
-			accessGuard: $this->accessGuard,
 			statusLifecycle: new InformatieobjectStatusLifecycle(
 				settingsService: $this->settings,
 				logger: $this->createMock(LoggerInterface::class),
@@ -370,8 +372,12 @@ class CaseDocumentsServiceTest extends TestCase {
 	public function testUploadRejectsLessRestrictiveClassification(): void {
 		$os = $this->createMock(DossierObjectServiceStub::class);
 		$this->settings->method('getObjectService')->willReturn($os);
-		// Type default is 'geheim'; user requests 'openbaar' (less restrictive).
+		// Type default is 'geheim'; user requests 'openbaar' (less restrictive): OpenRegister's floor refuses it.
 		$os->method('find')->willReturn(['id' => 'iot-1', 'vertrouwelijkheidaanduiding' => 'geheim']);
+		$os->method('validateObject')->willReturn(
+			(object)['errors' => [['property' => 'vertrouwelijkheidaanduiding', 'message' => 'below the floor', 'rule' => 'classification-floor']]]
+		);
+		$os->expects($this->never())->method('saveObject');
 
 		$this->expectException(\InvalidArgumentException::class);
 

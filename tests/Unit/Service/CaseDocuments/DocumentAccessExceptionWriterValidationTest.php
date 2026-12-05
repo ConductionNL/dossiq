@@ -93,7 +93,6 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $this->createMock(originalClassName: DocumentCaseIds::class),
 			cases: $this->createMock(originalClassName: CaseAccessQuestion::class),
-			groupManager: $this->groups,
 		);
 
 		return new DocumentAccessExceptionWriter(

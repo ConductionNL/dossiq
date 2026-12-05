@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates (POST), updates (PUT) or patches (PATCH) one object of a ZGW resource.
@@ -48,6 +49,7 @@ class ZgwResourceWrite {
 	 * @param ZgwWriteRules       $rules   The business rules of a write.
 	 * @param ZgwWriteMapping     $mapping The inbound mapping of an update.
 	 * @param ZgwWriteStore       $store   Stores the write and answers it.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -56,6 +58,7 @@ class ZgwResourceWrite {
 		private readonly ZgwWriteRules $rules,
 		private readonly ZgwWriteMapping $mapping,
 		private readonly ZgwWriteStore $store,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -81,7 +84,7 @@ class ZgwResourceWrite {
 
 			return $this->store->storeCreated(write: $accepted['write'], ruleResult: $accepted['ruleResult'], decidiq: $decidiq);
 		} catch (\Throwable $e) {
-			$this->zgw->getLogger()->error('ZGW create error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('ZGW create error: ' . $e->getMessage(), ['exception' => $e]);
 			return new JSONResponse(data: ['detail' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
 	}//end create()
@@ -109,7 +112,7 @@ class ZgwResourceWrite {
 			$data  = $this->mapping->updatedData(write: $write, ruleResult: $accepted['ruleResult'] + ['patch' => $flags->isPatch()]);
 			return $this->store->storeUpdated(write: $write, data: $data, records: $records());
 		} catch (\Throwable $e) {
-			$this->zgw->getLogger()->error(
+			$this->logger->error(
 				'ZGW update error (' . $draft->route->objectLabel() . '): ' . $e->getMessage(),
 				['exception' => $e, 'trace' => $e->getTraceAsString()]
 			);

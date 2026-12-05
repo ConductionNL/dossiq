@@ -238,8 +238,6 @@ use OCA\Dossiq\Kernel\Contracts\DoorverbindingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DsoDeadlineActsInterface;
-use OCA\Dossiq\Kernel\Contracts\DsoDeadlineTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\DuplicatePolicyInterface;
@@ -448,6 +446,7 @@ use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
 use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermExpiryActsInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\TermsEndingFirstInterface;
 use OCA\Dossiq\Kernel\Contracts\TermStatusClockInterface;
@@ -557,8 +556,6 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
-use OCA\Dossiq\Service\Dso\DsoDeadlineActs;
-use OCA\Dossiq\Service\Dso\DsoDeadlineTimer;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\Email\BounceAction;
@@ -762,6 +759,7 @@ use OCA\Dossiq\Service\Tenant\OnboardingStepGuide;
 use OCA\Dossiq\Service\Term\ApplicantTermNote;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
 use OCA\Dossiq\Service\Term\FirstResponseOutcome;
+use OCA\Dossiq\Service\Term\RemedyExpiryActs;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\Term\TermStatusClock;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
@@ -1077,8 +1075,6 @@ final class ContractBindings {
 		DossierUploadHandlerInterface::class => DossierUploadHandler::class,
 		DossierZipExporterInterface::class => DossierZipExporter::class,
 		DsoCaseServiceInterface::class => DsoCaseService::class,
-		DsoDeadlineActsInterface::class => DsoDeadlineActs::class,
-		DsoDeadlineTimerInterface::class => DsoDeadlineTimer::class,
 		DsoDoorsturenNotifierInterface::class => DsoDoorsturenNotifier::class,
 		DsoObjectRepositoryInterface::class => DsoObjectRepository::class,
 		DuplicatePolicyInterface::class => DuplicatePolicy::class,
@@ -1284,6 +1280,7 @@ final class ContractBindings {
 		TenantServiceInterface::class => TenantService::class,
 		TermEndRollInterface::class => TermEndRoll::class,
 		TermResolutionInterface::class => TermResolution::class,
+		TermExpiryActsInterface::class => RemedyExpiryActs::class,
 		TermStatusClockInterface::class => TermStatusClock::class,
 		TermToolsInterface::class => TermTools::class,
 		TermNotificationServiceInterface::class => TermNotificationService::class,

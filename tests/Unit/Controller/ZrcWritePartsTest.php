@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseParts;
 use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -30,6 +31,8 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The scope check the create checks and the delete route share, and the forbidden answer behind it
@@ -39,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  */
 class ZrcWritePartsTest extends TestCase {
 
+	use StubsZgwServiceParts;
+
 	/**
 	 * A consumer holding the ZRC scope passes; one without it gets the 403 permission_denied answer.
 	 *
@@ -47,7 +52,7 @@ class ZrcWritePartsTest extends TestCase {
 	public function testAMissingScopeIsAnsweredForbidden(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->expects($this->exactly(count: 2))->method('consumerHasScope')
+		$this->authOf($zgw)->expects($this->exactly(count: 2))->method('hasScope')
 			->with($request, 'zrc', 'zaken.verwijderen')
 			->willReturnOnConsecutiveCalls(true, false);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
@@ -58,7 +63,9 @@ class ZrcWritePartsTest extends TestCase {
 				zgwService: $zgw,
 				request: $request,
 				l10n: $l10n,
-				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class)
+				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
 			),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class)

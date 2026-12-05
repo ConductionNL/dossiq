@@ -121,6 +121,27 @@ class ZuiddrechtCollegeBesluitPathTest extends TestCase {
 	}//end testTheWalkGoesThroughTheParaafAndTheCollege()
 
 	/**
+	 * The next actor hears about the case in the bell: the managers when it is offered, the college when it is on the agenda.
+	 *
+	 * @return void
+	 */
+	public function testTheNextActorIsNotified(): void {
+		$walk = [];
+		foreach (self::transitions() as $transition) {
+			$walk[$transition['fromStatus'].'>'.$transition['toStatus']] = $transition;
+		}
+
+		$offer = $walk[self::VOORSTEL.'>'.self::PARAFERING]['automaticActions'];
+		$this->assertSame(expected: 'notify', actual: $offer[0]['type']);
+		$this->assertSame(expected: 'leidinggevenden', actual: $offer[0]['userId']);
+		$this->assertStringContainsString(needle: '{{ title }}', haystack: $offer[0]['message']);
+
+		$agenda = $walk[self::PARAFERING.'>'.self::VERGADERING]['automaticActions'];
+		$this->assertSame(expected: 'notify', actual: $agenda[0]['type']);
+		$this->assertSame(expected: 'zuiddrecht-college', actual: $agenda[0]['userId']);
+	}//end testTheNextActorIsNotified()
+
+	/**
 	 * The set loader would fill a double-brace placeholder in the change; the object-write ones are escaped.
 	 *
 	 * @return void

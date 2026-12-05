@@ -26,10 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Holds the Documenten API's act helpers, all sharing one MappedObjectCalls.
@@ -90,33 +93,68 @@ final class DrcDocumentActs {
 	/**
 	 * Constructor: builds every helper over one MappedObjectCalls.
 	 *
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param IRequest            $request    The incoming request.
-	 * @param IL10N               $l10n       The localization service.
+	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
+	 * @param IRequest                    $request    The incoming request.
+	 * @param IL10N                       $l10n       The localization service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
+	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface             $logger     Where a failure is written.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function __construct(ZgwServiceInterface $zgwService, IRequest $request, IL10N $l10n) {
+	public function __construct(
+		ZgwServiceInterface $zgwService,
+		IRequest $request,
+		IL10N $l10n,
+		ZgwDocumentServiceInterface $documents,
+		ZgwMappingServiceInterface $mappings,
+		LoggerInterface $logger,
+	) {
 		$objects              = new MappedObjectCalls();
-		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $objects);
-		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
-		$this->update         = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
-		$this->chunkedUpload  = new DrcChunkedUpload(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
+		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $objects, logger: $logger);
+		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects, logger: $logger);
+		$this->update         = new DrcDocumentUpdate(
+			zgwService: $zgwService,
+			documents: $documents,
+			request: $request,
+			l10n: $l10n,
+			objects: $objects,
+			logger: $logger
+		);
+		$this->chunkedUpload  = new DrcChunkedUpload(
+			zgwService: $zgwService,
+			documents: $documents,
+			request: $request,
+			l10n: $l10n,
+			objects: $objects,
+			logger: $logger
+		);
 		$this->create         = new DrcDocumentCreate(
 			zgwService: $zgwService,
+			documents: $documents,
 			request: $request,
 			objects: $objects,
-			chunkedUpload: $this->chunkedUpload
+			chunkedUpload: $this->chunkedUpload,
+			logger: $logger
 		);
 		$this->removal        = new DrcDocumentRemoval(
 			zgwService: $zgwService,
+			documents: $documents,
 			request: $request,
 			referenceRules: $this->referenceRules,
-			objects: $objects
+			objects: $objects,
+			logger: $logger
 		);
-		$this->download       = new DrcDocumentDownload(zgwService: $zgwService, l10n: $l10n, objects: $objects);
+		$this->download       = new DrcDocumentDownload(
+			zgwService: $zgwService,
+			documents: $documents,
+			l10n: $l10n,
+			objects: $objects,
+			mappings: $mappings,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**

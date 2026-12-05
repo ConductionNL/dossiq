@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -36,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Receives a document's content in parts and lists the parts it waits for.
@@ -71,17 +73,21 @@ final class DrcChunkedUpload {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param IRequest            $request    The incoming request: its sequence number and its base URL.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -268,7 +274,7 @@ final class DrcChunkedUpload {
 	 */
 	private function storeChunkAndCount(string $uuid, int $sequenceNumber, string $content, int $totalParts): array {
 		// Store the chunk.
-		$docService = $this->zgwService->getDocumentService();
+		$docService = $this->documents;
 		$chunkSize = $docService->storeChunk(
 			uuid: $uuid,
 			sequenceNumber: $sequenceNumber,
@@ -321,7 +327,7 @@ final class DrcChunkedUpload {
 	private function mergeUploadedChunks(array $objectData, string $uuid, int $totalParts, array $mappingConfig): int {
 		$fileName = $this->documentFileName(objectData: $objectData);
 
-		$mergedSize = $this->zgwService->getDocumentService()->mergeChunks(
+		$mergedSize = $this->documents->mergeChunks(
 			uuid: $uuid,
 			fileName: $fileName,
 			totalParts: $totalParts

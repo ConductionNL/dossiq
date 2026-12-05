@@ -35,6 +35,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reads and maps the besluiten of one zaak.
@@ -57,10 +58,12 @@ class ZrcCaseDecisions {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the besluit URL.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -78,7 +81,7 @@ class ZrcCaseDecisions {
 	 */
 	public function decisionsOfCase(string $zaakUuid): JSONResponse {
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
@@ -119,7 +122,7 @@ class ZrcCaseDecisions {
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
 		$local = fn (array $params): array => $this->localDecisionRows(params: $params, mappingConfig: $mappingConfig);
-		$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+		$records = $this->zgwService->resources()->decidiqBesluiten(mappingConfig: $mappingConfig);
 		if ($records === null) {
 			return ($local(['case' => $zaakUuid])['results'] ?? []);
 		}

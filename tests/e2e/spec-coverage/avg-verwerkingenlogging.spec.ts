@@ -100,7 +100,7 @@ let caseUuid: string
 let roleUuid: string
 
 test.describe('AVG verwerkingenlogging spec coverage', () => {
-	// @e2e openspec/changes/page-topology-cleanup/specs/avg-processing-surface/spec.md#scenario-procest-hosts-no-processing-activities-page
+	// @e2e openspec/specs/avg-processing-surface/spec.md#scenario-procest-hosts-no-processing-activities-page
 	//
 	// 🔴 THIS TEST REGRESSED AND WAS REPAIRED. It drove the retired route and
 	// asserted one English heading was absent, and nothing else. The scenario
@@ -296,7 +296,7 @@ test.describe('AVG verwerkingenlogging spec coverage', () => {
 			await api.dispose()
 		})
 
-		// @e2e openspec/changes/page-topology-cleanup/specs/avg-processing-surface/spec.md#scenario-the-capability-is-reachable-in-openregister
+		// @e2e openspec/specs/avg-processing-surface/spec.md#scenario-the-capability-is-reachable-in-openregister
 		test('a case read is logged against a catalogued activity that carries a review status', async () => {
 			// The catalogue is only worth reviewing if the processing it describes is
 			// actually recorded against it. So this starts from a real read of a real
@@ -363,7 +363,7 @@ test.describe('AVG verwerkingenlogging spec coverage', () => {
 			).toBe(true)
 		})
 
-		// @e2e openspec/changes/page-topology-cleanup/specs/avg-processing-surface/spec.md#scenario-the-capability-is-reachable-in-openregister
+		// @e2e openspec/specs/avg-processing-surface/spec.md#scenario-the-capability-is-reachable-in-openregister
 		test('the inzageverzoek export returns the logged read of that data subject', async () => {
 			// OR-PA-7. The role schema declares `subjectIdFields: {contact:
 			// participant}`, so reading a role records WHOSE data was read. The

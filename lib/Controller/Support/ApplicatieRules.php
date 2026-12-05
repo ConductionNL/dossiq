@@ -172,7 +172,7 @@ final class ApplicatieRules {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function firstTakenClientId(array $clientIds, ?string $excludeUuid): mixed {
-		$allConsumers = $this->zgwService->getConsumerMapper()->findAll();
+		$allConsumers = $this->zgwService->callerAuth()->consumers()->findAll();
 
 		foreach ($allConsumers as $consumer) {
 			$data = $consumer->jsonSerialize();

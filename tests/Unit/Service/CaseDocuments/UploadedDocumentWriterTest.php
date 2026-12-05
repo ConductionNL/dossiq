@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
@@ -86,10 +85,7 @@ class UploadedDocumentWriterTest extends TestCase {
 			normaliser: new InformatieobjectMetadataNormaliser(),
 			correspondents: $correspondents,
 			recordStore: $files,
-			records: new DossierRecords(
-				settingsService: $settings,
-				accessGuard: $this->createMock(originalClassName: InformatieobjectAccessGuard::class)
-			)
+			records: new DossierRecords(settingsService: $settings)
 		);
 	}//end writer()
 

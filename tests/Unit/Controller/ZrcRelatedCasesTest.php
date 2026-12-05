@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
@@ -29,7 +30,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
@@ -37,7 +39,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class ZrcRelatedCasesTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID_A = 'aaaaaaaa-1111-2222-3333-444444444444';
 	private const UUID_B = 'bbbbbbbb-1111-2222-3333-444444444444';
@@ -113,6 +115,8 @@ class ZrcRelatedCasesTest extends TestCase {
 			caseRelationService: $service,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controller()
 

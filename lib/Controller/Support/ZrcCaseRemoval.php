@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses, runs and announces the delete of one zaak.
@@ -70,12 +71,14 @@ class ZrcCaseRemoval {
 	 * @param IRequest                     $request             The request, for the consumer's scopes and the zaak URL.
 	 * @param IL10N                        $l10n                The localization service.
 	 * @param CaseRelationServiceInterface $caseRelationService The guarded case relation service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly CaseRelationServiceInterface $caseRelationService,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->objects = new MappedObjectCalls();
 	}//end __construct()
@@ -134,7 +137,7 @@ class ZrcCaseRemoval {
 	private function archivedCaseDeleteRefusal(mixed $caseObj): ?JSONResponse {
 		$archiefstatus = ($this->objectToArray(row: $caseObj)['archiefstatus'] ?? '');
 		if ($archiefstatus !== '' && $archiefstatus !== 'nog_te_archiveren'
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
+			&& $this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
 		) {
 			return new JSONResponse(
 				data: [
@@ -166,7 +169,7 @@ class ZrcCaseRemoval {
 		try {
 			$this->caseRelationService->cleanupForDeletedCase(caseId: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'related-case-linking: relation cleanup failed for deleted zaak ' . $uuid . ': ' . $e->getMessage()
 			);
 		}
@@ -222,14 +225,14 @@ class ZrcCaseRemoval {
 	 */
 	public function caseDestroyed(string $uuid): JSONResponse {
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, 'zaken');
-		$this->zgwService->publishNotification(
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			'zaken',
 			$baseUrl . '/' . $uuid,
 			'destroy'
 		);
 
-		$this->zgwService->getLogger()->info(
+		$this->logger->info(
 			'zrc-023: Cascade deleted zaak ' . $uuid . ' with all sub-resources'
 		);
 

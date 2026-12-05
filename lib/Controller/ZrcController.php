@@ -38,6 +38,7 @@ use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
@@ -46,6 +47,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * ZRC (Zaken Register) Controller
@@ -91,6 +93,8 @@ class ZrcController extends ZgwController {
 	 * @param CaseRelationServiceInterface $caseRelationService Typed peer-relation service
 	 * @param ZrcStatusEffectsInterface $statusEffects What a new status or resultaat does to its zaak
 	 * @param DocumentJoinHomingInterface $joinHoming Refuses a join to a case without a folder, and moves the file into it
+	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure of a zaak part is written.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -99,6 +103,8 @@ class ZrcController extends ZgwController {
 		private readonly CaseRelationServiceInterface $caseRelationService,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
+		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -133,7 +139,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function listOf(string $resource): JSONResponse {
-		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		$response = $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 
 		// Zrc-006a: Filter zaken results based on consumer's vertrouwelijkheidaanduiding.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
@@ -171,7 +177,7 @@ class ZrcController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -213,12 +219,12 @@ class ZrcController extends ZgwController {
 			$requiredScope = 'zaken.aanmaken';
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $requiredScope) === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', $requiredScope) === false) {
 			return $this->permissionDeniedResponse();
 		}
 
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return null;
@@ -249,7 +255,7 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		$response = $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		$response = $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 
 		// Related-case-linking: populate relevanteAndereZaken from relatedCases.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
@@ -328,7 +334,7 @@ class ZrcController extends ZgwController {
 		}
 
 		// C3: Gate updates and patches on zrc.bijwerken scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
 			return $this->permissionDeniedResponse();
 		}
 
@@ -495,7 +501,9 @@ class ZrcController extends ZgwController {
 			zgwService: $this->zgwService,
 			request: $this->request,
 			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService
+			caseRelationService: $this->caseRelationService,
+			mappings: $this->mappings,
+			logger: $this->logger
 		);
 	}//end caseParts()
 

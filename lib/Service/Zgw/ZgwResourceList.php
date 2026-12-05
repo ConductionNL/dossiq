@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Lists one page of a ZGW resource over OpenRegister's object store.
@@ -51,6 +52,7 @@ class ZgwResourceList {
 	 * @param ZgwService          $zgw           The ZGW service: query translation, base URL and outbound mapping.
 	 * @param ZgwPaginationHelper $pagination    Wraps a page in the ZGW envelope.
 	 * @param object              $objectService OpenRegister's ObjectService.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -58,6 +60,7 @@ class ZgwResourceList {
 		private readonly ZgwService $zgw,
 		private readonly ZgwPaginationHelper $pagination,
 		private readonly object $objectService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -84,7 +87,7 @@ class ZgwResourceList {
 		try {
 			return $this->page(route: $route, mappingConfig: $mappingConfig, records: $records());
 		} catch (\Throwable $e) {
-			$this->zgw->getLogger()->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
 
 			return new JSONResponse(
 				data: ['detail' => 'Internal server error'],
@@ -107,7 +110,7 @@ class ZgwResourceList {
 	 */
 	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
 		$params  = $route->request->getParams();
-		$filters = $this->zgw->translateQueryParams(params: $params, mappingConfig: $mappingConfig);
+		$filters = $this->zgw->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 
 		[$page, $pageSize] = $this->pageWindow(params: $params);
 
@@ -225,7 +228,8 @@ class ZgwResourceList {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgw->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
+		$outbound = new ZgwOutboundMapping(mapping: $outboundMapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 		$mapped = [];
 		foreach ($objects as $object) {
 			$objectData = $object;
@@ -233,11 +237,9 @@ class ZgwResourceList {
 				$objectData = $object->jsonSerialize();
 			}
 
-			$mapped[] = $this->zgw->applyOutboundMapping(
+			$mapped[] = $this->zgw->fieldMapping()->outbound(
 				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
+				outbound: $outbound
 			);
 		}
 

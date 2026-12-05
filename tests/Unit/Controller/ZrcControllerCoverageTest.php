@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -45,7 +46,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An object store fake that records what the controller asks of it.
@@ -180,7 +181,7 @@ class ZrcCoverageStore {
  */
 class ZrcControllerCoverageTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * A zaaktype uuid.
@@ -236,8 +237,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 	}//end setUp()
 
@@ -259,6 +258,8 @@ class ZrcControllerCoverageTest extends TestCase {
 			caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
+			mappings: $this->mappings,
+			logger: $this->logger,
 		);
 	}//end controller()
 
@@ -275,7 +276,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
 
-		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n))->preValidateProductenOfDiensten(...$args);
+		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n, mappings: $this->mappings, logger: $this->logger))->preValidateProductenOfDiensten(...$args);
 	}//end productsRefusalOf()
 
 	/**
@@ -322,8 +323,8 @@ class ZrcControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function allowCreate(): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->method('hasScope')->willReturn(true);
 	}//end allowCreate()
 
 	/**
@@ -335,7 +336,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->allowCreate();
 		$notFound = new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND);
 		$this->zgw->expects($this->once())->method('loadMappingConfig')->with('zaken', 'rollen')->willReturn(null);
-		$this->zgw->expects($this->once())->method('mappingNotFoundResponse')->with('zaken', 'rollen')->willReturn($notFound);
+		$this->answersOf($this->zgw)->expects($this->once())->method('mappingNotFound')->with('zaken', 'rollen')->willReturn($notFound);
 		$this->partsOf($this->zgw)->expects($this->never())->method('body');
 
 		$this->assertSame(expected: $notFound, actual: $this->controller()->create('rollen'));
@@ -369,16 +370,18 @@ class ZrcControllerCoverageTest extends TestCase {
 		$mapping = ['sourceRegister' => '1', 'sourceSchema' => '2'];
 		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 		$parentState->expects($this->once())->method('resolveZaakClosedFromBody')->with($this->store, 'statussen', $body)->willReturn(true);
-		$this->zgw->expects($this->once())->method('consumerHasScope')
+		$this->authOf($this->zgw)->expects($this->once())->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
 		$rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false))
 			->willReturn(['valid' => false, 'status' => 400]);
-		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
 
-		$checks = $this->call(method: 'writeParts', args: [])->createChecks();
-		(new \ReflectionProperty($checks, 'parentState'))->setValue($checks, $parentState);
+		$controller = $this->controller();
+		$caseParts  = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller);
+		(new \ReflectionProperty($caseParts, 'parentState'))->setValue($caseParts, $parentState);
+		$checks = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller)->createChecks();
 		$result = $checks->rulesResult(resource: 'statussen', body: $body, mappingConfig: $mapping);
 
 		$this->assertSame(expected: ['valid' => false, 'status' => 400], actual: $result);
@@ -411,11 +414,11 @@ class ZrcControllerCoverageTest extends TestCase {
 		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 		$parentState->expects($this->once())->method('resolveZaakClosed')
 			->with($this->store, 'statussen', ['id' => 'u-1', 'status' => 'closed'])->willReturn(true);
-		$this->zgw->expects($this->once())->method('consumerHasScope')
+		$this->authOf($this->zgw)->expects($this->once())->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(true);
 
 		// The closed state moved to ZrcClosedCaseState (method-decomposition 8gm); the same call on the helper.
-		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request, parentState: $parentState);
+		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request, parentState: $parentState, logger: $this->logger);
 		$result = (new \ReflectionMethod($closedState, 'closedStateOf'))->invokeArgs(
 			$closedState,
 			['resource' => 'statussen', 'uuid' => 'u-1', 'mappingConfig' => ['sourceRegister' => '7', 'sourceSchema' => '8']]
@@ -561,9 +564,12 @@ class ZrcControllerCoverageTest extends TestCase {
 		$config = ['sourceRegister' => '21', 'sourceSchema' => '22'];
 		$this->oioMapping(oioMapping: $config);
 		$mapping = new \stdClass();
-		$this->zgw->expects($this->once())->method('createInboundMapping')->with($config)->willReturn($mapping);
-		$this->zgw->expects($this->once())->method('applyInboundMapping')
-			->with(['object' => 'https://z/1', 'objectType' => 'case', 'informatieobject' => 'https://io/1'], $mapping, $config)
+		$this->mappingOf($this->zgw)->expects($this->once())->method('inboundEntity')->with($config)->willReturn($mapping);
+		$this->mappingOf($this->zgw)->expects($this->once())->method('inbound')
+			->with(
+				['object' => 'https://z/1', 'objectType' => 'case', 'informatieobject' => 'https://io/1'],
+				$this->callback(callback: static fn (ZgwInboundMapping $run): bool => $run->mapping === $mapping && $run->mappingConfig === $config)
+			)
 			->willReturn(['object' => 'https://z/1', 'document' => 'https://io/1']);
 		$this->logger->expects($this->once())->method('info')->with('zrc-005a: Created ObjectInformatieObject for zaak/io sync');
 
@@ -595,7 +601,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testSyncCreateFailureIsLogged(): void {
 		$this->oioMapping(oioMapping: ['sourceRegister' => '21', 'sourceSchema' => '22']);
-		$this->zgw->method('createInboundMapping')->willThrowException(new \RuntimeException('mapping broke'));
+		$this->mappingOf($this->zgw)->method('inboundEntity')->willThrowException(new \RuntimeException('mapping broke'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('zrc-005a: Failed to create ObjectInformatieObject: mapping broke');
 
@@ -660,8 +666,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(null);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
 		$this->assertSame(expected: [], actual: $this->store->queries);
@@ -669,8 +673,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->store->pages = [['results' => []]];
 		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
@@ -745,7 +747,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(null);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 		$this->assertSame(expected: [], actual: $this->store->queries);

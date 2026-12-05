@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * ZTC (Catalogi) API Controller
@@ -106,32 +107,18 @@ class ZtcController extends ZgwController {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param ZgwParentStateResolver|null $parentState Answers whether the parent zaaktype is a draft; built on first use when null.
+	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaaktype is a draft.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
-		private ?ZgwParentStateResolver $parentState=null,
+		private readonly ZgwParentStateResolver $parentState,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
-
-	/**
-	 * The resolver for the parent zaaktype's draft state, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
-	 */
-	private function parentState(): ZgwParentStateResolver {
-		$this->parentState ??= new ZgwParentStateResolver(
-			zgwMappingService: $this->zgwService->getZgwMappingService(),
-			logger: $this->zgwService->getLogger()
-		);
-
-		return $this->parentState;
-	}//end parentState()
 
 	/**
 	 * List resources of the given type.
@@ -159,7 +146,7 @@ class ZtcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function listOf(string $resource): JSONResponse {
-		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		$response = $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 
 		if ($response->getStatus() !== Http::STATUS_OK) {
 			return $response;
@@ -225,7 +212,7 @@ class ZtcController extends ZgwController {
 
 		// Ztc-010: Resolve parent zaaktype draft status for sub-resource creation.
 		$body = $this->zgwService->requestParts()->body($this->request);
-		$parentCaseTypeDraft = $this->parentState()->resolveParentZaaktypeDraftFromBody(
+		$parentCaseTypeDraft = $this->parentState->resolveParentZaaktypeDraftFromBody(
 			objectService: $this->zgwService->getObjectService(),
 			resource: $resource,
 			body: $body
@@ -233,10 +220,10 @@ class ZtcController extends ZgwController {
 
 		// Ztc-010m: For ZIOT, resolve informatieobjecttype by omschrijving if not a UUID/URL.
 		if ($resource === 'zaaktype-informatieobjecttypen') {
-			(new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $this->zgwService)->resolveInformatieobjecttype(body: $body);
+			(new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $this->zgwService, logger: $this->logger)->resolveInformatieobjecttype(body: $body);
 		}
 
-		$response = $this->zgwService->handleCreate(
+		$response = $this->zgwService->resources()->create(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -287,7 +274,7 @@ class ZtcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function shownResource(string $resource, string $uuid): JSONResponse {
-		$response = $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		$response = $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 
 		return $this->presented(resource: $resource, response: $response);
 	}//end shownResource()
@@ -316,7 +303,7 @@ class ZtcController extends ZgwController {
 			);
 			$existingData = $this->objectToArray(row: $existingObj);
 
-			return $this->parentState()->resolveParentZaaktypeDraft(
+			return $this->parentState->resolveParentZaaktypeDraft(
 				objectService: $this->zgwService->getObjectService(),
 				resource: $resource,
 				existingData: $existingData
@@ -381,7 +368,7 @@ class ZtcController extends ZgwController {
 	private function updated(string $resource, string $uuid, bool $isPatch): JSONResponse {
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleUpdate(
+		$response = $this->zgwService->resources()->update(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -420,7 +407,7 @@ class ZtcController extends ZgwController {
 
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
-		return $this->zgwService->handleDestroy(
+		return $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -449,7 +436,7 @@ class ZtcController extends ZgwController {
 	private function enrichCrossReferences(string $resource, array $data): array {
 		$baseUrl = $this->request->getServerProtocol() . '://' . $this->request->getServerHost() . '/index.php/apps/dossiq/api/zgw/catalogi/v1';
 
-		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwService);
+		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwService, logger: $this->logger);
 
 		return $enricher->enrich(resource: $resource, data: $data, baseUrl: $baseUrl);
 	}//end enrichCrossReferences()

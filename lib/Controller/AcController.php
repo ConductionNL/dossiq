@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * AC (Autorisaties) API Controller
@@ -71,12 +72,14 @@ class AcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IL10N $l10n The localization service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IL10N $l10n,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -112,7 +115,7 @@ class AcController extends ZgwController {
 
 			return $this->applicatieList(consumers: $consumers);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error('AC list error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('AC list error: ' . $e->getMessage(), ['exception' => $e]);
 
 			return new JSONResponse(
 				data: ['detail' => 'Internal server error'],
@@ -233,7 +236,7 @@ class AcController extends ZgwController {
 
 			return $this->applicatieResponse(consumer: $consumer, statusCode: Http::STATUS_OK);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error('AC show error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('AC show error: ' . $e->getMessage(), ['exception' => $e]);
 
 			return $this->notFound();
 		}//end try
@@ -285,7 +288,7 @@ class AcController extends ZgwController {
 			$consumerData = $this->representation()->toConsumer(body: $body);
 			$this->applyConsumerFields(consumer: $consumer, consumerData: $consumerData);
 
-			$updated = $this->zgwService->getConsumerMapper()->update(entity: $consumer);
+			$updated = $this->zgwService->callerAuth()->consumers()->update(entity: $consumer);
 
 			return $this->applicatieResponse(consumer: $updated, statusCode: Http::STATUS_OK);
 		} catch (\Throwable $e) {
@@ -370,7 +373,7 @@ class AcController extends ZgwController {
 				return $this->notFound();
 			}
 
-			$this->zgwService->getConsumerMapper()->delete(entity: $consumer);
+			$this->zgwService->callerAuth()->consumers()->delete(entity: $consumer);
 
 			return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 		} catch (\Throwable $e) {
@@ -403,7 +406,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function consumerServiceUnavailable(): ?JSONResponse {
-		if ($this->zgwService->getConsumerMapper() !== null) {
+		if ($this->zgwService->callerAuth()->consumers() !== null) {
 			return null;
 		}
 
@@ -438,7 +441,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function failedWrite(string $context, \Throwable $exception): JSONResponse {
-		$this->zgwService->getLogger()->error($context . $exception->getMessage(), ['exception' => $exception]);
+		$this->logger->error($context . $exception->getMessage(), ['exception' => $exception]);
 
 		return new JSONResponse(
 			data: ['detail' => $exception->getMessage()],
@@ -492,7 +495,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function directory(): ApplicatieDirectory {
-		return new ApplicatieDirectory(consumerMapper: $this->zgwService->getConsumerMapper());
+		return new ApplicatieDirectory(consumerMapper: $this->zgwService->callerAuth()->consumers());
 	}//end directory()
 
 	/**
@@ -516,7 +519,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function findConsumerByUuid(string $uuid): ?object {
-		$consumers = $this->zgwService->getConsumerMapper()->findAll(filters: ['uuid' => $uuid]);
+		$consumers = $this->zgwService->callerAuth()->consumers()->findAll(filters: ['uuid' => $uuid]);
 		if (count($consumers) === 0) {
 			return null;
 		}

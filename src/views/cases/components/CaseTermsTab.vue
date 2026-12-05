@@ -150,6 +150,12 @@
 								<span class="case-terms-tab__hint">{{
 									row.hint
 								}}</span>
+								<span
+									v-if="row.condition"
+									class="case-terms-tab__hint"
+									:data-testid="`case-terms-condition-${row.kind}`">
+									{{ row.condition }}
+								</span>
 							</td>
 							<td>{{ row.endDate || t('dossiq', 'Not set') }}</td>
 							<td>

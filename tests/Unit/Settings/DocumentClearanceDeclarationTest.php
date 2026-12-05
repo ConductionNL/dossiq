@@ -19,14 +19,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+ * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
-use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
+use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\TestCase;
 
@@ -81,7 +81,7 @@ class DocumentClearanceDeclarationTest extends TestCase {
 	}//end testTheVersionMovedPastTheLastShippedOne()
 
 	/**
-	 * The levels are the label property's enum, in order, and the guard's hierarchy.
+	 * The levels are the label property's enum, in order, and the scale dossiq compares on.
 	 *
 	 * @return void
 	 */
@@ -91,7 +91,7 @@ class DocumentClearanceDeclarationTest extends TestCase {
 			expected: $this->schema['properties']['vertrouwelijkheidaanduiding']['enum'],
 			actual: $this->block['levels']
 		);
-		$this->assertSame(expected: InformatieobjectAccessGuardInterface::HIERARCHY, actual: $this->block['levels']);
+		$this->assertSame(expected: (new DeclaredClassificationLevels())->ordered(), actual: $this->block['levels']);
 	}//end testTheLevelsEqualThePropertyEnum()
 
 	/**

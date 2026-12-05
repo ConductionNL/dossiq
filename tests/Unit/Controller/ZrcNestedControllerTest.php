@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
@@ -41,6 +42,8 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcNestedController
@@ -48,6 +51,8 @@ use ReflectionMethod;
  * @uses   \OCA\Dossiq\Controller\ZgwController
  */
 class ZrcNestedControllerTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The public methods a class declares itself, constructor excluded.
@@ -127,9 +132,9 @@ class ZrcNestedControllerTest extends TestCase {
 	public function testAZaakeigenschapRunsTheZakenPath(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
-		$zgw->expects($this->once())->method('handleIndex')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
+		$this->resourcesOf($zgw)->expects($this->once())->method('index')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
 
 		$nested = new ZrcNestedController(
 			request: $request,
@@ -141,7 +146,10 @@ class ZrcNestedControllerTest extends TestCase {
 				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
 				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
 				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
 			),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));

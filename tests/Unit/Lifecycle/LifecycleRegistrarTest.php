@@ -64,8 +64,8 @@ class LifecycleRegistrarTest extends TestCase {
 	public function testOnlyTheCaseActionProviderIsRegistered(): void {
 		(new LifecycleRegistrar())->register(context: $this->recordingContext());
 
-		self::assertCount(1, $this->services);
-		self::assertSame(CaseActionProvider::class, $this->services[0][0]);
+		// The term guard is not registered: OpenRegister resolves another app's guard by class name only.
+		self::assertSame([CaseActionProvider::class], array_column($this->services, 0));
 	}//end testOnlyTheCaseActionProviderIsRegistered()
 
 	public function testTheFactoryWiresEachCollaboratorIntoItsOwnSlot(): void {

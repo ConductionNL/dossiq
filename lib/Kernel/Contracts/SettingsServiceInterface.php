@@ -251,7 +251,7 @@ interface SettingsServiceInterface {
 	 *
 	 * @return bool True when the schema was rewritten; false when nothing changed or OpenRegister is absent.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function reapplyDocumentClearances(): bool;
 

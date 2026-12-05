@@ -115,6 +115,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function createConsultation(array $data): array {
 		$data = array_diff_key($data, CallerIdentity::KEYS);
@@ -165,6 +166,9 @@ class ConsultationService implements ConsultationServiceInterface {
 		// blocked.
 		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
 
+		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
+
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
 	}//end createConsultation()
 
@@ -197,11 +201,15 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return mixed The consultation id
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	private function idOf(mixed $consultation, array $data): mixed {
 		$consultationId = ($data['id'] ?? '');
 		if (is_object($consultation) === true) {
 			$consultationId = $consultation->getUuid();
+		} else if (is_array($consultation) === true && (string)($consultation['id'] ?? '') !== '') {
+			// A save that answers the stored array carries the id it was stored under.
+			$consultationId = $consultation['id'];
 		}
 
 		return $consultationId;

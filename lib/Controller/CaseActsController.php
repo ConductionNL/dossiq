@@ -233,14 +233,14 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function hold(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'hold', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->hold(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 				until: (string)$this->request->getParam('until', ''),
 			),
-		);
+		));
 	}//end hold()
 
 	/**
@@ -254,13 +254,13 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function releaseHold(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'release-hold', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->releaseHold(
 				caseId: $caseId,
 				reason: (string)$this->request->getParam('reason', ''),
 			),
-		);
+		));
 	}//end releaseHold()
 
 	/**
@@ -313,9 +313,27 @@ class CaseActsController extends Controller {
 			$fields = [];
 		}
 
-		return $this->calls->guarded(
-			caseId: $caseId,
-			run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
+		return $this->deprecatedBy(
+			action: 'record-incompleteness',
+			response: $this->calls->guarded(
+				caseId: $caseId,
+				run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
+			),
 		);
 	}//end incompleteness()
+
+	/**
+	 * Marks a route's answer as deprecated in favour of the case's declared action.
+	 *
+	 * @param string       $action   The declared action that succeeds the route.
+	 * @param JSONResponse $response The route's answer.
+	 *
+	 * @return JSONResponse The same answer with Deprecation and successor headers.
+	 */
+	private function deprecatedBy(string $action, JSONResponse $response): JSONResponse {
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.'.$action);
+
+		return $response;
+	}//end deprecatedBy()
 }//end class

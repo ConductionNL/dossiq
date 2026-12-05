@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
@@ -33,6 +34,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 final class ZrcReadAccessStore {
 	/** @var mixed The find() answer, or a Throwable to throw. */
@@ -49,6 +51,8 @@ final class ZrcReadAccessStore {
 }//end class
 
 final class ZrcCaseReadAccessTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcReadAccessStore $store;
@@ -72,20 +76,19 @@ final class ZrcCaseReadAccessTest extends TestCase {
 
 	private function controller(): ZrcController {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null
 		);
-		$zgw->method('handleShow')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('show')->willReturnCallback(
 			function (): JSONResponse {
 				$this->showReached = true;
 				return new JSONResponse(['uuid' => ''], Http::STATUS_OK);
 			}
 		);
-		$zgw->method('handleIndex')->willReturnCallback(fn (): JSONResponse => new JSONResponse($this->indexData, Http::STATUS_OK));
+		$this->resourcesOf($zgw)->method('index')->willReturnCallback(fn (): JSONResponse => new JSONResponse($this->indexData, Http::STATUS_OK));
 
 		$relations = $this->createMock(CaseRelationService::class);
 		$relations->method('listRelations')->willReturn([]);
@@ -100,6 +103,8 @@ final class ZrcCaseReadAccessTest extends TestCase {
 			caseRelationService: $relations,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}
 

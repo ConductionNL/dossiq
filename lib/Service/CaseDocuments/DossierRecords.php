@@ -28,7 +28,6 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Custody\DossierRegister;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\InformatieobjectStore;
 use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\SettingsService;
@@ -48,6 +47,13 @@ final class DossierRecords {
 	use SearchesObjects;
 
 	/**
+	 * The rule name OpenRegister gives a refusal of its classification floor.
+	 *
+	 * @var string
+	 */
+	private const FLOOR_RULE = 'classification-floor';
+
+	/**
 	 * The register, read and refused the one shared way.
 	 *
 	 * @var DossierRegister
@@ -57,14 +63,12 @@ final class DossierRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService             $settingsService Settings service (config + ObjectService).
-	 * @param InformatieobjectAccessGuard $accessGuard     Whether a submitted classification may override the type default.
+	 * @param SettingsService $settingsService Settings service (config + ObjectService).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly InformatieobjectAccessGuard $accessGuard,
 	) {
 		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
 	}//end __construct()
@@ -189,7 +193,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function documentsOf(string $caseId, array $scope = []): array {
@@ -355,7 +359,7 @@ final class DossierRecords {
 		);
 
 		$level = (string)($record['vertrouwelijkheidaanduiding'] ?? '');
-		if (in_array($level, InformatieobjectAccessGuard::HIERARCHY, true) === true) {
+		if ((new DeclaredClassificationLevels())->has(level: $level) === true) {
 			return $level;
 		}
 
@@ -364,6 +368,10 @@ final class DossierRecords {
 
 	/**
 	 * The confidentiality an upload gets: the submitted one, or the type default.
+	 *
+	 * A submitted level is asked of OpenRegister's classification floor before
+	 * anything is written (the informatieobject schema reads its floor from the
+	 * document type), so a refused level leaves no file behind on the case.
 	 *
 	 * @param string $type The document type uuid.
 	 * @param array<string, mixed> $metadata The submitted metadata.
@@ -374,13 +382,15 @@ final class DossierRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 */
 	public function uploadClassification(string $type, array $metadata): string {
-		$defaultClass = $this->defaultClassification(type: $type);
 		$classification = (string)($metadata['vertrouwelijkheidaanduiding'] ?? '');
 		if ($classification === '') {
-			$classification = $defaultClass;
-		} elseif ($this->accessGuard->isClassificationAllowed($defaultClass, $classification) === false) {
+			return $this->defaultClassification(type: $type);
+		}
+
+		if ($this->belowTypeFloor(type: $type, classification: $classification) === true) {
 			// REQ-ZAK-003d: a user may only override to a MORE restrictive level.
 			throw new InvalidArgumentException(
 				'Classification may not be less restrictive than the document type default'
@@ -389,6 +399,42 @@ final class DossierRecords {
 
 		return $classification;
 	}//end uploadClassification()
+
+	/**
+	 * Whether OpenRegister's classification floor refuses a level for a document of this type.
+	 *
+	 * Only the floor's own verdict counts: the sample carries just the level and
+	 * the type, so the schema's other rules are not asked. Without a validate
+	 * call (an older OpenRegister) nothing is refused here; the save still
+	 * refuses a level below the floor.
+	 *
+	 * @param string $type           The document type uuid.
+	 * @param string $classification The submitted level.
+	 *
+	 * @return bool True when the level ranks below the type's floor.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
+	 */
+	private function belowTypeFloor(string $type, string $classification): bool {
+		$store = $this->informatieobjects();
+		if ($store->infoSchema === '' || method_exists($store->objectService, 'validateObject') === false) {
+			return false;
+		}
+
+		$verdict = $store->objectService->validateObject(
+			object: ['vertrouwelijkheidaanduiding' => $classification, 'informatieobjecttype' => $type],
+			register: $store->register,
+			schema: $store->infoSchema,
+		);
+
+		foreach ((array)($verdict->errors ?? []) as $error) {
+			if (is_array($error) === true && ($error['rule'] ?? '') === self::FLOOR_RULE) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end belowTypeFloor()
 
 	/**
 	 * Create a zaakinformatieobject join object.

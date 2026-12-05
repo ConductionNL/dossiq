@@ -45,7 +45,7 @@ interface AutomaticActionFlowMigratorInterface {
 	 *
 	 * @return array<string, mixed> The summary: total, created, updated, skipped, failed, rows.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	public function migrate(IUser $user, bool $dryRun): array;
 }//end interface

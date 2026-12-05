@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * instance full of them — a silent no-op that every green check would have
  * missed. phpstan caught it; this test is what keeps it caught.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+ * @spec openspec/specs/ai-oversight-surface/spec.md
  */
 class MigrateAiOversightToHermiqTest extends TestCase {
 
@@ -62,7 +62,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testEntriesAreReadFromTheEntriesKey(): void {
 		[$step, $output] = $this->step([['userAction' => 'accepted', 'caseId' => 'c-1']]);
@@ -79,7 +79,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testEmptyLogReportsNothingToConsider(): void {
 		[$step, $output] = $this->step([]);
@@ -96,7 +96,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testDeclinedEntriesAreCountedAsSkipped(): void {
 		[$step, $output] = $this->step(
@@ -116,7 +116,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testMalformedRowDoesNotCrashTheUpgrade(): void {
 		[$step, $output] = $this->step([['userAction' => 'accepted', 'caseId' => 'c-1']]);
@@ -131,7 +131,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testItHasAName(): void {
 		[$step] = $this->step([]);
@@ -145,7 +145,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testNonArrayRowIsSkipped(): void {
 		$audit = $this->createMock(AiAuditLog::class);
@@ -168,7 +168,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testUnreadableAuditLogWarnsAndReturns(): void {
 		$audit = $this->createMock(AiAuditLog::class);
@@ -189,7 +189,7 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testThrowingDelegationIsContained(): void {
 		$audit = $this->createMock(AiAuditLog::class);

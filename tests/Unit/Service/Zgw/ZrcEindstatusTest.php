@@ -56,9 +56,8 @@ class ZrcEindstatusTest extends TestCase {
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn($mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null);
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->method('getObjectService')->willReturn($store);
-		return new ZrcEindstatus(zgwService: $zgw);
+				$zgw->method('getObjectService')->willReturn($store);
+		return new ZrcEindstatus(zgwService: $zgw, mappings: $mappings);
 	}
 
 	private function body(string $st): array {
@@ -117,9 +116,8 @@ class ZrcEindstatusTest extends TestCase {
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->method('getObjectService')->willReturn($store);
-		$eindstatus = new ZrcEindstatus(zgwService: $zgw);
+				$zgw->method('getObjectService')->willReturn($store);
+		$eindstatus = new ZrcEindstatus(zgwService: $zgw, mappings: $mappings);
 
 		$this->assertFalse($eindstatus->finalState($this->body(self::ST1)), 'a lower volgnummer is not final');
 		$this->assertTrue($eindstatus->finalState($this->body(self::ST2)));

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
 use OCA\Dossiq\Controller\Support\DrcChunkedUpload;
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
@@ -31,10 +32,12 @@ use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
 use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
 use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Psr\Log\LoggerInterface;
 
 /**
  * The holder builds each helper once, and the helpers share what they shared in the controller.
@@ -97,7 +100,10 @@ final class DrcDocumentActsTest extends TestCase {
 		return new DrcDocumentActs(
 			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
 			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end acts()
 

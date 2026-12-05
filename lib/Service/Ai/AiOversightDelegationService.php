@@ -39,7 +39,7 @@ use Throwable;
  * a functional one, so a failure is reported to the caller and the caller keeps
  * its local copy.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+ * @spec openspec/specs/ai-oversight-surface/spec.md
  */
 class AiOversightDelegationService implements AiOversightDelegationServiceInterface {
 
@@ -88,7 +88,7 @@ class AiOversightDelegationService implements AiOversightDelegationServiceInterf
 	 *
 	 * @return boolean True when hermiq recorded it; false when hermiq is absent or refused.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function delegate(array $entry): bool {
 		$userAction = (string)($entry['userAction'] ?? '');

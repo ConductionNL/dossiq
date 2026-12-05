@@ -60,32 +60,16 @@ class ZrcCreateChecks {
 	 * @param DocumentJoinHomingInterface $joinHoming    Refuses a join to a case without a folder.
 	 * @param \Closure                    $scopeDenial   Given a ZRC scope, the controller's permission denied
 	 *                                                   response when the consumer lacks it, else null.
-	 * @param ZgwParentStateResolver|null $parentState   Answers whether the parent zaak is closed; built on first use when null.
+	 * @param ZgwParentStateResolver      $parentState   Answers whether the parent zaak is closed.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
 		private readonly \Closure $scopeDenial,
-		private ?ZgwParentStateResolver $parentState=null,
+		private readonly ZgwParentStateResolver $parentState,
 	) {
 	}//end __construct()
-
-	/**
-	 * The resolver for the parent zaak's state, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
-	 */
-	private function parentState(): ZgwParentStateResolver {
-		$this->parentState ??= new ZgwParentStateResolver(
-			zgwMappingService: $this->zgwService->getZgwMappingService(),
-			logger: $this->zgwService->getLogger()
-		);
-
-		return $this->parentState;
-	}//end parentState()
 
 	/**
 	 * Run the ZGW business rules for a create, knowing whether the zaak is closed.
@@ -100,7 +84,7 @@ class ZrcCreateChecks {
 	 */
 	public function rulesResult(string $resource, array $body, array $mappingConfig): array {
 		// ZRC-specific: resolve zaak closed from body before validation.
-		$caseClosed = $this->parentState()->resolveZaakClosedFromBody(
+		$caseClosed = $this->parentState->resolveZaakClosedFromBody(
 			objectService: $this->zgwService->getObjectService(),
 			resource: $resource,
 			body: $body
@@ -117,7 +101,7 @@ class ZrcCreateChecks {
 		$check->caseClosed    = $caseClosed;
 		$check->hasGeforceerd = $hasGeforceerd;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end rulesResult()
 
 	/**

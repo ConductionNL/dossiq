@@ -72,10 +72,10 @@ class ZgwStoredObject {
 			$existing = $records()?->find(uuid: $route->uuid);
 			$existing ??= $this->findSerialized(uuid: $route->uuid, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: $operation, object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: $operation, object: $route->objectLabel());
 		}
 
-		return $existing ?? $this->zgw->notFoundResponse();
+		return $existing ?? $this->zgw->errorAnswers()->notFound();
 	}//end read()
 
 	/**

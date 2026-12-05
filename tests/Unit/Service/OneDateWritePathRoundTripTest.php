@@ -94,7 +94,6 @@ interface RoundTripObjectStoreStub {
  * @covers \OCA\Dossiq\Service\AdviceService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
  * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
  * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
@@ -482,8 +481,6 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function woo(string $zone): DisclosureDeadlineService {
 		return new DisclosureDeadlineService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			notificationManager: $this->createMock(originalClassName: INotificationManager::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(zone: $zone),
 			definitions: $this->wooDefinitions(),

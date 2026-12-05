@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 class LifecycleRegistrar {
+
 	/**
 	 * Register the case lifecycle action provider.
 	 *
@@ -52,11 +53,11 @@ class LifecycleRegistrar {
 	 * the whole available-actions call answer 502, and a user would read that
 	 * as a case whose timeline is dead rather than as a missing binding.
 	 *
-	 * The two guards this app already hands to the same engine
-	 * ({@see \OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard} and
-	 * {@see \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard}) are named the same
-	 * way, from a transition's `requires`, and are left to autowiring. Neither
-	 * takes a constructor dependency, so there is nothing to state about them.
+	 * {@see \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard} is named the same
+	 * way, from a transition's `requires`, and is left to autowiring: it takes
+	 * no constructor dependency. So is the term guard: OpenRegister resolves a
+	 * guard of another app by its class name only, through the server
+	 * container, which autowires it here with the statutory kind.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *

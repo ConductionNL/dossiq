@@ -229,7 +229,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *
 	 * @param array<string, mixed> $payload The case payload.
 	 *
-	 * @return array<string, mixed> The organisation, service and priority.
+	 * @return array<string, mixed> The organisation, service, priority and the case's own fields.
 	 */
 	private function termContext(array $payload): array {
 		// Which term this case actually gets. One case type can carry several:
@@ -243,6 +243,8 @@ class DeadlineCaseCreatedListener implements IEventListener {
 			'service' => $this->referenced(value: ($payload['procedureType'] ?? null)),
 			'priority' => $this->referenced(value: ($payload['priority'] ?? null)),
 			'caseTypeId' => $this->referenced(value: ($payload['caseType'] ?? null)),
+			// A definition's `whenCase` reads the case's own fields.
+			'case' => $payload,
 		];
 	}//end termContext()
 

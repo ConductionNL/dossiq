@@ -29,15 +29,19 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\DrcFileController
@@ -46,6 +50,8 @@ use ReflectionMethod;
  * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
  */
 class DrcFileControllerTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The public methods a class declares itself, constructor excluded.
@@ -118,14 +124,17 @@ class DrcFileControllerTest extends TestCase {
 	public function testEveryFileRouteStopsAtTheToken(): void {
 		$refused = new JSONResponse(data: ['code' => 'not_authenticated'], statusCode: 401);
 		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('validateJwtAuth')->willReturn($refused);
+		$this->authOf($zgw)->method('refusal')->willReturn($refused);
 		$zgw->expects($this->never())->method('getObjectService');
 
 		$files = new DrcFileController(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));

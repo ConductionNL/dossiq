@@ -40,7 +40,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
@@ -53,7 +53,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZgwResourceWriteTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 
@@ -103,13 +103,13 @@ final class ZgwResourceWriteTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->partsOf($zgw)->method('body')->willReturn(['naam' => 'Nieuw']);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['name' => $body['naam']]);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['zgw' => $objectData]);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]);
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(static fn (array $body): array => ['name' => $body['naam']]);
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(static fn (array $objectData): array => ['zgw' => $objectData]);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host/zaken');
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action) use (&$steps): void {
 				$steps[] = ['notify', $action, $resourceUrl];
 			}
@@ -122,14 +122,13 @@ final class ZgwResourceWriteTest extends TestCase {
 			}
 		);
 
-		$zgw->method('getLogger')->willReturn($logger);
-
 		$mapping = new ZgwWriteMapping(zgw: $zgw);
 		return new ZgwResourceWrite(
 			zgw: $zgw,
 			rules: new ZgwWriteRules(zgw: $zgw, rules: $rules, objectService: $store),
 			mapping: $mapping,
-			store: new ZgwWriteStore(zgw: $zgw, mapping: $mapping, objectService: $store)
+			store: new ZgwWriteStore(zgw: $zgw, mapping: $mapping, objectService: $store, logger: $logger),
+			logger: $logger
 		);
 	}//end writer()
 
