@@ -40,6 +40,7 @@
         "Schema",
         "{name}",
         "{legalName}",
+        "{message}",
         "{reference}",
         "Contact",
         "Contract",
