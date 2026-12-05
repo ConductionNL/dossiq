@@ -73,7 +73,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 		$zgw = $this->zgwAskedOnce();
 		$this->partsOf($zgw)->expects($this->never())->method('replaceField');
 
-		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw);
+		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->assertInstanceOf(expected: ZtcTypeNameResolver::class, actual: $resolver);
 		$resolver->resolveInformatieobjecttype(body: ['informatieobjecttype' => 'Brief']);
@@ -85,7 +85,10 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEnricherAsksTheGivenService(): void {
-		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwAskedOnce());
+		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(
+			zgwService: $this->zgwAskedOnce(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$this->assertInstanceOf(expected: ZtcCrossReferenceEnricher::class, actual: $enricher);
 		$this->assertSame(

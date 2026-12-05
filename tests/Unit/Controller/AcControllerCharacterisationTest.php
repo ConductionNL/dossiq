@@ -156,7 +156,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text) => 'T:' . $text);
 
-		return new AcController('dossiq', $this->request, $this->zgwService, $l10n);
+		return new AcController('dossiq', $this->request, $this->zgwService, $l10n, $this->logger);
 	}//end controller()
 
 	/**
@@ -777,7 +777,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer not-a-jwt');
 		$l10n = $this->createMock(IL10N::class);
-		$controller = new AcController('dossiq', $request, $this->zgwService, $l10n);
+		$controller = new AcController('dossiq', $request, $this->zgwService, $l10n, $this->logger);
 
 		$this->assertSame(
 			'Consumer onbekend heeft scope ac.verwijderen niet.',

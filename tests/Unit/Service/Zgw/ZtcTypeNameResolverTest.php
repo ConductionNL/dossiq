@@ -92,7 +92,7 @@ final class ZtcTypeNameResolverTest extends TestCase {
 			}
 		);
 
-		return new ZtcTypeNameResolver(zgwService: $zgw);
+		return new ZtcTypeNameResolver(zgwService: $zgw, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
 	}//end resolver()
 
 	/**

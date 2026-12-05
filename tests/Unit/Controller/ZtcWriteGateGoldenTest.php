@@ -249,7 +249,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 			parentState: new ZgwParentStateResolver(
 				zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 				logger: $this->createMock(originalClassName: LoggerInterface::class)
-			)
+			),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end controller()
 }//end class

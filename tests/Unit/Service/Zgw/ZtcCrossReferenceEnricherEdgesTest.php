@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * What the enricher does when there is nothing stored to expand.
@@ -145,7 +146,7 @@ class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 		$objects = $this->objects(finds: ['besluittypen:' . self::BT => ['caseTypes' => [self::ZT]]]);
 		$data = ['uuid' => self::BT, 'omschrijving' => 'Besluit'];
 
-		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects, unmapped: ['besluittypen'])))
+		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects, unmapped: ['besluittypen']), logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->enrich(resource: 'besluittypen', data: $data, baseUrl: self::BASE);
 
 		$this->assertSame(expected: $data, actual: $enriched);
@@ -161,7 +162,7 @@ class ZtcCrossReferenceEnricherEdgesTest extends TestCase {
 	public function testAZaaktypeThatStoresNoListsGetsEmptyListsAndNoRelatedLookup(): void {
 		$objects = $this->objects(finds: ['zaaktypen:' . self::ZT => ['identifier' => 'ZT-1', 'subCaseTypes' => [], 'decisionTypes' => 'none']]);
 
-		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects)))
+		$enriched = (new ZtcCrossReferenceEnricher(zgwService: $this->zgw(objectService: $objects), logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->enrich(resource: 'zaaktypen', data: ['uuid' => self::ZT], baseUrl: self::BASE);
 
 		$this->assertSame(
