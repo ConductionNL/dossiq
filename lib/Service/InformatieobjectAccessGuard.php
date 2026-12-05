@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
+use OCA\Dossiq\Service\CaseDocuments\ClearanceGroupMap;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
@@ -278,26 +279,10 @@ class InformatieobjectAccessGuard implements InformatieobjectAccessGuardInterfac
 	 * @param string $raw The raw config value.
 	 *
 	 * @return array<string, string> Map of group id to clearance level.
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function parseGroupMap(string $raw): array {
-		$map = [];
-		if (trim($raw) === '') {
-			return $map;
-		}
-
-		foreach (explode(',', $raw) as $pair) {
-			$parts = explode(':', trim($pair), 2);
-			if (count($parts) !== 2) {
-				continue;
-			}
-
-			$groupId = trim($parts[0]);
-			$level = trim($parts[1]);
-			if ($groupId !== '' && in_array($level, self::HIERARCHY, true) === true) {
-				$map[$groupId] = $level;
-			}
-		}
-
-		return $map;
+		return (new ClearanceGroupMap())->parse(raw: $raw);
 	}//end parseGroupMap()
 }//end class
