@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.121"
+        "version": "0.20.122"
     },
     "x-openregister": {
         "type": "application",
@@ -1455,7 +1455,7 @@
             "propertyDefinition": {
                 "slug": "propertyDefinition",
                 "icon": "FormatListBulletedType",
-                "version": "1.6.0",
+                "version": "1.6.1",
                 "searchable": false,
                 "x-schema-org": "schema:PropertyValueSpecification",
                 "x-zgw-equivalent": "Eigenschap",
@@ -1580,7 +1580,7 @@
                     "conceptScheme": {
                         "type": "string",
                         "title": "Concept scheme",
-                        "description": "The SKOS concept scheme in OpenRegister whose concepts are this field's options, such as a municipality-wide list of wijken or afhandelkanalen. Set it and the scheme rules: the case form offers the scheme's concepts and stores the chosen concept's URI, and the inline list under Limit answers to a list is ignored. Leave it empty and enumValues rules. OpenRegister owns the scheme and the picker; dossiq stores which scheme a field is bound to. The case form does not read it yet: the key x-openregister-concept-scheme is not in OpenRegister's published vocabulary, and a form may only forward a key the vocabulary holds."
+                        "description": "The SKOS concept scheme in OpenRegister whose concepts are this field's options, such as a municipality-wide list of wijken or afhandelkanalen. Set it and the scheme rules: the case form offers the scheme's concepts and stores the chosen concept's URI, and the inline list under Limit answers to a list is ignored. Leave it empty and enumValues rules. OpenRegister owns the scheme and the picker; dossiq stores which scheme a field is bound to. The case type's form forwards it to the case as OpenRegister's conceptScheme key, so OpenRegister refuses a value outside the scheme and the case form offers the scheme's concepts."
                     },
                     "propertySource": {
                         "type": "string",
