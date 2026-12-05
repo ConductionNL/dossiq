@@ -13639,7 +13639,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw aanvraag is afgehandeld."
             },
             {
@@ -13707,7 +13707,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw aanvraag is afgehandeld."
             },
             {
@@ -13821,7 +13821,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw klacht is afgehandeld. U heeft ons antwoord ontvangen."
             },
             {
@@ -13872,7 +13872,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": "Afgehandeld",
+                "publicLabel": "Afgerond",
                 "publicDescription": "Uw melding is afgehandeld."
             },
             {

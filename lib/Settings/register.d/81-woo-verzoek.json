@@ -652,7 +652,7 @@
         "isFinal": true,
         "role": "closed",
         "colour": "green",
-        "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+        "publicLabel": {"nl": "Afgerond", "en": "Completed"},
         "publicDescription": "Uw verzoek is afgehandeld."
       },
       {
