@@ -335,15 +335,16 @@ class NotifierTest extends TestCase {
 		$dispatched = $this->dispatchedSubjectKeys();
 
 		// A scanner that finds nothing would pass this test silently, which is
-		// the failure mode it exists to catch. Ten literal keys are in the
+		// the failure mode it exists to catch. Seven literal keys are in the
 		// tree today (the three stuf_* keys left with the outbound adapter,
 		// decision 193; StufZdsCaseConcludedListener names them by Notifier
 		// constant; the two Woo warning keys left with the uncalled warning
-		// sender, one-term-capability 2.5); a scan that comes back short has
-		// stopped reading the senders, and that is a broken test rather than
-		// a clean repo.
+		// sender, one-term-capability 2.5; the three DSO deadline keys left
+		// with the DSO timer, 2.4); a scan that comes back short has stopped
+		// reading the senders, and that is a broken test rather than a clean
+		// repo.
 		self::assertGreaterThanOrEqual(
-			10,
+			7,
 			count($dispatched),
 			'The sender scan found fewer subject keys than the tree holds, so it is no longer reading them.',
 		);

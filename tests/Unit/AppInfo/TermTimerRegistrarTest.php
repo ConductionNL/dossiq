@@ -33,8 +33,6 @@ use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
 use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerFiredListener;
 use OCA\Dossiq\Listener\ObjectionPeriodArchiveTimerListener;
-use OCA\Dossiq\Listener\DsoDeadlineTimerFiredListener;
-use OCA\Dossiq\Listener\DsoDeadlineTimerListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerListener;
 use OCA\Dossiq\Listener\TermTimerFiredListener;
@@ -71,9 +69,6 @@ class TermTimerRegistrarTest extends TestCase {
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', ObjectionPeriodArchiveTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', ObjectionPeriodArchiveTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', ObjectionPeriodArchiveTimerListener::class],
-			['OCA\OpenRegister\Event\FlowTimerFiredEvent', DsoDeadlineTimerFiredListener::class],
-			['OCA\OpenRegister\Event\ObjectCreatedEvent', DsoDeadlineTimerListener::class],
-			['OCA\OpenRegister\Event\ObjectUpdatedEvent', DsoDeadlineTimerListener::class],
 			['OCA\OpenRegister\Event\FlowTimerFiredEvent', MilestoneStallTimerFiredListener::class],
 			['OCA\OpenRegister\Event\ObjectCreatedEvent', MilestoneStallTimerListener::class],
 			['OCA\OpenRegister\Event\ObjectUpdatedEvent', MilestoneStallTimerListener::class],
@@ -105,7 +100,7 @@ class TermTimerRegistrarTest extends TestCase {
 		$last = $registered[(count($registered) - 1)];
 		self::assertSame(expected: ['OCA\OpenRegister\Event\ObjectUpdatedEvent', TermStatusClockListener::class], actual: $last);
 		self::assertNotContains(needle: ['OCA\OpenRegister\Event\ObjectCreatedEvent', TermStatusClockListener::class], haystack: $registered);
-		// One term listener, the deadline registrar's seventeen, and the status clock.
-		self::assertCount(expectedCount: 19, haystack: $registered);
+		// One term listener, the deadline registrar's fourteen, and the status clock.
+		self::assertCount(expectedCount: 16, haystack: $registered);
 	}//end testTheTermStatusClockFollowsUpdatesOnly()
 }//end class

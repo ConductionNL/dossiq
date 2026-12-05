@@ -27,9 +27,11 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 - [ ] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
       convert non-default lead settings into definition overrides, delete the two settings, report moved dates as
       `rebound` events.
-- [ ] 2.4 Remove `DsoDeadlineTimer`, `DsoTermSpan`, `DsoDeadlineTimerListener`, `DsoDeadlineTimerFiredListener`,
+- [x] 2.4 Remove `DsoDeadlineTimer`, `DsoTermSpan`, `DsoDeadlineTimerListener`, `DsoDeadlineTimerFiredListener`,
       `DsoDeadlineActs`, `ArmDsoDeadlineTimers`, their interfaces, bindings and tests; shrink
       `.procedure-code-baseline.json`.
+      Done: all eight files and their six tests gone, the listeners off `DeadlineTimerRegistrar`, the repair step off
+      info.xml; baseline 60 -> 52. A `<case>:dso` timer still armed on an instance fires into no listener; 2.3 cancels them.
 - [x] 2.5 Remove `DisclosureDeadlineService::checkAndWarn()` and its interface method.
       Done: the interface never declared it; with it went its private helpers, the then-unused `SettingsService` and
       notification manager constructor arguments, and `DeadlineWarningNotice` (its only sender). The Notifier keeps

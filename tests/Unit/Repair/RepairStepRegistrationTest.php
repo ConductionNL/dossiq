@@ -96,7 +96,6 @@ class RepairStepRegistrationTest extends TestCase {
 		'ArmAdviceTimers' => 'arms existing open advice requests; none exist yet',
 		'MoveAdviceRequestsOntoTasks' => 'moves existing advice rows onto tasks; only with advice_store=task, which a fresh install does not have',
 		'ArmObjectionPeriodArchiveTimers' => 'arms existing bezwaar triggers; none exist yet',
-		'ArmDsoDeadlineTimers' => 'arms existing open DSO cases; none exist yet',
 		'ArmMilestoneStallTimers' => 'arms existing cases waiting on a milestone; none exist yet',
 		'ReconcileCaseDeadlinesWithTerms' => 'writes existing case deadlines from their terms; none exist yet',
 		'RearmBeslistermijnTimers' => 're-arms existing running term timers; none exist yet',
