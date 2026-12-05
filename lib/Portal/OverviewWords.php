@@ -63,6 +63,7 @@ class OverviewWords {
 		'companyRequests' => ['Requests of your company', 'Verzoeken van uw bedrijf'],
 		'companyCases'    => ['Open cases of your company', 'Lopende zaken van uw bedrijf'],
 		'sharedCases'     => ['Shared cases', 'Gedeelde zaken'],
+		'documentsPage'   => ['Documents', 'Documenten'],
 		// The column and detail labels of the resident's case collections.
 		'caseNumber'        => ['Case number', 'Zaaknummer'],
 		'caseSubject'       => ['Subject', 'Onderwerp'],

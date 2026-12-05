@@ -1943,6 +1943,25 @@
                         "timeline": false
                     }
                 ]
+            },
+            {
+                "id": "documenten",
+                "label": "Documenten",
+                "group": "Mijn zaken en verzoeken",
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "documents",
+                        "collection": "mijnZaken",
+                        "eachRecord": true,
+                        "titleFields": [
+                            "title"
+                        ],
+                        "subtitleFields": [
+                            "identifier"
+                        ]
+                    }
+                ]
             }
         ],
         "notifications": [
@@ -3515,6 +3534,25 @@
                         "timeline": false
                     }
                 ]
+            },
+            {
+                "id": "documenten",
+                "label": "Documenten",
+                "group": "Mijn zaken en verzoeken",
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "documents",
+                        "collection": "mijnZaken",
+                        "eachRecord": true,
+                        "titleFields": [
+                            "title"
+                        ],
+                        "subtitleFields": [
+                            "identifier"
+                        ]
+                    }
+                ]
             }
         ],
         "notifications": [
@@ -5085,6 +5123,25 @@
                         "collection": "mijnVergunningen",
                         "label": "Gegevens",
                         "timeline": false
+                    }
+                ]
+            },
+            {
+                "id": "documenten",
+                "label": "Documenten",
+                "group": "Uw bedrijf",
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "documents",
+                        "collection": "mijnZaken",
+                        "eachRecord": true,
+                        "titleFields": [
+                            "title"
+                        ],
+                        "subtitleFields": [
+                            "identifier"
+                        ]
                     }
                 ]
             }

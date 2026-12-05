@@ -1648,3 +1648,13 @@ A public timeline entry MAY carry its message in other languages in its field `p
 - **THEN** the entries read "Request received. …", "Case assigned to Femke de Wit, Team Woo. …", "Documents gathered at directie Beleid: 14 documents found." and "The ministry extends the decision period by two weeks: …"
 - **AND** in Dutch they read as written, and no entry's fields carry `portalTranslations`
 - @e2e exclude a provider answer read by another app; covered by PHPUnit `CaseTimelineLanguageTest` and `DeclareTimelineKindsTest::testEveryKindKeepsItsTranslations`
+
+### Requirement: A resident reads the documents of all their cases on one page
+
+Dossiq MUST contribute a resident page `documenten` whenever it declares the resident's cases (`mijnZaken`): a documents block over `mijnZaken` with `eachRecord: true`, headed per case by its `title` with its `identifier` beside it, so the resident reads every document of every case they may read on one page, per case, under the same publication rule as a case's own documents. The page MUST declare `menu: false`: a portal that wants it names `dossiq:documenten` in its own menu layout (portaliq `residentMenu.groups`), and every other portal's menu stays as it was.
+
+#### Scenario: Noor reads her documents per case on Mijn Lindenmark
+- GIVEN Noor Lindqvist has the cases LM-2026-00871 (Verhuizing doorgeven) and LM-2026-00794 on Mijn Lindenmark, whose header menu names `dossiq:documenten`
+- WHEN she opens Documenten
+- THEN she sees one group per case, headed by its title with its case number beside it, each listing the documents the ministry published on it and the ones she sent
+- @e2e exclude pinned by `PortalContributionProviderTest::testTheResidentPagesShareOneGroupAndDoNotRepeatTheSiteSections` and the portal manifest golden; checked live on Nextcloud 34 + PostgreSQL 16 (board frankendesk/PtDocuments)
