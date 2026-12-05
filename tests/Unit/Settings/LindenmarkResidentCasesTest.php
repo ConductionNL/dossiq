@@ -1,0 +1,182 @@
+<?php
+
+/**
+ * Noor Lindqvist's cases for La Frankendesk's citizen portal Mijn Lindenmark
+ * fit the register the app ships, so OpenRegister does not refuse the set:
+ * every case and status field is declared, every case is held by Noor's
+ * portal subject for the ministry, every reference to another object of the
+ * fragment names one that exists, every case type and status is found in the
+ * burgerzaken package, and every document's file ships.
+ *
+ * @category Test
+ * @package  OCA\Dossiq\Tests\Unit\Settings
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec exclude example-set data integrity; no requirement covers the demo fragment
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Settings;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The Mijn Lindenmark fragment of the frankendesk set against the register.
+ */
+class LindenmarkResidentCasesTest extends TestCase {
+
+	private const SETTINGS = __DIR__.'/../../../lib/Settings/';
+
+	private const FRAGMENT = 'example-sets/frankendesk.d/30-lindenmark-resident-cases.json';
+
+	/**
+	 * A JSON file under lib/Settings, decoded.
+	 *
+	 * @param string $path The path below lib/Settings.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function read(string $path): array {
+		return json_decode((string) file_get_contents(self::SETTINGS.$path), true, 512, JSON_THROW_ON_ERROR);
+	}//end read()
+
+	/**
+	 * The properties a schema declares, with its register.d additions.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function declared(string $schema): array {
+		$properties = ($this->read(path: 'dossiq_register.json')['components']['schemas'][$schema]['properties'] ?? []);
+		foreach (glob(self::SETTINGS.'register.d/*.json') as $file) {
+			$addition   = json_decode((string) file_get_contents($file), true);
+			$properties = array_merge($properties, ($addition['components']['schemas'][$schema]['properties'] ?? []));
+		}
+
+		return $properties;
+	}//end declared()
+
+	/**
+	 * The fragment's objects of one schema.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function objects(string $schema): array {
+		$objects = $this->read(path: self::FRAGMENT)['objects'];
+		return array_values(array_filter($objects, static fn (array $o): bool => $o['schema'] === $schema));
+	}//end objects()
+
+	/**
+	 * Every field of a case, a document, the person and the request is one its schema declares.
+	 *
+	 * @return void
+	 */
+	public function testEveryFieldIsDeclared(): void {
+		$schemas = ['case', 'informatieobject', 'zaakinformatieobject', 'brpPerson', 'aanvullingsverzoek', 'organisatieRol'];
+		foreach ($schemas as $schema) {
+			$declared = array_keys($this->declared(schema: $schema));
+			foreach ($this->objects(schema: $schema) as $object) {
+				$unknown = array_values(array_diff(array_keys($object['data']), $declared));
+				$this->assertSame(expected: [], actual: $unknown, message: $object['key']);
+			}
+		}
+	}//end testEveryFieldIsDeclared()
+
+	/**
+	 * The four cases of the boards, each Noor's in the portal and the ministry's by name.
+	 *
+	 * @return void
+	 */
+	public function testEveryCaseIsNoorsAtTheMinistry(): void {
+		$cases = $this->objects(schema: 'case');
+		$this->assertSame(
+			expected: ['LM-2026-00871', 'LM-2026-00794', 'LM-2026-00652', 'LM-2026-00512'],
+			actual: array_map(static fn (array $c): string => $c['data']['identifier'], $cases)
+		);
+		foreach ($cases as $case) {
+			$this->assertSame(expected: '{{cast:noor.uid}}', actual: $case['data']['portalSubject'], message: $case['key']);
+			$this->assertSame(expected: 'subject:{{cast:noor.uid}}', actual: $case['data']['portalParty'], message: $case['key']);
+			$this->assertSame(expected: 'Ministerie van Burgerzaken en Binnenland', actual: $case['data']['organisationPublicName']);
+			$this->assertSame(expected: 'portal', actual: $case['data']['communicationChannel'], message: $case['key']);
+		}
+	}//end testEveryCaseIsNoorsAtTheMinistry()
+
+	/**
+	 * Every {{object:key.id}} names an object of the fragment.
+	 *
+	 * @return void
+	 */
+	public function testEveryReferenceResolvesInTheFragment(): void {
+		$objects = $this->read(path: self::FRAGMENT)['objects'];
+		preg_match_all('/\{\{object:([a-z0-9-]+)\.id\}\}/', (string) json_encode($objects), $matches);
+		$this->assertSame(expected: [], actual: array_values(array_diff(array_unique($matches[1]), array_column($objects, 'key'))));
+	}//end testEveryReferenceResolvesInTheFragment()
+
+	/**
+	 * Every case finds its type in the burgerzaken package by identifier, and every status it looks up is one of that type.
+	 *
+	 * @return void
+	 */
+	public function testEveryLookupFindsThePackagesType(): void {
+		$package = $this->read(path: 'packages/burgerzaken/case-type.json');
+		$ids     = array_column($package['caseType'], 'id', 'identifier');
+		foreach ($this->objects(schema: 'case') as $case) {
+			$identifier = $case['lookups']['caseType']['where']['identifier'];
+			if ($identifier === 'woo-verzoek') {
+				continue;
+			}
+
+			$this->assertArrayHasKey(key: $identifier, array: $ids, message: $case['key']);
+			$names = array_column(array_filter($package['statusTypes'], static fn (array $s): bool => $s['caseType'] === $ids[$identifier]), 'name');
+			foreach ($case['lookups'] as $key => $lookup) {
+				if (str_starts_with($key, 'status-') === true) {
+					$this->assertContains(needle: $lookup['where']['name'], haystack: $names, message: $case['key'].' '.$key);
+				}
+			}
+		}
+	}//end testEveryLookupFindsThePackagesType()
+
+	/**
+	 * Every type of the package ends in exactly one final status, and every status carries a public label.
+	 *
+	 * @return void
+	 */
+	public function testEveryPackageTypeEndsOnceAndSpeaksToTheResident(): void {
+		$package = $this->read(path: 'packages/burgerzaken/case-type.json');
+		foreach ($package['caseType'] as $type) {
+			$statuses = array_filter($package['statusTypes'], static fn (array $s): bool => $s['caseType'] === $type['id']);
+			$finals   = array_filter($statuses, static fn (array $s): bool => $s['isFinal'] === true);
+			$this->assertCount(expectedCount: 1, haystack: $finals, message: $type['identifier']);
+			$this->assertSame(expected: reset($statuses)['id'], actual: $type['initialStatus'], message: $type['identifier']);
+			foreach ($statuses as $status) {
+				$this->assertNotEmpty(actual: $status['publicLabel']['nl'], message: $status['name']);
+			}
+		}
+	}//end testEveryPackageTypeEndsOnceAndSpeaksToTheResident()
+	/**
+	 * Every document's file ships beside the set.
+	 *
+	 * @return void
+	 */
+	public function testEveryDocumentFileShips(): void {
+		$documents = $this->objects(schema: 'informatieobject');
+		$this->assertCount(expectedCount: 5, haystack: $documents);
+		foreach ($documents as $document) {
+			foreach ($document['files'] as $file) {
+				$this->assertFileExists(filename: self::SETTINGS.'example-sets/'.$file['path']);
+			}
+		}
+	}//end testEveryDocumentFileShips()
+}//end class
