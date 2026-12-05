@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Task;
 
+use OCA\OpenRegister\Service\Task\TaskAnswer;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -112,4 +114,43 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
             );
         }
     }//end closeAsExpired()
+
+    /**
+     * Complete a task without a form, with an outcome and a free-text result.
+     *
+     * The engine's own completion verb, ruled on by the engine: only the
+     * assignee (or an administrator) completes, and an external task only
+     * through its portal party.
+     *
+     * @param string      $taskId     The task to complete.
+     * @param string      $outcome    The outcome the engine records.
+     * @param string|null $resultText The free-text result, or null.
+     * @param string|null $actor      The identity completing it.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function completeWithResult(string $taskId, string $outcome, ?string $resultText, ?string $actor): bool {
+        $id      = trim($taskId);
+        $service = null;
+        if ($id !== '') {
+            $service = $this->resolveService();
+        }
+
+        try {
+            if ($service === null) {
+                throw new RuntimeException('The task engine cannot complete a task on this instance.');
+            }
+
+            $service->completeWithAnswer(uuid: $id, answer: new TaskAnswer(outcome: $outcome, resultText: $resultText), actor: $actor);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused a task completion',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end completeWithResult()
 }//end class

@@ -266,9 +266,9 @@ class AdviceTaskStoreTest extends TestCase {
 				return true;
 			}
 		);
-		$tasks->method('complete')->willReturnCallback(
-			function (string $taskId, array $data, string $outcome, ?string $actor, ?string $resultText = null) use ($verbs): bool {
-				$verbs[] = ['complete' => compact('taskId', 'data', 'outcome', 'actor', 'resultText')];
+		$tasks->method('completeWithResult')->willReturnCallback(
+			function (string $taskId, string $outcome, ?string $resultText, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['complete' => compact('taskId', 'outcome', 'resultText', 'actor')];
 				return true;
 			}
 		);
@@ -300,7 +300,7 @@ class AdviceTaskStoreTest extends TestCase {
 
 		$this->assertTrue(condition: $followed);
 		$this->assertSame(
-			expected: [['complete' => ['taskId' => 'task-1', 'data' => [], 'outcome' => 'received', 'actor' => 'welstand', 'resultText' => 'Akkoord']]],
+			expected: [['complete' => ['taskId' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
 			actual: $verbs->getArrayCopy()
 		);
 	}//end testAReceivedAdviceCompletesItsTask()

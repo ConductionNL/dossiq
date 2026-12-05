@@ -50,7 +50,9 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$settings = $this->getMockBuilder(className: SettingsService::class)->disableOriginalConstructor()->getMock();
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 
-		return new class ($settings, $this->createMock(originalClassName: ContainerInterface::class), new NullLogger(), $service) extends EngineTaskKeyedGateway {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+
+		return new class ($settings, $container, new NullLogger(), $service) extends EngineTaskKeyedGateway {
 
 			/**
 			 * Constructor.
@@ -220,4 +222,56 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$this->assertFalse(condition: $refusing->closeAsExpired(taskId: 'task-1', reason: 'r'));
 		$this->assertSame(expected: 'already closed by someone else', actual: $refusing->lastError());
 	}//end testAClosingTheEngineCannotMakeAnswersFalse()
+
+	/**
+	 * Completing with a result asks the engine's completeWithAnswer; a missing engine or a refusal answers false.
+	 *
+	 * @return void
+	 */
+	public function testCompletingWithAResultUsesTheEnginesAnswerVerb(): void {
+		$engine = new class {
+
+			/**
+			 * The completions asked for.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $completed = [];
+
+			/**
+			 * Record a completion; `refused` is refused.
+			 *
+			 * @param string      $uuid   The task.
+			 * @param object      $answer The answer.
+			 * @param string|null $actor  The actor.
+			 *
+			 * @return object The task.
+			 */
+			public function completeWithAnswer(string $uuid, object $answer, ?string $actor): object {
+				if ($uuid === 'refused') {
+					throw new RuntimeException('Only the assignee may complete this task.');
+				}
+
+				$this->completed[] = ['uuid' => $uuid, 'outcome' => $answer->outcome, 'resultText' => $answer->resultText, 'actor' => $actor];
+
+				return $this;
+			}
+		};
+
+		if (class_exists(\OCA\OpenRegister\Service\Task\TaskAnswer::class) === false) {
+			$this->markTestSkipped(message: 'OpenRegister is not loadable in this run.');
+		}
+
+		$gateway = $this->gatewayWith(service: $engine);
+		$this->assertTrue(condition: $gateway->completeWithResult(taskId: ' task-1 ', outcome: 'received', resultText: 'Akkoord', actor: 'welstand'));
+		$this->assertSame(
+			expected: [['uuid' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']],
+			actual: $engine->completed
+		);
+
+		$this->assertFalse(condition: $gateway->completeWithResult(taskId: 'refused', outcome: 'received', resultText: null, actor: 'x'));
+		$this->assertSame(expected: 'Only the assignee may complete this task.', actual: $gateway->lastError());
+		$this->assertFalse(condition: $gateway->completeWithResult(taskId: ' ', outcome: 'received', resultText: null, actor: 'x'));
+		$this->assertFalse(condition: $this->gatewayWith(service: null)->completeWithResult(taskId: 'task-1', outcome: 'received', resultText: null, actor: 'x'));
+	}//end testCompletingWithAResultUsesTheEnginesAnswerVerb()
 }//end class

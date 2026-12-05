@@ -602,14 +602,12 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      * @param array<string, mixed> $data    The form answers, keyed by field.
      * @param string               $outcome The outcome word the engine records.
      * @param string|null          $actor   The identity completing it.
-     * @param string|null          $resultText The free-text result the answer carries, when there is one.
      *
      * @return boolean Whether the engine accepted it.
      *
      * @spec openspec/specs/task-management/spec.md
-     * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    public function complete(string $taskId, array $data, string $outcome, ?string $actor, ?string $resultText = null): bool {
+    public function complete(string $taskId, array $data, string $outcome, ?string $actor): bool {
         $id = trim($taskId);
         if ($id === '' || $this->settings->isOpenRegisterAvailable() === false
             || class_exists(self::COMPLETION_SERVICE) === false
@@ -627,7 +625,7 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
             $completion = $this->container->get(self::COMPLETION_SERVICE);
 
             $completion->complete(
-                request: new FormCompletionRequest(uuid: $id, answer: new TaskAnswer(outcome: $outcome, resultText: $resultText), data: $data),
+                request: new FormCompletionRequest(uuid: $id, answer: new TaskAnswer(outcome: $outcome), data: $data),
                 actor: $actor
             );
 

@@ -246,17 +246,20 @@ class AdviceRepositoryTest extends TestCase {
 		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
 		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'])->willReturn(true);
 
-		$service = $this->objectService(['patchObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
-		(new AdviceRepository(settingsService: $this->settings($service), logger: $this->createMock(LoggerInterface::class), taskStore: $store))
+		$service = $this->objectService(answers: ['patchObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
+		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		(new AdviceRepository(settingsService: $this->settings(objectService: $service), logger: $logger, taskStore: $store))
 			->save(update: ['status' => 'received'], adviceId: 'a1');
 
-		$refusing = $this->objectService(['patchObject' => static function (): never {
-			throw new RuntimeException('constraint violated');
-		}]);
+		$refusing = $this->objectService(
+			answers: ['patchObject' => static function (): never {
+				throw new RuntimeException('constraint violated');
+			}]
+		);
 		$untouched = $this->createMock(originalClassName: AdviceTaskStore::class);
 		$untouched->expects($this->never())->method('followAdviceRequest');
 		try {
-			(new AdviceRepository(settingsService: $this->settings($refusing), logger: $this->createMock(LoggerInterface::class), taskStore: $untouched))
+			(new AdviceRepository(settingsService: $this->settings(objectService: $refusing), logger: $logger, taskStore: $untouched))
 				->save(update: ['status' => 'received'], adviceId: 'a1');
 		} catch (RuntimeException) {
 			// The refusal is the point: the task is left alone.

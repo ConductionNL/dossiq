@@ -209,12 +209,11 @@ class AdviceTaskStore {
 			$resultText = $update['adviceText'];
 		}
 
-		return $this->tasks->complete(
+		return $this->tasks->completeWithResult(
 			taskId: $taskId,
-			data: [],
 			outcome: 'received',
-			actor: $this->session?->getUser()?->getUID(),
-			resultText: $resultText
+			resultText: $resultText,
+			actor: $this->session?->getUser()?->getUID()
 		);
 	}//end followAdviceRequest()
 
