@@ -142,6 +142,11 @@ const SILENT = [
 	// dossiq writes on save and portaliq reads per language, `visible: false`,
 	// never typed into a search box or offered as a filter.
 	'portalTranslations',
+	// The case type's closing survey and its wait (#8300, survey-object hand-over):
+	// read-only calculations the closing-survey flow reads, `visible: false`,
+	// never typed into a search box or offered as a filter.
+	'closureSurvey',
+	'closureSurveyDelay',
 ]
 
 /**
