@@ -10,19 +10,6 @@ an acknowledgement, defaulting to every electronic channel: `email`,
 `website`, `forms` and `zgw-api`. A case created by hand SHALL NOT owe one
 unless the case type says so.
 
-A case that comes in through a Nextcloud Forms form (`intakeChannel`
-`forms`) SHALL owe an acknowledgement by default (decision 236). A case type
-SHALL be able to switch that off by naming its own `intakeChannels` list
-without `forms`; the channels it does name SHALL keep owing one.
-
-The acknowledgement SHALL be sent once per case, at the moment the case is
-received. A draft SHALL NOT be acknowledged: not when it is first saved and
-not by a job that reaches it while it is still a draft. Sending the draft
-SHALL queue the acknowledgement once (decisions 180 and 227). An address
-that fails validation SHALL NOT be handed to a transport; a case with no
-valid address SHALL refuse as a case without an address and SHALL record
-the notice as not sent.
-
 #### Scenario: an aanvraag arrives through the portal
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
 
@@ -53,6 +40,15 @@ the notice as not sent.
 - **THEN** publication SHALL warn that the statutory acknowledgement is off
 - **AND** the warning SHALL name Awb 4:3a
 
+## ADDED Requirements
+
+### Requirement: A Forms submission owes an acknowledgement by default (REQ-TERM-020)
+
+A case that comes in through a Nextcloud Forms form (`intakeChannel`
+`forms`) SHALL owe an acknowledgement by default (decision 236). A case type
+SHALL be able to switch that off by naming its own `intakeChannels` list
+without `forms`; the channels it does name SHALL keep owing one.
+
 #### Scenario: a request arrives through a Nextcloud Forms form
 @e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testAnElectronicIntakeIsConfirmedOnceAndRecorded` (data set "a Nextcloud Forms form") and `tests/Unit/Service/CaseTypeAcknowledgementTest.php::testAFormsCaseOwesOneUnlessTheCaseTypeSwitchesItOff`
 
@@ -69,6 +65,13 @@ the notice as not sent.
 - **THEN** no ontvangstbevestiging SHALL be sent
 - **AND** a case of that type from the portal SHALL still get one
 
+### Requirement: The acknowledgement is sent once and never to a draft (REQ-TERM-020)
+
+The acknowledgement SHALL be sent once per case, at the moment the case is
+received. A draft SHALL NOT be acknowledged: not when it is first saved and
+not by a job that reaches it while it is still a draft. Sending the draft
+SHALL queue the acknowledgement once (decisions 180 and 227).
+
 #### Scenario: a draft is acknowledged when it is sent, not when it is saved
 @e2e exclude a draft is saved and sent through the portal, which the dossiq e2e rig does not run; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent` and `tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels`
 
@@ -77,6 +80,13 @@ the notice as not sent.
 - **THEN** nothing SHALL be sent and nothing SHALL be recorded on the case
 - **WHEN** the draft is sent
 - **THEN** one ontvangstbevestiging SHALL be queued
+
+### Requirement: An address that fails validation gets no acknowledgement (REQ-TERM-020)
+
+An address
+that fails validation SHALL NOT be handed to a transport; a case with no
+valid address SHALL refuse as a case without an address and SHALL record
+the notice as not sent.
 
 #### Scenario: an address that fails validation gets no mail
 @e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testAnAddressThatFailsValidationIsNeverMailed`

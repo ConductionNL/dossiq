@@ -43,15 +43,15 @@ A case in OpenRegister status `draft` SHALL NOT get a case number, SHALL NOT be 
 
 ### Requirement: A sent draft MUST be handled once under either event model
 
-OpenRegister announces a sent draft in one of two ways, and both SHALL give the same result. On OpenRegister without decision 227 a draft's create is a created event for a draft and sending it is an activated event. On OpenRegister with decision 227 a draft's create reaches no created listener, and sending it is a created event followed by an activated event for the same object. A listener that sits on both events SHALL do its creation work once per case under either: the case number, the grouping, the case plan, the acknowledgement of receipt and the term binding.
+OpenRegister announces a sent draft in one of two ways, and both SHALL give the same result. A listener that sits on both events SHALL do its creation work once per case under either: the case number, the grouping, the case plan, the acknowledgement of receipt and the term binding.
 
 #### Scenario: A sent draft is announced twice and handled once
 @e2e exclude the two events come from OpenRegister inside one save and need an OpenRegister with decision 227, which is not on development; covered by `tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels`
 
-- **GIVEN** an OpenRegister that announces a sent draft as created and then as activated
+- **GIVEN** an OpenRegister with decision 227, where a draft's create reaches no created listener and sending it is a created event followed by an activated event for the same object
 - **WHEN** a resident sends a draft case
 - **THEN** the case gets one case number, one grouping job, one case plan, one queued acknowledgement and one term
-- **GIVEN** an OpenRegister that announces a sent draft as activated only
+- **GIVEN** an OpenRegister without decision 227, where a draft's create is a created event for a draft and sending it is an activated event only
 - **WHEN** a resident sends a draft case
 - **THEN** the result is the same
 
@@ -67,7 +67,7 @@ OpenRegister announces a sent draft in one of two ways, and both SHALL give the 
 
 ### Requirement: A case type's intake form MUST be checked against the case schema when it is bound
 
-Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMapping` against the case schema with OpenRegister's form destination validator, before the case type is stored. The mapping judged SHALL include what the binding itself writes: `caseType`, `intakeChannel` `forms`, the case type's first status, and a title when no answer fills it. A save with findings SHALL be refused and SHALL return the findings (decision 181). Where OpenRegister has no validator the case type SHALL be saved and the missing check SHALL be logged.
+Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMapping` against the case schema with OpenRegister's form destination validator, before the case type is stored. The mapping judged SHALL include what the binding itself writes: `caseType`, `intakeChannel` `forms`, the case type's first status, and a title when no answer fills it. A save with findings SHALL be refused and SHALL return the findings (decision 181).
 
 #### Scenario: An answer into a property the case does not have is refused at the save
 @e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testANewCaseTypeWithAWrongBindingIsRefused`
@@ -76,6 +76,17 @@ Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMa
 - **WHEN** the case type is saved
 - **THEN** the save is refused with finding `property-unknown` on `onderwerp`
 - **AND** the case type is not stored
+
+### Requirement: A case type MUST be saved when OpenRegister has no form destination validator
+
+Where OpenRegister has no validator the case type SHALL be saved and the missing check SHALL be logged.
+
+#### Scenario: Without the validator nothing is refused
+@e2e exclude the e2e rig runs an OpenRegister that has the validator; covered by `tests/Unit/Service/Intake/IntakeFormBindingCheckTest.php::testWithoutOpenRegistersValidatorNothingIsRefused`
+
+- **GIVEN** an OpenRegister without the form destination validator
+- **WHEN** a case type with `intakeFormRef` and a mapping into an unknown property is saved
+- **THEN** the save returns no findings and the case type is stored
 
 ### Requirement: A bound intake form MUST be submitted through the form submit with its mapping
 
