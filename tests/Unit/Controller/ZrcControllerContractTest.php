@@ -222,8 +222,8 @@ class ZrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$expected = new JSONResponse(data: [['url' => 'https://example.test/e-1']]);
 
-		$this->zgwService->expects($this->once())
-			->method('handleIndex')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('index')
 			->with($this->request, 'zaken', 'zaakeigenschappen')
 			->willReturn($expected);
 
@@ -243,8 +243,8 @@ class ZrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/e-1']);
 
-		$this->zgwService->expects($this->once())
-			->method('handleShow')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('show')
 			->with($this->request, 'zaken', 'zaakeigenschappen', 'eigenschap-9')
 			->willReturn($expected);
 
@@ -382,8 +382,8 @@ class ZrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$results = [['identificatie' => 'ZAAK-2026-0001']];
 
-		$this->zgwService->expects($this->once())
-			->method('handleIndex')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('index')
 			->with($this->request, 'zaken', 'zaken')
 			->willReturn(new JSONResponse(data: $results));
 

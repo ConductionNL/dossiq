@@ -138,13 +138,13 @@ class ZrcShowDestroyTest extends TestCase {
 			fn (string $api, string $resource): ?array => ($resource === 'zaken') ? null : ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
 		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(fn ($r, string $api, string $resource): string => 'https://nc/' . $api . '/' . $resource);
-		$zgw->method('handleShow')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('show')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid): JSONResponse {
 				$this->calls[] = 'show ' . $resource . ' ' . $uuid;
 				return new JSONResponse(['uuid' => $uuid], $this->status);
 			}
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid, $mapping, $closed, $forced): JSONResponse {
 				$this->calls[] = 'destroy ' . $resource . ' ' . $uuid . ' ' . var_export($closed, true) . ' ' . var_export($forced, true);
 				return new JSONResponse([], $this->status);

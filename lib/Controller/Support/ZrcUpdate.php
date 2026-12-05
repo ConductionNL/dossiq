@@ -93,7 +93,7 @@ class ZrcUpdate {
 	public function applyUpdate(string $resource, string $uuid, bool $isPatch): JSONResponse {
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, $isPatch, null, $caseClosed, $hasGeforceerd);
+		$response = $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, $isPatch, null, $caseClosed, $hasGeforceerd);
 
 		return $this->enrichUpdated(resource: $resource, uuid: $uuid, response: $response);
 	}//end applyUpdate()

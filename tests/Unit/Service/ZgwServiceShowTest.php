@@ -124,6 +124,10 @@ final class ZgwServiceShowTest extends TestCase {
 				$service->logger            = $logger;
 				$service->objectService     = $store;
 				$service->zgwMappingService = $mappings;
+				// The parts behind resources() are built together; a list is not asked here.
+				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();
+				// The parts behind resources() are built together; no write is asked here.
+				$service->businessRulesService = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwBusinessRulesService::class))->newInstanceWithoutConstructor();
 			},
 			null,
 			ZgwService::class
@@ -162,7 +166,7 @@ final class ZgwServiceShowTest extends TestCase {
 		};
 		$service = $this->service(answer: $row);
 
-		$response = $service->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$response = $service->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(
@@ -181,12 +185,12 @@ final class ZgwServiceShowTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingStoredIsA404AndAFailingReadTheStoreFailureAnswer(): void {
-		$missing = $this->service(answer: null)->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$missing = $this->service(answer: null)->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 		self::assertSame(expected: 404, actual: $missing->getStatus());
 		self::assertSame(expected: ['detail' => 'Not found'], actual: $missing->getData());
 
 		$error = new \RuntimeException('database gone');
-		$failed = $this->service(answer: $error)->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$failed = $this->service(answer: $error)->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 		$expected = (new StoreFailureAnswer(logger: new NullLogger()))->respond(error: $error, operation: 'ZGW show', object: 'zaken '.self::UUID);
 		self::assertSame(expected: $expected->getStatus(), actual: $failed->getStatus());
 		self::assertSame(expected: $expected->getData(), actual: $failed->getData());
@@ -198,7 +202,7 @@ final class ZgwServiceShowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMappingIsA404(): void {
-		$response = $this->service(answer: ['id' => self::UUID], mappingFails: true)->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$response = $this->service(answer: ['id' => self::UUID], mappingFails: true)->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 
 		self::assertSame(expected: 404, actual: $response->getStatus());
 		self::assertSame(expected: ['detail' => 'Not found'], actual: $response->getData());

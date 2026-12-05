@@ -255,7 +255,7 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		// The delete really removes the row, so the count that follows is the
 		// count of what SURVIVES it, as it is in production.
 		$store = $this->store;
-		$zgwService->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgwService)->method('destroy')->willReturnCallback(
 			static function (...$args) use ($store): JSONResponse {
 				unset($store->objects[(string)$args[3]]);
 

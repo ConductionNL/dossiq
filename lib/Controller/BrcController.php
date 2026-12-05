@@ -147,7 +147,7 @@ class BrcController extends ZgwController {
 			return $this->documentLinks->index(request: $this->request);
 		}
 
-		return $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		return $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 	}//end listOf()
 
 	/**
@@ -183,7 +183,7 @@ class BrcController extends ZgwController {
 			return $this->createDecisionWithCaseSync();
 		}
 
-		return $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource, null, true);
+		return $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
 	}//end create()
 
 	/**
@@ -202,7 +202,7 @@ class BrcController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function show(string $resource, string $uuid): JSONResponse {
-		return $this->requireValidJwt() ?? $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		return $this->requireValidJwt() ?? $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 	}//end show()
 
 	/**
@@ -224,7 +224,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
+			?? $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
 	}//end update()
 
 	/**
@@ -246,7 +246,7 @@ class BrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		return $this->updateRefusal(resource: $resource)
-			?? $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
+			?? $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
 	}//end patch()
 
 	/**
@@ -284,7 +284,7 @@ class BrcController extends ZgwController {
 			return $this->documentLinks->destroy(request: $this->request, uuid: $uuid);
 		}
 
-		return $this->zgwService->handleDestroy(
+		return $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -381,7 +381,7 @@ class BrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function createDecisionWithCaseSync(): JSONResponse {
-		$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, 'besluiten', null, true);
+		$response = $this->zgwService->resources()->create($this->request, self::ZGW_API, 'besluiten', null, true);
 
 		// Brc-006: If created successfully and has a zaak, sync to ZRC.
 		if ($response->getStatus() === Http::STATUS_CREATED) {

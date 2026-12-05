@@ -157,7 +157,7 @@ class DrcEioLifecycleTest extends TestCase {
 				? ['sourceRegister' => '1', 'sourceSchema' => self::SCHEMAS[$resource]]
 				: null
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid) use ($destroyStatus): JSONResponse {
 				$this->seen['destroyed'][] = $resource.':'.$uuid;
 				return new JSONResponse(data: [], statusCode: $destroyStatus);

@@ -378,9 +378,9 @@ final class BrcControllerTest extends TestCase {
 			}
 		);
 		// The arguments the controller passes; the handlers' own defaults behind them are cut off.
-		$passed = ['handleIndex' => 2, 'handleShow' => 3, 'handleUpdate' => 4, 'handleDestroy' => 3, 'listAnswer' => 3, 'entryAnswer' => 4];
+		$passed = ['index' => 2, 'show' => 3, 'update' => 4, 'destroy' => 3, 'listAnswer' => 3, 'entryAnswer' => 4];
 		foreach ($passed as $handler => $count) {
-			$stub = $zgw;
+			$stub = $this->resourcesOf($zgw);
 			if ($handler === 'listAnswer' || $handler === 'entryAnswer') {
 				$stub = $this->auditOf($zgw);
 			}
@@ -393,9 +393,9 @@ final class BrcControllerTest extends TestCase {
 			);
 		}
 
-		$zgw->method('handleCreate')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('create')->willReturnCallback(
 			function (IRequest $request, ...$arguments): JSONResponse {
-				$this->handled[] = ['handleCreate', array_slice($arguments, 0, 2)];
+				$this->handled[] = ['create', array_slice($arguments, 0, 2)];
 				return $this->created;
 			}
 		);
@@ -540,22 +540,22 @@ final class BrcControllerTest extends TestCase {
 	public function testThePlainRoutesPassThrough(): void {
 		$c = $this->controller();
 
-		$this->assertSame(['by' => 'handleIndex'], $c->index('besluiten')->getData());
-		$this->assertSame(['by' => 'handleShow'], $c->show('besluitinformatieobjecten', self::BIO)->getData());
-		$this->assertSame(['by' => 'handleUpdate'], $c->update('besluiten', self::BESLUIT)->getData());
-		$this->assertSame(['by' => 'handleUpdate'], $c->patch('besluiten', self::BESLUIT)->getData());
-		$this->assertSame(['by' => 'handleDestroy'], $c->destroy('anders', 'u-1')->getData());
+		$this->assertSame(['by' => 'index'], $c->index('besluiten')->getData());
+		$this->assertSame(['by' => 'show'], $c->show('besluitinformatieobjecten', self::BIO)->getData());
+		$this->assertSame(['by' => 'update'], $c->update('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(['by' => 'update'], $c->patch('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(['by' => 'destroy'], $c->destroy('anders', 'u-1')->getData());
 		$this->assertSame(['by' => 'entryAnswer'], $c->audittrailShow('besluiten', self::BESLUIT, 'a-1')->getData());
 		$this->assertSame($this->created, $c->create('anders'));
 		$this->assertSame(
 			[
-				['handleIndex', ['besluiten', 'besluiten']],
-				['handleShow', ['besluiten', 'besluitinformatieobjecten', self::BIO]],
-				['handleUpdate', ['besluiten', 'besluiten', self::BESLUIT, false]],
-				['handleUpdate', ['besluiten', 'besluiten', self::BESLUIT, true]],
-				['handleDestroy', ['besluiten', 'anders', 'u-1']],
+				['index', ['besluiten', 'besluiten']],
+				['show', ['besluiten', 'besluitinformatieobjecten', self::BIO]],
+				['update', ['besluiten', 'besluiten', self::BESLUIT, false]],
+				['update', ['besluiten', 'besluiten', self::BESLUIT, true]],
+				['destroy', ['besluiten', 'anders', 'u-1']],
 				['entryAnswer', ['besluiten', 'besluiten', self::BESLUIT, 'a-1']],
-				['handleCreate', ['besluiten', 'anders']],
+				['create', ['besluiten', 'anders']],
 			],
 			$this->handled
 		);
@@ -614,7 +614,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame($this->created, $this->controller()->create('besluiten'));
 		$this->assertSame([['8', '81', ['case' => self::ZAAK, 'decision' => $url]]], $this->store->callsOf('saveObject'));
 		$this->assertSame(['info: brc-006: Created zaakbesluit for zaak=' . self::ZAAK . ' besluit=' . $url], $this->log);
-		$this->assertSame([['handleCreate', ['besluiten', 'besluiten']]], $this->handled);
+		$this->assertSame([['create', ['besluiten', 'besluiten']]], $this->handled);
 	}//end testACreatedBesluitIsLinkedToItsZaak()
 
 	/**

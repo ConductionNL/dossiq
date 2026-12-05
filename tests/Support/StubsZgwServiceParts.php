@@ -30,13 +30,15 @@ use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Callers read the request through `ZgwServiceInterface::requestParts()` and answer errors through
  * `errorAnswers()` check the caller through `callerAuth()`, build mappings
  * through `fieldMapping()`, read audit trails through `auditTrail()` and
- * publish through `notifications()`; a test stubs the methods on the mocks this trait hands out.
+ * publish through `notifications()` and run the five resource operations through
+ * `resources()`; a test stubs the methods on the mocks this trait hands out.
  *
  * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
  */
@@ -114,6 +116,17 @@ trait StubsZgwServiceParts {
 	protected function notificationsOf(MockObject $zgw): ZgwNotifications&MockObject {
 		return $this->zgwPart(zgw: $zgw, accessor: 'notifications', class: ZgwNotifications::class);
 	}//end notificationsOf()
+
+	/**
+	 * The ZgwResourceOperations mock the given ZgwService mock answers from resources().
+	 *
+	 * @param MockObject $zgw The ZgwService (or interface) mock
+	 *
+	 * @return ZgwResourceOperations&MockObject
+	 */
+	protected function resourcesOf(MockObject $zgw): ZgwResourceOperations&MockObject {
+		return $this->zgwPart(zgw: $zgw, accessor: 'resources', class: ZgwResourceOperations::class);
+	}//end resourcesOf()
 
 	/**
 	 * The mock of a class the service mock answers from an accessor, created and wired on first use.

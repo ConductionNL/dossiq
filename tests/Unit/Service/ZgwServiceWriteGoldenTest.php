@@ -261,6 +261,8 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 				$service->businessRulesService = $rules;
 				$service->notificationService  = $notifications;
 				$service->mappingService       = $mapper;
+				// The parts behind resources() are built together; a list is not asked here.
+				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();
 			},
 			null,
 			ZgwService::class
@@ -274,9 +276,9 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		};
 
 		$response = match ($handler) {
-			'create' => $service->handleCreate($request, ...$args),
-			'update' => $service->handleUpdate($request, ...$args),
-			'destroy' => $service->handleDestroy($request, ...$args),
+			'create' => $service->resources()->create($request, ...$args),
+			'update' => $service->resources()->update($request, ...$args),
+			'destroy' => $service->resources()->destroy($request, ...$args),
 		};
 
 		return ['status' => $response->getStatus(), 'data' => $response->getData(), 'calls' => $trace->getArrayCopy()];

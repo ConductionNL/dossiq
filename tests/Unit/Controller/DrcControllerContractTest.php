@@ -230,7 +230,7 @@ class DrcControllerContractTest extends TestCase {
 		$refusal = $this->refuseJwt();
 		$this->zgwService->expects($this->never())->method('getObjectService');
 		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$responses = [
 			'patch' => $this->controller->patch(resource: 'gebruiksrechten', uuid: 'doc-1'),
@@ -258,7 +258,7 @@ class DrcControllerContractTest extends TestCase {
 			->method('hasScope')
 			->with($this->request, 'drc', 'documenten.bijwerken')
 			->willReturn(false);
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$response = $this->controller->patch(resource: 'gebruiksrechten', uuid: 'doc-1');
 
@@ -284,8 +284,8 @@ class DrcControllerContractTest extends TestCase {
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/gebruiksrechten/doc-1']);
 
 		$seen = [];
-		$this->zgwService->expects($this->once())
-			->method('handleUpdate')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('update')
 			->willReturnCallback(
 				static function (
 					IRequest $request,
