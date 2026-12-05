@@ -150,7 +150,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @return bool True when a clock for this phase is already running.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function alreadyClocked(string $caseId, string $statusTypeId): bool {
 		foreach ($this->termService->instancesForCase(caseId: $caseId) as $row) {
@@ -192,7 +192,7 @@ class CasePhaseTermListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The object, or null when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
 		return (new EventObjectPayload())->payloadOf(event: $event);

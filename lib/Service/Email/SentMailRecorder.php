@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/case-history-surface/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
  * Stores a sent mail on its case and puts its line on the timeline.
  *
  * @spec openspec/specs/case-history-surface/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SentMailRecorder {
 
@@ -46,7 +46,7 @@ final class SentMailRecorder {
 	 * @param CaseEmailRepository $repository OpenRegister reads/writes for case email.
 	 * @param CaseTimeline        $timeline   The one seam that writes a timeline entry.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseEmailRepository $repository,
@@ -67,7 +67,7 @@ final class SentMailRecorder {
 	 * @return string The message id of the stored email record.
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function record(string $caseId, array $sent): string {
 		$mail = new SentCaseMail(
@@ -106,7 +106,7 @@ final class SentMailRecorder {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordMailOut(SentCaseMail $mail, string $messageId): void {
 		$this->timeline->record(

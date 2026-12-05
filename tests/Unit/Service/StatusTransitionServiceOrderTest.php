@@ -65,7 +65,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class StatusTransitionServiceOrderTest extends TestCase {
 	private const TRANSITION = ['id' => 't1', 'label' => 'Besluiten', 'fromStatus' => 'st-open', 'toStatus' => 'st-closed'];

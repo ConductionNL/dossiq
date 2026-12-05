@@ -71,7 +71,7 @@ class TaskChecklistController extends Controller {
 	 * @param InspectionRunServiceInterface $runs Checklist runs as OpenRegister tasks
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,

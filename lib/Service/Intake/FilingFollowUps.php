@@ -80,7 +80,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function addSenderAsParty(string $caseId, string $address, string $name): string {
 		$participant = 'mailto:' . strtolower(trim($address));
@@ -187,7 +187,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @return string The role type id.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function senderRoleType(string $caseTypeId): string {
 		$source = $this->configuredSource(schemaKey: 'role_type_schema');

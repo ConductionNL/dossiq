@@ -455,7 +455,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array Translated filter parameters
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function translateQueryParams(array $params, array $mappingConfig): array {
 		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
@@ -518,7 +518,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array The mapped Dutch-language object
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function applyOutboundMapping(
 		array $objectData,
@@ -541,7 +541,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array The mapped English-language data
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function applyInboundMapping(
 		array $body,
@@ -556,7 +556,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwFieldMapping
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fieldMapping(): ZgwFieldMapping {
 		if ($this->fieldMapping === null) {
@@ -574,7 +574,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array The parsed request body
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getRequestBody(IRequest $request): array {
 		return $this->requestParts()->body(request: $request);
@@ -593,7 +593,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return string The correct UUID from the URL path, or the fallback
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolvePathUuid(IRequest $request, string $uuid): string {
 		return $this->requestParts()->pathUuid(request: $request, uuid: $uuid);
@@ -610,7 +610,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updateCachedBodyField(string $key, mixed $value): void {
 		$this->requestParts()->replaceField(key: $key, value: $value);
@@ -626,7 +626,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return string The base URL
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function buildBaseUrl(IRequest $request, string $zgwApi, string $resource): string {
 		return $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
@@ -637,7 +637,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwRequestParts
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function requestParts(): ZgwRequestParts {
 		$this->requestParts ??= new ZgwRequestParts();
@@ -671,7 +671,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
 		return $this->callerAuth()->hasScope(request: $request, component: $component, scope: $scope);
@@ -689,7 +689,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return array|null Array of autorisatie entries, or null if unrestricted
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
 		return $this->callerAuth()->authorisaties(request: $request, component: $component);
@@ -700,7 +700,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwCallerAuth
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function callerAuth(): ZgwCallerAuth {
 		if ($this->callerAuth === null) {
@@ -847,7 +847,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceList
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resourceList(): ZgwResourceList {
 		if ($this->resourceList === null) {
@@ -874,7 +874,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleCreate(
 		IRequest $request,
@@ -922,7 +922,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwWriteRules
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeRules(): ZgwWriteRules {
 		return ($this->writeParts['rules'] ??= new ZgwWriteRules(
@@ -937,7 +937,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceWrite
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resourceWrite(): ZgwResourceWrite {
 		return ($this->writeParts['write'] ??= new ZgwResourceWrite(
@@ -1022,7 +1022,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceShow
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resourceShow(): ZgwResourceShow {
 		if ($this->resourceShow === null) {
@@ -1047,7 +1047,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleUpdate(
 		IRequest $request,
@@ -1115,7 +1115,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwWriteMapping
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeMapping(): ZgwWriteMapping {
 		return ($this->writeParts['mapping'] ??= new ZgwWriteMapping(zgw: $this));
@@ -1126,7 +1126,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwStoredObject
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storedObject(): ZgwStoredObject {
 		return ($this->writeParts['stored'] ??= new ZgwStoredObject(zgw: $this, objectService: $this->objectService));
@@ -1146,7 +1146,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleDestroy(
 		IRequest $request,
@@ -1185,7 +1185,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwResourceDestroy
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resourceDestroy(): ZgwResourceDestroy {
 		return ($this->writeParts['destroy'] ??= new ZgwResourceDestroy(
@@ -1311,7 +1311,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @return ZgwAuditTrail
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function auditTrail(): ZgwAuditTrail {
 		if ($this->auditTrail === null) {

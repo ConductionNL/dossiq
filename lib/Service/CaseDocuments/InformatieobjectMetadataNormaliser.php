@@ -125,7 +125,7 @@ class InformatieobjectMetadataNormaliser {
 	 * @return array<string, mixed> The fields to update.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function editableFields(array $metadata): array {
 		$allowed = [

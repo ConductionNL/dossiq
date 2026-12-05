@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
 /**
  * Deletes a document or a usage right and cleans up what it leaves behind.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcDocumentRemoval {
 
@@ -64,7 +64,7 @@ final class DrcDocumentRemoval {
 	 * @param DocumentReferenceRules $referenceRules Refuses a delete a document's references forbid, and keeps its usage rights in step.
 	 * @param MappedObjectCalls      $objects        The calls on the object service for an object of a mapped schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -81,7 +81,7 @@ final class DrcDocumentRemoval {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroyGebruiksrecht(string $uuid): JSONResponse {
 		$grData = $this->referenceRules->documentOf(uuid: $uuid);
@@ -105,7 +105,7 @@ final class DrcDocumentRemoval {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroyEio(string $uuid): JSONResponse {
 		$hasStoredFiles = $this->isReadableEio(uuid: $uuid);

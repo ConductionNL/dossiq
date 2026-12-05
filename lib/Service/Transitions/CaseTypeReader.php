@@ -284,7 +284,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 * @return array<string, mixed> The row, empty when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findRow(string $schemaKey, string $id, string $view=self::VIEW_RENDERED): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -316,7 +316,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

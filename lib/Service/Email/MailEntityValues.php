@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Values off Mail's entities, built and read by NextcloudMailGateway only.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MailEntityValues {
 
@@ -65,7 +65,7 @@ final class MailEntityValues {
 	 * @return mixed The value.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function call(object $entity, array $getter): mixed {
 		[$method, $fallback] = $getter;
@@ -98,7 +98,7 @@ final class MailEntityValues {
 	 * @return integer The id, or 0.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function identifierOf(object $entity): int {
 		return (int)$this->call(entity: $entity, getter: ['getId', 0]);
@@ -112,7 +112,7 @@ final class MailEntityValues {
 	 * @return string The name, or ''.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function nameOf(object $entity): string {
 		return (string)$this->call(entity: $entity, getter: ['getName', '']);
@@ -132,7 +132,7 @@ final class MailEntityValues {
 	 *         The unpacked event, or null when its account or mailbox cannot be read.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function synchronisation(object $event): ?array {
 		$account = $this->call(entity: $event, getter: ['getAccount', null]);
@@ -166,7 +166,7 @@ final class MailEntityValues {
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function eventMessages(mixed $rows): array {
 		if (is_array($rows) === false) {
@@ -199,7 +199,7 @@ final class MailEntityValues {
 	 * @return array<int, array{name: string, mimeType: string, size: int}> The attachments.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function attachmentRows(mixed $found): array {
 		if (is_array($found) === false) {

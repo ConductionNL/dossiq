@@ -62,7 +62,7 @@ class PayoutCallbackController extends Controller {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PayoutReaderInterface|null $reader Knows the payouts only finance holds, which have no row to update.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -101,7 +101,7 @@ class PayoutCallbackController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handle(string $rawBody): JSONResponse {
 		if ($this->callback->isSigned(rawBody: $rawBody, request: $this->request) === false) {

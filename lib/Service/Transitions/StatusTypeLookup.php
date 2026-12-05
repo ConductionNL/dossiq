@@ -178,7 +178,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The row, or an empty array when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function rowFor(string $statusTypeId): array {
 		if ($statusTypeId === '') {
@@ -377,7 +377,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The stored row, or an empty array when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function storedRowFor(string $statusTypeId): array {
 		if ($statusTypeId === '') {
@@ -400,7 +400,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The object, or an empty array when unreadable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function read(string $id, string $view): array {
 		$objectService = $this->settingsService->getObjectService();

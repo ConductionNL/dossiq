@@ -106,7 +106,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @return ConflictResolutionOutcome The status and body to answer with.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolve(string $id, string $resolution, string $userId): ConflictResolutionOutcome {
 		$objectService = $this->settings->getObjectService();
@@ -143,7 +143,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @return array<string, mixed>|ConflictResolutionOutcome The conflict record, or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function openConflict(ConflictResolutionRequest $request): array|ConflictResolutionOutcome {
 		try {
@@ -201,7 +201,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @return ConflictResolutionOutcome The status and body to answer with.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspection-conflict-card/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function markResolved(ConflictResolutionRequest $request, array $data): ConflictResolutionOutcome {
 		$id = $request->id;
@@ -242,7 +242,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @param array<string, mixed>      $data    The conflict record.
 	 *
 	 * @return ConflictResolutionOutcome|null The refusal, or null once written.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeDeviceValues(ConflictResolutionRequest $request, array $data): ?ConflictResolutionOutcome {
 		$target = $this->writableTarget(objectService: $request->objectService, data: $data);
@@ -291,7 +291,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @param array<string, mixed> $data          The conflict record.
 	 *
 	 * @return object|ConflictResolutionOutcome The target, or the refusal.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writableTarget(object $objectService, array $data): object {
 		[$targetRegister, $targetSchema, $targetId] = $this->targetOf(data: $data);
@@ -331,7 +331,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The refreshed server version, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function refreshedServerVersion(array $data, array $fields, array $current): ?array {
 		$serverVersion = $this->arrayOf(value: ($data['serverVersion'] ?? null));
@@ -388,7 +388,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 *
 	 * @return array<string, mixed> The changes to write.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deviceChanges(array $data, array $fields, array $current): array {
 		$clientVersion = $this->arrayOf(value: ($data['clientVersion'] ?? null));
@@ -415,7 +415,7 @@ class ConflictResolutionService implements ConflictResolutionServiceInterface {
 	 * @param array<string, mixed>      $changes The changes to write.
 	 *
 	 * @return ConflictResolutionOutcome|null The refusal, or null once written.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeOntoTarget(ConflictResolutionRequest $request, array $data, array $changes): ?ConflictResolutionOutcome {
 		[$targetRegister, $targetSchema, $targetId] = $this->targetOf(data: $data);

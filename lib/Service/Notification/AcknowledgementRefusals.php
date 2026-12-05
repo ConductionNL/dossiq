@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Exception\RefusedException;
  * Builds the refusals an acknowledgement of receipt answers with.
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AcknowledgementRefusals {
 
@@ -50,7 +50,7 @@ final class AcknowledgementRefusals {
 	 * @throws RefusedException When no answer was given.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function howStated(string $how): string {
 		$how = trim($how);
@@ -73,7 +73,7 @@ final class AcknowledgementRefusals {
 	 * @return RefusedException The refusal, carrying the transport's sentence.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function notSent(NoticeNotSentException $notice): RefusedException {
 		if ($notice->getReasonCode() === 'no-channel') {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * asked of the ZGW service, so a service that overrides them lists with
  * its own.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceList {
 
@@ -70,7 +70,7 @@ class ZgwResourceList {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function answer(ResourceRoute $route, array $mappingConfig, \Closure $records): JSONResponse {
@@ -102,7 +102,7 @@ class ZgwResourceList {
 	 *
 	 * @return JSONResponse The paginated list
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
@@ -156,7 +156,7 @@ class ZgwResourceList {
 	 *
 	 * @return array{0: int, 1: int} The page (>= 1) and the page size (1..100)
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pageWindow(array $params): array {
 		$page     = max(1, (int)($params['page'] ?? 1));
@@ -175,7 +175,7 @@ class ZgwResourceList {
 	 *
 	 * @return JSONResponse The paginated list
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pageResponse(array $mapped, int $totalCount, array $params, string $baseUrl): JSONResponse {
 		[$page, $pageSize] = $this->pageWindow(params: $params);
@@ -200,7 +200,7 @@ class ZgwResourceList {
 	 *
 	 * @return array The paginated search result (`results`, `total`)
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function searchPage(array $searchParams, array $mappingConfig): array {
 		$query = $this->objectService->buildSearchQuery(
@@ -222,7 +222,7 @@ class ZgwResourceList {
 	 *
 	 * @return array The mapped objects
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
 		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);

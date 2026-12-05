@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IRequest;
 /**
  * Refuses, runs and announces the delete of one zaak.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseRemoval {
 	use NormalisesObjectRows;
@@ -89,7 +89,7 @@ class ZrcCaseRemoval {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storedCaseDeleteRefusal(object $objectService, array $mappingConfig, string $uuid): ?JSONResponse {
 		// C4: a find() that throws or answers null is not-found.
@@ -160,7 +160,7 @@ class ZrcCaseRemoval {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function cleanupRelationsOfDeletedCase(string $uuid): void {
 		try {
@@ -184,7 +184,7 @@ class ZrcCaseRemoval {
 	 *
 	 * @return JSONResponse|null The error, or null when deleted.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deleteCaseObject(object $objectService, string $uuid): ?JSONResponse {
 		try {
@@ -218,7 +218,7 @@ class ZrcCaseRemoval {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseDestroyed(string $uuid): JSONResponse {
 		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, 'zaken');

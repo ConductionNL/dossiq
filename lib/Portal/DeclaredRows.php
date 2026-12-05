@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Portal;
  * (method-decomposition 8pp1).
  *
  * @spec openspec/specs/portal-contribution/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DeclaredRows {
 	/**
@@ -45,7 +45,7 @@ final class DeclaredRows {
 	 *
 	 * @return bool True when it is declared.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function declares(array $rows, string $id): bool {
 		foreach ($rows as $row) {
@@ -65,7 +65,7 @@ final class DeclaredRows {
 	 *
 	 * @return string The schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function schemaOf(array $collections, string $id): string {
 		foreach ($collections as $collection) {

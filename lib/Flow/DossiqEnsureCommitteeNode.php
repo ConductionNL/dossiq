@@ -194,7 +194,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      * @throws RuntimeException When the committee cannot be resolved or raised.
      *
      * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
-     * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
      */
     public function execute(FlowNodeCall $call): array {
         $items = $call->items;

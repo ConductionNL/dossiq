@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use ReflectionMethod;
  * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses   \OCA\Dossiq\Service\TermKind
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermDefinitionReadingsTest extends TestCase {
 
@@ -36,7 +36,7 @@ final class TermDefinitionReadingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyADeclaredWorkingDaysModeCountsWorkingDays(): void {
 		$readings = new TermDefinitionReadings();
@@ -52,7 +52,7 @@ final class TermDefinitionReadingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAPlannedDefinitionCountsInItsOwnMode(): void {
 		$clock = (new TermDefinitionReadings())->plannedClock(declaredDays: 0, definition: ['standardDurationDays' => 7, 'countingMode' => 'workingDays']);
@@ -65,7 +65,7 @@ final class TermDefinitionReadingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheDefinitionsStoreHasNoPublicStaticReading(): void {
 		$publicStatics = [];

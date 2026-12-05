@@ -92,7 +92,7 @@ class DsoIntakeCheck implements ISetupCheck {
 	 * @return SetupResult The result.
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function run(): SetupResult {
 		$outcome = new SetupOutcome();

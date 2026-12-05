@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IRequest;
 /**
  * Creates a ZRC resource whose refusals the controller already checked, and answers it.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreate {
 
@@ -72,7 +72,7 @@ class ZrcCreate {
 	 * @param ZrcCreateChecks     $checks     The business rules and the before-save checks.
 	 * @param ZrcCreateEffects    $effects    What a saved create does beside its own save.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -94,7 +94,7 @@ class ZrcCreate {
 	 *
 	 * @throws \Throwable When validating, saving or a side effect fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function run(string $resource, array $mappingConfig): JSONResponse {
 		$originalBody = $this->zgwService->getRequestBody($this->request);
@@ -120,7 +120,7 @@ class ZrcCreate {
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createFromBody(ZrcCreateRun $create): JSONResponse {
 		$saved = $this->saveCreate(create: $create);
@@ -156,7 +156,7 @@ class ZrcCreate {
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveCreate(ZrcCreateRun $create): JSONResponse|array {
 		$englishData = $this->store->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
@@ -184,7 +184,7 @@ class ZrcCreate {
 	 *
 	 * @return array The enriched answer.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function completeCreatedJoin(array $mapped, ZrcCreateRun $create): array {
 		$mapped = $this->joinAnswer->enrichZioResponse(mapped: $mapped, body: $create->body);

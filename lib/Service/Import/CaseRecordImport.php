@@ -48,7 +48,7 @@ use Throwable;
  * Moves another app's stored records onto cases, by the case type's declaration.
  *
  * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseRecordImport implements CaseRecordImportInterface {
 
@@ -104,7 +104,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 * @param DayCount               $days            Counts the days between two moments.
 	 * @param RecordImportReferences|null $references The cases a number became, and the references to move.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -241,7 +241,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function runOne(array $run): array {
 		$import = $run['import'];
@@ -508,7 +508,7 @@ class CaseRecordImport implements CaseRecordImportInterface {
 	 *
 	 * @return array<string, mixed> The carry result, with its `outcome`.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function carryTerm(array $caseType, array $onto): array {
 		return $this->steps->term->carry(

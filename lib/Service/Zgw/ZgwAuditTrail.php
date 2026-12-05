@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * An object without entries, an absent OpenRegister and a failing read all
  * answer one synthetic creation entry, so a ZGW client always gets a trail.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwAuditTrail {
 
@@ -87,7 +87,7 @@ class ZgwAuditTrail {
 	 *
 	 * @return array<int, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function entries(ZgwAuditedResource $audited): array {
 		$entries = $this->storedEntries(audited: $audited);
@@ -106,7 +106,7 @@ class ZgwAuditTrail {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function entry(ZgwAuditedResource $audited, string $auditUuid): array {
 		return $this->storedEntry(audited: $audited, auditUuid: $auditUuid) ?? $this->mapped(log: ['uuid' => $auditUuid], audited: $audited);

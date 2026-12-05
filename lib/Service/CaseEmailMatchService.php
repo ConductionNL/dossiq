@@ -104,7 +104,7 @@ class CaseEmailMatchService implements CaseEmailMatchServiceInterface {
 	 * @param ContainerInterface        $container       Resolves OpenRegister's email leaf.
 	 * @param LoggerInterface           $logger          Logger.
 	 * @param CaseMergeService          $mergeService    Follows a merged case to its survivor.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,

@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * The listeners that check a case at intake.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class IntakeValidationListenerRegistrar {
 
@@ -56,7 +56,7 @@ class IntakeValidationListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerBagValidationListeners(context: $context);
@@ -71,7 +71,7 @@ class IntakeValidationListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerBagValidationListeners(IRegistrationContext $context): void {
 		// Bag-location-save-validation: pre-persist location source=bag
@@ -94,7 +94,7 @@ class IntakeValidationListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerIntakeRequirementsListeners(IRegistrationContext $context): void {
 		// Intake-triage-and-refusal: a case type declares what must be answered

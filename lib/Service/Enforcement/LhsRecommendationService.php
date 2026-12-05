@@ -420,7 +420,7 @@ class LhsRecommendationService implements LhsRecommendationServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function indexCells(mixed $cells): array {
 		$cells = (new StoredArray())->from(value: $cells);

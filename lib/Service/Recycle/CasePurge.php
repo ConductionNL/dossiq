@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
  * Permanently deletes a case from the configured register and case schema.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CasePurge {
 
@@ -46,7 +46,7 @@ final class CasePurge {
 	 *
 	 * @param SettingsService $settingsService The settings and OpenRegister access.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -65,7 +65,7 @@ final class CasePurge {
 	 *
 	 * @throws RuntimeException When OpenRegister is not available.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function delete(string $caseId): void {
 		$objectService = $this->settingsService->getObjectService();

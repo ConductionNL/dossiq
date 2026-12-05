@@ -369,7 +369,7 @@ class ConsultationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAMoveTheStatusGraphDoesNotAllowIsRefused(): void {
 		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
@@ -390,7 +390,7 @@ class ConsultationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAStoredStatusOutsideTheGraphDoesNotConstrainTheMove(): void {
 		$objectService = new class {
@@ -456,7 +456,7 @@ class ConsultationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyAnUnansweredMandatoryRequestBlocks(): void {
 		$this->assertTrue(condition: $this->service->consultationBlocks(consultation: ['mandatory' => true, 'status' => 'received']));

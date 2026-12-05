@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\IRequest;
  * mapping cannot be searched: that delete is refused (409), since it would
  * leave every OIO of the zaak behind.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcDocumentLinkSync {
 	use NormalisesObjectRows;
@@ -74,7 +74,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncCreateObjectInformatieObject(string $caseUrl, string $ioUrl): void {
 		if ($caseUrl === '' || $ioUrl === '') {
@@ -100,7 +100,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When mapping or saving fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createObjectInformatieObject(string $caseUrl, string $ioUrl): void {
 		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
@@ -135,7 +135,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return array The object to save.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function oioEnglishData(array $oioConfig, string $caseUrl, string $ioUrl): array {
 		$oioData = [
@@ -166,7 +166,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return array|null The zaakUrl and ioUrl, or null if not found
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getZioDataForOioSync(string $uuid): ?array {
 		try {
@@ -188,7 +188,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When the ZaakInformatieObject cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readZioDataForOioSync(string $uuid): ?array {
 		$zioConfig = $this->zgwService->loadMappingConfig('zaken', 'zaakinformatieobjecten');
@@ -212,7 +212,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return array|null The zaakUrl and ioUrl.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function zioLinkUrls(array $zioData): ?array {
 		// The ZIO stores 'case' as a UUID (format: uuid with $ref) and
@@ -242,7 +242,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteObjectInformatieObject(string $caseUrl, string $ioUrl): void {
 		try {
@@ -264,7 +264,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When searching or deleting fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteObjectInformatieObjects(string $caseUrl, string $ioUrl): void {
 		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
@@ -294,7 +294,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return ZgwSearchScope|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function oioDeleteScope(array $oioConfig, string $ioUrl): ?ZgwSearchScope {
 		// An unsearchable scope answers with an empty page and no error
@@ -319,7 +319,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return ZgwSearchScope|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function searchScopeOf(?array $mappingConfig): ?ZgwSearchScope {
 		return (new ZgwSearchScopes())->ofMapping(mappingConfig: $mappingConfig);
@@ -336,7 +336,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @throws \Throwable When searching or deleting fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteMatchingOios(ZgwSearchScope $oioScope, string $caseUrl, string $ioUrl): void {
 		$query = $this->zgwService->getObjectService()->buildSearchQuery(
@@ -371,7 +371,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the delete may go on
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
 		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
@@ -402,7 +402,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return JSONResponse The 409.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function unsearchableZioRefusal(string $uuid): JSONResponse {
 		$this->zgwService->getLogger()->error(
@@ -431,7 +431,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
 		$objectService = $this->zgwService->getObjectService();
@@ -465,7 +465,7 @@ class ZrcDocumentLinkSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function syncDeleteOioOfZio(mixed $zio): void {
 		$data = $this->objectToArray(row: $zio);

@@ -166,7 +166,7 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deletedCases(
 		string $forUser,
@@ -502,7 +502,7 @@ class CaseRecycleService implements CaseRecycleServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordRestore(object $entity, ?array $window): void {
 		$mapper = $this->settingsService->getOpenRegisterClass(class: self::AUDIT_MAPPER);

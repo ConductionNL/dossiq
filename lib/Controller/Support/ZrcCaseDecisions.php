@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IRequest;
 /**
  * Reads and maps the besluiten of one zaak.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseDecisions {
 	use MapsZgwRows;
@@ -74,7 +74,7 @@ class ZrcCaseDecisions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function decisionsOfCase(string $zaakUuid): JSONResponse {
 		if ($this->zgwService->getObjectService() === null) {
@@ -97,7 +97,7 @@ class ZrcCaseDecisions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function decisionsOfCaseResponse(string $zaakUuid, array $mappingConfig): JSONResponse {
 		try {

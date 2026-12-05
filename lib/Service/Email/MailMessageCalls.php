@@ -25,7 +25,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Calls on Mail's message manager, built and read by NextcloudMailGateway only.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MailMessageCalls {
 
@@ -65,7 +65,7 @@ final class MailMessageCalls {
 	 * @return string The source, or '' when it cannot be read.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function source(ThreadingLookup $call, Closure $clientFactory, array $message): string {
 		[$accountId, $mailbox, $uid] = $message;
@@ -105,7 +105,7 @@ final class MailMessageCalls {
 	 * @return boolean True only when Mail answered a non-empty list.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function holds(ThreadingLookup $call, int $accountId, string $messageId): bool {
 		try {
@@ -130,7 +130,7 @@ final class MailMessageCalls {
 	 * @return boolean True when the mail server confirmed the move.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function move(ThreadingLookup $call, array $move): bool {
 		[$accountId, $mailbox, $uid, $target] = $move;
@@ -156,7 +156,7 @@ final class MailMessageCalls {
 	 * @return array<int, array{name: string, mimeType: string, size: int}> The attachments.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function attachments(ThreadingLookup $call, array $message): array {
 		[$accountId, $mailbox, $uid] = $message;

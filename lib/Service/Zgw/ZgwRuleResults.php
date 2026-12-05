@@ -210,7 +210,7 @@ class ZgwRuleResults implements ZgwRuleResultsInterface {
 	 * @return array{valid: bool, status: int, detail: string, invalidParams: array, enrichedBody: array}
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fieldRefusal(string $fieldName, string $code, string $detail, string $reason): array {
 		return $this->error(

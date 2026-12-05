@@ -26,7 +26,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\Service\Support\PageAssets
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class PageAssetsTest extends TestCase {
 

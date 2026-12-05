@@ -58,7 +58,7 @@ use Throwable;
  * Open the second case, move what the plan names, record what left.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseSplitExecutor implements CaseSplitExecutorInterface {
 

@@ -51,7 +51,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class WOOAssessmentController extends Controller {
 	/**
@@ -67,7 +67,7 @@ class WOOAssessmentController extends Controller {
 	 * @param PublicationActs          $publications    Publish and withdraw, for the case's handler.
 	 * @param RedactionAssistActs      $redactions      The assisted redaction proposal and its review.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		string $appName,
@@ -92,7 +92,7 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-dossiq-validates-assessments-against-the-list-req-wrg-005
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function bulkAssess(string $id): JSONResponse {
@@ -118,7 +118,7 @@ class WOOAssessmentController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function extendDeadline(string $id): JSONResponse {
@@ -143,7 +143,7 @@ class WOOAssessmentController extends Controller {
 	 * @return JSONResponse Created decision with assessment summary
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function createDecision(string $id): JSONResponse {
@@ -190,7 +190,7 @@ class WOOAssessmentController extends Controller {
 	 * @return JSONResponse `{available, reason?, publicationId?, publicationUrl?}`
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function publishDecision(string $id): JSONResponse {
@@ -216,7 +216,7 @@ class WOOAssessmentController extends Controller {
 	 * @return JSONResponse `{available, reason?}`
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function withdrawPublication(string $id): JSONResponse {
@@ -245,7 +245,7 @@ class WOOAssessmentController extends Controller {
 	 * @return JSONResponse The proposal `{spans, source, llmAvailable, llmError?, status}`
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function proposeRedaction(string $id, string $documentRef): JSONResponse {
@@ -278,7 +278,7 @@ class WOOAssessmentController extends Controller {
 	 * @return JSONResponse The updated proposal record
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-4
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function reviewRedactionProposal(string $id, string $documentRef): JSONResponse {

@@ -135,7 +135,7 @@ class ConsultationSource extends RegisterBackedSource {
 	 *
 	 * @return QueueItem
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function itemOf(array $row, string $id): QueueItem {
 		$case = trim((string)($row['parentCase'] ?? ''));

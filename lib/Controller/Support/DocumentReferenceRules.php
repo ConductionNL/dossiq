@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IL10N;
 /**
  * Refuses a delete a document's references forbid, and keeps its usage rights in step.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DocumentReferenceRules {
 	use NormalisesObjectRows;
@@ -84,7 +84,7 @@ final class DocumentReferenceRules {
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -101,7 +101,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the document may be deleted.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deleteRefusal(string $uuid): ?JSONResponse {
 		try {
@@ -137,7 +137,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function cascadeDelete(string $eioUuid): void {
 		$source = $this->gebruiksrechtSource();
@@ -158,7 +158,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function markFromCreated(JSONResponse $response): void {
 		$data = $response->getData();
@@ -181,7 +181,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return array|null Array with informatieobjectUuid, or null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function documentOf(string $uuid): ?array {
 		$source = $this->gebruiksrechtSource();
@@ -209,7 +209,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function clearWhenNoneRemain(string $eioUuid): void {
 		$source = $this->gebruiksrechtSource();
@@ -231,7 +231,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function relationCheckNotCompleted(string $uuid, string $cause): JSONResponse {
 		$refusal = $this->references->relationCheckRefusal(uuid: $uuid, cause: $cause);
@@ -253,7 +253,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @throws \Throwable When a schema cannot be searched.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findOioRelationsForEio(string $eioUuid): array {
 		$objectService = $this->zgwService->getObjectService();
@@ -300,7 +300,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteGebruiksrechtenOrWarn(object $objectService, array $grConfig, string $eioUuid): void {
 		try {
@@ -370,7 +370,7 @@ final class DocumentReferenceRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function clearIndicationWhenNoneRemain(object $objectService, array $grConfig, string $eioUuid): void {
 		try {

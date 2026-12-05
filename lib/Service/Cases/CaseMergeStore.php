@@ -277,7 +277,7 @@ class CaseMergeStore {
 	 *
 	 * @return string The uuid, empty when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function referencedId(mixed $value): string {
 		return (new ReferencedUuid())->inReference(value: $value);
