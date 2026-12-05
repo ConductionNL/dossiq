@@ -5,11 +5,13 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 1. A definition chosen by a case condition (D1)
 
-- [ ] 1.1 `deadlineDefinition` gains `whenCase` (object, string values), schema version bumped; `TermResolution`
+- [x] 1.1 `deadlineDefinition` gains `whenCase` (object, string values), schema version bumped; `TermResolution`
       prefers a matching definition and drops a non-matching one. Unit: two definitions on one case type, the case's
       `procedureType` picks.
-- [ ] 1.2 The case page's term card names the condition that chose the definition (REQ-TERM-ANCHOR-02 already shows
+- [x] 1.2 The case page's term card names the condition that chose the definition (REQ-TERM-ANCHOR-02 already shows
       the rule; add the condition to it).
+      Done: `TermCaseCondition` reads `whenCase`, `TermResolution` records it in `resolutionSnapshot.whenCase`
+      (`resolvedFrom` `caseCondition`), `/api/cases/{id}/terms` answers it as `chosenBy`, the Terms tab names it.
 
 ## 2. The DSO term on the core (D2, D6)
 

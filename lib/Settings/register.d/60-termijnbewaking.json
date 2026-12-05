@@ -16,7 +16,7 @@
       "deadlineDefinition": {
         "slug": "deadlineDefinition",
         "icon": "TimerOutline",
-        "version": "1.4.0",
+        "version": "1.5.0",
         "searchable": false,
         "x-schema-org": "schema:DefinedTerm",
         "title": "Term definition",
@@ -240,6 +240,14 @@
             "default": false,
             "title": "Only when the case type picks it",
             "description": "Set this on a second term for a case type, such as the longer term when a complaints committee advises. The term then applies only to a case type that names it in its statutory term choice, and never as the case type's default term."
+          },
+          "whenCase": {
+            "type": "object",
+            "title": "Only when the case has",
+            "description": "Case fields and the value each must have, for example procedureType uitgebreide. The term applies only to a case whose fields all match, and is then preferred over a term without a condition. A term whose fields do not match is never chosen.",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -268,7 +276,7 @@
           }
         },
         "icon": "TimerSandFull",
-        "version": "1.5.1",
+        "version": "1.6.0",
         "x-schema-org": "schema:Action",
         "title": "Term instance",
         "description": "Live deadline instance bound to a specific zaak. Tracks the original computed end date, the actual (mutable) end date after pauses and extensions, and the current status.",
@@ -472,6 +480,11 @@
                 "type": "string",
                 "title": "Definition",
                 "description": "The definition that produced this term."
+              },
+              "whenCase": {
+                "type": "object",
+                "title": "Case condition",
+                "description": "The case fields and values that chose the definition, empty when the definition has no condition."
               },
               "resolvedAt": {
                 "type": "string",
