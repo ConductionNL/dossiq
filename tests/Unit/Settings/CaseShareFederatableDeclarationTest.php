@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Only the case snapshot schema may cross to another instance: in the merged
- * register `caseFederatedShare` declares `federatable`, and nothing else does.
+ * Only the case snapshot and the transfer record may cross to another instance: in the
+ * merged register `caseFederatedShare` and `casetransfer` declare `federatable`, and
+ * nothing else does.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Settings
@@ -16,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/federated-case-collaboration/spec.md#requirement-only-the-case-snapshot-is-federatable-and-a-share-names-its-payload
+ * @spec openspec/specs/federated-case-collaboration/spec.md#requirement-only-the-case-snapshot-and-the-transfer-record-are-federatable-and-a-share-names-its-payload
  */
 
 declare(strict_types=1);
@@ -53,7 +54,7 @@ class CaseShareFederatableDeclarationTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The snapshot is the one federatable schema; the live case is not.
+	 * The snapshot and the transfer record are the federatable schemas; the live case is not.
 	 *
 	 * @return void
 	 */
@@ -65,7 +66,8 @@ class CaseShareFederatableDeclarationTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: ['caseFederatedShare'], actual: $federatable);
+		sort(array: $federatable);
+		$this->assertSame(expected: ['caseFederatedShare', 'casetransfer'], actual: $federatable);
 	}//end testOnlyTheSnapshotIsFederatable()
 
 	/**
@@ -74,6 +76,15 @@ class CaseShareFederatableDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSnapshotVersionMoved(): void {
-		$this->assertTrue(version_compare($this->schemas['caseFederatedShare']['version'], '1.1.0', '>='));
+		$this->assertTrue(condition: version_compare(version1: $this->schemas['caseFederatedShare']['version'], version2: '1.1.0', operator: '>='));
 	}//end testTheSnapshotVersionMoved()
+
+	/**
+	 * The transfer record's version moved past the base, so an instance re-imports its declaration.
+	 *
+	 * @return void
+	 */
+	public function testTheTransferVersionMoved(): void {
+		$this->assertTrue(condition: version_compare(version1: $this->schemas['casetransfer']['version'], version2: '1.3.0', operator: '>='));
+	}//end testTheTransferVersionMoved()
 }//end class
