@@ -4101,6 +4101,24 @@ it. With the setting off, or without a declaration, the document SHALL be the sh
 - **WHEN** a handler makes a Collegeadvies on a case
 - **THEN** the document is the shipped Collegeadvies
 
+### Requirement: The public status page opens without a session (REQ-CM-84)
+
+The citizen's "track your case" page (`/public/status/:token`) SHALL be declared public in dossiq's manifest (`config.mode: "public"` under a `/public/` route), so OpenRegister's AppHost serves it through `dashboard#publicPage` to a visitor with no account; every other dossiq page SHALL keep its login. The page SHALL read the case through an OpenRegister access link (`GET /apps/openregister/api/public/links/{anchor}`), and a case token minted before access links SHALL keep resolving through `GET /apps/openregister/api/public/case-tokens/{token}`. Origin: openregister `public-pages-open-without-a-session` 6.1.
+
+#### Scenario: A citizen with a link and no account reads the status
+- **GIVEN** an access link to a case
+- **WHEN** a visitor with no session opens `/apps/dossiq/public/status/{anchor}`
+- **THEN** the dossiq page is served, not the login, and it shows the case's public status read through the access link
+
+#### Scenario: An older case token keeps its page
+- **GIVEN** a case token minted before access links
+- **WHEN** the page is opened with it
+- **THEN** the access link read misses and the case-token read answers the status
+
+#### Scenario: Other pages keep the login
+- **WHEN** a visitor with no session opens `/apps/dossiq/public/anything-else`
+- **THEN** they are sent to the login page
+
 ## Sharing, Transfer, Email & Public Access (retrofit)
 
 ### REQ-101: Dossiq SHALL expose case-sharing endpoints via CaseSharingController

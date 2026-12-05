@@ -1381,6 +1381,13 @@ $extra = [
 // `class_exists()` autoloads without fatalling when the class is unavailable.
 if (class_exists('OCA\OpenRegister\AppHost\Routes') === true) {
     // Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
+    // `dashboard#publicPage` on /public/{path} serves the pages the manifest
+    // declares public (the citizen status page); an OpenRegister without the
+    // public-page builder keeps the plain table.
+    if (method_exists('OCA\OpenRegister\AppHost\Routes', 'standardWithPublicPages') === true) {
+        return (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standardWithPublicPages($extra));
+    }
+
     return (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standard($extra));
 }
 

@@ -14,7 +14,7 @@
       "beschikking": {
         "slug": "beschikking",
         "icon": "FileCertificateOutline",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "x-schema-org": "schema:GovernmentPermit",
         "title": "Beschikking",
         "description": "Formal decision (Awb besluit) with full lifecycle: ontwerp -> akkoord-mandaat -> ondertekend -> verzonden -> ontvangen-bevestiging -> gearchiveerd. Immutable once ondertekend. State transitions are guarded by mandaat-verificatie (akkoord) and TSP-handtekening (onderteken) and logged via stateMachineLog.",
@@ -24,6 +24,139 @@
           "decisionType",
           "currentStatus"
         ],
+        "x-openregister-lifecycle": {
+          "field": "currentStatus",
+          "initial": "draft",
+          "transitions": {
+            "approve": {
+              "from": [
+                "draft"
+              ],
+              "to": "approved-mandate"
+            },
+            "approve-document": {
+              "from": [
+                "draft"
+              ],
+              "to": "approved"
+            },
+            "return-to-draft": {
+              "from": [
+                "approved-mandate",
+                "approved"
+              ],
+              "to": "draft"
+            },
+            "sign": {
+              "from": [
+                "approved-mandate",
+                "approved"
+              ],
+              "to": "signed"
+            },
+            "send": {
+              "from": [
+                "signed"
+              ],
+              "to": "sent"
+            },
+            "confirm-receipt": {
+              "from": [
+                "sent"
+              ],
+              "to": "received-confirmation"
+            },
+            "archive": {
+              "from": [
+                "sent",
+                "received-confirmation"
+              ],
+              "to": "archived"
+            }
+          },
+          "states": {
+            "signed": {
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            },
+            "sent": {
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            },
+            "received-confirmation": {
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            },
+            "archived": {
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            }
+          }
+        },
         "properties": {
           "caseId": {
             "type": "string",
@@ -64,7 +197,8 @@
           "supersededBy": {
             "type": "string",
             "title": "Replaced by",
-            "description": "The beschikking that corrected or withdrew this one. Written once, and empty while this one is in force.",
+            "description": "The beschikking that corrected or withdrew this one. Written once (immutable: OpenRegister refuses any change after the first value), and empty while this one is in force.",
+            "immutable": true,
             "facetable": true
           },
           "templateId": {
@@ -90,6 +224,7 @@
             "enum": [
               "draft",
               "approved-mandate",
+              "approved",
               "signed",
               "sent",
               "received-confirmation",

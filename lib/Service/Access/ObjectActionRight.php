@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * The right to take one action on one object, as OpenRegister decides it.
  *
- * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
  */
 class ObjectActionRight {
 
@@ -86,7 +86,7 @@ class ObjectActionRight {
 	 *
 	 * @return bool True only when OpenRegister grants the action.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function permits(object $object, string $schema, string $action, ?string $userId = null): bool {
 		if ($this->appManager->isInstalled('openregister') === false) {
@@ -124,7 +124,7 @@ class ObjectActionRight {
 	 *
 	 * @return mixed The handler's answer.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	private function ask(object $handler, object $schema, object $object, array $verb): mixed {
 		$askClass = $this->askClassOf(handler: $handler);
