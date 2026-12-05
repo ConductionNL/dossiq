@@ -156,13 +156,6 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwErrorAnswers $errorAnswers = null;
 
 	/**
-	 * The notifications of ZGW writes; null until first used.
-	 *
-	 * @var ZgwNotifications|null
-	 */
-	private ?ZgwNotifications $notifications = null;
-
-	/**
 	 * The OpenRegister ConsumerMapper (loaded dynamically).
 	 *
 	 * @var object|null
@@ -188,7 +181,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
 	 * @param ZgwPaginationHelper $paginationHelper The pagination helper
-	 * @param NotificatieService $notificationService The notification service
+	 * @param ZgwNotifications $notifications The notifications of ZGW creates, updates and deletes
 	 * @param ZgwBusinessRulesService $businessRulesService The business rules service
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
 	 * @param LoggerInterface $logger The logger
@@ -199,7 +192,7 @@ class ZgwService implements ZgwServiceInterface {
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
 		private readonly ZgwPaginationHelper $paginationHelper,
-		private readonly NotificatieService $notificationService,
+		private readonly ZgwNotifications $notifications,
 		private readonly ZgwBusinessRulesService $businessRulesService,
 		private readonly ApiCredentialResolver $credentials,
 		private readonly LoggerInterface $logger,
@@ -250,17 +243,6 @@ class ZgwService implements ZgwServiceInterface {
 			);
 		}
 	}//end __construct()
-
-	/**
-	 * Get the OpenRegister ObjectService.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getObjectService(): ?object {
-		return $this->objectService;
-	}//end getObjectService()
 
 	/**
 	 * The error answers of the ZGW API (validation, unavailable store, missing mapping, store failures), built on first use.
@@ -345,19 +327,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end callerAuth()
 
 	/**
-	 * The notifications of ZGW creates, updates and deletes, built on first use.
+	 * The notifications of ZGW creates, updates and deletes, built by the container.
 	 *
 	 * @return ZgwNotifications
 	 *
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function notifications(): ZgwNotifications {
-		$this->notifications ??= new ZgwNotifications(
-			notificationService: $this->notificationService,
-			logger: $this->logger,
-			resourceKeys: self::RESOURCE_MAP
-		);
-
 		return $this->notifications;
 	}//end notifications()
 

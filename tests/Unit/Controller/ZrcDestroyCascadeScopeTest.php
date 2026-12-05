@@ -38,6 +38,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
@@ -114,6 +115,8 @@ final class ZrcCascadeStore {
  */
 final class ZrcDestroyCascadeScopeTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 	/**
 	 * The zaak under test.
@@ -147,7 +150,7 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 		$zgwService = $this->createMock(ZgwService::class);
 		$this->authOf($zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
-		$zgwService->method('getObjectService')->willReturn($this->store);
+		$this->bridgeOf($zgwService)->method('objectService')->willReturn($this->store);
 		$zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => '12', 'sourceSchema' => '34']
 		);
@@ -165,6 +168,7 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $mappingService,
 			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end controllerWith()
 

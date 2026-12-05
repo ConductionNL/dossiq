@@ -118,7 +118,7 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 				$service->objectService        = $local;
 				$service->zgwMappingService    = $mappings;
 				$service->businessRulesService = $rules;
-				$service->notificationService  = $notifications;
+				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
 				$service->mappingService       = $mapper;
 				$service->paginationHelper     = $pagination;
 				$service->besluitRecords       = $records;

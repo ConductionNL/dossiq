@@ -28,6 +28,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
@@ -38,6 +39,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCaseReadAccessTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -153,7 +156,8 @@ final class ZrcCaseReadAccessTest extends TestCase {
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			denied: fn (): JSONResponse => $this->denied,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end gate()
 
@@ -169,7 +173,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('authorisaties')->willReturn($autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-		$zgw->method('getObjectService')->willReturn($this->store(row: $row));
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store(row: $row));
 
 		return $zgw;
 	}//end zgw()

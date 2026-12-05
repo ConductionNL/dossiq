@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
@@ -97,6 +98,7 @@ class ZrcCaseParts {
 	 * @param CaseRelationServiceInterface $caseRelationService The guarded case relation service.
 	 * @param ZgwMappingServiceInterface   $mappings            The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface              $logger              Where a failure of a zaak part is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		public readonly ZgwServiceInterface $zgwService,
@@ -105,6 +107,7 @@ class ZrcCaseParts {
 		private readonly CaseRelationServiceInterface $caseRelationService,
 		public readonly ZgwMappingServiceInterface $mappings,
 		public readonly LoggerInterface $logger,
+		public readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -148,7 +151,8 @@ class ZrcCaseParts {
 			request: $this->request,
 			l10n: $this->l10n,
 			mappings: $this->mappings,
-			logger: $this->logger
+			logger: $this->logger,
+			openRegister: $this->openRegister
 		);
 	}//end bodyChecks()
 
@@ -179,7 +183,8 @@ class ZrcCaseParts {
 			zgwService: $this->zgwService,
 			request: $this->request,
 			denied: fn (): JSONResponse => $this->deniedResponse(),
-			logger: $this->logger
+			logger: $this->logger,
+			openRegister: $this->openRegister
 		);
 	}//end caseReadAccess()
 
@@ -196,7 +201,8 @@ class ZrcCaseParts {
 			request: $this->request,
 			l10n: $this->l10n,
 			mappings: $this->mappings,
-			logger: $this->logger
+			logger: $this->logger,
+			openRegister: $this->openRegister
 		);
 	}//end documentLinks()
 

@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -41,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcWritePartsTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -65,7 +68,8 @@ class ZrcWritePartsTest extends TestCase {
 				l10n: $l10n,
 				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
 				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($zgw)
 			),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class)

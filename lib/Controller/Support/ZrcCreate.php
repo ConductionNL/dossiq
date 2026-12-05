@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\ZrcCreateRun;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -73,6 +74,7 @@ class ZrcCreate {
 	 * @param ZrcCreateChecks     $checks     The business rules and the before-save checks.
 	 * @param ZrcCreateEffects    $effects    What a saved create does beside its own save.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -82,8 +84,9 @@ class ZrcCreate {
 		private readonly ZrcCreateChecks $checks,
 		private readonly ZrcCreateEffects $effects,
 		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
 	) {
-		$this->store      = new ZrcCreateStore(zgwService: $zgwService, logger: $logger);
+		$this->store      = new ZrcCreateStore(zgwService: $zgwService, logger: $logger, openRegister: $openRegister);
 		$this->joinAnswer = new ZrcJoinAnswer();
 	}//end __construct()
 

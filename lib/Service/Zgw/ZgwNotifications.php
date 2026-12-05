@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\NotificatieService;
+use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -42,11 +43,12 @@ class ZgwNotifications {
 	 * @param NotificatieService                   $notificationService The notification service
 	 * @param LoggerInterface                      $logger              Logs a delete whose notification failed
 	 * @param array<string, array<string, string>> $resourceKeys        Per ZGW API, the register key of each resource
+	 *                                                                  (default: every mapped resource)
 	 */
 	public function __construct(
 		private readonly NotificatieService $notificationService,
 		private readonly LoggerInterface $logger,
-		private readonly array $resourceKeys,
+		private readonly array $resourceKeys = ZgwService::RESOURCE_MAP,
 	) {
 	}//end __construct()
 

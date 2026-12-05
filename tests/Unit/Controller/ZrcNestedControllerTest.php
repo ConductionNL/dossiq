@@ -42,6 +42,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -51,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Controller\ZgwController
  */
 class ZrcNestedControllerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -148,8 +151,10 @@ class ZrcNestedControllerTest extends TestCase {
 				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
 				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($zgw),
 			),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));

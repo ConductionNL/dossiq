@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -59,11 +60,13 @@ class ZrcCaseDecisions {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the besluit URL.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -80,7 +83,7 @@ class ZrcCaseDecisions {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function decisionsOfCase(string $zaakUuid): JSONResponse {
-		if ($this->zgwService->getObjectService() === null) {
+		if ($this->openRegister->objectService() === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
@@ -147,13 +150,13 @@ class ZrcCaseDecisions {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	private function localDecisionRows(array $params, array $mappingConfig): array {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
+		$query = $this->openRegister->objectService()->buildSearchQuery(
 			requestParams: $params,
 			register: $mappingConfig['sourceRegister'],
 			schema: $mappingConfig['sourceSchema']
 		);
 
-		return $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+		return $this->openRegister->objectService()->searchObjectsPaginated(query: $query);
 	}//end localDecisionRows()
 
 	/**

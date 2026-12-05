@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
@@ -53,6 +54,7 @@ class ZrcCaseBodyChecks {
 	 * @param IL10N               $l10n       The localization service.
 	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -60,6 +62,7 @@ class ZrcCaseBodyChecks {
 		private readonly IL10N $l10n,
 		private readonly ZgwMappingServiceInterface $mappings,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -131,7 +134,7 @@ class ZrcCaseBodyChecks {
 
 		return is_array($producten) === true
 			&& empty($producten) === false
-			&& $this->zgwService->getObjectService() !== null
+			&& $this->openRegister->objectService() !== null
 			&& empty($caseTypeUrl) === false;
 	}//end hasProductsToCheck()
 
@@ -262,7 +265,7 @@ class ZrcCaseBodyChecks {
 		}
 
 		try {
-			$ztObj = $this->zgwService->getObjectService()->find(
+			$ztObj = $this->openRegister->objectService()->find(
 				$matches[1],
 				new ObjectFindOptions(
 					register: $ztConfig['sourceRegister'],

@@ -50,6 +50,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -71,6 +72,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
 class ZrcControllerContractTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 	use MakesCaseDateNormaliser;
@@ -142,12 +145,14 @@ class ZrcControllerContractTest extends TestCase {
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->nested = new ZrcNestedController(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -346,7 +351,7 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakbesluitenIndexReturns503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(null);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(null);
 		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
@@ -368,7 +373,7 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakbesluitenIndexReturns404WhenTheBesluitMappingIsMissing(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(new \stdClass());
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(new \stdClass());
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 
 		$response = $this->nested->zaakbesluitenIndex(zaakUuid: 'zaak-1');
