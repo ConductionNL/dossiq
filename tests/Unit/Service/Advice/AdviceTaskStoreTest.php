@@ -55,7 +55,13 @@ class AdviceTaskStoreTest extends TestCase {
 		// SettingsService&MockObject $settings
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
-			fn (string $key, string $default = ''): string => ($key === AdviceTaskStore::SETTING) ? $setting : $default
+			function (string $key, string $default = '') use ($setting): string {
+				if ($key === AdviceTaskStore::SETTING) {
+					return $setting;
+				}
+
+				return $default;
+			}
 		);
 
 		// EngineTaskGateway&MockObject $tasks

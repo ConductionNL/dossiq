@@ -245,16 +245,29 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatedConsultationReachesTheTaskStore(): void {
-		$taskStore = $this->createMock(AdviceTaskStore::class);
-		$taskStore->expects($this->once())->method('fileConsultation')->with(
-			$this->callback(static fn (array $data): bool => $data['parentCase'] === 'case-1' && $data['latestResponseDate'] === '2026-11-14' && $data['status'] === 'open'),
-			'cn-new'
-		)->willReturn('task-1');
+		$handed = [];
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->expects($this->once())->method('fileConsultation')->willReturnCallback(
+			function (array $consultation, string $rowId) use (&$handed): string {
+				$handed = ['consultation' => $consultation, 'rowId' => $rowId];
+				return 'task-1';
+			}
+		);
 
-		$this->service(new SettingsReadersObjectStore(), ['consultation_default_deadline_days' => '21'], $taskStore)->createConsultation(data: [
+		$service = $this->service(
+			store: new SettingsReadersObjectStore(),
+			config: ['consultation_default_deadline_days' => '21'],
+			taskStore: $taskStore
+		);
+		$service->createConsultation(data: [
 			'parentCase' => 'case-1',
 			'adviceAuthority' => 'Welstandscommissie',
 			'questionFormulation' => 'Past de gevel?',
 		]);
+
+		self::assertSame(expected: 'cn-new', actual: $handed['rowId']);
+		self::assertSame(expected: 'case-1', actual: $handed['consultation']['parentCase']);
+		self::assertSame(expected: '2026-11-14', actual: $handed['consultation']['latestResponseDate']);
+		self::assertSame(expected: 'open', actual: $handed['consultation']['status']);
 	}//end testACreatedConsultationReachesTheTaskStore()
 }//end class
