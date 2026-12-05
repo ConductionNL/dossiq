@@ -9,7 +9,7 @@
  * The contract pinned here:
  *
  *  - no session answers 401 on all three, before MilestoneService is entered;
- *  - `progress` is guarded per case by `CaseAccessGuard::hasCaseReadAccess()`,
+ *  - `progress` is guarded per case by `CaseAccessQuestion::allowsRead()`,
  *    asked about the caseId from the URL and the session user, and refuses with
  *    403 without reading any progress;
  *  - `progress` forwards caseId and caseTypeId in that order — the route
@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MilestoneController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MilestoneService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -79,9 +79,9 @@ class MilestoneControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The controller under test.
@@ -101,7 +101,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->milestoneService = $this->createMock(MilestoneService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new MilestoneController(
 			appName: 'dossiq',
@@ -167,7 +167,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$user = $this->signIn(uid: 'mallory');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('zaak-1', $user)
 			->willReturn(false);
 		$this->milestoneService->expects($this->never())->method('getCaseProgress');
@@ -186,7 +186,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testProgressForwardsTheCaseAndCaseTypeInThatOrder(): void {
 		$this->signIn();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->milestoneService->expects($this->once())
 			->method('getCaseProgress')
@@ -229,7 +229,7 @@ class MilestoneControllerContractTest extends TestCase {
 		$user = $this->signIn(uid: 'mallory');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('zaak-1', $user)
 			->willReturn(false);
 		$this->milestoneService->expects($this->never())->method('getCaseProgressForCase');
@@ -248,7 +248,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testCaseProgressDelegatesToTheTypeResolvingRead(): void {
 		$this->signIn();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->milestoneService->expects($this->once())
 			->method('getCaseProgressForCase')
@@ -268,7 +268,7 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testProgressReportsAServiceFailureAs500(): void {
 		$this->signIn();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->milestoneService->method('getCaseProgress')
 			->willThrowException(new \RuntimeException('Milestone schema not configured'));
 
@@ -325,8 +325,8 @@ class MilestoneControllerContractTest extends TestCase {
 	 */
 	public function testMarkCurrentlyConsultsNoPerCaseGuard(): void {
 		$this->signIn(uid: 'someone-not-on-this-case');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$this->milestoneService->method('markMilestone')->willReturn(['id' => 'record-1']);
 
 		$response = $this->controller->mark(caseId: 'zaak-of-another-handler', milestoneId: 'ms-1');
@@ -453,8 +453,8 @@ class MilestoneControllerContractTest extends TestCase {
 	public function testReverseCurrentlyConsultsNoPerCaseGuard(): void {
 		$this->signIn(uid: 'someone-not-on-this-case');
 		$this->withParams(['reason' => 'Onterecht gemarkeerd']);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$this->milestoneService->method('reverseMilestone')->willReturn(true);
 
 		$response = $this->controller->reverse(caseId: 'zaak-of-another-handler', milestoneId: 'ms-1');

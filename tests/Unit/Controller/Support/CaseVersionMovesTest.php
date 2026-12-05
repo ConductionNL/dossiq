@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\CaseVersionMoves;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -49,8 +49,8 @@ final class CaseVersionMovesTest extends TestCase {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls(null, $user, $user);
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$guard->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(false, true);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard->method('allowsHandle')->willReturnOnConsecutiveCalls(false, true);
 		$moves = new CaseVersionMoves(
 			move: $this->createMock(originalClassName: CaseVersionMoveInterface::class),
 			accessGuard: $guard,
@@ -107,7 +107,7 @@ final class CaseVersionMovesTest extends TestCase {
 	private function moves(CaseVersionMoveInterface $move): CaseVersionMoves {
 		return new CaseVersionMoves(
 			move: $move,
-			accessGuard: $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+			accessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
 			userSession: $this->createMock(originalClassName: IUserSession::class),
 		);
 	}//end moves()

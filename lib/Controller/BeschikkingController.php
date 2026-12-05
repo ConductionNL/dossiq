@@ -44,7 +44,7 @@ use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -72,7 +72,7 @@ class BeschikkingController extends Controller {
 	 * @param BeschikkingServiceInterface $decisionService The beschikking service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case mutation access, for issuing a successor.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case mutation access, for issuing a successor.
 	 */
 	public function __construct(
 		string $appName,
@@ -80,7 +80,7 @@ class BeschikkingController extends Controller {
 		private readonly BeschikkingServiceInterface $decisionService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -410,7 +410,7 @@ class BeschikkingController extends Controller {
 		}
 
 		$caseId = (string)($original['caseId'] ?? '');
-		if ($caseId === '' || $this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId === '' || $this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'You may not change this case'], Http::STATUS_FORBIDDEN);
 		}
 

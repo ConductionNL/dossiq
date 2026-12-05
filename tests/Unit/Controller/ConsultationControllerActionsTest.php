@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ConsultationController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Consultation\ConsultationAccess;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
@@ -114,7 +114,7 @@ final class ConsultationControllerActionsTest extends TestCase {
 				consultationService: $this->consultationService,
 				userSession: $this->userSession,
 				groupManager: $this->groupManager,
-				caseAccess: $this->createMock(CaseAccessGuard::class),
+				caseAccess: $this->createMock(CaseAccessQuestion::class),
 				serviceAccount: $this->createMock(BackgroundServiceAccount::class),
 			),
 		);

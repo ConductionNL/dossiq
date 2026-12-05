@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -47,14 +47,14 @@ final class ReviewCaseCaller {
 	 * Constructor.
 	 *
 	 * @param IUserSession             $userSession The session.
-	 * @param CaseAccessGuardInterface $accessGuard The per-case access check.
+	 * @param CaseAccessQuestionInterface $accessGuard The per-case access check.
 	 * @param IL10N                    $l10n        Translates the 403.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -74,7 +74,7 @@ final class ReviewCaseCaller {
 			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->accessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->accessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return $this->noAccess();
 		}
 
@@ -96,7 +96,7 @@ final class ReviewCaseCaller {
 			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->accessGuard->hasCaseMutationAccess(caseId: $id, user: $user) === false) {
+		if ($this->accessGuard->allowsHandle(caseId: $id, user: $user) === false) {
 			return $this->noAccess();
 		}
 

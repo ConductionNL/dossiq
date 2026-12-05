@@ -37,7 +37,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\AnswersSignedOutCallers;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseMergeServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -78,7 +78,7 @@ class CaseMergeController extends Controller {
 	 * @param string           $appName         The app name.
 	 * @param IRequest         $request         The HTTP request.
 	 * @param CaseMergeServiceInterface $mergeService    The rules, and the ask.
-	 * @param CaseAccessGuardInterface  $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface  $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession     $userSession     The current session.
 	 * @param IL10N            $l10n            The translations.
 	 */
@@ -86,7 +86,7 @@ class CaseMergeController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseMergeServiceInterface $mergeService,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -148,7 +148,7 @@ class CaseMergeController extends Controller {
 	 */
 	private function mayChangeBoth(IUser $user, array $cases): bool {
 		foreach ($cases as $subject) {
-			if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $subject, user: $user) === false) {
+			if ($this->caseAccessGuard->allowsHandle(caseId: $subject, user: $user) === false) {
 				return false;
 			}
 		}

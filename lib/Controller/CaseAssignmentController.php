@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAssignmentServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -80,7 +80,7 @@ class CaseAssignmentController extends Controller {
 	 *
 	 * @param IRequest              $request         The HTTP request.
 	 * @param CaseAssignmentServiceInterface $assignment      Claim and release.
-	 * @param CaseAccessGuardInterface       $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface       $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession          $userSession     The current session.
 	 * @param IL10N                 $l10n            The translations.
 	 * @param LoggerInterface       $logger          The logger.
@@ -88,7 +88,7 @@ class CaseAssignmentController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CaseAssignmentServiceInterface $assignment,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
@@ -161,7 +161,7 @@ class CaseAssignmentController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => $this->l10n->t('You can only release a case you handle yourself.')],
 				Http::STATUS_FORBIDDEN

@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseDecisionAccessListener;
+use OCA\Dossiq\Listener\CaseHandleVerbListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
 use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
 use OCA\Dossiq\Listener\CaseTypeRightsSourcesListener;
@@ -78,6 +79,9 @@ class CaseAccessListenerRegistrar {
 		// for them while it compiles the case matrix. Registered by name; an
 		// OpenRegister without the event never fires it.
 		$context->registerEventListener(event: CaseTypeRightsRowsListener::EVENT, listener: CaseTypeRightsRowsListener::class);
+		// The case schema's `handle` verb (case-access-declared-not-guarded): OpenRegister refuses a block
+		// naming a verb no app declares. Registered by name; an OpenRegister without the event never fires it.
+		$context->registerEventListener(event: CaseHandleVerbListener::EVENT, listener: CaseHandleVerbListener::class);
 		// The rows are kept for a minute; a case type or organisation role change drops them.
 		foreach (CaseTypeRightsSourcesListener::EVENTS as $event) {
 			$context->registerEventListener(event: $event, listener: CaseTypeRightsSourcesListener::class);

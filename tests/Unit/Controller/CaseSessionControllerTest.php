@@ -20,7 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\CaseSessionController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SessionServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -40,8 +40,8 @@ class CaseSessionControllerTest extends TestCase {
 	/** @var SessionServiceInterface&MockObject */
 	private SessionServiceInterface $sessions;
 
-	/** @var CaseAccessGuardInterface&MockObject */
-	private CaseAccessGuardInterface $caseAccess;
+	/** @var CaseAccessQuestionInterface&MockObject */
+	private CaseAccessQuestionInterface $caseAccess;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $session;
@@ -56,7 +56,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->sessions   = $this->createMock(originalClassName: SessionServiceInterface::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$this->session    = $this->createMock(originalClassName: IUserSession::class);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
@@ -70,7 +70,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheSessions(): void {
 		$answer = ['definitions' => [['key' => 'hoorgesprek', 'label' => 'Hoorgesprek']], 'sessions' => []];
-		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsRead')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->expects($this->once())->method('sessionsFor')->with('case-1')->willReturn($answer);
 
 		$response = $this->controller()->index(caseId: ' case-1 ');
@@ -85,7 +85,7 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderIsRefusedBeforeAnythingIsRead(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccess->method('allowsRead')->willReturn(false);
 		$this->sessions->expects($this->never())->method('sessionsFor');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: 'case-1')->getStatus());
@@ -97,7 +97,7 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccess->method('allowsRead')->willReturn(true);
 		$this->sessions->method('sessionsFor')->willThrowException(new RuntimeException('down'));
 
 		$response = $this->controller()->index(caseId: 'case-1');
@@ -118,7 +118,7 @@ class CaseSessionControllerTest extends TestCase {
 			'invitees'      => [['role' => 'Klager', 'name' => 'Sanne de Vries']],
 			'payload'       => ['location' => 'Stadhuis, kamer 2'],
 		];
-		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->expects($this->once())->method('schedule')->with(
 			'case-1',
 			'hoorgesprek',
@@ -141,7 +141,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testANamedChairpersonChairsTheSession(): void {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'scheduledDate' => '2026-12-10T10:00:00+01:00', 'chairpersonId' => 'fatma'];
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->expects($this->once())->method('schedule')
 			->with('case-1', 'hoorgesprek', '2026-12-10T10:00:00+01:00', 'fatma', [], [])
 			->willReturn(['id' => 'session-1']);
@@ -155,7 +155,7 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonHandlerIsRefusedBeforeAnythingIsPlanned(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccess->method('allowsHandle')->willReturn(false);
 		$this->sessions->expects($this->never())->method('schedule');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->create(caseId: 'case-1')->getStatus());
@@ -183,7 +183,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testARefusedPlanAnswersItsRule(): void {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'scheduledDate' => '2026-11-26T10:00:00+01:00'];
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->method('schedule')->willThrowException(new InvalidArgumentException('Hoorgesprek needs at least 1 invitee(s).'));
 
 		$response = $this->controller()->create(caseId: 'case-1');
@@ -199,7 +199,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testInviteesThatAreNotAListAreRefused(): void {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'invitees' => 'Klager'];
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->expects($this->never())->method('schedule');
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller()->create(caseId: 'case-1')->getStatus());
@@ -212,7 +212,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testAFailingWriteAnswersUnavailable(): void {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'scheduledDate' => '2026-12-10T10:00:00+01:00'];
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->method('schedule')->willThrowException(new RuntimeException('down'));
 
 		$response = $this->controller()->create(caseId: 'case-1');
@@ -230,7 +230,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testAHandlerRecordsTheMinutesOfTheCasesSession(): void {
 		$this->params = ['minutesSummary' => ' De klager is gehoord. '];
-		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->method('sessionsFor')->with('case-1')->willReturn(['definitions' => [], 'sessions' => [['id' => 'session-1']]]);
 		$this->sessions->expects($this->once())->method('addMinutes')
 			->with('session-1', ['minutesSummary' => 'De klager is gehoord.'])
@@ -251,7 +251,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testMinutesForAnotherCasesSessionOrByANonHandlerWriteNothing(): void {
 		$this->sessions->expects($this->never())->method('addMinutes');
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(true, false);
+		$this->caseAccess->method('allowsHandle')->willReturnOnConsecutiveCalls(true, false);
 		$this->sessions->method('sessionsFor')->willReturn(['definitions' => [], 'sessions' => [['@self' => ['id' => 'session-9']]]]);
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->minutes(caseId: 'case-1', sessionId: 'session-1')->getStatus());
@@ -264,7 +264,7 @@ class CaseSessionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedMinutesAnswerTheirRule(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sessions->method('sessionsFor')->willReturn(['definitions' => [], 'sessions' => [['id' => 'session-1']]]);
 		$this->sessions->method('addMinutes')->willThrowException(new InvalidArgumentException('Hoorgesprek needs minutes.'));
 
@@ -284,7 +284,7 @@ class CaseSessionControllerTest extends TestCase {
 	public function testAHandlerRecordsTheAttendanceOfTheCasesSession(): void {
 		$entries      = [['invitee' => 'Bezwaarmaker', 'present' => true]];
 		$this->params = ['entries' => $entries];
-		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->method('sessionsFor')->with('case-1')->willReturn(['definitions' => [], 'sessions' => [['id' => 'session-1']]]);
 		$this->sessions->expects($this->once())->method('recordAttendance')
 			->with('session-1', $entries)
@@ -305,7 +305,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testAttendanceIsGuardedAndAnswersItsRule(): void {
 		$this->params = ['entries' => [['invitee' => 'Bezwaarmaker', 'present' => false]]];
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(true, false, true);
+		$this->caseAccess->method('allowsHandle')->willReturnOnConsecutiveCalls(true, false, true);
 		$this->sessions->method('sessionsFor')->willReturn(['definitions' => [], 'sessions' => [['@self' => ['id' => 'session-9']]]]);
 		$this->sessions->expects($this->once())->method('recordAttendance')
 			->willThrowException(new InvalidArgumentException('After the grace window each entry needs a correction reason.'));
@@ -326,7 +326,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testAHandlerRecordsAWaiver(): void {
 		$this->params = ['sessionKey' => ' hoorzitting ', 'reason' => ' De bezwaarmaker ziet af van horen. '];
-		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->sessions->expects($this->once())->method('waive')
 			->with('case-1', 'hoorzitting', 'pieter', 'De bezwaarmaker ziet af van horen.', [])
 			->willReturn(['id' => 'session-2', 'status' => 'afgezien']);
@@ -346,7 +346,7 @@ class CaseSessionControllerTest extends TestCase {
 	 */
 	public function testARefusedWaiverAnswersItsRule(): void {
 		$this->params = ['sessionKey' => 'hoorgesprek', 'reason' => 'Geen tijd.'];
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturnOnConsecutiveCalls(false, true);
+		$this->caseAccess->method('allowsHandle')->willReturnOnConsecutiveCalls(false, true);
 		$this->sessions->expects($this->once())->method('waive')
 			->willThrowException(new InvalidArgumentException('Hoorgesprek cannot be waived.'));
 

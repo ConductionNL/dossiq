@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ScoringController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ScoringSheetInterface;
 use OCA\Dossiq\Service\Scoring\EvaluationMatrix;
 use OCP\AppFramework\Http;
@@ -57,9 +57,9 @@ class ScoringControllerTest extends TestCase {
 	/**
 	 * The access guard.
 	 *
-	 * @var CaseAccessGuardInterface
+	 * @var CaseAccessQuestionInterface
 	 */
-	private CaseAccessGuardInterface $caseAccess;
+	private CaseAccessQuestionInterface $caseAccess;
 
 	/**
 	 * The evaluation matrix.
@@ -75,7 +75,7 @@ class ScoringControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->sheet      = $this->createMock(ScoringSheetInterface::class);
-		$this->caseAccess = $this->createMock(CaseAccessGuardInterface::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->matrix     = $this->createMock(EvaluationMatrix::class);
 	}//end setUp()
 
@@ -86,7 +86,7 @@ class ScoringControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheirSheet(): void {
 		$sheet = ['formula' => ['key' => 'price-quality', 'title' => 'P'], 'inputs' => ['quality'], 'fixed' => [], 'submissions' => [], 'refusal' => null];
-		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsRead')->with('case-1', $this->anything())->willReturn(true);
 		$this->sheet->expects($this->once())->method('forCase')->with('case-1', 'eva')->willReturn($sheet);
 
 		$response = $this->controller()->sheet(caseId: ' case-1 ');
@@ -101,7 +101,7 @@ class ScoringControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderIsRefused(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccess->method('allowsRead')->willReturn(false);
 		$this->sheet->expects($this->never())->method('forCase');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->sheet(caseId: 'case-1')->getStatus());
@@ -116,7 +116,7 @@ class ScoringControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheMatrix(): void {
 		$matrix = ['formula' => null, 'criteria' => [], 'evaluators' => 0, 'rows' => []];
-		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsRead')->with('case-1', $this->anything())->willReturn(true);
 		$this->matrix->expects($this->once())->method('forCase')->with('case-1')->willReturn($matrix);
 
 		$response = $this->controller()->matrix(caseId: ' case-1 ');
@@ -133,7 +133,7 @@ class ScoringControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
 	public function testTheMatrixIsRefusedToANonReaderAndFailsClosed(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturnOnConsecutiveCalls(false, true);
+		$this->caseAccess->method('allowsRead')->willReturnOnConsecutiveCalls(false, true);
 		$this->matrix->expects($this->once())->method('forCase')->willThrowException(new RuntimeException('down'));
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->matrix(caseId: 'case-1')->getStatus());
@@ -146,7 +146,7 @@ class ScoringControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandlerScoresABidAsThemselves(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sheet->expects($this->once())
 			->method('score')
 			->with('case-1', 'bid-1', ['quality' => 70], 'eva')
@@ -164,7 +164,7 @@ class ScoringControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderWhoMayNotChangeTheCaseScoresNothing(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccess->method('allowsHandle')->willReturn(false);
 		$this->sheet->expects($this->never())->method('score');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(params: ['bid' => 'bid-1'])->score(caseId: 'case-1')->getStatus());
@@ -176,7 +176,7 @@ class ScoringControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalAnswersItsSentence(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sheet->method('score')->with('case-1', 'bid-1', [], 'eva')->willReturn(['refusal' => 'Enter a number for quality.']);
 
 		$response = $this->controller(params: ['bid' => 'bid-1', 'scores' => 'seventy'])->score(caseId: 'case-1');
@@ -191,8 +191,8 @@ class ScoringControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRegisterAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsRead')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->sheet->method('forCase')->willThrowException(new RuntimeException('down'));
 		$this->sheet->method('score')->willThrowException(new RuntimeException('down'));
 

@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseAttentionController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseAttentionFlagService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -68,9 +68,9 @@ class CaseAttentionControllerContractTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -86,7 +86,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->flags = $this->createMock(originalClassName: CaseAttentionFlagService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -193,7 +193,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 		$anonymous->method('getUser')->willReturn(null);
 		$this->userSession = $anonymous;
 
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$this->flags->expects($this->never())->method('raise');
 
 		$response = $this->controller()->raise(caseId: 'case-1', reason: 'anything');
@@ -210,7 +210,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
 	 */
 	public function testRaiseRefusesAUserWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->flags->expects($this->never())->method('raise');
 
 		$response = $this->controller()->raise(caseId: 'case-1', reason: 'A neighbour called twice');
@@ -230,7 +230,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
 	 */
 	public function testClearIsGuardedTheSameWay(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->flags->expects($this->never())->method('clear');
 
 		$response = $this->controller()->clear(caseId: 'case-1', reason: 'It is handled');
@@ -247,7 +247,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
 	 */
 	public function testRaiseStampsTheSignedInUser(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->flags->expects($this->once())
 			->method('raise')
 			->with('case-1', 'behandelaar', 'A neighbour called twice')
@@ -274,7 +274,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 
 		foreach ($expected as $code => $status) {
 			$this->setUp();
-			$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+			$this->guard->method('allowsHandle')->willReturn(true);
 			$this->flags->method('raise')->willThrowException(new RuntimeException($code));
 
 			$response = $this->controller()->raise(caseId: 'case-1', reason: '');
@@ -299,7 +299,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
 	 */
 	public function testClearWithoutAReasonAnswersReasonRequired(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->flags->method('clear')->willThrowException(new RuntimeException('reason_required'));
 
 		$response = $this->controller()->clear(caseId: 'case-1', reason: '   ');
@@ -317,7 +317,7 @@ class CaseAttentionControllerContractTest extends TestCase {
 	 * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
 	 */
 	public function testAnUnexpectedFailureIsNotDressedAsARefusal(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->flags->method('raise')->willThrowException(new \LogicException('the store fell over'));
 
 		$response = $this->controller()->raise(caseId: 'case-1', reason: 'A neighbour called twice');

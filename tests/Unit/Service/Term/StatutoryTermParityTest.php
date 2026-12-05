@@ -43,7 +43,7 @@ use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -413,7 +413,7 @@ class StatutoryTermParityTest extends TestCase {
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
 				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $this->signedIn(),
-				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
+				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessQuestion::class),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
 				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),

@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\FileSetItemFilesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeliveredSetVerifierInterface;
 use OCP\AppFramework\Controller;
@@ -54,7 +54,7 @@ class WooDeliveredSetController extends Controller {
 	 * @param string                  $appName     The app name.
 	 * @param IRequest                $request     The request.
 	 * @param DisclosureDeliveredSetVerifierInterface $verifier    Recomputes the hashes.
-	 * @param CaseAccessGuardInterface         $guard       Case read access.
+	 * @param CaseAccessQuestionInterface         $guard       Case read access.
 	 * @param IUserSession            $userSession The caller.
 	 * @param FileSetItemFilesInterface        $files       Reads both files of an item.
 	 */
@@ -62,7 +62,7 @@ class WooDeliveredSetController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly DisclosureDeliveredSetVerifierInterface $verifier,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly IUserSession $userSession,
 		private readonly FileSetItemFilesInterface $files,
 	) {
@@ -192,7 +192,7 @@ class WooDeliveredSetController extends Controller {
 	 */
 	private function readableSet(string $id, string $setId): array|JSONResponse {
 		$user = $this->userSession->getUser();
-		if ($user === null || $this->guard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($user === null || $this->guard->allowsRead(caseId: $id, user: $user) === false) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 

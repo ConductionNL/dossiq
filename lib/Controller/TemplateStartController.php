@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\AnswersRegisterUnavailable;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContentTemplateServiceInterface;
 use OCA\Dossiq\Service\Conversation\CaseRecordStore;
@@ -64,7 +64,7 @@ class TemplateStartController extends Controller {
 	 * @param IRequest               $request  The HTTP request.
 	 * @param CaseTemplateServiceInterface    $cases    The case templates.
 	 * @param ContentTemplateServiceInterface $content  The template library.
-	 * @param CaseAccessGuardInterface        $guard    Who may write to a case.
+	 * @param CaseAccessQuestionInterface        $guard    Who may write to a case.
 	 * @param IUserSession           $session  Who is asking.
 	 * @param LoggerInterface        $logger   Logger.
 	 * @param CaseRecordStore|null   $caseRecords Reads a case for its case type.
@@ -73,7 +73,7 @@ class TemplateStartController extends Controller {
 		IRequest $request,
 		private readonly CaseTemplateServiceInterface $cases,
 		private readonly ContentTemplateServiceInterface $content,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 		private readonly ?CaseRecordStore $caseRecords=null,
@@ -161,7 +161,7 @@ class TemplateStartController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $templateId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $templateId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not allowed'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -222,7 +222,7 @@ class TemplateStartController extends Controller {
 		}
 
 		$caseId = (string)$this->request->getParam('case', '');
-		if ($caseId !== '' && $this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId !== '' && $this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not allowed'], Http::STATUS_FORBIDDEN);
 		}
 

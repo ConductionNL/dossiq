@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseConversationController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Conversation\CaseCaptureService;
 use OCA\Dossiq\Service\Conversation\CaseConversationService;
 use OCA\Dossiq\Service\Conversation\MajorCaseDeclaration;
@@ -72,9 +72,9 @@ class CaseConversationGateGoldenTest extends TestCase {
 	/**
 	 * The access guard double.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session double.
@@ -92,7 +92,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 		$this->conversations = $this->createMock(originalClassName: CaseConversationService::class);
 		$this->major = $this->createMock(originalClassName: MajorCaseDeclaration::class);
 		$this->captures = $this->createMock(originalClassName: CaseCaptureService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
 	}//end setUp()
 
@@ -124,7 +124,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 */
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint, string $service, string $method): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->guard->expects(self::never())->method('hasCaseMutationAccess');
+		$this->guard->expects(self::never())->method('allowsHandle');
 		$this->$service->expects(self::never())->method($method);
 
 		self::assertSame(expected: [401, ['message' => 'unauthenticated']], actual: $this->answer(endpoint: $endpoint));
@@ -143,7 +143,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 */
 	public function testWithoutCaseAccessTheCallIsForbidden(string $endpoint, string $service, string $method): void {
 		$user = $this->signIn();
-		$this->guard->expects(self::once())->method('hasCaseMutationAccess')->with('c-1', $user)->willReturn(false);
+		$this->guard->expects(self::once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
 		$this->$service->expects(self::never())->method($method);
 
 		self::assertSame(expected: [403, ['ok' => false, 'reason' => 'access_denied']], actual: $this->answer(endpoint: $endpoint));
@@ -162,7 +162,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 */
 	public function testAnAllowedCallReachesItsService(string $endpoint, string $service, string $method): void {
 		$this->signIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->$service->expects(self::once())->method($method)->willReturn(['ok' => true, 'done' => $method]);
 
 		self::assertSame(expected: [200, ['ok' => true, 'done' => $method]], actual: $this->answer(endpoint: $endpoint));
@@ -175,7 +175,7 @@ class CaseConversationGateGoldenTest extends TestCase {
 	 */
 	public function testTheCallerIsRecordedWhereTheServiceAsks(): void {
 		$this->signIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->conversations->expects(self::once())->method('startConversation')->with('c-1', null, 'sanne')->willReturn(['ok' => true]);
 		$this->captures->expects(self::once())->method('attachCapture')->with('c-1', '', '', '', null, 'sanne')->willReturn(['ok' => true]);
 		$this->major->expects(self::once())->method('declareMajor')->with('c-1', 'sanne')->willReturn(['ok' => true]);

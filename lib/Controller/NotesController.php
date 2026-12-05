@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\MentionNotificationServiceInterface;
 use OCA\Dossiq\Service\Notes\MentionedNote;
 use OCP\AppFramework\Controller;
@@ -59,7 +59,7 @@ class NotesController extends Controller {
 	 * @param MentionNotificationServiceInterface $mentionSvc The mention notification service
 	 * @param IUserSession $userSession The user session
 	 * @param LoggerInterface $logger The logger
-	 * @param CaseAccessGuardInterface $caseAccessGuard Decides whether the caller may write notes on this case
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Decides whether the caller may write notes on this case
 	 * @param IUserManager $userManager Tells which mentioned user ids have an account
 	 */
 	public function __construct(
@@ -67,7 +67,7 @@ class NotesController extends Controller {
 		private readonly MentionNotificationServiceInterface $mentionSvc,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserManager $userManager,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -110,7 +110,7 @@ class NotesController extends Controller {
 			);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $objectId, user: $actor) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $objectId, user: $actor) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -217,7 +217,7 @@ class NotesController extends Controller {
 				$userIds,
 				function (string $uid) use ($caseId): bool {
 					$user = $this->userManager->get($uid);
-					return $user !== null && $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === true;
+					return $user !== null && $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === true;
 				}
 			)
 		);

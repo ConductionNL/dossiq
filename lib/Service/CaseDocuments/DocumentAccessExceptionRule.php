@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentAccessExceptionRuleInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use Throwable;
@@ -64,14 +64,14 @@ class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterfac
 	 * Constructor.
 	 *
 	 * @param DocumentCaseIds     $caseIds      The cases a document is on, read regardless of the caller.
-	 * @param CaseAccessGuard     $cases        Who may change a case: its handler and administrators.
+	 * @param CaseAccessQuestionInterface     $cases        Who may change a case: its handler and administrators.
 	 * @param IGroupManager       $groupManager The caller's groups.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly DocumentCaseIds $caseIds,
-		private readonly CaseAccessGuard $cases,
+		private readonly CaseAccessQuestionInterface $cases,
 		private readonly IGroupManager $groupManager,
 	) {
 		$this->value = new AccessExceptionValue();
@@ -179,7 +179,7 @@ class DocumentAccessExceptionRule implements DocumentAccessExceptionRuleInterfac
 		$verdict = false;
 		try {
 			foreach ($this->caseIds->caseIdsOf(recordId: $documentId) as $caseId) {
-				if ($this->cases->hasCaseMutationAccess(caseId: $caseId, user: $user) === true) {
+				if ($this->cases->allowsHandle(caseId: $caseId, user: $user) === true) {
 					$verdict = true;
 					break;
 				}

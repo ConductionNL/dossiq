@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\InboundMessageRow;
@@ -49,7 +49,7 @@ class IntakeEntries {
 	 * @param IntakeLogInterface       $log             The intake log.
 	 * @param IntakeRoleGate           $roleGate        Who may run intake, and who the caller is.
 	 * @param IUserSession             $userSession     The caller.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, for the case a handler picks.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization, for the case a handler picks.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
@@ -57,7 +57,7 @@ class IntakeEntries {
 		private readonly IntakeLogInterface $log,
 		private readonly IntakeRoleGate $roleGate,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 	}//end __construct()
 
@@ -216,7 +216,7 @@ class IntakeEntries {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['message' => 'Not authorized', 'case' => $caseId],
 				Http::STATUS_FORBIDDEN

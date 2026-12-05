@@ -16,7 +16,7 @@
  * same-instance sharing. This service fails CLOSED throughout — an unavailable
  * federation leaf, an unconfigured schema, an unshareable field or an
  * unattached document each return an error and write nothing. That is the
- * opposite of CaseAccessPolicy's deliberate fail-open, because there is
+ * opposite of the old sharing policy's deliberate fail-open, because there is
  * nothing safe to fall back to once a request crosses an org boundary.
  *
  * Revocation writes the OR `FederatedShare.status`, which is the single source

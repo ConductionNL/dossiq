@@ -243,7 +243,7 @@ class MailIntakeController extends Controller {
 	 * knowledge before this act existed.
 	 *
 	 * TWO GUARDS, not one. The intake role says who may work the log at all;
-	 * `CaseAccessGuard` says whether THIS caller may see THIS case. Without
+	 * `CaseAccessQuestion` says whether THIS caller may see THIS case. Without
 	 * the second, anyone with the intake role could file a message onto any
 	 * case id they cared to guess, and the case would then show a message from
 	 * a citizen to a handler who may not read it.

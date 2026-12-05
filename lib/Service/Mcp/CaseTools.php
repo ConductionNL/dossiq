@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseToolsInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\StatusTransitionService;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
@@ -60,7 +60,7 @@ class CaseTools implements CaseToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession            $userSession  The caller's session.
-	 * @param CaseAccessGuard         $caseAccess   Answers whether the caller may read or change the case.
+	 * @param CaseAccessQuestionInterface         $caseAccess   Answers whether the caller may read or change the case.
 	 * @param StatusTransitionService $transitions  Owns the status machine.
 	 * @param CaseAssignmentService   $assignment   Owns who holds a case.
 	 * @param CaseTaskActions         $tasks        The engine's task verbs, as the case page uses them.
@@ -68,7 +68,7 @@ class CaseTools implements CaseToolsInterface {
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly StatusTransitionService $transitions,
 		private readonly CaseAssignmentService $assignment,
 		private readonly CaseTaskActions $tasks,
@@ -103,7 +103,7 @@ class CaseTools implements CaseToolsInterface {
 
 		// The same check StatusTransitionController::available() runs: without
 		// it the current status of any case would be readable by anyone.
-		if ($this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not read this case.');
 		}
 
@@ -309,7 +309,7 @@ class CaseTools implements CaseToolsInterface {
 			return $this->error(code: 'not_authenticated', message: 'No user session.');
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this case.');
 		}
 

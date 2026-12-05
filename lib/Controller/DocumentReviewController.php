@@ -41,7 +41,7 @@ use OCP\IUser;
  * Marks a document in or out of scope, reports the case by relevance beside the verdicts,
  * and assigns batches of documents to reviewers.
  *
- * Every route checks the case through CaseAccessGuard in its body: reading
+ * Every route checks the case through CaseAccessQuestion in its body: reading
  * the summary needs read access to the case, marking needs mutation access.
  *
  * @spec openspec/specs/document-review/spec.md

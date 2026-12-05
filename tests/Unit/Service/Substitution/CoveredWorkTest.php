@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Substitution;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Substitution\CoveredWork;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IUser;
@@ -63,8 +63,8 @@ class CoveredWorkTest extends TestCase {
 			->with('pieter')
 			->willReturn(['cases' => $cases, 'tasks' => []]);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => ($readable[$caseId] ?? false) && $user->getUID() === 'pieter'
 		);
 

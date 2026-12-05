@@ -5,11 +5,11 @@
  *
  * A gezinsplan points at its case (`caseId`), a goal at its plan or at a case
  * directly (`case`), an intervention at its plan. Every write on any of them
- * asks {@see CaseAccessGuard::hasCaseMutationAccess()} for that case before
+ * asks {@see CaseAccessQuestion::allowsHandle()} for that case before
  * the store is written. A write naming an existing goal or intervention by id
  * also needs the right to change that record's case, so an id taken from
  * another family's plan is not rewritten through a plan the caller may change.
- * A read of a plan asks {@see CaseAccessGuard::hasCaseReadAccess()} for its
+ * A read of a plan asks {@see CaseAccessQuestion::allowsRead()} for its
  * case the same way, before the goals and interventions are read. A plan
  * without a case has nothing to check and is neither read nor written.
  *
@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Service\SociaalDomein;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\FamilyPlanAccessInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\IUserSession;
 
@@ -51,14 +51,14 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 	 * Constructor.
 	 *
 	 * @param SociaalDomeinStore $store           The one reader of these schemas.
-	 * @param CaseAccessGuard    $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface    $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession       $userSession     The session.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SociaalDomeinStore $store,
-		private readonly CaseAccessGuard $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -248,8 +248,8 @@ class FamilyPlanAccess implements FamilyPlanAccessInterface {
 		}
 
 		$allowed = match ($write) {
-			true => $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user),
-			false => $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user),
+			true => $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user),
+			false => $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user),
 		};
 
 		if ($allowed === false) {
