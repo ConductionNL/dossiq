@@ -18,6 +18,8 @@
 - [x] 5. The response builders become one builder class with its own test.
       (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.)
 - [ ] 6. Each getter on `ZgwService` goes once no caller uses it.
+      `getPaginationHelper` went 5 Dec (no caller). Still called from `lib/`: `getObjectService`, `getLogger`,
+      `getZgwMappingService`, `getConsumerMapper`, `getDocumentService`, `getBusinessRulesService`, `decidiqBesluiten`.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35; all five
