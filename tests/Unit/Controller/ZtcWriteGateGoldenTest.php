@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\ZtcController;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -250,7 +251,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 				zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 				logger: $this->createMock(originalClassName: LoggerInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
 		);
 	}//end controller()
 }//end class

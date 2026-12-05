@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
@@ -86,6 +87,13 @@ class ZtcControllerCoverageTest extends TestCase {
 	private ZgwParentStateResolver $parentState;
 
 	/**
+	 * Reaches the object store.
+	 *
+	 * @var OpenRegisterBridge&MockObject
+	 */
+	private OpenRegisterBridge $bridge;
+
+	/**
 	 * Build the doubles.
 	 *
 	 * @return void
@@ -95,8 +103,21 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->request->method('getServerProtocol')->willReturn('https');
 		$this->request->method('getServerHost')->willReturn('nc.example');
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
+		$this->bridge = $this->createMock(originalClassName: OpenRegisterBridge::class);
 		$this->parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 	}//end setUp()
+
+	/**
+	 * The object store both the controller and its request guards read.
+	 *
+	 * @param object|null $store The store.
+	 *
+	 * @return void
+	 */
+	private function stubStore(?object $store): void {
+		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->bridge->method('objectService')->willReturn($store);
+	}//end stubStore()
 
 	/**
 	 * A JWT refusal answers the list, before the store is asked.
@@ -166,7 +187,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->request->method('getParam')->willReturn('');
 		$store = new ZtcCoverageObjectServiceStub(rows: [self::DRAFT_BT => ['isDraft' => true]]);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->stubStore($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-bt']);
 		$item = ['url' => 'zt', 'besluittypen' => ['https://nc.example/besluittypen/' . self::DRAFT_BT, 'not-a-url']];
 		$this->resourcesOf($this->zgw)->method('index')->willReturn(
@@ -194,7 +215,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$body = ['zaaktype' => 'zt-url', 'informatieobjecttype' => 'Bijlage'];
 		$store = new ZtcCoverageObjectServiceStub(rows: [], search: ['total' => 1, 'results' => [['id' => 'iot-uuid']]]);
 		$this->partsOf($this->zgw)->method('body')->with($this->request)->willReturn($body);
-		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->stubStore($store);
 		$this->parentState->expects(self::once())->method('resolveParentZaaktypeDraftFromBody')
 			->with($store, 'zaaktype-informatieobjecttypen', $body)->willReturn(true);
 		$this->zgw->method('loadMappingConfig')->with('catalogi', 'informatieobjecttypen')
@@ -239,7 +260,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	public function testAnUpdateReadsTheParentDraftFromTheStoredObject(): void {
 		$this->allow();
 		$store = new ZtcCoverageObjectServiceStub(rows: ['st-1' => ['caseType' => 'zt-1']]);
-		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->stubStore($store);
 		$this->zgw->method('loadMappingConfig')->with('catalogi', 'statustypen')
 			->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-st']);
 		$this->parentState->expects(self::once())->method('resolveParentZaaktypeDraft')
@@ -259,7 +280,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 */
 	public function testAnUnreadableStoredObjectLeavesTheParentDraftUnknown(): void {
 		$this->allow();
-		$this->zgw->method('getObjectService')->willReturn(new ZtcCoverageObjectServiceStub(rows: []));
+		$this->stubStore(new ZtcCoverageObjectServiceStub(rows: []));
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-st']);
 		$this->parentState->expects(self::never())->method('resolveParentZaaktypeDraft');
 		$answer = new JSONResponse(data: [], statusCode: 204);
@@ -320,7 +341,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 * @return ZtcController The controller.
 	 */
 	private function controller(): ZtcController {
-		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, parentState: $this->parentState, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, parentState: $this->parentState, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridge);
 	}//end controller()
 }//end class
 

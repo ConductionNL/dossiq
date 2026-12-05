@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
@@ -81,7 +82,8 @@ final class ZtcTypeNameResolverTest extends TestCase {
 		}
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getObjectService')->willReturn($store);
+		$bridge = $this->createMock(OpenRegisterBridge::class);
+		$bridge->method('objectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'catalogi' && $resource === 'informatieobjecttypen') ? $mapping : null
 		);
@@ -91,7 +93,7 @@ final class ZtcTypeNameResolverTest extends TestCase {
 			}
 		);
 
-		return new ZtcTypeNameResolver(zgwService: $zgw, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
+		return new ZtcTypeNameResolver(zgwService: $zgw, openRegister: $bridge, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
 	}//end resolver()
 
 	/**

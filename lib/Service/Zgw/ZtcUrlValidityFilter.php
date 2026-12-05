@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcUrlValidityFilterInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -58,10 +59,12 @@ class ZtcUrlValidityFilter implements ZtcUrlValidityFilterInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface $zgwService Supplies the ObjectService and the ZGW mappings
+	 * @param ZgwServiceInterface $zgwService Supplies the ZGW mappings.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -78,7 +81,7 @@ class ZtcUrlValidityFilter implements ZtcUrlValidityFilterInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function filter(array $fieldConfigs, array $data, string $today): array {
-		if (empty($fieldConfigs) === true || $this->zgwService->getObjectService() === null) {
+		if (empty($fieldConfigs) === true || $this->openRegister->objectService() === null) {
 			return $data;
 		}
 
@@ -160,7 +163,7 @@ class ZtcUrlValidityFilter implements ZtcUrlValidityFilterInterface {
 				return true;
 			}
 
-			$objectData = $this->findIn(objectService: $this->zgwService->getObjectService(), mapping: $mappingConfig, id: $matches[1]);
+			$objectData = $this->findIn(objectService: $this->openRegister->objectService(), mapping: $mappingConfig, id: $matches[1]);
 
 			return $this->isPublishedAndCurrent(objectData: $objectData, today: $today);
 		} catch (\Throwable $e) {

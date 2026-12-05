@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use Psr\Log\LoggerInterface;
 
@@ -44,11 +45,13 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param ZgwServiceInterface $zgwService Supplies the ZGW mappings.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -119,7 +122,7 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 	 */
 	private function iotLookup(): ?array {
 		// Try to look up by omschrijving (internal field: name).
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return null;
 		}

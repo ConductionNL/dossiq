@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ValidityDateFilter;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZtcHelperFactory;
@@ -109,6 +110,7 @@ class ZtcController extends ZgwController {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaaktype is a draft.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		string $appName,
@@ -116,6 +118,7 @@ class ZtcController extends ZgwController {
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly ZgwParentStateResolver $parentState,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -213,14 +216,14 @@ class ZtcController extends ZgwController {
 		// Ztc-010: Resolve parent zaaktype draft status for sub-resource creation.
 		$body = $this->zgwService->requestParts()->body($this->request);
 		$parentCaseTypeDraft = $this->parentState->resolveParentZaaktypeDraftFromBody(
-			objectService: $this->zgwService->getObjectService(),
+			objectService: $this->openRegister->objectService(),
 			resource: $resource,
 			body: $body
 		);
 
 		// Ztc-010m: For ZIOT, resolve informatieobjecttype by omschrijving if not a UUID/URL.
 		if ($resource === 'zaaktype-informatieobjecttypen') {
-			(new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $this->zgwService, logger: $this->logger)->resolveInformatieobjecttype(body: $body);
+			(new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $this->zgwService, openRegister: $this->openRegister, logger: $this->logger)->resolveInformatieobjecttype(body: $body);
 		}
 
 		$response = $this->zgwService->resources()->create(
@@ -289,12 +292,12 @@ class ZtcController extends ZgwController {
 	 */
 	private function resolveParentDraft(string $resource, string $uuid): ?bool {
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
-		if ($mappingConfig === null || $this->zgwService->getObjectService() === null) {
+		if ($mappingConfig === null || $this->openRegister->objectService() === null) {
 			return null;
 		}
 
 		try {
-			$existingObj = $this->zgwService->getObjectService()->find(
+			$existingObj = $this->openRegister->objectService()->find(
 				$uuid,
 				new ObjectFindOptions(
 					register: $mappingConfig['sourceRegister'],
@@ -304,7 +307,7 @@ class ZtcController extends ZgwController {
 			$existingData = $this->objectToArray(row: $existingObj);
 
 			return $this->parentState->resolveParentZaaktypeDraft(
-				objectService: $this->zgwService->getObjectService(),
+				objectService: $this->openRegister->objectService(),
 				resource: $resource,
 				existingData: $existingData
 			);
@@ -436,7 +439,7 @@ class ZtcController extends ZgwController {
 	private function enrichCrossReferences(string $resource, array $data): array {
 		$baseUrl = $this->request->getServerProtocol() . '://' . $this->request->getServerHost() . '/index.php/apps/dossiq/api/zgw/catalogi/v1';
 
-		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwService, logger: $this->logger);
+		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwService, openRegister: $this->openRegister, logger: $this->logger);
 
 		return $enricher->enrich(resource: $resource, data: $data, baseUrl: $baseUrl);
 	}//end enrichCrossReferences()
@@ -486,7 +489,7 @@ class ZtcController extends ZgwController {
 	 * @return array The filtered response data.
 	 */
 	private function filterValidUrls(string $resource, array $data): array {
-		return (new ZtcHelperFactory())->ztcUrlValidityFilter(zgwService: $this->zgwService)->filter(
+		return (new ZtcHelperFactory())->ztcUrlValidityFilter(zgwService: $this->zgwService, openRegister: $this->openRegister)->filter(
 			fieldConfigs: self::URL_FILTER_FIELDS[$resource] ?? [],
 			data: $data,
 			today: date('Y-m-d')
