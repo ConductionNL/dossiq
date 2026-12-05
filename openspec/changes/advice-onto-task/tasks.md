@@ -131,7 +131,10 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       updated; each mutation-checked; 547 advice/task tests OK.
       Open: the card itself still queries `adviesAanvraag` in the manifest
       (`case-advice-requests` record-list); moving it onto this endpoint
-      (`endpointSource`) is the next step, then the consultations page, the
+      (`endpointSource`) is the next step (the task-store answer already
+      comes newest first, as the card lists it, since a record-list shows
+      endpoint rows in the order they come; check live that the list
+      refetches after the header's Ask for advice), then the consultations page, the
       department inbox and the personal queue.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.

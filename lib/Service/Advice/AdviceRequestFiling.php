@@ -97,6 +97,7 @@ final class AdviceRequestFiling {
 	 * not the task) are advice on the case; a consultation's or an objection
 	 * referral's task on the same object is not. Null under `schema`, and when
 	 * the engine cannot be asked, so the caller reads the rows (dual-run).
+	 * Newest request first.
 	 *
 	 * @param string $caseId The case uuid.
 	 *
@@ -110,7 +111,11 @@ final class AdviceRequestFiling {
 			return null;
 		}
 
-		return array_values(array_filter($rows, static fn (array $row): bool => $row['id'] !== $row['task']));
+		$requests = array_values(array_filter($rows, static fn (array $row): bool => $row['id'] !== $row['task']));
+		// Newest first, as the case card lists them: an endpoint's rows are shown in the order they come.
+		usort($requests, static fn (array $a, array $b): int => strcmp((string)($b['requestedAt'] ?? ''), (string)($a['requestedAt'] ?? '')));
+
+		return $requests;
 	}//end requestsOnCase()
 
 	/**
