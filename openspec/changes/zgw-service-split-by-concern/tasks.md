@@ -38,8 +38,10 @@
       `getBusinessRulesService` went 5 Dec: the rules are what every resource write is checked against, and
       `ZgwResourceParts` already held them for the writer and the deleter, so callers that check a write
       themselves read `resources()->rules()` (tests stub it through `resourcesOf()`). Still called from
-      `lib/`: `getObjectService` (about 575 calls). It is a raw dependency, not a concern: it goes when its
-      callers take OpenRegister's ObjectService through the container. `getLogger` has no reader in `lib/`
+      `lib/`: `getObjectService`, 64 calls in 31 files through the ZGW service (the earlier "about 575"
+      counted every `getObjectService()` in `lib/`, most of them other services' own). It is a raw dependency,
+      not a concern: it goes when its callers take OpenRegister's ObjectService, which is optional (null
+      without OpenRegister), through the container or from the part that builds them. `getLogger` has no reader in `lib/`
       since 5 Dec (dossiq-1, #8378 #8379 #8380 #8381 #8384 #8386 and this change): every ZGW controller and
       helper takes `LoggerInterface` from the container or from the part that builds it, and `MapsZgwRows`
       reads its user's `$logger`. `getLogger` went 5 Dec too: the tests pass their logger to the
