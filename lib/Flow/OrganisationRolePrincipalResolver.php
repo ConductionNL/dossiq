@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Team\RoleTree;
 use OCA\OpenRegister\Service\Flow\Principal\IPrincipalResolver;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Resolves an organisation role to the user ids in its group.
@@ -73,7 +74,7 @@ class OrganisationRolePrincipalResolver implements IPrincipalResolver {
 	 *
 	 * @spec openspec/specs/my-team/spec.md#requirement-a-flow-step-can-name-an-organisation-role
 	 */
-	#[\Override]
+	#[Override]
 	public function type(): string {
 		return self::TYPE;
 	}//end type()
@@ -92,7 +93,7 @@ class OrganisationRolePrincipalResolver implements IPrincipalResolver {
 	 *
 	 * @spec openspec/specs/my-team/spec.md#requirement-a-flow-step-can-name-an-organisation-role
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(string $id): array {
 		$name = trim($id);
 		if ($name === '') {
