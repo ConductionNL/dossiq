@@ -3751,11 +3751,7 @@
 							"composer": "inline",
 							"noteRows": "authored",
 							"mentionUrl": "/apps/dossiq/api/notes/mention",
-							"addNotePlaceholder": "Write a note on this case. Use @ to mention a colleague.",
-							"templateSource": {
-								"url": "/apps/dossiq/api/content-templates/note",
-								"params": {"case": "@objectId"}
-							}
+							"addNotePlaceholder": "Write a note on this case. Use @ to mention a colleague."
 						}
 					},
 					{
