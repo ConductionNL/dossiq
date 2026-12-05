@@ -109,7 +109,7 @@ final class ZgwResourceWriteTest extends TestCase {
 		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['name' => $body['naam']]);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['zgw' => $objectData]);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host/zaken');
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action) use (&$steps): void {
 				$steps[] = ['notify', $action, $resourceUrl];
 			}

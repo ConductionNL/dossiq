@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http\JSONResponse;
@@ -320,39 +321,6 @@ interface ZgwServiceInterface {
 	public function loadMappingConfig(string $zgwApi, string $resource): ?array;
 
 	/**
-	 * Publish the notification of a delete that happened, logging a failure instead of answering it.
-	 *
-	 * @param IRequest $request The request.
-	 * @param string $zgwApi The ZGW API group.
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid The deleted object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function notifyDeleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void;
-
-	/**
-	 * Publish a ZGW notification (non-blocking).
-	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $resourceUrl The resource URL
-	 * @param string $action The action (create, update, destroy)
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function publishNotification(
-		string $zgwApi,
-		string $resource,
-		string $resourceUrl,
-		string $action,
-	): void;
-
-	/**
 	 * The body, path uuid and base url of the current request, one instance shared for the request.
 	 *
 	 * @return ZgwRequestParts
@@ -396,4 +364,13 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function auditTrail(): ZgwAuditTrail;
+
+	/**
+	 * The notifications of ZGW creates, updates and deletes.
+	 *
+	 * @return ZgwNotifications
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function notifications(): ZgwNotifications;
 }//end interface

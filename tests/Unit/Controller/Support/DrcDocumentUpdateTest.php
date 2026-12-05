@@ -163,7 +163,7 @@ class DrcDocumentUpdateTest extends TestCase {
 		$this->rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('documenten', 'enkelvoudiginformatieobjecten', 'partial_update', $body))
 			->willReturn(value: ['valid' => true, 'enrichedBody' => $body]);
-		$this->zgwService->expects($this->once())->method('publishNotification')
+		$this->notificationsOf($this->zgwService)->expects($this->once())->method('publish')
 			->with('documenten', 'enkelvoudiginformatieobjecten', 'https://x/documenten/api/v1/enkelvoudiginformatieobjecten/doc-1', 'update');
 
 		$response = $this->update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: true);

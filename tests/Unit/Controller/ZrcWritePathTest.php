@@ -122,7 +122,7 @@ final class ZrcWritePathTest extends TestCase {
 		$zgw->method('applyInboundMapping')->willReturnCallback(fn () => $this->inbound);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/x');
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->calls[] = $action . ' ' . $url;
 			}

@@ -38,10 +38,11 @@ use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
-use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
+use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
 use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
 use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
@@ -184,6 +185,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwErrorAnswers|null
 	 */
 	private ?ZgwErrorAnswers $errorAnswers = null;
+
+	/**
+	 * The notifications of ZGW writes; null until first used.
+	 *
+	 * @var ZgwNotifications|null
+	 */
+	private ?ZgwNotifications $notifications = null;
 
 	/**
 	 * The OpenRegister ConsumerMapper (loaded dynamically).
@@ -489,33 +497,21 @@ class ZgwService implements ZgwServiceInterface {
 	}//end callerAuth()
 
 	/**
-	 * Publish a ZGW notification (non-blocking).
+	 * The notifications of ZGW creates, updates and deletes, built on first use.
 	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $resourceUrl The resource URL
-	 * @param string $action The action (create, update, destroy)
+	 * @return ZgwNotifications
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	public function publishNotification(
-		string $zgwApi,
-		string $resource,
-		string $resourceUrl,
-		string $action,
-	): void {
-		$resourceKey = self::RESOURCE_MAP[$zgwApi][$resource] ?? $resource;
-
-		$this->notificationService->publish(
-			channel: $zgwApi,
-			hoofdObject: $resourceUrl,
-			resource: $resourceKey,
-			resourceUrl: $resourceUrl,
-			action: $action
+	public function notifications(): ZgwNotifications {
+		$this->notifications ??= new ZgwNotifications(
+			notificationService: $this->notificationService,
+			logger: $this->logger,
+			resourceKeys: self::RESOURCE_MAP
 		);
-	}//end publishNotification()
+
+		return $this->notifications;
+	}//end notifications()
 
 	/**
 	 * Generic index (list) operation for a ZGW resource.
@@ -920,35 +916,6 @@ class ZgwService implements ZgwServiceInterface {
 			objectService: $this->objectService
 		));
 	}//end resourceDestroy()
-
-	/**
-	 * Publish the notification of a delete that happened, logging a failure instead of answering it.
-	 *
-	 * @param IRequest $request The request.
-	 * @param string $zgwApi The ZGW API group.
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid The deleted object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function notifyDeleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void {
-		try {
-			$baseUrl = $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-			$this->publishNotification(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				resourceUrl: $baseUrl . '/' . $uuid,
-				action: 'destroy'
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW delete of {resource} {uuid} happened, but its notification failed: ' . $e->getMessage(),
-				['resource' => $resource, 'uuid' => $uuid, 'exception' => $e]
-			);
-		}
-	}//end notifyDeleted()
 
 	/**
 	 * The audit trail of the ZGW objects, answering a list and an entry, built on first use.

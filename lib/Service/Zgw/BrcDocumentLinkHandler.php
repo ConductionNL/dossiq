@@ -252,7 +252,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 			$this->sync->createOioInDrc(decisionUrl: $decisionUrl, ioUrl: $ioUrl);
 		}
 
-		$this->zgwService->publishNotification(
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			$resource,
 			$baseUrl . '/' . $objectUuid,
@@ -293,7 +293,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 
 		$this->deleteMatchingOio(decisionUrl: $decisionUrl, ioUrl: $ioUrl);
 
-		$this->zgwService->notifyDeleted(request: $request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$this->zgwService->notifications()->deleted(request: $request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end destroy()

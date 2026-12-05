@@ -81,7 +81,7 @@ class ZgwResourceDestroy {
 		}//end try
 
 		// The object is gone. A notification that fails does not make the delete fail.
-		$this->zgw->notifyDeleted(request: $route->request, zgwApi: $route->api, resource: $route->resource, uuid: $route->uuid);
+		$this->zgw->notifications()->deleted(request: $route->request, zgwApi: $route->api, resource: $route->resource, uuid: $route->uuid);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end destroy()

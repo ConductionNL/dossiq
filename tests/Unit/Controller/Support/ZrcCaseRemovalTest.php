@@ -156,7 +156,7 @@ final class ZrcCaseRemovalTest extends TestCase {
 		);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
 		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url): void {
 				$this->published[] = $url;
 			}
