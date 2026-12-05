@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -60,8 +61,7 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 		\Closure::bind(
 			static function () use ($service, $consumerMapper, $logger, $credentials): void {
 				$service->logger = $logger;
-				$service->credentials = $credentials;
-				$service->consumerMapper = $consumerMapper;
+				$service->callerAuth = new ZgwCallerAuth(credentials: $credentials, consumerMapper: $consumerMapper, logger: $logger);
 			},
 			null,
 			ZgwService::class

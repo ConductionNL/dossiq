@@ -122,6 +122,7 @@ final class ZgwServiceShowTest extends TestCase {
 		$service = (new \ReflectionClass(objectOrClass: ShowZgwService::class))->newInstanceWithoutConstructor();
 		\Closure::bind(
 			static function () use ($service, $store, $logger, $mappings): void {
+				$service->fieldMapping = new ZgwFieldMapping(mappingService: null);
 				$service->logger            = $logger;
 				$service->objectService     = $store;
 				$service->zgwMappingService = $mappings;

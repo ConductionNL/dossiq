@@ -58,7 +58,16 @@ class ZgwServiceQueryParamsTest extends TestCase {
 	 * @return ZgwService
 	 */
 	private static function service(): ZgwService {
-		return (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
+		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
+		\Closure::bind(
+			static function () use ($service): void {
+				$service->fieldMapping = new \OCA\Dossiq\Service\Zgw\ZgwFieldMapping(mappingService: null);
+			},
+			null,
+			ZgwService::class
+		)();
+
+		return $service;
 	}//end service()
 
 	/**
