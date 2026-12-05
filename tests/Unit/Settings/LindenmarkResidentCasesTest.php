@@ -144,7 +144,8 @@ class LindenmarkResidentCasesTest extends TestCase {
 		foreach ($this->objects(schema: 'caseType') as $type) {
 			$ref      = '{{object:'.$type['key'].'.id}}';
 			$statuses = array_filter($this->objects(schema: 'statusType'), static fn (array $s): bool => $s['data']['caseType'] === $ref);
-			$this->assertCount(expectedCount: 1, haystack: array_filter($statuses, static fn (array $s): bool => $s['data']['isFinal'] === true), message: $type['key']);
+			$finals   = array_filter($statuses, static fn (array $s): bool => $s['data']['isFinal'] === true);
+			$this->assertCount(expectedCount: 1, haystack: $finals, message: $type['key']);
 			foreach ($statuses as $status) {
 				$this->assertNotEmpty(actual: $status['data']['publicLabel']['nl'], message: $status['key']);
 			}
