@@ -30,6 +30,11 @@ use OCA\Dossiq\Flow\DossiqTxSendMessageNode;
 use OCA\Dossiq\Flow\DossiqTxSetCaseAnswerNode;
 use OCA\Dossiq\Flow\DossiqTxRaiseDecisionNode;
 use OCA\Dossiq\Flow\DossiqTxSuspendTermNode;
+use OCA\Dossiq\Flow\DossiqTxWriteObjectNode;
+use OCA\Dossiq\Flow\DossiqCaseHoldNode;
+use OCA\Dossiq\Flow\DossiqCaseIncompletenessNode;
+use OCA\Dossiq\Flow\DossiqCaseApprovalNode;
+use OCA\Dossiq\Flow\DossiqCaseEndingNode;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
@@ -64,6 +69,11 @@ class DossiqFlowNodeListenerTest extends TestCase {
         DossiqTxRaiseDecisionNode::class => 'dossiq.raiseDecision',
         DossiqTxSendMessageNode::class => 'dossiq.sendMessage',
         DossiqTxSetCaseAnswerNode::class => 'dossiq.setCaseAnswer',
+        DossiqTxWriteObjectNode::class => 'dossiq.writeObject',
+        DossiqCaseHoldNode::class => 'dossiq.case-hold',
+        DossiqCaseIncompletenessNode::class => 'dossiq.case-incompleteness',
+        DossiqCaseApprovalNode::class => 'dossiq.case-approval',
+        DossiqCaseEndingNode::class => 'dossiq.case-ending',
     ];
 
 
