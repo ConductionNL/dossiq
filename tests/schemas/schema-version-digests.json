@@ -364,8 +364,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_mock_register.json::objectionProceeding": {
-        "version": "1.0.0",
-        "digest": "992fc28f78a34e4146a3185fa1507b1e104e28b8cf92267d25b6da4a8cd5fbcc"
+        "version": "1.0.2",
+        "digest": "6713e3e28a999526fed3a681b0d49318ec6aba522230a44b05ecd11c59061b49"
     },
     "lib/Settings/dossiq_mock_register.json::organisatieRol": {
         "version": "1.1.0",
@@ -792,8 +792,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_register.json::objectionProceeding": {
-        "version": "1.0.1",
-        "digest": "8ed219dd41bbb7124129e1866a7ad3e851225c971b90f2299f61254109ceecd3"
+        "version": "1.0.3",
+        "digest": "3a1cc8d90f5b10ef75c2cdd5b954a565efb1bcd9fd2aca387f91a1a2aa9eeaa7"
     },
     "lib/Settings/dossiq_register.json::obligation": {
         "version": "1.1.0",
@@ -1232,11 +1232,11 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::deadlineDefinition": {
-        "version": "1.4.0",
+        "version": "1.5.0",
         "digest": "c1d14c4fca22a09246ac620e4f8e01c478d93728d92f9c8399fd1bf15cb92332"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::deadlineInstance": {
-        "version": "1.5.1",
+        "version": "1.6.1",
         "digest": "425910e0859b4adc65eab5ad4c8975e09c15a806b9992831b8d4d5671e2ae24a"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::dwangsomUitbetaling": {
@@ -1252,7 +1252,7 @@
         "digest": "78185a62cb4923b125468417acd03408527faea2ed31fa0c1949a21521e8e15b"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::termijnGebeurtenis": {
-        "version": "1.2.1",
+        "version": "1.3.0",
         "digest": "7370efb571dc048e8dd3ce8bffccd95c1e44e3dfe6973424385309d38f9c5a02"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::caseTypeGroup": {
@@ -1350,6 +1350,14 @@
     "lib/Settings/register.d/67-major-case-body.json::case": {
         "version": "",
         "digest": "8c91211e934f66f4087f1aca36e6412768ba40d7ed201ab149ccb8cf3009956a"
+    },
+    "lib/Settings/register.d/67-remedy-on-expiry.json::caseType": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/67-remedy-on-expiry.json::deadlineInstance": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/68-case-type-variants.json::caseType": {
         "version": "1.29.0",
@@ -1827,6 +1835,14 @@
         "version": "1.62.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-approval-action.json::case": {
+        "version": "1.89.0",
+        "digest": "42ba57bc8bf54055b7c5acb2a5b03b8b1fb711a2ee3583d601fe232f0d24d3bd"
+    },
+    "lib/Settings/register.d/99-case-claim-release-actions.json::case": {
+        "version": "1.86.1",
+        "digest": "610a3a2cfe67c2b97ef4f8244224d72f036bff694b9ad13a829b2d271dd12c2d"
+    },
     "lib/Settings/register.d/99-case-co-applicant.json::case": {
         "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1870,6 +1886,14 @@
     "lib/Settings/register.d/99-case-handoff-case-type.json::case": {
         "version": "1.60.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-hold-actions.json::case": {
+        "version": "1.87.1",
+        "digest": "62b72840e1898e206883b758a00b0a9b4d2b8e215283a09251326006d5c88d0b"
+    },
+    "lib/Settings/register.d/99-case-incompleteness-action.json::case": {
+        "version": "1.88.0",
+        "digest": "6674668df67fca67cd01c7a3b86a1545b9d545407b3bda3860a1401813e68cba"
     },
     "lib/Settings/register.d/99-case-intake-answers.json::case": {
         "version": "1.70.0",

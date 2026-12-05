@@ -28,6 +28,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Unrestricted, unscoped, confidential, unreadable and listed zaken.
@@ -37,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCaseReadAccessTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The denied response the controller hands in.
@@ -149,7 +152,8 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		return new ZrcCaseReadAccess(
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			denied: fn (): JSONResponse => $this->denied
+			denied: fn (): JSONResponse => $this->denied,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end gate()
 
@@ -163,10 +167,9 @@ final class ZrcCaseReadAccessTest extends TestCase {
 	 */
 	private function zgw(?array $autorisaties, mixed $row): ZgwServiceInterface {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('getConsumerAuthorisaties')->willReturn($autorisaties);
+		$this->authOf($zgw)->method('authorisaties')->willReturn($autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
 		$zgw->method('getObjectService')->willReturn($this->store(row: $row));
-		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
 
 		return $zgw;
 	}//end zgw()

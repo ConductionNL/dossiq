@@ -128,7 +128,7 @@ test.describe('app chrome (ADR-114)', () => {
 	})
 
 	// No citation, on purpose. This test used to cite
-	// openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+	// openspec/specs/analytics-dashboard-surface/spec.md
 	// with no anchor, which names a change-local file gate 19 cannot read and
 	// credits no scenario. Every scenario in it is about page topology (dashboard type,
 	// one heading, no nesting) and this test asserts none of that. The nearest

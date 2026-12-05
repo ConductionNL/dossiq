@@ -88,7 +88,7 @@ class ZgwWriteRules {
 	 */
 	public function refusal(array $ruleResult): JSONResponse {
 		return new JSONResponse(
-			data: $this->zgw->buildValidationError(ruleResult: $ruleResult),
+			data: $this->zgw->errorAnswers()->validationError(ruleResult: $ruleResult),
 			statusCode: $ruleResult['status']
 		);
 	}//end refusal()

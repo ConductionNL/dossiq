@@ -48,6 +48,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Service\Term\CaseTermSources;
 use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Service\Term\TermsByKind;
+use OCA\Dossiq\Service\Term\TermCaseCondition;
 use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermMoveHistory;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
@@ -392,6 +393,9 @@ class CaseTermsService implements CaseTermsServiceInterface {
 				// the engine recorded travels with the term rather than
 				// waiting for somebody to go and look for it.
 				'moves' => ($this->moves?->movesFor(instance: $row) ?? []),
+				// The case condition that chose this term's definition, so the
+				// term card can say why this case runs this term.
+				'chosenBy' => (new TermCaseCondition())->recordedOn(instance: $row),
 			];
 		}//end foreach
 

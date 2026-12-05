@@ -211,4 +211,79 @@ class ZgwFieldMappingTest extends TestCase {
 			actual: $mapper->inboundEntity(mappingConfig: $config)->fields['unset']
 		);
 	}//end testTheEntitiesMapOnlyWhatTheirDirectionNames()
+
+	/**
+	 * `outboundFor` and `inboundFor` run with the entity of the configuration they are given.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function testTheForRunsUseTheEntityOfTheirOwnConfiguration(): void {
+		$mapper = new class extends ZgwFieldMapping {
+			/**
+			 * The runs seen, in order.
+			 *
+			 * @var array<int, array<int, mixed>>
+			 */
+			public array $runs = [];
+
+			/**
+			 * Constructor.
+			 */
+			public function __construct() {
+				parent::__construct(mappingService: null);
+			}
+
+			/**
+			 * @param array $mappingConfig The configuration.
+			 *
+			 * @return object
+			 */
+			public function outboundEntity(array $mappingConfig): object {
+				return (object)['for' => 'out ' . $mappingConfig['zgwResource']];
+			}
+
+			/**
+			 * @param array $mappingConfig The configuration.
+			 *
+			 * @return object
+			 */
+			public function inboundEntity(array $mappingConfig): object {
+				return (object)['for' => 'in ' . $mappingConfig['zgwResource']];
+			}
+
+			/**
+			 * @param array              $objectData The object.
+			 * @param ZgwOutboundMapping $outbound   The run.
+			 *
+			 * @return array
+			 */
+			public function outbound(array $objectData, ZgwOutboundMapping $outbound): array {
+				$this->runs[] = [$outbound->mapping->for, $outbound->mappingConfig, $outbound->baseUrl];
+				return ['out' => $objectData];
+			}
+
+			/**
+			 * @param array             $body    The body.
+			 * @param ZgwInboundMapping $inbound The run.
+			 *
+			 * @return array
+			 */
+			public function inbound(array $body, ZgwInboundMapping $inbound): array {
+				$this->runs[] = [$inbound->mapping->for, $inbound->mappingConfig];
+				return ['in' => $body];
+			}
+		};
+
+		$this->assertSame(expected: ['out' => ['id' => 'z-1']], actual: $mapper->outboundFor(objectData: ['id' => 'z-1'], mappingConfig: ['zgwResource' => 'zaak'], baseUrl: 'https://zgw.test/zaken'));
+		$this->assertSame(expected: ['in' => ['titel' => 't']], actual: $mapper->inboundFor(body: ['titel' => 't'], mappingConfig: ['zgwResource' => 'status']));
+		$this->assertSame(
+			expected: [
+				['out zaak', ['zgwResource' => 'zaak'], 'https://zgw.test/zaken'],
+				['in status', ['zgwResource' => 'status']],
+			],
+			actual: $mapper->runs
+		);
+	}//end testTheForRunsUseTheEntityOfTheirOwnConfiguration()
 }//end class

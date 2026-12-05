@@ -61,7 +61,7 @@ final class AutorisatieHandler {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function verifyClient(): ?JSONResponse {
-		return $this->zgwService->validateJwtAuth($this->request);
+		return $this->zgwService->callerAuth()->refusal($this->request);
 	}//end verifyClient()
 
 	/**
@@ -89,11 +89,11 @@ final class AutorisatieHandler {
 			return $authError;
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'ac', $scope) === true) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'ac', $scope) === true) {
 			return null;
 		}
 
-		$directory = new ApplicatieDirectory(consumerMapper: $this->zgwService->getConsumerMapper());
+		$directory = new ApplicatieDirectory(consumerMapper: $this->zgwService->callerAuth()->consumers());
 
 		return new JSONResponse(
 			data: [
@@ -142,7 +142,7 @@ final class AutorisatieHandler {
 	public function createAutorisatie(array $body): object {
 		$consumerData = (new ApplicatieRepresentation())->toConsumer(body: $body);
 
-		return $this->zgwService->getConsumerMapper()->createFromArray(object: $consumerData);
+		return $this->zgwService->callerAuth()->consumers()->createFromArray(object: $consumerData);
 	}//end createAutorisatie()
 
 	/**
@@ -156,7 +156,7 @@ final class AutorisatieHandler {
 	 */
 	private function refuseSuperuserEscalation(array $body): ?JSONResponse {
 		if (($body['heeftAlleAutorisaties'] ?? false) !== true
-			|| $this->zgwService->consumerHasScope($this->request, 'ac', 'ac.superuser') === true
+			|| $this->zgwService->callerAuth()->hasScope($this->request, 'ac', 'ac.superuser') === true
 		) {
 			return null;
 		}

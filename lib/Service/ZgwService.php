@@ -30,28 +30,14 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
-use OCA\Dossiq\Service\Zgw\ResourceRoute;
-use OCA\Dossiq\Service\Zgw\ResourceWrite;
-use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
-use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
-use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
-use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
-use OCA\Dossiq\Service\Zgw\ZgwResourceList;
-use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
-use OCA\Dossiq\Service\Zgw\ZgwResourceShow;
-use OCA\Dossiq\Service\Zgw\ZgwResourceWrite;
-use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
-use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
-use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
-use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
-use OCA\OpenRegister\Db\Mapping;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
+use OCA\Dossiq\Service\Zgw\ZgwResourceParts;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -63,10 +49,6 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
- * @SuppressWarnings(PHPMD.TooManyMethods)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -153,25 +135,11 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwFieldMapping $fieldMapping = null;
 
 	/**
-	 * The lister of one page of a resource, built on first use.
+	 * The list, show, create, update and delete of a resource (built on first use).
 	 *
-	 * @var ZgwResourceList|null
+	 * @var ZgwResourceOperations|null
 	 */
-	private ?ZgwResourceList $resourceList = null;
-
-	/**
-	 * The reader of one object of a resource, built on first use.
-	 *
-	 * @var ZgwResourceShow|null
-	 */
-	private ?ZgwResourceShow $resourceShow = null;
-
-	/**
-	 * The parts of a create, update or delete, by name, each built on first use.
-	 *
-	 * @var array<string, object>
-	 */
-	private array $writeParts = [];
+	private ?ZgwResourceOperations $resources = null;
 
 	/**
 	 * The body, path uuid and base url of the request, read once (built on first use).
@@ -186,6 +154,13 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwErrorAnswers|null
 	 */
 	private ?ZgwErrorAnswers $errorAnswers = null;
+
+	/**
+	 * The notifications of ZGW writes; null until first used.
+	 *
+	 * @var ZgwNotifications|null
+	 */
+	private ?ZgwNotifications $notifications = null;
 
 	/**
 	 * The OpenRegister ConsumerMapper (loaded dynamically).
@@ -213,7 +188,6 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
 	 * @param ZgwPaginationHelper $paginationHelper The pagination helper
-	 * @param ZgwDocumentService $documentService The document storage service
 	 * @param NotificatieService $notificationService The notification service
 	 * @param ZgwBusinessRulesService $businessRulesService The business rules service
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
@@ -225,7 +199,6 @@ class ZgwService implements ZgwServiceInterface {
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
 		private readonly ZgwPaginationHelper $paginationHelper,
-		private readonly ZgwDocumentService $documentService,
 		private readonly NotificatieService $notificationService,
 		private readonly ZgwBusinessRulesService $businessRulesService,
 		private readonly ApiCredentialResolver $credentials,
@@ -290,117 +263,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getObjectService()
 
 	/**
-	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
-	 *
-	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
-	 *
-	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords {
-		// `??` and not `=== null`: an instance built without its constructor
-		// (the golden tests) has the property uninitialised.
-		$records = ($this->besluitRecords ?? null);
-		if ($records === null || $records->readsBeside(mappingConfig: $mappingConfig) === false) {
-			return null;
-		}
-
-		return $records;
-	}//end decidiqBesluiten()
-
-	/**
-	 * Get the OpenRegister ConsumerMapper.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getConsumerMapper(): ?object {
-		return $this->consumerMapper;
-	}//end getConsumerMapper()
-
-	/**
-	 * Get the ZGW mapping service.
-	 *
-	 * @return ZgwMappingService
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getZgwMappingService(): ZgwMappingService {
-		return $this->zgwMappingService;
-	}//end getZgwMappingService()
-
-	/**
-	 * Get the document service.
-	 *
-	 * @return ZgwDocumentService
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getDocumentService(): ZgwDocumentService {
-		return $this->documentService;
-	}//end getDocumentService()
-
-	/**
-	 * Get the business rules service.
-	 *
-	 * @return ZgwBusinessRulesService
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getBusinessRulesService(): ZgwBusinessRulesService {
-		return $this->businessRulesService;
-	}//end getBusinessRulesService()
-
-	/**
-	 * Get the logger.
-	 *
-	 * @return LoggerInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getLogger(): LoggerInterface {
-		return $this->logger;
-	}//end getLogger()
-
-	/**
-	 * The answer for a store call that failed: 404 not found, 403 not allowed, or 503 not reached.
-	 *
-	 * Every ZGW read, update and delete of a stored object answers its failures through here,
-	 * so a store that was down never reads as an object that is not there (REQ-ZBR-023).
-	 *
-	 * @param \Throwable $error The failure.
-	 * @param string $operation What was asked of the store (`ZGW delete`).
-	 * @param string $object Which object (`besluiten <uuid>`).
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse {
-		return $this->errorAnswers()->storeFailure(error: $error, operation: $operation, object: $object);
-	}//end storeFailureResponse()
-
-	/**
-	 * The answer for an object the store does not hold.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function notFoundResponse(): JSONResponse {
-		return $this->errorAnswers()->notFound();
-	}//end notFoundResponse()
-
-	/**
-	 * The error answers of the ZGW API, built on first use.
+	 * The error answers of the ZGW API (validation, unavailable store, missing mapping, store failures), built on first use.
 	 *
 	 * @return ZgwErrorAnswers
 	 *
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function errorAnswers(): ZgwErrorAnswers {
+	public function errorAnswers(): ZgwErrorAnswers {
 		$this->errorAnswers ??= new ZgwErrorAnswers(logger: $this->logger);
 
 		return $this->errorAnswers;
@@ -426,98 +295,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end loadMappingConfig()
 
 	/**
-	 * Translate ZGW query parameters to OpenRegister filter parameters.
-	 *
-	 * @param array $params The request query parameters
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array Translated filter parameters
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function translateQueryParams(array $params, array $mappingConfig): array {
-		return $this->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
-	}//end translateQueryParams()
-
-	/**
-	 * Create a Mapping object for outbound (English to Dutch) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The outbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return $this->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
-	}//end createOutboundMapping()
-
-	/**
-	 * Create a Mapping object for inbound (Dutch to English) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The inbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createInboundMapping(array $mappingConfig): object {
-		return $this->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig);
-	}//end createInboundMapping()
-
-	/**
-	 * Apply outbound mapping (English to Dutch) to an object.
-	 *
-	 * @param array $objectData The English-language object data
-	 * @param object $mapping The outbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 * @param string $baseUrl The base URL for ZGW URL references
-	 *
-	 * @return array The mapped Dutch-language object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function applyOutboundMapping(
-		array $objectData,
-		object $mapping,
-		array $mappingConfig,
-		string $baseUrl,
-	): array {
-		$outbound = new ZgwOutboundMapping(mapping: $mapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
-
-		return $this->fieldMapping()->outbound(objectData: $objectData, outbound: $outbound);
-	}//end applyOutboundMapping()
-
-	/**
-	 * Apply inbound mapping (Dutch to English) to request data.
-	 *
-	 * @param array $body The Dutch-language request body
-	 * @param object $mapping The inbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array The mapped English-language data
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function applyInboundMapping(
-		array $body,
-		object $mapping,
-		array $mappingConfig,
-	): array {
-		return $this->fieldMapping()->inbound(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
-	}//end applyInboundMapping()
-
-	/**
 	 * The mapper between stored objects and their ZGW shape, built on first use.
 	 *
 	 * @return ZgwFieldMapping
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function fieldMapping(): ZgwFieldMapping {
+	public function fieldMapping(): ZgwFieldMapping {
 		if ($this->fieldMapping === null) {
 			$this->fieldMapping = new ZgwFieldMapping(mappingService: $this->mappingService, channels: ($this->channels ?? null));
 		}
@@ -542,63 +326,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end requestParts()
 
 	/**
-	 * Authenticate a ZGW request: a bearer JWT, an API key or a certificate
-	 * forwarded by a trusted proxy, resolved to an OpenRegister consumer.
-	 *
-	 * Kept under its old name because every ZGW controller calls it.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return JSONResponse|null 401 response on failure, null on success
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function validateJwtAuth(IRequest $request): ?JSONResponse {
-		return $this->callerAuth()->refusal(request: $request);
-	}//end validateJwtAuth()
-
-	/**
-	 * Check if the current JWT consumer has a specific scope.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc', 'ztc', 'brc', 'drc')
-	 * @param string $scope The required scope
-	 *
-	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		return $this->callerAuth()->hasScope(request: $request, component: $component, scope: $scope);
-	}//end consumerHasScope()
-
-	/**
-	 * Get the consumer's authorization details for a component (for zrc-006).
-	 *
-	 * Returns the authorization entries (autorisaties) for the given component,
-	 * or null if the consumer has full access (superuser / no restrictions).
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc')
-	 *
-	 * @return array|null Array of autorisatie entries, or null if unrestricted
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		return $this->callerAuth()->authorisaties(request: $request, component: $component);
-	}//end getConsumerAuthorisaties()
-
-	/**
 	 * The credential check and scope reader of the caller; built on first use.
 	 *
 	 * @return ZgwCallerAuth
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function callerAuth(): ZgwCallerAuth {
+	public function callerAuth(): ZgwCallerAuth {
 		if ($this->callerAuth === null) {
 			$this->callerAuth = new ZgwCallerAuth(
 				credentials: $this->credentials,
@@ -611,595 +345,56 @@ class ZgwService implements ZgwServiceInterface {
 	}//end callerAuth()
 
 	/**
-	 * Publish a ZGW notification (non-blocking).
+	 * The notifications of ZGW creates, updates and deletes, built on first use.
 	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $resourceUrl The resource URL
-	 * @param string $action The action (create, update, destroy)
+	 * @return ZgwNotifications
 	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	public function publishNotification(
-		string $zgwApi,
-		string $resource,
-		string $resourceUrl,
-		string $action,
-	): void {
-		$resourceKey = self::RESOURCE_MAP[$zgwApi][$resource] ?? $resource;
-
-		$this->notificationService->publish(
-			channel: $zgwApi,
-			hoofdObject: $resourceUrl,
-			resource: $resourceKey,
-			resourceUrl: $resourceUrl,
-			action: $action
+	public function notifications(): ZgwNotifications {
+		$this->notifications ??= new ZgwNotifications(
+			notificationService: $this->notificationService,
+			logger: $this->logger,
+			resourceKeys: self::RESOURCE_MAP
 		);
-	}//end publishNotification()
+
+		return $this->notifications;
+	}//end notifications()
 
 	/**
-	 * Build the error response data from a validation result.
+	 * The list, show, create, update and delete of a ZGW resource, built on first use.
 	 *
-	 * @param array $ruleResult The validation result from ZgwBusinessRulesService
+	 * @return ZgwResourceOperations
 	 *
-	 * @return array The error response data with detail and optional invalidParams
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	public function buildValidationError(array $ruleResult): array {
-		return $this->errorAnswers()->validationError(ruleResult: $ruleResult);
-	}//end buildValidationError()
-
-	/**
-	 * Return an "OpenRegister unavailable" error response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function unavailableResponse(): JSONResponse {
-		return $this->errorAnswers()->unavailable();
-	}//end unavailableResponse()
-
-	/**
-	 * Return a "mapping not found" error response.
-	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse {
-		return $this->errorAnswers()->mappingNotFound(zgwApi: $zgwApi, resource: $resource);
-	}//end mappingNotFoundResponse()
-
-	/**
-	 * Generic index (list) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleIndex(IRequest $request, string $zgwApi, string $resource): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource);
-		$mappingConfig = $this->mappingOrRefusal(route: $route);
-		if ($mappingConfig instanceof JSONResponse) {
-			return $mappingConfig;
-		}
-
-		return $this->resourceList()->answer(
-			route: $route,
-			mappingConfig: $mappingConfig,
-			records: fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig)
-		);
-	}//end handleIndex()
-
-	/**
-	 * The decidiq besluit records when this route reads both besluit stores, else null.
-	 *
-	 * Null without decidiq, for any resource but besluiten, and when the mapping
-	 * already points at decidiq's schema (REQ-BRC-020): then there is one store.
-	 *
-	 * @param ResourceRoute $route         The route.
-	 * @param array         $mappingConfig The mapping configuration
-	 *
-	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	private function besluitRecordsFor(ResourceRoute $route, array $mappingConfig): ?DecidiqBesluitRecords {
-		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
-			return null;
-		}
-
-		return $this->decidiqBesluiten(mappingConfig: $mappingConfig);
-	}//end besluitRecordsFor()
-
-	/**
-	 * The lister of one page of a resource, built on first use.
-	 *
-	 * @return ZgwResourceList
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function resourceList(): ZgwResourceList {
-		if ($this->resourceList === null) {
-			$this->resourceList = new ZgwResourceList(
+	public function resources(): ZgwResourceOperations {
+		// `??` on the besluit store and records: an instance built without its constructor (the golden tests) leaves it unset.
+		$this->resources ??= new ZgwResourceOperations(
+			zgw: $this,
+			parts: new ZgwResourceParts(
 				zgw: $this,
 				pagination: $this->paginationHelper,
-				objectService: $this->objectService
-			);
-		}
-
-		return $this->resourceList;
-	}//end resourceList()
-
-	/**
-	 * Generic create operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether the consumer has geforceerd-bijwerken scope
-	 * @param bool $parentCaseTypeDraft Whether parent zaaktype is draft (ztc-010)
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function handleCreate(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		?bool $caseClosed,
-		bool $hasForceer,
-		?bool $parentCaseTypeDraft = null,
-	): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource);
-		$mappingConfig = $this->mappingOrRefusal(route: $route);
-		if ($mappingConfig instanceof JSONResponse) {
-			return $mappingConfig;
-		}
-
-		return $this->resourceWrite()->create(
-			draft: new ResourceWrite(route: $route, mapping: $mappingConfig),
-			flags: new RuleFlags(action: 'create', parentCaseTypeDraft: $parentCaseTypeDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer),
-			decidiq: fn (): ?DecidiqDecisionStore => $this->besluitStoreFor(route: $route)
+				rules: $this->businessRulesService,
+				objectService: $this->objectService,
+				logger: $this->logger
+			),
+			objectService: $this->objectService,
+			besluitStore: ($this->besluitStore ?? null),
+			besluitRecords: ($this->besluitRecords ?? null)
 		);
-	}//end handleCreate()
+
+		return $this->resources;
+	}//end resources()
 
 	/**
-	 * The mapping configuration of a route, or the answer when the store or the mapping is missing.
-	 *
-	 * @param ResourceRoute $route The route.
-	 *
-	 * @return array|JSONResponse The mapping configuration, or the 503 or 404 answer
-	 */
-	private function mappingOrRefusal(ResourceRoute $route): array|JSONResponse {
-		if ($this->objectService === null) {
-			return $this->unavailableResponse();
-		}
-
-		$mappingConfig = $this->loadMappingConfig(zgwApi: $route->api, resource: $route->resource);
-		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $route->api, resource: $route->resource);
-		}
-
-		return $mappingConfig;
-	}//end mappingOrRefusal()
-
-	/**
-	 * The business rules of a write, built on first use.
-	 *
-	 * @return ZgwWriteRules
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function writeRules(): ZgwWriteRules {
-		return ($this->writeParts['rules'] ??= new ZgwWriteRules(
-			zgw: $this,
-			rules: $this->businessRulesService,
-			objectService: $this->objectService
-		));
-	}//end writeRules()
-
-	/**
-	 * The create and update of one object, built on first use.
-	 *
-	 * @return ZgwResourceWrite
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function resourceWrite(): ZgwResourceWrite {
-		return ($this->writeParts['write'] ??= new ZgwResourceWrite(
-			zgw: $this,
-			rules: $this->writeRules(),
-			mapping: $this->writeMapping(),
-			store: new ZgwWriteStore(zgw: $this, mapping: $this->writeMapping(), objectService: $this->objectService)
-		));
-	}//end resourceWrite()
-
-	/**
-	 * The decidiq store when this route writes a new besluit and decidiq carries it, else null.
-	 *
-	 * @param ResourceRoute $route The route.
-	 *
-	 * @return DecidiqDecisionStore|null The store, or null to write to the mapped schema
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
-	 */
-	private function besluitStoreFor(ResourceRoute $route): ?DecidiqDecisionStore {
-		if ($route->api !== 'besluiten' || $route->resource !== 'besluiten') {
-			return null;
-		}
-
-		// `??` and not `=== null`: an instance built without its constructor
-		// (the golden tests) has the property uninitialised.
-		$store = ($this->besluitStore ?? null);
-		if ($store === null || $store->receivesNewDecisions() === false) {
-			return null;
-		}
-
-		return $store;
-	}//end besluitStoreFor()
-
-	/**
-	 * Generic show (get single) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse {
-		return $this->showRoute(route: new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid));
-	}//end handleShow()
-
-	/**
-	 * Read and map the stored object a route names, or answer why it cannot be shown.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 *
-	 * @return JSONResponse The mapped object, or the 503, 404 or store failure answer
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	private function showRoute(ResourceRoute $route): JSONResponse {
-		$mappingConfig = $this->mappingOrRefusal(route: $route);
-		if ($mappingConfig instanceof JSONResponse) {
-			return $mappingConfig;
-		}
-
-		try {
-			$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
-		} catch (\Throwable $e) {
-			return $this->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
-		}
-
-		return $this->resourceShow()->show(route: $route, mappingConfig: $mappingConfig, records: $records);
-	}//end showRoute()
-
-	/**
-	 * The reader of one object of a resource, built on first use.
-	 *
-	 * @return ZgwResourceShow
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function resourceShow(): ZgwResourceShow {
-		if ($this->resourceShow === null) {
-			$this->resourceShow = new ZgwResourceShow(zgw: $this, objectService: $this->objectService, logger: $this->logger);
-		}
-
-		return $this->resourceShow;
-	}//end resourceShow()
-
-	/**
-	 * Generic update (PUT/PATCH) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $partial Whether this is a partial update (PATCH)
-	 * @param bool $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether consumer has geforceerd-bijwerken
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function handleUpdate(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		bool $partial,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse {
-		// Resolve UUID from URL path — Nextcloud's getParam() merges JSON body
-		// into controller args, so a body "uuid" field can override the route's {uuid}.
-		$route = new ResourceRoute(
-			request: $request,
-			api: $zgwApi,
-			resource: $resource,
-			uuid: $this->requestParts()->pathUuid(request: $request, uuid: $uuid)
-		);
-		$action = match ($partial) { true => 'patch', default => 'update' };
-		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
-
-		return $this->updateRoute(route: $route, flags: $flags);
-	}//end handleUpdate()
-
-	/**
-	 * Update the stored object a route names, or answer why it cannot be read.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 * @param RuleFlags     $flags The action (update or patch) and parent state flags.
-	 *
-	 * @return JSONResponse The updated object, or the refusal
-	 */
-	private function updateRoute(ResourceRoute $route, RuleFlags $flags): JSONResponse {
-		$draft = $this->existingWrite(route: $route, operation: 'ZGW update');
-		if ($draft instanceof JSONResponse) {
-			return $draft;
-		}
-
-		$records = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $draft->mapping);
-
-		return $this->resourceWrite()->update(draft: $draft, flags: $flags, records: $records);
-	}//end updateRoute()
-
-	/**
-	 * The write on a stored object, or the answer when the store, the mapping or the object is missing.
-	 *
-	 * @param ResourceRoute $route     The route, with the object id.
-	 * @param string        $operation What the request asks (`ZGW delete`), for the log
-	 *
-	 * @return ResourceWrite|JSONResponse The write, or the 503, 404 or 403 answer
-	 */
-	private function existingWrite(ResourceRoute $route, string $operation): ResourceWrite|JSONResponse {
-		$mappingConfig = $this->mappingOrRefusal(route: $route);
-		if ($mappingConfig instanceof JSONResponse) {
-			return $mappingConfig;
-		}
-
-		$records      = fn (): ?DecidiqBesluitRecords => $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
-		$existingData = $this->storedObject()->read(route: $route, mappingConfig: $mappingConfig, operation: $operation, records: $records);
-		if ($existingData instanceof JSONResponse) {
-			return $existingData;
-		}
-
-		return new ResourceWrite(route: $route, mapping: $mappingConfig, existing: $existingData);
-	}//end existingWrite()
-
-	/**
-	 * The inbound and outbound mapping of a write, built on first use.
-	 *
-	 * @return ZgwWriteMapping
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function writeMapping(): ZgwWriteMapping {
-		return ($this->writeParts['mapping'] ??= new ZgwWriteMapping(zgw: $this));
-	}//end writeMapping()
-
-	/**
-	 * The reader of the stored object an update or delete acts on, built on first use.
-	 *
-	 * @return ZgwStoredObject
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function storedObject(): ZgwStoredObject {
-		return ($this->writeParts['stored'] ??= new ZgwStoredObject(zgw: $this, objectService: $this->objectService));
-	}//end storedObject()
-
-	/**
-	 * Generic destroy (delete) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether consumer has geforceerd-bijwerken
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function handleDestroy(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
-		$flags = new RuleFlags(action: 'destroy', parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
-
-		return $this->destroyRoute(route: $route, flags: $flags);
-	}//end handleDestroy()
-
-	/**
-	 * Delete the stored object a route names, or answer why it cannot be read.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 * @param RuleFlags     $flags The destroy action and parent state flags.
-	 *
-	 * @return JSONResponse The answer, or the refusal
-	 */
-	private function destroyRoute(ResourceRoute $route, RuleFlags $flags): JSONResponse {
-		$write = $this->existingWrite(route: $route, operation: 'ZGW delete');
-		if ($write instanceof JSONResponse) {
-			return $write;
-		}
-
-		return $this->resourceDestroy()->destroy(write: $write, flags: $flags);
-	}//end destroyRoute()
-
-	/**
-	 * The delete of one stored object, built on first use.
-	 *
-	 * @return ZgwResourceDestroy
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function resourceDestroy(): ZgwResourceDestroy {
-		return ($this->writeParts['destroy'] ??= new ZgwResourceDestroy(
-			zgw: $this,
-			rules: $this->writeRules(),
-			objectService: $this->objectService
-		));
-	}//end resourceDestroy()
-
-	/**
-	 * Publish the notification of a delete that happened, logging a failure instead of answering it.
-	 *
-	 * @param IRequest $request The request.
-	 * @param string $zgwApi The ZGW API group.
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid The deleted object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function notifyDeleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void {
-		try {
-			$baseUrl = $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-			$this->publishNotification(
-				zgwApi: $zgwApi,
-				resource: $resource,
-				resourceUrl: $baseUrl . '/' . $uuid,
-				action: 'destroy'
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'ZGW delete of {resource} {uuid} happened, but its notification failed: ' . $e->getMessage(),
-				['resource' => $resource, 'uuid' => $uuid, 'exception' => $e]
-			);
-		}
-	}//end notifyDeleted()
-
-	/**
-	 * Handle audit trail index — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailIndex(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse {
-		return $this->auditTrailIndex(route: new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid));
-	}//end handleAudittrailIndex()
-
-	/**
-	 * Handle audit trail show — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param string $auditUuid The audit trail entry UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		string $auditUuid,
-	): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
-
-		return $this->auditTrailEntry(route: $route, auditUuid: $auditUuid);
-	}//end handleAudittrailShow()
-
-	/**
-	 * The audit trail of one object, or one synthetic creation entry when it has none.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function auditTrailIndex(ResourceRoute $route): JSONResponse {
-		return new JSONResponse(data: $this->auditTrail()->entries(audited: $this->auditedResource(route: $route)));
-	}//end auditTrailIndex()
-
-	/**
-	 * One entry of an object's audit trail, or a synthetic one under the asked uuid when it is not found.
-	 *
-	 * @param ResourceRoute $route     The route, with the object id.
-	 * @param string        $auditUuid The audit trail entry UUID.
-	 *
-	 * @return JSONResponse
-	 */
-	private function auditTrailEntry(ResourceRoute $route, string $auditUuid): JSONResponse {
-		return new JSONResponse(data: $this->auditTrail()->entry(audited: $this->auditedResource(route: $route), auditUuid: $auditUuid));
-	}//end auditTrailEntry()
-
-	/**
-	 * The object an audit trail is read for, with its ZGW URL.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 *
-	 * @return ZgwAuditedResource
-	 */
-	private function auditedResource(ResourceRoute $route): ZgwAuditedResource {
-		$url = $this->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource) . '/' . $route->uuid;
-
-		return new ZgwAuditedResource(resource: $route->resource, uuid: $route->uuid, url: $url);
-	}//end auditedResource()
-
-	/**
-	 * The reader of OpenRegister's audit trail in the ZGW shape, built on first use.
+	 * The audit trail of the ZGW objects, answering a list and an entry, built on first use.
 	 *
 	 * @return ZgwAuditTrail
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function auditTrail(): ZgwAuditTrail {
+	public function auditTrail(): ZgwAuditTrail {
 		if ($this->auditTrail === null) {
 			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);
 		}

@@ -30,10 +30,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Deletes a zaak or a zaak sub-resource for a consumer whose token and delete scope are already checked.
@@ -63,14 +65,18 @@ class ZrcDestroy {
 	 * @param IRequest            $request       The request, for the delete and the consumer's scopes.
 	 * @param ZrcDocumentLinkSync $documentLinks The DRC document links of the zaak.
 	 * @param ZrcCaseRemoval      $caseRemoval   The zaak delete's refusals, the delete and its announcement.
+	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaak is closed.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZrcDocumentLinkSync $documentLinks,
 		private readonly ZrcCaseRemoval $caseRemoval,
+		ZgwParentStateResolver $parentState,
+		LoggerInterface $logger,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request);
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -109,7 +115,7 @@ class ZrcDestroy {
 
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleDestroy(
+		$response = $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -231,12 +237,12 @@ class ZrcDestroy {
 	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
 		$objectService = $this->zgwService->getObjectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaken');
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, 'zaken');
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, 'zaken');
 		}
 
 		return $this->caseRemoval->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);

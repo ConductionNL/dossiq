@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Locks and unlocks a document.
@@ -71,6 +72,7 @@ final class DrcDocumentLocks {
 	 * @param IRequest            $request    The incoming request: the unlock's body and its consumer.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -79,6 +81,7 @@ final class DrcDocumentLocks {
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->lockCheck = new DrcLockCheck(l10n: $l10n, objects: $objects);
 	}//end __construct()
@@ -278,7 +281,7 @@ final class DrcDocumentLocks {
 	 * @return JSONResponse
 	 */
 	private function fallbackFailure(string $logPrefix, \Throwable $e): JSONResponse {
-		$this->zgwService->getLogger()->error(
+		$this->logger->error(
 			$logPrefix . $e->getMessage(),
 			['exception' => $e]
 		);
@@ -360,7 +363,7 @@ final class DrcDocumentLocks {
 	 */
 	private function refuseUnforcedUnlock(mixed $lockId, string $storedLockId): ?JSONResponse {
 		if ($lockId === $storedLockId
-			|| $this->zgwService->consumerHasScope($this->request, 'documenten', 'geforceerd-bijwerken') === true
+			|| $this->zgwService->callerAuth()->hasScope($this->request, 'documenten', 'geforceerd-bijwerken') === true
 		) {
 			return null;
 		}
@@ -450,7 +453,7 @@ final class DrcDocumentLocks {
 
 			$this->saveLockData(document: $document, data: $existingData);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning('DRC: Failed to store lockId in data blob: ' . $e->getMessage());
+			$this->logger->warning('DRC: Failed to store lockId in data blob: ' . $e->getMessage());
 		}//end try
 	}//end storeLockIdInData()
 
@@ -469,7 +472,7 @@ final class DrcDocumentLocks {
 
 			$this->saveLockData(document: $document, data: $existingData);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning('DRC: Failed to clear lockId in data blob: ' . $e->getMessage());
+			$this->logger->warning('DRC: Failed to clear lockId in data blob: ' . $e->getMessage());
 		}//end try
 	}//end clearLockIdInData()
 

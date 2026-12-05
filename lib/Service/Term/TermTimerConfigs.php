@@ -91,6 +91,46 @@ final class TermTimerConfigs {
 	}//end beslistermijn()
 
 	/**
+	 * The engine arm configuration of a remedy term: it only runs out.
+	 *
+	 * No escalation ladder and no handler notice: nobody owes anything while a
+	 * bezwaartermijn runs. The one rung is the term running out, on which the
+	 * term core runs what the case type declares (`remedy.onExpiry`).
+	 *
+	 * @param array<string, mixed> $instance The TermijnInstance row.
+	 * @param int                  $days     How many calendar days the term runs.
+	 * @param DateTimeImmutable    $start    The day the decision went out.
+	 *
+	 * @return array<string, mixed> The arm configuration.
+	 *
+	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	public function remedy(array $instance, int $days, DateTimeImmutable $start): array {
+		return (new TermTimerFields())->subject(instance: $instance, label: 'Rechtsmiddeltermijn') + [
+			'legalEffect' => 'none',
+			'sla' => [
+				'value' => $days,
+				'unit' => 'calendarDays',
+			],
+			'escalationRules' => [
+				[
+					'trigger' => 'slaBreached',
+					'offset' => 0,
+					'offsetUnit' => 'calendarDays',
+					'notifyRole' => [],
+					'escalateToRole' => [],
+					'priority' => 'medium',
+					'message' => 'rechtsmiddeltermijn-verlopen',
+					'openIncident' => false,
+				],
+			],
+			'anchorEvent' => 'decision_sent',
+			'anchorEventAt' => $this->anchorFor(start: $start),
+			'metadata' => (new TermTimerFields())->metadata(instance: $instance, kind: TermTimerServiceInterface::KIND_REMEDY),
+		];
+	}//end remedy()
+
+	/**
 	 * The engine arm configuration of a hersteltermijn (AWB 4:5).
 	 *
 	 * @param array<string, mixed>                                $instance The TermijnInstance row.

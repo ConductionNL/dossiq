@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+ * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,12 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
-use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
 
 /**
  * Parses `<groupId>:<level>` pairs into a group to level map.
  *
- * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+ * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
  */
 class ClearanceGroupMap {
 
@@ -45,7 +44,7 @@ class ClearanceGroupMap {
 	 *
 	 * @return array<string, string> Group id to clearance level.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function parse(string $raw): array {
 		$map = [];
@@ -57,7 +56,7 @@ class ClearanceGroupMap {
 
 			$groupId = trim($parts[0]);
 			$level   = trim($parts[1]);
-			if ($groupId !== '' && in_array($level, InformatieobjectAccessGuardInterface::HIERARCHY, true) === true) {
+			if ($groupId !== '' && (new DeclaredClassificationLevels())->has(level: $level) === true) {
 				$map[$groupId] = $level;
 			}
 		}
@@ -72,7 +71,7 @@ class ClearanceGroupMap {
 	 *
 	 * @return array<int, array{group: string, level: string}>
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function clearances(string $raw): array {
 		$clearances = [];

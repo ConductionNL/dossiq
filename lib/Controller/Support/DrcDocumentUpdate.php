@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\EioUpdateRun;
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
@@ -34,6 +35,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Runs a PUT or PATCH of a document.
@@ -63,17 +65,21 @@ final class DrcDocumentUpdate {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param IRequest            $request    The incoming request: its body and its base URL.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->lockCheck = new DrcLockCheck(l10n: $l10n, objects: $objects);
 	}//end __construct()
@@ -102,12 +108,12 @@ final class DrcDocumentUpdate {
 	 */
 	private function handleEioUpdate(EioUpdateRun $run): JSONResponse {
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $run->resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $run->resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $run->resource);
 		}
 
 		$run->mappingConfig = $mappingConfig;
@@ -165,7 +171,7 @@ final class DrcDocumentUpdate {
 		$ruleResult = $this->validateUpdate(run: $run);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}
@@ -192,7 +198,7 @@ final class DrcDocumentUpdate {
 		$check->objectService = $this->zgwService->getObjectService();
 		$check->mappingConfig = $run->mappingConfig;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end validateUpdate()
 
 	/**
@@ -244,7 +250,7 @@ final class DrcDocumentUpdate {
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $run->resource);
 		$mapped = $this->mapEioOut(objectData: $objectData, mappingConfig: $run->mappingConfig, baseUrl: $baseUrl);
 
-		$this->zgwService->publishNotification(
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			$run->resource,
 			$baseUrl . '/' . $run->objectUuid,

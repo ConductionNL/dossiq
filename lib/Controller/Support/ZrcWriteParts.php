@@ -93,7 +93,9 @@ class ZrcWriteParts {
 		return $this->updatePath ??= new ZrcUpdate(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
-			relatedCases: $this->caseParts->relatedCases()
+			relatedCases: $this->caseParts->relatedCases(),
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end updatePath()
 
@@ -109,7 +111,9 @@ class ZrcWriteParts {
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
 			documentLinks: $this->caseParts->documentLinks(),
-			caseRemoval: $this->caseParts->caseRemoval()
+			caseRemoval: $this->caseParts->caseRemoval(),
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end destroyPath()
 
@@ -125,7 +129,8 @@ class ZrcWriteParts {
 			zgwService: $this->caseParts->zgwService,
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
-			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope),
+			parentState: $this->caseParts->parentState()
 		);
 	}//end createChecks()
 
@@ -146,7 +151,8 @@ class ZrcWriteParts {
 				documentLinks: $this->caseParts->documentLinks(),
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
-			)
+			),
+			logger: $this->caseParts->logger
 		);
 	}//end createPath()
 
@@ -160,7 +166,7 @@ class ZrcWriteParts {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scopeDenial(string $scope): ?JSONResponse {
-		if ($this->caseParts->zgwService->consumerHasScope($this->caseParts->request, 'zrc', $scope) === false) {
+		if ($this->caseParts->zgwService->callerAuth()->hasScope($this->caseParts->request, 'zrc', $scope) === false) {
 			return $this->caseParts->deniedResponse();
 		}
 

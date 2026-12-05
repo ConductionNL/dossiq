@@ -36,6 +36,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a delete a document's references forbid, and keeps its usage rights in step.
@@ -83,6 +84,7 @@ final class DocumentReferenceRules {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service (object store, mappings, logger).
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -90,8 +92,9 @@ final class DocumentReferenceRules {
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
 	) {
-		$this->references = new DocumentReferences(logger: $this->zgwService->getLogger(), objects: $this->objects);
+		$this->references = new DocumentReferences(logger: $this->logger, objects: $this->objects);
 	}//end __construct()
 
 	/**
@@ -237,7 +240,7 @@ final class DocumentReferenceRules {
 		$refusal = $this->references->relationCheckRefusal(uuid: $uuid, cause: $cause);
 
 		return new JSONResponse(
-			data: $this->zgwService->buildValidationError(ruleResult: $refusal),
+			data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
 			statusCode: $refusal['status']
 		);
 	}//end relationCheckNotCompleted()
@@ -305,13 +308,13 @@ final class DocumentReferenceRules {
 	private function deleteGebruiksrechtenOrWarn(object $objectService, array $grConfig, string $eioUuid): void {
 		try {
 			if ($this->references->deleteUsageRightsOf(objectService: $objectService, grConfig: $grConfig, eioUuid: $eioUuid) === false) {
-				$this->zgwService->getLogger()->error(
+				$this->logger->error(
 					'drc-008: gebruiksrechten mapping has no searchable register/schema, so the '
 					. 'gebruiksrechten of ' . $eioUuid . ' are being left behind as orphans'
 				);
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'drc-008: Failed to cascade delete gebruiksrechten for EIO ' . $eioUuid . ': ' . $e->getMessage()
 			);
 		}//end try
@@ -376,7 +379,7 @@ final class DocumentReferenceRules {
 		try {
 			$total = $this->references->countUsageRightsOf(objectService: $objectService, grConfig: $grConfig, eioUuid: $eioUuid);
 			if ($total === null) {
-				$this->zgwService->getLogger()->warning(
+				$this->logger->warning(
 					'drc-006: gebruiksrechten mapping has no searchable register/schema, '
 					. 'leaving indicatieGebruiksrecht as it is for ' . $eioUuid
 				);
@@ -388,7 +391,7 @@ final class DocumentReferenceRules {
 				$this->clearIndicationGebruiksrecht(objectService: $objectService, eioUuid: $eioUuid);
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'drc-006: Failed to check remaining gebruiksrechten: ' . $e->getMessage()
 			);
 		}//end try
@@ -411,7 +414,7 @@ final class DocumentReferenceRules {
 					value: null
 				);
 			} catch (\Throwable $e) {
-				$this->zgwService->getLogger()->warning(
+				$this->logger->warning(
 					'drc-006: Failed to clear indicatieGebruiksrecht: ' . $e->getMessage()
 				);
 			}//end try
@@ -480,7 +483,7 @@ final class DocumentReferenceRules {
 		try {
 			$this->writeUsageRightsIndication(document: $document, value: $value);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'drc-006: Failed to set indicatieGebruiksrecht: ' . $e->getMessage()
 			);
 		}//end try

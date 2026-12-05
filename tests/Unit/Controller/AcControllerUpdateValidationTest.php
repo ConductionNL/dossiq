@@ -35,14 +35,14 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests that AcController::update() applies the AC business rules.
  */
 class AcControllerUpdateValidationTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ZgwService mock.
@@ -132,17 +132,17 @@ class AcControllerUpdateValidationTest extends TestCase {
 		};
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
-		$this->zgwService->method('getConsumerMapper')->willReturn($this->mapper);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('consumers')->willReturn($this->mapper);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://example.test/applicaties');
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$this->controller = new AcController(
 			appName: 'dossiq',
 			request: $request,
 			zgwService: $this->zgwService,
 			l10n: $l10n,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

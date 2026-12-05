@@ -201,4 +201,21 @@ class ZgwCallerAuthTest extends TestCase {
 
 		$this->assertFalse(condition: $auth->hasScope(request: self::request(claims: ['client_id' => 'client-a']), component: 'zrc', scope: 'zaken.lezen'));
 	}//end testNoMapperGrantsNothing()
+
+	/**
+	 * The consumer store it was built with is the one callers read and write.
+	 *
+	 * @return void
+	 */
+	public function testConsumersIsTheMapperItWasBuiltWith(): void {
+		$mapper = new \stdClass();
+		$auth   = new ZgwCallerAuth(
+			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
+			consumerMapper: $mapper,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame(expected: $mapper, actual: $auth->consumers());
+		$this->assertNull(actual: $this->auth(resolver: $this->createMock(originalClassName: ApiCredentialResolver::class))->consumers());
+	}//end testConsumersIsTheMapperItWasBuiltWith()
 }//end class

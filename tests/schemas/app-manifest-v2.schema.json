@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.227.0",
+	"version": "2.228.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -3516,6 +3516,16 @@
 					"required": ["key", "handler"],
 					"properties": {
 						"key": { "type": "string", "description": "The field whose value the layout is asked for, e.g. caseType." },
+						"handler": { "type": "string", "description": "Registry handler name (a kind:'handler' entry, a function-valued entry, or a legacy customComponents function)." }
+					},
+					"additionalProperties": false
+				},
+				"draftFrom": {
+					"type": "object",
+					"description": "open-form: a draft kept elsewhere for the value one field holds, offered on the create form like a draft from an earlier visit. Whenever the form's `key` field changes, the registry handler named by `handler` is called with (value, formData) and answers { values, updated } or null. Offered with Restore and Discard, never applied by itself. Absent, a null answer or a failed call: nothing is offered.",
+					"required": ["key", "handler"],
+					"properties": {
+						"key": { "type": "string", "description": "The field whose value the draft is asked for, e.g. caseType." },
 						"handler": { "type": "string", "description": "Registry handler name (a kind:'handler' entry, a function-valued entry, or a legacy customComponents function)." }
 					},
 					"additionalProperties": false

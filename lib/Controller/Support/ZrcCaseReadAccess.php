@@ -34,6 +34,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * The read gate of one zaak and the read filter of a zaken list.
@@ -56,11 +57,13 @@ class ZrcCaseReadAccess {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the consumer's autorisaties.
 	 * @param \Closure            $denied     Builds the controller's permission denied response.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly \Closure $denied,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -74,7 +77,7 @@ class ZrcCaseReadAccess {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(string $uuid): ?JSONResponse {
-		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
+		$autorisaties = $this->zgwService->callerAuth()->authorisaties($this->request, 'zrc');
 		if ($autorisaties === null) {
 			// Unrestricted (superuser or no consumer found).
 			return null;
@@ -99,7 +102,7 @@ class ZrcCaseReadAccess {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function filtered(JSONResponse $response): JSONResponse {
-		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
+		$autorisaties = $this->zgwService->callerAuth()->authorisaties($this->request, 'zrc');
 		if ($autorisaties === null) {
 			// Unrestricted: return all.
 			return $response;
@@ -147,14 +150,14 @@ class ZrcCaseReadAccess {
 			return $this->confidentialityRefusal(uuid: $uuid, lezenAuths: $lezenAuths);
 		} catch (\InvalidArgumentException $e) {
 			// Expected: zaak or mapping config not found: deny to be safe.
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-006b: Zaak read access check failed (expected), denying: ' . $e->getMessage()
 			);
 			return ($this->denied)();
 		} catch (\Throwable $e) {
 			// Unexpected failure (OR down, schema rename, etc.): deny rather than
 			// silently allow access to potentially confidential data (fail-closed).
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-006b: Zaak read access check threw unexpected exception, denying: ' . $e->getMessage()
 			);
 			return ($this->denied)();

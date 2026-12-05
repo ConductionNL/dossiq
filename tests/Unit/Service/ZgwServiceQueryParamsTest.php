@@ -67,7 +67,7 @@ class ZgwServiceQueryParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheQueryBecomesOpenRegisterFilters(): void {
-		$filters = self::service()->translateQueryParams(
+		$filters = self::service()->fieldMapping()->queryFilters(
 			params: [
 				'_route' => 'dossiq.zrc.index',
 				'zgwApi' => 'zaken',
@@ -105,11 +105,11 @@ class ZgwServiceQueryParamsTest extends TestCase {
 	public function testOnlyAStringIsCutAndNoMappingFiltersNothing(): void {
 		$this->assertSame(
 			expected: ['caseType' => ['a/b', 'c/d']],
-			actual: self::service()->translateQueryParams(params: ['zaaktype' => ['a/b', 'c/d']], mappingConfig: self::mappingConfig())
+			actual: self::service()->fieldMapping()->queryFilters(params: ['zaaktype' => ['a/b', 'c/d']], mappingConfig: self::mappingConfig())
 		);
 		$this->assertSame(
 			expected: [],
-			actual: self::service()->translateQueryParams(params: ['zaaktype' => 'zt-1'], mappingConfig: [])
+			actual: self::service()->fieldMapping()->queryFilters(params: ['zaaktype' => 'zt-1'], mappingConfig: [])
 		);
 	}//end testOnlyAStringIsCutAndNoMappingFiltersNothing()
 }//end class

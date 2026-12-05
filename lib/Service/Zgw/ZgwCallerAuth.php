@@ -65,6 +65,17 @@ class ZgwCallerAuth {
 	}//end __construct()
 
 	/**
+	 * OpenRegister's ConsumerMapper, the store of the registered API callers.
+	 *
+	 * @return object|null The mapper, or null when OpenRegister is absent.
+	 *
+	 * @spec openspec/specs/zgw-api-mapping/spec.md
+	 */
+	public function consumers(): ?object {
+		return $this->consumerMapper;
+	}//end consumers()
+
+	/**
 	 * The 401 answer for a request whose caller does not resolve, or null when it resolves.
 	 *
 	 * @param IRequest $request The request object

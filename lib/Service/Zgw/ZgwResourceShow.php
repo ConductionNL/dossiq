@@ -108,11 +108,11 @@ class ZgwResourceShow {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
 		if ($object === null) {
-			return $this->zgw->notFoundResponse();
+			return $this->zgw->errorAnswers()->notFound();
 		}
 
 		return $object;
@@ -131,7 +131,6 @@ class ZgwResourceShow {
 	 */
 	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
 		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
 
 		$objectData = $object;
 		if (is_array($object) === false) {
@@ -139,9 +138,8 @@ class ZgwResourceShow {
 		}
 
 		return new JSONResponse(
-			data: $this->zgw->applyOutboundMapping(
+			data: $this->zgw->fieldMapping()->outboundFor(
 				objectData: $objectData,
-				mapping: $outboundMapping,
 				mappingConfig: $mappingConfig,
 				baseUrl: $baseUrl
 			)

@@ -66,6 +66,7 @@
         "remedy": {
           "enabled": true,
           "kind": "beroep",
+          "onExpiry": ["archiveDecision"],
           "termDays": 42,
           "body": "de rechtbank"
         },

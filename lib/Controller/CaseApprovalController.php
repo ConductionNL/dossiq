@@ -99,7 +99,11 @@ class CaseApprovalController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->approvals->raise(caseId: $caseId, act: $act, userId: $user->getUID()));
+			$response = new JSONResponse($this->approvals->raise(caseId: $caseId, act: $act, userId: $user->getUID()));
+			// Succeeded by the case's declared action request-approval; this route stays one release.
+			$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.request-approval');
+
+			return $response;
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'raise approval', e: $e);
 		} catch (Throwable $e) {

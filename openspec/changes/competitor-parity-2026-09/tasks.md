@@ -115,10 +115,11 @@ named change is archived.
   > main 246a8e23, integriq development: the reader returns the entry as
   > declared by dossiq, /api/v2/objecttypes lists it, the version read serves
   > the permit schema's jsonSchema. Test: tests/vitest/objecttypesDeclared.spec.js.
-- [ ] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
+- [x] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
   its manifest shape.
+  - Done 5 Dec 2026: 15.1 to 15.7 are ticked, 15.4 the last of them (#8312).
   - [x] 15.1 Case page: ask `buildiq-page-layout` for the case being opened,
     as the signed-in handler with no audience filter (the desk channel); merge
     the one answered layout over the manifest config, render the manifest
@@ -198,7 +199,7 @@ named change is archived.
     > left out; a locked or hidden field without a default stays editable. Without
     > buildiq or an answer the dialog is as before. Tests:
     > tests/vitest/documentUploadFields.spec.js, tests/vitest/servedPageLayout.spec.js.
-  - [ ] 15.4 Create form: `friendly-case-create-form` asks
+  - [x] 15.4 Create form: `friendly-case-create-form` asks
     `buildiq-registration-form` on the case type with `audience` and `channel`,
     renders `items[0]` (fields in the served order, grouped by `sections`) and
     offers `drafts`; hidden presets arrive only in `presets[]` and are written
@@ -235,6 +236,24 @@ named change is archived.
     > dropped (buildiq's own contract test asks `dossiq/Zaak/<type value>`, a host
     > the route 404s). Waits on buildiq matching a form on `typeValue` when the
     > host is the type object (BLOCKED line in the coordinator queue).
+    > 5 Dec 2026: unblocked. buildiq#2088 matches a form on `register` and `typeValue` when
+    > the leaf is asked on the case type object. Drafts: buildiq answers the caller's own
+    > drafts beside the form (`{registrationFormId, values, step, updatedAt}`); nextcloud-vue
+    > `draftFrom` (schema 2.228.0) offers one on the create form with Restore and Discard,
+    > and every `new-case` action names `draftFrom: {key: caseType, handler:
+    > caseTypeServedDraft}`, which offers the newest draft of the served form (the picked type
+    > and nested keys left out) and shares the leaf read with the layout. Tests:
+    > tests/vitest/servedRegistrationForm.spec.js.
+    > Two more gaps found live and fixed: buildiq serves a field and a section by `name`
+    > and a preset as `{field, value}` (dossiq read `key`/`id`/`preset.key`, so the layout
+    > and the hidden presets never applied), and OpenRegister's route dropped `drafts`
+    > until buildiq declared it (buildiq#2093). `draftFrom` is on the `new-case` actions of
+    > both manifest.json and menu-layout.simple.json.
+    > Live 5 Dec 2026 (NC 34 + PostgreSQL 16, OpenRegister main, buildiq development with
+    > #2093, dossiq this branch with nextcloud-vue development carrying #2873): a published
+    > form for Omgevingsvergunning and a draft saved through the leaf; New case, pick
+    > Omgevingsvergunning: the form draws "Het verzoek" with title then description first,
+    > offers the draft, and Restore fills the title "Dakkapel Voorbeeldstraat 12".
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the

@@ -26,7 +26,7 @@ use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An informatieobjecttype named by its omschrijving is replaced by its uuid (ztc-010m).
@@ -38,7 +38,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZtcTypeNameResolverTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	/**
 	 * The searches made, as their request parameters.
 	 *
@@ -85,14 +85,13 @@ final class ZtcTypeNameResolverTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'catalogi' && $resource === 'informatieobjecttypen') ? $mapping : null
 		);
-		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(LoggerInterface::class));
 		$this->partsOf($zgw)->method('replaceField')->willReturnCallback(
 			function (string $key, mixed $value): void {
 				$this->written[] = [$key, $value];
 			}
 		);
 
-		return new ZtcTypeNameResolver(zgwService: $zgw);
+		return new ZtcTypeNameResolver(zgwService: $zgw, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
 	}//end resolver()
 
 	/**

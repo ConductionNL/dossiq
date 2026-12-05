@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
@@ -36,6 +37,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates a document from a validated ZGW body.
@@ -57,17 +59,21 @@ final class DrcDocumentCreate {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService    The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents     Stores and reads the document files.
 	 * @param IRequest            $request       The incoming request: its body and its base URL.
 	 * @param MappedObjectCalls   $objects       The calls on the object service for an object of a mapped schema.
 	 * @param DrcChunkedUpload    $chunkedUpload The marker and the parts of an upload in parts.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		private readonly MappedObjectCalls $objects,
 		private readonly DrcChunkedUpload $chunkedUpload,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -98,7 +104,7 @@ final class DrcDocumentCreate {
 		// Add bestandsdelen for chunked upload responses.
 		$mapped['bestandsdelen'] = $this->chunkedUpload->pendingBestandsdelen(objectData: $objectData, uuid: $objectUuid, fileSize: $bestandsomvang);
 
-		$this->zgwService->publishNotification(self::ZGW_API, $resource, $baseUrl . '/' . $objectUuid, 'create');
+		$this->zgwService->notifications()->publish(self::ZGW_API, $resource, $baseUrl . '/' . $objectUuid, 'create');
 
 		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
 	}//end create()
@@ -117,10 +123,10 @@ final class DrcDocumentCreate {
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
 		$check->objectService = $this->zgwService->getObjectService();
 		$check->mappingConfig = $mappingConfig;
-		$ruleResult           = $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		$ruleResult           = $this->zgwService->resources()->rules()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}

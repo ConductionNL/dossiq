@@ -34,6 +34,7 @@ use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
 
 /**
  * Maps a created resource in, saves it, and maps it back out.
@@ -48,9 +49,11 @@ class ZrcCreateStore {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -65,9 +68,8 @@ class ZrcCreateStore {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inboundCreateData(array $body, array $mappingConfig): array {
-		return $this->zgwService->applyInboundMapping(
+		return $this->zgwService->fieldMapping()->inboundFor(
 			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 	}//end inboundCreateData()

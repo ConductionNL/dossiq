@@ -1,0 +1,119 @@
+# Tasks: advice-onto-task
+
+Opened 5 Dec 2026 by lane dossiq-3 for `dossiq-duplication-to-abstractions`
+task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
+
+## 1. Pin
+
+- [ ] 1.1 Every reader and writer of the seven schemas has a test that fails
+      when its behaviour changes, mutation-checked: `AdviceService`,
+      `AdviceRepository`, `AdviceRequestFiling`, `AdviceTransitionWriter`,
+      `AdviceTimer`, `AdviceNotifier`, `ConsultationService`,
+      `ConsultationRepository`, `ConsultationStatusRules`,
+      `ExternalConsultationLinkService`, `AdvisoryBodyService`,
+      `AdvisoryCommitteeService`, the case advice card and the personal queue's
+      advice group. List the ones that had none.
+      5 Dec (dossiq-3) survey: every PHP class named has a unit test
+      (`AdviceService` through `AdviceServiceRequestGoldenTest`,
+      `AdviceServiceAuthorizationTest`, `AdviceKindAndOutcomeTest`; the others
+      through `<Class>Test.php`). Open: a mutation check per class, and tests
+      for the case advice card and the personal queue's advice group.
+- [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
+      writers write (`adviesAanvraag`), not the ghost `adviceRequest`
+      slug, with a test that fails on the old slug.
+      5 Dec (dossiq-3): slug changed; `testTheContextIsTheCasesAdviceRequests`
+      goes red with the old slug (mutation-checked), 8/8 green with the new
+      one; an `expired` row is now pinned as not overdue.
+
+## 2. Map
+
+- [x] 2.1 Field by field, in design.md D2. Seven schemas: `adviceRequest` and
+      `adviceResponse` have no writer, `consultation` is part of the cluster
+      though the umbrella did not name it.
+
+## 3. Decide
+
+- [x] 3.1 The seven decisions in design.md, taken conservatively by lane
+      dossiq-3 on 5 Dec 2026 and queued as a DECISION in COORDINATOR-QUEUE.md.
+      A person overturning one reopens this box before task 4 starts.
+
+## 4. Move
+
+- [x] 4.1 `advice_store` setting (`schema` default, `task`), read by one
+      gateway that both `AdviceService` and `ConsultationService` call.
+      5 Dec (helper-dossiq-2): `lib/Service/Advice/AdviceTaskStore.php`; only
+      `task` (any case, trimmed) selects the task store, anything else keeps
+      the schemas. Reached through the collaborators the two services already
+      had (`AdviceRequestFiling`, `ConsultationRecords`), so neither service
+      grows a dependency (PHPMD coupling stays at 13).
+- [x] 4.2 With `advice_store = task`, asking for advice and opening a
+      consultation create a task of `kind: advice` per design.md D2, and write
+      the schema row too (dual-run).
+      5 Dec (helper-dossiq-2): the row is written first, the task second
+      through `EngineTaskGateway::mirrorImport` (a failed task write is logged,
+      never fails the request), keyed `dossiq:<slug>/<uuid>` with
+      `metadata.legacyRef` = `<slug>/<uuid>` and `metadata.route` (`case`,
+      `consultation`). `EngineTaskPayload` now carries `kind`,
+      `performerType` and `requester`. An external advisor is
+      `performerType: external` with `metadata.externalParty`, no assignee.
+      Live on NC 34.0.6 + PostgreSQL 16 (OpenRegister main fc48c180, decidiq
+      development): with `task`, an internal request, an external request and
+      a spoed mandatory consultation each wrote one `oc_openregister_tasks`
+      row (assignee admin / external, none / priority high, metadata
+      mandatory); with `schema`, a request wrote its row and no task.
+      Not yet: `candidateGroups` from `advisoryBody.defaultGroup` for a
+      consultation (no reader yet; with 4.3), the objection route (4.4).
+- [x] 4.2b The advice request's transitions follow onto its task while both
+      stores are written, so the task store is true before the reads move
+      (4.3). 5 Dec (helper-dossiq-2): `AdviceRepository::save`, the one write
+      path of a transition, hands the patch to
+      `AdviceTaskStore::followAdviceRequest`; the task is found by its key
+      through `EngineTaskKeyedGateway` (a subclass of the gateway, which sits
+      at PHPMD's class complexity ceiling). `received` completes it with
+      outcome `received` and the advice text as `resultText`, by the acting
+      user; `expired` closes it through the engine's timer path
+      (`transition:expired`, actor `dossiq`, state `completed` with outcome
+      `expired`: the engine has no `expired` state and no sweep of a bare
+      `expiresAt`). Live on NC 34.0.6 + PostgreSQL 16 (OpenRegister main
+      fc48c180): received and expired followed; an EXTERNAL advice's task
+      stays open when the row is marked received by the handler, since the
+      engine lets only the matched party complete an external task. That
+      gap closes with 4.5 (D7). Not sent: `conclusion` and
+      `conditionsChecked` (the engine refuses answer fields a task does not
+      declare; an advice task declares no form yet, see 4.3). Consultation
+      transitions do not follow yet.
+- [ ] 4.3 Reads (case advice card, consultations page, department inbox,
+      personal queue, attention marker) come from the task store when the
+      setting says so.
+- [ ] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
+      the task and writes its uuid there.
+- [ ] 4.5 External advisors answer through the portal task (D7); the old
+      secure link answers for one release.
+- [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
+      a task, idempotent on `metadata.legacyRef`.
+      5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`
+      (post-migration; exempt from install: it does nothing unless
+      `advice_store` is `task`, since a task written under `schema` would not
+      follow the row). `AdviceTaskStore::move` writes the task in the row's
+      state through the trusted import, keyed `dossiq:<slug>/<uuid>` (the
+      lookup is the idempotence; `metadata.legacyRef` carries the same
+      reference): requested/open available, received/advice_uitgebracht/closed
+      completed with outcome `received` (closed adds `metadata.processedAt`),
+      expired completed with outcome `expired` (as 4.2b leaves one),
+      received/in_handling active, withdrawn cancelled. Live on NC 34.0.6 +
+      PostgreSQL 16: 3 then 3 more rows moved (requested, received, expired,
+      withdrawn consultation, each in its state), a second run 0 moved, 18
+      already there. Not carried: the row's own creation moment (the task is
+      stamped at the move), the received advice text.
+- [ ] 4.7 Live: on Nextcloud 34 + PostgreSQL 16, ask for advice, answer it,
+      let one expire, open and answer a consultation, with each setting value;
+      the e2e `advice-on-the-case.spec.ts` green on both.
+
+## 5. Remove
+
+- [ ] 5.1 After one release with `task` as default: `adviceRequest`,
+      `adviceResponse`, `adviesAanvraag` and `consultation` leave the
+      register; `git grep -w` on each slug in `lib/ src/ tests/` returns
+      nothing outside the repair step.
+- [ ] 5.2 The eight request fields leave `bacAdviceRequest` (D5).
+- [ ] 5.3 Re-run umbrella 0.3: no sibling app reads a removed slug.
