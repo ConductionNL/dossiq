@@ -174,3 +174,10 @@
       which 1,701 `MissingOverrideAttribute` (environment). PHPUnit 20,901 tests, 17 failures, none in ZGW
       (`CaseTypeRightsEnforcedAccessTest` 13, `CaseTypeRuleProjectorTest` 3, `StatusEntryRequirementsGuardTest` 1).
       Open until both are green on development.
+      5 Dec, dossiq-1, after parts 31-33 put the notifications, caller check, field mapper and resource operations
+      factory in the container (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main 340e8109, dossiq development
+      fb6f1d5a): Newman OAS 59 of 177 assertions red and business rules 98 of 354, the same counts as after parts
+      10-12. No request answered 5xx (OAS: 79x 200, 48x 201, 10x 204, 34x 400; business: 279x 201, 57x 403); the
+      requests without an answer go to collection variables an earlier create did not set, as before. So
+      `ZgwService` builds from the container with the injected parts. The reds are business-rule gaps outside
+      this change.
