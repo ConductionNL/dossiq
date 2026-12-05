@@ -14,6 +14,15 @@
                 }
             },
             "bacAdviceRequest": {
+                "version": "1.0.4",
+                "properties": {
+                    "task": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Advice task",
+                        "description": "The OpenRegister task of kind advice that carries this referral's deadline, advice text and documents while advice_store is task. Empty while the schemas are the store (advice-onto-task D5)."
+                    }
+                },
                 "configuration": {
                     "x-openregister-flows": [
                         {

@@ -85,8 +85,29 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 - [ ] 4.3 Reads (case advice card, consultations page, department inbox,
       personal queue, attention marker) come from the task store when the
       setting says so.
-- [ ] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
+- [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
+      5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
+      The referral write, `AdvisoryCommitteeService::assignToCommittee`,
+      hands the saved request to `AdviceTaskStore::fileObjectionReferral`
+      and patches `task` with the uuid it answers: one task of kind `advice`
+      on the objection, `metadata.route` `objection` with `bezwaar` and
+      `committee`, offered to the group `bezwaarcommissie` (the group the
+      flow's human steps use), due with the referral's deadline (12 weeks),
+      keyed `dossiq:bacAdviceRequest/<uuid>`. Under `schema` nothing is
+      written; a task that is written but cannot be referenced is logged and
+      never fails the referral. DECISION (or-10): the task is written at the
+      referral, not by a node in the `Bezwaar advies` flow: the flow's two
+      `user-task` nodes are its human steps (open deliberation, issue the
+      advice) and wait for their answer, so no node of it can write the
+      referral's task uuid when the referral is made. A `bacAdviceRequest`
+      created around the service (a raw object POST) gets no task; the 4.6
+      repair step does not move referrals yet. Unit:
+      `AdvisoryCommitteeReferralTaskTest` 3 (mutation-checked: unlinking the
+      call fails all 3), `AdviceTaskStoreTest` +2; 391 objection/advice tests
+      OK; phpcs, phpstan, phpmd clean on the changed lib files
+      (`DateTimeImmutable` gave way to `date()` to keep the class's coupling
+      at 13). Live with 4.7.
 - [ ] 4.5 External advisors answer through the portal task (D7); the old
       secure link answers for one release.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
