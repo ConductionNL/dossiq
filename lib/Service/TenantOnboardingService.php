@@ -85,7 +85,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 * @param OpenRegisterRowNormaliser $rowNormaliser Reads a findAll() row, entity or array, as an array.
 	 * @param MandaatCheckService|null $mandates Answers whether the tenant has an active mandate.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -169,7 +169,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 * @return array{steps: array<int, array<string, mixed>>, completed: int, total: int, fraction: float}
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getProgress(string $tenantId): array {
 		$steps = array_values(
@@ -284,7 +284,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 * @return array{ready: bool, missing: array<int, string>}
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md#requirement-onboarding-checklist-and-progress-dashboard-req-003-a-req-003-d
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function validateGoLive(string $tenantId): array {
 		$objectService = $this->getObjectService();
@@ -327,7 +327,7 @@ class TenantOnboardingService implements TenantOnboardingServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function activate(string $tenantId): array {
 		$check = $this->validateGoLive(tenantId: $tenantId);

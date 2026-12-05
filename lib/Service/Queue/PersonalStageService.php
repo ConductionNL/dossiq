@@ -117,7 +117,7 @@ class PersonalStageService implements PersonalStageServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function all(string $userId): array {
 		try {

@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Notification\AcknowledgementTimelineLines
  * @uses   \OCA\Dossiq\Exception\NoticeNotSentException
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AcknowledgementTimelineLinesTest extends TestCase {
 
@@ -42,7 +42,7 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheSentLineIsPublic(): void {
 		$timeline = $this->createMock(originalClassName: CaseTimeline::class);
@@ -70,7 +70,7 @@ class AcknowledgementTimelineLinesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheNotSentLineIsInternal(): void {
 		$timeline = $this->createMock(originalClassName: CaseTimeline::class);

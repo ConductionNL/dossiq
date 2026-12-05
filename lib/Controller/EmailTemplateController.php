@@ -48,7 +48,7 @@ use OCP\IUserSession;
  * REST controller for email-template templating.
  *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class EmailTemplateController extends Controller {
 
@@ -63,7 +63,7 @@ class EmailTemplateController extends Controller {
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param CaseMailDraft $caseMailDraft Hands a rendered draft to Nextcloud Mail.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,

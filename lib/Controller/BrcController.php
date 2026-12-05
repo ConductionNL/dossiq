@@ -101,7 +101,7 @@ class BrcController extends ZgwController {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -409,7 +409,7 @@ class BrcController extends ZgwController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function destroyDecision(string $uuid): JSONResponse {
 		$objectService = $this->zgwService->getObjectService();

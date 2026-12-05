@@ -106,7 +106,7 @@ class TermService implements TermServiceInterface {
 	 * @param IL10N|null $l10n Writes the start event's sentence in Nextcloud's language; left out it is the
 	 *        Dutch sentence the case history keys on.
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -157,7 +157,7 @@ class TermService implements TermServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createTermijnInstance(
 		string $caseId,
@@ -188,7 +188,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordStart(array $saved, array $start): void {
 		$this->recordEvent(
@@ -226,7 +226,7 @@ class TermService implements TermServiceInterface {
 	 *
 	 * @return array<string, mixed> The instance as last written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function armOrFollow(array $saved, array $definitie): array {
 		$armed = $this->armEngineTimer(instance: $saved, definitie: $definitie);

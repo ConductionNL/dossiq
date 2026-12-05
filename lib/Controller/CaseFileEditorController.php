@@ -60,7 +60,7 @@ use OCP\IUserSession;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseFileEditorController extends Controller {
 
@@ -105,7 +105,7 @@ class CaseFileEditorController extends Controller {
 	 * @param CaseFileChecks           $fileChecks      Whether the file is on the case and the caller may edit it.
 	 * @param EditShare                $editShare       Shares the file for editing and builds the editor link.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -126,7 +126,7 @@ class CaseFileEditorController extends Controller {
 	 * @return JSONResponse `{url}`, or why the file cannot be opened.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function open(string $caseId, int $fileId): JSONResponse {

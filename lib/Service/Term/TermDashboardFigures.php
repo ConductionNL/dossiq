@@ -319,7 +319,7 @@ class TermDashboardFigures {
 	 * @return array{total:int,within:int,missed:int,overrun:int,durations:array<int,int>} Counters plus the collected durations.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function tally(array $rows, array $filters): array {
 		$totals = [

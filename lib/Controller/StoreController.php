@@ -68,7 +68,7 @@ use OCP\IUserSession;
  * registry connection StoreRegistrySettings; this class answers the routes.
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class StoreController extends Controller {
 	use ReadsStringParams;
@@ -89,7 +89,7 @@ class StoreController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -115,7 +115,7 @@ class StoreController extends Controller {
 	 * @return JSONResponse 200 with `{outcome, cards}`; 401 for anonymous.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 *
 	 * @no-admin-idor-exempt Addresses no dossiq-owned object. The query and kind
 	 *   filter are forwarded to an EXTERNAL registry, so there is nothing of
@@ -149,7 +149,7 @@ class StoreController extends Controller {
 	 * @return JSONResponse 200 with a per-component report; 400 for a bad slug; 404 when unresolved.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function install(string $slug): JSONResponse {
@@ -187,7 +187,7 @@ class StoreController extends Controller {
 	 * @return JSONResponse `{outcome, slug}`; 401 anonymous, 403 not admitted, 400 without an item.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[NoAdminRequired]
 	public function publish(): JSONResponse {
@@ -208,7 +208,7 @@ class StoreController extends Controller {
 	 * @return JSONResponse 200 with the connection, minus the token value.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function getSettings(): JSONResponse {
@@ -221,7 +221,7 @@ class StoreController extends Controller {
 	 * @return JSONResponse 200 with the connection, minus the token value.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function saveSettings(): JSONResponse {

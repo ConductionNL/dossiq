@@ -20,7 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use DateTimeInterface;
  * Counts what each rule decided and what reviewers overturned of it.
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class RuleMarkings {
 
@@ -58,7 +58,7 @@ final class RuleMarkings {
 	 * @return list<array<string, mixed>> The rules with `decided` and `overturned`.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function onRules(array $rules): array {
 		$decided = $this->decidedPerRule();
@@ -84,7 +84,7 @@ final class RuleMarkings {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function marked(array $review, array $rule): array {
 		$review['relevance'] = (string)$rule['effect'];

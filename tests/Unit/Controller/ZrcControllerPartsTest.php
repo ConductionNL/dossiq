@@ -44,7 +44,7 @@ use PHPUnit\Framework\TestCase;
  * ZrcWriteParts, method-decomposition 8zc1): each is built once per controller and reused, and two
  * controllers never share one (method-decomposition 8zr3).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcControllerPartsTest extends TestCase {
 

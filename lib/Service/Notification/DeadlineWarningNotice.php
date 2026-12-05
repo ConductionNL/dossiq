@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * Notifies the handler that a deadline is near or has passed.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DeadlineWarningNotice {
 
@@ -50,7 +50,7 @@ final class DeadlineWarningNotice {
 	 * @param INotificationManager $notificationManager Creates and sends the notification.
 	 * @param LoggerInterface      $logger              Logs a notice that could not be sent.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly INotificationManager $notificationManager,
@@ -69,7 +69,7 @@ final class DeadlineWarningNotice {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function send(string $userId, array $warning): void {
 		try {
@@ -92,7 +92,7 @@ final class DeadlineWarningNotice {
 	 * @return string The subject.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deadlineSubject(bool $isOverdue): string {
 		$subject = 'woo_deadline_warning';
@@ -114,7 +114,7 @@ final class DeadlineWarningNotice {
 	 * @return INotification The notification.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deadlineNotification(string $userId, array $warning): INotification {
 		$subject = $this->deadlineSubject(isOverdue: $warning['isOverdue']);

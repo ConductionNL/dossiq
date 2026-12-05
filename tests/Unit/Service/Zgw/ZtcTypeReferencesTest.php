@@ -44,7 +44,7 @@ interface ZtcReferenceSearchStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\FieldValidator
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZtcTypeReferencesTest extends TestCase {
 	private const UUID = '80000000-1111-4222-8333-444455556666';

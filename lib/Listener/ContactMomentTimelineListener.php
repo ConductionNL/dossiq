@@ -97,7 +97,7 @@ class ContactMomentTimelineListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		$payload = (new CreatedCaseRecord(slugResolver: $this->slugResolver, schema: self::SCHEMA))->payloadOf(event: $event);

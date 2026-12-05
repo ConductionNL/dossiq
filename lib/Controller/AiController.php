@@ -235,7 +235,7 @@ class AiController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordAction(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -267,7 +267,7 @@ class AiController extends Controller {
 	 * @return array<string, mixed> The stored entry.
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordedAction(SuggestionActionReport $report, string $caseId, IUser $user): array {
 		return $this->auditService->recordUserAction(

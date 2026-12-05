@@ -255,7 +255,7 @@ class DossierCompiler {
 	 *
 	 * @return string The UUID, or '' when none could be derived.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractUuid(mixed $value): string {
 		return (new ReferencedUuid())->inDossierReference(value: $value);

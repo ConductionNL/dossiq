@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcDocumentLinkHandlerTest extends TestCase {
 	private const BIO = '33333333-3333-4333-8333-333333333333';

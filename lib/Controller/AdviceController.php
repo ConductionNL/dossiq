@@ -65,7 +65,7 @@ class AdviceController extends Controller {
 	 * @param IUserSession $userSession The user session
 	 * @param LoggerInterface $logger The logger
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -100,7 +100,7 @@ class AdviceController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function transitionStatus(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -127,7 +127,7 @@ class AdviceController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dispatchReminder(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -147,7 +147,7 @@ class AdviceController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function createForCase(string $id): JSONResponse {

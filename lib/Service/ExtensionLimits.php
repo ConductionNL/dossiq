@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ final class ExtensionLimits {
 	 *
 	 * @throws RuntimeException When the deadline does not move forward or the ceiling is exhausted.
 	 * @throws RefusedException When the move is longer than the case type declares.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function assertAllowed(ExtensionRun $run): void {
 		$this->assertExtensionPermitted(run: $run);
@@ -90,7 +90,7 @@ final class ExtensionLimits {
 	 * @return int Absolute number of days between the current and the new deadline.
 	 *
 	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function daysImpact(string $current, string $newEndDate): int {
 		$currentDate = $this->dates->now();
@@ -111,7 +111,7 @@ final class ExtensionLimits {
 	 * @return void
 	 *
 	 * @throws RuntimeException When the deadline does not move forward or the ceiling is exhausted.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function assertExtensionPermitted(ExtensionRun $run): void {
 		$current = (string)($run->instance['endDateCurrent'] ?? '');
@@ -145,7 +145,7 @@ final class ExtensionLimits {
 	 * @throws RefusedException When the move is longer than the declared period.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function assertWithinDeclaredPeriod(ExtensionRun $run, int $days): void {
 		if ($run->mode === DeadlineExtensionService::MODE_SUPERVISOR || $this->declarations === null) {
@@ -182,7 +182,7 @@ final class ExtensionLimits {
 	 * @param array<string, mixed> $instance Instance row.
 	 *
 	 * @return int
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function resolveMaxExtensions(array $instance): int {
 		// Prefer to look up the definition by the linked id.
@@ -206,7 +206,7 @@ final class ExtensionLimits {
 	 * @param string $defId The definition id.
 	 *
 	 * @return array<string, mixed>|null The definition, or null.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function cachedDefinition(string $defId): ?array {
 		// Walk the TermService cache by zaaktype if available. As a
@@ -230,7 +230,7 @@ final class ExtensionLimits {
 	 * @return mixed The cache.
 	 *
 	 * @throws \ReflectionException When the cache cannot be read.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function definitieCache(): mixed {
 		$reflection = new ReflectionClass($this->termService);
@@ -250,7 +250,7 @@ final class ExtensionLimits {
 	 * @param string $defId The definition id.
 	 *
 	 * @return array<string, mixed>|null The definition, or null.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function definitionIn(mixed $cache, string $defId): ?array {
 		if (is_array($cache) === false) {

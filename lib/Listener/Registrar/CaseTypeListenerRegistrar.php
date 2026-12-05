@@ -107,7 +107,7 @@ class CaseTypeListenerRegistrar {
 	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerSavingListeners(context: $context);

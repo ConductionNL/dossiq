@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  * Migrates the retired app-local archival state onto OpenRegister.
  *
  * @spec openspec/specs/archief-edepot-handover/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class MigrateArchivalToOpenRegister implements IRepairStep {
 	use RunsUnderSystemIdentity;

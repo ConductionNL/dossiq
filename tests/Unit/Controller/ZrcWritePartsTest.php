@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * The scope check the create checks and the delete route share, and the forbidden answer behind it
  * (method-decomposition 8zc1).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcWritePartsTest extends TestCase {
 

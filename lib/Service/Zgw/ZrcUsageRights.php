@@ -240,7 +240,7 @@ class ZrcUsageRights {
 	 *
 	 * @return bool|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function usageRightsFound(string $docUuid): ?bool {
 		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->zgwService->getZgwMappingService()->getMapping('gebruiksrechten'));

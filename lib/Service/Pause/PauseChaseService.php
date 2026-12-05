@@ -317,7 +317,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordChased(PauseStep $step): void {
 		$this->termService->updateTermijnInstance(
@@ -417,7 +417,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @return bool True when the escalation was recorded.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function escalate(PauseStep $step): bool {
 		$reason = $step->reason;
@@ -451,7 +451,7 @@ class PauseChaseService implements PauseChaseServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordStep(PauseStep $step): void {
 		$this->termService->recordEvent(

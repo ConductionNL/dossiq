@@ -34,7 +34,7 @@ use OCP\L10N\IFactory;
  * Builds dossiq's declared portal pages.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class PortalPages {
 
@@ -81,9 +81,9 @@ class PortalPages {
 	 *                            the overview reads in the language portaliq
 	 *                            forces for the call; null keeps the Dutch.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(?IFactory $l10n=null) {
 		$this->collectionPages = new CollectionPages();
@@ -102,7 +102,7 @@ class PortalPages {
 	 * @return array<int, array<string, mixed>> The pages.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function forCollections(array $collections, array $actions, string $group, array $labels=[]): array {
 		return $this->collectionPages->forCollections(collections: $collections, actions: $actions, group: $group, labels: $labels);
@@ -152,7 +152,7 @@ class PortalPages {
 	 * @param ResidentPortal $portal The citizen collections and actions, the page group and the label per page id.
 	 *
 	 * @return array<int, array<string, mixed>> The pages.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function residentPages(ResidentPortal $portal): array {
 		$collections = $portal->collections;
@@ -208,7 +208,7 @@ class PortalPages {
 	 * @return array<int, array<string, mixed>> The page, or none.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function permitPages(ResidentPortal $portal): array {
 		if ($this->rows->declares(rows: $portal->collections, id: CitizenManifest::PERMIT_COLLECTION) === false) {
@@ -371,7 +371,7 @@ class PortalPages {
 	 * @param array<int, array<string, mixed>> $pages The pages.
 	 *
 	 * @return array<string, true> The action ids, as keys.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function offeredActions(array $pages): array {
 		$offered = [];
@@ -497,7 +497,7 @@ class PortalPages {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function casesBlock(array $labels): array {
 		return [
@@ -585,7 +585,7 @@ class PortalPages {
 	 * @return array<int, array<string, mixed>> The pages, the case page with the case screen.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-021-a-resident-must-open-their-own-case-on-a-page-that-can-withdraw-it
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withCaseScreen(array $pages): array {
 		foreach ($pages as $index => $page) {

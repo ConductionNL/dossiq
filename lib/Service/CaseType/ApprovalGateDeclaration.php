@@ -235,7 +235,7 @@ final class ApprovalGateDeclaration {
 	 *
 	 * @return array<int, array<string, mixed>> The rows, non-arrays dropped.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rowsOf(mixed $value): array {
 		return (new RowList())->from(value: $value);

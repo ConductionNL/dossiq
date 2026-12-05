@@ -391,7 +391,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray($result): array {
 		return (new CastArray())->toArray(value: $result);

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use RuntimeException;
  * The joins and informatieobject records of a case dossier.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DossierRecords {
 	use SearchesObjects;
@@ -59,7 +59,7 @@ final class DossierRecords {
 	 * @param SettingsService             $settingsService Settings service (config + ObjectService).
 	 * @param InformatieobjectAccessGuard $accessGuard     Whether a submitted classification may override the type default.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -75,7 +75,7 @@ final class DossierRecords {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or the register is not configured.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function context(): array {
 		return $this->dossierRegister->context();
@@ -88,7 +88,7 @@ final class DossierRecords {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or the register is not configured.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function informatieobjects(): InformatieobjectStore {
 		[$objectService, $register] = $this->context();
@@ -111,7 +111,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function link(string $caseId, string $infoObjectId): array {
 		[$objectService, $register] = $this->context();
@@ -146,7 +146,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unlink(string $caseId, string $infoObjectId): bool {
 		[$objectService, $register] = $this->context();
@@ -183,7 +183,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function documentsOf(string $caseId): array {
 		[$objectService, $register] = $this->context();
@@ -264,7 +264,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function find(string $infoObjectId): ?array {
 		[$objectService, $register] = $this->context();
@@ -289,7 +289,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function patch(string $infoObjectId, array $changes): void {
 		[$objectService, $register] = $this->context();
@@ -306,7 +306,7 @@ final class DossierRecords {
 	 * @return string The classification.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function defaultClassification(string $type): string {
 		$objectService = $this->settingsService->getObjectService();
@@ -343,7 +343,7 @@ final class DossierRecords {
 	 * @throws \InvalidArgumentException When the submitted level is less restrictive than the default.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function uploadClassification(string $type, array $metadata): string {
 		$defaultClass = $this->defaultClassification(type: $type);
@@ -413,7 +413,7 @@ final class DossierRecords {
 	 *
 	 * @return string The saved object UUID, or '' when it cannot be resolved.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function savedUuid(mixed $saved): string {
 		if (is_object($saved) === true && is_callable([$saved, 'getUuid']) === true) {

@@ -284,7 +284,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 *
 	 * @return integer The cases created.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function seedCasesOf(CaseFlowSeedRun $run, string $caseTypeId): int {
 		return (new CaseFlowSeedCases(statuses: $this->statuses, index: $this->index))->plant(run: $run, caseTypeId: $caseTypeId);
@@ -305,7 +305,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 * @return string The case type id, '' when it has none.
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function seedOne(CaseFlowSeedRun $run, array $caseType): string {
 		$statusTypes = ($caseType['statusTypes'] ?? []);
@@ -422,7 +422,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 * @return integer How many were created.
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function createStatuses(CaseFlowSeedRun $run, array $statuses): int {
 		$created = 0;

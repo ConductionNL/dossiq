@@ -233,7 +233,7 @@ class CasePlanReview implements CasePlanReviewInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The reviews.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reviewsOf(array $plan): array {
 		$raw = (new StoredArray())->from(value: ($plan['reviews'] ?? []));

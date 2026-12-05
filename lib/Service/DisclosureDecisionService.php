@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 
@@ -103,7 +103,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 * @param ContractDecisionDelegationService|null $decisionDelegation Raises the decision in decidiq;
 	 *        without it no decision is assembled (fail closed, REQ-DDTD-001).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		SettingsService $settingsService,
@@ -139,7 +139,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
 	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assembleDecision(string $caseId, array $decisionData = [], string $letter = ''): array {
 		// Guard: all documents must be assessed before a besluit can be created.
@@ -179,7 +179,7 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
 	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function assembledResult(DisclosureDecisionSubject $subject, string $decisionRef, string $decisionId, string $letter): array {
 		$caseId = $subject->caseId;

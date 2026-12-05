@@ -115,7 +115,7 @@ class RemedyClauseDeclaration {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function declarationFor(array $caseType): array {
 		$declared = (new StoredArray())->from(value: ($caseType[self::DECLARATION] ?? null));
