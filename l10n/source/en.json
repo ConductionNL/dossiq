@@ -163,6 +163,10 @@
             "%1$s (%n complaint, from %2$s to %n)",
             "%1$s (%n complaints, from %2$s to %n)"
         ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n advice request is past the date it was asked for.",
+            "%n advice requests are past the date they were asked for."
+        ],
         "_%n as substitute_::_%n as substitute_": [
             "%n as substitute",
             "%n as substitute"
@@ -10749,6 +10753,7 @@
         "The date the consent expires, if it expires at all": "The date the consent expires, if it expires at all",
         "The date the plan was drawn up": "The date the plan was drawn up",
         "The date the trajectory starts": "The date the trajectory starts",
+        "The date this case had to be decided by has passed.": "The date this case had to be decided by has passed.",
         "The date this intervention is meant to be finished": "The date this intervention is meant to be finished",
         "The date this plan is to be looked at again. The plan nobody ever reviews is exactly the plan that does harm (D-5), so this date is what makes staleness visible.": "The date this plan is to be looked at again. The plan nobody ever reviews is exactly the plan that does harm (D-5), so this date is what makes staleness visible.",
         "The date this triage item comes back to the queue. Until then it is out of the queue.": "The date this triage item comes back to the queue. Until then it is out of the queue.",
@@ -11952,6 +11957,7 @@
         "This case is not in the recovery window.": "This case is not in the recovery window.",
         "This case is not on a sign-off route": "This case is not on a sign-off route",
         "This case is not suspended.": "This case is not suspended.",
+        "This case is waiting on the applicant to complete their submission.": "This case is waiting on the applicant to complete their submission.",
         "This case may already exist": "This case may already exist",
         "This case moves to {status} once these are on file": "This case moves to {status} once these are on file",
         "This case names no scoring formula. Set the scoring formula on the case first.": "This case names no scoring formula. Set the scoring formula on the case first.",
