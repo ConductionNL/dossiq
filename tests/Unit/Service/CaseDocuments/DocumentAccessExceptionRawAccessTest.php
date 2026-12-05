@@ -18,7 +18,7 @@ use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
 use OCA\Dossiq\Service\Signing\SigningConclusionRecorder;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
@@ -221,7 +221,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				'signing' => ['state' => 'requested', 'requestId' => 'req-1', 'signatory' => 'pieter', 'level' => 'SES'],
 			]
 		);
-		$stateMachine = $this->createMock(StateMachineService::class);
+		$stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$stateMachine->method('allowsMove')->willReturn(true);
 		$recorder = new SigningConclusionRecorder(repository: $repository, stateMachine: $stateMachine, readers: $this->readers());
 

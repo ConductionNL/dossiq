@@ -76,6 +76,10 @@
 		{
 			"mechanism": "flow:DossiqCaseIncompletenessNode",
 			"reason": "The body of the case's declared action record-incompleteness: it writes the incompleteness flag, the field list and the journal entry through CaseIncompleteness. It changes data and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqCaseEndingNode",
+			"reason": "The body of the case's declared actions finish, abort and archive: it runs CaseEndingActs, which writes the result, the terminal status, the retention nomination and the journal entry. It changes the case's state and addresses nobody."
 		}
 	]
 }

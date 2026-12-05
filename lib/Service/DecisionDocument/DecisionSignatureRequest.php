@@ -32,7 +32,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
 
 /**
@@ -56,7 +56,7 @@ class DecisionSignatureRequest {
 	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService      $stateMachine     The state-machine guard.
+	 * @param DecisionMoves      $stateMachine     The state-machine guard.
 	 * @param DecisionDocumentRepository    $repository       Beschikking persistence.
 	 * @param CoordinatorRequirement   $coordinator      The second seat a case type may insist on before signing.
 	 * @param DocumentSigningRequester $signingRequester Asks filinq for the signature.
@@ -64,7 +64,7 @@ class DecisionSignatureRequest {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly CoordinatorRequirement $coordinator,
 		private readonly DocumentSigningRequester $signingRequester,

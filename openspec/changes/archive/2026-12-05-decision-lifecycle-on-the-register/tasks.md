@@ -18,10 +18,11 @@
   - Unblocked by openregister#12172 (`WriteRuleRefusedException` with `getViolations()`). Built 5 Dec 2026: `DecisionDocumentRepository::save()` maps both refusals to `immutable` through `FrozenDecisionRefusal` (structured fields only); `updateFields()` and the listener no longer judge content (`assertMutable` deleted); the listener keeps the delete half, soft deletes included. Tests: the `BeschikkingServiceTest` store refuses what the shipped declaration freezes, as OpenRegister does.
   - Live (NC 34 + PG 16, OpenRegister main + #12172): `updateFields` on a signed beschikking refuses `rationale`, `reference` and a second `supersededBy` as `immutable`, saves `dispatch`; `PATCH /api/beschikkingen/{id}` `rationale` 409; OpenRegister's object API `rationale` 422 `state-field-read-only`; a soft DELETE of a signed beschikking is still refused.
   - `refuseASuccessorOfADraft()` reads `isImmutable()` as a business rule ("a correction needs a signed original"), not as the freeze; it moves with 2.3 to wherever the frozen states are read from the declaration.
-- [ ] 2.2 The `stateMachineLog` write moves to a log-only class.
-- [ ] 2.3 Delete `StateMachineService`, `StateMachineServiceInterface` and their tests; drop the path from ADR-005; tick `gate-23-exceptions-retired` 2.1.
+- [x] 2.2 The `stateMachineLog` write stays a dossiq record, in `DecisionMoves` beside `allowsMove` and `isImmutable`: a record of who moved what with which evidence, not a machine (proposal: OpenRegister's audit trail has no caller evidence).
+- [x] 2.3 `StateMachineService` and `StateMachineServiceInterface` are retired: what is left (no table, no guard) is renamed `DecisionMoves` / `DecisionMovesInterface`, with its tests; the path is dropped from ADR-005; `gate-23-exceptions-retired` 2.1 is ticked.
 
 ## 3. Phase 3: delete refused by state
 
-- [ ] 3.1 OpenRegister change: a lifecycle state block may refuse delete for everyone.
-- [ ] 3.2 Declare it on `signed` and later; delete `DecisionDocumentImmutabilityListener`.
+- [x] 3.1 OpenRegister change: a lifecycle state block may refuse delete for everyone (openregister#12187: `refusesDelete` + `refusesDeleteMessage`, permanent, soft and a move out of the schema, retention destruction excepted).
+- [x] 3.2 Declare it on `signed` and later; delete `DecisionDocumentImmutabilityListener` (and `StateMachineService::assertDeletable`).
+  - Live 5 Dec 2026 (NC 34 + PG 16, OpenRegister main + #12187, dossiq's guard switched off): soft and permanent DELETE of a signed beschikking 409 with the declared message; a draft deletes (204).

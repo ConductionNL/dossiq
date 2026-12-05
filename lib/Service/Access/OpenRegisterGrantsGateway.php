@@ -321,7 +321,9 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 		}
 
 		try {
-			$schema = $this->container->get(self::SCHEMA_MAPPER)->find($slug);
+			// Unscoped for the same reason as ObjectActionRight: the caller's active organisation
+			// does not own the case schema, and that must not hide it.
+			$schema = $this->container->get(self::SCHEMA_MAPPER)->find($slug, [], false, false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq grants gateway: the case schema could not be resolved',

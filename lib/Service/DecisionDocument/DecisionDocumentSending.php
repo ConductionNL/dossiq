@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
 
 /**
@@ -48,7 +48,7 @@ class DecisionDocumentSending {
 	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService      $stateMachine  The state-machine guard.
+	 * @param DecisionMoves      $stateMachine  The state-machine guard.
 	 * @param DecisionDocumentRepository    $repository    Beschikking persistence.
 	 * @param DecisionDocumentDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
 	 * @param DecisionObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
@@ -56,7 +56,7 @@ class DecisionDocumentSending {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly DecisionDocumentDispatch $dispatch,
 		private readonly DecisionObjectionTerm $objectionTerm,

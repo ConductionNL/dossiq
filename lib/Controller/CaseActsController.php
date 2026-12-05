@@ -189,7 +189,7 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function finish(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'finish', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->finish(
 				caseId: $caseId,
@@ -197,7 +197,7 @@ class CaseActsController extends Controller {
 				resultTypeId: (string)$this->request->getParam('resultTypeId', ''),
 				toStatus: (string)$this->request->getParam('status', ''),
 			),
-		);
+		));
 	}//end finish()
 
 	/**
@@ -211,7 +211,7 @@ class CaseActsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function abort(string $caseId): JSONResponse {
-		return $this->calls->guarded(
+		return $this->deprecatedBy(action: 'abort', response: $this->calls->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->calls->acts()->abort(
 				caseId: $caseId,
@@ -219,7 +219,7 @@ class CaseActsController extends Controller {
 				resultTypeId: (string)$this->request->getParam('resultTypeId', ''),
 				toStatus: (string)$this->request->getParam('status', ''),
 			),
-		);
+		));
 	}//end abort()
 
 	/**

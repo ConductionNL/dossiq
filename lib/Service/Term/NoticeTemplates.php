@@ -97,7 +97,14 @@ final class NoticeTemplates {
 	private function rows(): array {
 		if ($this->rows === null) {
 			$rows = self::index(rows: self::shipped());
-			foreach (self::index(rows: $this->stored()) as $key => $byLanguage) {
+			try {
+				$stored = $this->stored();
+			} catch (\Throwable) {
+				// A register that cannot be read leaves the shipped wording, never no letter.
+				$stored = [];
+			}
+
+			foreach (self::index(rows: $stored) as $key => $byLanguage) {
 				foreach ($byLanguage as $language => $row) {
 					$rows[$key][$language] = $row;
 				}
@@ -123,9 +130,11 @@ final class NoticeTemplates {
 	}//end shipped()
 
 	/**
-	 * The rows in the register, or none when it cannot be read.
+	 * The rows in the register, or none when it is not configured.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @throws \Throwable When the register cannot be read; rows() falls back to the shipped wording.
 	 */
 	private function stored(): array {
 		$objectService = $this->settings?->getObjectService();
@@ -135,17 +144,12 @@ final class NoticeTemplates {
 			return [];
 		}
 
-		try {
-			return $this->searchObjectsAsArraysUnscoped(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				filters: ['_limit' => 1000]
-			);
-		} catch (\Throwable) {
-			// A register that cannot be read leaves the shipped wording, never no letter.
-			return [];
-		}
+		return $this->searchObjectsAsArraysUnscoped(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['_limit' => 1000]
+		);
 	}//end stored()
 
 	/**

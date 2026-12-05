@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
-use OCA\Dossiq\Kernel\Contracts\StateMachineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMovesInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use Throwable;
@@ -87,7 +87,7 @@ final class FrozenDecisionRefusal {
 		foreach ($violations as $violation) {
 			if (is_array($violation) === true
 				&& ($violation['rule'] ?? null) === 'immutable'
-				&& in_array(($violation['property'] ?? null), StateMachineServiceInterface::WRITE_ONCE_FIELDS, true) === true
+				&& in_array(($violation['property'] ?? null), DecisionMovesInterface::WRITE_ONCE_FIELDS, true) === true
 			) {
 				return true;
 			}

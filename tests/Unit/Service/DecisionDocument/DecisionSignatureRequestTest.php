@@ -25,7 +25,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionSignatureRequest;
 use OCA\Dossiq\Service\BeschikkingService;
 use OCA\Dossiq\Service\People\CoordinatorRequirement;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,9 +40,9 @@ class DecisionSignatureRequestTest extends TestCase {
 	/**
 	 * The state-machine guard.
 	 *
-	 * @var StateMachineService&MockObject
+	 * @var DecisionMoves&MockObject
 	 */
-	private StateMachineService&MockObject $stateMachine;
+	private DecisionMoves&MockObject $stateMachine;
 
 	/**
 	 * Beschikking persistence.
@@ -72,7 +72,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->coordinator = $this->createMock(originalClassName: CoordinatorRequirement::class);
 		$this->requester = $this->createMock(originalClassName: DocumentSigningRequester::class);

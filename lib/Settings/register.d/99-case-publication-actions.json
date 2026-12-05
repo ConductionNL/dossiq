@@ -1,0 +1,62 @@
+{
+  "_note": "Publish and withdraw a Woo decision as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9). Both run the app node `dossiq.case-publication`, which calls PublicationActs whole: the handler check, the write as the system into OpenCatalogi (which the handler holds no create on), the step check on `wooPublicationStatus` and every refusal sentence stay exactly those of /api/cases/{id}/woo/publish and /woo/withdraw. `publish` is offered when the case is ready to publish or already published (a republish, as the route allows), `withdraw-publication` when it is published. Granted like `handle`. The routes stay one release. case 1.91.0 so an existing instance re-imports it.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.91.0",
+        "configuration": {
+          "x-openregister-action": {
+            "publish": {
+              "name": "Publish the Woo decision",
+              "description": "Publish the decision and the documents assessed as public in OpenCatalogi.",
+              "label": { "nl": "Publiceren", "en": "Publish" },
+              "icon": "Publish",
+              "surfaces": ["detail-menu"],
+              "when": { "in": [ { "var": "object.wooPublicationStatus" }, ["ready", "published"] ] },
+              "whenMessage": { "nl": "Deze zaak is nog niet klaar om te publiceren.", "en": "This case is not ready to publish yet." },
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "decisionId": { "type": "string", "title": "Decision" }
+                }
+              },
+              "steps": [
+                { "id": "publish", "type": "dossiq.case-publication", "config": { "act": "publish" } }
+              ]
+            },
+            "withdraw-publication": {
+              "name": "Withdraw the Woo publication",
+              "description": "Take the published decision out of OpenCatalogi again.",
+              "label": { "nl": "Publicatie intrekken", "en": "Withdraw publication" },
+              "icon": "PublishOff",
+              "surfaces": ["detail-menu"],
+              "when": { "==": [ { "var": "object.wooPublicationStatus" }, "published" ] },
+              "whenMessage": { "nl": "Deze zaak heeft geen publicatie.", "en": "This case has no publication." },
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "decisionId": { "type": "string", "title": "Decision" }
+                }
+              },
+              "steps": [
+                { "id": "withdraw-publication", "type": "dossiq.case-publication", "config": { "act": "withdraw" } }
+              ]
+            }
+          }
+        },
+        "authorization": {
+          "publish": [
+            { "group": "authenticated", "match": { "assignee": "$userId" } }
+          ],
+          "withdraw-publication": [
+            { "group": "authenticated", "match": { "assignee": "$userId" } }
+          ]
+        }
+      }
+    }
+  }
+}

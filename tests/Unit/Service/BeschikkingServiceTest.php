@@ -50,7 +50,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
@@ -224,7 +224,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
  * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
- * @uses \OCA\Dossiq\Service\StateMachineService
+ * @uses \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
@@ -372,10 +372,10 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$stateMachine = new StateMachineService(
-			$settings,
-			$logger,
-			new RegisterDeclaredMoves(
+		$stateMachine = new DecisionMoves(
+			settingsService: $settings,
+			logger: $logger,
+			moves: new RegisterDeclaredMoves(
 				slug: 'beschikking',
 				statusOf: fn (string $id): ?string => ($this->objects->store['beschikking'][$id]['currentStatus'] ?? null),
 			),

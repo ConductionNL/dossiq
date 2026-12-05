@@ -1005,11 +1005,11 @@
       "reason": "`save()` answers `return null` when the write cannot be made; the catch logs at ERROR, not warning, naming the schema and the id, because a failed write is not a degraded read. Every caller checks it and reports: the domain copy adds the row to `notCarried` and answers 207 rather than a green tick, and the adoption answers `write_failed`. Nothing here treats a failed write as a success."
     },
     {
-      "file": "lib/Service/StateMachineService.php",
+      "file": "lib/Service/DecisionMoves.php",
       "method": "logTransition",
       "occurrence": 1,
       "class": "read-miss",
-      "reason": "`logTransition()` answers `return []` when the read fails; the catch logs at error (\"StateMachineService: failed to persist transition log\"), so a failed read and an absent record are the same answer."
+      "reason": "`logTransition()` answers `return []` when the read fails; the catch logs at error (\"DecisionMoves: failed to persist transition log\"), so a failed read and an absent record are the same answer."
     },
     {
       "file": "lib/Service/Status/CaseStateFieldRuleProjector.php",
