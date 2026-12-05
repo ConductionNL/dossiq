@@ -26,6 +26,7 @@ function control(name) {
 			'sources',
 			'selectedLabel',
 			'inputLabel',
+			'inputId',
 			'labelOutside',
 			'placeholder',
 			'disabled',
@@ -86,6 +87,17 @@ describe('InitiatorPickerModal', () => {
 		expect(
 			wrapper.find('[data-testid="initiator-picker-selection"]').exists(),
 		).toBe(false)
+	})
+
+	it('names the search field for a screen reader and looks a KvK or BSN number up exactly', () => {
+		const wrapper = mount(InitiatorPickerModal)
+		const picker = wrapper.findComponent({ name: 'CnPartyPicker' })
+		const label = wrapper.find('label[for="initiator-picker-search-input"]')
+
+		expect(picker.props('inputId')).toBe('initiator-picker-search-input')
+		expect(label.text()).toBe('Search initiator')
+		expect(picker.props('sources')[0].lookup).toEqual({ url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' })
+		expect(picker.props('sources')[1].lookup).toEqual({ url: '/apps/dossiq/api/companies/lookup', when: '^[0-9]{8}$' })
 	})
 
 	it('turns a pick into the initiator choice and confirms it', async () => {
