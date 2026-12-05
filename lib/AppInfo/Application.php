@@ -135,7 +135,7 @@ class Application extends App implements IBootstrap {
 
 		// The Kernel contracts are aliased when the first one is loaded, not here:
 		// this method runs on every request of every app (see ContractBindings).
-		(new ContractBindings())->bindOnFirstUse(container: $this->getContainer());
+		(new ContractBindings())->register(context: $context, container: $this->getContainer());
 
 		// The lifecycle, service, component contract and listener registrars, in that order.
 		(new WiringRegistrar())->register(context: $context);

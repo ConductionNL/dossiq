@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ContractBindings;
-use OCP\AppFramework\IAppContainer;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -114,7 +116,12 @@ class ContractBindingsTest extends TestCase {
 			);
 			$names = ['(?:\\\\?OCA\\\\Dossiq\\\\Kernel\\\\Contracts\\\\\\w+)'];
 			foreach ($uses as $use) {
-				$names[] = preg_quote(str: ($use[2] ?? '') !== '' ? $use[2] : $use[1], delimiter: '/');
+				$name = $use[1];
+				if (($use[2] ?? '') !== '') {
+					$name = $use[2];
+				}
+
+				$names[] = preg_quote(str: $name, delimiter: '/');
 			}
 
 			$pattern = '/Server::get\\(\\s*(?:' . implode(separator: '|', array: $names) . ')::class'
@@ -128,14 +135,35 @@ class ContractBindingsTest extends TestCase {
 	}//end testNoCodeAsksTheServerContainerForAContract()
 
 	/**
+	 * A container that takes no aliases gets them through the context, at once.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function testAContainerWithoutAliasesGetsThemThroughTheContext(): void {
+		$aliases = [];
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->method('registerServiceAlias')->willReturnCallback(
+			callback: function (string $alias, string $target) use (&$aliases): void {
+				$aliases[] = [$alias, $target];
+			}
+		);
+
+		(new ContractBindings())->register(context: $context, container: $this->createMock(originalClassName: ContainerInterface::class));
+
+		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'every contract is bound through the context');
+	}//end testAContainerWithoutAliasesGetsThemThroughTheContext()
+
+	/**
 	 * A container that records every alias written into it.
 	 *
 	 * @param array<int, array{0: string, 1: string}> $aliases The recorded aliases.
 	 *
-	 * @return IAppContainer
+	 * @return IContainer
 	 */
-	private function recordingContainer(array &$aliases): IAppContainer {
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+	private function recordingContainer(array &$aliases): IContainer {
+		$container = $this->createMock(originalClassName: IContainer::class);
 		$container->method('registerAlias')->willReturnCallback(
 			callback: function (string $alias, string $target) use (&$aliases): void {
 				$aliases[] = [$alias, $target];

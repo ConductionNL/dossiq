@@ -813,7 +813,9 @@ use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
-use OCP\AppFramework\IAppContainer;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use Psr\Container\ContainerInterface;
 
 /**
  * Nextcloud autowires concrete classes but not interfaces, so every contract
@@ -1323,19 +1325,43 @@ final class ContractBindings {
 	public const CONTRACT_NAMESPACE = 'OCA\\Dossiq\\Kernel\\Contracts\\';
 
 	/**
+	 * Bind the contracts on first use, or through the context when the container cannot take aliases.
+	 *
+	 * Nextcloud hands every app a container that takes aliases; the context is
+	 * the fallback for one that does not, at the old cost.
+	 *
+	 * @param IRegistrationContext $context   Registration context
+	 * @param ContainerInterface   $container Dossiq's own container
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function register(IRegistrationContext $context, ContainerInterface $container): void {
+		if ($container instanceof IContainer) {
+			$this->bindOnFirstUse(container: $container);
+			return;
+		}
+
+		foreach (self::ALIASES as $contract => $implementation) {
+			$context->registerServiceAlias($contract, $implementation);
+		}
+	}//end register()
+
+	/**
 	 * Alias every contract to its implementation once the first contract is loaded.
 	 *
 	 * Registers an autoloader ahead of the others that only watches; on the
 	 * first contract it unregisters itself, writes the aliases and lets the
 	 * regular autoloader load the file.
 	 *
-	 * @param IAppContainer $container Dossiq's own container
+	 * @param IContainer $container Dossiq's own container
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
-	public function bindOnFirstUse(IAppContainer $container): void {
+	public function bindOnFirstUse(IContainer $container): void {
 		$watcher = null;
 		$watcher = function (string $class) use ($container, &$watcher): void {
 			if (str_starts_with($class, self::CONTRACT_NAMESPACE) === false) {
@@ -1351,13 +1377,13 @@ final class ContractBindings {
 	/**
 	 * Alias every contract to its implementation now.
 	 *
-	 * @param IAppContainer $container Dossiq's own container
+	 * @param IContainer $container Dossiq's own container
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
-	public function bind(IAppContainer $container): void {
+	public function bind(IContainer $container): void {
 		foreach (self::ALIASES as $contract => $implementation) {
 			$container->registerAlias($contract, $implementation);
 		}
