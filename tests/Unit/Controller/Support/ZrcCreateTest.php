@@ -27,6 +27,7 @@ use OCA\Dossiq\Controller\Support\ZrcCreateChecks;
 use OCA\Dossiq\Controller\Support\ZrcCreateEffects;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -46,6 +47,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCreateTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -125,7 +128,7 @@ final class ZrcCreateTest extends TestCase {
 
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->partsOf($this->zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
-		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->mappingOf($this->zgw)->method('inbound')->willReturnArgument(0);
 		$this->mappingOf($this->zgw)->method('outbound')->willReturnArgument(0);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken');
@@ -226,7 +229,8 @@ final class ZrcCreateTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			checks: $this->checks,
 			effects: $this->effects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end create()
 }//end class

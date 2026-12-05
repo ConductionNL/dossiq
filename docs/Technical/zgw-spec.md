@@ -40,13 +40,11 @@ All controllers depend on `ZgwService` (`lib/Service/ZgwService.php`). Key metho
 - `buildValidationError(ruleResult)`: formats validation error response
 - `unavailableResponse()` / `mappingNotFoundResponse(zgwApi, resource)`: standard error responses
 
-**OpenRegister access:**
-- `getObjectService()`: OpenRegister ObjectService (find, saveObject, deleteObject, buildSearchQuery, searchObjectsPaginated)
-- `getConsumerMapper()`: OpenRegister ConsumerMapper (for AC)
-- `getZgwMappingService()`: Dossiq's ZgwMappingService (IAppConfig storage)
-- `getBusinessRulesService()`: ZgwBusinessRulesService
-- `getDocumentService()`: ZgwDocumentService (file storage)
-- `getLogger()`: PSR LoggerInterface
+**OpenRegister access:** the ZGW service no longer hands out its raw dependencies. Controllers and helpers take them from the container:
+- OpenRegister's ObjectService: `Service/Settings/OpenRegisterBridge::objectService()` (null without OpenRegister)
+- The consumer store: `callerAuth()->consumers()`
+- `ZgwMappingServiceInterface`, `ZgwDocumentServiceInterface` and `LoggerInterface`: constructor injection
+- The business rules: `resources()->rules()`
 
 **Cross-register resolvers:**
 - `resolveZaakClosed(resource, existingData)`: checks if zaak has einddatum (for zrc-007)
@@ -55,7 +53,7 @@ All controllers depend on `ZgwService` (`lib/Service/ZgwService.php`). Key metho
 
 ### Other Services
 
-- `ZgwBusinessRulesService`: validates VNG business rules before save. Call via `zgwService->getBusinessRulesService()->validate(...)`
+- `ZgwBusinessRulesService`: validates VNG business rules before save. Call via `zgwService->resources()->rules()->validate(...)`
 - `ZgwMappingService`: stores/retrieves Twig mapping configs from IAppConfig
 - `ZgwPaginationHelper`: wraps results in ZGW HAL-style `{count, next, previous, results}`
 - `ZgwDocumentService`: stores binary files in Nextcloud filesystem at `/admin/files/dossiq/documenten/{uuid}/{filename}`

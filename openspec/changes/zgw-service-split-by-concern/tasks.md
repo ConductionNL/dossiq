@@ -28,7 +28,7 @@
 - [x] 5. The response builders become one builder class with its own test.
       (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
       Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
-- [ ] 6. Each getter on `ZgwService` goes once no caller uses it.
+- [x] 6. Each getter on `ZgwService` goes once no caller uses it.
       `getPaginationHelper` went 5 Dec (no caller). `getDocumentService` went 5 Dec: `DrcController` and
       `DrcFileController` take `ZgwDocumentServiceInterface` and hand it through `DrcDocumentActs` to the five
       document helpers; `ZgwService` no longer holds the document service. `getConsumerMapper` went 5 Dec:
@@ -73,6 +73,12 @@
       `BrcController` takes the bridge from the container and hands it through `BrcHelperFactory` to
       `BrcCrossRegisterSync` and `BrcDocumentLinkHandler`; `ZtcPublishController` takes it too (5 Dec, dossiq-1).
       Left: 21 calls in 9 files, all ZRC (`ZrcController` and the helpers `ZrcCaseParts`/`ZrcWriteParts` build).
+      `ZrcController` takes the bridge from the container; `ZrcCaseParts` holds it and hands it to
+      `ZrcCaseBodyChecks`, `ZrcCaseReadAccess` and `ZrcDocumentLinkSync`, and `ZrcWriteParts` to `ZrcDestroy`,
+      `ZrcCreateChecks`, `ZrcCreate` (to `ZrcCreateStore`) and `ZrcUpdate` (both to `ZrcClosedCaseState`);
+      `ZrcNestedController` takes it for `ZrcCaseDecisions` (5 Dec, dossiq-1). No call through the ZGW service is
+      left in `lib/`. `getObjectService` went 5 Dec too (dossiq-1): it left `ZgwService` and
+      `ZgwServiceInterface`, so no getter is left on the ZGW service.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
@@ -112,6 +118,26 @@
       (the mapping store is still used by `loadMappingConfig`).
       Measured 5 Dec after `getLogger` left: coupling 20; `CouplingBetweenObjects` still reported. Only
       `getObjectService` is left of the getters.
+      Measured 5 Dec after `getObjectService` left: 393 lines, coupling 19; `CouplingBetweenObjects` still
+      reported. What is left are the concern objects `ZgwService` builds itself (request parts, error answers,
+      caller auth, field mapping, audit trail, notifications, resource operations) and the services it builds them
+      from; below 13 needs those built by the container and injected.
+      Path to 13 (5 Dec, dossiq-1, measured, not built): the seven concern types and `ZgwServiceInterface`,
+      `ZgwMappingService` (for `loadMappingConfig`) and `LoggerInterface` stay, so six of the nineteen must go:
+      `NotificatieService` (inject `ZgwNotifications`; its `resourceKeys` needs a default of
+      `ZgwServiceInterface::RESOURCE_MAP` to be autowired), `ApiCredentialResolver` (inject `ZgwCallerAuth`; its
+      optional OpenRegister consumer store needs a container registration in `ContractBindings` or a lazy
+      lookup through `OpenRegisterBridge`), `CommunicationChannel` (inject `ZgwFieldMapping`, same for the
+      OpenRegister mapping service), `ZgwResourceParts` (let `ZgwResourceOperations` build its own parts) and
+      `DecidiqDecisionStore`/`DecidiqBesluitRecords` (resolved where the besluit store is chosen, in
+      `ZgwResourceOperations`). Cost: the 3 tests that call the constructor and the 11 that build `ZgwService`
+      without one and set its properties (the besluit-store tests set `besluitStore`/`besluitRecords` on the
+      service itself); the container wiring needs a live check, since unit tests do not build the service from it.
+      Measured 5 Dec after `ZgwService` took `ZgwNotifications` from the container (its `resourceKeys` defaults to
+      `ZgwService::RESOURCE_MAP`, so it autowires; the four golden tests set `notifications` on the service):
+      coupling 18; `CouplingBetweenObjects` still reported. Tried and dropped the same day: a static
+      `ZgwResourceOperations::over()` that built its own parts took `ZgwService` to 18 but put
+      `ZgwResourceOperations` itself over 13 (16) and added a `StaticAccess` finding.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
@@ -127,4 +153,10 @@
       (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`)
       plus 3 from other work landed today (`ServiceCatchReturnsNullTest` on `Term/RemedyExpiryActs`,
       `SchemaVersionFloorTest` on `register.d/99-case-claim-release-actions.json`).
+      5 Dec, dossiq-1, after parts 27-30 (development 3c26ef01): lint, refusal-grounds snapshot, phpcs and phpstan
+      green. phpmd 28 findings; the ZGW ones are coupling on `DrcDocumentActs`, `ZrcCaseParts`,
+      `ZrcDocumentLinkSync`, `ZrcController`, `BrcDocumentLinkHandler`, `ZrcCaseRemoval` and `ZgwWriteStore`, each
+      already reported before (parts 27-29 raised five of them by one, the bridge parameter). psalm 1,827, of
+      which 1,701 `MissingOverrideAttribute` (environment). PHPUnit 20,901 tests, 17 failures, none in ZGW
+      (`CaseTypeRightsEnforcedAccessTest` 13, `CaseTypeRuleProjectorTest` 3, `StatusEntryRequirementsGuardTest` 1).
       Open until both are green on development.

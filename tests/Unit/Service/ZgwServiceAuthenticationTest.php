@@ -26,13 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -78,7 +78,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$this->service = new ZgwService(
 			$this->createMock(ZgwMappingService::class),
 			$this->createMock(ZgwPaginationHelper::class),
-			$this->createMock(NotificatieService::class),
+			$this->createMock(ZgwNotifications::class),
 			$this->createMock(ZgwBusinessRulesService::class),
 			$this->resolver,
 			$this->logger,

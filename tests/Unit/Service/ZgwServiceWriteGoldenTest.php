@@ -259,7 +259,7 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 				$service->objectService        = (($world['service'] ?? true) === true ? $store : null);
 				$service->zgwMappingService    = $mappings;
 				$service->businessRulesService = $rules;
-				$service->notificationService  = $notifications;
+				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
 				$service->mappingService       = $mapper;
 				// The parts behind resources() are built together; a list is not asked here.
 				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();

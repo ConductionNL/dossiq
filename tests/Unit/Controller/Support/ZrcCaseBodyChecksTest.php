@@ -33,12 +33,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
  */
 class ZrcCaseBodyChecksTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -58,14 +61,15 @@ class ZrcCaseBodyChecksTest extends TestCase {
 			$this->partsOf($zgw)->method('body')->willReturn($body);
 		}
 
-		$zgw->method('getObjectService')->willReturn(null);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn(null);
 
 		return new ZrcCaseBodyChecks(
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end checks()
 

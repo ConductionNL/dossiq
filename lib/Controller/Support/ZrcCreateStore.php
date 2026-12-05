@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -50,10 +51,12 @@ class ZrcCreateStore {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -86,7 +89,7 @@ class ZrcCreateStore {
 	 */
 	public function saveCreatedObject(array $englishData, array $mappingConfig): array {
 		$objectData = $this->objectToArray(
-			row: $this->zgwService->getObjectService()->saveObject(
+			row: $this->openRegister->objectService()->saveObject(
 				object: $englishData,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(
 						register: $mappingConfig['sourceRegister'],

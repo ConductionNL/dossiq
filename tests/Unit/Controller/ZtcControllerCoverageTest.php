@@ -108,14 +108,13 @@ class ZtcControllerCoverageTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The object store both the controller and its request guards read.
+	 * The object store the controller reads through the bridge.
 	 *
 	 * @param object|null $store The store.
 	 *
 	 * @return void
 	 */
 	private function stubStore(?object $store): void {
-		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->bridge->method('objectService')->willReturn($store);
 	}//end stubStore()
 
