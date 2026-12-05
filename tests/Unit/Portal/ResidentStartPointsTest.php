@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation

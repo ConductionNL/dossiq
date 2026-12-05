@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Portal\CollectionPages
  * @uses   \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  *
  * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
  */

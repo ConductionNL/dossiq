@@ -536,6 +536,10 @@
             "description": "Public webhook endpoint for payout callbacks."
         },
         {
+            "name": "company-lookup",
+            "description": "Looking a company up by its KvK number."
+        },
+        {
             "name": "person-lookup",
             "description": "POST `{ term }`: the people with that BSN, for a caller allowed to look citizens up."
         },
@@ -22548,6 +22552,53 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/companies/lookup": {
+            "post": {
+                "operationId": "company-lookup-lookup",
+                "summary": "The companies with the posted KvK number, and a notice when the registry was not asked",
+                "description": "The companies with the posted KvK number, from the register or the connected company registry, with a notice when no registry is connected. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "company-lookup"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "term": {
+                                        "description": "The term."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
