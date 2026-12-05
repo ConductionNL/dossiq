@@ -15,8 +15,11 @@ Serves OpenRegister `flow-typed-principals` 8.2.
 
 ## 2. Shipped declarations
 
-- [ ] 2.1 Rewrite the 9 nodes per D2 and D3, with `routingFallback` where the case handler was implied; bump the touched schema/flow versions so installs re-import.
-- [ ] 2.2 `CaseFlowDeclarationTest` and `ProvisionAssignedGroupsTest` read the new keys (every templated assignee has a declared fallback; every group named is provisioned).
+- [x] 2.1 Rewrite the 9 nodes per D2 and D3, with `routingFallback` where the case handler was implied; bump the touched schema/flow versions so installs re-import.
+  - Done (or-06, 5 Dec): `{{ case.assignee }}` became `{type: user, id: "{{ assignee }}"}` with `routingFallback: {type: group, id: behandelaars}` (ask-aanvulling, ask-message); `behandelaars`, `bezwaarcommissie` and the cast areas became `{type: group}` references; `dueInDays` → `dueAt: "+N days"`; `signalKey` → `outcomeKey` (`answer` where absent). The engine had no way to apply a fallback when `{{ assignee }}` names nobody: an unassigned task is open to anyone. Fixed on OpenRegister main (openregister#12111): an empty item assignee takes the declared `routingFallback` when no candidate pool is set, and a typed fallback is stored as `type:id`, not `Array`. case 1.54.5, bacAdviceRequest 1.0.2, register 0.20.123.
+  - Static read for 1.1: no switch or template in the 4 affected flows reads an ask's bag (`aanvulling`, `voorbereiding`, `aanvullingBericht`, `beraadslagingGestart`, `adviesUitgebracht`, `answer`), so the bag shape change rewrites no condition.
+- [x] 2.2 `CaseFlowDeclarationTest` and `ProvisionAssignedGroupsTest` read the new keys (every templated assignee has a declared fallback; every group named is provisioned).
+  - Done (or-06, 5 Dec): both read `openregister.user-task` (typed or bare performers) as well as the deprecated node; full unit suite 20849 tests green.
 
 ## 3. Stored flows
 
