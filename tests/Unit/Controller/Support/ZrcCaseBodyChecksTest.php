@@ -65,7 +65,8 @@ class ZrcCaseBodyChecksTest extends TestCase {
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $zgw->getLogger()
 		);
 	}//end checks()
 

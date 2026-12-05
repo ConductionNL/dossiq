@@ -94,7 +94,8 @@ class ZrcWriteParts {
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
 			relatedCases: $this->caseParts->relatedCases(),
-			parentState: $this->caseParts->parentState()
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end updatePath()
 
@@ -111,7 +112,8 @@ class ZrcWriteParts {
 			request: $this->caseParts->request,
 			documentLinks: $this->caseParts->documentLinks(),
 			caseRemoval: $this->caseParts->caseRemoval(),
-			parentState: $this->caseParts->parentState()
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end destroyPath()
 

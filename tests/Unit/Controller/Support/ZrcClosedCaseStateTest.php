@@ -53,7 +53,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [null, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class))))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)), logger: $zgw->getLogger()))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnUnmappedResourceIsUnknownAndAllowed()
@@ -72,7 +72,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [false, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: $parentState))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: $parentState, logger: $zgw->getLogger()))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnOpenZaakNeedsNoForcedScope()
@@ -88,7 +88,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [true, false],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class))))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)), logger: $zgw->getLogger()))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnUnreadableResourceDenies()

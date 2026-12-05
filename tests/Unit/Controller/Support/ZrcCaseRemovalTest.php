@@ -169,7 +169,8 @@ final class ZrcCaseRemovalTest extends TestCase {
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
-			caseRelationService: ($relations ?? $this->createMock(originalClassName: CaseRelationServiceInterface::class))
+			caseRelationService: ($relations ?? $this->createMock(originalClassName: CaseRelationServiceInterface::class)),
+			logger: $zgw->getLogger()
 		);
 	}//end removal()
 

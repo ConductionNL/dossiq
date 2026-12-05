@@ -138,6 +138,7 @@ class ZrcCreateGuardsTest extends TestCase {
 			statusEffects: $effects,
 			joinHoming: $homing,
 			mappings: $mappings,
+			logger: $zgw->getLogger(),
 		);
 	}//end controller()
 

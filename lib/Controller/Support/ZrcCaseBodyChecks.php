@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a zaak body whose communicatiekanaal is not a resource URL (zrc-010) or that names a product its zaaktype does not list (zrc-015).
@@ -51,12 +52,14 @@ class ZrcCaseBodyChecks {
 	 * @param IRequest            $request    The request whose body is checked.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -86,7 +89,7 @@ class ZrcCaseBodyChecks {
 			return $this->productsRefusal(body: $body);
 		} catch (\Throwable $e) {
 			// Pre-validation is best-effort; fall through to handleUpdate.
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'preValidateZaakBody: ' . $e->getMessage()
 			);
 		}//end try
