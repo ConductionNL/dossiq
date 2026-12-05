@@ -196,6 +196,11 @@ class TakeBackWindow implements TakeBackWindowInterface {
 			'purpose'         => 'due',
 			'legalEffect'     => 'none',
 			'sla'             => $window,
+			// The window is the routed person's to meet, so it is counted on
+			// their working pattern (openregister working-calendar-admin
+			// REQ-WCA-006). Statutory case terms do not pass a person: a
+			// handler's leave does not stop a legal deadline.
+			'person'          => $routed->routedTo,
 			'escalationRules' => $this->escalationRules(),
 			'anchorEvent'     => 'case_routed',
 			'anchorEventAt'   => $routed->routedAt,
