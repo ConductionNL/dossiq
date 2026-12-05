@@ -448,7 +448,7 @@ describe('the tabs', () => {
 		expect(chain.content.rowAction).toMatchObject({ endpoint: '/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment', method: 'POST', labels: { field: 'state', map: { replaced: '', draft: '' } } })
 		expect(chain.content.pill.cases.map((entry) => entry.label)).toEqual(['In force now', 'Replaced by {replacedBy}', 'Replaced'])
 		const advice = simple.widgets.find((widget) => widget.id === 'case-advice-requests')
-		expect(advice.content).toMatchObject({ register: 'dossiq', schema: 'adviesAanvraag', filter: { case: '@objectId' } })
+		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
 		// The Betrokkenen tab holds the people panel's sections as cards (DqCaseParties).
 		const peopleSections = find(original, 'case-people-panel').content.sections.map((section) => section.widget.id)
 		const peopleTab = strip.tabs.find((tab) => tab.label === 'Parties')

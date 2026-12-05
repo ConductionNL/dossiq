@@ -154,6 +154,17 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       A withdrawn request (a cancelled task) now shows as Withdrawn
       (Ingetrokken) in the quiet tone, without Remind
       (`adviceRequestsCardPin.spec.js`).
+      5 Dec (b-dossiq, card): the `case-advice-requests` card reads
+      `endpointSource` `/apps/dossiq/api/cases/@objectId/advice-requests`,
+      so it lists what the setting's store answers, newest first (above).
+      The refetch after Ask for advice, read in nextcloud-vue
+      2.312.0-dev.23: the header form fires `cn:page:refresh` on save,
+      `useEndpointSource` force-reloads on that channel (`onPageRefresh`),
+      and the record-list's `endpointKey` watcher re-reads the rows; to see
+      live with 4.7. Vitest: `adviceRequestsRows` +1 (the endpoint),
+      `simpleCasePage`, `adviceRequestsCardPin` (order now the endpoint's).
+      Open: the consultations page, the department inbox and the personal
+      queue.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).

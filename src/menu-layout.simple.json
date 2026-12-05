@@ -8446,7 +8446,7 @@
 							"title": "Advice on the case",
 							"subtitle": "Internal and external advice on this case",
 							"icon": "CommentQuestionOutline",
-							"_note": "DqCaseDecisions Adviezen: the internal and external advice requested on this case as rows: the advisor's initials, the subject and advisor, when it was asked and when the answer is due or came in, and the status pill in tone. Herinneren posts to dossiq's remind route on an open request only (record-list rowAction endpoint; on an older nextcloud-vue the button goes through the page dispatcher and does nothing). Advies vragen in the title row opens the request form with the case filled in; the line under the list says an open request holds the case back, which the side notice says too.",
+							"_note": "DqCaseDecisions Adviezen: the internal and external advice requested on this case as rows: the advisor's initials, the subject and advisor, when it was asked and when the answer is due or came in, and the status pill in tone. Herinneren posts to dossiq's remind route on an open request only (record-list rowAction endpoint; on an older nextcloud-vue the button goes through the page dispatcher and does nothing). The rows come from dossiq's case advice route, which answers from the store advice_store names (advice-onto-task 4.3), newest request first. Advies vragen in the title row opens the request form with the case filled in; the line under the list says an open request holds the case back, which the side notice says too.",
 							"headerActions": [
 								{
 									"label": "Ask for advice",
@@ -8479,14 +8479,8 @@
 								}
 							],
 							"content": {
-								"register": "dossiq",
-								"schema": "adviesAanvraag",
-								"filter": {
-									"case": "@objectId"
-								},
-								"sort": {
-									"field": "requestedAt",
-									"dir": "desc"
+								"endpointSource": {
+									"url": "/apps/dossiq/api/cases/@objectId/advice-requests"
 								},
 								"limit": 25,
 								"presentation": "rows",

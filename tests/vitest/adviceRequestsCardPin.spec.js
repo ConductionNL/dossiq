@@ -19,8 +19,9 @@ const caseDetail = simple.pages.find((entry) => entry.id === 'CaseDetail')
 const advice = caseDetail.configAppend.widgets.find((widget) => widget.id === 'case-advice-requests')
 
 describe('the case advice card, pinned for advice-onto-task', () => {
-	it('lists the newest request first, up to 25', () => {
-		expect(advice.content.sort).toEqual({ field: 'requestedAt', dir: 'desc' })
+	it('lists up to 25 requests in the order the case advice route answers them (newest first, advice-onto-task 4.3)', () => {
+		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
+		expect(advice.content).not.toHaveProperty('sort')
 		expect(advice.content.limit).toBe(25)
 	})
 

@@ -23,7 +23,14 @@ const advice = caseDetail.configAppend.widgets.find((widget) => widget.id === 'c
 describe('DqCaseDecisions Adviezen as rows', () => {
 	it('is a record list of the case\'s advice requests, drawn as rows with the advisor\'s initials', () => {
 		expect(advice.type).toBe('record-list')
-		expect(advice.content).toMatchObject({ register: 'dossiq', schema: 'adviesAanvraag', filter: { case: '@objectId' }, presentation: 'rows', avatar: { text: '{advisor}', size: 32 }, rowRoute: 'AdviceDetail' })
+		expect(advice.content).toMatchObject({ presentation: 'rows', avatar: { text: '{advisor}', size: 32 }, rowRoute: 'AdviceDetail' })
+	})
+
+	it('reads the case advice route, which answers from the store advice_store names (advice-onto-task 4.3)', () => {
+		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
+		expect(routes).toContain("'name' => 'advice#getForCase',    'url' => '/api/cases/{id}/advice-requests', 'verb' => 'GET'")
+		expect(advice.content).not.toHaveProperty('schema')
+		expect(advice.content).not.toHaveProperty('sort')
 	})
 
 	it('rules above the first row too, under the title, as the board draws it', () => {
