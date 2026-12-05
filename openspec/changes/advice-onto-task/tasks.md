@@ -63,6 +63,25 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       mandatory); with `schema`, a request wrote its row and no task.
       Not yet: `candidateGroups` from `advisoryBody.defaultGroup` for a
       consultation (no reader yet; with 4.3), the objection route (4.4).
+- [x] 4.2b The advice request's transitions follow onto its task while both
+      stores are written, so the task store is true before the reads move
+      (4.3). 5 Dec (helper-dossiq-2): `AdviceRepository::save`, the one write
+      path of a transition, hands the patch to
+      `AdviceTaskStore::followAdviceRequest`; the task is found by its key
+      through `EngineTaskKeyedGateway` (a subclass of the gateway, which sits
+      at PHPMD's class complexity ceiling). `received` completes it with
+      outcome `received` and the advice text as `resultText`, by the acting
+      user; `expired` closes it through the engine's timer path
+      (`transition:expired`, actor `dossiq`, state `completed` with outcome
+      `expired`: the engine has no `expired` state and no sweep of a bare
+      `expiresAt`). Live on NC 34.0.6 + PostgreSQL 16 (OpenRegister main
+      fc48c180): received and expired followed; an EXTERNAL advice's task
+      stays open when the row is marked received by the handler, since the
+      engine lets only the matched party complete an external task. That
+      gap closes with 4.5 (D7). Not sent: `conclusion` and
+      `conditionsChecked` (the engine refuses answer fields a task does not
+      declare; an advice task declares no form yet, see 4.3). Consultation
+      transitions do not follow yet.
 - [ ] 4.3 Reads (case advice card, consultations page, department inbox,
       personal queue, attention marker) come from the task store when the
       setting says so.

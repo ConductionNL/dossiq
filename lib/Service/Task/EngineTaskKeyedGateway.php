@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * The engine task gateway's key and deadline verbs.
+ *
+ * @category Service
+ * @package  OCA\Dossiq\Service\Task
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/changes/advice-onto-task/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service\Task;
+
+use Throwable;
+
+/**
+ * {@see EngineTaskGateway} with two more verbs: find a task by its key, and close one on its deadline.
+ *
+ * 🔑 A SUBCLASS, NOT A SECOND SEAM. The invariant of EngineTaskGateway is that
+ * nothing else in dossiq talks to the engine's task API; this class IS that
+ * gateway (every verb of it, plus these two) and resolves the engine the same
+ * way. It is a separate file because the gateway sits at PHPMD's class
+ * complexity ceiling, and a caller that needs these verbs asks for this type.
+ *
+ * @spec openspec/changes/advice-onto-task/tasks.md
+ */
+class EngineTaskKeyedGateway extends EngineTaskGateway {
+
+    /**
+     * The uuid of the task carrying this external key, or '' when there is none.
+     *
+     * The first one the engine answers: a key written once per thing (a
+     * once-key, `dossiq:<slug>/<uuid>`) names one task.
+     *
+     * @param string $key The engine task key.
+     *
+     * @return string The task uuid, or ''.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function keyedTaskId(string $key): string {
+        $service = $this->resolveService();
+        if (trim($key) === '' || $service === null || method_exists($service, 'findByKey') === false) {
+            return '';
+        }
+
+        try {
+            foreach ($service->findByKey(trim($key)) as $task) {
+                return (string)$task->getUuid();
+            }
+        } catch (Throwable $e) {
+            $this->engineRefused(
+                sentence: 'Dossiq: the engine could not look a task up by its key',
+                context: ['exception' => $e->getMessage(), 'task' => $key]
+            );
+        }
+
+        return '';
+    }//end keyedTaskId()
+
+    /**
+     * Close an open task because its deadline passed, through the engine's timer path.
+     *
+     * 🔑 A TIMER OUTCOME, NOT A CANCEL. The deadline that closes the record
+     * is a timer firing, and the engine has the verb for that: it records
+     * the timer as actor and needs no assignee or requester, which a cancel
+     * would. `transition:expired` completes the task with outcome `expired`;
+     * an already-closed task is left as it ended.
+     *
+     * @param string $taskId The task to close.
+     * @param string $reason Why, recorded on the task's audit.
+     *
+     * @return boolean Whether the engine accepted it.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function closeAsExpired(string $taskId, string $reason): bool {
+        $id = trim($taskId);
+        $service = null;
+        if ($id !== '') {
+            $service = $this->resolveService();
+        }
+
+        if ($service === null || method_exists($service, 'applyTimerOutcome') === false) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine cannot close a task on its deadline',
+                context: ['exception' => 'The task engine cannot close a task on its deadline on this instance.', 'task' => $id]
+            );
+        }
+
+        try {
+            $service->applyTimerOutcome(uuid: $id, outcome: 'transition:expired', source: 'dossiq', reason: $reason);
+
+            return true;
+        } catch (Throwable $e) {
+            return $this->engineRefused(
+                sentence: 'Dossiq: the engine refused to close an expired task',
+                context: ['exception' => $e->getMessage(), 'task' => $id]
+            );
+        }
+    }//end closeAsExpired()
+}//end class

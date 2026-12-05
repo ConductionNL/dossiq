@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceRepository;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -233,6 +234,34 @@ class AdviceRepositoryTest extends TestCase {
 			$service->calls
 		);
 	}//end testSavePatchesTheAdviceAndReturnsTheStoredRecord()
+
+	/**
+	 * A saved transition is handed to the advice_store gateway; a refused one is not.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testASavedTransitionFollowsOntoTheTask(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->expects($this->once())->method('followAdviceRequest')->with('a1', ['status' => 'received'])->willReturn(true);
+
+		$service = $this->objectService(['patchObject' => static fn (): array => ['id' => 'a1', 'status' => 'received']]);
+		(new AdviceRepository(settingsService: $this->settings($service), logger: $this->createMock(LoggerInterface::class), taskStore: $store))
+			->save(update: ['status' => 'received'], adviceId: 'a1');
+
+		$refusing = $this->objectService(['patchObject' => static function (): never {
+			throw new RuntimeException('constraint violated');
+		}]);
+		$untouched = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$untouched->expects($this->never())->method('followAdviceRequest');
+		try {
+			(new AdviceRepository(settingsService: $this->settings($refusing), logger: $this->createMock(LoggerInterface::class), taskStore: $untouched))
+				->save(update: ['status' => 'received'], adviceId: 'a1');
+		} catch (RuntimeException) {
+			// The refusal is the point: the task is left alone.
+		}
+	}//end testASavedTransitionFollowsOntoTheTask()
 
 	public function testAFailingSaveIsLoggedAndRefusedWithoutDetail(): void {
 		$service = $this->objectService(['patchObject' => static function (): never {
