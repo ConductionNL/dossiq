@@ -3784,6 +3784,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         parameters; PHPMD's threshold is ten, and with the annotation removed PHPMD reports nothing for the file under
         both rulesets. No code change. `PortalReportRevealRecorderTest` 5/5 green.
 
+  - [x] 8cz `Team/PrimaryTeamService` (1, unsuppressed: ExcessiveClassComplexity 55 against 50). Reading the
+        organisation's role tree (a role's id, the roles by id, the roles that bind a user's groups, a role's parents,
+        the set of every bound role's ancestors, and its depth) moved to the new stateless reader `Team/RoleTree` as
+        instance methods, bodies unchanged; each had been a private static. The service keeps its reads, `teams()`,
+        `primaryTeam()`, `queueGroupIdsOfTeams()` and the ordering, and builds one `RoleTree` per call, so its public
+        statics, constructor, interface and container binding are unchanged. phpmd (both rulesets): no finding on either
+        file. Characterisation: `PrimaryTeamServiceTest` (deepest role first, name order, the admin group, cycles,
+        sub-team queues) and `MyTeamControllerTest`, green before and unchanged after but for `@uses` lines. Own test:
+        `tests/Unit/Service/Team/RoleTreeTest` (3: the id as OpenRegister returns it, a cycle and a missing parent, no
+        static method on the tree nor a moved reading left on the service).
+
 ## Close-out (lane dossiq-1, 2026-12-05)
 
 Measured on `development` @`179e768a` with 8pr1: `@SuppressWarnings(PHPMD.*)` in `lib/` 39 (from 277 at the 2026-09 re-measure),
