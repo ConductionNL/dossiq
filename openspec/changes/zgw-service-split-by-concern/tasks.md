@@ -40,6 +40,9 @@
       themselves read `resources()->rules()` (tests stub it through `resourcesOf()`). Still called from
       `lib/`: `getObjectService` (about 575 calls), `getLogger`, `getZgwMappingService`. These three are raw
       dependencies, not concerns: they go when their callers take them through the container.
+      `ZrcUsageRights`, `ZrcEindstatus` and `ZrcStatusEffects` take `ZgwMappingService` through the
+      container since 5 Dec; `getZgwMappingService` is left in the controller helpers (`ZrcCreateChecks`,
+      `ZrcClosedCaseState`, `ZtcController`, `DrcDocumentDownload`, `ZrcCaseBodyChecks`, `ZrcDocumentLinkSync`).
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.

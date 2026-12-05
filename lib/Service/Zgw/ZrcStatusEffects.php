@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\CaseDateNormaliser;
+use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
@@ -67,6 +68,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 * Constructor.
 	 *
 	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
+	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 * @param ArchivalNominationDeriver $archivalDeriver The one zrc-021 derivation.
 	 * @param ZrcUsageRights $usageRights Settles and checks indicatieGebruiksrecht on the zaak's documents.
@@ -74,6 +76,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 */
 	public function __construct(
 		private readonly ZgwService $zgwService,
+		private readonly ZgwMappingService $mappings,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ArchivalNominationDeriver $archivalDeriver,
 		private readonly ZrcUsageRights $usageRights,
@@ -231,7 +234,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 */
 	private function loadStatusCase(array $body): ?array {
 		$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
-		$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
+		$caseConfig = $this->mappings->getMapping('case');
 		if ($caseUuid === null || $caseConfig === null) {
 			return null;
 		}
@@ -261,7 +264,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	public function applyResultEffect(array $body): void {
 		try {
 			$caseUuid = $this->uuidOf(value: (string)($body['zaak'] ?? ($body['case'] ?? '')));
-			$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
+			$caseConfig = $this->mappings->getMapping('case');
 			if ($caseUuid === null || $caseConfig === null) {
 				return;
 			}
@@ -291,7 +294,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 * @return bool
 	 */
 	private function caseIsClosed(string $caseUuid): bool {
-		$caseConfig = $this->zgwService->getZgwMappingService()->getMapping('case');
+		$caseConfig = $this->mappings->getMapping('case');
 		if ($caseConfig === null) {
 			return false;
 		}
