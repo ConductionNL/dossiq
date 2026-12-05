@@ -392,11 +392,39 @@ class CaseTermsService implements CaseTermsServiceInterface {
 				// the engine recorded travels with the term rather than
 				// waiting for somebody to go and look for it.
 				'moves' => ($this->moves?->movesFor(instance: $row) ?? []),
+				// The case condition that chose this term's definition, so the
+				// term card can say why this case runs this term.
+				'chosenBy' => self::chosenBy(row: $row),
 			];
 		}//end foreach
 
 		return $terms;
 	}//end termsForCase()
+
+	/**
+	 * The case condition recorded on an instance's resolution, as field => value.
+	 *
+	 * @param array<string, mixed> $row A deadlineInstance row.
+	 *
+	 * @return array<string, string> The condition, or [] when none chose the definition.
+	 *
+	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
+	 */
+	private static function chosenBy(array $row): array {
+		$condition = ($row['resolutionSnapshot']['whenCase'] ?? null);
+		if (is_array($condition) === false) {
+			return [];
+		}
+
+		$chosenBy = [];
+		foreach ($condition as $field => $value) {
+			if (is_string($field) === true && is_scalar($value) === true) {
+				$chosenBy[$field] = (string)$value;
+			}
+		}
+
+		return $chosenBy;
+	}//end chosenBy()
 
 	/**
 	 * How far the case has got, and how long it has left (REQ-TERM-068).
