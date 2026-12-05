@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.228.0",
+	"version": "2.238.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -446,6 +446,94 @@
 			"items": { "$ref": "#/$defs/adminSettingsEntry" },
 			"description": "Admin-only settings sections rendered by CnAppRoot's generic admin NcAppSettingsDialog, gated on app-owner-group membership (not OC.isUserAdmin()). An absent key or an empty array yields no admin nav entry and no admin dialog. See the manifest-admin-settings and admin-settings-owner-gating capabilities."
 		},
+		"connectors": {
+			"type": "array",
+			"default": [],
+			"description": "Connector adapters this app ships (ADR-024), one entry per adapter, so a consuming app can find an adapter without reading PHP. The entry is the contract (ADR-031): the adapter reads its capabilities and auth modes from it, never from a PHP constant. Consumed by the app's own backend, NOT by the Vue renderer. Optional and additive.",
+			"items": {
+				"type": "object",
+				"required": ["id", "category", "subCategory", "adapterClass", "label", "icon", "authModes", "capabilities", "rateLimits", "pollingMode", "schemaDiscovery", "documentationUrl"],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Stable kebab-case slot slug. Sibling apps reference the adapter by this literal value."
+					},
+					"category": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Connector category, e.g. \"data-infra\"."
+					},
+					"subCategory": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Sub-category within the category, e.g. \"rdbms\" or \"objectstore\" for data-infra."
+					},
+					"adapterClass": {
+						"type": "string",
+						"pattern": "^\\\\?[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$",
+						"description": "Fully qualified PHP class implementing the adapter."
+					},
+					"label": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Display name, as a translation key (ADR-024 §6), not a literal."
+					},
+					"icon": {
+						"type": "string",
+						"minLength": 1,
+						"description": "MDI glyph name or asset path."
+					},
+					"authModes": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"enum": ["apiKey", "basicAuth", "bearerToken", "serviceAccountJwt", "oauth2", "tls-client-cert", "aws-sigv4", "gcp-adc", "azure-msi", "none"]
+						},
+						"description": "How the adapter authenticates. \"none\" only for a read-only public source."
+					},
+					"capabilities": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+						},
+						"description": "What the adapter can do, e.g. read, write, schema-discover, subscribe-cdc, subscribe-events, bulk-export, bulk-import, query."
+					},
+					"rateLimits": {
+						"type": "object",
+						"required": ["requestsPerSecond", "burst", "dailyQuota"],
+						"additionalProperties": false,
+						"properties": {
+							"requestsPerSecond": { "type": ["integer", "null"], "minimum": 0, "description": "Sustained requests per second; null for unlimited." },
+							"burst": { "type": ["integer", "null"], "minimum": 0, "description": "Burst size; null for unlimited." },
+							"dailyQuota": { "type": ["integer", "null"], "minimum": 0, "description": "Requests per day; null for unlimited." }
+						},
+						"description": "Upstream rate limits the adapter honours."
+					},
+					"pollingMode": {
+						"type": "string",
+						"enum": ["pull", "push", "hybrid"],
+						"description": "Whether the adapter polls, is pushed to, or both."
+					},
+					"schemaDiscovery": {
+						"type": "string",
+						"enum": ["introspection", "manifest", "none"],
+						"description": "How the adapter learns the shape of the upstream data."
+					},
+					"documentationUrl": {
+						"type": "string",
+						"pattern": "^https?://",
+						"description": "Link to the upstream vendor documentation the adapter targets."
+					}
+				}
+			}
+		},
 		"credentials": {
 			"type": "array",
 			"description": "External-provider credentials this app can use via the OpenRegister credential broker (github, gitlab, …). Each entry declares which provider, why, and at what scope; the app never receives the secret — the broker performs the outbound call on the user's behalf. See the credential-broker capability.",
@@ -620,6 +708,26 @@
 		}
 	},
 	"$defs": {
+		"expressionCondition": {
+			"type": "object",
+			"required": ["expression"],
+			"additionalProperties": false,
+			"description": "sandboxed-code-frame: a form field's visibility from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A failed evaluation hides the field. Only a form field's `visibleWhen` takes it; everywhere else `visibleWhen` refuses `expression`.",
+			"properties": {
+				"expression": { "type": "string", "minLength": 1 }
+			}
+		},
+		"codeBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Maker code that runs only in a sandboxed frame (sandboxed-code-frame). `html`, `css` and `js` are the document's parts; the host serves the document (CnAppRoot codeFrameUrl), the library never writes it. `inputs` names what the page posts into the frame, a subset of object, rows, route and user. On a page it lives in `config.code` of a `type: custom` page without `component`; on a widget it sits beside `widgetKey: \"code-frame\"`, which then needs an `id` (`code` is the QR / barcode widget).",
+			"properties": {
+				"html": { "type": "string" },
+				"css": { "type": "string" },
+				"js": { "type": "string" },
+				"inputs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "enum": ["object", "rows", "route", "user"] } }
+			}
+		},
 		"recordListFooterAction": {
 			"type": "object",
 			"additionalProperties": true,
@@ -2207,6 +2315,7 @@
 					"type": "string",
 					"description": "Registry key identifying the widget component. Resolved against the customComponents map passed to CnAppRoot at boot."
 				},
+				"code": { "$ref": "#/$defs/codeBlock" },
 				"slot": {
 					"$ref": "#/$defs/slotValue",
 					"description": "Placement slot. Valid values: body, sidebar, header-actions, footer, modal (literals) or tab:<id> / section:<id> (pattern). Per-slot grid constraints are enforced via allOf/if-then below."
@@ -2523,10 +2632,15 @@
 										"type": "string",
 										"description": "Attention card: the line that says why this needs attention. `{value}` is replaced by the value visibleWhen read."
 									},
+									"maxActions": {
+										"type": "integer",
+										"minimum": 1,
+										"description": "Attention card: how many actions it shows. Default two, four under the board look (screens-banner-actions-parity, 2.237.0)."
+									},
 									"actions": {
 										"type": "array",
-										"maxItems": 2,
-										"description": "Attention card: at most two actions. The first is the primary one unless an action sets `primary: true`.",
+										"maxItems": 4,
+										"description": "Attention card: up to four actions; it shows `maxActions` of them (default two, four under the board look). The first is the primary one unless an action sets `primary: true`.",
 										"items": {
 											"type": "object",
 											"required": ["label"],
@@ -3928,7 +4042,8 @@
 				"adminOnly": { "type": "boolean", "default": false, "description": "Detail page header actions only: show the link to instance admins alone, as on any action." },
 				"visibleWhen": { "$ref": "#/$defs/visibleWhen", "description": "An optional predicate gating whether the link renders, as on any action." },
 				"children": { "type": "array", "description": "Sub-actions in the link's own chevron dropdown, as on any action.", "items": { "$ref": "#/$defs/headerAction" } },
-				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." }
+				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." },
+				"placement": { "type": "string", "enum": ["description"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\")." }
 			}
 		},
 		"fieldValidation": {
@@ -4502,6 +4617,13 @@
 						}
 					],
 					"properties": {
+						"code": { "$ref": "#/$defs/codeBlock" },
+						"slotColumns": {
+							"type": "object",
+							"additionalProperties": { "type": "integer", "minimum": 1 },
+							"description": "Per-page column count for a widget slot (slot name to a positive integer), overriding the slot's default (12 for body, header-actions, footer, tab:* and section:*). CnPageRenderer provides it to CnWidgetGrid; a grid's own `columns` prop still wins. The bound gridX + gridWidth <= the resolved count is checked by validateManifestV2 after the schema, through resolveSlotColumns.",
+							"examples": [{ "body": 16 }]
+						},
 						"favourite": {
 							"type": "boolean",
 							"description": "Deprecated and ignored: there is no star any more, a favourite is a follow with notifications off. Kept so existing manifests stay valid; use follow."
@@ -4788,13 +4910,21 @@
 								"additionalProperties": true,
 								"properties": {
 									"visibleWhen": {
-										"$ref": "#/$defs/visibleWhen",
+										"oneOf": [{ "$ref": "#/$defs/expressionCondition" }, { "$ref": "#/$defs/visibleWhen" }],
 										"description": "manifest-form-logic: optional conditional-visibility predicate. LOCAL mode (neither `endpoint` nor `source`) resolves `field` as a dot-path into the live form data — the first dot-segment MUST match a declared `config.fields[].key` (validateManifestV2 post-schema check). `endpoint` / `source` modes keep their existing fail-safe, evaluated-once-at-mount semantics."
 									},
+									"expressionDefault": { "type": "string", "minLength": 1, "description": "sandboxed-code-frame: the field's starting value from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A timeout or error leaves the field empty." },
 									"validation": {
 										"$ref": "#/$defs/fieldValidation",
 										"description": "manifest-form-logic: optional per-field validation rules, enforced client-side by CnFormPage before dispatch. See `$defs/fieldValidation` for the per-type semantics table."
-									}
+									},
+									"allowTyped": { "type": "boolean", "description": "type='signature': offer typing the name, sent as a PNG image in the signature font." },
+									"allowDrawn": { "type": "boolean", "description": "type='signature': offer the drawing pad (default true). A signature field must allow drawing or typing." },
+									"maxSeconds": { "type": "integer", "minimum": 5, "maximum": 120, "description": "type='audio': longest clip in seconds; recording stops by itself at the limit." },
+									"latField": { "type": "string", "minLength": 1, "description": "type='location': the property the latitude is written to (required)." },
+									"lngField": { "type": "string", "minLength": 1, "description": "type='location': the property the longitude is written to (required)." },
+									"accuracyField": { "type": "string", "minLength": 1, "description": "type='location': the property the accuracy in metres is written to." },
+									"allowMapPick": { "type": "boolean", "description": "type='location': offer a map where a click places the pin (default true)." }
 								}
 							}
 						},
@@ -5160,6 +5290,16 @@
 							"description": "Bulk actions rendered in the contextual selection strip that appears while rows are selected. Same shape as the row-level `actions[]` ($ref action), but the handler receives the SELECTION rather than a row: `{ actionId, selectedIds, count }`. For `type: \"open-modal\"` the selection is merged into the modal's props as `selectedIds` and `count`, so a manifest-declared modal component can act on the selection without the page hand-writing anything. Reserved ids (`copy`, `delete`) are dropped at render time: the strip already ships both as built-ins. Before this existed the strip had only a `#selection-actions` slot, which only a hand-written host component could fill \u2014 so a page declared in a manifest could carry row actions and header actions but never a bulk one.",
 							"items": { "$ref": "#/$defs/action" }
 						},
+						"bulkEdit": {
+							"type": "object",
+							"description": "type='index': adds the built-in Change a field to the selection strip. `fields` names the properties a user may set on every selected row at once, as one previewed OpenRegister bulk job (CnBulkEditDialog). Hidden when the instance's /api/bulk-actions lacks openregister:set-properties. Maps to CnIndexPage `bulkEdit`.",
+							"properties": {
+								"fields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The property keys offered, in this order." }
+							},
+							"required": ["fields"],
+							"additionalProperties": false
+						},
+						"bulkTransitions": { "type": "boolean", "description": "type='index': adds the built-in Run a step to the selection strip: one lifecycle action, from those the selected rows allow, as one previewed bulk job. Hidden when the instance lacks openregister:transition. Maps to CnIndexPage `bulkTransitions`." },
 						"actions": {
 							"type": "array",
 							"items": {
@@ -5346,6 +5486,13 @@
 							"type": "object",
 							"additionalProperties": { "$ref": "#/$defs/fieldOverride" },
 							"description": "Per-field overrides merged over the schema-derived field descriptors in the page's built-in Add/Edit form dialog (e.g. `{ \"description\": { \"widget\": \"textarea\" } }`). Which widget a field renders as belongs to the surface, not to the schema. Maps to CnIndexPage / CnDetailPage `fieldOverrides`."
+						},
+						"requiredFields": {
+							"oneOf": [
+								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+							],
+							"description": "Extra required property names for the page's built-in Add/Edit form dialog, merged with the schema's `required` for marking and checking: a list, or a map from schema slug (or id) to a list. The server stays the enforcement. Maps to CnIndexPage `requiredFields`."
 						},
 						"createDefaults": {
 							"type": "object",
@@ -5980,6 +6127,7 @@
 									"label": { "type": "string", "description": "Control label (i18n key or plain text)." },
 									"type": { "type": "string", "enum": ["select", "quarter", "year"], "default": "select", "description": "Control type, carried over from v1. \"quarter\" and \"year\" generate their options: the current quarter or year first, then `count - 1` before it, valued YYYY-Qn or YYYY." },
 									"count": { "type": "integer", "minimum": 1, "description": "With type \"quarter\" or \"year\": how many to offer (default 8 quarters, 5 years)." },
+									"ahead": { "type": "integer", "minimum": 0, "default": 0, "description": "With type \"year\": how many coming years to offer above the current one; the filter still starts on the current year (supervision-plan-board-gaps, board DqSupervisionPlan)." },
 									"control": { "type": "string", "enum": ["select", "segmented", "none"], "default": "select", "description": "How the filter is drawn: a select, a compact segmented group, or none (the value is seeded for the widgets and the description, and no control is drawn)." },
 									"clearable": { "type": "boolean", "default": false, "description": "Lets the reader clear the select back to all; `placeholder` names that state (2.130.0)." },
 									"placeholder": { "type": "string", "description": "What a cleared select shows, e.g. \"All case types\", through the app's translate (2.130.0)." },
@@ -6432,6 +6580,10 @@
 									"state": { "type": "string", "pattern": "^[a-z0-9-]+$" }
 								}
 							}
+						},
+						"layoutLeaf": {
+							"type": "string",
+							"description": "type='detail': leaf id of a page-layout provider, for example buildiq-page-layout (runtime-detail-layout). Once the record loads the page reads that leaf for it and lets the first answered layout replace, part by part, headerFields (header.fields), the order and labels of sidebarTabs (tabs) and the body widgets (widgets); a part the answer does not carry keeps this config's. No answer or a failing read renders this config unchanged. Maps to CnDetailPage `layoutLeaf`."
 						},
 						"headerFieldsPlain": {
 							"type": "boolean",

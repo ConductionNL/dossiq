@@ -44,7 +44,7 @@ describe('DqCaseDecisions Adviezen as rows', () => {
 
 	it('keeps the status tones: open amber, received green, expired red', () => {
 		expect(advice.content.pill.field).toBe('status')
-		expect(advice.content.pill.colorMap).toEqual({ requested: 'warning', received: 'success', expired: 'error' })
+		expect(advice.content.pill.colorMap).toEqual({ requested: 'warning', received: 'success', expired: 'error', withdrawn: 'default' })
 		expect(nl[advice.content.pill.labels.requested]).toBe('Open')
 	})
 
@@ -54,7 +54,7 @@ describe('DqCaseDecisions Adviezen as rows', () => {
 		expect(nl[remind.label]).toBe('Herinneren')
 		expect(remind.endpoint).toBe('/apps/dossiq/api/advice/{id}/remind')
 		expect(routes).toContain("'url' => '/api/advice/{id}/remind'")
-		expect(remind.labels).toEqual({ field: 'status', map: { received: '', expired: '' } })
+		expect(remind.labels).toEqual({ field: 'status', map: { received: '', expired: '', withdrawn: '' } })
 	})
 
 	it('asks for advice from the title row and says an open request holds the case back', () => {
