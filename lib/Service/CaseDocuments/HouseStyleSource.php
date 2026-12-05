@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Reads the house style a starting document follows, from Nextcloud theming.
  *
- * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
  */
 class HouseStyleSource {
 
@@ -71,7 +71,7 @@ class HouseStyleSource {
 	 *
 	 * @return array{name: string, primary: string, logo: string}|null Name, primary colour as six hex digits, PNG logo bytes; '' when unset.
 	 *
-	 * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
 	 */
 	public function current(): ?array {
 		$switch = strtolower(trim($this->config->getAppValue(AppIdentity::APP_ID, self::CONFIG_KEY, '')));
