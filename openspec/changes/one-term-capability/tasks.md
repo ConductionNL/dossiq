@@ -56,10 +56,17 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 4. The bezwaartermijn on the remedy term (D3)
 
-- [ ] 4.1 A remedy declaration may carry `onExpiry` (closed list, first act `archiveDecision`); the breach rung of a
+- [x] 4.1 A remedy declaration may carry `onExpiry` (closed list, first act `archiveDecision`); the breach rung of a
       remedy instance runs the declared acts through OpenRegister's lifecycle; `RemedyLodging` completes the remedy
       instance when an objection is lodged in time.
-- [ ] 4.2 The case types that ship a remedy declare `onExpiry: ["archiveDecision"]` where `bezwaarTrigger` was used.
+      Done: `remedy.onExpiry` + `deadlineInstance.decision` (fragment 67-remedy-on-expiry.json), closed list in
+      `Service/Term/RemedyExpiryActs` (archive via BeschikkingService::archive, its lifecycle path), run on the breach rung
+      by a new `TermExpiryActsListener` beside the term listener; a timely objection completes the remedy term through
+      `CaseRemedy::completeTerm()` / `RunningTermCompletion`.
+- [x] 4.2 The case types that ship a remedy declare `onExpiry: ["archiveDecision"]` where `bezwaarTrigger` was used.
+      Done: every decision sent created a trigger, so all 21 shipped remedies declare it (woo-verzoek v1/v2, woo-bezwaar,
+      the three handelsregister packages, bumped to 1.2.0). Until 4.4 the old trigger may also fire: the second
+      archive is refused as an invalid transition and logged, so the decision is archived once.
 - [ ] 4.3 Repair step: every active `bezwaarTrigger` without a remedy instance gets one; its old timer is cancelled in
       the same step; rows that cannot be bound are reported.
 - [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
