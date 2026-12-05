@@ -98,22 +98,18 @@ class RemedyExpiryActs implements TermExpiryActsInterface {
 	}//end onBreach()
 
 	/**
-	 * The acts the case's case type declares on its remedy; none when it cannot be read.
+	 * The acts the case's case type declares on its remedy.
+	 *
+	 * A remedy that cannot be read throws on: TermExpiryActsListener logs the
+	 * failed expiry acts of the term with the reason, so an unreadable case
+	 * type is not mistaken for a case type that declares nothing.
 	 *
 	 * @param string $caseId The case.
 	 *
 	 * @return array<int, string> The acts.
 	 */
 	private function declaredFor(string $caseId): array {
-		try {
-			return $this->remedies->declarationOf(caseId: $caseId)['onExpiry'];
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Dossiq remedy: the remedy of the case could not be read, so no expiry act runs',
-				['case' => $caseId, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
+		return $this->remedies->declarationOf(caseId: $caseId)['onExpiry'];
 	}//end declaredFor()
 
 	/**

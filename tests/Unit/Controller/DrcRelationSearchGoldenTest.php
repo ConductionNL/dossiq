@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
@@ -140,7 +141,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,
-			documents: $this->createMock(ZgwDocumentService::class)
+			documents: $this->createMock(ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
 		);
 	}//end controller()
 

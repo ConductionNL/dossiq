@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
@@ -144,6 +145,7 @@ class ZrcNestedControllerTest extends TestCase {
 				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
 				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
 				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			),
 		);
 

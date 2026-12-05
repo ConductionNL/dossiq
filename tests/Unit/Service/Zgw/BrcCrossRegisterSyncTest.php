@@ -93,7 +93,6 @@ final class BrcCrossRegisterSyncTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
-		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $zgwApi, string $resource): ?array => ($this->mappings[$zgwApi . '/' . $resource] ?? null)
 		);
@@ -102,7 +101,7 @@ final class BrcCrossRegisterSyncTest extends TestCase {
 			static fn (string $key): string => (['case_decision_schema' => $caseDecisionSchema][$key] ?? '')
 		);
 
-		return new BrcCrossRegisterSync(zgwService: $zgw, settingsService: $settings);
+		return new BrcCrossRegisterSync(zgwService: $zgw, settingsService: $settings, logger: $logger);
 	}//end sync()
 
 	/**

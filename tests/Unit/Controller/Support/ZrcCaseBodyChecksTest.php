@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
@@ -63,7 +64,8 @@ class ZrcCaseBodyChecksTest extends TestCase {
 		return new ZrcCaseBodyChecks(
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
 		);
 	}//end checks()
 

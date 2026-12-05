@@ -38,6 +38,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
 /**
  * The cross-register side effects of the Besluiten API.
  *
@@ -51,10 +52,12 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly SettingsServiceInterface $settingsService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -80,7 +83,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 		// Look for a zaakbesluit mapping/schema.
 		$zbSchema = $this->settingsService->getConfigValue(key: 'case_decision_schema');
 		if ($zbSchema === '') {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'brc-006: case_decision_schema not configured, skipping zaakbesluit sync'
 			);
 			return;
@@ -166,11 +169,11 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $write->register, schema: $write->zbSchema))
 			);
 
-			$this->zgwService->getLogger()->info(
+			$this->logger->info(
 				'brc-006: Created zaakbesluit for zaak=' . $zaakUuid . ' besluit=' . $decisionUrl
 			);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-006: the besluit was stored, but its zaakbesluit was not: ' . $e->getMessage(),
 				['rule' => 'brc-006', 'resource' => 'zaakbesluiten', 'case' => $zaakUuid, 'decision' => $decisionUrl, 'exception' => $e]
 			);
@@ -213,7 +216,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 					))
 			);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-005a: the besluitinformatieobject was stored, but its objectinformatieobject in the DRC was not: ' . $e->getMessage(),
 				['rule' => 'brc-005a', 'resource' => 'objectinformatieobjecten', 'decision' => $decisionUrl, 'document' => $ioUrl, 'exception' => $e]
 			);
@@ -239,7 +242,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 		try {
 			$this->deleteOiosMatching(target: $target, requestParams: ['object' => $decisionUrl]);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-009: the objectinformatieobjecten of a besluit were not all deleted from the DRC: ' . $e->getMessage(),
 				['rule' => 'brc-009', 'resource' => 'objectinformatieobjecten', 'decision' => $decisionUrl, 'exception' => $e]
 			);
@@ -266,7 +269,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 		try {
 			$this->deleteOiosMatching(target: $target, requestParams: ['object' => $decisionUrl, 'document' => $ioUrl]);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-005b: the besluitinformatieobject was deleted, but its objectinformatieobject in the DRC was not: ' . $e->getMessage(),
 				['rule' => 'brc-005b', 'resource' => 'objectinformatieobjecten', 'decision' => $decisionUrl, 'document' => $ioUrl, 'exception' => $e]
 			);
@@ -317,7 +320,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 		// pointed at it survives as an orphan. Name it instead.
 		$oioScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $oioMappingConfig);
 		if ($oioScope === null) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-005b: objectinformatieobject mapping has no searchable register/schema, '
 				. 'so ' . $orphans
 			);

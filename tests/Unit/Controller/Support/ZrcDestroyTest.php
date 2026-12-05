@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseRemoval;
 use OCA\Dossiq\Controller\Support\ZrcDestroy;
 use OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync;
@@ -200,7 +203,8 @@ final class ZrcDestroyTest extends TestCase {
 			zgwService: $this->zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			documentLinks: $this->links,
-			caseRemoval: $this->removal
+			caseRemoval: $this->removal,
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}//end destroy()
 }//end class

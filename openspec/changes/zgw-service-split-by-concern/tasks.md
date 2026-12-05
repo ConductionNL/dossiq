@@ -38,11 +38,20 @@
       `getBusinessRulesService` went 5 Dec: the rules are what every resource write is checked against, and
       `ZgwResourceParts` already held them for the writer and the deleter, so callers that check a write
       themselves read `resources()->rules()` (tests stub it through `resourcesOf()`). Still called from
-      `lib/`: `getObjectService` (about 575 calls), `getLogger`, `getZgwMappingService`. These three are raw
-      dependencies, not concerns: they go when their callers take them through the container.
+      `lib/`: `getObjectService` (about 575 calls) and `getLogger`. These two are raw dependencies, not
+      concerns: they go when their callers take them through the container.
       `ZrcUsageRights`, `ZrcEindstatus` and `ZrcStatusEffects` take `ZgwMappingService` through the
       container since 5 Dec; `getZgwMappingService` is left in the controller helpers (`ZrcCreateChecks`,
       `ZrcClosedCaseState`, `ZtcController`, `DrcDocumentDownload`, `ZrcCaseBodyChecks`, `ZrcDocumentLinkSync`).
+      `ZtcController` takes `ZgwParentStateResolver` through the container, and `DrcController` and
+      `DrcFileController` take `ZgwMappingServiceInterface` and hand it through `DrcDocumentActs` to
+      `DrcDocumentDownload` (5 Dec); left in `ZrcCreateChecks`, `ZrcClosedCaseState`, `ZrcCaseBodyChecks`,
+      `ZrcDocumentLinkSync`.
+      `getZgwMappingService` went 5 Dec: `ZtcController` takes `ZgwParentStateResolver` from the container;
+      `DrcController` and `DrcFileController` take `ZgwMappingServiceInterface` through `DrcDocumentActs` to
+      `DrcDocumentDownload`; `ZrcController` takes it too, and `ZrcCaseParts` hands it to `ZrcCaseBodyChecks` and
+      `ZrcDocumentLinkSync` and builds the one `ZgwParentStateResolver` that `ZrcCreateChecks`, `ZrcUpdate` and
+      `ZrcDestroy` (through `ZrcClosedCaseState`) require. Tests pass the store to the constructors.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
@@ -78,6 +87,8 @@
       still handed to the concern objects `ZgwService` builds); `CouplingBetweenObjects` still reported.
       Measured 5 Dec after `getBusinessRulesService` left: coupling 20; still reported. Below 13 needs the
       concern objects built by the container and injected, not built inside `ZgwService`.
+      Measured 5 Dec after `getZgwMappingService` left: coupling 20; `CouplingBetweenObjects` still reported
+      (the mapping store is still used by `loadMappingConfig`).
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the

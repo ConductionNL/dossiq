@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Deletes a besluit after its destroy rules, with its OIOs in DRC.
@@ -65,12 +66,14 @@ final class BrcDecisionDeletion {
 	 *
 	 * @param ZgwServiceInterface           $zgwService The shared ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync       Sync-deletes the besluit's OIOs in DRC.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly BrcCrossRegisterSyncInterface $sync,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -156,7 +159,7 @@ final class BrcDecisionDeletion {
 		try {
 			$this->deleteDocumentLinks(objectService: $objectService, uuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-009: the besluitinformatieobjecten of a besluit were not all deleted: ' . $e->getMessage(),
 				['rule' => 'brc-009', 'resource' => 'besluitinformatieobjecten', 'decision' => $uuid, 'exception' => $e]
 			);

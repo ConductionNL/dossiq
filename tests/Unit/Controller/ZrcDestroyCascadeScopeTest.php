@@ -148,7 +148,6 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 		$this->authOf($zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
 		$zgwService->method('getObjectService')->willReturn($this->store);
-		$zgwService->method('getZgwMappingService')->willReturn($mappingService);
 		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => '12', 'sourceSchema' => '34']
@@ -165,6 +164,7 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $mappingService,
 		);
 	}//end controllerWith()
 
