@@ -86,6 +86,7 @@ class DossiqFlowNodeListener implements IEventListener {
         DossiqTxWriteObjectNode::class,
         DossiqCaseHoldNode::class,
         DossiqCaseIncompletenessNode::class,
+        DossiqCaseApprovalNode::class,
     ];
 
 
