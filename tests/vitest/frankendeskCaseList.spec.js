@@ -194,3 +194,27 @@ describe('the frankendesk example set\'s overlay', () => {
 		}
 	})
 })
+
+describe('the La Frankendesk case page header (board frankendesk/DqCase)', () => {
+	const page = () => build(withProfileOverlay(simpleFile, overlay())).pages.find((item) => item.id === 'CaseDetail')
+
+	it('draws the breadcrumb above, plain facts and the actions under the line', () => {
+		const config = page().config
+		expect(config).toMatchObject({
+			breadcrumbPlacement: 'above',
+			headerActionsBelow: true,
+			headerFieldsPlain: true,
+			editInMenu: true,
+			headerLine: '{description}',
+		})
+		expect(config.headerFields[0]).toBe('identifier')
+		expect(config.headerFields[1]).toMatchObject({ key: 'step', format: 'steps' })
+		expect(config.headerFields[1].widgetProps.text).toBe('stap {current} van {total}')
+		expect(nl[config.headerFields[2].text]).toBe('behandelaar {assignee|user}')
+	})
+
+	it('keeps the rest of the case page config', () => {
+		expect(page().config.register).toBeTruthy()
+		expect(page().config.layout.length).toBeGreaterThan(0)
+	})
+})
