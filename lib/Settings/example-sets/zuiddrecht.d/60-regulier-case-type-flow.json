@@ -203,7 +203,7 @@
 						"to": "ontvangstbericht"
 					},
 					{
-						"from": "volledigheid",
+						"from": "ontvangstbericht",
 						"to": "welstand"
 					},
 					{
