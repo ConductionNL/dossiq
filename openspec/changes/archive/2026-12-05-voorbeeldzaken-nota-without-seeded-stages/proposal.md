@@ -17,3 +17,9 @@ the ministry builds and board DqNota can be judged, and fix the cause in a later
 The cause (a stage row that is written and then gone). Suspected: the system-write transaction OpenRegister opens for
 every example-set save is rolled back on PostgreSQL after a caught failed query in a decidiq decision-stage listener.
 Tracked as a follow-up for decidiq/OpenRegister.
+
+## Follow-up (task 3, 5 Dec)
+The cause was OpenRegister's, not decidiq's: the inverse-relation write of a stage's `decision` reads a table that does not
+exist (the `Decision` identifier resolves to dossiq's own schema when dossiq is enabled first), and on PostgreSQL that
+failed statement rolls back the stage's save. openregister#11888 stops sending it. The stages are seeded again; the
+ministry needs an OpenRegister pin that contains #11888.

@@ -2295,6 +2295,95 @@
 			}
 		},
 		{
+			"key": "mvz-nota-wdto-stap-1",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 1,
+				"stageType": "preparatory",
+				"status": "decided",
+				"decisionMakerType": "person",
+				"label": "opsteller",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}",
+				"decidedAt": "{{datetime:-6 14:00}}",
+				"outcome": "approved"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-2",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 2,
+				"stageType": "endorsement",
+				"status": "decided",
+				"decisionMakerType": "person",
+				"label": "medeparaaf, juridisch adviseur",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}",
+				"decidedAt": "{{datetime:-1 09:12}}",
+				"outcome": "endorsed"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-3",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 3,
+				"stageType": "endorsement",
+				"status": "active",
+				"decisionMakerType": "person",
+				"label": "directeur Beleid",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-4",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 4,
+				"stageType": "endorsement",
+				"status": "pending",
+				"decisionMakerType": "person",
+				"label": "De directeur-generaal",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-5",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 5,
+				"stageType": "decisive",
+				"status": "pending",
+				"decisionMakerType": "person",
+				"label": "De minister",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}"
+			}
+		},
+		{
 			"key": "mvz-nota-wdto-paraaf-wouter",
 			"optional": true,
 			"register": "decidiq",
