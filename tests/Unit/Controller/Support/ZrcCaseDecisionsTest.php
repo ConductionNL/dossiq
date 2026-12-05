@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -89,8 +90,8 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		};
 
 		$zgw = $this->zgw(store: $store);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);
 
 		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
@@ -155,8 +156,8 @@ final class ZrcCaseDecisionsTest extends TestCase {
 
 		$zgw = $this->zgw(store: $store);
 		$zgw->method('decidiqBesluiten')->willReturn($records);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);
 
 		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))

@@ -244,18 +244,7 @@ class IndexPagingZgwService extends ZgwService {
 		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
 			inner: parent::fieldMapping(),
 			outbound: fn (array $mappingConfig): object => (object)['name' => 'out'],
+			run: static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['mapped' => $objectData['id'], 'via' => $outbound->mapping->name],
 		);
-	}
-
-	/**
-	 * @param array              $objectData    The object data.
-	 * @param object|ZgwOutboundMapping $mapping The mapping.
-	 * @param array              $mappingConfig The configuration.
-	 * @param string             $baseUrl       The base URL.
-	 *
-	 * @return array The marker.
-	 */
-	public function applyOutboundMapping(array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array {
-		return ['mapped' => $objectData['id'], 'via' => $mapping->name];
 	}
 }//end class

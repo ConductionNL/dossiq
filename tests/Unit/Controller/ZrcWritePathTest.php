@@ -119,8 +119,8 @@ final class ZrcWritePathTest extends TestCase {
 		$this->answersOf($zgw)->method('validationError')->willReturn(['detail' => 'rule refused']);
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturnCallback(fn () => $this->inbound);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(fn () => $this->inbound);
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/x');
 		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {

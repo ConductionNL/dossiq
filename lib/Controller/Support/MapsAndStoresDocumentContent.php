@@ -43,9 +43,8 @@ trait MapsAndStoresDocumentContent {
 	 * @return array The mapped object.
 	 */
 	private function mapEioBody(array $body, array $mappingConfig): array {
-		$englishData = $this->zgwService->applyInboundMapping(
+		$englishData = $this->zgwService->fieldMapping()->inboundFor(
 			body: $body,
-			mapping: $this->zgwService->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 
@@ -66,9 +65,8 @@ trait MapsAndStoresDocumentContent {
 	 * @return array The ZGW document.
 	 */
 	private function mapEioOut(array $objectData, array $mappingConfig, string $baseUrl): array {
-		return $this->zgwService->applyOutboundMapping(
+		return $this->zgwService->fieldMapping()->outboundFor(
 			objectData: $objectData,
-			mapping: $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig,
 			baseUrl: $baseUrl
 		);

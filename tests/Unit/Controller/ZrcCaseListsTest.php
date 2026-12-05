@@ -24,6 +24,7 @@ use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -156,8 +157,8 @@ class ZrcCaseListsTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			fn (array $objectData, $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . ($objectData['id'] ?? '?')]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . ($objectData['id'] ?? '?')]
 		);
 
 		return $zgw;

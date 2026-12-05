@@ -91,9 +91,9 @@ final class BrcHelperFactoryTest extends TestCase {
 		$this->partsOf($zgw)->method('body')->willReturn($body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturnArgument(0);
+		$this->mappingOf($zgw)->method('inbound')->willReturnArgument(0);
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnArgument(0);
+		$this->mappingOf($zgw)->method('outbound')->willReturnArgument(0);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
 
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);

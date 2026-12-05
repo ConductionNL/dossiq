@@ -148,8 +148,8 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		);
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['out' => $objectData]);
-		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(static fn (array $objectData): array => ['out' => $objectData]);
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
 		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(

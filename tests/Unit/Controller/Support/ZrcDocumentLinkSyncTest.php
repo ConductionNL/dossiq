@@ -194,7 +194,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	public function testACreatedLinkIsSavedWhereItsMappingSays(): void {
 		$sync = $this->sync(mappings: ['objectinformatieobject' => ['sourceRegister' => '21', 'sourceSchema' => '22']]);
 		$this->mappingOf($this->zgw)->method('inboundEntity')->willReturn(new \stdClass());
-		$this->zgw->method('applyInboundMapping')->willReturnCallback(
+		$this->mappingOf($this->zgw)->method('inbound')->willReturnCallback(
 			static fn (array $body): array => [
 				'object' => $body['object'],
 				'document' => $body['informatieobject'],
