@@ -1,0 +1,106 @@
+<?php
+
+/**
+ * Saving the clearance map or the default clearance rewrites the document schema's clearances at once.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service;
+
+use OCA\Dossiq\Service\CaseDocuments\DocumentClearanceProjector;
+use OCA\Dossiq\Service\SettingsService;
+use OCP\App\IAppManager;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Tests the clearance projection on {@see SettingsService::updateSettings()}.
+ */
+class SettingsServiceClearanceSaveTest extends TestCase {
+
+	/**
+	 * Save the given settings and count the projections.
+	 *
+	 * @param array<string, mixed> $data              The settings posted.
+	 * @param bool                 $projectorExists Whether the container holds the projector.
+	 *
+	 * @return int How often the projector ran.
+	 */
+	private function save(array $data, bool $projectorExists=true): int {
+		$runs      = 0;
+		$projector = $this->createMock(DocumentClearanceProjector::class);
+		$projector->method('reapply')->willReturnCallback(
+			static function () use (&$runs): bool {
+				$runs++;
+				return true;
+			}
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(
+			static fn (string $id): bool => ($id === SettingsService::DOCUMENT_CLEARANCES && $projectorExists === true)
+		);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): ?object => ($id === SettingsService::DOCUMENT_CLEARANCES ? $projector : null)
+		);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+
+		(new SettingsService($appConfig, $this->createMock(IAppManager::class), $container, $this->createMock(LoggerInterface::class)))
+			->updateSettings($data);
+
+		return $runs;
+	}//end save()
+
+	/**
+	 * The container name is the projector's class.
+	 *
+	 * @return void
+	 */
+	public function testTheContainerNameIsTheProjector(): void {
+		$this->assertSame(expected: DocumentClearanceProjector::class, actual: SettingsService::DOCUMENT_CLEARANCES);
+	}//end testTheContainerNameIsTheProjector()
+
+	/**
+	 * A saved map or default projects once.
+	 *
+	 * @return void
+	 */
+	public function testASavedMapOrDefaultProjectsOnce(): void {
+		$this->assertSame(expected: 1, actual: $this->save(data: ['dossier_clearance_group_map' => 'juristen:geheim']));
+		$this->assertSame(expected: 1, actual: $this->save(data: ['dossier_default_clearance' => 'intern']));
+		$this->assertSame(
+			expected: 1,
+			actual: $this->save(data: ['dossier_clearance_group_map' => '', 'dossier_default_clearance' => 'intern'])
+		);
+	}//end testASavedMapOrDefaultProjectsOnce()
+
+	/**
+	 * A save of other keys, or with the projector absent, projects nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherSavesDoNotProject(): void {
+		$this->assertSame(expected: 0, actual: $this->save(data: ['register' => '9']));
+		$this->assertSame(expected: 0, actual: $this->save(data: ['dossier_clearance_group_map' => null]));
+		$this->assertSame(expected: 0, actual: $this->save(data: ['dossier_default_clearance' => 'intern'], projectorExists: false));
+	}//end testOtherSavesDoNotProject()
+}//end class

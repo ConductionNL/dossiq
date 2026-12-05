@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\InitializeSettings;
+use OCA\Dossiq\Service\CaseDocuments\DocumentClearanceProjector;
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
 use OCA\Dossiq\Service\SettingsService;
@@ -50,8 +51,9 @@ final class InitializeSettingsStepTest extends TestCase {
 	 * @param bool                   $fieldRoles   What the field-role projector answers.
 	 * @param bool                   $teamAccess   What the team-access projector answers.
 	 * @param LoggerInterface|null   $logger       The logger, a silent one when null.
+	 * @param bool|null              $clearances   What the document clearance projector answers, null for none.
 	 */
-	private function initialise(bool $openRegister, array|RuntimeException $import, bool $fieldRoles = false, bool $teamAccess = false, ?LoggerInterface $logger = null): void {
+	private function initialise(bool $openRegister, array|RuntimeException $import, bool $fieldRoles = false, bool $teamAccess = false, ?LoggerInterface $logger = null, ?bool $clearances = null): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($openRegister);
 		$settings->method('loadConfiguration')->willReturnCallback(
@@ -106,7 +108,18 @@ final class InitializeSettingsStepTest extends TestCase {
 			);
 		}
 
-		(new InitializeSettings(settingsService: $settings, fieldRoles: $roles, teamAccess: $teams, logger: $logger))->run($output);
+		$projector = null;
+		if ($clearances !== null) {
+			$projector = $this->createMock(originalClassName: DocumentClearanceProjector::class);
+			$projector->method('reapply')->willReturnCallback(
+				function () use ($clearances): bool {
+					$this->calls[] = 'clearances';
+					return $clearances;
+				}
+			);
+		}
+
+		(new InitializeSettings(settingsService: $settings, fieldRoles: $roles, teamAccess: $teams, logger: $logger, clearances: $projector))->run($output);
 	}//end initialise()
 
 	public function testASuccessfulImportReconcilesEverythingInOrder(): void {
@@ -163,4 +176,28 @@ final class InitializeSettingsStepTest extends TestCase {
 		$this->assertSame([], $this->calls);
 		$this->assertSame([['info', 'Initializing Dossiq configuration...'], ['warning', 'OpenRegister is not installed or enabled. Skipping auto-configuration.']], $this->out);
 	}//end testWithoutOpenRegisterNothingIsImported()
+
+	/**
+	 * After the team rules, the tenant's document clearances are written back onto the document schema.
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	public function testTheDocumentClearancesAreWrittenBackAfterTheImport(): void {
+		$this->initialise(openRegister: true, import: ['success' => true, 'version' => '1.9.0'], clearances: true);
+
+		$this->assertSame(['load', 'keys', 'declarative', 'roles', 'teams', 'clearances'], $this->calls);
+		$this->assertContains(['info', 'Dossiq document clearances written to the document schema'], $this->out);
+	}//end testTheDocumentClearancesAreWrittenBackAfterTheImport()
+
+	/**
+	 * Unchanged clearances are run but not reported.
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	public function testUnchangedClearancesAreNotReported(): void {
+		$this->initialise(openRegister: true, import: ['success' => true], clearances: false);
+
+		$this->assertSame(['load', 'keys', 'declarative', 'roles', 'teams', 'clearances'], $this->calls);
+		$this->assertNotContains(['info', 'Dossiq document clearances written to the document schema'], $this->out);
+	}//end testUnchangedClearancesAreNotReported()
 }//end class
