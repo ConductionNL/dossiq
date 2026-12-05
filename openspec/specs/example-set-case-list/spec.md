@@ -1,7 +1,7 @@
 # example-set-case-list Specification
 
 ## Purpose
-What dossiq does for example set case list. The requirements were first written by the change `frankendesk-cases-segments` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-cases-segments/`) and cover: La Frankendesk's My cases switches between mine, my team's and all cases. The change `frankendesk-case-list-tabs` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-case-list-tabs/`) added that its state tabs draw as underlined tabs.
+What dossiq does for example set case list. The requirements were first written by the change `frankendesk-cases-segments` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-cases-segments/`) and cover: La Frankendesk's My cases switches between mine, my team's and all cases. The change `frankendesk-case-list-tabs` (archived 2026-12-02 under `openspec/changes/archive/2026-12-02-frankendesk-case-list-tabs/`) added that its state tabs draw as underlined tabs. The change `frankendesk-case-header-board` (archived 2026-12-05) added that the set draws the case page header as board DqCase.
 
 ## Requirements
 
@@ -117,3 +117,15 @@ select labelled Status and a `sort` select labelled Sort with the one option Dea
 - THEN its `filterSelects` MUST be the case type select, `{ kind: 'quickFilters', label: 'Status' }` and
   `{ kind: 'sort', label: 'Sort', options: [{ value: 'deadline', label: 'Deadline' }] }`
 - AND Status, Sort and Deadline MUST have Dutch translations in Dossiq's catalogue
+
+### Requirement: The La Frankendesk set draws the case page header as board DqCase
+
+The frankendesk example set MUST configure the case page header with the breadcrumb above, plain facts (number, step
+progress, handler), the record's description as the line under the name, the actions under that line and edit in
+the menu.
+
+#### Scenario: The onboarding case
+
+- GIVEN the frankendesk example set is loaded
+- WHEN a reader opens case 2026-0412
+- THEN the header reads "2026-0412 · stap 2 van 5 · behandelaar Inês Carvalho" above the name and the actions sit under the description line
