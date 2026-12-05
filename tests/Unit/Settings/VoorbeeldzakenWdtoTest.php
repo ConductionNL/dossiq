@@ -83,6 +83,27 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 	}//end testTheNoteWaitsForTheMinisterstaf()
 
 	/**
+	 * At the paraaf step the note is the director's to act on, while Wouter stays its writer (Ruben, 5 Dec: option a).
+	 *
+	 * @return void
+	 */
+	public function testTheDirectorHoldsTheNoteAndWouterWroteIt(): void {
+		$nota = $this->object(key: self::NOTA);
+		$this->assertSame(expected: '{{cast:annemiek.uid}}', actual: $nota['data']['assignee']);
+
+		$writer = $this->object(key: 'mvz-nota-wdto-opsteller');
+		$this->assertSame(expected: 'role', actual: $writer['schema']);
+		$this->assertSame(expected: 'Opsteller', actual: $writer['lookups']['roleType']['where']['name']);
+		$this->assertSame(expected: '{{object:'.self::NOTA.'.id}}', actual: $writer['data']['case']);
+		$this->assertSame(expected: '{{cast:wouter.uid}}', actual: $writer['data']['participant']);
+
+		// The role type the lookup names ships with the beleidsnota package.
+		$caseType = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/packages/beleidsnota/case-type.json'), true);
+		$names    = array_map(static fn (array $type): string => $type['name']['nl'], $caseType['roleTypes']);
+		$this->assertContains(needle: 'Opsteller', haystack: $names);
+	}//end testTheDirectorHoldsTheNoteAndWouterWroteIt()
+
+	/**
 	 * Each Kamervraag on the Wdto and the note name each other, so the case pages link both ways.
 	 *
 	 * @return void
