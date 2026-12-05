@@ -1911,6 +1911,10 @@
         "version": "1.80.0",
         "digest": "c6016db057d6235f956d0ceee2f1dba6cd7ea2a14e8485518da0c1c77edf167b"
     },
+    "lib/Settings/register.d/99-case-reference-card.json::case": {
+        "version": "1.81.0",
+        "digest": "863cc59ec430e87c5825ba35423a367d2118e861805d6d136e43a805da07d431"
+    },
     "lib/Settings/register.d/99-case-session-marks.json::case": {
         "version": "1.69.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
