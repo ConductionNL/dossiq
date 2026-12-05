@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Support;
 
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -41,9 +42,11 @@ class TrustedRevealRead {
 	/**
 	 * Constructor.
 	 *
-	 * @param object|null $reveal OpenRegister's ExplicitReveal; looked up when not given.
+	 * @param ContainerInterface|null $container The container OpenRegister's ExplicitReveal is looked up in.
+	 * @param object|null             $reveal    OpenRegister's ExplicitReveal; looked up when not given.
 	 */
 	public function __construct(
+		private readonly ?ContainerInterface $container = null,
 		private readonly ?object $reveal = null,
 	) {
 	}//end __construct()
@@ -55,15 +58,13 @@ class TrustedRevealRead {
 	 *
 	 * @return mixed What the read returns.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `\OCP\Server::get()` is the public container lookup for another app's service.
-	 *
 	 * @spec openspec/changes/archive/2026-11-28-bsn-reveal-logged/specs/party-pages/spec.md#requirement-the-bsn-is-shown-through-a-logged-server-reveal
 	 */
 	public function run(callable $read): mixed {
 		$reveal = $this->reveal;
-		if ($reveal === null && class_exists(self::REVEAL_CLASS) === true) {
+		if ($reveal === null && $this->container !== null && class_exists(self::REVEAL_CLASS) === true) {
 			try {
-				$reveal = \OCP\Server::get(self::REVEAL_CLASS);
+				$reveal = $this->container->get(self::REVEAL_CLASS);
 			} catch (Throwable) {
 				$reveal = null;
 			}
