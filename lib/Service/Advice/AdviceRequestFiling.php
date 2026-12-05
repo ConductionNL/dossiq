@@ -114,6 +114,26 @@ final class AdviceRequestFiling {
 	}//end requestsOnCase()
 
 	/**
+	 * The case's advice requests, the most recently requested first; rows without a request date last.
+	 *
+	 * The case advice card reads the rows from an endpoint, which applies no sort of its own.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The advice requests.
+	 *
+	 * @return array<int, array<string, mixed>> The same rows, newest first.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function newestFirst(array $rows): array {
+		usort(
+			$rows,
+			static fn (array $left, array $right): int => strcmp((string)($right['requestedAt'] ?? ''), (string)($left['requestedAt'] ?? ''))
+		);
+
+		return $rows;
+	}//end newestFirst()
+
+	/**
 	 * Save the adviceRequest payload and answer the stored record.
 	 *
 	 * @param array{objectService: object, register: string, data: array, payload: array} $advice The OpenRegister ObjectService,

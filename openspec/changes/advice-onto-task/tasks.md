@@ -141,6 +141,14 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       (`case-advice-requests` record-list); moving it onto this endpoint
       (`endpointSource`) is the next step, then the consultations page, the
       department inbox and the personal queue.
+      5 Dec (or-x8): the endpoint answers newest first from either store
+      (`AdviceRequestFiling::newestFirst`, rows without a request date
+      last), since a record-list fed by `endpointSource` applies no sort;
+      `AdviceServiceCaseReadTest` +1, both mutations (flipped order, no
+      sort) killed. Left for the card: point it at the endpoint and check
+      live that a request made from its header appears without a reload
+      (or-10 found endpoint rows are not refetched after the open-form),
+      and give `withdrawn` a pill tone.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
