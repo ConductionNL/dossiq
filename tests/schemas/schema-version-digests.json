@@ -1892,7 +1892,7 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-organisation-public-name.json::case": {
-        "version": "1.78.0",
+        "version": "1.78.1",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-overdue-escalation.json::case": {
@@ -1922,6 +1922,10 @@
     "lib/Settings/register.d/99-case-subject-and-sensitive-answers.json::propertyDefinition": {
         "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-team-resources.json::case": {
+        "version": "1.79.0",
+        "digest": "64d40aa9a9fb690c5f408e9b2221072ff88630448dd78bd9cf39c6aebb36fa3e"
     },
     "lib/Settings/register.d/99-case-term-signal-from.json::case": {
         "version": "1.65.0",
