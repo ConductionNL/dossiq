@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use ZipArchive;
 /**
  * Applies a house style to the bytes of an OOXML file.
  *
- * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
  */
 class StartingDocumentStyler {
 
@@ -70,7 +70,7 @@ class StartingDocumentStyler {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/starting-documents-follow-the-house-style/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-starting-document-can-follow-the-organisations-house-style
 	 */
 	public function apply(string $content, array $style, array $house): string {
 		$texts = $this->textsOf(style: $style, house: $house);
