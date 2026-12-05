@@ -164,7 +164,7 @@ class TaskCompletionActionTest extends TestCase {
 	 */
 	public function testRunsTheActionOnTheCase(): void {
 		$this->runner->expects(self::once())->method('run')->with(
-			self::callback(fn (ObjectActionTarget $target): bool => $target->object === $this->case && $target->register === '5' && $target->schemaRef === '12'),
+			self::callback(fn (ObjectActionTarget $target): bool => $target->object === $this->case && $target->subject()['register'] === '5' && $target->subject()['schema'] === '12'),
 			self::callback(static fn (ObjectActionRequest $request): bool => $request->key === 'send-decision' && $request->given === [])
 		)->willReturn(['status' => 200, 'body' => []]);
 		$this->logger->expects(self::never())->method('error');
@@ -206,7 +206,7 @@ class TaskCompletionActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsDeclaredAsksTheCaseSchema(): void {
-		$this->definitions->method('forSchema')->willReturn(['send-decision' => 'definition']);
+		$this->definitions->method('forSchema')->with(self::isInstanceOf(Schema::class), '5')->willReturn(['send-decision' => 'definition']);
 
 		self::assertTrue($this->action()->isDeclared(key: 'send-decision', caseId: 'case-1'));
 		self::assertFalse($this->action()->isDeclared(key: 'gone', caseId: 'case-1'));

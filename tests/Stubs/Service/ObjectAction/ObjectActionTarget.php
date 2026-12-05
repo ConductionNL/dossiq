@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 
 /**
- * The subject of a run, its schema and its address.
+ * The subject of a run, its schema and its address (register and schema private, as in OpenRegister).
  */
 final class ObjectActionTarget {
 
@@ -37,10 +37,19 @@ final class ObjectActionTarget {
 	 * @param string       $schemaRef The schema as named.
 	 */
 	public function __construct(
-		public ObjectEntity $object,
-		public Schema $schema,
-		public string $register,
-		public string $schemaRef,
+		public readonly ObjectEntity $object,
+		public readonly Schema $schema,
+		private readonly string $register,
+		private readonly string $schemaRef,
 	) {
 	}//end __construct()
+
+	/**
+	 * The subject as the caller named it.
+	 *
+	 * @return array{uuid: string, register: string, schema: string} The subject.
+	 */
+	public function subject(): array {
+		return ['uuid' => (string)$this->object->getUuid(), 'register' => $this->register, 'schema' => $this->schemaRef];
+	}//end subject()
 }//end class

@@ -168,9 +168,10 @@ class TaskCompletionAction {
 				return null;
 			}
 
+			// The register from the object: the target keeps its own private.
 			$definitions = $this->container->get(ObjectActionDefinitionsInterface::class)->forSchema(
 				$target->schema,
-				$target->register
+				$target->object->getRegister()
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq: could not read the case schema\'s declared actions: '.$e->getMessage(), ['case' => $caseId]);
