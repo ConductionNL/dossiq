@@ -1950,6 +1950,7 @@
     {
       "id": "5a25a03a-e767-5bee-a278-dbb49020fac9",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "De wijziging staat in het Handelsregister. De ondernemer heeft een bevestiging.",
       "order": 5,
       "isFinal": true,
@@ -2039,6 +2040,7 @@
     {
       "id": "3c0a2e99-4e64-5a2f-bf3d-49de901d694c",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "Het nieuwe adres staat in het Handelsregister. De ondernemer heeft een bevestiging.",
       "order": 5,
       "isFinal": true,
@@ -2132,6 +2134,7 @@
     {
       "id": "3a2547d0-47db-5c86-a7ea-8b0635fc1486",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "De opgave van de functionaris is verwerkt.",
       "order": 5,
       "isFinal": true,
@@ -2628,6 +2631,7 @@
     {
       "id": "32f71d97-a27d-52a6-8a06-4e7baae05fc7",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "De jaarrekening ligt ter inzage in het Handelsregister.",
       "order": 5,
       "isFinal": true,
@@ -2706,6 +2710,7 @@
     {
       "id": "136707ed-7525-5414-b3fe-033f2b9114c1",
       "name": "Afgehandeld",
+      "publicLabel": {"nl": "Afgerond", "en": "Completed"},
       "description": "De uitschrijving is teruggedraaid. De ondernemer heeft een bevestiging.",
       "order": 5,
       "isFinal": true,
