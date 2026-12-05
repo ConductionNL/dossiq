@@ -78,7 +78,8 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		return new DocumentReferenceRules(
 			zgwService: $zgwService,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end usageRights()
 

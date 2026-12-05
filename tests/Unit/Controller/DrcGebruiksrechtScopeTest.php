@@ -275,6 +275,7 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controllerWith()
 

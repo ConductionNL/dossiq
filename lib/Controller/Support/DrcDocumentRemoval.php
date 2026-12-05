@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Deletes a document or a usage right and cleans up what it leaves behind.
@@ -65,6 +66,7 @@ final class DrcDocumentRemoval {
 	 * @param IRequest               $request        The incoming request.
 	 * @param DocumentReferenceRules $referenceRules Refuses a delete a document's references forbid, and keeps its usage rights in step.
 	 * @param MappedObjectCalls      $objects        The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -74,6 +76,7 @@ final class DrcDocumentRemoval {
 		private readonly IRequest $request,
 		private readonly DocumentReferenceRules $referenceRules,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -157,7 +160,7 @@ final class DrcDocumentRemoval {
 		try {
 			$this->documents->deleteFiles(uuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'DRC file cleanup failed: ' . $e->getMessage(),
 				['exception' => $e]
 			);

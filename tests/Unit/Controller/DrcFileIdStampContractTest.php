@@ -138,6 +138,7 @@ class DrcFileIdStampContractTest extends TestCase {
 			l10n: $l10n,
 			documents: $this->documents,
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

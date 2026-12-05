@@ -35,6 +35,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Runs a PUT or PATCH of a document.
@@ -68,6 +69,7 @@ final class DrcDocumentUpdate {
 	 * @param IRequest            $request    The incoming request: its body and its base URL.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -77,6 +79,7 @@ final class DrcDocumentUpdate {
 		private readonly IRequest $request,
 		IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->lockCheck = new DrcLockCheck(l10n: $l10n, objects: $objects);
 	}//end __construct()

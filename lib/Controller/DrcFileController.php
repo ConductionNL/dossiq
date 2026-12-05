@@ -40,6 +40,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Serves the file of a ZGW enkelvoudiginformatieobject: download, lock, unlock and the upload in parts.
@@ -81,6 +82,7 @@ class DrcFileController extends ZgwController {
 	 * @param IL10N                       $l10n       The localization service.
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -91,9 +93,17 @@ class DrcFileController extends ZgwController {
 		IL10N $l10n,
 		ZgwDocumentServiceInterface $documents,
 		ZgwMappingServiceInterface $mappings,
+		LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->acts = new DrcDocumentActs(zgwService: $zgwService, request: $request, l10n: $l10n, documents: $documents, mappings: $mappings);
+		$this->acts = new DrcDocumentActs(
+			zgwService: $zgwService,
+			request: $request,
+			l10n: $l10n,
+			documents: $documents,
+			mappings: $mappings,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
