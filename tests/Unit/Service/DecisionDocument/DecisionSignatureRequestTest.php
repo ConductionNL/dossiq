@@ -102,7 +102,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	private function stored(array $decision, bool $mayBeSigned=true): void {
 		$this->repository->method('requireBeschikking')->willReturn($decision);
-		$this->stateMachine->method('validateTransition')->willReturn($mayBeSigned);
+		$this->stateMachine->method('allowsMove')->willReturn($mayBeSigned);
 	}//end stored()
 
 	/**

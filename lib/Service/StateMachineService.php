@@ -9,9 +9,12 @@
  *   ontwerp -> akkoord-mandaat -> ondertekend -> verzonden
  *           -> ontvangen-bevestiging -> gearchiveerd
  *
- * with a single permitted back-edge (akkoord-mandaat -> ontwerp). Any other
- * transition is rejected. From `ondertekend` onward the beschikking content
- * is immutable (enforced by BeschikkingService).
+ * with a single permitted back-edge (akkoord-mandaat -> ontwerp). The edges
+ * are declared on the register (`x-openregister-lifecycle` on the beschikking
+ * schema) and OpenRegister answers and enforces them; this class asks, it holds
+ * no table of its own. From `ondertekend` onward the beschikking content is
+ * immutable, declared there too and still guarded here until
+ * decision-lifecycle-on-the-register phase 3.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -36,6 +39,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\StateMachineServiceInterface;
+use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -48,20 +52,6 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T16
  */
 class StateMachineService implements StateMachineServiceInterface {
-	/**
-	 * Allowed forward transitions and the single permitted back-edge.
-	 *
-	 * @var array<string, array<int, string>>
-	 */
-	private const TRANSITIONS = [
-		'draft' => ['approved-mandate'],
-		'approved-mandate' => ['signed', 'draft'],
-		'signed' => ['sent'],
-		'sent' => ['received-confirmation', 'archived'],
-		'received-confirmation' => ['archived'],
-		'archived' => [],
-	];
-
 	/**
 	 * Statuses from which the beschikking content is immutable.
 	 *
@@ -86,12 +76,14 @@ class StateMachineService implements StateMachineServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService The settings/config service.
-	 * @param LoggerInterface $logger The logger.
+	 * @param SettingsService         $settingsService The settings/config service.
+	 * @param LoggerInterface         $logger          The logger.
+	 * @param DeclaredLifecycleMoves  $moves           The register's answer to which moves a beschikking may make.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly DeclaredLifecycleMoves $moves,
 	) {
 	}//end __construct()
 
@@ -109,23 +101,23 @@ class StateMachineService implements StateMachineServiceInterface {
 	}//end isImmutable()
 
 	/**
-	 * Validate a transition between two statuses.
+	 * Whether the beschikking may move to the status now.
 	 *
-	 * @param string $currentStatus The source status.
+	 * The edges are the ones the beschikking schema declares in
+	 * `x-openregister-lifecycle`; OpenRegister answers from them and the save
+	 * enforces them again. Callers ask before a side effect they cannot take
+	 * back (a signing request, the letter going out).
+	 *
+	 * @param string $decisionId The beschikking UUID.
 	 * @param string $nextStatus The target status.
 	 *
-	 * @return bool True when the transition is permitted.
+	 * @return bool True when the declared lifecycle permits the move.
 	 *
-	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T16
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
-	public function validateTransition(string $currentStatus, string $nextStatus): bool {
-		$allowed = (self::TRANSITIONS[$currentStatus] ?? null);
-		if ($allowed === null) {
-			return false;
-		}
-
-		return in_array($nextStatus, $allowed, true);
-	}//end validateTransition()
+	public function allowsMove(string $decisionId, string $nextStatus): bool {
+		return $this->moves->allows(objectId: $decisionId, to: $nextStatus);
+	}//end allowsMove()
 
 	/**
 	 * Persist an immutable stateMachineLog record for a transition.

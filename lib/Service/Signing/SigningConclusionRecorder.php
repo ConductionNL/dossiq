@@ -108,7 +108,7 @@ class SigningConclusionRecorder {
 		$signing['concludedAt'] = (new DateTimeImmutable())->format('c');
 		$signing['outcome'] = $status;
 		$current = (string)($decision['currentStatus'] ?? '');
-		if ($status !== 'signed' || $this->stateMachine->validateTransition($current, 'signed') === false) {
+		if ($status !== 'signed' || $this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: 'signed') === false) {
 			$signing['state'] = self::SIGNING_NOT_CONCLUDED;
 			$decision['signing'] = $signing;
 			$this->repository->save(decision: $decision);

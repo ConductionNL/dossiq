@@ -96,9 +96,8 @@ class DecisionSignatureRequest {
 	 */
 	public function request(string $decisionId, string $tspProvider, string $signatory): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
-		$current = (string)($decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->validateTransition($current, 'signed') === false) {
+		if ($this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: 'signed') === false) {
 			throw new RuntimeException('invalid_transition');
 		}
 

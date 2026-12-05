@@ -51,6 +51,7 @@ use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
@@ -330,7 +331,14 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$stateMachine = new StateMachineService($settings, $logger);
+		$stateMachine = new StateMachineService(
+			$settings,
+			$logger,
+			new RegisterDeclaredMoves(
+				slug: 'beschikking',
+				statusOf: fn (string $id): ?string => ($this->objects->store['beschikking'][$id]['currentStatus'] ?? null),
+			),
+		);
 
 		// The real sender over a digital-post double: the transport is the
 		// one thing a unit test may not call, and what it answers is exactly

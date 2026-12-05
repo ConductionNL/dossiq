@@ -99,7 +99,7 @@ class DecisionDocumentArchive {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->validateTransition($current, 'archived') === false) {
+		if ($this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: 'archived') === false) {
 			throw new RuntimeException('invalid_transition');
 		}
 

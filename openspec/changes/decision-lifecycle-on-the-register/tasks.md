@@ -9,7 +9,13 @@
 
 ## 2. Phase 2: repoint and delete
 
-- [ ] 2.1 Callers stop calling `validateTransition` / `assertMutable` / `isImmutable`; OpenRegister's refusal maps to 409 with the allowed next states (REQ-BES-005) and the successor message (REQ-BES-008).
+- [x] 2.0 OpenRegister publishes the answer as a kernel contract: `LifecycleActionsInterface::availableActions(objectId)` (openregister#12151).
+- [x] 2.1a The transition table goes: `StateMachineService::TRANSITIONS` and `validateTransition()` are deleted; `allowsMove(decisionId, to)` asks OpenRegister through `Support/DeclaredLifecycleMoves` (in OpenRegister's system scope, so the signing callback and the archive job, which run without a user, get the same answer). A failure to answer refuses the move as `invalid_transition`; an OpenRegister without the port leaves the refusal to the save. The five callers (`BeschikkingService::akkoord`, `DecisionSignatureRequest`, `DecisionDocumentSending`, `DecisionDocumentArchive`, `SigningConclusionRecorder`) ask it before their side effect.
+  - Live 5 Dec 2026 (NC 34 + PG 16, OpenRegister main + #12151): `allowsMove` signed->sent true, signed->archived false, draft->approved-mandate true, draft->signed false, archived->sent false, as admin and with no user; an unknown id refuses `invalid_transition`; `PATCH /api/beschikkingen/{id}/akkoord` and `/verzend` on a signed or archived beschikking answer 409.
+- [ ] 2.1b The freeze half: `assertMutable` / `isImmutable` callers rely on OpenRegister's `state-field-read-only` refusal, mapped to 409 with the successor message (REQ-BES-008).
+  - Measured 5 Dec 2026: with dossiq's update listener off, `DecisionDocumentRepository::save()` of a content edit on a signed beschikking throws OpenRegister's `HookStoppedException`, `getErrors()` = `{code: state-field-read-only, field, state, message: IMMUTABLE_MESSAGE}`: map that to `RuntimeException('immutable')` in the repository and `updateFields()` can drop `assertMutable`; then unregister the listener's `ObjectUpdatingEvent` half.
+  - Blocker for the write-once half: a second `supersededBy` is refused by OpenRegister as a `ValidationException` whose only signal is the message "Cannot change immutable property: supersededBy" (`ObjectService::describeWriteRuleRefusal`). Needs a small OpenRegister change first (a structured code, e.g. `property-immutable` with the field) so dossiq does not parse text.
+  - `refuseASuccessorOfADraft()` reads `isImmutable()` as a business rule ("a correction needs a signed original"), not as the freeze; it moves with 2.3 to wherever the frozen states are read from the declaration.
 - [ ] 2.2 The `stateMachineLog` write moves to a log-only class.
 - [ ] 2.3 Delete `StateMachineService`, `StateMachineServiceInterface` and their tests; drop the path from ADR-005; tick `gate-23-exceptions-retired` 2.1.
 

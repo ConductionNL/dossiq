@@ -1,12 +1,12 @@
 <?php
 
 /**
- * The beschikking schema declares on the register what StateMachineService
- * and DecisionDocumentLifecycle hold in PHP: the edges, the frozen content
- * fields per state, their refusal text and the write-once successor pointer.
- *
- * Both copies are enforced until phase 2 of decision-lifecycle-on-the-register
- * deletes the PHP one; this test is what keeps them from drifting meanwhile.
+ * The beschikking schema declares on the register the edges of REQ-BES-005
+ * and of the decision-document lifecycle, the frozen content fields per state,
+ * their refusal text and the write-once successor pointer. The edges are read
+ * from nowhere else (StateMachineService asks OpenRegister); the freeze is
+ * still guarded in PHP too until decision-lifecycle-on-the-register phase 3,
+ * and this test keeps the two copies of it identical meanwhile.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,9 +22,24 @@ use OCA\Dossiq\Kernel\Contracts\StateMachineServiceInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
 use OCA\Dossiq\Service\StateMachineService;
 use PHPUnit\Framework\TestCase;
-use ReflectionClassConstant;
 
 class DecisionLifecycleDeclarationTest extends TestCase {
+
+	/**
+	 * REQ-BES-005: five forward edges and the one back edge (approved-mandate -> draft).
+	 *
+	 * The register is the only copy the app reads; this pin is what a change
+	 * to it has to argue with.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const BESCHIKKING_EDGES = [
+		'draft' => ['approved-mandate'],
+		'approved-mandate' => ['signed', 'draft'],
+		'signed' => ['sent'],
+		'sent' => ['received-confirmation', 'archived'],
+		'received-confirmation' => ['archived'],
+	];
 
 	/**
 	 * The beschikking schema as the fragment ships it.
@@ -55,9 +70,8 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		return array_values(array_unique($edges));
 	}//end edgesOf()
 
-	public function testTheDeclaredEdgesAreExactlyTheTwoPhpTables(): void {
-		$beschikking = (new ReflectionClassConstant(StateMachineService::class, 'TRANSITIONS'))->getValue();
-		$expected = self::edgesOf(array_merge_recursive($beschikking, DecisionDocumentLifecycle::TRANSITIONS));
+	public function testTheDeclaredEdgesAreExactlyTheBeschikkingAndDecisionDocumentGraphs(): void {
+		$expected = self::edgesOf(array_merge_recursive(self::BESCHIKKING_EDGES, DecisionDocumentLifecycle::TRANSITIONS));
 
 		$declared = [];
 		foreach ($this->schema()['x-openregister-lifecycle']['transitions'] as $transition) {
@@ -67,7 +81,7 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 
 		$this->assertSame($expected, self::edgesOf($declared));
-	}//end testTheDeclaredEdgesAreExactlyTheTwoPhpTables()
+	}//end testTheDeclaredEdgesAreExactlyTheBeschikkingAndDecisionDocumentGraphs()
 
 	public function testEveryStateIsInTheEnumAndTheLifecycleStartsInDraft(): void {
 		$schema = $this->schema();

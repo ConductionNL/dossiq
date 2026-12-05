@@ -21,6 +21,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -65,7 +66,7 @@ class StateMachineServiceLogAndFreezeTest extends TestCase {
 	 * @return StateMachineService The service.
 	 */
 	private function service(): StateMachineService {
-		return new StateMachineService(settingsService: $this->settings, logger: $this->logger);
+		return new StateMachineService(settingsService: $this->settings, logger: $this->logger, moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class));
 	}//end service()
 
 	/**
