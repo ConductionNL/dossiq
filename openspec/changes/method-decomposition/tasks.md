@@ -3780,3 +3780,12 @@ every one still answers a real finding (the inherited-signature ones would trade
 with `#[Override]`). The legacy TASK-DECOMP list above was written against the 2026-06 tree; each line now says which
 slice superseded it.
 
+  - [x] 8cy `Portal/PortalPages` (1, unsuppressed: ExcessiveClassComplexity 51 against 50; it grew back past the
+        ceiling after 8ad). Looking up a declared collection or action by its id (`declares()`, `schemaOf()`) moved to
+        the new stateless reader `Portal/DeclaredRows`, bodies unchanged; the pages build it in their constructor
+        beside the collection pages and the overview words, so the constructor signature, the container and every
+        page are unchanged. phpmd: no finding on either file. Characterisation: `tests/Unit/Portal` (274, among them
+        `ResidentOverviewBlocksGoldenTest`, `PortalContributionManifestGoldenTest`, `ResidentStartPointsTest` and
+        `SharedCaseCollectionTest`), green before and unchanged after but for `@uses` lines. Own test:
+        `tests/Unit/Portal/DeclaredRowsTest` (3: the id compared as a string, the first match's schema, and no static
+        method on the reader nor a lookup left on the pages).
