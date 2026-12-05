@@ -112,11 +112,22 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 	}//end testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone()
 
+	/**
+	 * Every frozen state refuses delete for everyone and names the successor decision as the way out.
+	 *
+	 * @spec openspec/changes/decision-lifecycle-on-the-register/tasks.md#task-3.2
+	 *
+	 * @return void
+	 */
 	public function testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut(): void {
 		$states = $this->schema()['x-openregister-lifecycle']['states'];
 		foreach (StateMachineService::IMMUTABLE_STATUSES as $state) {
-			$this->assertTrue($states[$state]['refusesDelete'] ?? false, $state);
-			$this->assertStringContainsString('wijzigingsbeschikking', (string)($states[$state]['refusesDeleteMessage'] ?? ''), $state);
+			$this->assertTrue(condition: $states[$state]['refusesDelete'] ?? false, message: $state);
+			$this->assertStringContainsString(
+				needle: 'wijzigingsbeschikking',
+				haystack: (string) ($states[$state]['refusesDeleteMessage'] ?? ''),
+				message: $state
+			);
 		}
 	}//end testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut()
 
