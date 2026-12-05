@@ -179,13 +179,20 @@ class AdviceRepositoryTest extends TestCase {
 		$this->assertNull((new AdviceRepository($this->settings($service), $logger))->find('a1'));
 	}//end testAFailingFindIsLoggedAndNull()
 
+	/**
+	 * The case's requests are asked for newest first, the order the case advice card lists them in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
 	public function testFindForCaseSearchesByCaseOnTheNumericPath(): void {
 		$service = $this->objectService(['searchObjects' => static fn (): array => [['id' => 'a1'], 'junk']]);
 		$repository = new AdviceRepository($this->settings($service), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame([['id' => 'a1']], $repository->findForCase('c1'));
 		$this->assertSame(
-			[['searchObjects', [['case' => 'c1', '_limit' => 200, '@self' => ['register' => 5, 'schema' => 7]]]]],
+			[['searchObjects', [['case' => 'c1', '_order' => ['requestedAt' => 'DESC'], '_limit' => 200, '@self' => ['register' => 5, 'schema' => 7]]]]],
 			$service->calls
 		);
 	}//end testFindForCaseSearchesByCaseOnTheNumericPath()

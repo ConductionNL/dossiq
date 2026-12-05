@@ -109,19 +109,23 @@ class AdviceRepository {
 	}//end find()
 
 	/**
-	 * Get all advice requests linked to a case.
+	 * Get all advice requests linked to a case, newest request first.
+	 *
+	 * The case advice card lists them in the order this answers, since it
+	 * reads them through `GET /api/cases/{id}/advice-requests`.
 	 *
 	 * @param string $caseId The case UUID.
 	 *
 	 * @return array<int, array<string, mixed>> Advice records for the case.
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
 	 */
 	public function findForCase(string $caseId): array {
 		try {
 			return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
 				schemaKey: 'advies_aanvraag_schema',
-				filters: ['case' => $caseId, '_limit' => 200],
+				filters: ['case' => $caseId, '_order' => ['requestedAt' => 'DESC'], '_limit' => 200],
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

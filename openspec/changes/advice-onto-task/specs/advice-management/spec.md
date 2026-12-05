@@ -58,3 +58,10 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 - **GIVEN** `advice_store` is `task` and the task engine cannot be reached
 - **WHEN** the case's advice requests are asked for
 - **THEN** the `adviesAanvraag` rows SHALL be answered
+
+#### Scenario: The card lists what the endpoint answers, newest first
+
+- **GIVEN** a case with an advice request asked on 1 November and one asked on 12 November, under either `advice_store` value
+- **WHEN** a handler opens the case's advice card
+- **THEN** the card SHALL read `GET /api/cases/{id}/advice-requests` and list the 12 November request first
+- **AND** after the handler asks for advice from the card's title row, the card SHALL read the endpoint again and list the new request

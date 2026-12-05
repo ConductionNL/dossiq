@@ -136,6 +136,18 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       endpoint rows in the order they come; check live that the list
       refetches after the header's Ask for advice), then the consultations page, the
       department inbox and the personal queue.
+      5 Dec (b-dossiq, card): the `case-advice-requests` card reads
+      `endpointSource` `/apps/dossiq/api/cases/@objectId/advice-requests`,
+      so it lists what the setting's store answers. The row path now asks
+      OpenRegister for `requestedAt` DESC (`AdviceRepository::findForCase`),
+      so both stores answer newest first. The refetch after Ask for advice:
+      the header form fires `cn:page:refresh` on save and nextcloud-vue's
+      `useEndpointSource` refetches on that channel (read in 2.312.0-dev.23),
+      so the list reads again; still to see live with 4.7. Unit:
+      `AdviceRepositoryTest` (order, mutation-checked: dropping `_order`
+      fails it), vitest `adviceRequestsRows` +1 and `simpleCasePage`.
+      Open: the consultations page, the department inbox and the personal
+      queue.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
