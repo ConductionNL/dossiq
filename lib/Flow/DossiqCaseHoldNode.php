@@ -133,7 +133,7 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 			try {
 				$answer = $this->run(act: $act, caseId: $caseId, inputs: $inputs, reason: $reason);
 			} catch (RefusedException $e) {
-				throw new UnexpectedValueException($e->getMessage(), 0, $e);
+				throw new UnexpectedValueException($this->refusal(e: $e), 0, $e);
 			}
 
 			$item['json'] = array_merge($case, ['hold' => $answer]);
@@ -160,4 +160,20 @@ class DossiqCaseHoldNode implements ICallFlowNode {
 
 		return $this->holds->hold(caseId: $caseId, reason: $reason, until: (string)($inputs['until'] ?? ''));
 	}//end run()
+
+	/**
+	 * The refusal's sentence in the reader's language, or its code when it has none.
+	 *
+	 * @param RefusedException $e The refusal.
+	 *
+	 * @return string The sentence.
+	 */
+	private function refusal(RefusedException $e): string {
+		$sentence = $e->getSentence();
+		if ($sentence === '') {
+			return $e->getMessage();
+		}
+
+		return $this->l10n->t($sentence);
+	}//end refusal()
 }//end class
