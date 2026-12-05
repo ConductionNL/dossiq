@@ -260,6 +260,16 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
   When both ship, this task becomes: link the identified caller from
   pipelinq's panel to `ContactDetail`/`OrganisationDetail`, and the spec
   scenario currently excluded on `kcc-klantcontact-integratie` is included.
+  - 5 Dec 2026 (app lane dossiq-3): the company half is done, the person half waits on a decision.
+    pipelinq's panel shipped (kcc-agent-panel, archived 4 Dec), but its "Elsewhere" link opened
+    OpenRegister's generic object page. openregister#11924 makes the identifier match answer the owning
+    app's deep link (`url`, from the row's uuid only), and pipelinq#4643 keeps it and links it. dossiq's
+    `kvkCompany.kvkNumber` now carries `x-openregister-identifier: kvk`; live on NC 34 + PostgreSQL 16,
+    a KvK match answers `/apps/dossiq/organisations/<uuid>` (`BrpKvkRegisterSetsTest`).
+  - Open: a caller identified by BSN. `brpPerson.citizenServiceNumber` is shown only on request
+    (`authorization.reveal: explicit`) and OpenRegister refuses to filter on it, so a BSN match fails
+    (measured live: `ExplicitRevealQueryException`). Whether the match may look a person up by BSN without
+    a logged reveal is a privacy decision, queued for Ruben.
 - [x] 4.3 (2026-10-10, decision 156: B22 landed as openregister#3656
   `registry-subscriptions` plus integriq's `registry-subscription-connector`
   (BrpVolgindicatieProvider `brp`, KvkMutatieProvider `kvk`). Dossiq's side:
