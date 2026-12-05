@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\CaseDocuments;
 
-use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
 
 /**
  * Parses `<groupId>:<level>` pairs into a group to level map.
@@ -57,7 +56,7 @@ class ClearanceGroupMap {
 
 			$groupId = trim($parts[0]);
 			$level   = trim($parts[1]);
-			if ($groupId !== '' && in_array($level, InformatieobjectAccessGuardInterface::HIERARCHY, true) === true) {
+			if ($groupId !== '' && (new DeclaredClassificationLevels())->has(level: $level) === true) {
 				$map[$groupId] = $level;
 			}
 		}

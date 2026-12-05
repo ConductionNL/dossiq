@@ -126,7 +126,7 @@ interface DossierObjectServiceStub {
  *
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
+ * @uses \OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle
  * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels

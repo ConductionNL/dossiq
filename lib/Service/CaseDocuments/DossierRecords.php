@@ -28,7 +28,6 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Custody\DossierRegister;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\InformatieobjectStore;
 use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\SettingsService;
@@ -360,7 +359,7 @@ final class DossierRecords {
 		);
 
 		$level = (string)($record['vertrouwelijkheidaanduiding'] ?? '');
-		if (in_array($level, InformatieobjectAccessGuard::HIERARCHY, true) === true) {
+		if ((new DeclaredClassificationLevels())->has(level: $level) === true) {
 			return $level;
 		}
 

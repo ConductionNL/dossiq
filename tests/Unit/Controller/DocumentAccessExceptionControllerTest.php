@@ -107,7 +107,6 @@ class DocumentAccessExceptionControllerTest extends TestCase {
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $this->createMock(DocumentCaseIds::class),
 			cases: $this->createMock(CaseAccessQuestion::class),
-			groupManager: $groupManager
 		);
 		$caseIds = $this->createMock(DocumentCaseIds::class);
 		$caseIds->method('caseIdsOf')->willReturn(['case-0082']);
