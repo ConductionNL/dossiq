@@ -39,6 +39,13 @@ describe('the case advice card, pinned for advice-onto-task', () => {
 		expect(nl[advice.content.meta[2]]).toBe('Antwoord uiterlijk {deadline|date}')
 	})
 
+	it('shows a withdrawn request (the task store answers it) as withdrawn, quiet and without a reminder', () => {
+		expect(advice.content.pill.labels.withdrawn).toBe('Withdrawn')
+		expect(nl[advice.content.pill.labels.withdrawn]).toBe('Ingetrokken')
+		expect(advice.content.pill.colorMap.withdrawn).toBe('default')
+		expect(advice.content.rowAction.labels.map.withdrawn).toBe('')
+	})
+
 	it('says so when no advice was asked yet', () => {
 		expect(advice.content.emptyText).toBe('No advice requested on this case yet')
 		expect(nl[advice.content.emptyText]).toBe('Nog geen advies gevraagd op deze zaak')
