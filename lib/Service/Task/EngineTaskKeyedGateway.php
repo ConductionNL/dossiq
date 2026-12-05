@@ -112,8 +112,9 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                 sentence: 'Dossiq: the engine could not list the tasks on an object',
                 context: ['exception' => $e->getMessage(), 'task' => 'on object ' . $objectUuid]
             );
-            return null;
         }
+
+        return null;
     }//end tasksOnObject()
 
     /**
