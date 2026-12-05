@@ -176,4 +176,39 @@ class ZgwFieldMappingTest extends TestCase {
 		$this->assertSame(expected: ['endDate' => '', 'communicationChannel' => 'slug'], actual: $mapped);
 		$this->assertSame(expected: ['inbound'], actual: $this->channelCalls);
 	}//end testAnInboundZaakUsesItsOwnNullablesAndTheChannel()
+	public function testTheEntitiesMapOnlyWhatTheirDirectionNames(): void {
+		$mapper = new ZgwFieldMapping(mappingService: null);
+		$config = [
+			'zgwResource' => 'zaken',
+			'propertyMapping' => ['identificatie' => '{{ identifier }}'],
+			'reverseMapping' => ['identifier' => '{{ identificatie }}'],
+			'reverseUnset' => ['url'],
+			'cast' => ['vertrouwelijk' => 'bool'],
+		];
+
+		$this->assertSame(
+			expected: [
+				'name' => 'zgw-outbound-zaken',
+				'mapping' => ['identificatie' => '{{ identifier }}'],
+				'unset' => [],
+				'cast' => ['vertrouwelijk' => 'bool'],
+				'passThrough' => false,
+			],
+			actual: $mapper->outboundEntity(mappingConfig: $config)->fields
+		);
+		$this->assertSame(
+			expected: [
+				'name' => 'zgw-inbound-unknown',
+				'mapping' => [],
+				'unset' => [],
+				'cast' => [],
+				'passThrough' => false,
+			],
+			actual: $mapper->inboundEntity(mappingConfig: [])->fields
+		);
+		$this->assertSame(
+			expected: ['url'],
+			actual: $mapper->inboundEntity(mappingConfig: $config)->fields['unset']
+		);
+	}//end testTheEntitiesMapOnlyWhatTheirDirectionNames()
 }//end class

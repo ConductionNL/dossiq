@@ -1959,6 +1959,14 @@
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-type-closure-survey.json::case": {
+        "version": "1.85.0",
+        "digest": "77122b483f1ae201f0cda6c005e21e0ca9630f04ab3b7062a30dd18ed81dd96a"
+    },
+    "lib/Settings/register.d/99-case-type-closure-survey.json::caseType": {
+        "version": "1.70.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-type-completeness-items.json::caseType": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

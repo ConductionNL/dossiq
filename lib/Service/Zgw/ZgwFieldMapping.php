@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\CommunicationChannel;
+use OCA\OpenRegister\Db\Mapping;
 
 /**
  * Runs a ZGW resource's mapping over OpenRegister's mapping engine, outbound (English to Dutch) and inbound.
@@ -69,6 +70,81 @@ class ZgwFieldMapping {
 		private readonly ?CommunicationChannel $channels = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The OpenRegister mapping entity for the outbound direction (English to Dutch).
+	 *
+	 * @param array $mappingConfig The ZGW mapping configuration.
+	 *
+	 * @return object
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function outboundEntity(array $mappingConfig): object {
+		return $this->entity(
+			name: 'zgw-outbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
+			mapping: ($mappingConfig['propertyMapping'] ?? []),
+			unset: ($mappingConfig['unset'] ?? []),
+			cast: ($mappingConfig['cast'] ?? [])
+		);
+	}//end outboundEntity()
+
+	/**
+	 * The OpenRegister mapping entity for the inbound direction (Dutch to English).
+	 *
+	 * @param array $mappingConfig The ZGW mapping configuration.
+	 *
+	 * @return object
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function inboundEntity(array $mappingConfig): object {
+		return $this->entity(
+			name: 'zgw-inbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
+			mapping: ($mappingConfig['reverseMapping'] ?? []),
+			unset: ($mappingConfig['reverseUnset'] ?? []),
+			cast: ($mappingConfig['reverseCast'] ?? [])
+		);
+	}//end inboundEntity()
+
+	/**
+	 * The store filters for a ZGW query string.
+	 *
+	 * @param array $params        The ZGW query parameters.
+	 * @param array $mappingConfig The ZGW mapping configuration.
+	 *
+	 * @return array
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function queryFilters(array $params, array $mappingConfig): array {
+		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
+	}//end queryFilters()
+
+	/**
+	 * A mapping entity that maps only what it names.
+	 *
+	 * @param string $name    The entity name.
+	 * @param array  $mapping The field mapping.
+	 * @param array  $unset   The fields to drop.
+	 * @param array  $cast    The casts.
+	 *
+	 * @return object
+	 */
+	private function entity(string $name, array $mapping, array $unset, array $cast): object {
+		$entity = new Mapping();
+		$entity->hydrate(
+			object: [
+				'name' => $name,
+				'mapping' => $mapping,
+				'unset' => $unset,
+				'cast' => $cast,
+				'passThrough' => false,
+			]
+		);
+
+		return $entity;
+	}//end entity()
 
 	/**
 	 * Map a stored object to its ZGW shape.
