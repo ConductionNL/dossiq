@@ -2323,7 +2323,7 @@
 				"communicationChannel": "email",
 				"confidentiality": "intern",
 				"assignee": "{{cast:wouter.uid}}",
-				"assignedGroup": "{{cast:beleid.gid}}",
+				"assignedGroup": "{{cast:parlement.gid}}",
 				"startDate": "{{date:-18}}",
 				"receivedAt": "{{datetime:-18 13:00}}",
 				"currentStatusEnteredAt": "{{datetime:-2 15:45}}",
