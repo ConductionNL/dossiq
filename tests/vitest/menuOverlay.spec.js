@@ -291,6 +291,23 @@ describe('the voorbeeldzaken example set (board rijkshuisstijl/Sidebar)', () => 
 		expect(byId(menu, 'Documentation').label).toBe('Hulp en werkwijzen')
 	})
 
+	it('counts Mijn werk in the plain pill and keeps the profile\'s count, as the board draws it', () => {
+		const work = byId(built().menu, 'WorkGroup')
+		expect(work.counterVariant).toBe('default')
+		expect(work.count.filter).toMatchObject({ assignee: '@me', isFinalStatus: false })
+		const profileWork = simpleFile.menu.find((item) => item.id === 'WorkGroup')
+		expect(work.count).toEqual(profileWork.count)
+	})
+
+	it('draws Dossiers, Kamervragen and Personen with the board\'s filled icons, each registered', () => {
+		const menu = built().menu
+		const icons = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
+		for (const [id, icon] of [['Cases', 'Folder'], ['ParliamentaryQuestionsMenu', 'HelpCircle'], ['Contacts', 'Account']]) {
+			expect(byId(menu, id).icon, id).toBe(icon)
+			expect(icons, icon).toMatch(new RegExp(`^\\t${icon},$`, 'm'))
+		}
+	})
+
 	it('opens Nota\'s and Kamervragen on saved views over their case types, Kamervragen with an attention count', () => {
 		const { menu, pages } = built()
 		const questions = byId(menu, 'ParliamentaryQuestionsMenu')

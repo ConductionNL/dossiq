@@ -1,5 +1,5 @@
 {
-	"$comment": "Esther van Dam's other cases on MijnOverheid (voorbeeld), as board rijkshuisstijl/PtOverview draws her overview: besides her Woo request at the ministry (MVZ-2026-1187), a subsidy application at the Dienst Voorbeeldregelingen, a fictitious executive agency of the ministry, that waits on her (DVR-2026-33019, Subsidie verduurzaming eigen woning: an open aanvullingsverzoek for the invoice of the insulation and the case's waiting flag, so the portal says 'Wacht op u'; and her portal task to send that invoice before 10 December, which fills 'Wat u nog moet doen'), and a resident's parking permit at Gemeente Zuiddrecht, decided and closed (Z-2026-04412, Verleend). Case types: subsidie (dossiq:package:install subsidie, as the main fragment needs) and parkeervergunning-bewoners (register.d/85-permits.json, on every install). The agency and the municipality are named in the case description and assignedGroup stays the ministry's own team, because the demo runs one organisation; Gemeente Zuiddrecht is the set's unregisteredOrganisation 05. Dates are offsets from the install day; today+7 is the invoice's due date. Everything is fictional.",
+	"$comment": "Esther van Dam's other cases on MijnOverheid (voorbeeld), as board rijkshuisstijl/PtOverview draws her overview: besides her Woo request at the ministry (MVZ-2026-1187), a subsidy application at the Dienst Voorbeeldregelingen, a fictitious executive agency of the ministry, that waits on her (DVR-2026-33019, Subsidie verduurzaming eigen woning: an open aanvullingsverzoek for the invoice of the insulation and the case's waiting flag, so the portal says 'Wacht op u'; and her portal task to send that invoice before 10 December, which fills 'Wat u nog moet doen'), and a resident's parking permit at Gemeente Zuiddrecht, decided and closed (Z-2026-04412, Verleend). Case types: subsidie (dossiq:package:install subsidie, as the main fragment needs) and parkeervergunning-bewoners (register.d/85-permits.json, on every install). The agency and the municipality are named in the case description and in organisationPublicName (the portal puts it in front of each case row, as the board does), and assignedGroup stays the ministry's own team, because the demo runs one organisation; Gemeente Zuiddrecht is the set's unregisteredOrganisation 05. Dates are offsets from the install day; today+7 is the invoice's due date. Everything is fictional.",
 	"objects": [
 		{
 			"key": "dvr-sub-esther-woning",
@@ -63,6 +63,7 @@
 				"tags": [
 					"verduurzaming"
 				],
+				"organisationPublicName": "Dienst Voorbeeldregelingen",
 				"portalSubject": "{{cast:esther.uid}}",
 				"portalParty": "subject:{{cast:esther.uid}}"
 			}
@@ -154,6 +155,7 @@
 						"enteredAt": "{{datetime:-26 14:30}}"
 					}
 				],
+				"organisationPublicName": "Gemeente Zuiddrecht",
 				"portalSubject": "{{cast:esther.uid}}",
 				"portalParty": "subject:{{cast:esther.uid}}"
 			}
