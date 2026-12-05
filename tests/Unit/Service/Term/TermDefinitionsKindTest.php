@@ -85,8 +85,9 @@ class TermDefinitionsKindTest extends TestCase {
 		$definitions = $this->definitionsAnswering([['id' => 'td-woo-verzoek', 'standardDurationDays' => 28]]);
 
 		self::assertSame('td-woo-verzoek', $definitions->activeFor(caseType: 'woo-verzoek')['id'] ?? null);
-		self::assertTrue((new TermDefinitionReadings())->isStatutory(definitie: ['kind' => '']));
-		self::assertTrue((new TermDefinitionReadings())->isStatutory(definitie: ['kind' => 'something-new']));
-		self::assertFalse((new TermDefinitionReadings())->isStatutory(definitie: ['kind' => TermKind::INTERNAL]));
+		$readings = new TermDefinitionReadings();
+		self::assertTrue(condition: $readings->isStatutory(definitie: ['kind' => '']));
+		self::assertTrue(condition: $readings->isStatutory(definitie: ['kind' => 'something-new']));
+		self::assertFalse(condition: $readings->isStatutory(definitie: ['kind' => TermKind::INTERNAL]));
 	}//end testADefinitionWithoutAKindIsStatutory()
 }//end class

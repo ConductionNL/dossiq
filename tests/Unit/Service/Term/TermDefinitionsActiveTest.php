@@ -174,7 +174,10 @@ class TermDefinitionsActiveTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: ['days' => 5, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []],
-			actual: (new TermDefinitionReadings())->plannedClock(declaredDays: 0, definition: ['id' => '  ', 'standardDurationDays' => 5, 'countingMode' => 'workingDays'])
+			actual: (new TermDefinitionReadings())->plannedClock(
+				declaredDays: 0,
+				definition: ['id' => '  ', 'standardDurationDays' => 5, 'countingMode' => 'workingDays']
+			)
 		);
 		$this->assertSame(
 			expected: ['days' => 0, 'mode' => WorkingDayRoll::MODE_CALENDAR_DAYS, 'extra' => []],

@@ -217,8 +217,13 @@ class TermDefinitionsLookupTest extends TestCase {
 	public function testDeclaredDaysMakeThePlannedClock(): void {
 		$expected = ['days' => 5, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []];
 
-		$this->assertSame($expected, (new TermDefinitionReadings())->plannedClock(declaredDays: 5, definition: ['standardDurationDays' => 30]));
-		$this->assertSame(['days' => 0, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []], (new TermDefinitionReadings())->plannedClock(declaredDays: 0, definition: null));
+		$readings = new TermDefinitionReadings();
+
+		$this->assertSame(expected: $expected, actual: $readings->plannedClock(declaredDays: 5, definition: ['standardDurationDays' => 30]));
+		$this->assertSame(
+			expected: ['days' => 0, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []],
+			actual: $readings->plannedClock(declaredDays: 0, definition: null)
+		);
 	}//end testDeclaredDaysMakeThePlannedClock()
 
 	/**
@@ -227,13 +232,18 @@ class TermDefinitionsLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefinitionMakesThePlannedClockWithoutDeclaredDays(): void {
+		$readings = new TermDefinitionReadings();
+
 		$this->assertSame(
-			['days' => 10, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => ['deadlineDefinition' => 'def-1']],
-			(new TermDefinitionReadings())->plannedClock(declaredDays: 0, definition: ['id' => ' def-1 ', 'standardDurationDays' => '10', 'countingMode' => 'workingDays'])
+			expected: ['days' => 10, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => ['deadlineDefinition' => 'def-1']],
+			actual: $readings->plannedClock(
+				declaredDays: 0,
+				definition: ['id' => ' def-1 ', 'standardDurationDays' => '10', 'countingMode' => 'workingDays']
+			)
 		);
 		$this->assertSame(
-			['days' => 0, 'mode' => WorkingDayRoll::MODE_CALENDAR_DAYS, 'extra' => []],
-			(new TermDefinitionReadings())->plannedClock(declaredDays: -1, definition: ['id' => '  '])
+			expected: ['days' => 0, 'mode' => WorkingDayRoll::MODE_CALENDAR_DAYS, 'extra' => []],
+			actual: $readings->plannedClock(declaredDays: -1, definition: ['id' => '  '])
 		);
 	}//end testTheDefinitionMakesThePlannedClockWithoutDeclaredDays()
 
