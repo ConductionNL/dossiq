@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -64,6 +65,7 @@ final class DrcDocumentCreate {
 	 * @param MappedObjectCalls   $objects       The calls on the object service for an object of a mapped schema.
 	 * @param DrcChunkedUpload    $chunkedUpload The marker and the parts of an upload in parts.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -74,6 +76,7 @@ final class DrcDocumentCreate {
 		private readonly MappedObjectCalls $objects,
 		private readonly DrcChunkedUpload $chunkedUpload,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -121,7 +124,7 @@ final class DrcDocumentCreate {
 		$body = $this->zgwService->requestParts()->body($this->request);
 
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
-		$check->objectService = $this->zgwService->getObjectService();
+		$check->objectService = $this->openRegister->objectService();
 		$check->mappingConfig = $mappingConfig;
 		$ruleResult           = $this->zgwService->resources()->rules()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
@@ -147,7 +150,7 @@ final class DrcDocumentCreate {
 
 		$englishData = $this->eioEnglishData(body: $body, mappingConfig: $mappingConfig);
 
-		$object = $this->objects->save(objectService: $this->zgwService->getObjectService(), data: $englishData, mapping: $mappingConfig);
+		$object = $this->objects->save(objectService: $this->openRegister->objectService(), data: $englishData, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $object);
 
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');

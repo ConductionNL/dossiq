@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\EioDocument;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\DocumentReferences;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -85,6 +86,7 @@ final class DocumentReferenceRules {
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -93,6 +95,7 @@ final class DocumentReferenceRules {
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		$this->references = new DocumentReferences(logger: $this->logger, objects: $this->objects);
 	}//end __construct()
@@ -259,7 +262,7 @@ final class DocumentReferenceRules {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findOioRelationsForEio(string $eioUuid): array {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return [];
 		}
@@ -326,7 +329,7 @@ final class DocumentReferenceRules {
 	 * @return array{0: object, 1: array}|null Null when either is unavailable.
 	 */
 	private function gebruiksrechtSource(): array|null {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return null;
 		}
@@ -450,7 +453,7 @@ final class DocumentReferenceRules {
 	 * @return void
 	 */
 	private function setIndicationGebruiksrecht(string $ioUrl, ?bool $value): void {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return;
 		}

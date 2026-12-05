@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Controller\EioUpdateRun;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\MapsZgwRows;
@@ -70,6 +71,7 @@ final class DrcDocumentUpdate {
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -80,6 +82,7 @@ final class DrcDocumentUpdate {
 		IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		$this->lockCheck = new DrcLockCheck(l10n: $l10n, objects: $objects);
 	}//end __construct()
@@ -107,7 +110,7 @@ final class DrcDocumentUpdate {
 	 * @return JSONResponse
 	 */
 	private function handleEioUpdate(EioUpdateRun $run): JSONResponse {
-		if ($this->zgwService->getObjectService() === null) {
+		if ($this->openRegister->objectService() === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
@@ -147,7 +150,7 @@ final class DrcDocumentUpdate {
 		$run->body = $this->zgwService->requestParts()->body($this->request);
 
 		// Check document lock (drc-009).
-		$lockError = $this->lockCheck->updateRefusal(objectService: $this->zgwService->getObjectService(), run: $run);
+		$lockError = $this->lockCheck->updateRefusal(objectService: $this->openRegister->objectService(), run: $run);
 		if ($lockError !== null) {
 			return $lockError;
 		}
@@ -195,7 +198,7 @@ final class DrcDocumentUpdate {
 		}
 
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $run->resource, action: $action, body: $run->body);
-		$check->objectService = $this->zgwService->getObjectService();
+		$check->objectService = $this->openRegister->objectService();
 		$check->mappingConfig = $run->mappingConfig;
 
 		return $this->zgwService->resources()->rules()->validate(write: $check);
@@ -280,7 +283,7 @@ final class DrcDocumentUpdate {
 		$uuid          = $run->uuid;
 		$mappingConfig = $run->mappingConfig;
 		$englishData   = $this->mapEioBody(body: $run->body, mappingConfig: $mappingConfig);
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		$existingData = $this->objectToArray(
 			row: $this->objects->find(objectService: $objectService, uuid: $uuid, mapping: $mappingConfig)
 		);

@@ -64,6 +64,12 @@
       `ZtcController` takes the bridge from the container and hands it through `ZtcHelperFactory` to
       `ZtcTypeNameResolver`, `ZtcCrossReferenceEnricher` and `ZtcUrlValidityFilter`. Left: 50 calls in 23 files
       (DRC helpers, ZRC helpers, BRC sync, `ZtcPublishController`, `GuardsZgwRequests`).
+      `DrcController` and `DrcFileController` take the bridge from the container and hand it through
+      `DrcDocumentActs` to `DocumentReferenceRules`, `DrcDocumentUpdate`, `DrcChunkedUpload`, `DrcDocumentCreate`,
+      `DrcDocumentRemoval` and `DrcDocumentDownload` (and their `MapsAndStoresDocumentContent` trait) (5 Dec,
+      dossiq-1). `GuardsZgwRequests::missingResourceRefusal` takes the object store as an argument, so the trait
+      no longer reads it. Tests stub the store on `bridgeOf($zgw)` (`tests/Support/StubsObjectStoreBridge`).
+      Left: 31 calls in 13 files (ZRC helpers, `BrcController` and its sync/link helpers, `ZtcPublishController`).
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.

@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
@@ -83,6 +84,8 @@ interface DrcRelationSearchObjectServiceStub {
  */
 class DrcRelationSearchGoldenTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 
 	private const UUID = 'eio-1';
@@ -118,7 +121,7 @@ class DrcRelationSearchGoldenTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn(true);
-		$zgw->method('getObjectService')->willReturn($objects);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($objects);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			function (string $api, string $resource) use ($mappings): ?array {
 				$this->calls[] = ['mapping', $api, $resource];
@@ -142,7 +145,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()
 

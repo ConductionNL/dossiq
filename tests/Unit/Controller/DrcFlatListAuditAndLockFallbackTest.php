@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -71,6 +73,8 @@ interface DrcFallbackObjectServiceStub {
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class DrcFlatListAuditAndLockFallbackTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -127,7 +131,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 
 		$this->zgw = $this->createMock(ZgwService::class);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->method('getObjectService')->willReturn($this->objects);
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($this->objects);
 		$this->zgw->method('loadMappingConfig')->willReturn(self::MAPPING);
 	}//end setUp()
 
@@ -156,7 +160,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingServiceInterface, logger: LoggerInterface}
+	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingServiceInterface, logger: LoggerInterface, openRegister: OpenRegisterBridge}
 	 */
 	private function controllerArgs(array $params): array {
 		$request = $this->createMock(IRequest::class);
@@ -164,7 +168,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class), 'logger' => $this->logger];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($this->zgw)];
 	}//end controllerArgs()
 
 	/**
@@ -231,7 +235,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
-		$zgw->method('getObjectService')->willReturnOnConsecutiveCalls(null, $this->objects);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnOnConsecutiveCalls(null, $this->objects);
 		$this->answersOf($zgw)->method('unavailable')->willReturn($unavailable);
 		$zgw->method('loadMappingConfig')->willReturn(null);
 		$this->answersOf($zgw)->method('mappingNotFound')->with('documenten', 'gebruiksrechten')->willReturn($notMapped);
@@ -250,7 +254,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$refused = new JSONResponse(data: ['detail' => 'no token'], statusCode: Http::STATUS_FORBIDDEN);
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn($refused);
-		$zgw->expects($this->never())->method('getObjectService');
+		$this->bridgeOf($zgw)->expects($this->never())->method('objectService');
 		$this->auditOf($zgw)->expects($this->never())->method('entryAnswer');
 		$this->zgw = $zgw;
 

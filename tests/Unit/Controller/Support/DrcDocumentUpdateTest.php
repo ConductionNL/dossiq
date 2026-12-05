@@ -25,6 +25,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,6 +49,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses   \OCA\Dossiq\Controller\EioUpdateRun
  */
 class DrcDocumentUpdateTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -96,7 +99,7 @@ class DrcDocumentUpdateTest extends TestCase {
 		$this->rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
 
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(value: $this->store);
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn(value: $this->rules);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());
@@ -118,7 +121,8 @@ class DrcDocumentUpdateTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -204,7 +208,7 @@ class DrcDocumentUpdateTest extends TestCase {
 	 */
 	public function testWithoutAnObjectServiceTheUpdateIsUnavailable(): void {
 		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgwService->method('getObjectService')->willReturn(value: null);
+		$this->bridgeOf($zgwService)->method('objectService')->willReturn(value: null);
 		$this->answersOf($zgwService)->method('unavailable')->willReturn(value: new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
 
 		$update = new DrcDocumentUpdate(
@@ -213,7 +217,8 @@ class DrcDocumentUpdateTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 
 		$response = $update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);
