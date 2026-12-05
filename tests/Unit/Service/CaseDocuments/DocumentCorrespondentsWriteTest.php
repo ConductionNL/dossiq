@@ -36,7 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
  * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents

@@ -39,7 +39,6 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
  * @uses \OCA\Dossiq\Service\CaseDocuments\InformatieobjectStatusLifecycle

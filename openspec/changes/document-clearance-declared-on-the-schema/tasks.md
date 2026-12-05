@@ -92,7 +92,15 @@
       > for a type at `vertrouwelijk` answers `classification-floor` for `intern` and nothing for `vertrouwelijk` and
       > `geheim`; `CaseDocumentsService::uploadDocument()` with `intern` throws "Classification may not be less
       > restrictive than the document type default" and leaves 0 informatieobjects; `geheim` and the default pass.
-- [ ] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
+- [x] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
       `ClassificationSchemes` reads the levels from the schema.
-      > After 3.3. Also delete `DocumentAccessExceptionRule::admits()` and its case-handler walk then: since 3.2
-      > nothing in lib/ calls it (the declared read rule answers it).
+      > Done (dossiq-3 overflow, 5 Dec, on top of 3.3 from dossiq#8337; the 3.4 code is the app lane thematiq's from
+      > dossiq#8290, which also carried a second 3.3). `InformatieobjectAccessGuard`, `InformatieobjectAccessGuardInterface`
+      > and `InformatieobjectAccessGuardTest` are deleted (no binding was left). The level order comes from
+      > `DeclaredClassificationLevels`, which reads `levels` from the informatieobject schema's
+      > `x-openregister-classification` block (register.d/99-document-clearance.json); `ClassificationSchemes::shipped()`,
+      > `ClearanceGroupMap::parse()`, `DocumentClearanceProjector`, `DossierRecords::defaultClassification()` and the
+      > ZGW scope check in `ZgwAuthMiddleware` read it. `DocumentAccessExceptionRule::admits()` and its group walk are
+      > deleted with the `IGroupManager` it needed; `handlesACaseOf()` stays (`FileRestrictionAdmitListener` asks it).
+      > Verified: CaseDocuments (361), CaseDocumentsService (24), Middleware (89), Intake classification, Settings
+      > clearance and DocumentAccessExceptionController tests green; phpcs, phpmd, phpstan clean on the changed files.
