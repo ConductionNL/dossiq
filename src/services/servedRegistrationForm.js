@@ -65,20 +65,41 @@ export const DESK_ASK = Object.freeze({ audience: 'internal', channel: 'balie' }
  * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
  */
 export async function fetchServedRegistrationForm(caseTypeId, ask = DESK_ASK) {
+	return firstForm(await fetchServedAnswer(caseTypeId, ask))
+}
+
+/**
+ * Reads of the leaf still in flight, by case type and ask, so the layout and
+ * the draft the create dialog asks for on one pick share a single request.
+ */
+const inFlight = new Map()
+
+/**
+ * The leaf's whole answer for a case type on a channel: `{items, drafts, ...}`.
+ *
+ * @param {string} caseTypeId The chosen case type's id.
+ * @param {{audience?: string, channel?: string}} ask Who asks, on which channel.
+ * @return {Promise<object|null>} The answer, or null when nothing answers.
+ */
+function fetchServedAnswer(caseTypeId, ask) {
 	if (typeof caseTypeId !== 'string' || caseTypeId === '') {
-		return null
+		return Promise.resolve(null)
 	}
-	try {
-		const { data } = await axios.get(
-			generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`),
-			{ params: askParams(ask) },
-		)
-		return firstForm(data)
-	} catch {
+	const params = askParams(ask)
+	const token = `${caseTypeId}?${new URLSearchParams(params).toString()}`
+	if (inFlight.has(token)) {
+		return inFlight.get(token)
+	}
+	const read = axios.get(
+		generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`),
+		{ params },
+	).then(({ data }) => (data && typeof data === 'object' ? data : null), () => {
 		// Not installed (unknown leaf), no access or unreachable: the
 		// manifest form stands, as it does on an instance without buildiq.
 		return null
-	}
+	}).finally(() => inFlight.delete(token))
+	inFlight.set(token, read)
+	return read
 }
 
 /**
@@ -227,4 +248,62 @@ export function servedFormLayout(form) {
  */
 export async function caseTypeServedLayout(caseTypeId) {
 	return servedFormLayout(await fetchServedRegistrationForm(caseTypeId))
+}
+
+/**
+ * The caller's newest draft of the served form, as the create dialog offers
+ * it (nextcloud-vue `draftFrom`): `{values, updated}`, or null.
+ *
+ * buildiq answers only the caller's own drafts beside the form; a draft of
+ * another form is left out. The driving `caseType` and keys into an object
+ * (`a.b`) are not offered, so restoring never changes the picked type or
+ * brings a nested field onto the form.
+ *
+ * @param {object|null} answer The leaf's `{items, drafts}` answer.
+ * @return {{values: object, updated: string}|null} The draft to offer, or null.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function servedDraft(answer) {
+	const form = firstForm(answer)
+	const drafts = Array.isArray(answer?.drafts) ? answer.drafts : []
+	if (form === null || typeof form.id !== 'string' || form.id === '') {
+		return null
+	}
+	let newest = null
+	for (const draft of drafts) {
+		if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== form.id) {
+			continue
+		}
+		if (!draft.values || typeof draft.values !== 'object' || Array.isArray(draft.values)) {
+			continue
+		}
+		const updated = typeof draft.updatedAt === 'string' ? draft.updatedAt : ''
+		if (newest === null || updated > newest.updated) {
+			newest = { values: draft.values, updated }
+		}
+	}
+	if (newest === null) {
+		return null
+	}
+	const values = {}
+	for (const [key, value] of Object.entries(newest.values)) {
+		if (key !== 'caseType' && !key.includes('.') && isAnswered(value)) {
+			values[key] = value
+		}
+	}
+	return Object.keys(values).length > 0 ? { values, updated: newest.updated } : null
+}
+
+/**
+ * The create dialog's `draftFrom` handler: the caller's draft of the form
+ * served for the picked case type, or null when there is none.
+ *
+ * @param {string} caseTypeId The picked case type's id.
+ * @return {Promise<{values: object, updated: string}|null>} The draft, or null.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export async function caseTypeServedDraft(caseTypeId) {
+	return servedDraft(await fetchServedAnswer(caseTypeId, DESK_ASK))
 }

@@ -694,6 +694,7 @@
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -1243,6 +1244,7 @@
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -16591,6 +16593,7 @@
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17444,6 +17447,7 @@
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"

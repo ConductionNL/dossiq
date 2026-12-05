@@ -91,7 +91,7 @@
 import { lazyComponent } from '@conduction/nextcloud-vue'
 import { leafTab } from './integrations/leafTabs.js'
 import { createCaseWithDuplicateCheck } from './services/createCaseWithDuplicateCheck.js'
-import { caseTypeServedLayout } from './services/servedRegistrationForm.js'
+import { caseTypeServedDraft, caseTypeServedLayout } from './services/servedRegistrationForm.js'
 import {
 	exportAnonymisedSelection,
 	extendTermSelection,
@@ -829,6 +829,14 @@ const registry = {
 		kind: 'handler',
 		handler: caseTypeServedLayout,
 		_note: "Named by `layoutFrom` on every `new-case` open-form action: when the handler picks a case type, the create dialog asks buildiq's `buildiq-registration-form` leaf on it (desk audience and channel) and draws the served fields first, in the administrator's order, under their section labels; fields the form does not serve keep their manifest place after them. Without buildiq, without a form for the type or with a failed read the dialog stays as the manifest built it. The hidden presets and the channel are written on save by caseCreateWithDuplicateCheck, not here.",
+	},
+
+	// The caller's own draft of that served form, offered on the create dialog (competitor-parity-2026-09 15.4).
+	// @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+	caseTypeServedDraft: {
+		kind: 'handler',
+		handler: caseTypeServedDraft,
+		_note: "Named by `draftFrom` on every `new-case` open-form action: when the handler picks a case type, the drafts buildiq answers beside the served form (only the caller's own) are read, and the newest of that form is offered with Restore and Discard, never applied by itself. Discard leaves the draft in buildiq. Shares the leaf read with caseTypeServedLayout. Without buildiq or without a draft nothing is offered.",
 	},
 
 	// --- Send digital post, the CaseDetail header action (digital-post-consumes-integriq). ---
