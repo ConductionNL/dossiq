@@ -202,7 +202,7 @@ class ZrcControllerAuthTest extends TestCase {
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
-		$this->zgwService->expects($this->never())->method('handleAudittrailIndex');
+		$this->auditOf($this->zgwService)->expects($this->never())->method('listAnswer');
 
 		$response = $this->controller->audittrailIndex(resource: 'zaken', uuid: 'some-uuid');
 
@@ -221,7 +221,7 @@ class ZrcControllerAuthTest extends TestCase {
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
-		$this->zgwService->expects($this->never())->method('handleAudittrailShow');
+		$this->auditOf($this->zgwService)->expects($this->never())->method('entryAnswer');
 
 		$response = $this->controller->audittrailShow(
 			resource: 'zaken',

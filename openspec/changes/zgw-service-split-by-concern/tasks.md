@@ -42,4 +42,6 @@
       longer reported and its suppression went; `.debt-baseline.json` `phpmd.suppressWarnings` 39 to 37
       (38 on development before, one other suppression had gone). Four remain: coupling, complexity,
       method count, public method count.
+      Measured 5 Dec after the audit-trail answers moved into `ZgwAuditTrail` (callers use `auditTrail()`):
+      31 methods, 17 public, complexity 66, coupling 33; the four still reported.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

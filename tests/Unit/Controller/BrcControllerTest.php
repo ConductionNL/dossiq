@@ -378,9 +378,14 @@ final class BrcControllerTest extends TestCase {
 			}
 		);
 		// The arguments the controller passes; the handlers' own defaults behind them are cut off.
-		$passed = ['handleIndex' => 2, 'handleShow' => 3, 'handleUpdate' => 4, 'handleDestroy' => 3, 'handleAudittrailIndex' => 3, 'handleAudittrailShow' => 4];
+		$passed = ['handleIndex' => 2, 'handleShow' => 3, 'handleUpdate' => 4, 'handleDestroy' => 3, 'listAnswer' => 3, 'entryAnswer' => 4];
 		foreach ($passed as $handler => $count) {
-			$zgw->method($handler)->willReturnCallback(
+			$stub = $zgw;
+			if ($handler === 'listAnswer' || $handler === 'entryAnswer') {
+				$stub = $this->auditOf($zgw);
+			}
+
+			$stub->method($handler)->willReturnCallback(
 				function (IRequest $request, ...$arguments) use ($handler, $count): JSONResponse {
 					$this->handled[] = [$handler, array_slice($arguments, 0, $count)];
 					return new JSONResponse(data: ['by' => $handler]);
@@ -439,7 +444,7 @@ final class BrcControllerTest extends TestCase {
 	public function testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere(): void {
 		$this->decidiq = $this->decidiqHoldingTheBesluit();
 		$trail = $this->controller()->audittrailIndex(resource: 'besluiten', uuid: self::BESLUIT);
-		$this->assertSame(expected: ['by' => 'handleAudittrailIndex'], actual: $trail->getData());
+		$this->assertSame(expected: ['by' => 'listAnswer'], actual: $trail->getData());
 		$this->assertSame(expected: [], actual: $this->store->callsOf(method: 'find'));
 
 		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
@@ -540,7 +545,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame(['by' => 'handleUpdate'], $c->update('besluiten', self::BESLUIT)->getData());
 		$this->assertSame(['by' => 'handleUpdate'], $c->patch('besluiten', self::BESLUIT)->getData());
 		$this->assertSame(['by' => 'handleDestroy'], $c->destroy('anders', 'u-1')->getData());
-		$this->assertSame(['by' => 'handleAudittrailShow'], $c->audittrailShow('besluiten', self::BESLUIT, 'a-1')->getData());
+		$this->assertSame(['by' => 'entryAnswer'], $c->audittrailShow('besluiten', self::BESLUIT, 'a-1')->getData());
 		$this->assertSame($this->created, $c->create('anders'));
 		$this->assertSame(
 			[
@@ -549,7 +554,7 @@ final class BrcControllerTest extends TestCase {
 				['handleUpdate', ['besluiten', 'besluiten', self::BESLUIT, false]],
 				['handleUpdate', ['besluiten', 'besluiten', self::BESLUIT, true]],
 				['handleDestroy', ['besluiten', 'anders', 'u-1']],
-				['handleAudittrailShow', ['besluiten', 'besluiten', self::BESLUIT, 'a-1']],
+				['entryAnswer', ['besluiten', 'besluiten', self::BESLUIT, 'a-1']],
 				['handleCreate', ['besluiten', 'anders']],
 			],
 			$this->handled
@@ -588,13 +593,13 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame([], $this->handled);
 
 		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(['by' => 'listAnswer'], $this->controller()->audittrailIndex('besluiten', self::BESLUIT)->getData());
 		$this->assertSame([self::BESLUIT, '7', '70'], $this->store->callsOf('find')[1]);
-		$this->assertSame([['handleAudittrailIndex', ['besluiten', 'besluiten', self::BESLUIT]]], $this->handled);
+		$this->assertSame([['listAnswer', ['besluiten', 'besluiten', self::BESLUIT]]], $this->handled);
 
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('onbekend', 'u-9')->getData());
+		$this->assertSame(['by' => 'listAnswer'], $this->controller()->audittrailIndex('onbekend', 'u-9')->getData());
 		$this->store = null;
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('besluiten', 'u-9')->getData());
+		$this->assertSame(['by' => 'listAnswer'], $this->controller()->audittrailIndex('besluiten', 'u-9')->getData());
 	}//end testTheAuditTrailNeedsItsResource()
 
 	/**

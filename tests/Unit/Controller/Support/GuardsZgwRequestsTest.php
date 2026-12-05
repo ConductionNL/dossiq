@@ -132,9 +132,9 @@ final class GuardsZgwRequestsTest extends TestCase {
 		$list = new JSONResponse(data: ['list']);
 		$entry = new JSONResponse(data: ['entry']);
 		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
-		$this->zgwService->expects($this->once())->method('handleAudittrailIndex')
+		$this->auditOf($this->zgwService)->expects($this->once())->method('listAnswer')
 			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'u1')->willReturn($list);
-		$this->zgwService->expects($this->once())->method('handleAudittrailShow')
+		$this->auditOf($this->zgwService)->expects($this->once())->method('entryAnswer')
 			->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', 'u1', 'a1')->willReturn($entry);
 		$host = $this->host();
 

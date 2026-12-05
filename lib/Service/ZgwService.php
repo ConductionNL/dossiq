@@ -34,7 +34,6 @@ use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
-use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
@@ -952,95 +951,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end notifyDeleted()
 
 	/**
-	 * Handle audit trail index — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailIndex(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse {
-		return $this->auditTrailIndex(route: new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid));
-	}//end handleAudittrailIndex()
-
-	/**
-	 * Handle audit trail show — proxies to OpenRegister's audit trail.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param string $auditUuid The audit trail entry UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleAudittrailShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		string $auditUuid,
-	): JSONResponse {
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $uuid);
-
-		return $this->auditTrailEntry(route: $route, auditUuid: $auditUuid);
-	}//end handleAudittrailShow()
-
-	/**
-	 * The audit trail of one object, or one synthetic creation entry when it has none.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 *
-	 * @return JSONResponse
-	 */
-	private function auditTrailIndex(ResourceRoute $route): JSONResponse {
-		return new JSONResponse(data: $this->auditTrail()->entries(audited: $this->auditedResource(route: $route)));
-	}//end auditTrailIndex()
-
-	/**
-	 * One entry of an object's audit trail, or a synthetic one under the asked uuid when it is not found.
-	 *
-	 * @param ResourceRoute $route     The route, with the object id.
-	 * @param string        $auditUuid The audit trail entry UUID.
-	 *
-	 * @return JSONResponse
-	 */
-	private function auditTrailEntry(ResourceRoute $route, string $auditUuid): JSONResponse {
-		return new JSONResponse(data: $this->auditTrail()->entry(audited: $this->auditedResource(route: $route), auditUuid: $auditUuid));
-	}//end auditTrailEntry()
-
-	/**
-	 * The object an audit trail is read for, with its ZGW URL.
-	 *
-	 * @param ResourceRoute $route The route, with the object id.
-	 *
-	 * @return ZgwAuditedResource
-	 */
-	private function auditedResource(ResourceRoute $route): ZgwAuditedResource {
-		$url = $this->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource) . '/' . $route->uuid;
-
-		return new ZgwAuditedResource(resource: $route->resource, uuid: $route->uuid, url: $url);
-	}//end auditedResource()
-
-	/**
-	 * The reader of OpenRegister's audit trail in the ZGW shape, built on first use.
+	 * The audit trail of the ZGW objects, answering a list and an entry, built on first use.
 	 *
 	 * @return ZgwAuditTrail
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function auditTrail(): ZgwAuditTrail {
+	public function auditTrail(): ZgwAuditTrail {
 		if ($this->auditTrail === null) {
 			$this->auditTrail = new ZgwAuditTrail(objectService: $this->objectService, logger: $this->logger);
 		}

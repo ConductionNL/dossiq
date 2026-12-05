@@ -249,7 +249,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn($refused);
 		$zgw->expects($this->never())->method('getObjectService');
-		$zgw->expects($this->never())->method('handleAudittrailShow');
+		$this->auditOf($zgw)->expects($this->never())->method('entryAnswer');
 		$this->zgw = $zgw;
 
 		$this->assertSame($refused, $this->controller()->index(resource: 'gebruiksrechten'));
@@ -275,8 +275,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 				return ['id' => $id];
 			}
 		);
-		$this->zgw->expects($this->once())->method('handleAudittrailIndex')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)->willReturn($trail);
-		$this->zgw->expects($this->once())->method('handleAudittrailShow')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID, 'a-1')->willReturn($trail);
+		$this->auditOf($this->zgw)->expects($this->once())->method('listAnswer')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)->willReturn($trail);
+		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID, 'a-1')->willReturn($trail);
 
 		$gone = $this->controller()->audittrailIndex(resource: 'enkelvoudiginformatieobjecten', uuid: 'gone');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $gone->getStatus());

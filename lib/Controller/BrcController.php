@@ -314,7 +314,7 @@ class BrcController extends ZgwController {
 		// Brc-009d: Verify the parent resource exists before returning audit trail.
 		return $this->requireValidJwt()
 			?? $this->missingDecisionRefusal(resource: $resource, uuid: $uuid)
-			?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
+			?? $this->zgwService->auditTrail()->listAnswer($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
 
 	/**

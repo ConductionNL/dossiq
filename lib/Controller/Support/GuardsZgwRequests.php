@@ -83,7 +83,7 @@ trait GuardsZgwRequests {
 	 * @return JSONResponse
 	 */
 	private function audittrailList(string $resource, string $uuid): JSONResponse {
-		return $this->requireValidJwt() ?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
+		return $this->requireValidJwt() ?? $this->zgwService->auditTrail()->listAnswer($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailList()
 
 	/**
@@ -96,7 +96,7 @@ trait GuardsZgwRequests {
 	 * @return JSONResponse
 	 */
 	private function audittrailEntry(string $resource, string $uuid, string $auditUuid): JSONResponse {
-		return $this->requireValidJwt() ?? $this->zgwService->handleAudittrailShow(
+		return $this->requireValidJwt() ?? $this->zgwService->auditTrail()->entryAnswer(
 			$this->request,
 			self::ZGW_API,
 			$resource,
