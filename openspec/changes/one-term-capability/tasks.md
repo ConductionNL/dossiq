@@ -67,8 +67,11 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       Done: every decision sent created a trigger, so all 21 shipped remedies declare it (woo-verzoek v1/v2, woo-bezwaar,
       the three handelsregister packages, bumped to 1.2.0). Until 4.4 the old trigger may also fire: the second
       archive is refused as an invalid transition and logged, so the decision is archived once.
-- [ ] 4.3 Repair step: every active `bezwaarTrigger` without a remedy instance gets one; its old timer is cancelled in
+- [x] 4.3 Repair step: every active `bezwaarTrigger` without a remedy instance gets one; its old timer is cancelled in
       the same step; rows that cannot be bound are reported.
+      Done: `Repair/MoveObjectionTriggersOntoRemedyTerms` + `Repair/Support/ObjectionTriggerRebind`, after
+      ArmObjectionPeriodArchiveTimers in info.xml. A handed-over trigger is also switched off
+      (`archiveTriggerActive` false), so no later upgrade re-arms it; an unbound one keeps its timer and is listed.
 - [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
       `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
       interfaces, bindings, slug map entries and tests (drain; its own PR).
