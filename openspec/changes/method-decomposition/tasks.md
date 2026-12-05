@@ -3749,18 +3749,32 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Then the parameter went; both tests unchanged but for the dropped argument. The 5 test files that name the
         service, its caller or the DSO controller are green on development and after. `@SuppressWarnings(PHPMD.*)`
         in `lib/` 78 to 77 on development; phpmd (both rulesets), phpcs and phpstan: no finding on the three files.
+  - [x] 8td4 The term definition readings are asked of an instance (2 method-level StaticAccess suppressions, on
+        `CaseTermsService::bindPlanned()` and `Term/TermTimerConfigs::slaFor()`). `TermDefinitions` is a store with
+        collaborators, and its three public static readings of one definition row (`countingModeOf()`,
+        `isStatutory()`, `plannedClock()`) made each caller outside it carry a suppression. They moved to the new
+        stateless reader `Term/TermDefinitionReadings` as instance methods, bodies unchanged; `TermDefinitions` keeps
+        only its private `plusDays()` static and asks the reader itself in `activeFor()` and `countedEndDateFor()`.
+        The two callers write `(new TermDefinitionReadings())->...`, as in 8gv, so no constructor or container change
+        and no behaviour change; the counting-mode rule still has one home. `@SuppressWarnings(PHPMD.*)` in `lib/` 42
+        to 40, back to the `.debt-baseline.json` figure. phpmd and phpcs: no finding on the four files.
+        Characterisation, green on development first and unchanged after but for the call form and `@uses` lines:
+        `tests/Unit/Service/Term` and the planned, timer, phase and kind suites (396 tests). Own test:
+        `TermDefinitionReadingsTest` (3: the counting mode of every spelling, a planned definition's own mode, and
+        no public static method left on `TermDefinitions` nor a `TermDefinitions::` call in `lib/`);
+        `StatelessReadersTest` holds the reader to no static method.
   - [x] 8pr1 `Portal/PortalReportReveal`'s constructor loses a stale ExcessiveParameterList suppression. It takes six
         parameters; PHPMD's threshold is ten, and with the annotation removed PHPMD reports nothing for the file under
         both rulesets. No code change. `PortalReportRevealRecorderTest` 5/5 green.
 
 ## Close-out (lane dossiq-1, 2026-12-05)
 
-Measured on `development` @`5edfc61b`: `@SuppressWarnings(PHPMD.*)` in `lib/` 42 (from 277 at the 2026-09 re-measure),
+Measured on `development` @`179e768a` with 8pr1: `@SuppressWarnings(PHPMD.*)` in `lib/` 39 (from 277 at the 2026-09 re-measure),
 none of them CyclomaticComplexity, NPathComplexity or ExcessiveMethodLength. Of the twelve original target files only
 `ZgwService` still carries any: CouplingBetweenObjects 39, ExcessiveClassLength 1,339, ExcessiveClassComplexity 96,
 TooManyMethods 53 and TooManyPublicMethods 31. Those need its 38-method public interface split by concern, which
 touches 63 files in `lib/`; that is a class split with its own risk, not a method decomposition, so it is the new change
-`openspec/changes/zgw-service-split-by-concern`. The remaining StaticAccess (18) and UnusedFormalParameter (13)
+`openspec/changes/zgw-service-split-by-concern`. The remaining StaticAccess (16) and UnusedFormalParameter (13)
 suppressions were put out of this change's scope at the 2026-10-10 re-rank and stay out; each was checked this run and
 every one still answers a real finding (the inherited-signature ones would trade the suppression for a coupling finding
 with `#[Override]`). The legacy TASK-DECOMP list above was written against the 2026-06 tree; each line now says which
