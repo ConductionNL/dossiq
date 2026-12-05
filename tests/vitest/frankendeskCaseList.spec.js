@@ -110,9 +110,11 @@ describe('the frankendesk example set\'s overlay', () => {
 		expect(overrides.headerFilters).toBe(false)
 	})
 
-	it('draws the case type select after the segment switch, over the case types by title', () => {
+	it('draws the case type, status and sort selects after the segment switch, as the board', () => {
 		expect(view().overrides.filterSelects).toEqual([
 			{ field: 'caseType', label: 'Case type', source: { register: 'dossiq', schema: 'caseType', labelField: 'title' } },
+			{ kind: 'quickFilters', label: 'Status' },
+			{ kind: 'sort', label: 'Sort', options: [{ value: 'deadline', label: 'Deadline' }] },
 		])
 	})
 
@@ -131,6 +133,7 @@ describe('the frankendesk example set\'s overlay', () => {
 			myCases.name, myCases.description, myCases.overrides.title, myCases.overrides.headerMeta,
 			myCases.overrides.segmentFiltersLabel, ...myCases.overrides.segmentFilters.map((entry) => entry.label),
 			...myCases.overrides.filterSelects.map((entry) => entry.label),
+			...myCases.overrides.filterSelects.flatMap((entry) => (entry.options || []).map((option) => option.label)),
 			myCases.overrides.countText, myCases.overrides.searchPlaceholder,
 			...myCases.overrides.headerButtons.filter((button) => button.label).map((button) => button.label),
 			...myCases.overrides.columns.map((col) => col.label),
