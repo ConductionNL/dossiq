@@ -137,7 +137,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(fn (): ?array => $this->mapping);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: [], statusCode: 503));

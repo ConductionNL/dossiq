@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
@@ -92,15 +91,6 @@ interface ZgwServiceInterface {
 	 * See {@see self::RATE_LIMIT_READ} for the measurement behind both numbers.
 	 */
 	public const RATE_LIMIT_WRITE = 600;
-
-	/**
-	 * Get the business rules service.
-	 *
-	 * @return ZgwBusinessRulesServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getBusinessRulesService(): ZgwBusinessRulesServiceInterface;
 
 	/**
 	 * Get the logger.

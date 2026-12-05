@@ -128,6 +128,17 @@ class ZgwResourceParts {
 	}//end destroyer()
 
 	/**
+	 * The business rules every ZGW write is checked against.
+	 *
+	 * @return ZgwBusinessRulesService
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function rules(): ZgwBusinessRulesService {
+		return $this->rules;
+	}//end rules()
+
+	/**
 	 * The business rules of a write, shared by the writer and the deleter.
 	 *
 	 * @return ZgwWriteRules

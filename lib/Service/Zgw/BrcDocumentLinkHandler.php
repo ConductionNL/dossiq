@@ -196,7 +196,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$check->objectService = $bio->objectService;
 		$check->mappingConfig = $bio->mappingConfig;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end validateCreate()
 
 	/**

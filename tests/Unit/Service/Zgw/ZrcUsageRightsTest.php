@@ -95,10 +95,9 @@ class ZrcUsageRightsTest extends TestCase {
 			fn (string $key): ?array => in_array($key, $this->unmapped, true) === true ? null : ['sourceRegister' => '1', 'sourceSchema' => $schemas[$key]]
 		);
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('getLogger')->willReturn($this->logger ?? $this->createMock(LoggerInterface::class));
-		return new ZrcUsageRights(zgwService: $zgw);
+		return new ZrcUsageRights(zgwService: $zgw, mappings: $mappings);
 	}
 
 	public function rowsOf(string $schema): array {

@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
@@ -52,9 +53,11 @@ class ZrcUsageRights {
 	 * Constructor.
 	 *
 	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
+	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
 	 */
 	public function __construct(
 		private readonly ZgwService $zgwService,
+		private readonly ZgwMappingService $mappings,
 	) {
 	}//end __construct()
 
@@ -68,7 +71,7 @@ class ZrcUsageRights {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function firstUnsetRefusal(string $caseUuid): ?array {
-		$docConfig = $this->zgwService->getZgwMappingService()->getMapping('enkelvoudiginformatieobject');
+		$docConfig = $this->mappings->getMapping('enkelvoudiginformatieobject');
 		if ($docConfig === null) {
 			return null;
 		}
@@ -158,7 +161,7 @@ class ZrcUsageRights {
 	 */
 	public function settleOnClose(string $zaakUuid): void {
 		try {
-			$docConfig = $this->zgwService->getZgwMappingService()->getMapping('enkelvoudiginformatieobject');
+			$docConfig = $this->mappings->getMapping('enkelvoudiginformatieobject');
 			if ($docConfig === null) {
 				return;
 			}
@@ -243,7 +246,7 @@ class ZrcUsageRights {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function usageRightsFound(string $docUuid): ?bool {
-		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->zgwService->getZgwMappingService()->getMapping('gebruiksrechten'));
+		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->mappings->getMapping('gebruiksrechten'));
 		if ($grScope === null) {
 			$this->zgwService->getLogger()->warning(
 				'zrc-007b: gebruiksrechten mapping has no searchable register/schema, '
@@ -319,7 +322,7 @@ class ZrcUsageRights {
 	 * @return array|null
 	 */
 	private function ziosOf(string $caseUuid): ?array {
-		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
+		$zioConfig = $this->mappings->getMapping('zaakinformatieobject');
 		if ($zioConfig === null) {
 			return null;
 		}
