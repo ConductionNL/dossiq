@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\Access\CaseRecordLookup;
 use OCA\Dossiq\Service\CaseDocuments\CaseFolderNames;
+use OCA\Dossiq\Service\CaseDocuments\HouseStyleSource;
 use OCA\Dossiq\Service\CaseDocuments\StartingDocuments;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\StartingDocuments
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses   \OCA\Dossiq\Service\CaseDocuments\StartingDocumentStyler
  */
 class StartingDocumentsTest extends TestCase {
 
@@ -79,6 +81,13 @@ class StartingDocumentsTest extends TestCase {
 	 * @var integer
 	 */
 	private int $dossierReads = 0;
+
+	/**
+	 * The house style, null while starting documents do not follow it.
+	 *
+	 * @var array{name: string, primary: string, logo: string}|null
+	 */
+	private ?array $house = null;
 
 	protected function setUp(): void {
 		$this->documents = $this->createMock(CaseDocumentsService::class);
@@ -128,13 +137,17 @@ class StartingDocumentsTest extends TestCase {
 		$folderNames = $this->createMock(originalClassName: CaseFolderNames::class);
 		$folderNames->method('namesOf')->willReturnCallback(fn (): ?array => $this->inFolder);
 
+		$houseStyle = $this->createMock(originalClassName: HouseStyleSource::class);
+		$houseStyle->method('current')->willReturnCallback(fn (): ?array => $this->house);
+
 		return new StartingDocuments(
 			cases: $cases,
 			caseTypes: $caseTypes,
 			resolver: $resolver,
 			documents: $this->documents,
 			l10nFactory: $l10n,
-			folderNames: $folderNames
+			folderNames: $folderNames,
+			houseStyle: $houseStyle
 		);
 	}//end service()
 
@@ -232,4 +245,26 @@ class StartingDocumentsTest extends TestCase {
 		self::assertSame(self::SHIPPED, $advice[0]['startingFile']);
 		self::assertFileExists(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
 	}//end testTheBesluitvormingPackageOffersTheCollegeadviesOnCollegeBesluit()
+	public function testASwitchedOnHouseStyleRestylesTheCopyTheTypeDeclares(): void {
+		$this->house = ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => ''];
+		$advice = self::advice() + ['startingFileStyle' => ['organisation' => 'Gemeente Zuiddrecht', 'colours' => ['3669A5' => 'primary']]];
+
+		$this->service(types: [$advice])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		$shipped = (string)file_get_contents(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
+		self::assertNotSame($shipped, $this->uploads[0]['content']);
+		self::assertSame('PK', substr($this->uploads[0]['content'], 0, 2));
+	}//end testASwitchedOnHouseStyleRestylesTheCopyTheTypeDeclares()
+
+	public function testWithoutTheSwitchOrADeclarationTheCopyIsTheShippedFile(): void {
+		$shipped = (string)file_get_contents(__DIR__ . '/../../../../lib/Settings/' . self::SHIPPED);
+		$declared = self::advice() + ['startingFileStyle' => ['organisation' => 'Gemeente Zuiddrecht']];
+
+		$this->service(types: [$declared])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+		$this->house = ['name' => 'Gemeente Baarn', 'primary' => '1A7ABF', 'logo' => ''];
+		$this->service(types: [self::advice()])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame($shipped, $this->uploads[0]['content']);
+		self::assertSame($shipped, $this->uploads[1]['content']);
+	}//end testWithoutTheSwitchOrADeclarationTheCopyIsTheShippedFile()
 }//end class
