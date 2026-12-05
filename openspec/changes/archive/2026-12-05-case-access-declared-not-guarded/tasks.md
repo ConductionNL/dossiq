@@ -63,7 +63,7 @@
       > onto `CaseAccessQuestionTest` (absent, missing case) and the parity matrix (assignee, admin). The
       > catch-return-null allowlist loses the guard's `loadCase` entry (ceiling 228 to 227).
       > `grep -rn "CaseAccessGuard\|CaseAccessPolicy" lib` answers nothing (checked).
-- [ ] 4.2 Live: the case-access e2e specs (handler, team, assignedGroup, stranger, deelzaak through its parent) green
+- [x] 4.2 Live: the case-access e2e specs (handler, team, assignedGroup, stranger, deelzaak through its parent) green
       on NC 34 + PostgreSQL 16 with OpenRegister main.
       > 5 Dec 2026, NC 34 + PostgreSQL 16, OpenRegister main plus openregister branch
       > `app-lane/dossiq-2/case-access-declared-not-guarded-openregister`, by curl on one seeded case (assignee
@@ -75,5 +75,17 @@
       > nobody votes on. Fixed by `Listener/CaseHandleVerbListener` declaring `handle` with OpenRegister's new
       > `rulesDecide` flag (openregister change an-app-declares-object-access-rather-than-guarding-it 1.3).
       > Still open: the Playwright specs, the handling-team row and a deelzaak through its parent, live.
+      > 5 Dec 2026, run 2: fresh NC 34 + PostgreSQL 16, OpenRegister main 723bae8f, dossiq development 54cf5fd8 (with
+      > #8282, which declares `handle` in `x-openregister-action`; before it a fresh install refused the whole case
+      > schema at import, measured on this stack). Playwright, chromium, no retries, all green:
+      > `case-access-declared.spec.ts` (new: admin and assignee read and handle; assigned-group member and handling-team
+      > member read, handle 403; stranger neither) 5 passed; `deelzaken-inherit-the-parent-grants.spec.ts` 6 passed,
+      > none skipped (its schema read now pages, the first 200 schemas missed `case`); `handling-team-claims-from-the-queue.spec.ts`
+      > 1 passed (its row locator also reads the object list the queue now draws); `case-access-card.spec.ts` and
+      > `case-sharing-mints-access-links.spec.ts` 7 passed.
+      > Run 3, same day, same stack shape (OpenRegister main cd338a28): `case-access-is-declared.spec.ts` adds the row
+      > the matrix above leaves out, a read share on the parent reaching its deelzaak (sharee reads it, may not handle
+      > it, a stranger still gets nothing): 6 of 6 green. OpenRegister carries grants down the hierarchy, not the
+      > parent's rule matches, so the parent's assignee alone does not read the deelzaak.
 - [x] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
       > Ticked there in openregister#11967 (merged 5 Dec 2026).

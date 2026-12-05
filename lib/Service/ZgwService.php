@@ -33,15 +33,13 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
-use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
-use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
-use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
@@ -52,7 +50,6 @@ use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
 use OCA\OpenRegister\Db\Mapping;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -135,13 +132,6 @@ class ZgwService implements ZgwServiceInterface {
 	private $objectService = null;
 
 	/**
-	 * The parent zaak / zaaktype resolver, built on first use.
-	 *
-	 * @var ZgwParentStateResolver|null
-	 */
-	private ?ZgwParentStateResolver $parentStateResolver = null;
-
-	/**
 	 * The audit trail reader, built on first use.
 	 *
 	 * @var ZgwAuditTrail|null
@@ -191,11 +181,11 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwRequestParts $requestParts = null;
 
 	/**
-	 * Sorts a failed store call into its answer (built on first use).
+	 * The error answers of the ZGW API (built on first use).
 	 *
-	 * @var StoreFailureAnswer|null
+	 * @var ZgwErrorAnswers|null
 	 */
-	private ?StoreFailureAnswer $storeFailures = null;
+	private ?ZgwErrorAnswers $errorAnswers = null;
 
 	/**
 	 * The OpenRegister ConsumerMapper (loaded dynamically).
@@ -342,17 +332,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getZgwMappingService()
 
 	/**
-	 * Get the pagination helper.
-	 *
-	 * @return ZgwPaginationHelper
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getPaginationHelper(): ZgwPaginationHelper {
-		return $this->paginationHelper;
-	}//end getPaginationHelper()
-
-	/**
 	 * Get the document service.
 	 *
 	 * @return ZgwDocumentService
@@ -400,7 +379,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse {
-		return $this->storeFailures()->respond(error: $error, operation: $operation, object: $object);
+		return $this->errorAnswers()->storeFailure(error: $error, operation: $operation, object: $object);
 	}//end storeFailureResponse()
 
 	/**
@@ -411,21 +390,21 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function notFoundResponse(): JSONResponse {
-		return $this->storeFailures()->notFound();
+		return $this->errorAnswers()->notFound();
 	}//end notFoundResponse()
 
 	/**
-	 * The store failure sorter, built on first use.
+	 * The error answers of the ZGW API, built on first use.
 	 *
-	 * @return StoreFailureAnswer
+	 * @return ZgwErrorAnswers
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function storeFailures(): StoreFailureAnswer {
-		if ($this->storeFailures === null) {
-			$this->storeFailures = new StoreFailureAnswer(logger: $this->logger);
-		}
+	private function errorAnswers(): ZgwErrorAnswers {
+		$this->errorAnswers ??= new ZgwErrorAnswers(logger: $this->logger);
 
-		return $this->storeFailures;
-	}//end storeFailures()
+		return $this->errorAnswers;
+	}//end errorAnswers()
 
 	/**
 	 * Load ZGW mapping configuration.
@@ -458,7 +437,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function translateQueryParams(array $params, array $mappingConfig): array {
-		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
+		return $this->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 	}//end translateQueryParams()
 
 	/**
@@ -471,17 +450,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function createOutboundMapping(array $mappingConfig): object {
-		$mapping = new Mapping();
-		$mappingData = [
-			'name' => 'zgw-outbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
-			'mapping' => $mappingConfig['propertyMapping'] ?? [],
-			'unset' => $mappingConfig['unset'] ?? [],
-			'cast' => $mappingConfig['cast'] ?? [],
-			'passThrough' => false,
-		];
-		$mapping->hydrate(object: $mappingData);
-
-		return $mapping;
+		return $this->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 	}//end createOutboundMapping()
 
 	/**
@@ -494,17 +463,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function createInboundMapping(array $mappingConfig): object {
-		$mapping = new Mapping();
-		$mappingData = [
-			'name' => 'zgw-inbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
-			'mapping' => $mappingConfig['reverseMapping'] ?? [],
-			'unset' => $mappingConfig['reverseUnset'] ?? [],
-			'cast' => $mappingConfig['reverseCast'] ?? [],
-			'passThrough' => false,
-		];
-		$mapping->hydrate(object: $mappingData);
-
-		return $mapping;
+		return $this->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig);
 	}//end createInboundMapping()
 
 	/**
@@ -579,25 +538,6 @@ class ZgwService implements ZgwServiceInterface {
 	public function getRequestBody(IRequest $request): array {
 		return $this->requestParts()->body(request: $request);
 	}//end getRequestBody()
-
-	/**
-	 * Extract the UUID from the request URL path.
-	 *
-	 * Nextcloud's controller argument injection merges JSON body params into
-	 * getParam(), so a body "uuid" field overrides the route's {uuid} param.
-	 * This method extracts the UUID directly from the URL path to avoid that.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $uuid The controller-injected UUID (potentially wrong)
-	 *
-	 * @return string The correct UUID from the URL path, or the fallback
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function resolvePathUuid(IRequest $request, string $uuid): string {
-		return $this->requestParts()->pathUuid(request: $request, uuid: $uuid);
-	}//end resolvePathUuid()
 
 	/**
 	 * Update a field in the cached request body.
@@ -753,16 +693,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function buildValidationError(array $ruleResult): array {
-		$data = ['detail' => $ruleResult['detail']];
-		if (isset($ruleResult['code']) === true) {
-			$data['code'] = $ruleResult['code'];
-		}
-
-		if (empty($ruleResult['invalidParams']) === false) {
-			$data['invalidParams'] = $ruleResult['invalidParams'];
-		}
-
-		return $data;
+		return $this->errorAnswers()->validationError(ruleResult: $ruleResult);
 	}//end buildValidationError()
 
 	/**
@@ -773,10 +704,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function unavailableResponse(): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => 'OpenRegister is not available'],
-			statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-		);
+		return $this->errorAnswers()->unavailable();
 	}//end unavailableResponse()
 
 	/**
@@ -790,10 +718,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => "No ZGW mapping configured for {$zgwApi}/{$resource}"],
-			statusCode: Http::STATUS_NOT_FOUND
-		);
+		return $this->errorAnswers()->mappingNotFound(zgwApi: $zgwApi, resource: $resource);
 	}//end mappingNotFoundResponse()
 
 	/**
@@ -1061,7 +986,12 @@ class ZgwService implements ZgwServiceInterface {
 	): JSONResponse {
 		// Resolve UUID from URL path — Nextcloud's getParam() merges JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $this->resolvePathUuid(request: $request, uuid: $uuid));
+		$route = new ResourceRoute(
+			request: $request,
+			api: $zgwApi,
+			resource: $resource,
+			uuid: $this->requestParts()->pathUuid(request: $request, uuid: $uuid)
+		);
 		$action = match ($partial) { true => 'patch', default => 'update' };
 		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
 
@@ -1320,95 +1250,4 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $this->auditTrail;
 	}//end auditTrail()
-
-	/**
-	 * Resolve whether a zaak is closed (has einddatum set).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $existingData The existing object data
-	 *
-	 * @return bool|null True if closed, false if open, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveZaakClosed(string $resource, array $existingData): ?bool {
-		return $this->getParentStateResolver()->resolveZaakClosed(
-			objectService: $this->objectService,
-			resource: $resource,
-			existingData: $existingData
-		);
-	}//end resolveZaakClosed()
-
-	/**
-	 * Resolve whether a zaak is closed from a request body (for sub-resource creation).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $body The request body
-	 *
-	 * @return bool|null True if closed, false if open, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveZaakClosedFromBody(string $resource, array $body): ?bool {
-		return $this->getParentStateResolver()->resolveZaakClosedFromBody(
-			objectService: $this->objectService,
-			resource: $resource,
-			body: $body
-		);
-	}//end resolveZaakClosedFromBody()
-
-	/**
-	 * Resolve whether the parent zaaktype is in draft (concept) state.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $existingData The existing sub-resource object data
-	 *
-	 * @return bool|null True if draft, false if published, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveParentZaaktypeDraft(string $resource, array $existingData): ?bool {
-		return $this->getParentStateResolver()->resolveParentZaaktypeDraft(
-			objectService: $this->objectService,
-			resource: $resource,
-			existingData: $existingData
-		);
-	}//end resolveParentZaaktypeDraft()
-
-	/**
-	 * Resolve parent zaaktype draft status from a request body (for sub-resource creation).
-	 *
-	 * Extracts the zaaktype URL/UUID from the body and looks up whether
-	 * the zaaktype is still in draft (concept) state.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $body The request body (Dutch field names)
-	 *
-	 * @return bool|null True if draft, false if published, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveParentZaaktypeDraftFromBody(string $resource, array $body): ?bool {
-		return $this->getParentStateResolver()->resolveParentZaaktypeDraftFromBody(
-			objectService: $this->objectService,
-			resource: $resource,
-			body: $body
-		);
-	}//end resolveParentZaaktypeDraftFromBody()
-
-	/**
-	 * The resolver for the parent zaak and parent zaaktype answers, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 */
-	private function getParentStateResolver(): ZgwParentStateResolver {
-		if ($this->parentStateResolver === null) {
-			$this->parentStateResolver = new ZgwParentStateResolver(
-				zgwMappingService: $this->zgwMappingService,
-				logger: $this->logger
-			);
-		}
-
-		return $this->parentStateResolver;
-	}//end getParentStateResolver()
 }//end class

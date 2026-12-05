@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * What a user may do to a case, as the case schema declares it.
  *
- * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
  */
 class CaseAccessQuestion implements CaseAccessQuestionInterface {
 
@@ -57,7 +57,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 * @param ObjectActionRight $right           Puts the question to OpenRegister.
 	 * @param LoggerInterface   $logger          Records why no answer could be had.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -74,7 +74,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @return bool False also when OpenRegister cannot answer.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsRead(string $caseId, IUser $user): bool {
 		return $this->asks(caseId: $caseId, uid: $user->getUID(), action: 'read');
@@ -88,7 +88,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @return bool False also when OpenRegister cannot answer.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsHandle(string $caseId, IUser $user): bool {
 		return $this->asks(caseId: $caseId, uid: $user->getUID(), action: self::HANDLE);
@@ -102,7 +102,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @return bool False also when OpenRegister cannot answer.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsUserToHandle(string $caseId, string $userId): bool {
 		return $this->asks(caseId: $caseId, uid: $userId, action: self::HANDLE);
@@ -118,7 +118,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @throws OCSForbiddenException When the user may not act on the case.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function assertAllowsHandle(string $caseId, IUser $user): void {
 		if ($this->allowsHandle(caseId: $caseId, user: $user) === true) {

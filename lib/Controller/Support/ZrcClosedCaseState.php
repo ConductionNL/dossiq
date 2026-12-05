@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\IRequest;
 
@@ -57,15 +58,33 @@ class ZrcClosedCaseState {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param IRequest            $request    The request, for the consumer's scopes.
+	 * @param ZgwServiceInterface         $zgwService  The shared ZGW service.
+	 * @param IRequest                    $request     The request, for the consumer's scopes.
+	 * @param ZgwParentStateResolver|null $parentState Answers whether the parent zaak is closed; built on first use when null.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
+		private ?ZgwParentStateResolver $parentState=null,
 	) {
 		$this->objects = new MappedObjectCalls();
 	}//end __construct()
+
+	/**
+	 * The resolver for the parent zaak's state, built on first use.
+	 *
+	 * @return ZgwParentStateResolver
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	private function parentState(): ZgwParentStateResolver {
+		$this->parentState ??= new ZgwParentStateResolver(
+			zgwMappingService: $this->zgwService->getZgwMappingService(),
+			logger: $this->zgwService->getLogger()
+		);
+
+		return $this->parentState;
+	}//end parentState()
 
 	/**
 	 * Resolve zaak-closed state and geforceerd scope for an existing resource.
@@ -130,7 +149,11 @@ class ZrcClosedCaseState {
 			row: $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig)
 		);
 
-		$caseClosed = $this->zgwService->resolveZaakClosed($resource, $existingData);
+		$caseClosed = $this->parentState()->resolveZaakClosed(
+			objectService: $this->zgwService->getObjectService(),
+			resource: $resource,
+			existingData: $existingData
+		);
 		$hasGeforceerd = true;
 		if ($caseClosed === true) {
 			$hasGeforceerd = $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-bijwerken');

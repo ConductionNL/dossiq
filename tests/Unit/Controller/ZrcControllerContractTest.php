@@ -176,7 +176,6 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testAllZaakSubResourceEndpointsRefuseAnUnauthenticatedCaller(): void {
 		$this->refuseJwt();
-		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
 		$responses = [
 			'zaakeigenschappenIndex' => $this->nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'),
@@ -278,7 +277,6 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakeigenschappenUpdateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
 		$this->zgwService->expects($this->once())
 			->method('consumerHasScope')
@@ -298,7 +296,6 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakeigenschappenPatchDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
 		$this->zgwService->expects($this->once())
 			->method('consumerHasScope')

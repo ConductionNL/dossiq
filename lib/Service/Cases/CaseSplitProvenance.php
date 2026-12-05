@@ -85,14 +85,14 @@ class CaseSplitProvenance {
 			return false;
 		}
 
-		$source  = $this->findCase(caseId: $sourceId);
-		$created = $this->findCase(caseId: $newId);
-		if ($source === null || $created === null) {
-			$this->logger->warning('Dossiq split: a case could not be read, no provenance row', ['case' => $sourceId, 'into' => $newId]);
-			return false;
-		}
-
 		try {
+			$source  = $this->findCase(caseId: $sourceId);
+			$created = $this->findCase(caseId: $newId);
+			if ($source === null || $created === null) {
+				$this->logger->warning('Dossiq split: a case could not be read, no provenance row', ['case' => $sourceId, 'into' => $newId]);
+				return false;
+			}
+
 			$relations->recordSplit(source: $source, created: $created);
 		} catch (Throwable $e) {
 			$this->logger->warning('Dossiq split: the provenance row was refused', ['case' => $sourceId, 'into' => $newId, 'error' => $e->getMessage()]);
@@ -107,7 +107,9 @@ class CaseSplitProvenance {
 	 *
 	 * @param string $caseId The case.
 	 *
-	 * @return object|null The entity, or null when it cannot be read.
+	 * @return object|null The entity, or null when dossiq is not configured for it.
+	 *
+	 * @throws Throwable When OpenRegister cannot read the case.
 	 */
 	private function findCase(string $caseId): ?object {
 		$objectService = $this->settingsService->getObjectService();
@@ -117,12 +119,7 @@ class CaseSplitProvenance {
 			return null;
 		}
 
-		try {
-			$case = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			return null;
-		}
-
+		$case = $objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $schema));
 		if (is_object($case) === false) {
 			return null;
 		}

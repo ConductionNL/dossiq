@@ -56,7 +56,7 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @return bool False also when OpenRegister cannot answer (fail closed).
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsRead(string $caseId, IUser $user): bool;
 
@@ -68,7 +68,7 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @return bool False also when OpenRegister cannot answer (fail closed).
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsHandle(string $caseId, IUser $user): bool;
 
@@ -80,7 +80,7 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @return bool False also when OpenRegister cannot answer (fail closed).
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsUserToHandle(string $caseId, string $userId): bool;
 
@@ -94,7 +94,7 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @throws OCSForbiddenException When the user may not act on the case.
 	 *
-	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
 	 */
 	public function assertAllowsHandle(string $caseId, IUser $user): void;
 }//end interface
