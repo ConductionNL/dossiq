@@ -30,10 +30,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZtcController;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
@@ -239,6 +242,14 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 * @return ZtcController The controller.
 	 */
 	private function controller(): ZtcController {
-		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw);
+		return new ZtcController(
+			appName: 'dossiq',
+			request: $this->request,
+			zgwService: $this->zgw,
+			parentState: new ZgwParentStateResolver(
+				zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
+			)
+		);
 	}//end controller()
 }//end class

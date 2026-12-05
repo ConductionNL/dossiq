@@ -241,6 +241,13 @@ class DrcControllerCoverageTest extends TestCase {
 
 	use StubsZgwServiceParts;
 
+	/**
+	 * The ZGW mapping configurations the controller reads; a bare mock until a test sets one.
+	 *
+	 * @var ZgwMappingService|null
+	 */
+	private ?ZgwMappingService $mappings = null;
+
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
 	private const GR_UUID = 'a0000000-1111-2222-3333-444455556666';
@@ -337,7 +344,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param ZgwService           $zgw    The ZGW service.
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService}
+	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingService}
 	 */
 	private function controllerArgs(ZgwService $zgw, array $params): array {
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -350,7 +357,7 @@ class DrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(originalClassName: ZgwMappingService::class)];
 	}//end controllerArgs()
 
 	/**
@@ -960,7 +967,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->zgw(objects: $objects);
 		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
 		$mappings->method('getMapping')->with('enkelvoudiginformatieobject')->willReturn(self::MAPPING);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
+		$this->mappings = $mappings;
 		$this->docs->method('fileExists')->with(self::UUID, 'brief.pdf')->willReturn(true);
 		$this->docs->expects($this->once())->method('getContent')->with(self::UUID, 'brief.pdf')->willReturn('%PDF-1.7');
 
@@ -984,7 +991,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->zgw(objects: $objects);
 		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(self::MAPPING);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
+		$this->mappings = $mappings;
 		$this->logger->expects($this->once())->method('error')
 			->with('DRC download error: db secret', ['exception' => $failure]);
 
