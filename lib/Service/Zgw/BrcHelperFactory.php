@@ -23,6 +23,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds the BRC helpers the ZGW controllers use, so the controllers name
@@ -42,13 +43,18 @@ final class BrcHelperFactory {
 	 *
 	 * @param ZgwServiceInterface      $zgwService      The ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param LoggerInterface          $logger          Where a failed sync is written.
 	 *
 	 * @return BrcCrossRegisterSyncInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function brcCrossRegisterSync(ZgwServiceInterface $zgwService, SettingsServiceInterface $settingsService): BrcCrossRegisterSyncInterface {
-		return new BrcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService);
+	public function brcCrossRegisterSync(
+		ZgwServiceInterface $zgwService,
+		SettingsServiceInterface $settingsService,
+		LoggerInterface $logger,
+	): BrcCrossRegisterSyncInterface {
+		return new BrcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService, logger: $logger);
 	}//end brcCrossRegisterSync()
 
 	/**
