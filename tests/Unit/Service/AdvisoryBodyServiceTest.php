@@ -261,9 +261,21 @@ class AdvisoryBodyServiceTest extends TestCase {
 			/** @var array<int, array<int, mixed>> */
 			public array $saves = [];
 
+			/**
+			 * Holds the answer every save returns.
+			 *
+			 * @param mixed $answer The answer.
+			 */
 			public function __construct(private mixed $answer) {
 			}
 
+			/**
+			 * Records the save and returns the answer.
+			 *
+			 * @param mixed ...$args The save arguments.
+			 *
+			 * @return mixed
+			 */
 			public function saveObject(mixed ...$args): mixed {
 				$this->saves[] = $args;
 				return $this->answer;
