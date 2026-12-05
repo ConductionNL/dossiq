@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * ObjectService stub for the DRC create path.
@@ -93,7 +93,7 @@ interface DrcStampObjectServiceStub {
  */
 class DrcFileIdStampContractTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/** @var IRequest&MockObject The request. */
 	private IRequest $request;
@@ -139,8 +139,8 @@ class DrcFileIdStampContractTest extends TestCase {
 	 * @return void
 	 */
 	private function wireCreate(int $fileId, array $storedExtra = []): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);

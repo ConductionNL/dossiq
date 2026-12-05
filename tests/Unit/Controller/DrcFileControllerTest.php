@@ -38,6 +38,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\DrcFileController
@@ -46,6 +47,8 @@ use ReflectionMethod;
  * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
  */
 class DrcFileControllerTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The public methods a class declares itself, constructor excluded.
@@ -118,7 +121,7 @@ class DrcFileControllerTest extends TestCase {
 	public function testEveryFileRouteStopsAtTheToken(): void {
 		$refused = new JSONResponse(data: ['code' => 'not_authenticated'], statusCode: 401);
 		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('validateJwtAuth')->willReturn($refused);
+		$this->authOf($zgw)->method('refusal')->willReturn($refused);
 		$zgw->expects($this->never())->method('getObjectService');
 
 		$files = new DrcFileController(

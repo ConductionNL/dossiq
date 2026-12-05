@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An object service that also answers the lock system.
@@ -91,7 +91,7 @@ interface DrcEioUpdateObjectServiceStub {
  */
 class DrcEioUpdateGoldenTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const EIO = 'enkelvoudiginformatieobjecten';
 
@@ -151,8 +151,8 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('getBusinessRulesService')->willReturn($this->rules);
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
 		$this->zgwService->method('getDocumentService')->willReturn($this->documents);
@@ -246,11 +246,11 @@ class DrcEioUpdateGoldenTest extends TestCase {
 	 */
 	public function testTheStoreAndMappingGates(): void {
 		$unavailable = new JSONResponse(['detail' => 'unavailable'], 503);
-		$this->zgwService->method('unavailableResponse')->willReturn($unavailable);
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn($unavailable);
 		$this->zgwService->method('getObjectService')->willReturnOnConsecutiveCalls(null, $this->objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 		$missing = new JSONResponse(['detail' => 'no mapping'], 404);
-		$this->zgwService->expects($this->once())->method('mappingNotFoundResponse')->with('documenten', self::EIO)->willReturn($missing);
+		$this->answersOf($this->zgwService)->expects($this->once())->method('mappingNotFound')->with('documenten', self::EIO)->willReturn($missing);
 		$this->partsOf($this->zgwService)->expects($this->never())->method('body');
 
 		$this->assertSame($unavailable, $this->controller->update(self::EIO, 'doc-1'));
@@ -336,7 +336,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->stored(['lockId' => 'L-1']);
 		$ruleResult = ['valid' => false, 'status' => 409, 'detail' => 'conflict'];
 		$this->rules->method('validate')->willReturn($ruleResult);
-		$this->zgwService->method('buildValidationError')->with($ruleResult)->willReturn(['detail' => 'conflict built']);
+		$this->answersOf($this->zgwService)->method('validationError')->with($ruleResult)->willReturn(['detail' => 'conflict built']);
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$response = $this->controller->patch(self::EIO, 'doc-1');

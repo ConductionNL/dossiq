@@ -30,7 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The window, the store searched, the mapping asked of the ZGW service and the envelope.
@@ -41,7 +41,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZgwResourceListTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The queries the store searched.

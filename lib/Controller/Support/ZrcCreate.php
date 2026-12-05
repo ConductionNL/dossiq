@@ -101,7 +101,7 @@ class ZrcCreate {
 		$ruleResult = $this->checks->rulesResult(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}

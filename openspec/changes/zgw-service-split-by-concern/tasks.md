@@ -12,12 +12,15 @@
 - [x] 3. `validateJwtAuth`, `consumerHasScope`, `getConsumerAuthorisaties` move behind one consumer-access
       class with its own test; characterisation `ZgwServiceAuthenticationTest` and
       `ZgwServiceConsumerScopeTest` unchanged and green.
-      (`Service/Zgw/ZgwCallerAuth` with `ZgwCallerAuthTest`; both characterisation suites green 5 Dec, dossiq-1.)
+      (`Service/Zgw/ZgwCallerAuth` with `ZgwCallerAuthTest`; both characterisation suites green 5 Dec, dossiq-1.
+      Its three delegates left `ZgwService` and its interface 5 Dec: callers use `callerAuth()`; the two
+      characterisation suites call through it, assertions unchanged and green.)
 - [x] 4. The mapping methods move behind one mapping runner; `ZgwMappingStepsGoldenTest` unchanged and green.
       (`Service/Zgw/ZgwFieldMapping` now also builds both mapping entities and the query filters; the
       mapping config lookup stays on `ZgwService` with its `RESOURCE_MAP`. Golden test green 5 Dec, dossiq-1.)
 - [x] 5. The response builders become one builder class with its own test.
-      (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.)
+      (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
+      Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
 - [ ] 6. Each getter on `ZgwService` goes once no caller uses it.
       `getPaginationHelper` went 5 Dec (no caller). Still called from `lib/`: `getObjectService`, `getLogger`,
       `getZgwMappingService`, `getConsumerMapper`, `getDocumentService`, `getBusinessRulesService`, `decidiqBesluiten`.
@@ -26,4 +29,8 @@
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
       Measured 5 Dec after task 1: 1,137 lines, 46 methods, 25 public, complexity 82, coupling 34; all five
       still reported, so none can go until the getters (task 6) and more delegates leave.
+      Measured 5 Dec after the error-answer delegates left: 1,070 lines, 41 methods, 21 public, complexity 77,
+      coupling 34; all five still reported.
+      Measured 5 Dec after the caller-auth delegates left: 1,020 lines, 39 methods, 20 public, complexity 74,
+      coupling 34; all five still reported.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

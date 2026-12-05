@@ -47,7 +47,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The OpenRegister ObjectService surface DrcController calls, without a lock system.
@@ -239,7 +239,7 @@ final class DrcCoverageInputStream {
  */
 class DrcControllerCoverageTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -293,8 +293,8 @@ class DrcControllerCoverageTest extends TestCase {
 	 */
 	private function zgw(?object $objects, array|callable|null $mapping = self::MAPPING, bool $scoped = true): ZgwService {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn($scoped);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn($scoped);
 		$zgw->method('getLogger')->willReturn($this->logger);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$zgw->method('getDocumentService')->willReturn($this->docs);
@@ -600,8 +600,8 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->method('find')->willReturn(['document' => 'https://drc.example/eio/' . self::UUID]);
 		$objects->expects($this->never())->method('buildSearchQuery');
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturnOnConsecutiveCalls($objects, null);
 		$zgw->method('loadMappingConfig')->willReturn(self::MAPPING);
 		$zgw->method('handleDestroy')->willReturn(new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT));
@@ -797,12 +797,12 @@ class DrcControllerCoverageTest extends TestCase {
 	public function testEioCreateWithoutObjectServiceOrMapping(): void {
 		$unavailable = new JSONResponse(data: ['detail' => 'unavailable'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$zgw = $this->zgw(objects: null);
-		$zgw->method('unavailableResponse')->willReturn($unavailable);
+		$this->answersOf($zgw)->method('unavailable')->willReturn($unavailable);
 		$this->assertSame(expected: $unavailable, actual: $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten'));
 
 		$notMapped = new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND);
 		$zgw = $this->zgw(objects: $this->objects(), mapping: null);
-		$zgw->expects($this->once())->method('mappingNotFoundResponse')
+		$this->answersOf($zgw)->expects($this->once())->method('mappingNotFound')
 			->with('documenten', 'enkelvoudiginformatieobjecten')
 			->willReturn($notMapped);
 		$this->assertSame(expected: $notMapped, actual: $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten'));
@@ -822,7 +822,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('documenten', 'enkelvoudiginformatieobjecten', 'create', ['titel' => ''], null, $objects, self::MAPPING))
 			->willReturn($ruleResult);
-		$zgw->expects($this->once())->method('buildValidationError')->with($ruleResult)
+		$this->answersOf($zgw)->expects($this->once())->method('validationError')->with($ruleResult)
 			->willReturn(['invalidParams' => [['name' => 'titel']]]);
 
 		$response = $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten');

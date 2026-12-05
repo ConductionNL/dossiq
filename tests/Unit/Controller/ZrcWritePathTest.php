@@ -36,7 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 final class ZrcWriteStore {
 	/** @var array<int, array<string, mixed>> */
@@ -54,7 +54,7 @@ final class ZrcWriteStore {
 
 final class ZrcWritePathTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	private const CASE_URL = 'https://nc/zaken/api/v1/zaken/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcWriteStore $store;
@@ -106,8 +106,8 @@ final class ZrcWritePathTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$zgw->method('getZgwMappingService')->willReturn($this->createMock(ZgwMappingService::class));
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
@@ -116,7 +116,7 @@ final class ZrcWritePathTest extends TestCase {
 		);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturn(['detail' => 'rule refused']);
+		$this->answersOf($zgw)->method('validationError')->willReturn(['detail' => 'rule refused']);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnCallback(fn () => $this->inbound);

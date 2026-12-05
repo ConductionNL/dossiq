@@ -17,6 +17,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -78,18 +79,10 @@ class ObjectionSubscriptionRegistrarTest extends TestCase {
 				$warnings[] = [$message, $context];
 			}
 		);
-		if (class_exists('\\OC', false) === false) {
-			eval('final class OC { public static $server; }');
-		}
-
-		\OC::$server = new class($logger) {
-			public function __construct(private LoggerInterface $logger) {
-			}
-
-			public function get(string $name): mixed {
-				return $name === LoggerInterface::class ? $this->logger : null;
-			}
-		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $name): mixed => $name === LoggerInterface::class ? $logger : null
+		);
 
 		$added = [];
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -99,7 +92,7 @@ class ObjectionSubscriptionRegistrarTest extends TestCase {
 			}
 		);
 
-		(new ObjectionSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ObjectionSubscriptionRegistrar(container: $container))->subscribe(dispatcher: $dispatcher);
 
 		self::assertSame(
 			[

@@ -365,42 +365,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getLogger()
 
 	/**
-	 * The answer for a store call that failed: 404 not found, 403 not allowed, or 503 not reached.
-	 *
-	 * Every ZGW read, update and delete of a stored object answers its failures through here,
-	 * so a store that was down never reads as an object that is not there (REQ-ZBR-023).
-	 *
-	 * @param \Throwable $error The failure.
-	 * @param string $operation What was asked of the store (`ZGW delete`).
-	 * @param string $object Which object (`besluiten <uuid>`).
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse {
-		return $this->errorAnswers()->storeFailure(error: $error, operation: $operation, object: $object);
-	}//end storeFailureResponse()
-
-	/**
-	 * The answer for an object the store does not hold.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function notFoundResponse(): JSONResponse {
-		return $this->errorAnswers()->notFound();
-	}//end notFoundResponse()
-
-	/**
-	 * The error answers of the ZGW API, built on first use.
+	 * The error answers of the ZGW API (validation, unavailable store, missing mapping, store failures), built on first use.
 	 *
 	 * @return ZgwErrorAnswers
 	 *
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function errorAnswers(): ZgwErrorAnswers {
+	public function errorAnswers(): ZgwErrorAnswers {
 		$this->errorAnswers ??= new ZgwErrorAnswers(logger: $this->logger);
 
 		return $this->errorAnswers;
@@ -542,63 +513,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end requestParts()
 
 	/**
-	 * Authenticate a ZGW request: a bearer JWT, an API key or a certificate
-	 * forwarded by a trusted proxy, resolved to an OpenRegister consumer.
-	 *
-	 * Kept under its old name because every ZGW controller calls it.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return JSONResponse|null 401 response on failure, null on success
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function validateJwtAuth(IRequest $request): ?JSONResponse {
-		return $this->callerAuth()->refusal(request: $request);
-	}//end validateJwtAuth()
-
-	/**
-	 * Check if the current JWT consumer has a specific scope.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc', 'ztc', 'brc', 'drc')
-	 * @param string $scope The required scope
-	 *
-	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		return $this->callerAuth()->hasScope(request: $request, component: $component, scope: $scope);
-	}//end consumerHasScope()
-
-	/**
-	 * Get the consumer's authorization details for a component (for zrc-006).
-	 *
-	 * Returns the authorization entries (autorisaties) for the given component,
-	 * or null if the consumer has full access (superuser / no restrictions).
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc')
-	 *
-	 * @return array|null Array of autorisatie entries, or null if unrestricted
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		return $this->callerAuth()->authorisaties(request: $request, component: $component);
-	}//end getConsumerAuthorisaties()
-
-	/**
 	 * The credential check and scope reader of the caller; built on first use.
 	 *
 	 * @return ZgwCallerAuth
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function callerAuth(): ZgwCallerAuth {
+	public function callerAuth(): ZgwCallerAuth {
 		if ($this->callerAuth === null) {
 			$this->callerAuth = new ZgwCallerAuth(
 				credentials: $this->credentials,
@@ -638,44 +559,6 @@ class ZgwService implements ZgwServiceInterface {
 			action: $action
 		);
 	}//end publishNotification()
-
-	/**
-	 * Build the error response data from a validation result.
-	 *
-	 * @param array $ruleResult The validation result from ZgwBusinessRulesService
-	 *
-	 * @return array The error response data with detail and optional invalidParams
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function buildValidationError(array $ruleResult): array {
-		return $this->errorAnswers()->validationError(ruleResult: $ruleResult);
-	}//end buildValidationError()
-
-	/**
-	 * Return an "OpenRegister unavailable" error response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function unavailableResponse(): JSONResponse {
-		return $this->errorAnswers()->unavailable();
-	}//end unavailableResponse()
-
-	/**
-	 * Return a "mapping not found" error response.
-	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse {
-		return $this->errorAnswers()->mappingNotFound(zgwApi: $zgwApi, resource: $resource);
-	}//end mappingNotFoundResponse()
 
 	/**
 	 * Generic index (list) operation for a ZGW resource.
@@ -787,12 +670,12 @@ class ZgwService implements ZgwServiceInterface {
 	 */
 	private function mappingOrRefusal(ResourceRoute $route): array|JSONResponse {
 		if ($this->objectService === null) {
-			return $this->unavailableResponse();
+			return $this->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->loadMappingConfig(zgwApi: $route->api, resource: $route->resource);
 		if ($mappingConfig === null) {
-			return $this->mappingNotFoundResponse(zgwApi: $route->api, resource: $route->resource);
+			return $this->errorAnswers()->mappingNotFound(zgwApi: $route->api, resource: $route->resource);
 		}
 
 		return $mappingConfig;
@@ -892,7 +775,7 @@ class ZgwService implements ZgwServiceInterface {
 		try {
 			$records = $this->besluitRecordsFor(route: $route, mappingConfig: $mappingConfig);
 		} catch (\Throwable $e) {
-			return $this->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
+			return $this->errorAnswers()->storeFailure(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
 		return $this->resourceShow()->show(route: $route, mappingConfig: $mappingConfig, records: $records);

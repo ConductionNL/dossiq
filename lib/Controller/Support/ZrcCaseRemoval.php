@@ -134,7 +134,7 @@ class ZrcCaseRemoval {
 	private function archivedCaseDeleteRefusal(mixed $caseObj): ?JSONResponse {
 		$archiefstatus = ($this->objectToArray(row: $caseObj)['archiefstatus'] ?? '');
 		if ($archiefstatus !== '' && $archiefstatus !== 'nog_te_archiveren'
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
+			&& $this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
 		) {
 			return new JSONResponse(
 				data: [

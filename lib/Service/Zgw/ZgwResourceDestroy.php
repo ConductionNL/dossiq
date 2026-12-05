@@ -77,7 +77,7 @@ class ZgwResourceDestroy {
 
 			$this->objectService->deleteObject(new ObjectDeletion(uuid: $route->uuid));
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: 'ZGW delete', object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW delete', object: $route->objectLabel());
 		}//end try
 
 		// The object is gone. A notification that fails does not make the delete fail.

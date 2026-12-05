@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The ObjectService shape the EIO paths call.
@@ -74,7 +74,7 @@ interface DrcLifecycleObjectServiceStub {
  */
 class DrcEioLifecycleTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -149,8 +149,8 @@ class DrcEioLifecycleTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => isset(self::SCHEMAS[$resource]) === true
@@ -163,7 +163,7 @@ class DrcEioLifecycleTest extends TestCase {
 				return new JSONResponse(data: [], statusCode: $destroyStatus);
 			}
 		);
-		$zgw->method('buildValidationError')->willReturnCallback(
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['detail' => $ruleResult['detail'], 'code' => ($ruleResult['code'] ?? '')]
 		);
 		$this->partsOf($zgw)->method('body')->willReturn($body);

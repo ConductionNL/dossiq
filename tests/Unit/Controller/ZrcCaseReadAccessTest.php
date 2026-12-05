@@ -33,6 +33,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 final class ZrcReadAccessStore {
 	/** @var mixed The find() answer, or a Throwable to throw. */
@@ -49,6 +50,8 @@ final class ZrcReadAccessStore {
 }//end class
 
 final class ZrcCaseReadAccessTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcReadAccessStore $store;
@@ -72,8 +75,8 @@ final class ZrcCaseReadAccessTest extends TestCase {
 
 	private function controller(): ZrcController {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(

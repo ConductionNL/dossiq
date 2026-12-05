@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * A store whose find and delete answers each test sets.
@@ -79,7 +79,7 @@ final class ZrcDestroyStore {
 
 final class ZrcDestroyCaseTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcDestroyStore $store;
@@ -111,8 +111,8 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$mappingService->method('getMapping')->willReturn(null);
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturnCallback(
 			fn (mixed $request, string $component, string $scope): bool => ($this->scopes[$scope] ?? false)
 		);
 		$zgwService->method('getObjectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);
@@ -121,8 +121,8 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '12', 'sourceSchema' => '34'] : null
 		);
-		$zgwService->method('unavailableResponse')->willReturn(new JSONResponse(['detail' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE));
-		$zgwService->method('mappingNotFoundResponse')->willReturn(new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND));
+		$this->answersOf($zgwService)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE));
+		$this->answersOf($zgwService)->method('mappingNotFound')->willReturn(new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND));
 		$this->partsOf($zgwService)->method('baseUrl')->willReturn('https://example.test/zaken');
 		$zgwService->method('publishNotification')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {

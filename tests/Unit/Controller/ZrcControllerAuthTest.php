@@ -38,6 +38,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Auth guard tests for ZrcController (issue #634 fix).
@@ -49,6 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
 class ZrcControllerAuthTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	use MakesCaseDateNormaliser;
 
 
@@ -132,9 +135,9 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexReturns401WhenUnauthenticated(): void {
-		$this->zgwService
+		$this->authOf($this->zgwService)
 			->expects($this->once())
-			->method('validateJwtAuth')
+			->method('refusal')
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
@@ -152,9 +155,9 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowReturns401WhenUnauthenticated(): void {
-		$this->zgwService
+		$this->authOf($this->zgwService)
 			->expects($this->once())
-			->method('validateJwtAuth')
+			->method('refusal')
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
@@ -174,9 +177,9 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowNonZaakResourceReturns401WhenUnauthenticated(): void {
-		$this->zgwService
+		$this->authOf($this->zgwService)
 			->expects($this->once())
-			->method('validateJwtAuth')
+			->method('refusal')
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
@@ -193,9 +196,9 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testAudittrailIndexReturns401WhenUnauthenticated(): void {
-		$this->zgwService
+		$this->authOf($this->zgwService)
 			->expects($this->once())
-			->method('validateJwtAuth')
+			->method('refusal')
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
@@ -212,9 +215,9 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testAudittrailShowReturns401WhenUnauthenticated(): void {
-		$this->zgwService
+		$this->authOf($this->zgwService)
 			->expects($this->once())
-			->method('validateJwtAuth')
+			->method('refusal')
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
@@ -235,8 +238,8 @@ class ZrcControllerAuthTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexProceedsWhenAuthenticated(): void {
-		$this->zgwService
-			->method('validateJwtAuth')
+		$this->authOf($this->zgwService)
+			->method('refusal')
 			->with($this->request)
 			->willReturn(null);
 
@@ -251,8 +254,8 @@ class ZrcControllerAuthTest extends TestCase {
 			->willReturn($expectedResponse);
 
 		// GetConsumerAuthorisaties is called by filterZakenByAuthorisation (returns null = superuser).
-		$this->zgwService
-			->method('getConsumerAuthorisaties')
+		$this->authOf($this->zgwService)
+			->method('authorisaties')
 			->willReturn(null);
 
 		$response = $this->controller->index(resource: 'zaken');

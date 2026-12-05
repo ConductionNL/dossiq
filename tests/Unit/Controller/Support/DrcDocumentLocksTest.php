@@ -29,7 +29,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests for DrcDocumentLocks.
@@ -42,7 +42,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class DrcDocumentLocksTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The fake store.
@@ -163,7 +163,7 @@ class DrcDocumentLocksTest extends TestCase {
 	public function testUnlockNeedsTheLockOrTheForcingScope(): void {
 		$this->store->objects['doc-1']['locked'] = true;
 		$this->store->objects['doc-1']['lockId'] = 'abc';
-		$this->zgwService->method('consumerHasScope')->willReturn(value: false);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(value: false);
 		$this->partsOf($this->zgwService)->method('body')->willReturnOnConsecutiveCalls(['lock' => 'nope'], ['lock' => 'abc']);
 
 		$refused = $this->locks->unlock(objectService: $this->store, uuid: 'doc-1');
@@ -186,7 +186,7 @@ class DrcDocumentLocksTest extends TestCase {
 		$this->store->objects['doc-1']['locked'] = true;
 		$this->store->objects['doc-1']['lockId'] = 'abc';
 		$this->partsOf($this->zgwService)->method('body')->willReturn(value: []);
-		$this->zgwService->expects($this->once())->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())->method('hasScope')
 			->with($this->request, 'documenten', 'geforceerd-bijwerken')
 			->willReturn(value: true);
 

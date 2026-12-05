@@ -47,7 +47,7 @@ trait GuardsZgwRequests {
 	 * @return JSONResponse|null The refusal, or null when the token is valid.
 	 */
 	private function requireValidJwt(): ?JSONResponse {
-		return $this->zgwService->validateJwtAuth($this->request);
+		return $this->zgwService->callerAuth()->refusal($this->request);
 	}//end requireValidJwt()
 
 	/**
@@ -67,7 +67,7 @@ trait GuardsZgwRequests {
 			return $authError;
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, $component, $scope) === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, $component, $scope) === false) {
 			return $this->scopeDeniedResponse(scope: $scope);
 		}
 
