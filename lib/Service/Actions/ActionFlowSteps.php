@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * The flow steps of one automatic action, or the reason it has none.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ActionFlowSteps {

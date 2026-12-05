@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\Actions\AutomaticActionFlowMigrator
  * @covers \OCA\Dossiq\Service\Workflow\WorkflowTemplateFlowMigrator
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  * @uses \OCA\Dossiq\Service\Flow\FlowMigrationSummary
  */
 class FlowMigrationSummaryCopiesTest extends TestCase {

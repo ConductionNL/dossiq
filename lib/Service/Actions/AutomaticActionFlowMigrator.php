@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Turns stored automaticAction objects into runnable OpenRegister flows.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterface {
 	use ProjectsOntoFlows;
@@ -94,7 +94,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 *
 	 * @return array<string, mixed> The summary: total, created, updated, skipped, failed, rows.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */

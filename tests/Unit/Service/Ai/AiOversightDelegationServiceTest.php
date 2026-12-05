@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
  * This is the seam where two vocabularies meet — procest says `modified`, hermiq
  * says `overridden` — so it is worth pinning in both directions.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+ * @spec openspec/specs/ai-oversight-surface/spec.md
  */
 class AiOversightDelegationServiceTest extends TestCase {
 
@@ -329,7 +329,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testScalarValuesAreRendered(): void {
 		$this->service()->delegate($this->entry(['suggestion' => 42, 'actualValue' => 7.5]));
@@ -345,7 +345,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testEmptyArrayRendersEmpty(): void {
 		$this->service()->delegate($this->entry(['actualValue' => []]));
@@ -362,7 +362,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testEntryIdIsUsedAsTheReference(): void {
 		$this->service()->delegate($this->entry(['id' => 'entry-uuid-1']));
@@ -382,7 +382,7 @@ class AiOversightDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function testDispatchFailureIsSwallowed(): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
