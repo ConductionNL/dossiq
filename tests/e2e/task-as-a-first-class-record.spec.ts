@@ -38,6 +38,7 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
+import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** The uid Playwright signs in as. */
@@ -52,12 +53,20 @@ let machine: Awaited<ReturnType<typeof seedStateMachine>>
 /** A case of that type, carrying the tasks. */
 let caseId = ''
 
+/** The structure profile the instance had before this spec pinned `full`. */
+let menuBefore: 'full' | 'simple' = 'full'
+
 test.describe('The task as a first-class record', () => {
 	test.setTimeout(240_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+
+		// The Tasks tab this spec opens is the full profile's focus pane
+		// (`case-tasks`), the suite's baseline; the simple profile draws the
+		// task table of board DqCaseTasks in its place.
+		menuBefore = await pinMenuStructure(api, token, 'full')
 
 		machine = await seedStateMachine(api, token)
 
@@ -122,6 +131,7 @@ test.describe('The task as a first-class record', () => {
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+		await saveMenuStructure(api, token, menuBefore)
 		await cleanupRunObjects(api, token)
 	})
 
