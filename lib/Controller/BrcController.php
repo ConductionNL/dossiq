@@ -34,6 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\BrcDecisionDeletion;
 use OCA\Dossiq\Service\Zgw\BrcHelperFactory;
 use OCP\AppFramework\Http;
@@ -102,6 +103,7 @@ class BrcController extends ZgwController {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
 	 * @param LoggerInterface $logger Where a failed sync or delete is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -111,11 +113,22 @@ class BrcController extends ZgwController {
 		private readonly ZgwServiceInterface $zgwService,
 		SettingsServiceInterface $settingsService,
 		LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
-		$this->sync = $helpers->brcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService, logger: $logger);
-		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync, logger: $logger);
+		$this->sync = $helpers->brcCrossRegisterSync(
+			zgwService: $zgwService,
+			settingsService: $settingsService,
+			logger: $logger,
+			openRegister: $openRegister
+		);
+		$this->documentLinks = $helpers->brcDocumentLinkHandler(
+			zgwService: $zgwService,
+			sync: $this->sync,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync, logger: $logger);
 	}//end __construct()
 
@@ -415,7 +428,7 @@ class BrcController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function destroyDecision(string $uuid): JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
@@ -457,7 +470,12 @@ class BrcController extends ZgwController {
 			}
 		}
 
-		return $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
+		return $this->missingResourceRefusal(
+			objectService: $this->openRegister->objectService(),
+			resource: $resource,
+			uuid: $uuid,
+			detail: 'Not found'
+		);
 	}//end missingDecisionRefusal()
 
 	/**

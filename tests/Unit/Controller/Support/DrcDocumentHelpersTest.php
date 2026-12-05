@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -55,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DrcDocumentHelpersTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -101,7 +104,8 @@ class DrcDocumentHelpersTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			objects: new MappedObjectCalls(),
 			chunkedUpload: $this->upload(zgw: $zgw),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 		$response = $create->create(resource: 'enkelvoudiginformatieobjecten', mappingConfig: []);
 
@@ -116,7 +120,7 @@ class DrcDocumentHelpersTest extends TestCase {
 	 */
 	public function testADeleteThatDidNotHappenCleansNothingUp(): void {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getObjectService')->willReturn(null);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn(null);
 		$this->resourcesOf($zgw)->method('destroy')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND));
 		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
 		$documents->expects($this->never())->method($this->anything());
@@ -126,9 +130,16 @@ class DrcDocumentHelpersTest extends TestCase {
 			zgwService: $zgw,
 			documents: $documents,
 			request: $this->createMock(originalClassName: IRequest::class),
-			referenceRules: new DocumentReferenceRules(zgwService: $zgw, l10n: $l10n, objects: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			referenceRules: new DocumentReferenceRules(
+				zgwService: $zgw,
+				l10n: $l10n,
+				objects: $objects,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($zgw)
+			),
 			objects: $objects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $removal->destroyGebruiksrecht(uuid: 'gr-1')->getStatus());
@@ -152,7 +163,8 @@ class DrcDocumentHelpersTest extends TestCase {
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			objects: new MappedObjectCalls(),
 			mappings: $mappings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		$response = $download->download(uuid: 'doc-1');
@@ -175,7 +187,8 @@ class DrcDocumentHelpersTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			objects: new MappedObjectCalls(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end upload()
 }//end class

@@ -1420,7 +1420,7 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bacAdviceRequest": {
-        "version": "",
+        "version": "1.0.4",
         "digest": "f193d76c94270448535f98824722d2794ca666e5b246731f3df6c54c005e5bef"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
@@ -1875,6 +1875,10 @@
         "version": "1.57.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-ending-actions.json::case": {
+        "version": "1.90.1",
+        "digest": "70f1286eb46fda2296236eaa322fac3fcb53dccc4bf542e7a55228f4cdd3341e"
+    },
     "lib/Settings/register.d/99-case-form-layout-roles.json::case": {
         "version": "1.76.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1946,6 +1950,10 @@
     "lib/Settings/register.d/99-case-platform-sharing.json::case": {
         "version": "1.80.0",
         "digest": "c6016db057d6235f956d0ceee2f1dba6cd7ea2a14e8485518da0c1c77edf167b"
+    },
+    "lib/Settings/register.d/99-case-publication-actions.json::case": {
+        "version": "1.91.0",
+        "digest": "f2e3f411a1a9cc91ac6e1e890af949fbc384e14d73df2bfa7f6abc91de4df2ec"
     },
     "lib/Settings/register.d/99-case-reference-card.json::case": {
         "version": "1.81.0",

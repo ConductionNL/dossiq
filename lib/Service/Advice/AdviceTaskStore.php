@@ -89,6 +89,20 @@ class AdviceTaskStore {
 	public const ROUTE_CONSULTATION = 'consultation';
 
 	/**
+	 * The route a committee referral of an objection took (design D1, D5).
+	 *
+	 * @var string
+	 */
+	public const ROUTE_OBJECTION = 'objection';
+
+	/**
+	 * The group a committee referral is offered to, as the Bezwaar advies flow's human steps are.
+	 *
+	 * @var string
+	 */
+	public const OBJECTION_GROUP = 'bezwaarcommissie';
+
+	/**
 	 * A moved row's state and outcome, per schema and row status (design D2, D4).
 	 *
 	 * An expired request ends `completed` with outcome `expired`, as the
@@ -306,6 +320,44 @@ class AdviceTaskStore {
 
 		return $this->write(...$this->consultationTask(consultation: $consultation, rowId: $rowId));
 	}//end fileConsultation()
+
+	/**
+	 * Write the task for a committee referral of an objection (design D2 stack C, D5).
+	 *
+	 * The `bacAdviceRequest` keeps the Awb record; the task carries the
+	 * referral's deadline and is offered to the committee's group. Its object
+	 * is the objection the referral is on.
+	 *
+	 * @param array<string, mixed> $request The saved bacAdviceRequest.
+	 * @param string               $rowId   The saved row's uuid.
+	 *
+	 * @return string The task uuid, or '' when none was written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-objections-awb-record-stays-on-dossiq-req-adv-task-02
+	 */
+	public function fileObjectionReferral(array $request, string $rowId): string {
+		if ($this->writesTasks() === false) {
+			return '';
+		}
+
+		$metadata = $this->metadata(route: self::ROUTE_OBJECTION, legacyRef: 'bacAdviceRequest/' . $rowId);
+		foreach (['bezwaar', 'committee'] as $field) {
+			$value = trim((string)($request[$field] ?? ''));
+			if ($value !== '') {
+				$metadata[$field] = $value;
+			}
+		}
+
+		$task = [
+			'title'         => 'Advies van de bezwaaradviescommissie',
+			'description'   => 'Het advies van de commissie over dit bezwaar (Awb art. 7:13).',
+			'dueDate'       => (string)($request['deadline'] ?? ''),
+			'assigneeGroup' => self::OBJECTION_GROUP,
+			'requester'     => (string)($this->session?->getUser()?->getUID() ?? ''),
+		];
+
+		return $this->write(task: $task, metadata: $metadata, caseId: (string)($request['bezwaar'] ?? ''), rowId: $rowId);
+	}//end fileObjectionReferral()
 
 	/**
 	 * Move one existing row to its advice task, once (advice-onto-task 4.6).

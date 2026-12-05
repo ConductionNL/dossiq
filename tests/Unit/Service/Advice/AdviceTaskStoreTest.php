@@ -491,4 +491,46 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertNull(actual: $this->storeListing(setting: 'task', tasks: null)->adviceRequestsOn(caseId: 'case-1'));
 		$this->assertSame(expected: [], actual: $this->storeListing(setting: 'task', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
 	}//end testNoAdviceRequestsReadWhenNotAsked()
+
+	/**
+	 * A committee referral is one advice task on the objection, offered to the committee and due with the referral.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-objections-awb-record-stays-on-dossiq-req-adv-task-02
+	 */
+	public function testAReferralIsAnAdviceTaskOnTheObjection(): void {
+		$referral = ['bezwaar' => 'bezwaar-1', 'committee' => 'commissie-1', 'deadline' => '2027-03-01', 'status' => 'assigned'];
+
+		$id = $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: 'bac-1');
+
+		$this->assertSame(expected: 'task-1', actual: $id);
+		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertSame(expected: 'bezwaar-1', actual: $this->written[0]['caseId']);
+		$task = $this->written[0]['task'];
+		$this->assertSame(expected: 'advice', actual: $task['kind']);
+		$this->assertSame(expected: '2027-03-01', actual: $task['dueDate']);
+		$this->assertSame(expected: 'bezwaarcommissie', actual: $task['assigneeGroup']);
+		$this->assertArrayNotHasKey(key: 'assignee', array: $task);
+		$this->assertSame(expected: 'dossiq:bacAdviceRequest/bac-1', actual: $task['onceKey']);
+		$this->assertSame(
+			expected: ['route' => 'objection', 'legacyRef' => 'bacAdviceRequest/bac-1', 'bezwaar' => 'bezwaar-1', 'committee' => 'commissie-1'],
+			actual: $task['metadata']
+		);
+	}//end testAReferralIsAnAdviceTaskOnTheObjection()
+
+	/**
+	 * A referral writes no task under the schema store, nor without its objection.
+	 *
+	 * @return void
+	 */
+	public function testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection(): void {
+		$referral = ['bezwaar' => 'bezwaar-1', 'deadline' => '2027-03-01'];
+
+		$this->assertSame(expected: '', actual: $this->store(setting: 'schema')->fileObjectionReferral(request: $referral, rowId: 'bac-1'));
+		$noObjection = ['deadline' => '2027-03-01'];
+		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $noObjection, rowId: 'bac-1'));
+		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: ''));
+		$this->assertSame(expected: [], actual: $this->written);
+	}//end testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection()
 }//end class

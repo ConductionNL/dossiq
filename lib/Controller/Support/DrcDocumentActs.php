@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -99,6 +100,7 @@ final class DrcDocumentActs {
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface             $logger     Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @return void
 	 *
@@ -111,9 +113,16 @@ final class DrcDocumentActs {
 		ZgwDocumentServiceInterface $documents,
 		ZgwMappingServiceInterface $mappings,
 		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
 	) {
 		$objects              = new MappedObjectCalls();
-		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $objects, logger: $logger);
+		$this->referenceRules = new DocumentReferenceRules(
+			zgwService: $zgwService,
+			l10n: $l10n,
+			objects: $objects,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects, logger: $logger);
 		$this->update         = new DrcDocumentUpdate(
 			zgwService: $zgwService,
@@ -121,7 +130,8 @@ final class DrcDocumentActs {
 			request: $request,
 			l10n: $l10n,
 			objects: $objects,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 		$this->chunkedUpload  = new DrcChunkedUpload(
 			zgwService: $zgwService,
@@ -129,7 +139,8 @@ final class DrcDocumentActs {
 			request: $request,
 			l10n: $l10n,
 			objects: $objects,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 		$this->create         = new DrcDocumentCreate(
 			zgwService: $zgwService,
@@ -137,7 +148,8 @@ final class DrcDocumentActs {
 			request: $request,
 			objects: $objects,
 			chunkedUpload: $this->chunkedUpload,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 		$this->removal        = new DrcDocumentRemoval(
 			zgwService: $zgwService,
@@ -145,7 +157,8 @@ final class DrcDocumentActs {
 			request: $request,
 			referenceRules: $this->referenceRules,
 			objects: $objects,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 		$this->download       = new DrcDocumentDownload(
 			zgwService: $zgwService,
@@ -153,7 +166,8 @@ final class DrcDocumentActs {
 			l10n: $l10n,
 			objects: $objects,
 			mappings: $mappings,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 	}//end __construct()
 

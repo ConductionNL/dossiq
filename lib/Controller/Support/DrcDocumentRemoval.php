@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -67,6 +68,7 @@ final class DrcDocumentRemoval {
 	 * @param DocumentReferenceRules $referenceRules Refuses a delete a document's references forbid, and keeps its usage rights in step.
 	 * @param MappedObjectCalls      $objects        The calls on the object service for an object of a mapped schema.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -77,6 +79,7 @@ final class DrcDocumentRemoval {
 		private readonly DocumentReferenceRules $referenceRules,
 		private readonly MappedObjectCalls $objects,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -175,7 +178,7 @@ final class DrcDocumentRemoval {
 	 * @return bool True when the document was found.
 	 */
 	private function isReadableEio(string $uuid): bool {
-		if ($this->zgwService->getObjectService() === null) {
+		if ($this->openRegister->objectService() === null) {
 			return false;
 		}
 
@@ -185,7 +188,7 @@ final class DrcDocumentRemoval {
 		}
 
 		try {
-			$this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
+			$this->objects->find(objectService: $this->openRegister->objectService(), uuid: $uuid, mapping: $mappingConfig);
 			return true;
 		} catch (\Throwable $e) {
 			return false;

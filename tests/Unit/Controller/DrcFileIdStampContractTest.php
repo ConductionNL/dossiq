@@ -34,6 +34,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
@@ -94,6 +95,8 @@ interface DrcStampObjectServiceStub {
  */
 class DrcFileIdStampContractTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 
 	/** @var IRequest&MockObject The request. */
@@ -138,6 +141,7 @@ class DrcFileIdStampContractTest extends TestCase {
 			documents: $this->documents,
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -205,7 +209,7 @@ class DrcFileIdStampContractTest extends TestCase {
 				return $stored;
 			}
 		);
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 
 		$documentService = $this->documents;
 		$documentService->method('storeBase64')->willReturn(9);

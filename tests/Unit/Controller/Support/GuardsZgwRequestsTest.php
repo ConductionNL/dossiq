@@ -164,13 +164,12 @@ final class GuardsZgwRequestsTest extends TestCase {
 				throw new \RuntimeException('gone');
 			}//end find()
 		};
-		$this->zgwService->method('getObjectService')->willReturnOnConsecutiveCalls($objectService, null);
 		$this->zgwService->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r', 'sourceSchema' => 's']);
 		$host = $this->host();
 
-		$refusal = $host->call('missingResourceRefusal', ['resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']);
+		$refusal = $host->call('missingResourceRefusal', ['objectService' => $objectService, 'resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']);
 		self::assertSame(Http::STATUS_NOT_FOUND, $refusal->getStatus());
 		self::assertSame(['detail' => 'Not found'], $refusal->getData());
-		self::assertNull($host->call('missingResourceRefusal', ['resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']));
+		self::assertNull($host->call('missingResourceRefusal', ['objectService' => null, 'resource' => 'x', 'uuid' => 'u1', 'detail' => 'Not found']));
 	}//end testMissingResourceIsNotFound()
 }//end class

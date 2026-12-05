@@ -34,6 +34,7 @@ use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -83,6 +84,7 @@ class DrcFileController extends ZgwController {
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -94,6 +96,7 @@ class DrcFileController extends ZgwController {
 		ZgwDocumentServiceInterface $documents,
 		ZgwMappingServiceInterface $mappings,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->acts = new DrcDocumentActs(
@@ -102,7 +105,8 @@ class DrcFileController extends ZgwController {
 			l10n: $l10n,
 			documents: $documents,
 			mappings: $mappings,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 	}//end __construct()
 
@@ -237,7 +241,7 @@ class DrcFileController extends ZgwController {
 			return $authError;
 		}
 
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}

@@ -111,14 +111,14 @@ trait GuardsZgwRequests {
 	 * Without an object service or a mapping there is nothing to look in, so
 	 * the request goes ahead.
 	 *
-	 * @param string $resource The ZGW resource name.
-	 * @param string $uuid     The resource UUID.
-	 * @param string $detail   The detail text of the 404.
+	 * @param object|null $objectService OpenRegister's object store, null without OpenRegister.
+	 * @param string      $resource      The ZGW resource name.
+	 * @param string      $uuid          The resource UUID.
+	 * @param string      $detail        The detail text of the 404.
 	 *
 	 * @return JSONResponse|null The 404, or null when the resource exists or cannot be checked.
 	 */
-	private function missingResourceRefusal(string $resource, string $uuid, string $detail): ?JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+	private function missingResourceRefusal(?object $objectService, string $resource, string $uuid, string $detail): ?JSONResponse {
 		if ($objectService === null) {
 			return null;
 		}

@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -78,6 +79,7 @@ final class DrcChunkedUpload {
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -88,6 +90,7 @@ final class DrcChunkedUpload {
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -178,7 +181,7 @@ final class DrcChunkedUpload {
 	 * @throws \Throwable When the document cannot be found.
 	 */
 	private function storedEioData(string $uuid, array $mappingConfig): array {
-		$existing = $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
+		$existing = $this->objects->find(objectService: $this->openRegister->objectService(), uuid: $uuid, mapping: $mappingConfig);
 
 		return $this->objectToArray(row: $existing);
 	}//end storedEioData()
@@ -349,7 +352,7 @@ final class DrcChunkedUpload {
 			$objectData['fileId'] = $mergedFileId;
 		}
 
-		$this->objects->save(objectService: $this->zgwService->getObjectService(), data: $objectData, mapping: $mappingConfig, uuid: $uuid);
+		$this->objects->save(objectService: $this->openRegister->objectService(), data: $objectData, mapping: $mappingConfig, uuid: $uuid);
 
 		return $mergedSize;
 	}//end mergeUploadedChunks()

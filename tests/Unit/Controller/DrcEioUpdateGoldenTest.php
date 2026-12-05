@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -92,6 +93,8 @@ interface DrcEioUpdateObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\EioUpdateRun
  */
 class DrcEioUpdateGoldenTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -178,7 +181,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->logger);
+		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->logger, openRegister: $this->bridgeOf($this->zgwService));
 	}//end setUp()
 
 	/**
@@ -189,7 +192,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function wired(array $body): void {
-		$this->zgwService->method('getObjectService')->willReturn($this->objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($this->objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'documenten' && $resource === self::EIO ? self::MAPPING : null)
 		);
@@ -247,7 +250,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 	public function testTheStoreAndMappingGates(): void {
 		$unavailable = new JSONResponse(['detail' => 'unavailable'], 503);
 		$this->answersOf($this->zgwService)->method('unavailable')->willReturn($unavailable);
-		$this->zgwService->method('getObjectService')->willReturnOnConsecutiveCalls(null, $this->objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturnOnConsecutiveCalls(null, $this->objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 		$missing = new JSONResponse(['detail' => 'no mapping'], 404);
 		$this->answersOf($this->zgwService)->expects($this->once())->method('mappingNotFound')->with('documenten', self::EIO)->willReturn($missing);
