@@ -560,7 +560,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 * The two Woo deadline wordings.
 	 *
 	 * The Woo keys carry `daysRemaining`; the permit keys carry only the case,
-	 * because DsoDeadlineTimerFiredListener decides the tier itself and sends the tier rather
+	 * because the retired DSO timer decided the tier itself and sent the tier rather
 	 * than the count. So the Woo warning names a number and the permit warning
 	 * does not, which is the honest split: inventing a count the sender never
 	 * measured would read as precision the notification does not have.
