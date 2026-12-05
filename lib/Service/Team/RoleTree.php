@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Team;
  * callers build it with `new` where they ask.
  *
  * Moved off {@see PrimaryTeamService}, which was over its complexity ceiling
- * (method-decomposition 8cz); the service keeps the reads and the choice of
+ * (method-decomposition 8pt1); the service keeps the reads and the choice of
  * the user's teams.
  *
  * @spec openspec/specs/my-team/spec.md#requirement-the-current-users-primary-team-is-read-from-the-organisation-roles

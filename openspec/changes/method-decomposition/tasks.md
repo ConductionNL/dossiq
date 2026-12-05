@@ -3784,7 +3784,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         parameters; PHPMD's threshold is ten, and with the annotation removed PHPMD reports nothing for the file under
         both rulesets. No code change. `PortalReportRevealRecorderTest` 5/5 green.
 
-  - [x] 8cz `Team/PrimaryTeamService` (1, unsuppressed: ExcessiveClassComplexity 55 against 50). Reading the
+  - [x] 8pt1 `Team/PrimaryTeamService` (1, unsuppressed: ExcessiveClassComplexity 55 against 50). Reading the
         organisation's role tree (a role's id, the roles by id, the roles that bind a user's groups, a role's parents,
         the set of every bound role's ancestors, and its depth) moved to the new stateless reader `Team/RoleTree` as
         instance methods, bodies unchanged; each had been a private static. The service keeps its reads, `teams()`,
