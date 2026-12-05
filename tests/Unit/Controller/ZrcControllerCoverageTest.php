@@ -322,8 +322,8 @@ class ZrcControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function allowCreate(): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->method('hasScope')->willReturn(true);
 	}//end allowCreate()
 
 	/**
@@ -369,7 +369,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$mapping = ['sourceRegister' => '1', 'sourceSchema' => '2'];
 		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 		$parentState->expects($this->once())->method('resolveZaakClosedFromBody')->with($this->store, 'statussen', $body)->willReturn(true);
-		$this->zgw->expects($this->once())->method('consumerHasScope')
+		$this->authOf($this->zgw)->expects($this->once())->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
 		$rules->expects($this->once())->method('validate')
@@ -411,7 +411,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 		$parentState->expects($this->once())->method('resolveZaakClosed')
 			->with($this->store, 'statussen', ['id' => 'u-1', 'status' => 'closed'])->willReturn(true);
-		$this->zgw->expects($this->once())->method('consumerHasScope')
+		$this->authOf($this->zgw)->expects($this->once())->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(true);
 
 		// The closed state moved to ZrcClosedCaseState (method-decomposition 8gm); the same call on the helper.

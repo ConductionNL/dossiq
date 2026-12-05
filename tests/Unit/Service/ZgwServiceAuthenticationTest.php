@@ -96,7 +96,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$this->resolver->expects($this->once())->method('resolve')->with($request)->willReturn(new \stdClass());
 
-		$this->assertNull($this->service->validateJwtAuth($request));
+		$this->assertNull($this->service->callerAuth()->refusal($request));
 	}//end testAResolvedCallerPasses()
 
 	/**
@@ -109,7 +109,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 	public function testNoCredentialIs401(): void {
 		$this->resolver->method('resolve')->willReturn(null);
 
-		$response = $this->service->validateJwtAuth($this->createMock(IRequest::class));
+		$response = $this->service->callerAuth()->refusal($this->createMock(IRequest::class));
 
 		$this->assertSame(401, $response?->getStatus());
 		$this->assertSame(
@@ -134,7 +134,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$this->resolver->method('resolve')->willThrowException(new ZgwAuthValidationException('Unknown API key'));
 		$this->logger->expects($this->once())->method('warning')->with('ZGW authentication failed: Unknown API key', ['app' => 'dossiq']);
 
-		$response = $this->service->validateJwtAuth($this->createMock(IRequest::class));
+		$response = $this->service->callerAuth()->refusal($this->createMock(IRequest::class));
 
 		$this->assertSame(401, $response?->getStatus());
 		$this->assertSame('The API key is not known.', $response?->getData()['detail']);
@@ -149,7 +149,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 	public function testAnUnknownIssuerIsNotNamed(): void {
 		$this->resolver->method('resolve')->willThrowException(new ZgwAuthValidationException('Unknown issuer'));
 
-		$response = $this->service->validateJwtAuth($this->createMock(IRequest::class));
+		$response = $this->service->callerAuth()->refusal($this->createMock(IRequest::class));
 
 		$this->assertSame('The token is not valid.', $response?->getData()['detail']);
 	}//end testAnUnknownIssuerIsNotNamed()

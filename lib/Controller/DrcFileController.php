@@ -216,7 +216,7 @@ class DrcFileController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function authorisedObjectService(): object {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->zgwService->callerAuth()->refusal($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}

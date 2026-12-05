@@ -106,8 +106,8 @@ final class ZrcWritePathTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$zgw->method('getZgwMappingService')->willReturn($this->createMock(ZgwMappingService::class));
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));

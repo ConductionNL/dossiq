@@ -135,8 +135,8 @@ class AcControllerCharacterisationTest extends TestCase {
 		);
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturnCallback(fn () => $this->authError);
-		$this->zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturnCallback(fn () => $this->authError);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			fn ($request, string $component, string $scope) => in_array($scope, $this->heldScopes, true)
 		);
 		$this->zgwService->method('getConsumerMapper')->willReturnCallback(

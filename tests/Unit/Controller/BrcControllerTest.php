@@ -328,8 +328,8 @@ final class BrcControllerTest extends TestCase {
 		}
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->authError);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->authError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			function (IRequest $request, string $component, string $scope): bool {
 				$this->scopesAsked[] = $component . ':' . $scope;
 				return in_array($scope, $this->scopes, true);

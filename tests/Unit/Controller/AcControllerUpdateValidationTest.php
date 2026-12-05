@@ -132,8 +132,8 @@ class AcControllerUpdateValidationTest extends TestCase {
 		};
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('getConsumerMapper')->willReturn($this->mapper);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://example.test/applicaties');
 		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));

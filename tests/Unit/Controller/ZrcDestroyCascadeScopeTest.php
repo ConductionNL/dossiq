@@ -145,8 +145,8 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 		);
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
 		$zgwService->method('getObjectService')->willReturn($this->store);
 		$zgwService->method('getZgwMappingService')->willReturn($mappingService);
 		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));

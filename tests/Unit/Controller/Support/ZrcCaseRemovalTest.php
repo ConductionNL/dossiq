@@ -151,7 +151,7 @@ final class ZrcCaseRemovalTest extends TestCase {
 	 */
 	private function removal(?CaseRelationServiceInterface $relations = null): ZrcCaseRemoval {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn (IRequest $request, string $component, string $scope): bool => $this->forced && $scope === 'zaken.geforceerd-verwijderen'
 		);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/zaken');

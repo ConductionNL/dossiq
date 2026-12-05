@@ -149,10 +149,10 @@ class ZrcCaseListsTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('getLogger')->willReturn($logger);
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());

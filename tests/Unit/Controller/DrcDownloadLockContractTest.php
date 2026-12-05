@@ -201,7 +201,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			data: ['code' => 'not_authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
-		$this->zgwService->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($refusal);
 
 		return $refusal;
 	}//end refuseJwt()
@@ -212,7 +212,7 @@ class DrcDownloadLockContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -447,7 +447,7 @@ class DrcDownloadLockContractTest extends TestCase {
 	 */
 	public function testTripwireNeitherDownloadNorLockDemandsAnyDocumentScope(): void {
 		$this->acceptJwt();
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 
 		$objectService = $this->createMock(DrcDownloadLockObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['fileName' => 'besluit.pdf']);

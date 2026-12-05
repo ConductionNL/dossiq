@@ -102,8 +102,8 @@ class ZrcCreateGuardsTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
 		$zgw->method('getLogger')->willReturn($logger);

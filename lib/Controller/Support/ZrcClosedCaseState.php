@@ -156,7 +156,7 @@ class ZrcClosedCaseState {
 		);
 		$hasGeforceerd = true;
 		if ($caseClosed === true) {
-			$hasGeforceerd = $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-bijwerken');
+			$hasGeforceerd = $this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.geforceerd-bijwerken');
 		}
 
 		return [$caseClosed, $hasGeforceerd];

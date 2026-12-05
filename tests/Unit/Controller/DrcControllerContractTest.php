@@ -191,7 +191,7 @@ class DrcControllerContractTest extends TestCase {
 			data: ['code' => 'not_authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
-		$this->zgwService->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($refusal);
 
 		return $refusal;
 	}//end refuseJwt()
@@ -202,7 +202,7 @@ class DrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -229,7 +229,7 @@ class DrcControllerContractTest extends TestCase {
 	public function testAllThreeEndpointsRefuseAnUnauthenticatedCaller(): void {
 		$refusal = $this->refuseJwt();
 		$this->zgwService->expects($this->never())->method('getObjectService');
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 		$this->zgwService->expects($this->never())->method('handleUpdate');
 
 		$responses = [
@@ -254,8 +254,8 @@ class DrcControllerContractTest extends TestCase {
 	public function testPatchDemandsTheDocumentenBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'drc', 'documenten.bijwerken')
 			->willReturn(false);
 		$this->zgwService->expects($this->never())->method('handleUpdate');
@@ -280,7 +280,7 @@ class DrcControllerContractTest extends TestCase {
 	 */
 	public function testPatchDelegatesToTheDocumentenApiAsAPartialUpdate(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/gebruiksrechten/doc-1']);
 
 		$seen = [];
@@ -358,8 +358,8 @@ class DrcControllerContractTest extends TestCase {
 		);
 		$this->partsOf($this->zgwService)->method('body')->willReturn(['lock' => 'a-guessed-lock']);
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'documenten', 'geforceerd-bijwerken')
 			->willReturn(false);
 
@@ -405,7 +405,7 @@ class DrcControllerContractTest extends TestCase {
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
 		$this->partsOf($this->zgwService)->method('body')->willReturn(['lock' => 'the-real-lock']);
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 
 		$response = $this->files->unlock(uuid: 'doc-1');
 

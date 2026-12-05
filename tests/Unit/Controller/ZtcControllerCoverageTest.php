@@ -104,7 +104,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 */
 	public function testIndexAnswersTheJwtRefusal(): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 403);
-		$this->zgw->method('validateJwtAuth')->with($this->request)->willReturn($refusal);
+		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
 		$this->zgw->expects(self::never())->method('handleIndex');
 
 		self::assertSame(expected: $refusal, actual: $this->controller()->index(resource: 'zaaktypen'));
@@ -119,7 +119,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$failed = new JSONResponse(data: ['detail' => 'boom'], statusCode: 500);
 		$noResults = new JSONResponse(data: ['count' => 0], statusCode: 200);
 		$scalarResults = new JSONResponse(data: ['results' => 'x'], statusCode: 200);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->zgw->expects(self::exactly(count: 3))->method('handleIndex')
 			->with($this->request, 'catalogi', 'statustypen')
 			->willReturnOnConsecutiveCalls($failed, $noResults, $scalarResults);
@@ -145,7 +145,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$valid = ['url' => 'a', 'startValidity' => '2024-01-01', 'endValidity' => '2024-12-31'];
 		$notYet = ['url' => 'b', 'startValidity' => '2024-07-01'];
 		$ended = ['url' => 'c', 'startValidity' => '2023-01-01', 'endValidity' => '2024-05-31'];
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->zgw->method('handleIndex')->willReturn(
 			new JSONResponse(data: ['count' => 3, 'next' => null, 'results' => [$valid, $notYet, $ended]], statusCode: 200)
 		);
@@ -164,7 +164,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	public function testIndexDropsReferencesToUnpublishedTypes(): void {
 		$this->request->method('getParam')->willReturn('');
 		$store = new ZtcCoverageObjectServiceStub(rows: [self::DRAFT_BT => ['isDraft' => true]]);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-bt']);
 		$item = ['url' => 'zt', 'besluittypen' => ['https://nc.example/besluittypen/' . self::DRAFT_BT, 'not-a-url']];
@@ -274,7 +274,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAuditTrailReachesTheStore(): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: [['uuid' => 'a-1']], statusCode: 200);
 		$entry = new JSONResponse(data: ['uuid' => 'a-1'], statusCode: 200);
 		$this->zgw->expects(self::once())->method('handleAudittrailIndex')
@@ -294,7 +294,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 */
 	public function testTheAuditTrailAnswersTheJwtRefusal(): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 403);
-		$this->zgw->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgw)->method('refusal')->willReturn($refusal);
 		$this->zgw->expects(self::never())->method('handleAudittrailIndex');
 		$this->zgw->expects(self::never())->method('handleAudittrailShow');
 
@@ -309,8 +309,8 @@ class ZtcControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function allow(): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->method('hasScope')->willReturn(true);
 	}//end allow()
 
 	/**

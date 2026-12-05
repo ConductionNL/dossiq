@@ -513,63 +513,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end requestParts()
 
 	/**
-	 * Authenticate a ZGW request: a bearer JWT, an API key or a certificate
-	 * forwarded by a trusted proxy, resolved to an OpenRegister consumer.
-	 *
-	 * Kept under its old name because every ZGW controller calls it.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return JSONResponse|null 401 response on failure, null on success
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function validateJwtAuth(IRequest $request): ?JSONResponse {
-		return $this->callerAuth()->refusal(request: $request);
-	}//end validateJwtAuth()
-
-	/**
-	 * Check if the current JWT consumer has a specific scope.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc', 'ztc', 'brc', 'drc')
-	 * @param string $scope The required scope
-	 *
-	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function consumerHasScope(IRequest $request, string $component, string $scope): bool {
-		return $this->callerAuth()->hasScope(request: $request, component: $component, scope: $scope);
-	}//end consumerHasScope()
-
-	/**
-	 * Get the consumer's authorization details for a component (for zrc-006).
-	 *
-	 * Returns the authorization entries (autorisaties) for the given component,
-	 * or null if the consumer has full access (superuser / no restrictions).
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc')
-	 *
-	 * @return array|null Array of autorisatie entries, or null if unrestricted
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array {
-		return $this->callerAuth()->authorisaties(request: $request, component: $component);
-	}//end getConsumerAuthorisaties()
-
-	/**
 	 * The credential check and scope reader of the caller; built on first use.
 	 *
 	 * @return ZgwCallerAuth
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function callerAuth(): ZgwCallerAuth {
+	public function callerAuth(): ZgwCallerAuth {
 		if ($this->callerAuth === null) {
 			$this->callerAuth = new ZgwCallerAuth(
 				credentials: $this->credentials,

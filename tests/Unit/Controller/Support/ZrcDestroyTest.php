@@ -144,7 +144,7 @@ final class ZrcDestroyTest extends TestCase {
 		$store = new \stdClass();
 		$done = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$steps = [];
-		$this->zgw->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgw)->expects($this->never())->method('hasScope');
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
 		$this->removal->method('storedCaseDeleteRefusal')->willReturnCallback(function () use (&$steps) {
