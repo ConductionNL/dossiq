@@ -1,0 +1,59 @@
+# Tasks: advice-onto-task
+
+Opened 5 Dec 2026 by lane dossiq-3 for `dossiq-duplication-to-abstractions`
+task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
+
+## 1. Pin
+
+- [ ] 1.1 Every reader and writer of the seven schemas has a test that fails
+      when its behaviour changes, mutation-checked: `AdviceService`,
+      `AdviceRepository`, `AdviceRequestFiling`, `AdviceTransitionWriter`,
+      `AdviceTimer`, `AdviceNotifier`, `ConsultationService`,
+      `ConsultationRepository`, `ConsultationStatusRules`,
+      `ExternalConsultationLinkService`, `AdvisoryBodyService`,
+      `AdvisoryCommitteeService`, the case advice card and the personal queue's
+      advice group. List the ones that had none.
+- [ ] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
+      writers write (`advies_aanvraag_schema`), not the ghost `adviceRequest`
+      slug, with a test that fails on the old slug.
+
+## 2. Map
+
+- [x] 2.1 Field by field, in design.md D2. Seven schemas: `adviceRequest` and
+      `adviceResponse` have no writer, `consultation` is part of the cluster
+      though the umbrella did not name it.
+
+## 3. Decide
+
+- [x] 3.1 The seven decisions in design.md, taken conservatively by lane
+      dossiq-3 on 5 Dec 2026 and queued as a DECISION in COORDINATOR-QUEUE.md.
+      A person overturning one reopens this box before task 4 starts.
+
+## 4. Move
+
+- [ ] 4.1 `advice_store` setting (`schema` default, `task`), read by one
+      gateway that both `AdviceService` and `ConsultationService` call.
+- [ ] 4.2 With `advice_store = task`, asking for advice and opening a
+      consultation create a task of `kind: advice` per design.md D2, and write
+      the schema row too (dual-run).
+- [ ] 4.3 Reads (case advice card, consultations page, department inbox,
+      personal queue, attention marker) come from the task store when the
+      setting says so.
+- [ ] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
+      the task and writes its uuid there.
+- [ ] 4.5 External advisors answer through the portal task (D7); the old
+      secure link answers for one release.
+- [ ] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
+      a task, idempotent on `metadata.legacyRef`.
+- [ ] 4.7 Live: on Nextcloud 34 + PostgreSQL 16, ask for advice, answer it,
+      let one expire, open and answer a consultation, with each setting value;
+      the e2e `advice-on-the-case.spec.ts` green on both.
+
+## 5. Remove
+
+- [ ] 5.1 After one release with `task` as default: `adviceRequest`,
+      `adviceResponse`, `adviesAanvraag` and `consultation` leave the
+      register; `git grep -w` on each slug in `lib/ src/ tests/` returns
+      nothing outside the repair step.
+- [ ] 5.2 The eight request fields leave `bacAdviceRequest` (D5).
+- [ ] 5.3 Re-run umbrella 0.3: no sibling app reads a removed slug.
