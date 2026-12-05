@@ -9414,6 +9414,7 @@ OC.L10N.register(
         "Soon": "Bijna",
         "Soon within (days)": "Binnenkort binnen (dagen)",
         "Soort": "Soort",
+        "Sort": "Sortering",
         "Sort by": "Sorteren op",
         "Sort My Work": "Mijn werk sorteren",
         "sorted by deadline, ascending · sort in the side panel · 20 per page": "gesorteerd op termijn, oplopend · sorteren via het zijpaneel · 20 per pagina",
