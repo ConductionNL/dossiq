@@ -209,7 +209,7 @@
         },
         {
             "name": "case-approval-route",
-            "description": "`GET /api/cases/{caseId}/approval-route`: `{routed, steps}`, the sign-off route decidiq holds for the case (board DqNota Parafen), 404 for a case the user may not read, 503 when the route cannot be read."
+            "description": "`GET /api/cases/{caseId}/approval-route`: `{routed, yourTurn, steps}`, the sign-off route decidiq holds for the case (board DqNota Parafen), 404 for a case the user may not read, 503 when the route cannot be read. `POST .../actions` records the reader's sign or return on their own step."
         },
         {
             "name": "case-next-status",
@@ -10095,7 +10095,7 @@
             "get": {
                 "operationId": "case-approval-route-show",
                 "summary": "The case's sign-off route",
-                "description": "The case's sign-off route, one row per step: name, role, state, signed, at, waitingSince, comment. `routed` is false without decidiq or a route. Needs a signed-in Nextcloud user.",
+                "description": "The case's sign-off route, one row per step: name, role, state, signed, at, waitingSince, comment. `routed` is false without decidiq or a route; `yourTurn` says whether the reader is the person on an open step. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "case-approval-route"
                 ],
@@ -10123,6 +10123,82 @@
                                 "schema": {}
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/approval-route/actions": {
+            "post": {
+                "operationId": "case-approval-route-record",
+                "summary": "Sign or return your step of the case's sign-off route",
+                "description": "The reader's act on their own open step of the route decidiq holds for the case: `sign` completes it with the verb its stage type takes (endorsement: endorsed, advisory: advised, otherwise approved), `return` sends the route back with the comment as its reason. 400 when the act is refused (unknown act, a return without a reason, not the reader's turn, or decidiq refuses), 404 for a case the reader may not read, 503 when decidiq cannot be reached. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-approval-route"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "act": {
+                                        "type": "string",
+                                        "enum": [
+                                            "sign",
+                                            "return"
+                                        ],
+                                        "description": "`sign` or `return`."
+                                    },
+                                    "comment": {
+                                        "type": "string",
+                                        "description": "The remark with the initials, or the reason for the return (required for `return`)."
+                                    }
+                                },
+                                "required": [
+                                    "act"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The act was recorded; the body is decidiq's approval action.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"

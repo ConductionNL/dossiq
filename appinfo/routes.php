@@ -156,6 +156,7 @@ $extra = [
     ['name' => 'caseNextStatus#show',          'url' => '/api/cases/{caseId}/next-status', 'verb' => 'GET'],
     // Board DqNota Parafen: the sign-off route decidiq holds for the case.
     ['name' => 'caseApprovalRoute#show',       'url' => '/api/cases/{caseId}/approval-route', 'verb' => 'GET'],
+    ['name' => 'caseApprovalRoute#record',     'url' => '/api/cases/{caseId}/approval-route/actions', 'verb' => 'POST'],
     // The instalments of the payment schedules on a case's decisions, with their states and totals (grant-cases-from-application-to-settlement).
     ['name' => 'paymentSchedule#forCase', 'url' => '/api/cases/{caseId}/payment-schedule', 'verb' => 'GET'],
     // Pay an advance: raise the case's next open instalment with finance now (case-type-declares-its-header-actions 2, pay-advance).
