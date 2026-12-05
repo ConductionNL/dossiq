@@ -198,7 +198,7 @@ named change is archived.
     > left out; a locked or hidden field without a default stays editable. Without
     > buildiq or an answer the dialog is as before. Tests:
     > tests/vitest/documentUploadFields.spec.js, tests/vitest/servedPageLayout.spec.js.
-  - [ ] 15.4 Create form: `friendly-case-create-form` asks
+  - [x] 15.4 Create form: `friendly-case-create-form` asks
     `buildiq-registration-form` on the case type with `audience` and `channel`,
     renders `items[0]` (fields in the served order, grouped by `sections`) and
     offers `drafts`; hidden presets arrive only in `presets[]` and are written
@@ -243,6 +243,16 @@ named change is archived.
     > caseTypeServedDraft}`, which offers the newest draft of the served form (the picked type
     > and nested keys left out) and shares the leaf read with the layout. Tests:
     > tests/vitest/servedRegistrationForm.spec.js.
+    > Two more gaps found live and fixed: buildiq serves a field and a section by `name`
+    > and a preset as `{field, value}` (dossiq read `key`/`id`/`preset.key`, so the layout
+    > and the hidden presets never applied), and OpenRegister's route dropped `drafts`
+    > until buildiq declared it (buildiq#2093). `draftFrom` is on the `new-case` actions of
+    > both manifest.json and menu-layout.simple.json.
+    > Live 5 Dec 2026 (NC 34 + PostgreSQL 16, OpenRegister main, buildiq development with
+    > #2093, dossiq this branch with nextcloud-vue development carrying #2873): a published
+    > form for Omgevingsvergunning and a draft saved through the leaf; New case, pick
+    > Omgevingsvergunning: the form draws "Het verzoek" with title then description first,
+    > offers the draft, and Restore fills the title "Dakkapel Voorbeeldstraat 12".
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the
