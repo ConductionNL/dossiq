@@ -117,7 +117,7 @@ class ZrcCreateChecks {
 		$check->caseClosed    = $caseClosed;
 		$check->hasGeforceerd = $hasGeforceerd;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end rulesResult()
 
 	/**

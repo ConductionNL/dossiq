@@ -165,7 +165,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
-		$this->zgwService->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($this->zgwService)->method('rules')->willReturn($rules);
 
 		// Both mapping factories return an OBJECT, not an array: the stub has to
 		// agree with the CALLEE's signature, or it cannot stand in for it.

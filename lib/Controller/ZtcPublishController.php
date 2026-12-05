@@ -149,7 +149,7 @@ class ZtcPublishController extends ZgwController {
 		);
 		$storedData = $this->objectToArray(row: $existing);
 
-		$refusal = $this->zgwService->getBusinessRulesService()->guardPublishEndpoint(
+		$refusal = $this->zgwService->resources()->rules()->guardPublishEndpoint(
 			resource: $resource,
 			existingObject: $storedData,
 			objectService: $this->zgwService->getObjectService(),

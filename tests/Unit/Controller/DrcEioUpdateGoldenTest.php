@@ -154,7 +154,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 
 		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
-		$this->zgwService->method('getBusinessRulesService')->willReturn($this->rules);
+		$this->resourcesOf($this->zgwService)->method('rules')->willReturn($this->rules);
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());

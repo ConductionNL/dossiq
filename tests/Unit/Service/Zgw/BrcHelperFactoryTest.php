@@ -89,7 +89,7 @@ final class BrcHelperFactoryTest extends TestCase {
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
 		$this->partsOf($zgw)->method('body')->willReturn($body);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($zgw)->method('inbound')->willReturnArgument(0);
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());

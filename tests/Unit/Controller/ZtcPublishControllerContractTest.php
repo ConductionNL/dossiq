@@ -191,7 +191,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$guard->method('guardPublishEndpoint')->willReturn($refusal);
 
 		$this->zgwService->method('getObjectService')->willReturn($objectService);
-		$this->zgwService->method('getBusinessRulesService')->willReturn($guard);
+		$this->resourcesOf($this->zgwService)->method('rules')->willReturn($guard);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'zaaktype']
 		);

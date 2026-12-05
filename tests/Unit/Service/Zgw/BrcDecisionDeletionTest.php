@@ -130,7 +130,7 @@ final class BrcDecisionDeletionTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $result): array => ['invalid' => $result['detail']]);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc.example/zgw/besluiten/v1/besluiten');
 		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(['detail' => 'not found'], 404));

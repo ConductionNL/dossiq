@@ -376,7 +376,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('zaken', 'statussen', 'create', $body, null, $this->store, $mapping, null, true, false))
 			->willReturn(['valid' => false, 'status' => 400]);
-		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
 
 		$checks = $this->call(method: 'writeParts', args: [])->createChecks();
 		(new \ReflectionProperty($checks, 'parentState'))->setValue($checks, $parentState);

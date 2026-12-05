@@ -90,7 +90,7 @@ class DrcDocumentHelpersTest extends TestCase {
 		$rules->method('validate')->willReturn(['valid' => false, 'status' => Http::STATUS_BAD_REQUEST]);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'x']);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$this->answersOf($zgw)->method('validationError')->willReturn(['code' => 'invalid']);
 		$this->notificationsOf($zgw)->expects($this->never())->method('publish');
 

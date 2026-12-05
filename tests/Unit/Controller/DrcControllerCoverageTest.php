@@ -297,7 +297,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturn($scoped);
 		$zgw->method('getLogger')->willReturn($this->logger);
 		$zgw->method('getObjectService')->willReturn($objects);
-		$zgw->method('getBusinessRulesService')->willReturn($this->rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		if (is_callable($mapping) === true) {
 			$zgw->method('loadMappingConfig')->willReturnCallback($mapping);
 		} else {

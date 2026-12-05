@@ -135,7 +135,7 @@ final class BrcDecisionDeletion {
 		// Run destroy business rules.
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: self::DECISION_RESOURCE, action: 'destroy', body: []);
 		$check->existingObject = $existingData;
-		$ruleResult            = $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		$ruleResult            = $this->zgwService->resources()->rules()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
 				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
