@@ -7,7 +7,8 @@
  * download) and {@see DrcDocumentUpdate}: the inbound and outbound mapping of
  * an enkelvoudiginformatieobject, storing its base64 inhoud as a file, and
  * stamping the stored file's size and id on the object. The using class
- * provides `$zgwService` (ZgwServiceInterface) and `$objects`
+ * provides `$zgwService` (ZgwServiceInterface), `$openRegister`
+ * (OpenRegisterBridge, the object store) and `$objects`
  * (MappedObjectCalls). Bodies moved unchanged.
  *
  * @category Controller
@@ -28,7 +29,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 /**
  * Maps a document and stores its content. The host holds the ZGW service as `$zgwService` and the
- * document file store as `$documents`.
+ * document file store as `$documents`; it reaches the object store through `$openRegister`.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
@@ -163,7 +164,7 @@ trait MapsAndStoresDocumentContent {
 		// REPLACES, and a partial write drops the four properties the
 		// informatieobject schema requires (#1960).
 		$objectData['uuid'] = $objectUuid;
-		$this->objects->save(objectService: $this->zgwService->getObjectService(), data: $objectData, mapping: $mappingConfig);
+		$this->objects->save(objectService: $this->openRegister->objectService(), data: $objectData, mapping: $mappingConfig);
 
 		return $objectData;
 	}//end saveWholeEio()

@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
@@ -58,6 +59,7 @@ final class DrcDocumentDownload {
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -68,6 +70,7 @@ final class DrcDocumentDownload {
 		private readonly MappedObjectCalls $objects,
 		private readonly ZgwMappingServiceInterface $mappings,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -123,7 +126,7 @@ final class DrcDocumentDownload {
 	 * @throws \Throwable When the document or its file cannot be read.
 	 */
 	private function downloadStoredFile(string $uuid, array $mappingConfig): DataDownloadResponse|JSONResponse {
-		$object = $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
+		$object = $this->objects->find(objectService: $this->openRegister->objectService(), uuid: $uuid, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $object);
 
 		$fileName = $this->documentFileName(objectData: $objectData);

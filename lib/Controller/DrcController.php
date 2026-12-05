@@ -34,6 +34,7 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -87,6 +88,7 @@ class DrcController extends ZgwController {
 	 * @param ZgwDocumentServiceInterface $documents Stores and reads the document files.
 	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		string $appName,
@@ -96,6 +98,7 @@ class DrcController extends ZgwController {
 		ZgwDocumentServiceInterface $documents,
 		ZgwMappingServiceInterface $mappings,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->acts = new DrcDocumentActs(
@@ -104,7 +107,8 @@ class DrcController extends ZgwController {
 			l10n: $l10n,
 			documents: $documents,
 			mappings: $mappings,
-			logger: $logger
+			logger: $logger,
+			openRegister: $openRegister
 		);
 	}//end __construct()
 
@@ -153,7 +157,7 @@ class DrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function indexFlatArray(string $resource): JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
@@ -239,7 +243,7 @@ class DrcController extends ZgwController {
 	 */
 	private function createEio(string $resource): JSONResponse {
 		// EIO-specific: handle inhoud (base64 file content).
-		if ($this->zgwService->getObjectService() === null) {
+		if ($this->openRegister->objectService() === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
@@ -288,7 +292,7 @@ class DrcController extends ZgwController {
 		// Add bestandsdelen for EIO resources with pending chunked uploads.
 		if ($resource === self::EIO_RESOURCE
 			&& $response->getStatus() === Http::STATUS_OK
-			&& $this->zgwService->getObjectService() !== null
+			&& $this->openRegister->objectService() !== null
 		) {
 			$this->acts->chunkedUpload()->enrichWithBestandsdelen(response: $response, uuid: $uuid);
 		}
