@@ -158,7 +158,6 @@ class ZrcShowDestroyTest extends TestCase {
 				return null;
 			}
 		);
-		$zgw->method('getZgwMappingService')->willReturn($mapping);
 
 		$relations = $this->createMock(CaseRelationService::class);
 		$relations->method('listRelations')->willReturn([['caseId' => 'other', 'aardRelatie' => 'vervolg']]);
@@ -173,6 +172,7 @@ class ZrcShowDestroyTest extends TestCase {
 			caseRelationService: $relations,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $mapping,
 		);
 	}//end controller()
 

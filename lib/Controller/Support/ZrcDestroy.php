@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -63,14 +64,16 @@ class ZrcDestroy {
 	 * @param IRequest            $request       The request, for the delete and the consumer's scopes.
 	 * @param ZrcDocumentLinkSync $documentLinks The DRC document links of the zaak.
 	 * @param ZrcCaseRemoval      $caseRemoval   The zaak delete's refusals, the delete and its announcement.
+	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaak is closed.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZrcDocumentLinkSync $documentLinks,
 		private readonly ZrcCaseRemoval $caseRemoval,
+		ZgwParentStateResolver $parentState,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request);
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState);
 	}//end __construct()
 
 	/**

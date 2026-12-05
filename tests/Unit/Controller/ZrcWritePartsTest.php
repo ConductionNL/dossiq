@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseParts;
 use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -61,7 +62,8 @@ class ZrcWritePartsTest extends TestCase {
 				zgwService: $zgw,
 				request: $request,
 				l10n: $l10n,
-				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class)
+				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
 			),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class)

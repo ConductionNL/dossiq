@@ -238,7 +238,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 	}//end setUp()
 
@@ -260,6 +259,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
+			mappings: $this->mappings,
 		);
 	}//end controller()
 
@@ -276,7 +276,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
 
-		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n))->preValidateProductenOfDiensten(...$args);
+		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n, mappings: $this->mappings))->preValidateProductenOfDiensten(...$args);
 	}//end productsRefusalOf()
 
 	/**
@@ -378,8 +378,10 @@ class ZrcControllerCoverageTest extends TestCase {
 			->willReturn(['valid' => false, 'status' => 400]);
 		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
 
-		$checks = $this->call(method: 'writeParts', args: [])->createChecks();
-		(new \ReflectionProperty($checks, 'parentState'))->setValue($checks, $parentState);
+		$controller = $this->controller();
+		$caseParts  = (new \ReflectionMethod($controller, 'caseParts'))->invoke($controller);
+		(new \ReflectionProperty($caseParts, 'parentState'))->setValue($caseParts, $parentState);
+		$checks = (new \ReflectionMethod($controller, 'writeParts'))->invoke($controller)->createChecks();
 		$result = $checks->rulesResult(resource: 'statussen', body: $body, mappingConfig: $mapping);
 
 		$this->assertSame(expected: ['valid' => false, 'status' => 400], actual: $result);
@@ -665,7 +667,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings->method('getMapping')->willReturn(null);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
 		$this->assertSame(expected: [], actual: $this->store->queries);
@@ -674,7 +675,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings->method('getMapping')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->store->pages = [['results' => []]];
 		$this->assertNull(actual: $this->callLinks(method: 'syncDeleteOiosBeforeCaseDelete', args: ['uuid' => 'case-1']));
@@ -749,7 +749,6 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$this->mappings->method('getMapping')->willReturn(null);
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getZgwMappingService')->willReturn($this->mappings);
 		$this->zgw->method('getObjectService')->willReturn($this->store);
 		$this->callLinks(method: 'syncDeleteObjectInformatieObject', args: ['caseUrl' => 'https://z/1', 'ioUrl' => 'https://io/1']);
 		$this->assertSame(expected: [], actual: $this->store->queries);

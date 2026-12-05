@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
@@ -58,11 +59,13 @@ class ZrcDocumentLinkSync {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the zaak URL.
 	 * @param IL10N               $l10n       The translations, for the refused zaak delete.
+	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
+		private readonly ZgwMappingServiceInterface $mappings,
 	) {
 	}//end __construct()
 
@@ -103,7 +106,7 @@ class ZrcDocumentLinkSync {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createObjectInformatieObject(string $caseUrl, string $ioUrl): void {
-		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
+		$oioConfig = $this->mappings->getMapping('objectinformatieobject');
 		if ($oioConfig === null) {
 			$this->zgwService->getLogger()->debug(
 				'zrc-005a: objectinformatieobject mapping not configured'
@@ -258,7 +261,7 @@ class ZrcDocumentLinkSync {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteObjectInformatieObjects(string $caseUrl, string $ioUrl): void {
-		$oioConfig = $this->zgwService->getZgwMappingService()->getMapping('objectinformatieobject');
+		$oioConfig = $this->mappings->getMapping('objectinformatieobject');
 		if ($oioConfig === null) {
 			return;
 		}
@@ -365,7 +368,7 @@ class ZrcDocumentLinkSync {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteOiosBeforeCaseDelete(string $uuid): ?JSONResponse {
-		$zioConfig = $this->zgwService->getZgwMappingService()->getMapping('zaakinformatieobject');
+		$zioConfig = $this->mappings->getMapping('zaakinformatieobject');
 		$zioScope = $this->searchScopeOf(mappingConfig: $zioConfig);
 		if ($zioConfig !== null && $zioScope === null) {
 			return $this->unsearchableZioRefusal(uuid: $uuid);

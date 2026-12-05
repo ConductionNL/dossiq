@@ -263,17 +263,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getObjectService()
 
 	/**
-	 * Get the ZGW mapping service.
-	 *
-	 * @return ZgwMappingService
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getZgwMappingService(): ZgwMappingService {
-		return $this->zgwMappingService;
-	}//end getZgwMappingService()
-
-	/**
 	 * Get the logger.
 	 *
 	 * @return LoggerInterface
