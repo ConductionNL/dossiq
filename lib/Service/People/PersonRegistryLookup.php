@@ -25,7 +25,6 @@ namespace OCA\Dossiq\Service\People;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -52,12 +51,10 @@ class PersonRegistryLookup {
 	 *
 	 * @param SettingsService $settingsService The register, the object service and OpenRegister's classes.
 	 * @param IL10N           $l10n            The notice's words.
-	 * @param LoggerInterface $logger          Records a failed take-over, never the number.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IL10N $l10n,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -67,6 +64,8 @@ class PersonRegistryLookup {
 	 * @param string $bsn A well-formed BSN.
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, notice?: string}
+	 *
+	 * @throws Throwable When the register refuses the person.
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
@@ -110,7 +109,9 @@ class PersonRegistryLookup {
 	 *
 	 * @param array<string, mixed> $person The person.
 	 *
-	 * @return array<string, mixed>|null The stored person, or null when it could not be stored.
+	 * @return array<string, mixed>|null The stored person, or null when it cannot be read back as one.
+	 *
+	 * @throws Throwable When the register refuses the person; the controller answers that.
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
@@ -121,12 +122,7 @@ class PersonRegistryLookup {
 			return null;
 		}
 
-		try {
-			return $this->saveObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: 'brpPerson', object: $person);
-		} catch (Throwable $error) {
-			$this->logger->warning('Dossiq: a person from the registry could not be taken over', ['error' => $error->getMessage()]);
-			return null;
-		}
+		return $this->saveObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: 'brpPerson', object: $person);
 	}//end takeOver()
 
 	/**

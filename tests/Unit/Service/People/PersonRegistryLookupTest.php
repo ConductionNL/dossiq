@@ -22,7 +22,6 @@ use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Service\People\PersonRegistryLookup
@@ -124,7 +123,7 @@ class PersonRegistryLookupTest extends TestCase {
 		$guard = $this->createMock(GuardedCitizenLookup::class);
 		$guard->method('isAllowed')->willReturn($allowed);
 
-		return new PersonNumberLookup($guard, $settings, new TrustedRevealRead(), new PersonRegistryLookup($settings, $l10n, $this->createMock(LoggerInterface::class)));
+		return new PersonNumberLookup($guard, $settings, new TrustedRevealRead(), new PersonRegistryLookup($settings, $l10n));
 	}//end lookup()
 
 	/**
