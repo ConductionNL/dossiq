@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Actions;
 /**
  * An identified action and the flow steps it becomes.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 final class ProjectedAction {
 	/**
@@ -57,7 +57,7 @@ final class ProjectedAction {
 	 *
 	 * @return string The type, or an empty string.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	public function type(): string {
 		return (string)($this->action['type'] ?? '');

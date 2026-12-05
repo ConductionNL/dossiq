@@ -54,7 +54,7 @@ use Throwable;
  *     check the template argument. The annotation is still correct and is what
  *     the engine actually dispatches; only the proof is unavailable here.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
 class DossiqFlowNodeListener implements IEventListener {
@@ -119,7 +119,7 @@ class DossiqFlowNodeListener implements IEventListener {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function handle(Event $event): void {
         if (($event instanceof RegisterFlowNodesEvent) === false) {

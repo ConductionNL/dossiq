@@ -5,7 +5,7 @@
  * Board DqDeadlines draws its widgets without an Actions menu; the page keeps
  * its own Actions menu, which carries refresh and documentation.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+ * @spec openspec/specs/analytics-dashboard-surface/spec.md
  */
 
 import fs from 'fs'
