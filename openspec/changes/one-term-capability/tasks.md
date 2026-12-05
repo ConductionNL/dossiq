@@ -15,10 +15,15 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 2. The DSO term on the core (D2, D6)
 
-- [ ] 2.1 `vth` package: statutory definitions for the DSO case types, regular 8 weeks and extended 6 months
+- [x] 2.1 `vth` package: statutory definitions for the DSO case types, regular 8 weeks and extended 6 months
       (`whenCase.procedureType`), `tellHandlerAt [20, 7, 0]`, changelog line.
-- [ ] 2.2 `DsoIntakeCasePayload` writes no `deadlineDate`; the DSO case binds its term through `TermStarts`, anchored
+      Done: `packages/vth/seed/term-definitions.json`, eight rows (four omgevingsvergunning case types x reguliere /
+      uitgebreide, the regular one conditioned too so it wins over the core seed's unconditioned row and carries the
+      rungs); 6 months shipped as 182 calendar days. vth 1.5.0, the line is in its description.
+- [x] 2.2 `DsoIntakeCasePayload` writes no `deadlineDate`; the DSO case binds its term through `TermStarts`, anchored
       on the submission date. `DsoCaseService::computeDeadline()` and `isWorkingDay()` go.
+      Done: the payload already carries `receivedAt` from the submission moment, which the intake term start reads;
+      `DsoCaseService` no longer writes `deadlineDate` and drops its `WorkingDayCalculator` argument.
 - [ ] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
       convert non-default lead settings into definition overrides, delete the two settings, report moved dates as
       `rebound` events.

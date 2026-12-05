@@ -1205,7 +1205,6 @@
             "procedureType": "reguliere",
             "startDate": "2026-01-05",
             "title": "Aanvraag",
-            "deadlineDate": "2026-03-02",
             "id": "saved-1"
         },
         "calls": [
@@ -1254,8 +1253,7 @@
                         "caseType": "ct-1",
                         "procedureType": "reguliere",
                         "startDate": "2026-01-05",
-                        "title": "Aanvraag",
-                        "deadlineDate": "2026-03-02"
+                        "title": "Aanvraag"
                     },
                     "register": "dossiq",
                     "schema": "case"
@@ -1270,8 +1268,7 @@
                     "app": "dossiq",
                     "vergunningaanvraagId": "va-1",
                     "caseType": "ct-1",
-                    "procedureType": "reguliere",
-                    "deadlineDate": "2026-03-02"
+                    "procedureType": "reguliere"
                 }
             ]
         ]
@@ -1282,7 +1279,6 @@
             "procedureType": "reguliere",
             "startDate": "2026-01-05",
             "title": "Aanvraag",
-            "deadlineDate": "2026-03-02",
             "id": "saved-1"
         },
         "calls": [
@@ -1346,8 +1342,7 @@
                         "caseType": "ct-1",
                         "procedureType": "reguliere",
                         "startDate": "2026-01-05",
-                        "title": "Aanvraag",
-                        "deadlineDate": "2026-03-02"
+                        "title": "Aanvraag"
                     },
                     "register": "dossiq",
                     "schema": "case"
@@ -1362,8 +1357,7 @@
                     "app": "dossiq",
                     "vergunningaanvraagId": "va-1",
                     "caseType": "ct-1",
-                    "procedureType": "reguliere",
-                    "deadlineDate": "2026-03-02"
+                    "procedureType": "reguliere"
                 }
             ]
         ]
@@ -1457,7 +1451,6 @@
             "caseType": "ct-2",
             "procedureType": "uitgebreide",
             "startDate": "2026-03-02",
-            "deadlineDate": "2026-09-08",
             "id": "saved-1"
         },
         "calls": [
@@ -1505,8 +1498,7 @@
                     "object": {
                         "caseType": "ct-2",
                         "procedureType": "uitgebreide",
-                        "startDate": "2026-03-02",
-                        "deadlineDate": "2026-09-08"
+                        "startDate": "2026-03-02"
                     },
                     "register": "dossiq",
                     "schema": "case"
@@ -1521,8 +1513,7 @@
                     "app": "dossiq",
                     "vergunningaanvraagId": "va-1",
                     "caseType": "ct-2",
-                    "procedureType": "uitgebreide",
-                    "deadlineDate": "2026-09-08"
+                    "procedureType": "uitgebreide"
                 }
             ]
         ]
@@ -1622,8 +1613,7 @@
                         "caseType": "ct-1",
                         "procedureType": "reguliere",
                         "startDate": "2026-01-05",
-                        "title": "Aanvraag",
-                        "deadlineDate": "2026-03-02"
+                        "title": "Aanvraag"
                     },
                     "register": "dossiq",
                     "schema": "case"
@@ -1638,8 +1628,7 @@
                     "app": "dossiq",
                     "vergunningaanvraagId": "va-1",
                     "caseType": "ct-1",
-                    "procedureType": "reguliere",
-                    "deadlineDate": "2026-03-02"
+                    "procedureType": "reguliere"
                 }
             ]
         ]
@@ -1695,8 +1684,7 @@
                         "caseType": "ct-1",
                         "procedureType": "reguliere",
                         "startDate": "2026-01-05",
-                        "title": "Aanvraag",
-                        "deadlineDate": "2026-03-02"
+                        "title": "Aanvraag"
                     },
                     "register": "dossiq",
                     "schema": "case"
@@ -1823,15 +1811,5 @@
                 }
             ]
         ]
-    },
-    "deadline, regular": {
-        "answer": "2026-03-02",
-        "calls": [],
-        "logs": []
-    },
-    "deadline, extensive": {
-        "answer": "2027-06-30",
-        "calls": [],
-        "logs": []
     }
 }
