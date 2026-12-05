@@ -80,6 +80,10 @@
 		{
 			"mechanism": "flow:DossiqCaseEndingNode",
 			"reason": "The body of the case's declared actions finish, abort and archive: it runs CaseEndingActs, which writes the result, the terminal status, the retention nomination and the journal entry. It changes the case's state and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqCasePublicationNode",
+			"reason": "The body of the case's declared actions publish and withdraw-publication: it runs PublicationActs, which writes the Woo decision into OpenCatalogi as the system and records wooPublicationStatus on the case. It publishes data and addresses nobody."
 		}
 	]
 }
