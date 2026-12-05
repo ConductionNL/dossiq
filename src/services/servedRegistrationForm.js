@@ -286,16 +286,46 @@ export async function caseTypeServedLayout(caseTypeId) {
  */
 export function servedDraft(answer) {
 	const form = firstForm(answer)
-	const drafts = Array.isArray(answer?.drafts) ? answer.drafts : []
 	if (form === null || typeof form.id !== 'string' || form.id === '') {
 		return null
 	}
+	const newest = newestDraftOf(answer?.drafts, form.id)
+	if (newest === null) {
+		return null
+	}
+	const values = offeredDraftValues(newest.values)
+	return Object.keys(values).length > 0 ? { values, updated: newest.updated } : null
+}
+
+/**
+ * Whether a served draft belongs to the form and carries a values object.
+ *
+ * @param {*} draft One entry of the leaf's `drafts`.
+ * @param {string} formId The served form's id.
+ * @return {boolean} True when the draft can be offered.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+function isDraftOfForm(draft, formId) {
+	if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== formId) {
+		return false
+	}
+	return Boolean(draft.values) && typeof draft.values === 'object' && !Array.isArray(draft.values)
+}
+
+/**
+ * The newest draft of the form among the served drafts, by `updatedAt`.
+ *
+ * @param {*} drafts The leaf's `drafts`, when an array.
+ * @param {string} formId The served form's id.
+ * @return {{values: object, updated: string}|null} The newest draft, or null.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+function newestDraftOf(drafts, formId) {
 	let newest = null
-	for (const draft of drafts) {
-		if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== form.id) {
-			continue
-		}
-		if (!draft.values || typeof draft.values !== 'object' || Array.isArray(draft.values)) {
+	for (const draft of Array.isArray(drafts) ? drafts : []) {
+		if (!isDraftOfForm(draft, formId)) {
 			continue
 		}
 		const updated = typeof draft.updatedAt === 'string' ? draft.updatedAt : ''
@@ -303,16 +333,25 @@ export function servedDraft(answer) {
 			newest = { values: draft.values, updated }
 		}
 	}
-	if (newest === null) {
-		return null
-	}
+	return newest
+}
+
+/**
+ * The answered top-level values of a draft, without the driving `caseType`.
+ *
+ * @param {object} draftValues The draft's values.
+ * @return {object} The values the create dialog may restore.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+function offeredDraftValues(draftValues) {
 	const values = {}
-	for (const [key, value] of Object.entries(newest.values)) {
+	for (const [key, value] of Object.entries(draftValues)) {
 		if (key !== 'caseType' && !key.includes('.') && isAnswered(value)) {
 			values[key] = value
 		}
 	}
-	return Object.keys(values).length > 0 ? { values, updated: newest.updated } : null
+	return values
 }
 
 /**
