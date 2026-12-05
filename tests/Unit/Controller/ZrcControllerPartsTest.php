@@ -51,7 +51,6 @@ use Psr\Log\LoggerInterface;
  */
 class ZrcControllerPartsTest extends TestCase {
 
-
 	/**
 	 * Every accessor and the class it builds.
 	 *
@@ -188,7 +187,7 @@ class ZrcControllerPartsTest extends TestCase {
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class),
 		);
 	}//end controller()
 }//end class

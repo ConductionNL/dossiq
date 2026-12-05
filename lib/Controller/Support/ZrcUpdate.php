@@ -84,7 +84,13 @@ class ZrcUpdate {
 		LoggerInterface $logger,
 		OpenRegisterBridge $openRegister,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger, openRegister: $openRegister);
+		$this->closedState = new ZrcClosedCaseState(
+			zgwService: $zgwService,
+			request: $request,
+			parentState: $parentState,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 		$this->joinAnswer = new ZrcJoinAnswer();
 	}//end __construct()
 

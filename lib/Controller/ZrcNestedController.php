@@ -220,6 +220,13 @@ class ZrcNestedController extends ZgwController {
 			return $authError;
 		}
 
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request, logger: $this->logger, openRegister: $this->openRegister))->decisionsOfCase(zaakUuid: $zaakUuid);
+		$decisions = new ZrcCaseDecisions(
+			zgwService: $this->zgwService,
+			request: $this->request,
+			logger: $this->logger,
+			openRegister: $this->openRegister
+		);
+
+		return $decisions->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 }//end class

@@ -79,7 +79,13 @@ class ZrcDestroy {
 		LoggerInterface $logger,
 		private readonly OpenRegisterBridge $openRegister,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger, openRegister: $openRegister);
+		$this->closedState = new ZrcClosedCaseState(
+			zgwService: $zgwService,
+			request: $request,
+			parentState: $parentState,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 	}//end __construct()
 
 	/**
