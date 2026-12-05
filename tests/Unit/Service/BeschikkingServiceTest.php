@@ -373,9 +373,9 @@ class BeschikkingServiceTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$stateMachine = new DecisionMoves(
-			$settings,
-			$logger,
-			new RegisterDeclaredMoves(
+			settingsService: $settings,
+			logger: $logger,
+			moves: new RegisterDeclaredMoves(
 				slug: 'beschikking',
 				statusOf: fn (string $id): ?string => ($this->objects->store['beschikking'][$id]['currentStatus'] ?? null),
 			),

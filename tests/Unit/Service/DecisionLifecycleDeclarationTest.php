@@ -100,23 +100,34 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 
 	public function testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone(): void {
 		$states = $this->schema()['x-openregister-lifecycle']['states'];
-		$this->assertEqualsCanonicalizing(DecisionMoves::IMMUTABLE_STATUSES, array_keys($states));
+		$this->assertEqualsCanonicalizing(expected: DecisionMoves::IMMUTABLE_STATUSES, actual: array_keys($states));
 
 		foreach ($states as $state => $block) {
 			$rules = $block['fields']['readOnly'];
 			$this->assertCount(1, $rules, $state);
-			$this->assertSame(DecisionMovesInterface::CONTENT_FIELDS, $rules[0]['fields'], $state);
-			$this->assertSame(DecisionMovesInterface::IMMUTABLE_MESSAGE, $rules[0]['message'], $state);
+			$this->assertSame(expected: DecisionMovesInterface::CONTENT_FIELDS, actual: $rules[0]['fields'], message: $state);
+			$this->assertSame(expected: DecisionMovesInterface::IMMUTABLE_MESSAGE, actual: $rules[0]['message'], message: $state);
 			// No groups: the freeze binds administrators too, as the PHP guard does.
 			$this->assertArrayNotHasKey('groups', $rules[0], $state);
 		}
 	}//end testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone()
 
+	/**
+	 * Every frozen state refuses delete for everyone and names the successor decision as the way out.
+	 *
+	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 *
+	 * @return void
+	 */
 	public function testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut(): void {
 		$states = $this->schema()['x-openregister-lifecycle']['states'];
 		foreach (DecisionMoves::IMMUTABLE_STATUSES as $state) {
-			$this->assertTrue($states[$state]['refusesDelete'] ?? false, $state);
-			$this->assertStringContainsString('wijzigingsbeschikking', (string)($states[$state]['refusesDeleteMessage'] ?? ''), $state);
+			$this->assertTrue(condition: $states[$state]['refusesDelete'] ?? false, message: $state);
+			$this->assertStringContainsString(
+				needle: 'wijzigingsbeschikking',
+				haystack: (string) ($states[$state]['refusesDeleteMessage'] ?? ''),
+				message: $state
+			);
 		}
 	}//end testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut()
 

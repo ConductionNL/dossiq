@@ -66,7 +66,11 @@ class DecisionMovesLogTest extends TestCase {
 	 * @return DecisionMoves The service.
 	 */
 	private function service(): DecisionMoves {
-		return new DecisionMoves(settingsService: $this->settings, logger: $this->logger, moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class));
+		return new DecisionMoves(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class)
+		);
 	}//end service()
 
 	/**

@@ -69,9 +69,9 @@ class DecisionMovesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->status = 'draft';
 		$this->service = new DecisionMoves(
-			$this->settingsService,
-			$logger,
-			new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => ($id === 'b-1' ? $this->status : null)),
+			settingsService: $this->settingsService,
+			logger: $logger,
+			moves: new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => ($id === 'b-1' ? $this->status : null)),
 		);
 	}//end setUp()
 

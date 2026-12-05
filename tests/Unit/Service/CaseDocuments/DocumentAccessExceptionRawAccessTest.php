@@ -221,7 +221,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 				'signing' => ['state' => 'requested', 'requestId' => 'req-1', 'signatory' => 'pieter', 'level' => 'SES'],
 			]
 		);
-		$stateMachine = $this->createMock(DecisionMoves::class);
+		$stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$stateMachine->method('allowsMove')->willReturn(true);
 		$recorder = new SigningConclusionRecorder(repository: $repository, stateMachine: $stateMachine, readers: $this->readers());
 
