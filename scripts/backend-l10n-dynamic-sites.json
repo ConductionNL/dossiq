@@ -40,6 +40,14 @@
 		"lib/Portal/OverviewWords.php::say::$english": {
 			"source": "tree",
 			"from": "the English keys of WORDS in the same class"
+		},
+		"lib/Service/CaseAttentionConditionService.php::adviceOverdue::$singular": {
+			"source": "tree",
+			"from": "the singular and plural literals assigned just above the call in the same method"
+		},
+		"lib/Service/CaseAttentionConditionService.php::say::$text": {
+			"source": "tree",
+			"from": "the literal reasons its callers in the same class pass"
 		}
 	}
 }
