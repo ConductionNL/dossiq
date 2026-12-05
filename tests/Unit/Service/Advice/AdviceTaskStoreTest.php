@@ -391,7 +391,8 @@ class AdviceTaskStoreTest extends TestCase {
 			actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-1', 'status' => 'closed', 'closedAt' => '2026-11-30'])
 		);
 		foreach (['row-5' => 'in_handling', 'row-6' => 'withdrawn'] as $id => $status) {
-			$this->assertSame(expected: 'moved', actual: $store->move(slug: 'consultation', row: ['id' => $id, 'parentCase' => 'case-1', 'status' => $status]));
+			$row = ['id' => $id, 'parentCase' => 'case-1', 'status' => $status];
+			$this->assertSame(expected: 'moved', actual: $store->move(slug: 'consultation', row: $row));
 		}
 
 		$states = array_map(
