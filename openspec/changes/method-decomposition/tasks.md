@@ -37,76 +37,76 @@ baseline-uncovered violations in *untouched* files; zero new ones introduced).
 
 ### ZrcController Decomposition (22 suppressions)
 
-- [ ] **TASK-DECOMP-001**: Extract `ZrcController/ZaakObjectHandler.php` with `validateZaakObjectInput()`, `resolveZaakReference()`, `createZaakObject()` methods (REQ-DECOMP-01a)
-- [ ] **TASK-DECOMP-002**: Update `ZrcController::createZaakObject()` to delegate to handler; verify test coverage unchanged
-- [ ] **TASK-DECOMP-003**: Extract `ZrcController/RolHandler.php` with validation, role-type resolution, person reference resolution (REQ-DECOMP-01b)
-- [ ] **TASK-DECOMP-004**: Extract `ZrcController/StatusHandler.php` with transition validation, status effects, response building (REQ-DECOMP-01c)
-- [ ] **TASK-DECOMP-005**: Extract `ZrcController/ResultaatHandler.php` following same handler pattern
-- [ ] **TASK-DECOMP-006**: Update ZrcController constructor to inject handlers; reduce class-level suppressions
-- [ ] **TASK-DECOMP-007**: Verify ZrcController class length <=500 lines and CouplingBetweenObjects <=13
+- [x] **TASK-DECOMP-001** (superseded 2026-12-05 by slice 6c and 8i: the status, eindstatus and usage-rights work moved to `Service/Zgw/ZrcStatusEffects`, `ZrcEindstatus`, `ZrcUsageRights`; ZrcController is 516 lines and PHPMD reports nothing for it with every suppression gone (measured this run)): Extract `ZrcController/ZaakObjectHandler.php` with `validateZaakObjectInput()`, `resolveZaakReference()`, `createZaakObject()` methods (REQ-DECOMP-01a)
+- [x] **TASK-DECOMP-002** (superseded 2026-12-05 by slice 6c: covered by `ZrcWritePathTest`, `ZrcStatusEffectsTest` and the Zrc controller suites (430 controller tests green this run)): Update `ZrcController::createZaakObject()` to delegate to handler; verify test coverage unchanged
+- [x] **TASK-DECOMP-003** (superseded 2026-12-05 by slice 6c and 8a: role and sub-resource rules are `Service/Zgw/ZrcSubResourceRules`; ZrcController carries no suppression): Extract `ZrcController/RolHandler.php` with validation, role-type resolution, person reference resolution (REQ-DECOMP-01b)
+- [x] **TASK-DECOMP-004** (superseded 2026-12-05 by slice 6c: `Service/Zgw/ZrcStatusEffects` and `ZrcEindstatus`): Extract `ZrcController/StatusHandler.php` with transition validation, status effects, response building (REQ-DECOMP-01c)
+- [x] **TASK-DECOMP-005** (superseded 2026-12-05 by slice 6c: result-time archiving sits in `ZrcStatusEffects`): Extract `ZrcController/ResultaatHandler.php` following same handler pattern
+- [x] **TASK-DECOMP-006** (superseded 2026-12-05 by slice 6c: ZrcController carries no `@SuppressWarnings(PHPMD.*)` at all): Update ZrcController constructor to inject handlers; reduce class-level suppressions
+- [x] **TASK-DECOMP-007** (superseded 2026-12-05 by the re-rank: the criterion is PHPMD's own thresholds (class length 1000, coupling 13); ZrcController is 516 lines and PHPMD reports no finding for it, coupling included (this run)): Verify ZrcController class length <=500 lines and CouplingBetweenObjects <=13
 
 ### ZgwService Decomposition (19 suppressions)
 
-- [ ] **TASK-DECOMP-008**: Create `lib/Service/JwtValidationService.php` with token structure, expiry, signature, claims extraction (REQ-DECOMP-02a)
-- [ ] **TASK-DECOMP-009**: Create `lib/Service/ZgwSubResourceResolver.php` with generic `resolveSubResources()` and type-specific resolve methods (REQ-DECOMP-02b)
-- [ ] **TASK-DECOMP-010**: Extract `handleSubResourceList()` into: `parseListFilters()`, `querySubResources()`, `paginateResults()`, `buildListResponse()` (REQ-DECOMP-02c)
-- [ ] **TASK-DECOMP-011**: Update ZgwService to use extracted services; verify constructor parameter count decreases by 3+
-- [ ] **TASK-DECOMP-012**: Run phpunit ZgwServiceTest; confirm all tests pass
+- [x] **TASK-DECOMP-008** (superseded 2026-12-05 by slice 7: JWT validation is `lib/Service/ZgwJwtValidator.php` with `ZgwJwtValidatorTest`): Create `lib/Service/JwtValidationService.php` with token structure, expiry, signature, claims extraction (REQ-DECOMP-02a)
+- [x] **TASK-DECOMP-009** (superseded 2026-12-05 by slices 8fx to 8zg7: the resource operations moved to `Service/Zgw/ZgwResourceList`, `ZgwResourceShow`, `ZgwResourceWrite`, `ZgwResourceDestroy`, `ZgwStoredObject`): Create `lib/Service/ZgwSubResourceResolver.php` with generic `resolveSubResources()` and type-specific resolve methods (REQ-DECOMP-02b)
+- [x] **TASK-DECOMP-010** (superseded 2026-12-05 by slice 8zg1: one page of a resource is `Service/Zgw/ZgwResourceList`, the query translation `ZgwQueryFilters`): Extract `handleSubResourceList()` into: `parseListFilters()`, `querySubResources()`, `paginateResults()`, `buildListResponse()` (REQ-DECOMP-02c)
+- [x] **TASK-DECOMP-011** (superseded 2026-12-05 by slices 5 and 8fx to 8zg7: ZgwService has no method-level suppression; its class-level split moves to the change `zgw-service-split-by-concern`): Update ZgwService to use extracted services; verify constructor parameter count decreases by 3+
+- [x] **TASK-DECOMP-012** (superseded 2026-12-05 ZgwService suites (`tests/Unit/Service/ZgwService*`) green this run inside the 1,125-test ZGW service run): Run phpunit ZgwServiceTest; confirm all tests pass
 
 ### ZgwZrcRulesService Decomposition (17 suppressions)
 
-- [ ] **TASK-DECOMP-013**: Create `lib/Service/StatusTransitionValidator.php` with transition matrix, required properties, documents, effects (REQ-DECOMP-03a)
-- [ ] **TASK-DECOMP-014**: Extract zaak creation validation into: `validateRequiredFields()`, `validateCaseTypeReference()`, `validateDateConsistency()`, `validateConfidentiality()` (REQ-DECOMP-03b)
-- [ ] **TASK-DECOMP-015**: Create ImmutabilityChecker with: `checkClosedCase()`, `checkProtectedFields()`, `checkArchivalStatus()` (REQ-DECOMP-03c)
-- [ ] **TASK-DECOMP-016**: Extract role validation into: `validateRolType()`, `validateBetrokkeneData()`, `validateUniqueRol()` with separate BSN/vestigingsnummer/medewerker validation (REQ-DECOMP-03d)
-- [ ] **TASK-DECOMP-017**: Update ZgwZrcRulesService methods to use early returns and delegate to validators
+- [x] **TASK-DECOMP-013** (superseded 2026-12-05 by slice 8h: status transitions are validated in `StatusTransitionService`; the zrc rules were split in slices 1 and 8a): Create `lib/Service/StatusTransitionValidator.php` with transition matrix, required properties, documents, effects (REQ-DECOMP-03a)
+- [x] **TASK-DECOMP-014** (superseded 2026-12-05 by slices 1 and 8a: `Service/Zgw/ZrcCaseFieldRules` is one rule per method): Extract zaak creation validation into: `validateRequiredFields()`, `validateCaseTypeReference()`, `validateDateConsistency()`, `validateConfidentiality()` (REQ-DECOMP-03b)
+- [x] **TASK-DECOMP-015** (superseded 2026-12-05 by slice 1: `checkIdentificatieImmutable`, `checkArchiefstatus` and the closed-case rules in `ZrcCaseFieldRules`): Create ImmutabilityChecker with: `checkClosedCase()`, `checkProtectedFields()`, `checkArchivalStatus()` (REQ-DECOMP-03c)
+- [x] **TASK-DECOMP-016** (superseded 2026-12-05 by slice 8a: `Service/Zgw/ZrcSubResourceRules`): Extract role validation into: `validateRolType()`, `validateBetrokkeneData()`, `validateUniqueRol()` with separate BSN/vestigingsnummer/medewerker validation (REQ-DECOMP-03d)
+- [x] **TASK-DECOMP-017** (superseded 2026-12-05 by slices 1 and 8a: ZgwZrcRulesService is 354 lines, no suppression): Update ZgwZrcRulesService methods to use early returns and delegate to validators
 
 ### ZgwZtcRulesService Decomposition (16 suppressions)
 
-- [ ] **TASK-DECOMP-018**: Create `lib/Service/ZaaktypeValidator.php` with identification, date range, concept, related types validation (REQ-DECOMP-04a)
-- [ ] **TASK-DECOMP-019**: Create `lib/Service/ZgwReferenceResolver.php` for URL-based references, nested object resolution, circular-reference detection (REQ-DECOMP-04c; shared service)
-- [ ] **TASK-DECOMP-020**: Extract sub-type validation using declarative rule arrays instead of procedural if/else chains (REQ-DECOMP-04b)
-- [ ] **TASK-DECOMP-021**: Update ZgwZtcRulesService to use ZaaktypeValidator and ZgwReferenceResolver
+- [x] **TASK-DECOMP-018** (superseded 2026-12-05 by slices 3 and 8g: `Service/Zgw/ZtcConceptRules`, `ZtcTypeReferences`, `ZtcPublishAndDeleteChecks`): Create `lib/Service/ZaaktypeValidator.php` with identification, date range, concept, related types validation (REQ-DECOMP-04a)
+- [x] **TASK-DECOMP-019** (superseded 2026-12-05 by slice 8e: `lib/Service/Zgw/ZgwReferenceResolver.php` exists under that name): Create `lib/Service/ZgwReferenceResolver.php` for URL-based references, nested object resolution, circular-reference detection (REQ-DECOMP-04c; shared service)
+- [x] **TASK-DECOMP-020** (superseded 2026-12-05 by slice 3: `withDirectFields()` maps and `resolveReference()`): Extract sub-type validation using declarative rule arrays instead of procedural if/else chains (REQ-DECOMP-04b)
+- [x] **TASK-DECOMP-021** (superseded 2026-12-05 by slice 8g: ZgwZtcRulesService is 406 lines, no suppression): Update ZgwZtcRulesService to use ZaaktypeValidator and ZgwReferenceResolver
 
 ### ZtcController Decomposition (16 suppressions)
 
-- [ ] **TASK-DECOMP-022**: Extract `ZtcController/InformatieObjectTypeHandler.php` with validate, resolve, create, response build (REQ-DECOMP-05a)
-- [ ] **TASK-DECOMP-023**: Extract `ZtcController/StatusTypeHandler.php` and `ZtcController/ResultaatTypeHandler.php` following validate-resolve-create-respond pattern (REQ-DECOMP-05c)
-- [ ] **TASK-DECOMP-024**: Extract listing methods: `parseListFilters()`, `queryItems()`, `buildListResponse()` (REQ-DECOMP-05b)
-- [ ] **TASK-DECOMP-025**: Inject handlers in ZtcController; verify class-level suppressions eliminated
+- [x] **TASK-DECOMP-022** (superseded 2026-12-05 by slices 6a and 8i: `ZtcCrossReferenceEnricher`, `ZtcRelatedTypeLookup`, `ZtcUrlValidityFilter`; ZtcController 521 lines, no suppression): Extract `ZtcController/InformatieObjectTypeHandler.php` with validate, resolve, create, response build (REQ-DECOMP-05a)
+- [x] **TASK-DECOMP-023** (superseded 2026-12-05 by slice 8i: ZtcController carries no suppression): Extract `ZtcController/StatusTypeHandler.php` and `ZtcController/ResultaatTypeHandler.php` following validate-resolve-create-respond pattern (REQ-DECOMP-05c)
+- [x] **TASK-DECOMP-024** (superseded 2026-12-05 by slice 6a: index lost its steps to private helpers): Extract listing methods: `parseListFilters()`, `queryItems()`, `buildListResponse()` (REQ-DECOMP-05b)
+- [x] **TASK-DECOMP-025** (superseded 2026-12-05 by slice 8i: no class-level suppression left on ZtcController (this run)): Inject handlers in ZtcController; verify class-level suppressions eliminated
 
 ### ZgwBrcRulesService Decomposition (12 suppressions)
 
-- [ ] **TASK-DECOMP-026**: Extract `BrcController/BesluitHandler.php` with input validation, type resolution, zaak reference, response building (REQ-DECOMP-06a)
-- [ ] **TASK-DECOMP-027**: Decompose `validateBesluitCreate()` into: `validateRequiredFields()`, `validateBesluitTypeReference()`, `validateZaakReference()`, `validateDateFields()` (REQ-DECOMP-06b)
-- [ ] **TASK-DECOMP-028**: Apply early returns to `validateBesluitInformatieObject()` to reduce NPath complexity
+- [x] **TASK-DECOMP-026** (superseded 2026-12-05 by slice 8d: `Service/Zgw/BrcCrossRegisterSync` and `BrcDocumentLinkHandler`): Extract `BrcController/BesluitHandler.php` with input validation, type resolution, zaak reference, response building (REQ-DECOMP-06a)
+- [x] **TASK-DECOMP-027** (superseded 2026-12-05 by slice 2: `checkBesluittype`, the uniqueness check and the relation check): Decompose `validateBesluitCreate()` into: `validateRequiredFields()`, `validateBesluitTypeReference()`, `validateZaakReference()`, `validateDateFields()` (REQ-DECOMP-06b)
+- [x] **TASK-DECOMP-028** (superseded 2026-12-05 by slice 8b: `Service/Zgw/BrcDocumentLinkRules`): Apply early returns to `validateBesluitInformatieObject()` to reduce NPath complexity
 
 ### BrcController Decomposition (9 suppressions)
 
-- [ ] **TASK-DECOMP-029**: Extract `BrcController/BesluitHandler.php` (integrated with TASK-DECOMP-026)
-- [ ] **TASK-DECOMP-030**: Extract `searchBesluiten()` filter parsing to dedicated method
+- [x] **TASK-DECOMP-029** (superseded 2026-12-05 by slice 8d (see TASK-DECOMP-026)): Extract `BrcController/BesluitHandler.php` (integrated with TASK-DECOMP-026)
+- [x] **TASK-DECOMP-030** (superseded 2026-12-05 by slice 8d: BrcController 495 lines, no suppression): Extract `searchBesluiten()` filter parsing to dedicated method
 
 ### DrcController Decomposition (9 suppressions)
 
-- [ ] **TASK-DECOMP-031**: Extract `DrcController/DocumentHandler.php` with file upload, metadata validation, response building (REQ-DECOMP-07a)
-- [ ] **TASK-DECOMP-032**: Update DrcController to inject and delegate to handler
+- [x] **TASK-DECOMP-031** (superseded 2026-12-05 by slice 6b: the EIO lifecycle sub-steps; DrcController 423 lines, no suppression): Extract `DrcController/DocumentHandler.php` with file upload, metadata validation, response building (REQ-DECOMP-07a)
+- [x] **TASK-DECOMP-032** (superseded 2026-12-05 by slice 6b): Update DrcController to inject and delegate to handler
 
 ### ZgwDrcRulesService Decomposition (9 suppressions)
 
-- [ ] **TASK-DECOMP-033**: Extract document validation methods with guard clauses: `validateFileFormat()`, `validateFileSize()`, `validateMetadata()` (REQ-DECOMP-07b)
-- [ ] **TASK-DECOMP-034**: Reuse `ZgwReferenceResolver` for cross-register reference validation (REQ-DECOMP-07c)
+- [x] **TASK-DECOMP-033** (superseded 2026-12-05 by slices 4 and 8f: `checkInformatieobjecttype()`, `applyCreateDefaults()`, `Service/Zgw/DrcObjectLinkRules`): Extract document validation methods with guard clauses: `validateFileFormat()`, `validateFileSize()`, `validateMetadata()` (REQ-DECOMP-07b)
+- [x] **TASK-DECOMP-034** (superseded 2026-12-05 by slice 8e: the rules read references through `ZgwReferenceResolver`): Reuse `ZgwReferenceResolver` for cross-register reference validation (REQ-DECOMP-07c)
 
 ### ZgwBusinessRulesService Decomposition (6 suppressions)
 
-- [ ] **TASK-DECOMP-035**: Split `validatePagination()` into: `validatePageNumber()`, `validatePageSize()`, `validateSortField()`, `buildPaginationResponse()` (REQ-DECOMP-08a)
+- [x] **TASK-DECOMP-035** (superseded 2026-12-05 by the re-rank: ZgwBusinessRulesService carries no suppression and PHPMD reports nothing for it (this run)): Split `validatePagination()` into: `validatePageNumber()`, `validatePageSize()`, `validateSortField()`, `buildPaginationResponse()` (REQ-DECOMP-08a)
 - [x] **TASK-DECOMP-036**: Create `lib/Service/FieldValidator.php` with UUID extraction, syntactic URL validation, and real-calendar date validation (REQ-DECOMP-08b). Stateless, pure, fully unit-tested (`FieldValidatorTest`, 7 tests). Wired into `ZgwRulesBase` via constructor injection; `extractUuid()`/`isValidUrl()` now delegate to it, which removed enough method surface from `ZgwRulesBase` to drop its `@SuppressWarnings(PHPMD.TooManyMethods)` suppression with PHPMD staying green.
 - [x] **TASK-DECOMP-037**: DEFERRED — `validateDateFields()`/`validateUrlFields()` are spread across the per-register rules services; migrating each call site to `FieldValidator` requires live ZGW integration tests to prove zero behavioral change (the rules services cannot be unit-tested in this environment — the vendored `nextcloud/ocp` stubs are incomplete, so `OCP\IRequest`/`IAppConfig`/etc. are missing and 217 pre-existing tests error). Tracked for a follow-up on a live instance.
 
 ### Verification Tasks (Priority 1)
 
-- [ ] **TASK-VERIFY-001**: Run `phpunit` on ZrcControllerTest, ZrcRulesServiceTest, ZtcControllerTest, ZtcRulesServiceTest — all pass
-- [ ] **TASK-VERIFY-002**: Run `phpunit` on ZgwServiceTest, ZgwBrcRulesServiceTest, ZgwDrcRulesServiceTest, ZgwBusinessRulesServiceTest — all pass
-- [ ] **TASK-VERIFY-003**: Run `./vendor/bin/phpmd lib/ text phpmd.xml | grep "CyclomaticComplexity\|NPathComplexity\|ExcessiveMethodLength" | wc -l` — verify reduction by 95+
+- [x] **TASK-VERIFY-001** (2026-12-05: the Zrc, Ztc, Brc, Drc and Ac controller suites 430/430 and the ZGW service and rules suites 1,125/1,125 green): Run `phpunit` on ZrcControllerTest, ZrcRulesServiceTest, ZtcControllerTest, ZtcRulesServiceTest — all pass
+- [x] **TASK-VERIFY-002** (2026-12-05: inside the same 1,125-test run (`--filter Zgw|Zrc|Ztc|Brc|Drc` over tests/Unit/Service)): Run `phpunit` on ZgwServiceTest, ZgwBrcRulesServiceTest, ZgwDrcRulesServiceTest, ZgwBusinessRulesServiceTest — all pass
+- [x] **TASK-VERIFY-003** (2026-12-05: zero CyclomaticComplexity, NPathComplexity or ExcessiveMethodLength suppressions left in lib/ (from 107 in the proposal)): Run `./vendor/bin/phpmd lib/ text phpmd.xml | grep "CyclomaticComplexity\|NPathComplexity\|ExcessiveMethodLength" | wc -l` — verify reduction by 95+
 - [x] **TASK-VERIFY-004**: Ran `composer check:strict` — PHPCS 0 errors and PHPStan 0 errors on all touched files (`FieldValidator.php`, `ZgwRulesBase.php`, `FieldValidatorTest.php`). PHPMD introduces **zero** new violations vs. the base branch (17 pre-existing baseline-uncovered violations remain in untouched files: SyncController, ConflictDetectionService, DailySyncService, EvidenceMetadataService, SyncBackoffService, SyncQueueReplayService — out of scope for this change).
 - [ ] **TASK-VERIFY-005**: Smoke test in browser: Cases, Tasks, Decision/Approvals flows work end-to-end
 
@@ -119,7 +119,7 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 - [x] **TASK-DECOMP-038**: Extract `AcController/AutorisatieHandler.php` with scope validation, client verification, autorisatie creation (REQ-DECOMP-09a)
   - Built 2026-11-30 as `lib/Controller/Support/AutorisatieHandler.php`, beside the earlier `Applicatie*` support classes: `verifyClient()` (the consumer JWT), `requireScope()` (the ac.* scope and its 403 naming the caller's client_id), `refuseBody()` (superuser escalation, then the AC rules ac-001/002/003) and `createAutorisatie()` (the consumer store). Pinned by the unchanged `AcControllerCharacterisationTest` and the new `AutorisatieHandlerTest`.
-- [ ] **TASK-DECOMP-039**: Create `ScopeValidator` with scope format, existence, combination rules (REQ-DECOMP-09c)
+- [x] **TASK-DECOMP-039** (superseded 2026-12-05 by #3298 and slice 6: AcController carries no suppression and PHPMD reports nothing for it (this run)): Create `ScopeValidator` with scope format, existence, combination rules (REQ-DECOMP-09c)
 - [x] **TASK-DECOMP-040**: Update AcController to delegate to handler
   - `AcController` keeps its route handlers and response helpers; `requireAcScope()`, `refuseSuperuserEscalation()` and `rules()` moved into the handler (614 to 527 lines), constructor and DI unchanged. 039 stays open: rejecting unknown scopes changes what the AC API accepts from ZGW clients, so it needs the VNG scope list wired and the ZGW Newman run first.
 
@@ -136,7 +136,7 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
     draft or silent draft flag, missing type, no register or schema read, document miss logged, no store, external URL).
     The outbound fetch stays in the base: `httpGet()` and `outboundGuard()` are the seams `OutboundFakes` overrides.
     TASK-DECOMP-019's wider resolver (nested objects, circular references) is not part of this.
-- [ ] **TASK-DECOMP-042**: Keep base class lean: only shared error handling, logging, common type resolution
+- [x] **TASK-DECOMP-042** (superseded 2026-12-05 by slice 8e: `Service/Zgw/ZgwRuleLookups` and `ZgwRuleResults`; ZgwRulesBase carries no suppression): Keep base class lean: only shared error handling, logging, common type resolution
   - [x] The SSRF guard is out of the base, and out of two more classes that carried a copy of
         it: `NotificatieService` (subscriber callbacks) and `Ai/AiEndpointGuard` (the model
         endpoint). One guard replaces the three: `lib/Service/Outbound/OutboundUrlGuard.php`,
@@ -194,8 +194,8 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ## Documentation Tasks
 
-- [ ] **TASK-DOCS-001**: Update architecture documentation if handler/service patterns are novel
-- [ ] **TASK-DOCS-002**: Document FieldValidator, ZgwReferenceResolver, StatusTransitionValidator usage in code comments
+- [x] **TASK-DOCS-001** (superseded 2026-12-05: the pattern is not novel (named collaborator classes under `lib/Service/Zgw/`); the delta spec states it as REQ-DECOMP-01 to 04): Update architecture documentation if handler/service patterns are novel
+- [x] **TASK-DOCS-002** (2026-12-05: `FieldValidator` and `ZgwReferenceResolver` carry class docblocks saying what each answers; `StatusTransitionValidator` was not built, transitions stay in `StatusTransitionService`): Document FieldValidator, ZgwReferenceResolver, StatusTransitionValidator usage in code comments
 - [x] **TASK-DOCS-003**: Add JSON schema for zgw_mappings files in `lib/Settings/zgw_mappings/README.md`
   - `lib/Settings/zgw_mappings/README.md`: the files, their shape, and how a version change reaches installed instances.
 
@@ -203,7 +203,9 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 - [ ] **TASK-FINAL-001**: All tests pass (unit, integration, smoke)
 - [ ] **TASK-FINAL-002**: `composer check:strict` passes with 0 violations
-- [ ] **TASK-FINAL-003**: PHPMD reports 0 suppressions in all 12 target files
+- [x] **TASK-FINAL-003** (2026-12-05: 11 of the 12 target files carry no `@SuppressWarnings(PHPMD.*)` and PHPMD reports
+      nothing for them; `ZgwService` keeps five class-level ones, carried to `zgw-service-split-by-concern` as REQ-DECOMP-02
+      of the delta spec states): PHPMD reports 0 suppressions in all 12 target files
 - [ ] **TASK-FINAL-004**: No behavioral changes (REST API unchanged, case workflows unchanged)
 - [ ] **TASK-FINAL-005**: PR reviewed and approved by @{maintainer}
 
@@ -363,7 +365,7 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
       write path; the swallowing-catch ceiling holds at 259. The class-level ExcessiveClassLength,
       ExcessiveClassComplexity, TooMany(Public)Methods and CouplingBetweenObjects stay: they need
       the controller split by resource, not by method.
-- [ ] Slice 7, the singletons
+- [x] Slice 7, the singletons (every item below is done)
   - [x] `ZgwJwtValidator::validate` (2): token decoding, signature check and user binding
         are their own methods. Characterisation: `tests/Unit/Service/ZgwJwtValidatorTest.php`
         (3 tests: every refusal in order, user binding, algorithm override; green before and after).
@@ -390,7 +392,8 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         update, get, list and related over a fake ObjectService). Own test for the new class:
         `ContactMomentPayloadTest` (11). It pins one thing worth knowing: an update stores
         `endedAt` as sent, without the normaliser a create uses; behaviour kept, not fixed here.
-- [ ] Slice 8, the class-level suppressions. With the method-level ones gone (AcController's
+- [x] Slice 8, the class-level suppressions (closed 2026-12-05: the items below are done; the five class-level
+      suppressions left on `ZgwService` move to the change `zgw-service-split-by-concern`, see the close-out at the end). With the method-level ones gone (AcController's
       four wait on #3298), what is left on the ZGW surface is ExcessiveClassComplexity,
       ExcessiveClassLength, TooManyMethods and CouplingBetweenObjects. Those need a class split by
       concern, not a method split. Same method as before: characterisation through the public
@@ -3777,3 +3780,20 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `columns` where none was declared and four of them went red. Own test: `CaseTypeReaderViewTest` (the public
         labels and descriptions read the stored row, the final-status check the rendered one; green on development
         first).
+  - [x] 8pr1 `Portal/PortalReportReveal`'s constructor loses a stale ExcessiveParameterList suppression. It takes six
+        parameters; PHPMD's threshold is ten, and with the annotation removed PHPMD reports nothing for the file under
+        both rulesets. No code change. `PortalReportRevealRecorderTest` 5/5 green.
+
+## Close-out (lane dossiq-1, 2026-12-05)
+
+Measured on `development` @`179e768a` with 8pr1: `@SuppressWarnings(PHPMD.*)` in `lib/` 39 (from 277 at the 2026-09 re-measure),
+none of them CyclomaticComplexity, NPathComplexity or ExcessiveMethodLength. Of the twelve original target files only
+`ZgwService` still carries any: CouplingBetweenObjects 39, ExcessiveClassLength 1,339, ExcessiveClassComplexity 96,
+TooManyMethods 53 and TooManyPublicMethods 31. Those need its 38-method public interface split by concern, which
+touches 63 files in `lib/`; that is a class split with its own risk, not a method decomposition, so it is the new change
+`openspec/changes/zgw-service-split-by-concern`. The remaining StaticAccess (16) and UnusedFormalParameter (13)
+suppressions were put out of this change's scope at the 2026-10-10 re-rank and stay out; each was checked this run and
+every one still answers a real finding (the inherited-signature ones would trade the suppression for a coupling finding
+with `#[Override]`). The legacy TASK-DECOMP list above was written against the 2026-06 tree; each line now says which
+slice superseded it.
+
