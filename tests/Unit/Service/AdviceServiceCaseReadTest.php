@@ -105,9 +105,10 @@ final class AdviceServiceCaseReadTest extends TestCase {
 			expected: ['new', 'mid', 'old', 'undated'],
 			actual: array_column($this->service(tasks: $fromTasks)->getAdviceForCase(caseId: 'case-1'), 'id')
 		);
+		$rows = [['id' => 'row-1', 'requestedAt' => '2026-10-01'], ['id' => 'row-2', 'requestedAt' => '2026-10-02']];
 		$this->assertSame(
 			expected: ['row-2', 'row-1'],
-			actual: array_column($this->service(tasks: null, rows: [['id' => 'row-1', 'requestedAt' => '2026-10-01'], ['id' => 'row-2', 'requestedAt' => '2026-10-02']])->getAdviceForCase(caseId: 'case-1'), 'id')
+			actual: array_column($this->service(tasks: null, rows: $rows)->getAdviceForCase(caseId: 'case-1'), 'id')
 		);
 	}//end testTheCasesAdviceComesNewestFirst()
 
