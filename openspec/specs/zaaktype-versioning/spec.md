@@ -4,6 +4,8 @@ status: done
 
 ## Purpose
 
+A case type and its workflow are versioned: a published version is fixed, a running case stays on the version it started on, and a coordinator can rebind one deliberately.
+
 ## Requirements
 
 ### Requirement: Workflow Template Versioning
