@@ -95,7 +95,9 @@ class ObjectActionRight {
 
 		try {
 			$handler = $this->container->get(self::PERMISSION_HANDLER);
-			$schemaEntity = $this->container->get(self::SCHEMA_MAPPER)->find($this->schemaOf(object: $object, fallback: $schema));
+			// The definition is read unscoped: the question is about the OBJECT, and a schema
+			// owned by another organisation than the caller's active one must not refuse it.
+			$schemaEntity = $this->container->get(self::SCHEMA_MAPPER)->find($this->schemaOf(object: $object, fallback: $schema), [], false, false);
 			$granted = $this->ask(handler: $handler, schema: $schemaEntity, object: $object, verb: ['action' => $action, 'userId' => $userId]);
 		} catch (Throwable $e) {
 			$this->logger->warning(
