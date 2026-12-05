@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -66,11 +67,13 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync Keeps the Documenten register in step.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly BrcCrossRegisterSyncInterface $sync,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -369,7 +372,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 * @return BioRequest|JSONResponse
 	 */
 	private function bioRequest(IRequest $request): BioRequest|JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}

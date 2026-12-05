@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -52,6 +53,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  */
 class BrcNrcWriteGateGoldenTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 	/**
@@ -210,7 +213,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 				request: $this->request,
 				zgwService: $this->zgw,
 				settingsService: $this->createMock(originalClassName: SettingsService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($this->zgw)
 			);
 		}
 

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -45,6 +46,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcDocumentLinkHandlerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 	private const BIO = '33333333-3333-4333-8333-333333333333';
@@ -136,7 +139,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$zgw->method('loadMappingConfig')->willReturnCallback(fn (): ?array => $this->mapping);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: [], statusCode: 503));
@@ -176,7 +179,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 			);
 		}
 
-		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $logger);
+		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $logger, openRegister: $this->bridgeOf($zgw));
 	}//end handler()
 
 	/**

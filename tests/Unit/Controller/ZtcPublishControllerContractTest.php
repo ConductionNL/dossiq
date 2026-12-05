@@ -50,6 +50,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
@@ -100,6 +101,8 @@ interface ZtcContractObjectServiceStub {
  */
 class ZtcPublishControllerContractTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 
 	/**
@@ -139,6 +142,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -192,7 +196,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$guard = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
 		$guard->method('guardPublishEndpoint')->willReturn($refusal);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn($guard);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'zaaktype']
@@ -214,7 +218,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 	public function testAllThreePublishRoutesRequireTheCatalogiWriteScope(): void {
 		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(false);
-		$this->zgwService->expects($this->never())->method('getObjectService');
+		$this->bridgeOf($this->zgwService)->expects($this->never())->method('objectService');
 
 		$responses = [
 			$this->controller->publishZaaktype(uuid: 'zt-1'),
@@ -285,7 +289,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 */
 	public function testAllThreePublishRoutesRefuseAnUnauthenticatedCaller(): void {
 		$refusal = $this->refuseJwt();
-		$this->zgwService->expects($this->never())->method('getObjectService');
+		$this->bridgeOf($this->zgwService)->expects($this->never())->method('objectService');
 
 		$responses = [
 			'publishZaaktype' => $this->controller->publishZaaktype(uuid: 'zt-1'),
@@ -308,7 +312,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 */
 	public function testEachPublishRouteAddressesItsOwnCatalogiResource(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(
 			$this->createMock(ZtcContractObjectServiceStub::class)
 		);
 
@@ -348,7 +352,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 */
 	public function testPublishZaaktypeAnswers503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(null);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(null);
 		$this->zgwService->expects($this->never())->method('loadMappingConfig');
 		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
@@ -395,7 +399,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 				}
 			);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'besluittype']
 		);
@@ -445,7 +449,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			}
 		);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'informatieobjecttype']
 		);
@@ -473,7 +477,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$objectService = $this->createMock(ZtcContractObjectServiceStub::class);
 		$objectService->method('find')->willThrowException(new \RuntimeException('Object not found'));
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'zaaktype']
 		);

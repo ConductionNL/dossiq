@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -64,12 +65,14 @@ class ZtcPublishController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -124,7 +127,7 @@ class ZtcPublishController extends ZgwController {
 			return $this->scopeDeniedResponse(scope: 'catalogi.schrijven');
 		}
 
-		if ($this->zgwService->getObjectService() === null) {
+		if ($this->openRegister->objectService() === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
@@ -143,7 +146,7 @@ class ZtcPublishController extends ZgwController {
 	 * @throws \Throwable When the type cannot be read or saved.
 	 */
 	private function published(string $resource, string $uuid, array $mappingConfig): array|JSONResponse {
-		$existing = $this->zgwService->getObjectService()->find(
+		$existing = $this->openRegister->objectService()->find(
 			$uuid,
 			new ObjectFindOptions(
 				register: $mappingConfig['sourceRegister'],
@@ -155,7 +158,7 @@ class ZtcPublishController extends ZgwController {
 		$refusal = $this->zgwService->resources()->rules()->guardPublishEndpoint(
 			resource: $resource,
 			existingObject: $storedData,
-			objectService: $this->zgwService->getObjectService(),
+			objectService: $this->openRegister->objectService(),
 			mappingConfig: $mappingConfig
 		);
 		if ($refusal !== null) {
@@ -167,7 +170,7 @@ class ZtcPublishController extends ZgwController {
 
 		$existingData = $this->publishedCopy(existingData: $storedData);
 
-		$object = $this->zgwService->getObjectService()->saveObject(
+		$object = $this->openRegister->objectService()->saveObject(
 			object: $existingData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
