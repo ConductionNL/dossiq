@@ -64,3 +64,13 @@ describe('DqNota Documenten', () => {
 		}
 	})
 })
+
+describe('DqNota Documenten: who may read them', () => {
+	it('clears the ministry\'s case staff for the note\'s vertrouwelijk documents, and no one else', () => {
+		const entry = set.appConfig.find((config) => config.key === 'dossier_clearance_group_map')
+		expect(entry.value).toBe('dossiq-medewerkers:vertrouwelijk')
+		const staff = set.groups.find((group) => group.group === 'dossiq-medewerkers').members
+		expect(staff).toEqual(expect.arrayContaining(['wouter', 'daan', 'annemiek', 'hans']))
+		expect(staff).not.toContain('esther')
+	})
+})
