@@ -1409,7 +1409,7 @@
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bacAdviceRequest": {
         "version": "",
-        "digest": "38e7bc31874a62eda20906edc359d61bcfa475cffe12a048f21395f2ec0f36bb"
+        "digest": "bce07f23aebabb3405a897f98436b093cf9cbc5bda31d575e75dfa1514b583f3"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
         "version": "1.0.1",

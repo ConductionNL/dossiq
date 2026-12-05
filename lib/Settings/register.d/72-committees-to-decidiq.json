@@ -66,6 +66,10 @@
                                     "config": {
                                         "register": "dossiq",
                                         "schema": "bacAdviceRequest",
+                                        "operation": "update",
+                                        "match": {
+                                            "@self.uuid": "{{ id }}"
+                                        },
                                         "fields": {
                                             "status": "in-deliberation"
                                         }
@@ -92,6 +96,10 @@
                                     "config": {
                                         "register": "dossiq",
                                         "schema": "bacAdviceRequest",
+                                        "operation": "update",
+                                        "match": {
+                                            "@self.uuid": "{{ id }}"
+                                        },
                                         "fields": {
                                             "status": "advice-issued"
                                         }
