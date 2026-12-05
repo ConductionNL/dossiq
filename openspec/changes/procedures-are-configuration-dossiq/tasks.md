@@ -12,7 +12,19 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     types and `Repair/RealignLhsActorTypeVocabulary` repairs rows an earlier rename broke. Both act on data an older
     instance already holds, which no package can carry. DECISION (dossiq-2, 5 Dec 2026): they stay as upgrade
     migrations and retire with the next release that stops supporting upgrades from before them.
-- [ ] **T03** Package install CI job: install every package on a clean instance, read rows back through the API
+- [x] **T03** Package install CI job: install every package on a clean instance, read rows back through the API
+  - `tests/packages/read-back.py` (5 Dec 2026). It runs `occ dossiq:package:install --all`, checks GET `/api/packages`
+    says each installed version is the shipped one, and reads every shipped row with an id back through
+    OpenRegister's GET `/api/objects/dossiq/{schema}/{id}` (example rows only with `--examples`, since they are
+    written only on an instance that opted into example data). A job rather than a workflow: lanes run no GitHub CI
+    (Ruben, 2 Dec 2026), so it runs on a live instance.
+  - Run 5 Dec 2026 on a fresh NC 34 + PostgreSQL 16, OpenRegister main 723bae8f, integriq development 1be5825: exit 0,
+    23 of 23 packages OK, 1189 rows read back. Without integriq, `dso-intake` is refused with "needs integriq's schema
+    'dso_verzoek', and integriq is not installed" and the script reports SKIP, as designed.
+  - One row reads as adopted, not missing: `wmo-melding`'s case type. `register.d/30-beschikking.json` ships a case type
+    with the same identifier, the import writes it first, and the installer adopts it and points the package's status
+    types at it (8 status types on the adopted id). Working as built; the duplicate case type row in that fragment is
+    for T02-style cleanup when 30-beschikking becomes a package.
 - [ ] **T04** R2 StUF, DigiD, eHerkenning and external ZGW and ZTC clients out to integriq
 - [ ] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
 - [ ] **T06** R3 LHS onto OpenRegister DMN; dwangsom and notice of default onto C16; inspection checklist onto C18
