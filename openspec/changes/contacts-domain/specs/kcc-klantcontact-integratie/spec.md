@@ -38,8 +38,9 @@ keep its current meaning for the KCC bridge.
 - **THEN** both SHALL carry the uuid string with the requester semantic type and version 1.2.0
 
 #### Scenario: The KCC panel shows the caller's contact page
-@e2e exclude Tier B (B20): the KCC panel with caller context stays outside this change; when it lands it links to ContactDetail and this scenario moves into its spec
+@e2e exclude the panel is pipelinq's (kcc-agent-panel, "A caller known only to another app links there", its e2e); dossiq's half is the deep link brpPerson to /apps/dossiq/contacts/{uuid}, asserted by tests/vitest/contactsYouCanFind.spec.js, and OpenRegister answering it beside a match is IdentifierMatchServiceTest
 
 - **GIVEN** an inbound call identified to a seeded person
 - **WHEN** the KCC panel opens
 - **THEN** it SHALL link to that person's contact page
+- **AND** the link SHALL be the page dossiq claims for `brpPerson` (`/apps/dossiq/contacts/{uuid}`), which OpenRegister's identifier match answers beside the match, not OpenRegister's own object page

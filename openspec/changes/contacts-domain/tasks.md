@@ -252,7 +252,7 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
     new PHPUnit test: it reads two JSON files and needs no PHP, and it sits
     beside the manifest assertions that fail for the same reason
   - `@spec openspec/specs/kcc-klantcontact-integratie/spec.md`
-- [ ] 4.2 [moved: pipelinq `kcc-agent-panel`] MOVED 2026-09-11, Ruben's
+- [x] 4.2 [moved: pipelinq `kcc-agent-panel`] MOVED 2026-09-11, Ruben's
   decision: pipelinq builds the agent panel as the shared contact-centre
   surface (Tier B B20), integriq's `kcc-cti-adapter` supplies the call
   events, and dossiq links to the panel rather than hosting it. Design and
@@ -260,6 +260,14 @@ criteria under a task are plain bullets. Depends on `requester-on-the-case`
   When both ship, this task becomes: link the identified caller from
   pipelinq's panel to `ContactDetail`/`OrganisationDetail`, and the spec
   scenario currently excluded on `kcc-klantcontact-integratie` is included.
+  - Done 5 Dec 2026 (app lane dossiq-3). pipelinq's panel shipped (kcc-agent-panel, archived 4 Dec), and
+    its "Elsewhere" link opened OpenRegister's generic object page, not dossiq's. openregister#11924 makes
+    the identifier match answer the owning app's deep link (`url`, from the row's uuid only), and
+    pipelinq#4643 keeps it on the mirrored call and links it. dossiq already claims `brpPerson` as
+    `/apps/dossiq/contacts/{uuid}` and `kvkCompany` as `/apps/dossiq/organisations/{uuid}` (deepLinks,
+    `tests/vitest/contactsYouCanFind.spec.js`). Live on NC 34 + PostgreSQL 16: before the change, a dossiq
+    person's OpenRegister object page stays in OpenRegister. The scenario in
+    `specs/kcc-klantcontact-integratie` now names where each half is tested.
 - [x] 4.3 (2026-10-10, decision 156: B22 landed as openregister#3656
   `registry-subscriptions` plus integriq's `registry-subscription-connector`
   (BrpVolgindicatieProvider `brp`, KvkMutatieProvider `kvk`). Dossiq's side:
