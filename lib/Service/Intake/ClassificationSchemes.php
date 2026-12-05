@@ -72,7 +72,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @return array<string, array<int, string>> Scheme name to allowed values.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
 	public static function shipped(): array {
 		return ['vertrouwelijkheidaanduiding' => (new DeclaredClassificationLevels())->ordered()];
