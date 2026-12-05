@@ -107,14 +107,14 @@
                         {
                           "!!": [
                             {
-                              "var": "closureSurvey"
+                              "var": "json.closureSurvey"
                             }
                           ]
                         },
                         {
                           "!!": [
                             {
-                              "var": "portalSubject"
+                              "var": "json.portalSubject"
                             }
                           ]
                         }

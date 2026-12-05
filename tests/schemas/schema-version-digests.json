@@ -1961,7 +1961,7 @@
     },
     "lib/Settings/register.d/99-case-type-closure-survey.json::case": {
         "version": "1.85.0",
-        "digest": "668b726c8e3d81b81a4dd882dbe8e0c93b329d1f9e91f8d01b86956077703852"
+        "digest": "77122b483f1ae201f0cda6c005e21e0ca9630f04ab3b7062a30dd18ed81dd96a"
     },
     "lib/Settings/register.d/99-case-type-closure-survey.json::caseType": {
         "version": "1.70.0",

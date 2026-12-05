@@ -77,7 +77,7 @@ class CaseTypeClosureSurveyTest extends TestCase {
 		$this->assertSame(['id' => '{{id}}', 'isFinalStatus' => true], $nodes['case-closed']['config']['filters']);
 		$this->assertTrue($nodes['case-closed']['config']['fanOut']);
 		$this->assertSame(
-			['and' => [['!!' => [['var' => 'closureSurvey']]], ['!!' => [['var' => 'portalSubject']]]]],
+			['and' => [['!!' => [['var' => 'json.closureSurvey']]], ['!!' => [['var' => 'json.portalSubject']]]]],
 			$nodes['survey-declared']['config']['condition']
 		);
 		$this->assertSame('openregister.survey-invite', $nodes['invite']['type']);
