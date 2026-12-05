@@ -14414,6 +14414,13 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Choose whether the step finishes, aborts or archives the case.": "Choose whether the step finishes, aborts or archives the case.",
+        "End or archive a case": "End or archive a case",
+        "Finish or abort the case with a result, or archive a case that has ended, with a reason in its journal.": "Finish or abort the case with a result, or archive a case that has ended, with a reason in its journal.",
+        "Choose whether the step publishes or withdraws the decision.": "Choose whether the step publishes or withdraws the decision.",
+        "Only a signed-in handler can publish a decision.": "Only a signed-in handler can publish a decision.",
+        "Publish a Woo decision": "Publish a Woo decision",
+        "Publish the case's Woo decision in OpenCatalogi, or withdraw it, as the case's handler.": "Publish the case's Woo decision in OpenCatalogi, or withdraw it, as the case's handler."
     }
 }

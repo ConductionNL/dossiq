@@ -14244,7 +14244,14 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Choose whether the step finishes, aborts or archives the case.": "Kies of de stap de zaak afrondt, afbreekt of archiveert.",
+        "End or archive a case": "Een zaak beëindigen of archiveren",
+        "Finish or abort the case with a result, or archive a case that has ended, with a reason in its journal.": "Rond de zaak af of breek haar af met een resultaat, of archiveer een beëindigde zaak, met een reden in het logboek.",
+        "Choose whether the step publishes or withdraws the decision.": "Kies of de stap het besluit publiceert of de publicatie intrekt.",
+        "Only a signed-in handler can publish a decision.": "Alleen een ingelogde behandelaar kan een besluit publiceren.",
+        "Publish a Woo decision": "Een Woo-besluit publiceren",
+        "Publish the case's Woo decision in OpenCatalogi, or withdraw it, as the case's handler.": "Publiceer het Woo-besluit van de zaak in OpenCatalogi, of trek het in, als behandelaar van de zaak."
     },
     "nplurals=2; plural=(n != 1);"
 )
