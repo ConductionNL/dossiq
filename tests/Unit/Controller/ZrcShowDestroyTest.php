@@ -32,6 +32,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * A store that answers every find with one ZIO row.
@@ -66,6 +67,8 @@ class ZrcShowDestroyStore {
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  */
 class ZrcShowDestroyTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const CASE_UUID = 'aaaaaaaa-1111-2222-3333-444444444444';
 
@@ -134,7 +137,7 @@ class ZrcShowDestroyTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $api, string $resource): ?array => ($resource === 'zaken') ? null : ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
-		$zgw->method('buildBaseUrl')->willReturnCallback(fn ($r, string $api, string $resource): string => 'https://nc/' . $api . '/' . $resource);
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(fn ($r, string $api, string $resource): string => 'https://nc/' . $api . '/' . $resource);
 		$zgw->method('handleShow')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid): JSONResponse {
 				$this->calls[] = 'show ' . $resource . ' ' . $uuid;

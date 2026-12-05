@@ -1,11 +1,12 @@
 # Tasks
 
-- [ ] 1. Callers of `getRequestBody`, `resolvePathUuid`, `updateCachedBodyField`, `buildBaseUrl` take
+- [x] 1. Callers of `getRequestBody`, `resolvePathUuid`, `updateCachedBodyField`, `buildBaseUrl` take
       `Service/Zgw/ZgwRequestParts` directly; the four delegates leave `ZgwService` and its interface.
-      Done for `resolvePathUuid` (5 Dec, dossiq-1: `ZrcCaseParts::pathUuid()`; the uuid is read from the path,
-      no shared state). Open: `getRequestBody`, `updateCachedBodyField`, `buildBaseUrl`. The body is cached
-      per request and `ZtcTypeNameResolver` rewrites it before `handleCreate` reads it, so its callers must
-      share one `ZgwRequestParts` instance (Nextcloud's container keeps one per request).
+      (`resolvePathUuid` via `ZrcCaseParts::pathUuid()`. The other three, 5 Dec, dossiq-1: callers read
+      `ZgwServiceInterface::requestParts()` and call `body`, `replaceField`, `baseUrl` on it. The body is
+      cached per request and `ZtcTypeNameResolver` rewrites it before `handleCreate` reads it, so all callers
+      share the one instance `ZgwService` keeps for the request. Tests stub it through
+      `tests/Support/StubsZgwRequestParts`.)
 - [x] 2. Callers of the four parent-state answers take `Service/Zgw/ZgwParentStateResolver` directly.
       (`ZrcClosedCaseState`, `ZrcCreateChecks`, `ZtcController`; the four delegates left `ZgwService` and its interface.)
 - [x] 3. `validateJwtAuth`, `consumerHasScope`, `getConsumerAuthorisaties` move behind one consumer-access
@@ -22,6 +23,7 @@
       `getZgwMappingService`, `getConsumerMapper`, `getDocumentService`, `getBusinessRulesService`, `decidiqBesluiten`.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
-      Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35; all five
-      still reported, so none can go until the interface split (task 1, 6) removes delegates.
+      Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
+      Measured 5 Dec after task 1: 1,137 lines, 46 methods, 25 public, complexity 82, coupling 34; all five
+      still reported, so none can go until the getters (task 6) and more delegates leave.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

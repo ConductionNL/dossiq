@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * ObjectService stub for the DRC create path.
@@ -92,6 +93,8 @@ interface DrcStampObjectServiceStub {
  */
 class DrcFileIdStampContractTest extends TestCase {
 
+	use StubsZgwRequestParts;
+
 	/** @var IRequest&MockObject The request. */
 	private IRequest $request;
 
@@ -149,7 +152,7 @@ class DrcFileIdStampContractTest extends TestCase {
 			// what used to skip the stamp.
 			'bestandsomvang' => 9,
 		];
-		$this->zgwService->method('getRequestBody')->willReturn($body);
+		$this->partsOf($this->zgwService)->method('body')->willReturn($body);
 
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
@@ -205,7 +208,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
-		$this->zgwService->method('buildBaseUrl')->willReturn('http://localhost/drc');
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('http://localhost/drc');
 		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
 		$this->zgwService->method('applyOutboundMapping')->willReturn(['url' => 'http://localhost/drc/eio-1']);
 	}//end wireCreate()

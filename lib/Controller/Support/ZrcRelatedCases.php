@@ -135,7 +135,7 @@ class ZrcRelatedCases {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function relationLinks(array $relations): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, 'zaken', 'zaken');
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'zaken', 'zaken');
 		$out = [];
 		foreach ($relations as $relation) {
 			$targetId = (string)($relation['caseId'] ?? '');

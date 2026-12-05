@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * An object service that also answers the lock system.
@@ -89,6 +90,8 @@ interface DrcEioUpdateObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\EioUpdateRun
  */
 class DrcEioUpdateGoldenTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const EIO = 'enkelvoudiginformatieobjecten';
 
@@ -153,7 +156,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->zgwService->method('getBusinessRulesService')->willReturn($this->rules);
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
 		$this->zgwService->method('getDocumentService')->willReturn($this->documents);
-		$this->zgwService->method('buildBaseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
 		$this->zgwService->method('createInboundMapping')->willReturn(new \stdClass());
 		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
 		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
@@ -190,7 +193,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'documenten' && $resource === self::EIO ? self::MAPPING : null)
 		);
-		$this->zgwService->method('getRequestBody')->willReturn($body);
+		$this->partsOf($this->zgwService)->method('body')->willReturn($body);
 	}//end wired()
 
 	/**
@@ -248,7 +251,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 		$missing = new JSONResponse(['detail' => 'no mapping'], 404);
 		$this->zgwService->expects($this->once())->method('mappingNotFoundResponse')->with('documenten', self::EIO)->willReturn($missing);
-		$this->zgwService->expects($this->never())->method('getRequestBody');
+		$this->partsOf($this->zgwService)->expects($this->never())->method('body');
 
 		$this->assertSame($unavailable, $this->controller->update(self::EIO, 'doc-1'));
 		$this->assertSame($missing, $this->controller->patch(self::EIO, 'doc-1'));

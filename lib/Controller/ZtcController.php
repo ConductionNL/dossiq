@@ -224,7 +224,7 @@ class ZtcController extends ZgwController {
 		}
 
 		// Ztc-010: Resolve parent zaaktype draft status for sub-resource creation.
-		$body = $this->zgwService->getRequestBody($this->request);
+		$body = $this->zgwService->requestParts()->body($this->request);
 		$parentCaseTypeDraft = $this->parentState()->resolveParentZaaktypeDraftFromBody(
 			objectService: $this->zgwService->getObjectService(),
 			resource: $resource,

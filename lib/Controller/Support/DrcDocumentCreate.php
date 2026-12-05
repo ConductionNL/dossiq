@@ -92,7 +92,7 @@ final class DrcDocumentCreate {
 		$bestandsomvang = (int)($body['bestandsomvang'] ?? 0);
 		[$objectData, $objectUuid] = $this->saveNewEio(body: $body, mappingConfig: $mappingConfig);
 
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
 		$mapped = $this->mapEioOut(objectData: $objectData, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
 		// Add bestandsdelen for chunked upload responses.
@@ -112,7 +112,7 @@ final class DrcDocumentCreate {
 	 * @return array|JSONResponse The enriched body, or the validation error.
 	 */
 	private function validatedEioBody(string $resource, array $mappingConfig): array|JSONResponse {
-		$body = $this->zgwService->getRequestBody($this->request);
+		$body = $this->zgwService->requestParts()->body($this->request);
 
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
 		$check->objectService = $this->zgwService->getObjectService();

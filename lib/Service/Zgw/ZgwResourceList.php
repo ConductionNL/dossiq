@@ -115,7 +115,7 @@ class ZgwResourceList {
 		$result = $this->listedPage(filters: $filters, window: $window, mappingConfig: $mappingConfig, records: $records);
 
 		$objects = $result['results'] ?? [];
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 		$mapped  = $this->mapListObjects(objects: $objects, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
 		return $this->pageResponse(mapped: $mapped, totalCount: $result['total'] ?? count($objects), params: $params, baseUrl: $baseUrl);

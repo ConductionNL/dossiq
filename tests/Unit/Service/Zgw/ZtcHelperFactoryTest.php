@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * Each helper the factory builds is the real implementation, wired to the collaborator it was given.
@@ -48,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @spec exclude Structural factory, no functional requirement.
  */
 final class ZtcHelperFactoryTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	/**
 	 * A ZGW service without OpenRegister, which must be asked exactly once.
 	 *
@@ -68,7 +71,7 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 */
 	public function testTheTypeNameResolverAsksTheGivenService(): void {
 		$zgw = $this->zgwAskedOnce();
-		$zgw->expects($this->never())->method('updateCachedBodyField');
+		$this->partsOf($zgw)->expects($this->never())->method('replaceField');
 
 		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw);
 

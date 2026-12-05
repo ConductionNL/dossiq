@@ -226,7 +226,7 @@ class ZrcDocumentLinkSync {
 		}
 
 		// Build zaak URL from the UUID (case field stores UUID).
-		$caseBaseUrl = $this->zgwService->buildBaseUrl($this->request, 'zaken', 'zaken');
+		$caseBaseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'zaken', 'zaken');
 
 		return [
 			'zaakUrl' => $caseBaseUrl . '/' . $zaakUuid,

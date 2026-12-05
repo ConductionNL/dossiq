@@ -118,7 +118,7 @@ class ZgwWriteMapping {
 		}
 
 		$route = $write->route;
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 		$mapped = $this->zgw->applyOutboundMapping(
 			objectData: $objectData,
 			mapping: $this->zgw->createOutboundMapping(mappingConfig: $write->mapping),

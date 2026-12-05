@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The OpenRegister ObjectService surface these paths call, without a lock system.
@@ -67,6 +68,8 @@ interface DrcFallbackObjectServiceStub {
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class DrcFlatListAuditAndLockFallbackTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -178,7 +181,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->objects->method('searchObjectsPaginated')->with(['q' => 'built'])->willReturn(
 			['results' => [['id' => 'g-1', 'omschrijving' => 'Eén'], ['id' => 'g-2', 'omschrijving' => 'Twee']]]
 		);
-		$this->zgw->method('buildBaseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
+		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
 		$this->zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$this->zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
@@ -348,7 +351,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	public function testTheUnlockFallbackClearsTheLockInTheDocument(): void {
 		$this->objects->method('find')->willReturn(['@self' => [], 'id' => self::UUID, 'organisation' => 'org', 'titel' => 'Brief', 'locked' => true, 'lockId' => 'abc', 'beschrijving' => null]);
 		$this->objects->method('unlockObject')->willThrowException(new RuntimeException('no user session'));
-		$this->zgw->method('getRequestBody')->willReturn(['lock' => 'abc']);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['lock' => 'abc']);
 
 		$response = $this->files()->unlock(uuid: self::UUID);
 
@@ -364,7 +367,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	public function testAnUnforcedUnlockWithTheWrongLockIsRefused(): void {
 		$this->objects->method('find')->willReturnOnConsecutiveCalls(['locked' => true, 'lockId' => 'abc'], ['titel' => 'Brief']);
 		$this->objects->expects($this->never())->method('unlockObject');
-		$this->zgw->method('getRequestBody')->willReturn(['lock' => 'xyz']);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['lock' => 'xyz']);
 		$this->zgw->method('consumerHasScope')->willReturn(false);
 
 		$wrong = $this->files()->unlock(uuid: self::UUID);

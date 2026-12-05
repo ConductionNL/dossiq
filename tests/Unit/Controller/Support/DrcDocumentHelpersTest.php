@@ -40,6 +40,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * Each document helper on its own.
@@ -53,6 +54,8 @@ use PHPUnit\Framework\TestCase;
  */
 class DrcDocumentHelpersTest extends TestCase {
 
+	use StubsZgwRequestParts;
+
 	/**
 	 * A 25 MB upload is three parts of at most 10 MB, listed with their size and address.
 	 *
@@ -60,7 +63,7 @@ class DrcDocumentHelpersTest extends TestCase {
 	 */
 	public function testAnUploadInPartsListsEachPartWithItsSize(): void {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('buildBaseUrl')->willReturn('https://example.test/documenten/api/v1/bestandsdelen');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://example.test/documenten/api/v1/bestandsdelen');
 		$upload = $this->upload(zgw: $zgw);
 
 		$fileSize = 25 * 1024 * 1024;
@@ -85,7 +88,7 @@ class DrcDocumentHelpersTest extends TestCase {
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => false, 'status' => Http::STATUS_BAD_REQUEST]);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getRequestBody')->willReturn(['titel' => 'x']);
+		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'x']);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$zgw->method('buildValidationError')->willReturn(['code' => 'invalid']);
 		$zgw->expects($this->never())->method('publishNotification');

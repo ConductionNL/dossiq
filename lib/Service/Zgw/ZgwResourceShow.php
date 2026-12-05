@@ -130,7 +130,7 @@ class ZgwResourceShow {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
 
 		$objectData = $object;

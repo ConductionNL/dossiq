@@ -166,7 +166,7 @@ class DrcController extends ZgwController {
 	private function listFlatArray(object $objectService, string $resource, array $mappingConfig): array {
 		$rows = $this->filteredRows(objectService: $objectService, mappingConfig: $mappingConfig, params: $this->request->getParams());
 
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
 
 		return $this->outboundRows(rows: $rows, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 	}//end listFlatArray()

@@ -31,6 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * A store that records the decision search and answers its hits.
@@ -87,6 +88,8 @@ class ZrcCaseListsStore {
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  */
 class ZrcCaseListsTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * Error lines logged.
@@ -151,7 +154,7 @@ class ZrcCaseListsTest extends TestCase {
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			fn (array $objectData, $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . ($objectData['id'] ?? '?')]

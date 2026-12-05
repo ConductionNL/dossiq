@@ -138,7 +138,7 @@ final class DrcDocumentUpdate {
 	 * @return JSONResponse
 	 */
 	private function updateEio(EioUpdateRun $run): JSONResponse {
-		$run->body = $this->zgwService->getRequestBody($this->request);
+		$run->body = $this->zgwService->requestParts()->body($this->request);
 
 		// Check document lock (drc-009).
 		$lockError = $this->lockCheck->updateRefusal(objectService: $this->zgwService->getObjectService(), run: $run);
@@ -241,7 +241,7 @@ final class DrcDocumentUpdate {
 	 * @return JSONResponse
 	 */
 	private function respondUpdated(EioUpdateRun $run, array $objectData): JSONResponse {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $run->resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $run->resource);
 		$mapped = $this->mapEioOut(objectData: $objectData, mappingConfig: $run->mappingConfig, baseUrl: $baseUrl);
 
 		$this->zgwService->publishNotification(

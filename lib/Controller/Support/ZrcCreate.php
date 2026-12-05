@@ -97,7 +97,7 @@ class ZrcCreate {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function run(string $resource, array $mappingConfig): JSONResponse {
-		$originalBody = $this->zgwService->getRequestBody($this->request);
+		$originalBody = $this->zgwService->requestParts()->body($this->request);
 		$ruleResult = $this->checks->rulesResult(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
@@ -130,7 +130,7 @@ class ZrcCreate {
 
 		[$objectData, $objectUuid] = $saved;
 
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $create->resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $create->resource);
 		$mapped = $this->store->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
 		if ($create->resource === 'zaakinformatieobjecten') {
 			$mapped = $this->completeCreatedJoin(mapped: $mapped, create: $create);

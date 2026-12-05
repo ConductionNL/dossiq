@@ -40,6 +40,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
@@ -51,6 +52,8 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwResourceWriteTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 
@@ -99,13 +102,13 @@ final class ZgwResourceWriteTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getRequestBody')->willReturn(['naam' => 'Nieuw']);
+		$this->partsOf($zgw)->method('body')->willReturn(['naam' => 'Nieuw']);
 		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['name' => $body['naam']]);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['zgw' => $objectData]);
-		$zgw->method('buildBaseUrl')->willReturn('https://host/zaken');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host/zaken');
 		$zgw->method('publishNotification')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action) use (&$steps): void {
 				$steps[] = ['notify', $action, $resourceUrl];

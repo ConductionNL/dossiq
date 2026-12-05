@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The window, the store searched, the mapping asked of the ZGW service and the envelope.
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwResourceListTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The queries the store searched.
@@ -101,7 +104,7 @@ final class ZgwResourceListTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('translateQueryParams')->willReturn(['status' => 'open']);
-		$zgw->method('buildBaseUrl')->willReturn('https://host.example/zaken');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/zaken');
 		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping): array => ['url' => $objectData['id'], 'via' => $mapping->name]

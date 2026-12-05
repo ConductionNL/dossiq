@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * decidiq first, the mapped schema second, and the ZGW service's answers when nothing is found.
@@ -39,6 +40,8 @@ use Psr\Log\NullLogger;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwResourceShowTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The ids the local store was asked for.
@@ -77,7 +80,7 @@ final class ZgwResourceShowTest extends TestCase {
 		};
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('buildBaseUrl')->willReturn('https://host.example/besluiten');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/besluiten');
 		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData): array => ['url' => $objectData['id']]

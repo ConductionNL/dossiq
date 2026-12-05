@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The handler call with the closed state, and the answer per resource.
@@ -40,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcUpdateTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The shared ZGW service.
@@ -121,7 +124,7 @@ final class ZrcUpdateTest extends TestCase {
 		$enriched = new JSONResponse(data: ['url' => 'z', 'relevanteAndereZaken' => []], statusCode: Http::STATUS_OK);
 		$refused = new JSONResponse(data: ['code' => 'invalid'], statusCode: Http::STATUS_BAD_REQUEST);
 		$this->zgw->method('handleUpdate')->willReturn($stored);
-		$this->zgw->method('getRequestBody')->willReturn(['relevanteAndereZaken' => []]);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['relevanteAndereZaken' => []]);
 		$this->related->expects($this->exactly(count: 2))->method('applyInboundRelevanteAndereCases')
 			->with('z-1', ['relevanteAndereZaken' => []])
 			->willReturnOnConsecutiveCalls(null, $refused);

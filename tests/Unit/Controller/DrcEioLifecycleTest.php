@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The ObjectService shape the EIO paths call.
@@ -72,6 +73,8 @@ interface DrcLifecycleObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
  */
 class DrcEioLifecycleTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -163,13 +166,13 @@ class DrcEioLifecycleTest extends TestCase {
 		$zgw->method('buildValidationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['detail' => $ruleResult['detail'], 'code' => ($ruleResult['code'] ?? '')]
 		);
-		$zgw->method('getRequestBody')->willReturn($body);
+		$this->partsOf($zgw)->method('body')->willReturn($body);
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturn(['title' => 'Brief', 'content' => 'raw']);
-		$zgw->method('buildBaseUrl')->willReturn('http://localhost/drc/enkelvoudiginformatieobjecten');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('http://localhost/drc/enkelvoudiginformatieobjecten');
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['titel' => $objectData['title'] ?? '']

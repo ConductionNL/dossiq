@@ -221,7 +221,7 @@ class ZrcCaseRemoval {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseDestroyed(string $uuid): JSONResponse {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, 'zaken');
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, 'zaken');
 		$this->zgwService->publishNotification(
 			self::ZGW_API,
 			'zaken',

@@ -47,6 +47,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The OpenRegister ObjectService surface DrcController calls, without a lock system.
@@ -237,6 +238,8 @@ final class DrcCoverageInputStream {
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  */
 class DrcControllerCoverageTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -814,7 +817,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects = $this->objects();
 		$objects->expects($this->never())->method('saveObject');
 		$zgw = $this->zgw(objects: $objects);
-		$zgw->method('getRequestBody')->willReturn(['titel' => '']);
+		$this->partsOf($zgw)->method('body')->willReturn(['titel' => '']);
 		$ruleResult = ['valid' => false, 'status' => Http::STATUS_BAD_REQUEST, 'detail' => 'titel'];
 		$this->rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('documenten', 'enkelvoudiginformatieobjecten', 'create', ['titel' => ''], null, $objects, self::MAPPING))
@@ -836,7 +839,7 @@ class DrcControllerCoverageTest extends TestCase {
 	public function testEioCreateFailureIsALogged400(): void {
 		$zgw = $this->zgw(objects: $this->objects());
 		$failure = new RuntimeException('body unreadable');
-		$zgw->method('getRequestBody')->willThrowException($failure);
+		$this->partsOf($zgw)->method('body')->willThrowException($failure);
 		$this->logger->expects($this->once())->method('error')
 			->with('DRC create error: body unreadable', ['exception' => $failure]);
 
@@ -857,10 +860,10 @@ class DrcControllerCoverageTest extends TestCase {
 			->with(['title' => 'Brief'])
 			->willReturn(['id' => self::UUID, 'fileName' => '', 'fileSize' => 5, 'fileId' => 7]);
 		$zgw = $this->zgw(objects: $objects);
-		$zgw->method('getRequestBody')->willReturn(['titel' => 'Brief', 'inhoud' => 'aGVsbG8=']);
+		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'Brief', 'inhoud' => 'aGVsbG8=']);
 		$this->rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => ['titel' => 'Brief', 'inhoud' => 'aGVsbG8=']]);
 		$zgw->method('applyInboundMapping')->willReturn(['title' => 'Brief', 'content' => 'aGVsbG8=']);
-		$zgw->method('buildBaseUrl')->willReturn('https://drc.example/eio');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://drc.example/eio');
 		$zgw->method('applyOutboundMapping')->willReturn(['titel' => 'Brief']);
 		$this->docs->expects($this->once())->method('storeBase64')->with(self::UUID, 'document', 'aGVsbG8=')->willReturn(5);
 		$this->docs->expects($this->once())->method('getFileId')->with(self::UUID, 'document')->willReturn(7);
@@ -914,7 +917,7 @@ class DrcControllerCoverageTest extends TestCase {
 			->willReturn(['id' => self::UUID, 'fileParts' => $fileParts]);
 		$zgw = $this->zgw(objects: $objects);
 		$zgw->method('handleShow')->willReturn(new JSONResponse(data: ['titel' => 'Brief']));
-		$zgw->method('buildBaseUrl')->with($this->anything(), 'documenten', 'bestandsdelen')->willReturn('https://drc.example/bestandsdelen');
+		$this->partsOf($zgw)->method('baseUrl')->with($this->anything(), 'documenten', 'bestandsdelen')->willReturn('https://drc.example/bestandsdelen');
 
 		$response = $this->controller(zgw: $zgw)->show(resource: 'enkelvoudiginformatieobjecten', uuid: self::UUID);
 
@@ -1067,7 +1070,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->method('getLockInfo')->willReturn(['lock_id' => 'L1']);
 		$objects->expects($this->never())->method('unlockObject');
 		$zgw = $this->zgw(objects: $objects, scoped: false);
-		$zgw->method('getRequestBody')->willReturn([]);
+		$this->partsOf($zgw)->method('body')->willReturn([]);
 
 		$response = $this->files(zgw: $zgw)->unlock(uuid: self::UUID);
 
@@ -1102,7 +1105,7 @@ class DrcControllerCoverageTest extends TestCase {
 				};
 			}
 		);
-		$zgw->method('getRequestBody')->willReturn(['lock' => 'L1']);
+		$this->partsOf($zgw)->method('body')->willReturn(['lock' => 'L1']);
 
 		$response = $this->files(zgw: $zgw)->unlock(uuid: self::UUID);
 
@@ -1123,7 +1126,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->method('find')->willThrowException($failure);
 		$objects->expects($this->never())->method('saveObject');
 		$zgw = $this->zgw(objects: $objects);
-		$zgw->method('getRequestBody')->willReturn(['lock' => 'L1']);
+		$this->partsOf($zgw)->method('body')->willReturn(['lock' => 'L1']);
 		$this->logger->expects($this->once())->method('error')
 			->with('DRC unlock fallback error: document unreadable', ['exception' => $failure]);
 
@@ -1145,7 +1148,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$objects->method('find')->willThrowException(new RuntimeException('document unreadable'));
 		$objects->expects($this->never())->method('saveObject');
 		$zgw = $this->zgw(objects: $objects);
-		$zgw->method('getRequestBody')->willReturn(['lock' => 'L1']);
+		$this->partsOf($zgw)->method('body')->willReturn(['lock' => 'L1']);
 		$this->logger->expects($this->once())->method('warning')
 			->with('DRC: Failed to clear lockId in data blob: document unreadable');
 

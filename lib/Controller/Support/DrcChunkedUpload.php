@@ -429,7 +429,7 @@ final class DrcChunkedUpload {
 	 * @return array The bestandsdelen array with volgnummer, omvang, and url
 	 */
 	private function buildBestandsdelenArray(string $uuid, int $fileSize, int $totalParts): array {
-		$baseUrl = $this->zgwService->buildBaseUrl(
+		$baseUrl = $this->zgwService->requestParts()->baseUrl(
 			$this->request,
 			self::ZGW_API,
 			'bestandsdelen'

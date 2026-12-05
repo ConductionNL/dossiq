@@ -144,7 +144,7 @@ final class BrcDecisionDeletion {
 		}
 
 		// Build the besluit URL for OIO cleanup.
-		$decisionUrl = $this->zgwService->buildBaseUrl(
+		$decisionUrl = $this->zgwService->requestParts()->baseUrl(
 			$request,
 			self::ZGW_API,
 			'besluiten'

@@ -33,6 +33,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The besluitinformatieobject routes, with the cross-register sync as a double.
@@ -44,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcDocumentLinkHandlerTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	private const BIO = '33333333-3333-4333-8333-333333333333';
 
 	private const BASE = 'https://nc.example.com/besluiten/v1/';
@@ -140,14 +143,14 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(data: [], statusCode: 503));
 		$zgw->method('mappingNotFoundResponse')->willReturn(new JSONResponse(data: [], statusCode: 404));
 		$zgw->method('translateQueryParams')->willReturnCallback(static fn (array $params): array => ['decision' => $params['besluit']]);
-		$zgw->method('buildBaseUrl')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['out' => $objectData]);
 		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
 		$zgw->method('publishNotification')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action): void {

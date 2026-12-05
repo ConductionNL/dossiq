@@ -30,11 +30,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  */
 class ZrcCreateGuardsTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * Scopes the consumer holds.
@@ -105,7 +108,7 @@ class ZrcCreateGuardsTest extends TestCase {
 		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('getZgwMappingService')->willThrowException(new \RuntimeException('products check reached'));
-		$zgw->method('getRequestBody')->willReturnCallback(
+		$this->partsOf($zgw)->method('body')->willReturnCallback(
 			function (): array {
 				if ($this->body instanceof \Throwable) {
 					throw $this->body;

@@ -526,60 +526,16 @@ class ZgwService implements ZgwServiceInterface {
 	}//end fieldMapping()
 
 	/**
-	 * Get the request body, falling back to raw body parsing for malformed JSON.
+	 * The body, path uuid and base url of the current request, built on first use and shared for the request.
 	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return array The parsed request body
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function getRequestBody(IRequest $request): array {
-		return $this->requestParts()->body(request: $request);
-	}//end getRequestBody()
-
-	/**
-	 * Update a field in the cached request body.
-	 *
-	 * Used when pre-processing resolves a value (e.g., IOT omschrijving → UUID).
-	 *
-	 * @param string $key The field name
-	 * @param mixed $value The new value
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function updateCachedBodyField(string $key, mixed $value): void {
-		$this->requestParts()->replaceField(key: $key, value: $value);
-	}//end updateCachedBodyField()
-
-	/**
-	 * Build the base URL for ZGW API responses.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return string The base URL
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function buildBaseUrl(IRequest $request, string $zgwApi, string $resource): string {
-		return $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
-	}//end buildBaseUrl()
-
-	/**
-	 * The body, path uuid and base url of the request, built on first use.
+	 * Callers read the body, replace a resolved field in it and build base urls through this one instance,
+	 * so a field `ZtcTypeNameResolver` replaces is the field `handleCreate` reads.
 	 *
 	 * @return ZgwRequestParts
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function requestParts(): ZgwRequestParts {
+	public function requestParts(): ZgwRequestParts {
 		$this->requestParts ??= new ZgwRequestParts();
 
 		return $this->requestParts;
@@ -1139,7 +1095,7 @@ class ZgwService implements ZgwServiceInterface {
 	 */
 	public function notifyDeleted(IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 		try {
-			$baseUrl = $this->buildBaseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
+			$baseUrl = $this->requestParts()->baseUrl(request: $request, zgwApi: $zgwApi, resource: $resource);
 			$this->publishNotification(
 				zgwApi: $zgwApi,
 				resource: $resource,
@@ -1231,7 +1187,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @return ZgwAuditedResource
 	 */
 	private function auditedResource(ResourceRoute $route): ZgwAuditedResource {
-		$url = $this->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource) . '/' . $route->uuid;
+		$url = $this->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource) . '/' . $route->uuid;
 
 		return new ZgwAuditedResource(resource: $route->resource, uuid: $route->uuid, url: $url);
 	}//end auditedResource()

@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * An object store that records what the Besluiten API reads, writes and deletes.
@@ -160,6 +161,8 @@ final class BrcStore {
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcControllerTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
@@ -346,7 +349,7 @@ final class BrcControllerTest extends TestCase {
 		$zgw->method('translateQueryParams')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['decision' => $params['besluit']]
 		);
-		$zgw->method('buildBaseUrl')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
@@ -357,7 +360,7 @@ final class BrcControllerTest extends TestCase {
 		$zgw->method('applyInboundMapping')->willReturnCallback(
 			static fn (array $body, object $mapping, array $mappingConfig): array => ['in' => $body]
 		);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
 		$zgw->method('publishNotification')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action): void {

@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The besluiten of one zaak, read by its `case` and mapped with the besluiten URL.
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCaseDecisionsTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The besluiten mapping.
@@ -263,7 +266,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 	private function zgw(object $store): ZgwServiceInterface {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
 
