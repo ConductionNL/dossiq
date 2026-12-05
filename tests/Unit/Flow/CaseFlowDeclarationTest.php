@@ -495,6 +495,50 @@ class CaseFlowDeclarationTest extends TestCase {
 	}//end testEveryAskNamesWhoIsBeingAsked()
 
 	/**
+	 * No shipped flow writes an advice request's outcome status itself.
+	 *
+	 * `advice-issued` and `inadmissible` are reached only through the advice
+	 * transition (AdvisoryCommitteeService::transitionAdviceStatus): it checks
+	 * the conclusion and the recommendation and that the caller chairs, and
+	 * DeliberationStartGuard refuses every other write into them. The bezwaar
+	 * advice flow ended on an object-write of `advice-issued`, so every run
+	 * failed on its last step after both asks had been answered (seen live,
+	 * 5 Dec 2026). The chair's signed transition writes the status; the flow
+	 * must not try to.
+	 *
+	 * @return void
+	 */
+	public function testNoShippedFlowWritesAnAdviceOutcomeStatus(): void {
+		$writesSeen = 0;
+
+		foreach ($this->shippedFlows() as $entry) {
+			['file' => $file, 'flow' => $flow] = $entry;
+
+			foreach ((array)($flow['nodes'] ?? []) as $node) {
+				if (($node['type'] ?? '') !== 'openregister.object-write'
+					|| ($node['config']['schema'] ?? '') !== 'bacAdviceRequest'
+				) {
+					continue;
+				}
+
+				$writesSeen++;
+				$this->assertNotContains(
+					($node['config']['fields']['status'] ?? null),
+					['advice-issued', 'inadmissible'],
+					sprintf(
+						'%s, flow "%s", node "%s" writes an outcome status that only the advice transition may write.',
+						$file,
+						(string)($flow['name'] ?? '?'),
+						(string)($node['id'] ?? '?')
+					)
+				);
+			}
+		}
+
+		$this->assertGreaterThan(0, $writesSeen, 'The sweep found no advice request writes at all: the query, not the data, is broken.');
+	}//end testNoShippedFlowWritesAnAdviceOutcomeStatus()
+
+	/**
 	 * A templated assignee carries a literal fallback.
 	 *
 	 * 🔴 THE ONE THING A TEMPLATE CAN ALWAYS DO IS RESOLVE TO NOBODY, AND THAT

@@ -596,7 +596,7 @@
         "digest": "f4a93f76ff3c94c12182673a2d2c25df33790289e2022f899e21181f24056203"
     },
     "lib/Settings/dossiq_register.json::bacAdviceRequest": {
-        "version": "1.0.2",
+        "version": "1.0.3",
         "digest": "84df72b37f1ce5bfc66db77981e756c338f266cf245fd16bd4a62bde32f09b2c"
     },
     "lib/Settings/dossiq_register.json::beroep": {
@@ -1359,6 +1359,10 @@
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/67-term-notices.json::noticeTemplate": {
+        "version": "1.0.0",
+        "digest": "b871588e4081d52085cfd3a89576f2cba9996d08d3c03e920db56775c79fb1dc"
+    },
     "lib/Settings/register.d/68-case-type-variants.json::caseType": {
         "version": "1.29.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1417,7 +1421,7 @@
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bacAdviceRequest": {
         "version": "",
-        "digest": "bce07f23aebabb3405a897f98436b093cf9cbc5bda31d575e75dfa1514b583f3"
+        "digest": "f193d76c94270448535f98824722d2794ca666e5b246731f3df6c54c005e5bef"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
         "version": "1.0.1",

@@ -19,7 +19,7 @@
                         {
                             "name": "Bezwaar advies",
                             "app": "dossiq",
-                            "description": "Walks one referral of a bezwaar to its advisory committee, from assignment to issued advice. The first step makes sure the committee is held as a governance body in the decision app, so the objection is never referred to a committee that exists in no shared register. The two human steps are the secretary opening deliberation and the chair issuing the signed advice.",
+                            "description": "Walks one referral of a bezwaar to its advisory committee, from assignment to issued advice. The first step makes sure the committee is held as a governance body in the decision app, so the objection is never referred to a committee that exists in no shared register. The two human steps are the secretary opening deliberation and the chair issuing the signed advice. The chair issues the advice by signing it on the advice request (the advice transition, which checks the conclusion, the recommendation and that the caller chairs); the flow ends when the committee says the advice is out and never writes the outcome status itself.",
                             "trigger": "object.created",
                             "triggerRegister": "dossiq",
                             "executionMode": "async",
@@ -91,21 +91,6 @@
                                     }
                                 },
                                 {
-                                    "id": "status-issued",
-                                    "type": "openregister.object-write",
-                                    "config": {
-                                        "register": "dossiq",
-                                        "schema": "bacAdviceRequest",
-                                        "operation": "update",
-                                        "match": {
-                                            "@self.uuid": "{{ id }}"
-                                        },
-                                        "fields": {
-                                            "status": "advice-issued"
-                                        }
-                                    }
-                                },
-                                {
                                     "id": "end",
                                     "type": "openregister.end",
                                     "config": {}
@@ -135,11 +120,6 @@
                                 {
                                     "id": "e-advised",
                                     "from": "issue-advice",
-                                    "to": "status-issued"
-                                },
-                                {
-                                    "id": "e-end",
-                                    "from": "status-issued",
                                     "to": "end"
                                 }
                             ]
