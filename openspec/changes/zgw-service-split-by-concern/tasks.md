@@ -148,4 +148,10 @@
       (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`)
       plus 3 from other work landed today (`ServiceCatchReturnsNullTest` on `Term/RemedyExpiryActs`,
       `SchemaVersionFloorTest` on `register.d/99-case-claim-release-actions.json`).
+      5 Dec, dossiq-1, after parts 27-30 (development 3c26ef01): lint, refusal-grounds snapshot, phpcs and phpstan
+      green. phpmd 28 findings; the ZGW ones are coupling on `DrcDocumentActs`, `ZrcCaseParts`,
+      `ZrcDocumentLinkSync`, `ZrcController`, `BrcDocumentLinkHandler`, `ZrcCaseRemoval` and `ZgwWriteStore`, each
+      already reported before (parts 27-29 raised five of them by one, the bridge parameter). psalm 1,827, of
+      which 1,701 `MissingOverrideAttribute` (environment). PHPUnit 20,901 tests, 17 failures, none in ZGW
+      (`CaseTypeRightsEnforcedAccessTest` 13, `CaseTypeRuleProjectorTest` 3, `StatusEntryRequirementsGuardTest` 1).
       Open until both are green on development.
