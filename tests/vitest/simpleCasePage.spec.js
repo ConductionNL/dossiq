@@ -606,6 +606,8 @@ describe('the tabs', () => {
 		added.push('case-overview-sections')
 		// voorbeeldzaken-nota-board 5b (board DqNota Documenten): the case's documents, a card of the Overview tab a case type lists.
 		added.push('case-documents-list')
+		// voorbeeldzaken-nota-board 5c (board DqNota Parafen): the case's sign-off route as decidiq holds it, a card of the Overview tab a case type lists.
+		added.push('case-approval-route')
 		// social-domain-consent-and-safeguards 5.2: DqSocialDomain's meeting panel, a card of the Case meeting tab.
 		added.push('case-social-meeting-panel')
 		// complaints-are-a-case-type REQ-CMP-CT-08: a case type's other open cases about to expire and expired, a card of the Overview tab.

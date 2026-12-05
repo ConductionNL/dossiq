@@ -112,6 +112,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseLinkSharesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseMatchSuggestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseMergeServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseNextStatusInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseNumberRecognizerInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseNumberServiceInterface;
@@ -515,6 +516,7 @@ use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCA\Dossiq\Service\CasePlanDrain\CasePlanMigrationService;
 use OCA\Dossiq\Service\Cases\ApprovalRequest;
+use OCA\Dossiq\Service\Cases\CaseApprovalRoute;
 use OCA\Dossiq\Service\Cases\CaseNextStatus;
 use OCA\Dossiq\Service\Cases\CaseSplitExecutor;
 use OCA\Dossiq\Service\Cases\ConnectedSystemCaseWriter;
@@ -930,6 +932,7 @@ final class ContractBindings {
 		CaseMatchSuggestionInterface::class => CaseMatchSuggestion::class,
 		FilingFollowUpsInterface::class => FilingFollowUps::class,
 		CaseMergeServiceInterface::class => CaseMergeService::class,
+		CaseApprovalRouteInterface::class => CaseApprovalRoute::class,
 		CaseNextStatusInterface::class => CaseNextStatus::class,
 		CaseNumberRecognizerInterface::class => CaseNumberRecognizer::class,
 		CaseNumberServiceInterface::class => CaseNumberService::class,

@@ -25,9 +25,9 @@ const set = readJson('lib', 'Settings', 'example-sets', 'voorbeeldzaken.json')
 const NOTE = '{{object:mvz-nota-wdto.id}}'
 
 describe('DqNota Documenten', () => {
-	it('is an Overview card the policy note lists after its sections', () => {
-		expect(noteType.overviewCards).toEqual(['case-overview-sections', 'case-documents-list'])
-		expect(overviewTab).toContain('"case-overview-sections","case-documents-list"')
+	it('is an Overview card the policy note lists after its sections and its sign-offs', () => {
+		expect(noteType.overviewCards).toEqual(['case-overview-sections', 'case-approval-route', 'case-documents-list'])
+		expect(overviewTab).toContain('"case-overview-sections","case-approval-route","case-documents-list"')
 	})
 
 	it('shows only on a case whose type lists it', () => {

@@ -2131,6 +2131,179 @@
 			}
 		},
 		{
+			"key": "mvz-nota-wdto-route",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "approval-route",
+			"data": {
+				"name": "Parafeerroute nota",
+				"subjectType": "beleidsnota",
+				"isDefault": true,
+				"active": true,
+				"description": "Opsteller, medeparaaf, directeur, directeur-generaal, minister.",
+				"steps": [
+					{
+						"order": 1,
+						"stageType": "preparatory",
+						"actorType": "person",
+						"actor": "{{cast:wouter.uid}}",
+						"label": "opsteller"
+					},
+					{
+						"order": 2,
+						"stageType": "endorsement",
+						"actorType": "person",
+						"actor": "{{cast:daan.uid}}",
+						"label": "medeparaaf, juridisch adviseur"
+					},
+					{
+						"order": 3,
+						"stageType": "endorsement",
+						"actorType": "person",
+						"actor": "{{cast:annemiek.uid}}",
+						"label": "directeur Beleid"
+					},
+					{
+						"order": 4,
+						"stageType": "endorsement",
+						"actorType": "role",
+						"actor": "directeur-generaal",
+						"label": "De directeur-generaal"
+					},
+					{
+						"order": 5,
+						"stageType": "decisive",
+						"actorType": "role",
+						"actor": "minister",
+						"label": "De minister"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-1",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 1,
+				"stageType": "preparatory",
+				"status": "decided",
+				"decisionMakerType": "person",
+				"label": "opsteller",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}",
+				"assignedPerson": "{{cast:wouter.uid}}",
+				"decidedAt": "{{datetime:-6 14:00}}",
+				"outcome": "approved"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-2",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 2,
+				"stageType": "endorsement",
+				"status": "decided",
+				"decisionMakerType": "person",
+				"label": "medeparaaf, juridisch adviseur",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}",
+				"assignedPerson": "{{cast:daan.uid}}",
+				"decidedAt": "{{datetime:-1 09:12}}",
+				"outcome": "endorsed"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-3",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 3,
+				"stageType": "endorsement",
+				"status": "active",
+				"decisionMakerType": "person",
+				"label": "directeur Beleid",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}",
+				"assignedPerson": "{{cast:annemiek.uid}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-4",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 4,
+				"stageType": "endorsement",
+				"status": "pending",
+				"decisionMakerType": "person",
+				"label": "De directeur-generaal",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-stap-5",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "decision-stage",
+			"data": {
+				"sequence": 5,
+				"stageType": "decisive",
+				"status": "pending",
+				"decisionMakerType": "person",
+				"label": "De minister",
+				"mandatory": true,
+				"decision": "{{object:mvz-nota-wdto.id}}",
+				"note": "case",
+				"route": "{{object:mvz-nota-wdto-route.id}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-paraaf-wouter",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "approval-action",
+			"data": {
+				"subject": "{{object:mvz-nota-wdto.id}}",
+				"subjectSchema": "case",
+				"step": 1,
+				"actor": "{{cast:wouter.uid}}",
+				"actorType": "user",
+				"action": "approved",
+				"recordedAt": "{{datetime:-6 14:00}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-paraaf-daan",
+			"optional": true,
+			"register": "decidiq",
+			"schema": "approval-action",
+			"data": {
+				"subject": "{{object:mvz-nota-wdto.id}}",
+				"subjectSchema": "case",
+				"step": 2,
+				"actor": "{{cast:daan.uid}}",
+				"actorType": "user",
+				"action": "endorsed",
+				"comment": "Artikel 4, tweede lid: \"kan\" wordt \"moet\" na het advies van de toezichthouder. Verwerkt in versie 3, zie de bijlage.",
+				"recordedAt": "{{datetime:-1 09:12}}"
+			}
+		},
+		{
 			"key": "mvz-kv-wdto-kosten",
 			"jsonFields": [
 				"statusHistory"

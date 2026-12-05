@@ -12,4 +12,8 @@
   opening the Files tab), listed by beleidsnota after its sections (package 1.5.0); the set gives the Wdto note the
   board's other three documents with their files (Kamerbrief bijlage 1, advies toezichthouder bijlage 2,
   consultatieverslag).
-- [ ] 5c. Parafen in the body of board DqNota (the per-signatory route; no record of its own yet, see design.md)
+- [x] 5c. Parafen in the body of board DqNota: the per-signatory route is decidiq's (ApprovalRoute, its DecisionStages
+  for the case, its append-only ApprovalActions); a generic Overview card `case-approval-route` reads it through
+  `GET /api/cases/{id}/approval-route` (decidiq's own `stagesFor`, the actions, the signers' display names), listed by
+  beleidsnota between its sections and Documenten (package 1.6.0); the set gives the Wdto note the board's route as
+  optional decidiq objects (Wouter submitted, Daan with his remark, Annemiek on turn, the DG and the minister after).
