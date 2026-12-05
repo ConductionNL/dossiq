@@ -313,3 +313,5 @@ come true at scale.
       not a dossiq task.
 - [ ] 6.3 The 58 citations into changes that are still open stay as they are until their change
       is archived; the archive step of that change carries the repoint (its lane owns the file).
+
+> 5 Dec (or-04): `.openspec.yaml` said `skip_specs: true` while the change carries a delta (specs/case-hours-via-humaniq-leaf, REQ-HRS-001 as the card humaniq draws, 4 Dec, newer than the canonical spec of 10 Oct), so validate failed and archive would skip it. The flag is removed: `openspec validate --strict` passes and an archive dry run on a copy applies (~ 1). 5.2 and 6.3 stay open.
