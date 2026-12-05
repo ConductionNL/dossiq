@@ -14,8 +14,6 @@ namespace OCA\Dossiq\Tests\Unit\Flow;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Flow\DossiqCaseHoldNode;
-use OCA\Dossiq\Lifecycle\LifecycleRegistrar;
-use OCA\Dossiq\Lifecycle\TermNotExceededGuard;
 use OCA\Dossiq\Service\Lifecycle\CaseHoldActs;
 use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -120,13 +118,4 @@ class DossiqCaseHoldNodeTest extends TestCase {
 		$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization']['hold']);
 		$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization']['release-hold']);
 	}//end testTheCaseDeclaresHoldAndReleaseHold()
-
-	/**
-	 * The registrar spells the term guard's tag itself, so register() never autoloads the guard.
-	 *
-	 * @return void
-	 */
-	public function testTheRegistrarTagEqualsTheGuardTag(): void {
-		$this->assertSame(expected: TermNotExceededGuard::TAG, actual: LifecycleRegistrar::TERM_GUARD_TAG);
-	}//end testTheRegistrarTagEqualsTheGuardTag()
 }//end class

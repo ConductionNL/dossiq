@@ -27,8 +27,6 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Lifecycle\TermNotExceededGuard;
-use OCA\Dossiq\Service\TermKind;
 use ReflectionProperty;
 
 /**
@@ -36,7 +34,6 @@ use ReflectionProperty;
  *
  * @covers \OCA\Dossiq\Lifecycle\LifecycleRegistrar
  * @uses \OCA\Dossiq\Lifecycle\CaseActionProvider
- * @uses \OCA\Dossiq\Lifecycle\TermNotExceededGuard
  */
 class LifecycleRegistrarTest extends TestCase {
 
@@ -64,33 +61,12 @@ class LifecycleRegistrarTest extends TestCase {
 		return $context;
 	}//end recordingContext()
 
-	public function testTheCaseActionProviderAndOneTermGuardPerKindAreRegistered(): void {
+	public function testOnlyTheCaseActionProviderIsRegistered(): void {
 		(new LifecycleRegistrar())->register(context: $this->recordingContext());
 
-		$names = array_column($this->services, 0);
-		$expected = [CaseActionProvider::class, TermNotExceededGuard::TAG];
-		foreach (TermKind::ALL as $kind) {
-			$expected[] = TermNotExceededGuard::TAG.'.'.$kind;
-		}
-
-		self::assertSame($expected, $names);
-	}//end testTheCaseActionProviderAndOneTermGuardPerKindAreRegistered()
-
-	public function testATermGuardTagBuildsAGuardForItsKind(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			fn (string $id): object => $this->createMock(originalClassName: $id)
-		);
-
-		(new LifecycleRegistrar())->register(context: $this->recordingContext());
-		$byName = array_column($this->services, 1, 0);
-		$statutory = ($byName[TermNotExceededGuard::TAG])($container);
-		$remedy = ($byName[TermNotExceededGuard::TAG.'.'.TermKind::REMEDY])($container);
-
-		self::assertInstanceOf(TermNotExceededGuard::class, $statutory);
-		self::assertSame(TermKind::STATUTORY, (new ReflectionProperty(TermNotExceededGuard::class, 'kind'))->getValue($statutory));
-		self::assertSame(TermKind::REMEDY, (new ReflectionProperty(TermNotExceededGuard::class, 'kind'))->getValue($remedy));
-	}//end testATermGuardTagBuildsAGuardForItsKind()
+		// The term guard is not registered: OpenRegister resolves another app's guard by class name only.
+		self::assertSame([CaseActionProvider::class], array_column($this->services, 0));
+	}//end testOnlyTheCaseActionProviderIsRegistered()
 
 	public function testTheFactoryWiresEachCollaboratorIntoItsOwnSlot(): void {
 		$deps = [
