@@ -29,12 +29,15 @@ Serves OpenRegister `flow-typed-principals` 8.2.
 
 ## 3. Stored flows
 
-- [ ] 3.1 Repair step: rewrite `dossiq.askPerson` nodes in stored flows per D2/D3, idempotent, and report by flow and node every one it cannot map, leaving that node untouched.
-- [ ] 3.2 Unit test with the measured shapes: a literal group, a templated case assignee, a cast area, a fallback, an unmappable value.
+- [x] 3.1 Repair step: rewrite `dossiq.askPerson` nodes in stored flows per D2/D3, idempotent, and report by flow and node every one it cannot map, leaving that node untouched.
+  - Done (or-06, 5 Dec): a `dossiq.askPerson` row in `RetiredNodeMap` with translation `ask-person`, carried by the existing repair step `RewriteRetiredFlowNodes` (idempotent, published flows get a new version) through `RetiredAskSteps`. A literal name becomes a group when the group exists, else a role when the role resolves to somebody. `{{ case.assignee }}` becomes `{{ assignee }}` with the fallback as a group, and every ask gets `failOnWithdraw: true`. Refused and left in place, with the reason in the repair's report: another template, a name that is neither a group nor a role, the case handler with no fallback, a non-numeric `dueInDays`, and a key the user-task step does not read.
+- [x] 3.2 Unit test with the measured shapes: a literal group, a templated case assignee, a cast area, a fallback, an unmappable value.
+  - Done (or-06, 5 Dec): `RetiredAskStepsTest`, 6 tests, including one through `RetiredNodeRewriter` (one ask replaced, one reported as unmappable and left in place).
 
 ## 4. Deprecate, then remove
 
-- [ ] 4.1 `dossiq.askPerson` logs a deprecation warning naming the flow and node; the palette entry in `src/manifest.json` goes.
+- [x] 4.1 `dossiq.askPerson` logs a deprecation warning naming the flow and node; the palette entry in `src/manifest.json` goes.
+  - Done (or-06, 5 Dec): `DossiqAskPersonNode::execute()` warns with `flow` and `node` (`DossiqAskPersonNodeTest`). The palette entry "Persoon vragen" stays where board DqFlow draws it (4th under Dossiq, pinned by `flowPageAsDrawn.spec.js`) but now inserts `openregister.user-task`; `dossiq.askPerson` is no longer offered.
 - [ ] 4.2 One release later: remove `DossiqAskPersonNode`, `AskPerson*`, the `flow:DossiqAskPersonNode` origin in `EngineTaskSource` and the askPerson half of `TaskCompletionResumeListener`; the requirements in `case-flow-human-steps` that name `dossiq.askPerson` move to the engine's spec or are removed.
 
 ## 5. Verify
