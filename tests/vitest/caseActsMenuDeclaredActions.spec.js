@@ -13,6 +13,7 @@ import {
 	ACTION_NOT_OFFERED_REASON,
 	ACTION_UNREAD_REASON,
 	buildActsMenu,
+	declaredActionBody,
 	endpointFor,
 	inputsFor,
 	namesDeclaredActions,
@@ -98,5 +99,11 @@ describe('always-available acts that name a declared action', () => {
 		expect(entry).toMatchObject({ disabled: false, reason: '' })
 		expect(endpointFor(entry)).toBe('note')
 		expect(inputsFor(entry).reason).toBe(true)
+	})
+
+	it('sends the inputs as one object, as OpenRegister reads them', () => {
+		expect(declaredActionBody({ reason: 'Wacht op stukken', resultTypeId: '' })).toEqual({ inputs: { reason: 'Wacht op stukken' } })
+		expect(declaredActionBody({ reason: '' })).toEqual({ inputs: {} })
+		expect(declaredActionBody(undefined)).toEqual({ inputs: {} })
 	})
 })
