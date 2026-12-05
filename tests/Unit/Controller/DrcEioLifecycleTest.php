@@ -149,8 +149,8 @@ class DrcEioLifecycleTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => isset(self::SCHEMAS[$resource]) === true

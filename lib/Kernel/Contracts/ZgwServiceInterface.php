@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\OpenRegister\Db\Mapping;
@@ -130,19 +131,6 @@ interface ZgwServiceInterface {
 	): array;
 
 	/**
-	 * Check if the current JWT consumer has a specific scope.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc', 'ztc', 'brc', 'drc')
-	 * @param string $scope The required scope
-	 *
-	 * @return bool True if the consumer has the scope or heeftAlleAutorisaties
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function consumerHasScope(IRequest $request, string $component, string $scope): bool;
-
-	/**
 	 * Create a Mapping object for inbound (Dutch to English) transformation.
 	 *
 	 * @param array $mappingConfig The ZGW mapping configuration
@@ -172,21 +160,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function getBusinessRulesService(): ZgwBusinessRulesServiceInterface;
-
-	/**
-	 * Get the consumer's authorization details for a component (for zrc-006).
-	 *
-	 * Returns the authorization entries (autorisaties) for the given component,
-	 * or null if the consumer has full access (superuser / no restrictions).
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $component The ZGW component (e.g. 'zrc')
-	 *
-	 * @return array|null Array of autorisatie entries, or null if unrestricted
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function getConsumerAuthorisaties(IRequest $request, string $component): ?array;
 
 	/**
 	 * Get the OpenRegister ConsumerMapper.
@@ -452,17 +425,6 @@ interface ZgwServiceInterface {
 	public function translateQueryParams(array $params, array $mappingConfig): array;
 
 	/**
-	 * Validate JWT-ZGW authentication from the Authorization header.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return JSONResponse|null 401 response on failure, null on success
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function validateJwtAuth(IRequest $request): ?JSONResponse;
-
-	/**
 	 * The body, path uuid and base url of the current request, one instance shared for the request.
 	 *
 	 * @return ZgwRequestParts
@@ -479,4 +441,13 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function errorAnswers(): ZgwErrorAnswers;
+
+	/**
+	 * Who the caller is and what it may do: the auth refusal, its scopes and its authorisaties per component.
+	 *
+	 * @return ZgwCallerAuth
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function callerAuth(): ZgwCallerAuth;
 }//end interface

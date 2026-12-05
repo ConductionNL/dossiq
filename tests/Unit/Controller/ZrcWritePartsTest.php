@@ -30,6 +30,7 @@ use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The scope check the create checks and the delete route share, and the forbidden answer behind it
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  */
 class ZrcWritePartsTest extends TestCase {
 
+	use StubsZgwServiceParts;
+
 	/**
 	 * A consumer holding the ZRC scope passes; one without it gets the 403 permission_denied answer.
 	 *
@@ -47,7 +50,7 @@ class ZrcWritePartsTest extends TestCase {
 	public function testAMissingScopeIsAnsweredForbidden(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->expects($this->exactly(count: 2))->method('consumerHasScope')
+		$this->authOf($zgw)->expects($this->exactly(count: 2))->method('hasScope')
 			->with($request, 'zrc', 'zaken.verwijderen')
 			->willReturnOnConsecutiveCalls(true, false);
 		$l10n = $this->createMock(originalClassName: IL10N::class);

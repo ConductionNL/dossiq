@@ -111,8 +111,8 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$mappingService->method('getMapping')->willReturn(null);
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturnCallback(
 			fn (mixed $request, string $component, string $scope): bool => ($this->scopes[$scope] ?? false)
 		);
 		$zgwService->method('getObjectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);

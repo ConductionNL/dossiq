@@ -360,7 +360,7 @@ final class DrcDocumentLocks {
 	 */
 	private function refuseUnforcedUnlock(mixed $lockId, string $storedLockId): ?JSONResponse {
 		if ($lockId === $storedLockId
-			|| $this->zgwService->consumerHasScope($this->request, 'documenten', 'geforceerd-bijwerken') === true
+			|| $this->zgwService->callerAuth()->hasScope($this->request, 'documenten', 'geforceerd-bijwerken') === true
 		) {
 			return null;
 		}

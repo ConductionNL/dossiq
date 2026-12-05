@@ -151,8 +151,8 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('getBusinessRulesService')->willReturn($this->rules);
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
 		$this->zgwService->method('getDocumentService')->willReturn($this->documents);

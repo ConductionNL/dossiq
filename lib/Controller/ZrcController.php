@@ -213,7 +213,7 @@ class ZrcController extends ZgwController {
 			$requiredScope = 'zaken.aanmaken';
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $requiredScope) === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', $requiredScope) === false) {
 			return $this->permissionDeniedResponse();
 		}
 
@@ -328,7 +328,7 @@ class ZrcController extends ZgwController {
 		}
 
 		// C3: Gate updates and patches on zrc.bijwerken scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
 			return $this->permissionDeniedResponse();
 		}
 

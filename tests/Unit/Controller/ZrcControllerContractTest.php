@@ -154,7 +154,7 @@ class ZrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function refuseJwt(int $status = Http::STATUS_UNAUTHORIZED): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(
 			new JSONResponse(data: ['detail' => 'JWT missing'], statusCode: $status)
 		);
 	}//end refuseJwt()
@@ -165,7 +165,7 @@ class ZrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -262,8 +262,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenCreateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -281,8 +281,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenUpdateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -300,8 +300,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenPatchDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -321,8 +321,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenDestroyDemandsTheVerwijderenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.verwijderen')
 			->willReturn(false);
 

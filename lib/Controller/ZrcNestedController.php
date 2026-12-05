@@ -209,7 +209,7 @@ class ZrcNestedController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakbesluitenIndex(string $zaakUuid): JSONResponse {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->zgwService->callerAuth()->refusal($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}

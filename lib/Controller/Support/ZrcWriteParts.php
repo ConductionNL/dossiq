@@ -160,7 +160,7 @@ class ZrcWriteParts {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scopeDenial(string $scope): ?JSONResponse {
-		if ($this->caseParts->zgwService->consumerHasScope($this->caseParts->request, 'zrc', $scope) === false) {
+		if ($this->caseParts->zgwService->callerAuth()->hasScope($this->caseParts->request, 'zrc', $scope) === false) {
 			return $this->caseParts->deniedResponse();
 		}
 

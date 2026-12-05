@@ -150,7 +150,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			data: ['code' => 'not_authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
-		$this->zgwService->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($refusal);
 
 		return $refusal;
 	}//end refuseJwt()
@@ -161,8 +161,8 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			static fn (IRequest $request, string $component, string $scope): bool => $component === 'ztc' && $scope === 'catalogi.schrijven'
 		);
 	}//end acceptJwt()
@@ -210,8 +210,8 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllThreePublishRoutesRequireTheCatalogiWriteScope(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(false);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(false);
 		$this->zgwService->expects($this->never())->method('getObjectService');
 
 		$responses = [

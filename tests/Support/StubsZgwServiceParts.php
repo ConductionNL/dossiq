@@ -24,13 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Callers read the request through `ZgwServiceInterface::requestParts()` and answer errors through
- * `errorAnswers()`; a test stubs the methods on the mocks this trait hands out.
+ * `errorAnswers()` and check the caller through `callerAuth()`; a test stubs the methods on the mocks this trait hands out.
  *
  * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
  */
@@ -64,6 +65,17 @@ trait StubsZgwServiceParts {
 	protected function answersOf(MockObject $zgw): ZgwErrorAnswers&MockObject {
 		return $this->zgwPart(zgw: $zgw, accessor: 'errorAnswers', class: ZgwErrorAnswers::class);
 	}//end answersOf()
+
+	/**
+	 * The ZgwCallerAuth mock the given ZgwService mock answers from callerAuth().
+	 *
+	 * @param MockObject $zgw The ZgwService (or interface) mock
+	 *
+	 * @return ZgwCallerAuth&MockObject
+	 */
+	protected function authOf(MockObject $zgw): ZgwCallerAuth&MockObject {
+		return $this->zgwPart(zgw: $zgw, accessor: 'callerAuth', class: ZgwCallerAuth::class);
+	}//end authOf()
 
 	/**
 	 * The mock of a class the service mock answers from an accessor, created and wired on first use.

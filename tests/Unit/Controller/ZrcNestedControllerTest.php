@@ -41,6 +41,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcNestedController
@@ -48,6 +49,8 @@ use ReflectionMethod;
  * @uses   \OCA\Dossiq\Controller\ZgwController
  */
 class ZrcNestedControllerTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The public methods a class declares itself, constructor excluded.
@@ -127,7 +130,7 @@ class ZrcNestedControllerTest extends TestCase {
 	public function testAZaakeigenschapRunsTheZakenPath(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
 		$zgw->expects($this->once())->method('handleIndex')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
 

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * OpenRegister's search path, with the int cast that loses a slug.
@@ -178,6 +179,8 @@ final class FakeOpenRegisterStore {
  * Deleting the last gebruiksrecht, from `DrcController::destroy()` down.
  */
 final class DrcGebruiksrechtScopeTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * The uuid of the document under test.
 	 *
@@ -242,8 +245,8 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		];
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
 		$zgwService->method('getObjectService')->willReturn($this->store);
 		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturnCallback(

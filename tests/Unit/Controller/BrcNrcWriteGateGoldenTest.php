@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The decision and notification endpoints' refusals and answers.
@@ -50,6 +51,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  */
 class BrcNrcWriteGateGoldenTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * The request every call carries.
 	 *
@@ -106,8 +109,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 */
 	public function testAJwtRefusalIsAnsweredFirst(string $component, string $endpoint, string $scope, string $store): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
-		$this->zgw->method('validateJwtAuth')->with($this->request)->willReturn($refusal);
-		$this->zgw->expects(self::never())->method('consumerHasScope');
+		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
+		$this->authOf($this->zgw)->expects(self::never())->method('hasScope');
 		$this->zgw->expects(self::never())->method($store);
 
 		self::assertSame(expected: $refusal, actual: $this->call(component: $component, endpoint: $endpoint));
@@ -126,8 +129,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsumerWithoutTheScopeIsRefused(string $component, string $endpoint, string $scope, string $store): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects(self::once())->method('consumerHasScope')->with($this->request, $component, $scope)->willReturn(false);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, $component, $scope)->willReturn(false);
 		$this->zgw->expects(self::never())->method($store);
 
 		$response = $this->call(component: $component, endpoint: $endpoint);
@@ -168,8 +171,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 			'destroy' => [$this->request, $api, 'others', 'u-1'],
 		][$endpoint];
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects(self::once())->method('consumerHasScope')->with($this->request, $component, $scope)->willReturn(true);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, $component, $scope)->willReturn(true);
 		$this->zgw->expects(self::once())->method($store)->with(...$arguments)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->call(component: $component, endpoint: $endpoint));

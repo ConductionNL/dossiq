@@ -112,12 +112,12 @@ class ZtcPublishController extends ZgwController {
 	 * @return JSONResponse|null The refusal, or null when the publish may go ahead.
 	 */
 	private function publishRefusal(): ?JSONResponse {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->zgwService->callerAuth()->refusal($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'ztc', 'catalogi.schrijven') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'ztc', 'catalogi.schrijven') === false) {
 			return $this->scopeDeniedResponse(scope: 'catalogi.schrijven');
 		}
 
