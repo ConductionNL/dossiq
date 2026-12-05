@@ -46,7 +46,6 @@ class InformatieobjectReaderReviewVerdictTest extends TestCase {
 	private function reader(?DocumentVerdicts $verdicts): InformatieobjectReader {
 		return new InformatieobjectReader(
 			fileService: $this->createMock(originalClassName: CaseDocumentsService::class),
-			accessGuard: $this->createMock(originalClassName: InformatieobjectAccessGuard::class),
 			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
 			reviewVerdicts: $verdicts,
 		);

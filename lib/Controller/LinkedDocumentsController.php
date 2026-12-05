@@ -77,7 +77,7 @@ class LinkedDocumentsController extends Controller {
 
 		$readable = [];
 		foreach ($items as $item) {
-			if ($this->reader->guardReadable(user: $user, infoObjectId: (string)$item['id']) === null) {
+			if ($this->reader->guardReadable(infoObjectId: (string)$item['id']) === null) {
 				$readable[] = $item;
 			}
 		}

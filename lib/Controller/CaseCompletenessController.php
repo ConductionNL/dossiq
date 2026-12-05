@@ -89,7 +89,7 @@ class CaseCompletenessController extends Controller {
 		}
 
 		try {
-			$answer = $this->completeness->forCase(caseId: $caseId, user: $user);
+			$answer = $this->completeness->forCase(caseId: $caseId);
 			if ($answer === null) {
 				return new JSONResponse(['message' => 'Case not found.'], Http::STATUS_NOT_FOUND);
 			}

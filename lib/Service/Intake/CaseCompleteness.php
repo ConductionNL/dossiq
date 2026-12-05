@@ -35,9 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseCompletenessInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Support\FilledValue;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
-use OCP\IUser;
 
 /**
  * Builds the completeness answer of one case.
@@ -51,8 +49,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 *
 	 * @param CaseStatusStore        $cases     Reads the case.
 	 * @param CaseTypeResolver       $caseTypes Reads the effective case type.
-	 * @param CaseDocumentsService     $dossier   Reads the case's documents.
-	 * @param InformatieobjectReader $reader    Which documents the reader may read.
+	 * @param CaseDocumentsService   $dossier   Reads the case's documents, all of them and the ones the reader may read.
 	 *
 	 * @return void
 	 */
@@ -60,21 +57,23 @@ class CaseCompleteness implements CaseCompletenessInterface {
 		private readonly CaseStatusStore $cases,
 		private readonly CaseTypeResolver $caseTypes,
 		private readonly CaseDocumentsService $dossier,
-		private readonly InformatieobjectReader $reader,
 	) {
 	}//end __construct()
 
 	/**
-	 * The completeness answer of one case for one reader, who must already be allowed to read it.
+	 * The completeness answer of one case for the signed-in reader, who must already be allowed to read it.
+	 *
+	 * Every document counts towards presence; only those OpenRegister lets the
+	 * reader read are named, so a document above their clearance or behind an
+	 * access exception is present without a name.
 	 *
 	 * @param string $caseId The case uuid.
-	 * @param IUser  $user   The reader.
 	 *
 	 * @return array<string, mixed>|null The answer (see check()), or null when the case is not found.
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
 	 */
-	public function forCase(string $caseId, IUser $user): ?array {
+	public function forCase(string $caseId): ?array {
 		$case = $this->cases->loadCase(caseId: $caseId);
 		if ($case === null) {
 			return null;
@@ -85,13 +84,11 @@ class CaseCompleteness implements CaseCompletenessInterface {
 			return ['items' => []];
 		}
 
-		$documents = ($this->dossier->getDossierForCase(caseId: $caseId)['informatieobjecten'] ?? []);
-
 		return $this->check(
 			items: $items,
 			case: $case,
-			documents: $documents,
-			readable: $this->reader->filterForUser(user: $user, informatieobjecten: $documents)
+			documents: $this->dossier->presentDocumentsOfCase(caseId: $caseId),
+			readable: ($this->dossier->getDossierForCase(caseId: $caseId)['informatieobjecten'] ?? [])
 		);
 	}//end forCase()
 

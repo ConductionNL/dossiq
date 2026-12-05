@@ -3,15 +3,16 @@
 /**
  * Dossiq InformatieobjectReader.
  *
- * Clearance-gated read collaborator for ZGW DRC informatieobjecten. Split out
- * of CaseDocumentsController when that controller was divided along the download
- * seam: both the JSON dossier surface and the binary download surface must
- * resolve a document and assert the caller's confidentiality clearance before
- * anything is returned, so that sequence lives here once (ADR-022).
+ * Read collaborator for ZGW DRC informatieobjecten. Split out of
+ * CaseDocumentsController when that controller was divided along the download
+ * seam: both the JSON dossier surface and the binary download surface resolve
+ * a document the same way, so that sequence lives here once (ADR-022).
  *
- * Every path fails closed — an unresolvable document is a 404 and an
- * insufficient clearance is a 403, never a silent pass-through (OWASP
- * A01:2021, ADR-005 Rule 3).
+ * A document is read as the caller. Its clearance rule is declared on the
+ * informatieobject schema (`x-openregister-classification`, with the tenant's
+ * group map) and its access exception in the schema's read rule, so
+ * OpenRegister answers a document the caller may not read as not found: a 404,
+ * never a silent pass-through (OWASP A01:2021, ADR-005 Rule 3).
  *
  * @category Service
  * @package  OCA\Dossiq\Service\CaseDocuments
@@ -37,16 +38,13 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\DocumentVerdictsInterface;
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectReaderInterface;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\NotPermittedException;
-use OCP\IUser;
 
 /**
- * Resolves informatieobjecten behind the per-object clearance guard.
+ * Resolves informatieobjecten as the caller reads them.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
  */
@@ -55,7 +53,6 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 * Constructor.
 	 *
 	 * @param CaseDocumentsService $fileService The dossier orchestrator.
-	 * @param InformatieobjectAccessGuard $accessGuard The confidentiality guard.
 	 * @param ZgwDocumentService $documentService The binary storage service.
 	 * @param ScanVerdictReader|null $verdicts What the virus scanner recorded per file, for the listing's Scan column.
 	 * @param DocumentVerdictsInterface|null $reviewVerdicts The review verdict of each document, for the row pill.
@@ -65,7 +62,6 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	 */
 	public function __construct(
 		private readonly CaseDocumentsService $fileService,
-		private readonly InformatieobjectAccessGuard $accessGuard,
 		private readonly ZgwDocumentService $documentService,
 		private readonly ?ScanVerdictReader $verdicts = null,
 		private readonly ?DocumentVerdictsInterface $reviewVerdicts = null,
@@ -74,64 +70,41 @@ class InformatieobjectReader implements InformatieobjectReaderInterface {
 	}//end __construct()
 
 	/**
-	 * Load an informatieobject, returning a 404/403 JSONResponse on failure.
+	 * Load an informatieobject as the caller reads it, returning a 404 JSONResponse when it is not there for them.
 	 *
-	 * @param IUser $user The requesting user.
 	 * @param string $infoObjectId The informatieobject UUID.
 	 *
 	 * @return array<string, mixed>|JSONResponse The document, or an error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function loadReadable(IUser $user, string $infoObjectId): array|JSONResponse {
+	public function loadReadable(string $infoObjectId): array|JSONResponse {
 		try {
 			$doc = $this->fileService->getInformatieobject(infoObjectId: $infoObjectId);
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
+		// OpenRegister refuses a document above the caller's clearance, or behind an
+		// access exception that does not name them, as not found.
 		if ($doc === null) {
 			return new JSONResponse(['error' => 'Informatieobject not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		try {
-			$this->accessGuard->assertCanRead(user: $user, informatieobject: $doc);
-		} catch (NotPermittedException $e) {
-			return new JSONResponse(['error' => 'Insufficient clearance for this document'], Http::STATUS_FORBIDDEN);
 		}
 
 		return $doc;
 	}//end loadReadable()
 
 	/**
-	 * Filter a dossier's informatieobjecten down to what the user may see.
+	 * Whether the caller may read a document: null when they may, otherwise the 404 JSONResponse.
 	 *
-	 * @param IUser $user The requesting user.
-	 * @param array<int,mixed> $informatieobjecten The unfiltered documents.
-	 *
-	 * @return array<int, array<string, mixed>> The documents the user may read.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
-	 */
-	public function filterForUser(IUser $user, array $informatieobjecten): array {
-		return $this->accessGuard->filterDossierForUser(
-			user: $user,
-			informatieobjecten: $informatieobjecten,
-		);
-	}//end filterForUser()
-
-	/**
-	 * Per-object clearance guard returning a 403/404 JSONResponse on denial.
-	 *
-	 * @param IUser $user The requesting user.
 	 * @param string $infoObjectId The informatieobject UUID.
 	 *
 	 * @return JSONResponse|null Null when readable, otherwise the error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function guardReadable(IUser $user, string $infoObjectId): ?JSONResponse {
-		$result = $this->loadReadable(user: $user, infoObjectId: $infoObjectId);
+	public function guardReadable(string $infoObjectId): ?JSONResponse {
+		$result = $this->loadReadable(infoObjectId: $infoObjectId);
 		if ($result instanceof JSONResponse) {
 			return $result;
 		}
