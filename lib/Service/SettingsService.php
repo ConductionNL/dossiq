@@ -455,12 +455,25 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function projectDocumentClearances(array $data): void {
 		$saved = array_filter(self::CLEARANCE_KEYS, static fn (string $key): bool => isset($data[$key]));
-		if ($saved === [] || $this->container->has(self::DOCUMENT_CLEARANCES) === false) {
-			return;
+		if ($saved !== []) {
+			$this->reapplyDocumentClearances();
+		}
+	}//end projectDocumentClearances()
+
+	/**
+	 * Copy the tenant's document clearances into the document schema's classification block.
+	 *
+	 * @return bool True when the schema was rewritten; false when nothing changed or the projector is absent.
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	public function reapplyDocumentClearances(): bool {
+		if ($this->container->has(self::DOCUMENT_CLEARANCES) === false) {
+			return false;
 		}
 
-		$this->container->get(self::DOCUMENT_CLEARANCES)->reapply();
-	}//end projectDocumentClearances()
+		return ($this->container->get(self::DOCUMENT_CLEARANCES)->reapply() === true);
+	}//end reapplyDocumentClearances()
 
 	/**
 	 * A save with each report switch posted under its earlier key carried onto its current key.

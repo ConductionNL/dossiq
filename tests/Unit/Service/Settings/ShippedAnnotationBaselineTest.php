@@ -51,11 +51,18 @@ class ShippedAnnotationBaselineTest extends TestCase {
 			public function __construct(private ?array $definition) {
 			}
 
+			/**
+			 * @param string $slug The schema slug.
+			 *
+			 * @return string
+			 */
 			public function schemaSubject(string $slug): string {
 				return 'schema:' . $slug;
 			}
 
 			/**
+			 * @param string $subject The baseline subject.
+			 *
 			 * @return array<string, mixed>|null
 			 */
 			public function read(string $subject): ?array {
@@ -66,6 +73,12 @@ class ShippedAnnotationBaselineTest extends TestCase {
 				return ['definition' => $this->definition, 'app' => 'dossiq', 'appVersion' => '0.4.89'];
 			}
 
+			/**
+			 * @param string $subject The baseline subject.
+			 * @param object $shipped The shipped definition.
+			 *
+			 * @return bool
+			 */
 			public function record(string $subject, object $shipped): bool {
 				$this->recorded = $shipped->definition;
 				return true;
@@ -81,7 +94,7 @@ class ShippedAnnotationBaselineTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(?object $store): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('has')->willReturn($store !== null);
 		$container->method('get')->willReturn($store);
 		return $container;
@@ -127,7 +140,7 @@ class ShippedAnnotationBaselineTest extends TestCase {
 	 */
 	public function testTheAnnotationIsRecordedNestedOnce(): void {
 		if (class_exists('OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedDefinition') === false) {
-			$this->markTestSkipped('OpenRegister is not on the autoload path');
+			$this->markTestSkipped(message: 'OpenRegister is not on the autoload path');
 		}
 
 		$baseline = new ShippedAnnotationBaseline();

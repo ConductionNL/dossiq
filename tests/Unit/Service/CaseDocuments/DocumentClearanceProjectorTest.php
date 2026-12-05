@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Service\CaseDocuments\DocumentClearanceProjector;
-use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -72,6 +71,8 @@ class DocumentClearanceProjectorTest extends TestCase {
 
 			/**
 			 * @param array<string, mixed>|null $configuration The configuration.
+			 *
+			 * @return void
 			 */
 			public function setConfiguration(?array $configuration): void {
 				$this->configuration = $configuration;
@@ -88,13 +89,21 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 */
 	private function mapper(bool $fails=false): object {
 		return new class ($fails) {
+			/**
+			 * @var integer
+			 */
 			public int $writes = 0;
 
+			/**
+			 * @param bool $fails Whether update throws.
+			 */
 			public function __construct(private bool $fails) {
 			}
 
 			/**
 			 * @param object $schema The schema.
+			 *
+			 * @return object
 			 */
 			public function update(object $schema): object {
 				if ($this->fails === true) {
@@ -115,22 +124,23 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return DocumentClearanceProjector
 	 */
 	private function projector(array $doubles): DocumentClearanceProjector {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default)
 		);
 
 		$mapper    = ($doubles['mapper'] ?? null);
 		$baselines = ($doubles['baselines'] ?? null);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$held      = ['mapper' => $mapper, 'baselines' => $baselines];
 		$container->method('has')->willReturnCallback(
-			static fn (string $id): bool => ($id === self::SCHEMA_MAPPER && $mapper !== null) || ($id !== self::SCHEMA_MAPPER && $baselines !== null)
+			static fn (string $id): bool => ($held[self::heldKey(id: $id)] !== null)
 		);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): ?object => ($id === self::SCHEMA_MAPPER ? $mapper : $baselines)
+			static fn (string $id): ?object => $held[self::heldKey(id: $id)]
 		);
 
-		$slugs = $this->createMock(SchemaSlugResolver::class);
+		$slugs = $this->createMock(originalClassName: SchemaSlugResolver::class);
 		$slugs->method('resolve')->willReturnCallback(
 			function (object $schemaMapper, string $slug) use ($doubles): ?object {
 				$this->assertSame(expected: 'informatieobject', actual: $slug);
@@ -141,11 +151,25 @@ class DocumentClearanceProjectorTest extends TestCase {
 		return new DocumentClearanceProjector(
 			appConfig: $appConfig,
 			slugs: $slugs,
-			fragments: new RegisterFragmentMerger(),
 			container: $container,
-			logger: ($doubles['logger'] ?? $this->createMock(LoggerInterface::class)),
+			logger: ($doubles['logger'] ?? $this->createMock(originalClassName: LoggerInterface::class)),
 		);
 	}//end projector()
+
+	/**
+	 * Which double the container answers for a name: the mapper, or else the baseline store.
+	 *
+	 * @param string $id The container name.
+	 *
+	 * @return string
+	 */
+	private static function heldKey(string $id): string {
+		if ($id === self::SCHEMA_MAPPER) {
+			return 'mapper';
+		}
+
+		return 'baselines';
+	}//end heldKey()
 
 	/**
 	 * The shipped block is read from the merged register.
@@ -166,7 +190,13 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBlockCarriesTheTenantsMapAndDefault(): void {
-		$shipped = ['property' => 'p', 'levels' => ['intern', 'geheim'], 'default' => 'intern', 'clearances' => [], 'ceilings' => [['scope' => 'public', 'atOrAbove' => 'geheim']]];
+		$shipped = [
+			'property' => 'p',
+			'levels' => ['intern', 'geheim'],
+			'default' => 'intern',
+			'clearances' => [],
+			'ceilings' => [['scope' => 'public', 'atOrAbove' => 'geheim']],
+		];
 		$block   = $this->projector(doubles: [])->block(shipped: $shipped, tenant: ['map' => 'juristen:geheim', 'default' => ' geheim ']);
 
 		$this->assertSame(expected: [['group' => 'juristen', 'level' => 'geheim']], actual: $block['clearances']);
@@ -197,7 +227,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 */
 	public function testTheTenantsClearanceIsWrittenOnceBesideTheOtherKeys(): void {
 		$this->config = ['dossier_clearance_group_map' => 'juristen:geheim', 'dossier_default_clearance' => 'zaakvertrouwelijk'];
-		$schema       = $this->schema(['objectNameField' => 'title']);
+		$schema       = $this->schema(configuration: ['objectNameField' => 'title']);
 		$mapper       = $this->mapper();
 		$projector    = $this->projector(doubles: ['schema' => $schema, 'mapper' => $mapper]);
 
@@ -219,7 +249,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGroupTakenOffTheMapLosesItsClearance(): void {
-		$schema = $this->schema(
+		$schema = $this->schema(configuration: 
 			[DocumentClearanceProjector::ANNOTATION => ['clearances' => [['group' => 'oud', 'level' => 'geheim']]]]
 		);
 		$this->config = ['dossier_clearance_group_map' => ''];
@@ -249,10 +279,12 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWriteIsLoggedNotThrown(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
-		$projector = $this->projector(doubles: ['schema' => $this->schema(null), 'mapper' => $this->mapper(fails: true), 'logger' => $logger]);
+		$projector = $this->projector(
+			doubles: ['schema' => $this->schema(configuration: null), 'mapper' => $this->mapper(fails: true), 'logger' => $logger]
+		);
 
 		$this->assertFalse(condition: $projector->reapply());
 	}//end testAFailingWriteIsLoggedNotThrown()
@@ -264,7 +296,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 */
 	public function testTheShippedBaselineRecordsTheBlock(): void {
 		if (class_exists('OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedDefinition') === false) {
-			$this->markTestSkipped('OpenRegister is not on the autoload path');
+			$this->markTestSkipped(message: 'OpenRegister is not on the autoload path');
 		}
 
 		$baselines = new class {
@@ -273,13 +305,23 @@ class DocumentClearanceProjectorTest extends TestCase {
 			 */
 			public ?array $recorded = null;
 
+			/**
+			 * @var string
+			 */
 			public string $subject = '';
 
+			/**
+			 * @param string $slug The schema slug.
+			 *
+			 * @return string
+			 */
 			public function schemaSubject(string $slug): string {
 				return 'schema:' . $slug;
 			}
 
 			/**
+			 * @param string $subject The baseline subject.
+			 *
 			 * @return array<string, mixed>
 			 */
 			public function read(string $subject): array {
@@ -290,6 +332,12 @@ class DocumentClearanceProjectorTest extends TestCase {
 				];
 			}
 
+			/**
+			 * @param string $subject The baseline subject.
+			 * @param object $shipped The shipped definition.
+			 *
+			 * @return bool
+			 */
 			public function record(string $subject, object $shipped): bool {
 				$this->subject  = $subject;
 				$this->recorded = $shipped->definition;
@@ -298,7 +346,7 @@ class DocumentClearanceProjectorTest extends TestCase {
 		};
 
 		$this->config = ['dossier_clearance_group_map' => 'juristen:geheim'];
-		$this->projector(doubles: ['schema' => $this->schema([]), 'mapper' => $this->mapper(), 'baselines' => $baselines])->reapply();
+		$this->projector(doubles: ['schema' => $this->schema(configuration: []), 'mapper' => $this->mapper(), 'baselines' => $baselines])->reapply();
 
 		$this->assertSame(expected: 'schema:informatieobject', actual: $baselines->subject);
 		$this->assertSame(expected: 'title', actual: $baselines->recorded['configuration']['objectNameField']);
@@ -315,16 +363,22 @@ class DocumentClearanceProjectorTest extends TestCase {
 	 */
 	public function testAFailingBaselineStoreIsAWarning(): void {
 		$baselines = new class {
+			/**
+			 * @param string $slug The schema slug.
+			 *
+			 * @return string
+			 */
 			public function schemaSubject(string $slug): string {
 				throw new RuntimeException('no store');
 			}
 		};
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$logger->expects($this->never())->method('error');
 
-		$schema = $this->schema([]);
-		$this->assertTrue(condition: $this->projector(doubles: ['schema' => $schema, 'mapper' => $this->mapper(), 'baselines' => $baselines, 'logger' => $logger])->reapply());
+		$schema = $this->schema(configuration: []);
+		$projector = $this->projector(doubles: ['schema' => $schema, 'mapper' => $this->mapper(), 'baselines' => $baselines, 'logger' => $logger]);
+		$this->assertTrue(condition: $projector->reapply());
 		$this->assertArrayHasKey(key: DocumentClearanceProjector::ANNOTATION, array: $schema->configuration);
 	}//end testAFailingBaselineStoreIsAWarning()
 }//end class

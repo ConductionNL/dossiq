@@ -78,7 +78,7 @@ class DocumentClearanceDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVersionMovedPastTheLastShippedOne(): void {
-		$this->assertTrue(version_compare($this->schema['version'], '1.8.0', '>='));
+		$this->assertTrue(condition: version_compare($this->schema['version'], '1.8.0', '>='));
 	}//end testTheVersionMovedPastTheLastShippedOne()
 
 	/**

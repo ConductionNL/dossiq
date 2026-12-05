@@ -29,7 +29,6 @@ namespace OCA\Dossiq\Repair;
 use OCA\Dossiq\Kernel\Contracts\CaseFieldRoleProjectorInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Service\CaseDocuments\DocumentClearanceProjector;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -47,18 +46,14 @@ class InitializeSettings implements IRepairStep {
 	 * @param CaseFieldRoleProjectorInterface  $fieldRoles     Puts the per-role field rules back after an import
 	 * @param CaseTeamAccessProjectorInterface $teamAccess     Puts the handling team rules back after an import
 	 * @param LoggerInterface         $logger The logger interface
-	 * @param DocumentClearanceProjector|null $clearances Puts the tenant's document clearances back after an import
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function __construct(
 		private SettingsServiceInterface $settingsService,
 		private CaseFieldRoleProjectorInterface $fieldRoles,
 		private CaseTeamAccessProjectorInterface $teamAccess,
 		private LoggerInterface $logger,
-		private ?DocumentClearanceProjector $clearances=null,
 	) {
 	}//end __construct()
 
@@ -176,7 +171,7 @@ class InitializeSettings implements IRepairStep {
 		// WITHOUT THE TENANT'S CLEARANCES. Without this a group mapped to
 		// `geheim` stops reading its secret documents through OpenRegister's
 		// object API, and through dossiq's caller reads, after an upgrade.
-		if ($this->clearances?->reapply() === true) {
+		if ($this->settingsService->reapplyDocumentClearances() === true) {
 			$output->info('Dossiq document clearances written to the document schema');
 		}
 	}//end reconcileAfterImport()

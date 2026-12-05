@@ -45,7 +45,7 @@ class SettingsServiceClearanceSaveTest extends TestCase {
 	 */
 	private function save(array $data, bool $projectorExists=true): int {
 		$runs      = 0;
-		$projector = $this->createMock(DocumentClearanceProjector::class);
+		$projector = $this->createMock(originalClassName: DocumentClearanceProjector::class);
 		$projector->method('reapply')->willReturnCallback(
 			static function () use (&$runs): bool {
 				$runs++;
@@ -53,19 +53,22 @@ class SettingsServiceClearanceSaveTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => ($id === SettingsService::DOCUMENT_CLEARANCES && $projectorExists === true)
 		);
-		$container->method('get')->willReturnCallback(
-			static fn (string $id): ?object => ($id === SettingsService::DOCUMENT_CLEARANCES ? $projector : null)
-		);
+		$container->method('get')->willReturn($projector);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
-		(new SettingsService($appConfig, $this->createMock(IAppManager::class), $container, $this->createMock(LoggerInterface::class)))
-			->updateSettings($data);
+		$service = new SettingsService(
+			appConfig: $appConfig,
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $container,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+		$service->updateSettings(data: $data);
 
 		return $runs;
 	}//end save()
@@ -103,4 +106,26 @@ class SettingsServiceClearanceSaveTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $this->save(data: ['dossier_clearance_group_map' => null]));
 		$this->assertSame(expected: 0, actual: $this->save(data: ['dossier_default_clearance' => 'intern'], projectorExists: false));
 	}//end testOtherSavesDoNotProject()
+
+	/**
+	 * The repair step's entry answers what the projector answers, and false without it.
+	 *
+	 * @return void
+	 */
+	public function testReapplyAnswersWhatTheProjectorAnswers(): void {
+		$projector = $this->createMock(originalClassName: DocumentClearanceProjector::class);
+		$projector->method('reapply')->willReturn(true);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturnOnConsecutiveCalls(true, false);
+		$container->method('get')->willReturn($projector);
+		$service = new SettingsService(
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $container,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$this->assertTrue(condition: $service->reapplyDocumentClearances());
+		$this->assertFalse(condition: $service->reapplyDocumentClearances());
+	}//end testReapplyAnswersWhatTheProjectorAnswers()
 }//end class

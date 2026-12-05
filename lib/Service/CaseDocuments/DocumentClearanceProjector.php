@@ -48,7 +48,6 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline;
-use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
 use OCA\Dossiq\Service\Support\SystemOperation;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -61,7 +60,6 @@ use Throwable;
  * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
  */
 class DocumentClearanceProjector {
-	use ReadsMergedRegisterConfig;
 
 	/**
 	 * The schema the block sits on.
@@ -96,24 +94,18 @@ class DocumentClearanceProjector {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig                $appConfig The app config holding the tenant's map.
-	 * @param SchemaSlugResolver        $slugs     Resolves the document schema inside our own register.
-	 * @param RegisterFragmentMerger    $fragments Folds the register fragments onto the base JSON.
-	 * @param ContainerInterface        $container The DI container, for OpenRegister's SchemaMapper.
-	 * @param LoggerInterface           $logger    The logger.
-	 * @param ClearanceGroupMap         $groupMap  Reads the `<groupId>:<level>` pairs.
-	 * @param ShippedAnnotationBaseline $baseline  Records the block in the shipped baseline.
+	 * @param IAppConfig         $appConfig The app config holding the tenant's map.
+	 * @param SchemaSlugResolver $slugs     Resolves the document schema inside our own register.
+	 * @param ContainerInterface $container The DI container, for OpenRegister's SchemaMapper.
+	 * @param LoggerInterface    $logger    The logger.
 	 *
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly SchemaSlugResolver $slugs,
-		private readonly RegisterFragmentMerger $fragments,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly ClearanceGroupMap $groupMap=new ClearanceGroupMap(),
-		private readonly ShippedAnnotationBaseline $baseline=new ShippedAnnotationBaseline(),
 	) {
 	}//end __construct()
 
@@ -129,20 +121,16 @@ class DocumentClearanceProjector {
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function reapply(): bool {
-		if ($this->container->has(self::SCHEMA_MAPPER) === false) {
-			$this->logger->info('Dossiq: no OpenRegister SchemaMapper, so the document clearances were not written');
-			return false;
-		}
-
 		try {
-			return $this->writeToSchema();
+			return $this->writeToSchema(schemaMapper: $this->schemaMapper());
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: could not write the document clearances onto the document schema',
 				['exception' => $e->getMessage()]
 			);
-			return false;
 		}
+
+		return false;
 	}//end reapply()
 
 	/**
@@ -165,7 +153,7 @@ class DocumentClearanceProjector {
 			$default = self::FALLBACK_DEFAULT;
 		}
 
-		$shipped['clearances'] = $this->groupMap->clearances(raw: $tenant['map']);
+		$shipped['clearances'] = (new ClearanceGroupMap())->clearances(raw: $tenant['map']);
 		$shipped['default']    = $default;
 		return $shipped;
 	}//end block()
@@ -178,7 +166,14 @@ class DocumentClearanceProjector {
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function shippedBlock(): ?array {
-		$block = ($this->mergedRegisterConfig()['components']['schemas'][self::SCHEMA_SLUG]['configuration'][self::ANNOTATION] ?? null);
+		$settings = __DIR__ . '/../../Settings';
+		$base     = json_decode((string)file_get_contents($settings . '/dossiq_register.json'), true);
+		if (is_array($base) === false) {
+			return null;
+		}
+
+		[$merged] = (new RegisterFragmentMerger())->merge(base: $base, fragmentDir: $settings . '/register.d');
+		$block    = ($merged['components']['schemas'][self::SCHEMA_SLUG]['configuration'][self::ANNOTATION] ?? null);
 		if (is_array($block) === false) {
 			return null;
 		}
@@ -201,15 +196,37 @@ class DocumentClearanceProjector {
 	}//end tenant()
 
 	/**
+	 * OpenRegister's schema mapper, null (and said so) on an instance without OpenRegister.
+	 *
+	 * @return object|null
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	private function schemaMapper(): ?object {
+		if ($this->container->has(self::SCHEMA_MAPPER) === true) {
+			return $this->container->get(self::SCHEMA_MAPPER);
+		}
+
+		$this->logger->info('Dossiq: no OpenRegister SchemaMapper, so the document clearances were not written');
+		return null;
+	}//end schemaMapper()
+
+	/**
 	 * Write the block, letting failure throw.
+	 *
+	 * @param object|null $schemaMapper OpenRegister's schema mapper, null without OpenRegister.
 	 *
 	 * @return bool True when the schema was written.
 	 *
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
-	private function writeToSchema(): bool {
+	private function writeToSchema(?object $schemaMapper): bool {
+		if ($schemaMapper === null) {
+			return false;
+		}
+
 		$shipped = $this->shippedBlock();
-		$schema  = $this->slugs->resolve(schemaMapper: $this->container->get(self::SCHEMA_MAPPER), slug: self::SCHEMA_SLUG);
+		$schema  = $this->slugs->resolve(schemaMapper: $schemaMapper, slug: self::SCHEMA_SLUG);
 		if ($shipped === null || $schema === null || method_exists($schema, 'setConfiguration') === false) {
 			return false;
 		}
@@ -220,10 +237,9 @@ class DocumentClearanceProjector {
 			$live = [];
 		}
 
-		$configuration = $this->baseline->withAnnotation(configuration: $live, annotation: self::ANNOTATION, block: $desired);
+		$configuration = (new ShippedAnnotationBaseline())->withAnnotation(configuration: $live, annotation: self::ANNOTATION, block: $desired);
 		$changed       = ($configuration !== $live);
 		if ($changed === true) {
-			$schemaMapper = $this->container->get(self::SCHEMA_MAPPER);
 			(new SystemOperation())->run(
 				static function () use ($schema, $schemaMapper, $configuration): void {
 					$schema->setConfiguration($configuration);
@@ -251,7 +267,7 @@ class DocumentClearanceProjector {
 	 */
 	private function alignBaseline(array $block): void {
 		try {
-			$this->baseline->align(
+			(new ShippedAnnotationBaseline())->align(
 				container: $this->container,
 				target: ['slug' => self::SCHEMA_SLUG, 'annotation' => self::ANNOTATION, 'block' => $block],
 			);
