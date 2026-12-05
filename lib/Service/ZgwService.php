@@ -252,17 +252,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Get the OpenRegister ObjectService.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getObjectService(): ?object {
-		return $this->objectService;
-	}//end getObjectService()
-
-	/**
 	 * The error answers of the ZGW API (validation, unavailable store, missing mapping, store failures), built on first use.
 	 *
 	 * @return ZgwErrorAnswers

@@ -92,15 +92,6 @@ interface ZgwServiceInterface {
 	public const RATE_LIMIT_WRITE = 600;
 
 	/**
-	 * Get the OpenRegister ObjectService.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getObjectService(): ?object;
-
-	/**
 	 * The list, show, create, update and delete of a ZGW resource.
 	 *
 	 * @return ZgwResourceOperations
