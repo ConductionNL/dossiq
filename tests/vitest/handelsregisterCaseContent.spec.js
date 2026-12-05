@@ -36,6 +36,20 @@ describe('counter registration', () => {
 		expect(mainPath(statuses)).toEqual(['Ontvangen', 'Identiteit vastgesteld', 'In behandeling', 'Beoordeling', 'Ingeschreven'])
 	})
 
+	it('draws Weigeren (Hrb 5) as the board\'s error outline on every registration (kvk/DqCaseSoleProprietorship)', () => {
+		const registrations = pkg('handelsregister-inschrijving').caseType.filter((ct) => Array.isArray(ct.transitionActions))
+		expect(registrations.length).toBe(5)
+		for (const ct of registrations) {
+			const byId = Object.fromEntries(ct.transitionActions.map((action) => [action.id, action]))
+			expect(byId.refuse.variant).toBe('error-outline')
+			// The other two moves keep the page's own styling: confirm is the primary action, ask-supplement secondary.
+			expect(byId['ask-supplement'].variant).toBeUndefined()
+			expect(byId['confirm-registration'].variant).toBeUndefined()
+		}
+		const declared = read('lib/Settings/register.d/92-case-type-transition-actions.json').components.schemas.caseType
+		expect(declared.properties.transitionActions.items.properties.variant.enum).toContain('error-outline')
+	})
+
 	it('confirms on the ID check date, not on a kept copy of the ID', () => {
 		const ids = Object.fromEntries(statuses.map((s) => [s.id, s.name]))
 		const confirm = flow('handelsregister-inschrijving', 'kvk-inschrijving-eenmanszaak').transitions
