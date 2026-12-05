@@ -90,7 +90,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 
 		try {
 			$objects = $this->searchLinks(bio: $bio);
-			$baseUrl = $this->zgwService->buildBaseUrl($request, self::ZGW_API, 'besluitinformatieobjecten');
+			$baseUrl = $this->zgwService->requestParts()->baseUrl($request, self::ZGW_API, 'besluitinformatieobjecten');
 			$mapped = $this->mapOutbound(objects: $objects, mappingConfig: $bio->mappingConfig, baseUrl: $baseUrl);
 
 			return new JSONResponse(data: $mapped);
@@ -161,7 +161,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 */
 	private function createChecked(BioRequest $bio): JSONResponse {
 		$mappingConfig = $bio->mappingConfig;
-		$body = $this->zgwService->getRequestBody($bio->request);
+		$body = $this->zgwService->requestParts()->body($bio->request);
 
 		$ruleResult = $this->validateCreate(body: $body, bio: $bio);
 		if ($ruleResult['valid'] === false) {
@@ -236,7 +236,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$resource = 'besluitinformatieobjecten';
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
 
-		$baseUrl = $this->zgwService->buildBaseUrl($bio->request, self::ZGW_API, $resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($bio->request, self::ZGW_API, $resource);
 		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
 		$mapped = $this->zgwService->applyOutboundMapping(
 			objectData: $objectData,
@@ -348,7 +348,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$decisionUuid = $bioData['decision'] ?? '';
 		$decisionUrl = '';
 		if ($decisionUuid !== '') {
-			$decisionUrl = $this->zgwService->buildBaseUrl(
+			$decisionUrl = $this->zgwService->requestParts()->baseUrl(
 				$bio->request,
 				self::ZGW_API,
 				'besluiten'

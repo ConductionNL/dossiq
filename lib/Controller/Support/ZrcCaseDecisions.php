@@ -162,7 +162,7 @@ class ZrcCaseDecisions {
 	 * @return array The mapped besluiten
 	 */
 	private function mapDecisionRows(array $rows, array $mappingConfig): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, 'besluiten', 'besluiten');
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'besluiten', 'besluiten');
 
 		return $this->outboundRows(rows: $rows, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 	}//end mapDecisionRows()

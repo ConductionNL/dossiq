@@ -125,7 +125,7 @@ class ZrcUpdate {
 		if ($resource === 'zaken') {
 			$relError = $this->relatedCases->applyInboundRelevanteAndereCases(
 				caseUuid: $uuid,
-				body: $this->zgwService->getRequestBody($this->request)
+				body: $this->zgwService->requestParts()->body($this->request)
 			);
 			if ($relError !== null) {
 				return $relError;

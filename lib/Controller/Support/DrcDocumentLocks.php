@@ -320,7 +320,7 @@ final class DrcDocumentLocks {
 			);
 		}
 
-		$body = $this->zgwService->getRequestBody($this->request);
+		$body = $this->zgwService->requestParts()->body($this->request);
 		$lockId = $body['lock'] ?? '';
 
 		// Determine if this is a forced unlock (wrong/empty lockId + scope).

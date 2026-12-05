@@ -129,7 +129,7 @@ class ZgwResourceWrite {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function accepted(ResourceWrite $draft, RuleFlags $flags): array|JSONResponse {
-		$write      = $draft->withBody(body: $this->zgw->getRequestBody(request: $draft->route->request));
+		$write      = $draft->withBody(body: $this->zgw->requestParts()->body(request: $draft->route->request));
 		$ruleResult = $this->rules->check(write: $write, flags: $flags);
 		if ($ruleResult['valid'] === false) {
 			return $this->rules->refusal(ruleResult: $ruleResult);

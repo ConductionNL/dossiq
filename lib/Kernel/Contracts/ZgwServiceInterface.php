@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -126,19 +127,6 @@ interface ZgwServiceInterface {
 		array $mappingConfig,
 		string $baseUrl,
 	): array;
-
-	/**
-	 * Build the base URL for ZGW API responses.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return string The base URL
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function buildBaseUrl(IRequest $request, string $zgwApi, string $resource): string;
 
 	/**
 	 * Build the error response data from a validation result.
@@ -256,17 +244,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords;
-
-	/**
-	 * Get the request body, falling back to raw body parsing for malformed JSON.
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return array The parsed request body
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function getRequestBody(IRequest $request): array;
 
 	/**
 	 * Get the ZGW mapping service.
@@ -542,16 +519,11 @@ interface ZgwServiceInterface {
 	public function validateJwtAuth(IRequest $request): ?JSONResponse;
 
 	/**
-	 * Update a field in the cached request body.
+	 * The body, path uuid and base url of the current request, one instance shared for the request.
 	 *
-	 * Used when pre-processing resolves a value (e.g., IOT omschrijving → UUID).
+	 * @return ZgwRequestParts
 	 *
-	 * @param string $key The field name
-	 * @param mixed $value The new value
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	public function updateCachedBodyField(string $key, mixed $value): void;
+	public function requestParts(): ZgwRequestParts;
 }//end interface
