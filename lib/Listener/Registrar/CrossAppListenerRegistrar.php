@@ -161,6 +161,16 @@ class CrossAppListenerRegistrar {
 				\OCA\Dossiq\Flow\DossiqFlowNodeListener::class
 			);
 		}
+
+		// Typed flow principals (8.1): a step may name `{type: 'role', id}`, an
+		// organisation role whose group answers it. By name, with the same
+		// guard: no OpenRegister, no `role` type.
+		if (class_exists('OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent') === true) {
+			$context->registerEventListener(
+				'OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent',
+				'OCA\Dossiq\Flow\DossiqPrincipalResolverListener'
+			);
+		}
 	}//end registerFlowNodes()
 
 	/**
