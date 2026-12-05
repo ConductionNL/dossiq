@@ -33,6 +33,14 @@ instead, and the manifest SHALL carry the measurement as a note on the page.
 - **THEN** it SHALL render no folder pane
 - **AND** the navigation SHALL offer the Organisations index without expanding anything
 
+#### Scenario: The BSN is masked in the list
+@e2e exclude measured against board DqContacts by the round 12 pixel check, not an e2e flow
+
+- **GIVEN** a seeded `brpPerson` row with BSN 123457609
+- **WHEN** you open Contacts
+- **THEN** the BSN column SHALL read *****7609
+
+
 ## ADDED Requirements
 
 ### Requirement: A contact page shows the person or organisation with their cases (REQ-ID-5)

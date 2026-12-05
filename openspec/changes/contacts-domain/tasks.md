@@ -395,3 +395,5 @@ Moving 2.2 and 4.2 does not shrink this change's own scope of what it still
 owes: it removes the two pieces that were never dossiq's to own, so the
 change waits on three other repos' work instead of carrying it as unowned
 blockers.
+
+> 5 Dec (or-04): the initiator-display delta archives now: the MODIFIED REQ-ID-4 block keeps the canonical scenario "The BSN is masked in the list" (still true: the Contacts BSN column has `formatter: masked`). `openspec archive` dry run on a copy: + 4, ~ 1, applied.
