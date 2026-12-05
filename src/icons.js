@@ -36,6 +36,7 @@ import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import Archive from 'vue-material-design-icons/Archive.vue'
 import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
 import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
+import ArrowULeftTop from 'vue-material-design-icons/ArrowULeftTop.vue'
 import ArrowUpBoldCircle from 'vue-material-design-icons/ArrowUpBoldCircle.vue'
 import At from 'vue-material-design-icons/At.vue'
 import BadgeAccountOutline from 'vue-material-design-icons/BadgeAccountOutline.vue'
@@ -284,6 +285,7 @@ export default {
 	AlertOutline,
 	Archive,
 	ArchiveOutline,
+	ArrowULeftTop,
 	ArrowRight,
 	ArrowUpBoldCircle,
 	At,

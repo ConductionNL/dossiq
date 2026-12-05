@@ -26,6 +26,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Support\FleetAppId;
+use InvalidArgumentException;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Override;
@@ -51,9 +52,23 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	/**
 	 * The answer for a case with no route.
 	 *
-	 * @var array{routed: bool, steps: array<int, array<string, mixed>>}
+	 * @var array{routed: bool, yourTurn: bool, steps: array<int, array<string, mixed>>}
 	 */
-	public const NOT_ROUTED = ['routed' => false, 'steps' => []];
+	public const NOT_ROUTED = ['routed' => false, 'yourTurn' => false, 'steps' => []];
+
+	/**
+	 * The acts a signer can take on their step.
+	 *
+	 * @var array<string, true>
+	 */
+	public const ACTS = ['sign' => true, 'return' => true];
+
+	/**
+	 * The verb that completes a stage, per stage type (decidiq's own pairing); any other type approves.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SIGN_VERBS = ['endorsement' => 'endorsed', 'advisory' => 'advised', 'decisive' => 'approved'];
 
 	/**
 	 * Constructor.
@@ -76,7 +91,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	 *
 	 * @param string $caseId The case uuid.
 	 *
-	 * @return array{routed: bool, steps: array<int, array<string, mixed>>}
+	 * @return array{routed: bool, yourTurn: bool, steps: array<int, array<string, mixed>>}
 	 *
 	 * @throws Throwable When decidiq or the register cannot be read; the endpoint answers that, not "no route".
 	 *
@@ -95,8 +110,165 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 			return self::NOT_ROUTED;
 		}
 
-		return ['routed' => true, 'steps' => $this->steps(stages: $this->withPersons(stages: $stages), actions: $this->actions(caseId: $caseId))];
+		$steps = $this->steps(stages: $this->withPersons(stages: $stages), actions: $this->actions(caseId: $caseId));
+		$yours = array_filter($steps, static fn (array $row): bool => $row['state'] === 'yours');
+
+		return ['routed' => true, 'yourTurn' => $yours !== [], 'steps' => $steps];
 	}//end forCase()
+
+	/**
+	 * Record the reader's act on their own open step of the case's route, in decidiq.
+	 *
+	 * `sign` completes the step with the verb its stage type takes (endorsement: endorsed, advisory:
+	 * advised, otherwise approved), with the remark when one is given; `return` sends the route back
+	 * with the remark as its reason. Only the person the step names acts: a stage that names nobody
+	 * would let decidiq accept anyone, so the person its route's step names counts here.
+	 *
+	 * @param string $caseId  The case uuid.
+	 * @param string $act     `sign` or `return`.
+	 * @param string $comment The remark, required for `return`.
+	 *
+	 * @return array<string, mixed> The action decidiq recorded.
+	 *
+	 * @throws InvalidArgumentException When the act cannot be recorded: unknown act, no reason, not the reader's turn.
+	 * @throws Throwable                When decidiq refuses or cannot be reached.
+	 *
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-signer-on-turn-acts-from-the-notes-header
+	 */
+	#[Override]
+	public function record(string $caseId, string $act, string $comment): array {
+		$caseId = trim($caseId);
+		$comment = trim($comment);
+		$this->assertActable(act: $act, comment: $comment);
+		$engine = $this->routeEngine(caseId: $caseId);
+		$reader = $this->readerUid();
+		$stage = $this->readersOpenStage(stages: $this->withPersons(stages: (array)$engine->stagesFor(subject: $caseId)), reader: $reader);
+		if ($stage === null) {
+			throw new InvalidArgumentException('It is not your turn on this route.');
+		}
+
+		$recorded = (array)$engine->record(action: $this->action(caseId: $caseId, stage: $stage, reader: $reader, act: $act, comment: $comment));
+		$this->announce(caseId: $caseId);
+
+		return $recorded;
+	}//end record()
+
+	/**
+	 * decidiq's route engine, for a case that can be routed.
+	 *
+	 * @param string $caseId The trimmed case uuid.
+	 *
+	 * @return object
+	 *
+	 * @throws InvalidArgumentException Without a case id or without decidiq.
+	 */
+	private function routeEngine(string $caseId): object {
+		$engine = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
+		if ($caseId === '' || $engine === null || method_exists($engine, 'record') === false) {
+			throw new InvalidArgumentException('This case has no sign-off route.');
+		}
+
+		return $engine;
+	}//end routeEngine()
+
+	/**
+	 * Let decidiq announce a route the act concluded, as its own endpoint does after an act.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return void
+	 */
+	private function announce(string $caseId): void {
+		$announcer = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteConclusionAnnouncer');
+		if ($announcer !== null && method_exists($announcer, 'announceIfConcluded') === true) {
+			$announcer->announceIfConcluded(subject: $caseId);
+		}
+	}//end announce()
+
+	/**
+	 * The signed-in reader's uid, '' when nobody is signed in.
+	 *
+	 * @return string
+	 */
+	private function readerUid(): string {
+		return (string)($this->session->getUser()?->getUID() ?? '');
+	}//end readerUid()
+
+	/**
+	 * Refuse an unknown act, or a return without its reason.
+	 *
+	 * @param string $act     The act.
+	 * @param string $comment The trimmed remark.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the act cannot be taken as asked.
+	 */
+	private function assertActable(string $act, string $comment): void {
+		if (isset(self::ACTS[$act]) === false) {
+			throw new InvalidArgumentException('Unknown act: ' . $act);
+		}
+
+		if ($act === 'return' && $comment === '') {
+			throw new InvalidArgumentException('Say what the writer should change.');
+		}
+	}//end assertActable()
+
+	/**
+	 * The decidiq action for the reader's act on their stage.
+	 *
+	 * @param string               $caseId  The case uuid.
+	 * @param array<string, mixed> $stage   The reader's open stage.
+	 * @param string               $reader  The reader's uid.
+	 * @param string               $act     `sign` or `return`.
+	 * @param string               $comment The trimmed remark.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function action(string $caseId, array $stage, string $reader, string $act, string $comment): array {
+		$verb = 'returned';
+		if ($act === 'sign') {
+			$verb = (self::SIGN_VERBS[(string)($stage['stageType'] ?? '')] ?? 'approved');
+		}
+
+		$advice = '';
+		if ($verb === 'advised') {
+			$advice = $comment;
+		}
+
+		return [
+			'subject' => $caseId,
+			'subjectSchema' => 'case',
+			'step' => (int)($stage['sequence'] ?? 0),
+			'actor' => $reader,
+			'actorType' => 'user',
+			'action' => $verb,
+			'comment' => $comment,
+			'advice' => $advice,
+		];
+	}//end action()
+
+	/**
+	 * The active stage the reader is named on, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $stages The stages, each naming its person.
+	 * @param string                           $reader The reader's uid.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function readersOpenStage(array $stages, string $reader): ?array {
+		if ($reader === '') {
+			return null;
+		}
+
+		foreach ($stages as $stage) {
+			if ((string)($stage['status'] ?? '') === 'active' && trim((string)($stage['assignedPerson'] ?? '')) === $reader) {
+				return $stage;
+			}
+		}
+
+		return null;
+	}//end readersOpenStage()
 
 	/**
 	 * One row per stage, in sequence order.
@@ -110,7 +282,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 		$rows = [];
 		usort($stages, static fn ($one, $two): int => ((int)(((array)$one)['sequence'] ?? 0) <=> (int)(((array)$two)['sequence'] ?? 0)));
 		$previousAt = '';
-		$reader = (string)($this->session->getUser()?->getUID() ?? '');
+		$reader = $this->readerUid();
 		$shaper = new CaseApprovalStep();
 		foreach ($stages as $stage) {
 			$stage = (array)$stage;
