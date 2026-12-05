@@ -272,6 +272,30 @@ class ConsultationServiceTest extends TestCase {
 	}//end testCreateConsultationFailsWhenTheQuestionIsMissing()
 
 	/**
+	 * The overdue consultations a reader filter is given are only those it may read; without one, all (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testTheOverdueReadKeepsOnlyWhatTheReaderMayRead(): void {
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->method('getOverdueConsultations')->willReturn([['id' => 'c-1'], ['id' => 'c-2']]);
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $this->createMock(ObligationService::class),
+			),
+			dates: $this->caseDates(),
+		);
+
+		$this->assertSame(expected: [['id' => 'c-2']], actual: $service->getOverdueConsultations(mayRead: static fn (array $row): bool => $row['id'] === 'c-2'));
+		$this->assertSame(expected: ['c-1', 'c-2'], actual: array_column($service->getOverdueConsultations(), 'id'));
+	}//end testTheOverdueReadKeepsOnlyWhatTheReaderMayRead()
+
+	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
 	 *
 	 * @return void
