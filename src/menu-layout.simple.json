@@ -8516,12 +8516,14 @@
 									"labels": {
 										"requested": "Waiting for answer",
 										"received": "Received",
-										"expired": "Expired"
+										"expired": "Expired",
+										"withdrawn": "Withdrawn"
 									},
 									"colorMap": {
 										"requested": "warning",
 										"received": "success",
-										"expired": "error"
+										"expired": "error",
+										"withdrawn": "default"
 									}
 								},
 								"rowAction": {
@@ -8534,7 +8536,8 @@
 										"field": "status",
 										"map": {
 											"received": "",
-											"expired": ""
+											"expired": "",
+											"withdrawn": ""
 										}
 									},
 									"errorText": "The reminder could not be sent"
