@@ -61,6 +61,19 @@ nothing.
     rendered by `CnNotesTab.vue`, and approval runs through the transition
     engine's own dialog. Each is one prop away once those surfaces accept a
     slot. Named in the component's header rather than left to be discovered.
+  - 5 Dec 2026 (app lane dossiq-3): the note editor and the task create
+    form now accept a template. nextcloud-vue#2857 gives `CnNoteComposer` a
+    `templateSource` (handed through `CnNotesTab`, `CnNotesCard` and the
+    `notes` integration) and `CnTasksWidget` a `create.template`; a picked
+    template fills only empty fields. dossiq sets the note source on the case
+    Notes panel (`src/manifest.json` `case-notes-panel`), and
+    `GET /api/content-templates/{kind}?case=` now scopes to the case's own
+    case type when no `caseType` is asked (`TemplateStartController`,
+    `TemplateStartControllerTest`). The case page draws no task create form
+    (the Work tab's task widget is the board's focus card), so the task
+    template is offered wherever a manifest sets `create` on a task table.
+    Still open: the approval. An approval is raised in decidiq's route, so its
+    template is offered there, not here.
 - [x] 7.3 The reusable process step: referenced, not copied, with both
   directions readable and deletion refused while in use (D-6).
   - `tests/unit/Service/ReusableProcessStepTest.php`
