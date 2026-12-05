@@ -67,11 +67,15 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 	 * @param EngineTaskGateway $engineTasks The one seam onto the task engine.
 	 * @param TaskEffects       $effects     Reads and checks what completing the task does.
 	 * @param CaseActNotices    $notices     The card notice a completion answers with.
+	 * @param TaskCompletionAction|null $completionAction Checks the declared case action the task
+	 *                                                    runs on completion. Optional so an existing
+	 *                                                    construction site keeps working.
 	 */
 	public function __construct(
 		private readonly EngineTaskGateway $engineTasks,
 		private readonly TaskEffects $effects,
 		private readonly CaseActNotices $notices,
+		private readonly ?TaskCompletionAction $completionAction = null,
 	) {
 	}//end __construct()
 
@@ -181,7 +185,30 @@ class CaseTaskActions implements CaseTaskActionsInterface {
 		if ($unresolved !== []) {
 			throw new RuntimeException('unresolvable_effect:' . $unresolved[0]);
 		}
+
+		$this->refuseUndeclaredCompletionAction(task: $task);
 	}//end refuseIncomplete()
+
+	/**
+	 * Refuse a completion whose declared case action the case schema no longer declares.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException `unresolvable_effect:<key>`.
+	 */
+	private function refuseUndeclaredCompletionAction(array $task): void {
+		$key = ($this->completionAction?->declaredOn(task: $task) ?? '');
+		if ($key === '') {
+			return;
+		}
+
+		$caseId = (string)($task['objectUuid'] ?? ($task['case'] ?? ''));
+		if ($caseId !== '' && $this->completionAction->isDeclared(key: $key, caseId: $caseId) === false) {
+			throw new RuntimeException('unresolvable_effect:' . $key);
+		}
+	}//end refuseUndeclaredCompletionAction()
 
 	/**
 	 * The answer to a completion the engine accepted.

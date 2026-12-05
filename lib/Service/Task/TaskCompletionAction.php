@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Task;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitionsInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
@@ -144,6 +145,40 @@ class TaskCompletionAction {
 
 		return true;
 	}//end run()
+
+	/**
+	 * Whether the case's schema declares the action: true, false, or null when it cannot be asked.
+	 *
+	 * Asked BEFORE a task is completed, so a declaration that stopped
+	 * resolving refuses the completion instead of completing without its
+	 * effect (ADR-102, as `TaskEffects::unresolved()` does for `effects[]`).
+	 * Null is not a refusal: "could not ask" is not "not declared".
+	 *
+	 * @param string $key    The declared action key.
+	 * @param string $caseId The case.
+	 *
+	 * @return bool|null The answer.
+	 *
+	 * @spec openspec/specs/task-management/spec.md
+	 */
+	public function isDeclared(string $key, string $caseId): ?bool {
+		try {
+			$target = $this->targetFor(caseId: $caseId);
+			if ($target === null) {
+				return null;
+			}
+
+			$definitions = $this->container->get(ObjectActionDefinitionsInterface::class)->forSchema(
+				$target->schema,
+				$target->register
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: could not read the case schema\'s declared actions: '.$e->getMessage(), ['case' => $caseId]);
+			return null;
+		}
+
+		return array_key_exists($key, $definitions);
+	}//end isDeclared()
 
 	/**
 	 * The case as OpenRegister's action target, or null when it cannot be read.
