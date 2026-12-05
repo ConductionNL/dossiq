@@ -32,7 +32,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Advice;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCP\IUserSession;
 
 /**
  * Writes an advice request as an OpenRegister task when `advice_store` says so.
@@ -91,11 +92,13 @@ class AdviceTaskStore {
 	 * Constructor.
 	 *
 	 * @param SettingsService   $settings The dossiq settings.
-	 * @param EngineTaskGateway $tasks    The seam onto OpenRegister's task engine.
+	 * @param EngineTaskKeyedGateway $tasks    The seam onto OpenRegister's task engine.
+	 * @param IUserSession|null $session  Who answers an advice; none in a background job.
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
-		private readonly EngineTaskGateway $tasks,
+		private readonly EngineTaskKeyedGateway $tasks,
+		private readonly ?IUserSession $session = null,
 	) {
 	}//end __construct()
 
@@ -165,6 +168,54 @@ class AdviceTaskStore {
 
 		return $this->write(task: $task, metadata: $metadata, caseId: (string)($request['case'] ?? ''), rowId: $rowId);
 	}//end fileAdviceRequest()
+
+	/**
+	 * Carry an advice request's transition onto its task (design D2 stack A, `status`).
+	 *
+	 * `received` completes the task with outcome `received` and the advice
+	 * text as its result, by the acting user, which the engine allows the assignee
+	 * only (an external advisor answers through the portal task, D7).
+	 * `expired` closes it through the engine's timer path. Any other status,
+	 * the schema store, or a row written before `advice_store` was `task`
+	 * (no keyed task) leaves the engine alone.
+	 *
+	 * @param string               $rowId  The adviesAanvraag uuid.
+	 * @param array<string, mixed> $update The patch the transition wrote on the row.
+	 *
+	 * @return boolean Whether a task followed.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function followAdviceRequest(string $rowId, array $update): bool {
+		$status = (string)($update['status'] ?? '');
+		if (in_array($status, ['received', 'expired'], true) === false || $this->writesTasks() === false) {
+			return false;
+		}
+
+		$taskId = $this->tasks->keyedTaskId(key: 'dossiq:adviesAanvraag/' . trim($rowId));
+		if ($taskId === '') {
+			return false;
+		}
+
+		if ($status === 'expired') {
+			return $this->tasks->closeAsExpired(taskId: $taskId, reason: 'The advice deadline passed.');
+		}
+
+		// The advice text is the answer's result. The conclusion and the
+		// conditions are not sent: the engine refuses answer fields a task
+		// does not declare, and an advice task declares no form yet.
+		$resultText = null;
+		if (is_string($update['adviceText'] ?? null) === true && trim($update['adviceText']) !== '') {
+			$resultText = $update['adviceText'];
+		}
+
+		return $this->tasks->completeWithResult(
+			taskId: $taskId,
+			outcome: 'received',
+			resultText: $resultText,
+			actor: $this->session?->getUser()?->getUID()
+		);
+	}//end followAdviceRequest()
 
 	/**
 	 * Write the task for a consultation (design D2 stack B).

@@ -62,12 +62,14 @@ class AdviceRepository {
 	 *
 	 * @param SettingsService $settingsService The settings/config + ObjectService bridge.
 	 * @param LoggerInterface $logger The logger.
+	 * @param AdviceTaskStore|null $taskStore The advice_store gateway (advice-onto-task).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?AdviceTaskStore $taskStore = null,
 	) {
 	}//end __construct()
 
@@ -163,6 +165,7 @@ class AdviceRepository {
 	 * @throws RuntimeException When OpenRegister is unavailable, not configured, or the write fails.
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
 		[$objectService, $register, $schema] = $this->adviceStore();
@@ -174,6 +177,9 @@ class AdviceRepository {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
 		}
+
+		// Dual-run: the transition follows onto the advice task, when advice_store says so.
+		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update);
 
 		return $this->normalize(result: $advice);
 	}//end save()

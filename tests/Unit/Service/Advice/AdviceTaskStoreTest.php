@@ -24,7 +24,9 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -64,8 +66,8 @@ class AdviceTaskStoreTest extends TestCase {
 			}
 		);
 
-		// EngineTaskGateway&MockObject $tasks
-		$tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
+		// EngineTaskKeyedGateway&MockObject $tasks
+		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
 		$tasks->method('mirrorImport')->willReturnCallback(
 			function (array $task, string $caseId, ?string $actor): string {
 				$this->written[] = ['task' => $task, 'caseId' => $caseId, 'actor' => $actor];
@@ -233,4 +235,117 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: '', actual: $store->fileAdviceRequest(request: self::request(), rowId: ' '));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testNoCaseOrNoRowWritesNothing()
+	/**
+	 * A store over an engine that knows the given keys, recording the verbs it is asked for.
+	 *
+	 * @param string            $setting The advice_store value.
+	 * @param array<string,string> $keys Key => task uuid.
+	 * @param string|null       $uid     The acting user, or null for none.
+	 *
+	 * @return array{0: AdviceTaskStore, 1: \ArrayObject<int, array<string, mixed>>}
+	 */
+	private function following(string $setting, array $keys, ?string $uid = 'welstand'): array {
+		$verbs = new \ArrayObject();
+
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			function (string $key, string $default = '') use ($setting): string {
+				if ($key === AdviceTaskStore::SETTING) {
+					return $setting;
+				}
+
+				return $default;
+			}
+		);
+
+		$tasks = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks->method('keyedTaskId')->willReturnCallback(fn (string $key): string => ($keys[$key] ?? ''));
+		$tasks->method('closeAsExpired')->willReturnCallback(
+			function (string $taskId, string $reason) use ($verbs): bool {
+				$verbs[] = ['closeAsExpired' => $taskId];
+				return true;
+			}
+		);
+		$tasks->method('completeWithResult')->willReturnCallback(
+			function (string $taskId, string $outcome, ?string $resultText, ?string $actor) use ($verbs): bool {
+				$verbs[] = ['complete' => compact('taskId', 'outcome', 'resultText', 'actor')];
+				return true;
+			}
+		);
+
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+
+		$session->method('getUser')->willReturn($user);
+
+		return [new AdviceTaskStore(settings: $settings, tasks: $tasks, session: $session), $verbs];
+	}//end following()
+
+	/**
+	 * A received advice completes its task as received, by the advisor, with the advice text as result.
+	 *
+	 * @return void
+	 */
+	public function testAReceivedAdviceCompletesItsTask(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+
+		$followed = $store->followAdviceRequest(
+			rowId: 'row-1',
+			update: ['status' => 'received', 'conclusion' => 'positive', 'adviceText' => 'Akkoord', 'receivedAt' => 'now']
+		);
+
+		$this->assertTrue(condition: $followed);
+		$this->assertSame(
+			expected: [['complete' => ['taskId' => 'task-1', 'outcome' => 'received', 'resultText' => 'Akkoord', 'actor' => 'welstand']]],
+			actual: $verbs->getArrayCopy()
+		);
+	}//end testAReceivedAdviceCompletesItsTask()
+
+	/**
+	 * Without advice text the result is empty; in a background job there is no actor.
+	 *
+	 * @return void
+	 */
+	public function testAReceivedAdviceWithoutTextOrUser(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1'], uid: null);
+
+		$store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'received', 'adviceText' => '  ']);
+
+		$this->assertNull(actual: $verbs[0]['complete']['resultText']);
+		$this->assertNull(actual: $verbs[0]['complete']['actor']);
+	}//end testAReceivedAdviceWithoutTextOrUser()
+
+	/**
+	 * An expired advice closes its task on the deadline.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredAdviceClosesItsTask(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+
+		$this->assertTrue(condition: $store->followAdviceRequest(rowId: ' row-1 ', update: ['status' => 'expired']));
+		$this->assertSame(expected: [['closeAsExpired' => 'task-1']], actual: $verbs->getArrayCopy());
+	}//end testAnExpiredAdviceClosesItsTask()
+
+	/**
+	 * Another status, the schema store, or a row without a task leaves the engine alone.
+	 *
+	 * @return void
+	 */
+	public function testNothingFollowsWithoutATaskOrAFollowingStatus(): void {
+		[$store, $verbs] = $this->following(setting: 'task', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+		$this->assertFalse(condition: $store->followAdviceRequest(rowId: 'row-1', update: ['status' => 'requested']));
+		$this->assertFalse(condition: $store->followAdviceRequest(rowId: 'row-1', update: ['deadline' => '2026-12-31']));
+		$this->assertFalse(condition: $store->followAdviceRequest(rowId: 'row-2', update: ['status' => 'received']));
+
+		[$schemaStore, $schemaVerbs] = $this->following(setting: 'schema', keys: ['dossiq:adviesAanvraag/row-1' => 'task-1']);
+		$this->assertFalse(condition: $schemaStore->followAdviceRequest(rowId: 'row-1', update: ['status' => 'expired']));
+
+		$this->assertSame(expected: [], actual: $verbs->getArrayCopy());
+		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
+	}//end testNothingFollowsWithoutATaskOrAFollowingStatus()
 }//end class
