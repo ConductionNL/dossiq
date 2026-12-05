@@ -23,6 +23,11 @@
       "isDraft": false,
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "7a9e5bc2-5482-5d5e-928e-fab119c2bb79",
+      "portalIntake": {
+        "answersAt": "intakeAnswers",
+        "origin": "portal",
+        "party": true
+      },
       "legalBasis": "legal_obligation",
       "processesPersonalData": true,
       "personalDataCategories": [

@@ -165,6 +165,20 @@ class LindenmarkResidentCasesTest extends TestCase {
 			}
 		}
 	}//end testEveryPackageTypeEndsOnceAndSpeaksToTheResident()
+
+	/**
+	 * Verhuizing doorgeven takes Mijn Lindenmark's form: the answers at intakeAnswers, a field the case declares.
+	 *
+	 * @return void
+	 */
+	public function testTheMoveTypeReadsThePortalFormsAnswers(): void {
+		$package = $this->read(path: 'packages/burgerzaken/case-type.json');
+		$types   = array_column($package['caseType'], null, 'identifier');
+		$intake  = ($types['verhuizing-doorgeven']['portalIntake'] ?? []);
+		$this->assertSame(expected: ['answersAt' => 'intakeAnswers', 'origin' => 'portal', 'party' => true], actual: $intake);
+		$this->assertArrayHasKey(key: 'intakeAnswers', array: $this->declared(schema: 'case'));
+		$this->assertArrayHasKey(key: 'portalIntake', array: $this->declared(schema: 'caseType'));
+	}//end testTheMoveTypeReadsThePortalFormsAnswers()
 	/**
 	 * Every document's file ships beside the set.
 	 *
