@@ -183,39 +183,10 @@ class PortalPages {
 		// A start page's icon is for its tile on the overview, not a page key.
 		$startPages = array_map(static fn (array $page): array => array_diff_key($page, array_flip(self::TILE_ICON_KEYS)), $startPages);
 
-		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal), [$this->documentsPage(group: $group, labels: $labels)]);
-	}//end residentPages()
+		$documentsPage = (new ResidentDocumentsPage(words: $this->words))->page(group: $group, labels: $labels);
 
-	/**
-	 * Every document of every case the resident may read, on one page, case by
-	 * case, as board frankendesk/PtDocuments lists them. It keeps out of the menu
-	 * (`menu: false`): a portal designed with it names `dossiq:mijnDocumenten` in
-	 * its own menu groups, every other portal leaves it out.
-	 *
-	 * @param string                $group  The page group.
-	 * @param array<string, string> $labels The label per page id.
-	 *
-	 * @return array<string, mixed> The page.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-may-read-the-documents-of-all-their-cases-on-one-page
-	 */
-	private function documentsPage(string $group, array $labels): array {
-		return [
-			'id'     => 'mijnDocumenten',
-			'label'  => ($labels['mijnDocumenten'] ?? $this->words->say(name: 'documentsPage')),
-			'group'  => $group,
-			'menu'   => false,
-			'blocks' => [
-				[
-					'type'           => 'documents',
-					'collection'     => 'mijnZaken',
-					'eachRecord'     => true,
-					'titleFields'    => ['title'],
-					'subtitleFields' => ['identifier'],
-				],
-			],
-		];
-	}//end documentsPage()
+		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal), [$documentsPage]);
+	}//end residentPages()
 
 	/**
 	 * The page one permit opens on, so a permit's title on the theme page is a
