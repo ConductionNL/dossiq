@@ -73,14 +73,48 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 			public function __construct(private array &$patches, private bool $patchFails) {
 			}
 
+			/**
+			 * A committee that accepts referrals.
+			 *
+			 * @param string                 $id             The id.
+			 * @param ObjectFindOptions|null $options        Unused.
+			 * @param bool                   $_rbac          Unused.
+			 * @param bool                   $_multitenancy  Unused.
+			 *
+			 * @return mixed
+			 */
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): mixed {
 				return ['id' => $id, 'active' => true];
 			}
 
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed {
+			/**
+			 * The saved request, as req-1.
+			 *
+			 * @param array<string, mixed> $object         The request.
+			 * @param ObjectSaveOptions    $options        Unused.
+			 * @param bool                 $_rbac          Unused.
+			 * @param bool                 $_multitenancy  Unused.
+			 *
+			 * @return mixed
+			 */
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): mixed {
 				return ['@self' => ['id' => 'req-1']] + $object;
 			}
 
+			/**
+			 * Records the patch, or throws when told to.
+			 *
+			 * @param ObjectPatch $patch          The patch.
+			 * @param bool        $_rbac          Unused.
+			 * @param bool        $_multitenancy  Unused.
+			 *
+			 * @return mixed
+			 */
 			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): mixed {
 				if ($this->patchFails === true) {
 					throw new RuntimeException('patch failed');
@@ -92,13 +126,13 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 		};
 
 		$config = ['register' => 'reg', 'bac_advice_request_schema' => 'req', 'bezwaaradviescommissie_schema' => 'com'];
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message) use (&$warnings): void {
 				$warnings[] = $message;
@@ -108,9 +142,9 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 		$service = new AdvisoryCommitteeService(
 			settingsService: $settings,
 			logger: $logger,
-			adviceDelegation: $this->createMock(AdviceDelegationService::class),
-			auditTrail: $this->createMock(ObjectionAuditTrail::class),
-			independence: $this->createMock(PanelIndependenceChecker::class),
+			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			auditTrail: $this->createMock(originalClassName: ObjectionAuditTrail::class),
+			independence: $this->createMock(originalClassName: PanelIndependenceChecker::class),
 			adviceTasks: $tasks,
 		);
 
@@ -125,7 +159,7 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 	 * @return AdviceTaskStore
 	 */
 	private function tasks(string $taskId): AdviceTaskStore {
-		$tasks = $this->createMock(AdviceTaskStore::class);
+		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
 		$tasks->expects($this->once())->method('fileObjectionReferral')->willReturnCallback(
 			function (array $request, string $rowId) use ($taskId): string {
 				$this->assertSame(expected: 'req-1', actual: $rowId);

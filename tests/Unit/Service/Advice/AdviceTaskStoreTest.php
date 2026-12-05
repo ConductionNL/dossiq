@@ -471,7 +471,8 @@ class AdviceTaskStoreTest extends TestCase {
 		$referral = ['bezwaar' => 'bezwaar-1', 'deadline' => '2027-03-01'];
 
 		$this->assertSame(expected: '', actual: $this->store(setting: 'schema')->fileObjectionReferral(request: $referral, rowId: 'bac-1'));
-		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: ['deadline' => '2027-03-01'], rowId: 'bac-1'));
+		$noObjection = ['deadline' => '2027-03-01'];
+		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $noObjection, rowId: 'bac-1'));
 		$this->assertSame(expected: '', actual: $this->store(setting: 'task')->fileObjectionReferral(request: $referral, rowId: ''));
 		$this->assertSame(expected: [], actual: $this->written);
 	}//end testAReferralWritesNoTaskUnderTheSchemaStoreOrWithoutItsObjection()

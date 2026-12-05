@@ -40,7 +40,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Objection;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
@@ -269,9 +268,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @spec exclude one step of assignToCommittee(), which carries the requirement
 	 */
 	private function newRequest(array $payload, array $referral): array {
-		$deadline = (new DateTimeImmutable())
-			->modify('+' . self::DEFAULT_DEADLINE_DAYS . ' days')
-			->format('Y-m-d');
+		$deadline = date('Y-m-d', (int)strtotime('+' . self::DEFAULT_DEADLINE_DAYS . ' days'));
 
 		// `bezwaar` IS THE PROPERTY NAME. `objectionProceeding` is the
 		// SCHEMA it $refs — the two were confused, and every advice
@@ -283,7 +280,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		return array_merge(
 			['panel' => [], 'deadline' => $deadline],
 			$payload,
-			$referral + ['status' => 'assigned', 'assignedAt' => (new DateTimeImmutable())->format('c')]
+			$referral + ['status' => 'assigned', 'assignedAt' => date('c')]
 		);
 	}//end newRequest()
 
@@ -783,8 +780,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 			return $update;
 		}
 
-		$update['adviceIssuedAt'] = (new DateTimeImmutable())
-			->format('c');
+		$update['adviceIssuedAt'] = date('c');
 
 		return $update;
 	}//end buildTransitionUpdate()
