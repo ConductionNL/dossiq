@@ -1449,6 +1449,25 @@ version MUST NOT be offered. The shipped `parkeervergunning-bewoners` and
 - THEN "Melding doen" stands among the start tiles with the pin before its label, as board MyOverview draws it, and opens a form that files a melding openbare ruimte as her case
 - @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testTheShippedReportTypeOffersMeldingDoen`
 
+### Requirement: A case type may start with a form of its own (REQ-PPT-004)
+
+A case type's `portalStart` MAY declare a `form` with its own `fields` and,
+optionally, `requiredFields`, `fieldConfigs`, `optionsProviders`, `fieldMap`,
+`steps`, `draft`, `confirmation`, `defaults`, `submitLabel` and
+`successMessage`. Its start action MUST then ask those questions instead of the
+title, description and attachments, in those steps, keep a draft as `draft`
+says, and stamp `form.defaults` under the case type and channel, which always
+win. A `form` without fields MUST change nothing. So a procedure asks its own
+questions as configuration (decision 182). The shipped burgerzaken package's
+`uittreksel-bevolkingsregister` asks for whom, which extract, what for and how
+it is received, in four parts and a review, and keeps a draft 30 days.
+
+#### Scenario: Noor saves her Uittreksel halfway
+- GIVEN the burgerzaken package installed and Noor Lindqvist signed in on Mijn Lindenmark
+- WHEN she answers for whom and which extract, and saves
+- THEN her answers are a draft of an Uittreksel bevolkingsregister case she owns, two of its four parts answered, and her overview lists it under Vraagt uw actie (board frankendesk/PtOverview)
+- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testACaseTypeStartsWithAFormOfItsOwn` and `LindenmarkResidentCasesTest::testTheUnsentUittrekselIsNoorsDraft`
+
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 
 The citizen inbox collection `berichten` MUST name the field that holds who wrote a message (`senderRoleField: senderName`), the field that holds the case number it is about (`aboutField: caseReference`), and the case it is about (`recordField: caseId`, `recordCollection: mijnZaken`). Each named field MUST be one the collection projects.

@@ -50,6 +50,12 @@ final class PortalStarts {
 	private const DESCRIPTION_LABEL = 'Vertel ons meer';
 
 	/**
+	 * What a case type's own form (`portalStart.form`) may carry over into its
+	 * start action, as the Woo request's action declares them.
+	 */
+	private const FORM_KEYS = ['requiredFields', 'fieldConfigs', 'optionsProviders', 'fieldMap', 'steps', 'draft', 'confirmation'];
+
+	/**
 	 * One create action per startable case type.
 	 *
 	 * @param array<int, array<string, mixed>> $caseTypes The case type rows that declare `portalStart`.
@@ -131,13 +137,71 @@ final class PortalStarts {
 			],
 			'successMessage' => 'Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken.',
 		];
-		$theme = (new CaseTypeTheme())->themeOf(caseType: $caseType);
+		$action = $this->withOwnForm(action: $action, start: $start);
+		$theme  = (new CaseTypeTheme())->themeOf(caseType: $caseType);
 		if ($theme !== null) {
 			$action['theme'] = $theme;
 		}
 
 		return $action + $this->iconOf(start: $start);
 	}//end action()
+
+	/**
+	 * The action with the case type's own form, when `portalStart.form` declares
+	 * one: its fields with their words, options, steps, field map and draft
+	 * retention replace the title, description and attachments form, so a
+	 * procedure asks its own questions as configuration (decision 182).
+	 * `form.defaults` adds stamped values under the case type and channel,
+	 * which always win. A form without fields is ignored.
+	 *
+	 * @param array<string, mixed> $action The default action.
+	 * @param array<string, mixed> $start  The case type's portalStart.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-type-may-start-with-a-form-of-its-own-req-ppt-004
+	 */
+	private function withOwnForm(array $action, array $start): array {
+		$form = $start['form'] ?? null;
+		if (is_array($form) === false || $this->isFieldList(fields: ($form['fields'] ?? null)) === false) {
+			return $action;
+		}
+
+		$fields = $form['fields'];
+
+		$action['fields']         = array_values($fields);
+		$action['requiredFields'] = [];
+		$action['fieldConfigs']   = [];
+		foreach (self::FORM_KEYS as $key) {
+			if (is_array($form[$key] ?? null) === true) {
+				$action[$key] = $form[$key];
+			}
+		}
+
+		foreach (['submitLabel', 'successMessage'] as $key) {
+			$text = $this->text(value: ($form[$key] ?? null));
+			if ($text !== '') {
+				$action[$key] = $text;
+			}
+		}
+
+		if (is_array($form['defaults'] ?? null) === true) {
+			$action['defaults'] = array_merge($form['defaults'], $action['defaults']);
+		}
+
+		return $action;
+	}//end withOwnForm()
+
+	/**
+	 * Whether a value is a non-empty list of field names.
+	 *
+	 * @param mixed $fields The value.
+	 *
+	 * @return bool
+	 */
+	private function isFieldList(mixed $fields): bool {
+		return is_array($fields) === true && $fields !== [] && array_filter($fields, 'is_string') === $fields;
+	}//end isFieldList()
 
 	/**
 	 * The icon the start tile draws before its label (portaliq board

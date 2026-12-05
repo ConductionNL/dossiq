@@ -114,6 +114,135 @@
       "isDraft": false,
       "confidentiality": "zaakvertrouwelijk",
       "initialStatus": "600c8b98-5511-5c95-9185-c6b0c06deb00",
+      "portalStart": {
+        "label": "Uittreksel bevolkingsregister",
+        "summary": "Een gewaarmerkt uittreksel van uw gegevens of die van uw kind, digitaal of per post.",
+        "form": {
+          "fields": [
+            "voorWie",
+            "soortUittreksel",
+            "doel",
+            "ontvangst"
+          ],
+          "requiredFields": [
+            "voorWie",
+            "soortUittreksel",
+            "ontvangst"
+          ],
+          "fieldConfigs": {
+            "voorWie": {
+              "label": "Voor wie vraagt u het uittreksel aan?",
+              "widget": "choices"
+            },
+            "soortUittreksel": {
+              "label": "Welk uittreksel heeft u nodig?",
+              "widget": "choices"
+            },
+            "doel": {
+              "label": "Waarvoor heeft u het uittreksel nodig?",
+              "size": "large"
+            },
+            "ontvangst": {
+              "label": "Hoe wilt u het uittreksel ontvangen?",
+              "widget": "choices"
+            }
+          },
+          "optionsProviders": {
+            "voorWie": {
+              "type": "static",
+              "options": [
+                {
+                  "value": "zelf",
+                  "label": "Voor mijzelf"
+                },
+                {
+                  "value": "kind",
+                  "label": "Voor mijn kind"
+                }
+              ]
+            },
+            "soortUittreksel": {
+              "type": "static",
+              "options": [
+                {
+                  "value": "huidig",
+                  "label": "Met mijn huidige gegevens"
+                },
+                {
+                  "value": "adreshistorie",
+                  "label": "Met mijn adressen van vroeger"
+                },
+                {
+                  "value": "internationaal",
+                  "label": "Internationaal, in meer talen"
+                }
+              ]
+            },
+            "ontvangst": {
+              "type": "static",
+              "options": [
+                {
+                  "value": "portaal",
+                  "label": "Digitaal, bij mijn documenten in het portaal"
+                },
+                {
+                  "value": "post",
+                  "label": "Per post, op mijn adres"
+                }
+              ]
+            }
+          },
+          "fieldMap": {
+            "voorWie": "intakeAnswers.voorWie",
+            "soortUittreksel": "intakeAnswers.soortUittreksel",
+            "doel": "description",
+            "ontvangst": "intakeAnswers.ontvangst"
+          },
+          "steps": [
+            {
+              "id": "voor-wie",
+              "title": "Voor wie",
+              "fields": [
+                "voorWie"
+              ]
+            },
+            {
+              "id": "soort",
+              "title": "Soort uittreksel",
+              "fields": [
+                "soortUittreksel"
+              ]
+            },
+            {
+              "id": "waarvoor",
+              "title": "Waarvoor",
+              "fields": [
+                "doel"
+              ]
+            },
+            {
+              "id": "ontvangst",
+              "title": "Ontvangst",
+              "fields": [
+                "ontvangst"
+              ]
+            },
+            {
+              "id": "controleren",
+              "title": "Controleren en versturen",
+              "review": true
+            }
+          ],
+          "draft": {
+            "retentionDays": 30
+          },
+          "defaults": {
+            "title": "Uittreksel bevolkingsregister"
+          },
+          "submitLabel": "Aanvraag versturen",
+          "successMessage": "Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken."
+        }
+      },
       "legalBasis": "legal_obligation",
       "processesPersonalData": true,
       "personalDataCategories": [

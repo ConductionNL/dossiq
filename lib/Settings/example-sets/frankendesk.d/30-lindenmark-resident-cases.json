@@ -1,5 +1,5 @@
 {
-	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Install the case type package first: `occ dossiq:package:install burgerzaken` (Verhuizing doorgeven, Paspoort aanvragen, Uittreksel bevolkingsregister); every case type and status is found by a lookup, because the set loader cannot install a package and a published case type cannot be removed with the set. The inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. One open request for that proof (aanvullingsverzoek, due in four days), the board's 'Vraagt uw actie' row. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. Each case carries its public history (timelineEntries, nl and en), as board PtCase's Verloop lists it. The teams are cast groups, each with an organisatieRol whose public name the portal shows as the case's handler. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set.",
+	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Install the case type package first: `occ dossiq:package:install burgerzaken` (Verhuizing doorgeven, Paspoort aanvragen, Uittreksel bevolkingsregister); every case type and status is found by a lookup, because the set loader cannot install a package and a published case type cannot be removed with the set. The inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. One open request for that proof (aanvullingsverzoek, due in four days), the board's 'Vraagt uw actie' row. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. Each case carries its public history (timelineEntries, nl and en), as board PtCase's Verloop lists it. The teams are cast groups, each with an organisatieRol whose public name the portal shows as the case's handler. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set. lm-concept-uittreksel is no case yet: Noor's saved, unsent application for an Uittreksel bevolkingsregister (two of its four parts answered), a draft she owns in the portal, which Mijn Lindenmark lists under Vraagt uw actie (board PtOverview: 'Maak uw aanvraag Uittreksel bevolkingsregister af'). Its title, case type and channel are the start action's defaults, which find it.",
 	"objects": [
 		{
 			"key": "lm-team-bevolkingsregister",
@@ -398,6 +398,34 @@
 					"where": {
 						"caseType": "{{lookup:caseType}}",
 						"name": "In behandeling"
+					}
+				}
+			}
+		},
+		{
+			"key": "lm-concept-uittreksel",
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"title": "Uittreksel bevolkingsregister",
+				"caseType": "{{lookup:caseType}}",
+				"intakeChannel": "website",
+				"portalSubject": "{{cast:noor.uid}}",
+				"portalParty": "subject:{{cast:noor.uid}}",
+				"intakeAnswers": {
+					"voorWie": "zelf",
+					"soortUittreksel": "huidig"
+				},
+				"@self": {
+					"status": "draft",
+					"owner": "portal:{{cast:noor.uid}}"
+				}
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "uittreksel-bevolkingsregister"
 					}
 				}
 			}

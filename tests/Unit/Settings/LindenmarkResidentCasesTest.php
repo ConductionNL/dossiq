@@ -75,8 +75,35 @@ class LindenmarkResidentCasesTest extends TestCase {
 	 */
 	private function objects(string $schema): array {
 		$objects = $this->read(path: self::FRAGMENT)['objects'];
-		return array_values(array_filter($objects, static fn (array $o): bool => $o['schema'] === $schema));
+		return array_values(array_filter($objects, static fn (array $o): bool => $o['schema'] === $schema && isset($o['data']['@self']) === false));
 	}//end objects()
+
+	/**
+	 * Noor's saved, unsent Uittreksel is a draft she owns, found by the start action's defaults, two of its four parts answered (board PtOverview).
+	 *
+	 * @return void
+	 */
+	public function testTheUnsentUittrekselIsNoorsDraft(): void {
+		$drafts = array_values(array_filter($this->read(path: self::FRAGMENT)['objects'], static fn (array $o): bool => isset($o['data']['@self'])));
+		$this->assertSame(expected: ['lm-concept-uittreksel'], actual: array_column($drafts, 'key'));
+		$data = $drafts[0]['data'];
+		$this->assertSame(expected: ['status' => 'draft', 'owner' => 'portal:{{cast:noor.uid}}'], actual: $data['@self']);
+		$this->assertSame(expected: ['caseType' => ['schema' => 'caseType', 'where' => ['identifier' => 'uittreksel-bevolkingsregister']]], actual: $drafts[0]['lookups']);
+
+		$package = $this->read(path: 'packages/burgerzaken/case-type.json');
+		$type    = array_values(array_filter($package['caseType'], static fn (array $t): bool => $t['identifier'] === 'uittreksel-bevolkingsregister'))[0];
+		$form    = $type['portalStart']['form'];
+		$this->assertSame(expected: $form['defaults']['title'], actual: $data['title'], message: 'the start action finds its draft by its defaults');
+		$this->assertSame(expected: 'website', actual: $data['intakeChannel']);
+		$answered = array_keys($data['intakeAnswers']);
+		$this->assertSame(expected: ['voorWie', 'soortUittreksel'], actual: $answered);
+		foreach ($answered as $field) {
+			$this->assertSame(expected: 'intakeAnswers.'.$field, actual: $form['fieldMap'][$field]);
+		}
+
+		unset($data['@self']);
+		$this->assertSame(expected: [], actual: array_values(array_diff(array_keys($data), array_keys($this->declared(schema: 'case')))));
+	}//end testTheUnsentUittrekselIsNoorsDraft()
 
 	/**
 	 * Every field of a case, a document, the person and the request is one its schema declares.
