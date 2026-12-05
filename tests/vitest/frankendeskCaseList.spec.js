@@ -7,6 +7,7 @@
  * configuration over the simple structure profile.
  *
  * @spec openspec/changes/frankendesk-my-cases-list/specs/example-set-case-list/spec.md
+ * @spec openspec/changes/frankendesk-my-cases-no-row-actions/specs/example-set-case-list/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -98,6 +99,15 @@ describe('the frankendesk example set\'s overlay', () => {
 			{ action: 'export', label: 'Export', icon: 'Upload', variant: 'tertiary' },
 			{ action: 'add', variant: 'primary' },
 		])
+	})
+
+	it('draws no row actions column and no filters on the column heads, as the board', () => {
+		const { overrides } = view()
+		expect(overrides.actions).toEqual([])
+		expect(overrides.showEditAction).toBe(false)
+		expect(overrides.showCopyAction).toBe(false)
+		expect(overrides.showDeleteAction).toBe(false)
+		expect(overrides.headerFilters).toBe(false)
 	})
 
 	it('draws the case type select after the segment switch, over the case types by title', () => {
