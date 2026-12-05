@@ -18,6 +18,23 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `AdviceServiceAuthorizationTest`, `AdviceKindAndOutcomeTest`; the others
       through `<Class>Test.php`). Open: a mutation check per class, and tests
       for the case advice card and the personal queue's advice group.
+      5 Dec (or-10): mutation check per class, done. Up to six `===`/`!==`
+      comparisons per class flipped one at a time against that class's
+      tests: AdviceRepository 4/4, AdviceRequestFiling 6/6,
+      AdviceTransitionWriter 1/1, AdviceTimer 4/4, AdviceNotifier 5/5,
+      ConsultationRepository 6/6, ConsultationStatusRules 6/6,
+      ExternalConsultationLinkService 6/6, AdvisoryCommitteeService 6/6
+      killed. Survivors pinned with new tests, each then killed:
+      AdviceService 3 (received advice stores its document only when it has
+      one, the received notification carries the advice text, a reminder
+      reaches the advisor only: `AdviceServiceOutcomePinTest`),
+      AdvisoryBodyService 3 (create without id, update with it, answer
+      array or saved id: `AdvisoryBodyServiceTest` +2), ConsultationService
+      4 of 4 (the question is required; the overdue read keeps only what
+      the reader may read; only an obligation that exists is settled; a
+      saved array names the consultation: `ConsultationServiceTest` +4).
+      No PHP survivor left. Open: tests for the case advice card and the
+      personal queue's advice group (front-end).
 - [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
       writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.
@@ -85,6 +102,40 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 - [ ] 4.3 Reads (case advice card, consultations page, department inbox,
       personal queue, attention marker) come from the task store when the
       setting says so.
+      5 Dec (or-10): the attention marker done. With `advice_store = task`,
+      `CaseAttentionConditionService::contextFor` reads the case's advice
+      requests from `AdviceTaskStore::adviceRequestsOn`, which lists the
+      case's tasks through OpenRegister's `ObjectTaskReaderInterface`
+      (`EngineTaskKeyedGateway::tasksOnObject`; openregister#12438 added
+      `kind` and `dueAt` to `ObjectTaskRecord`) and keeps those of kind
+      `advice` as rows of `id`, `subject`, `deadline` and `status`
+      (requested while open; expired, withdrawn for cancelled, else
+      received). An engine that cannot be asked, or an OpenRegister whose
+      records carry no `kind`, answers "not asked", so a standing marker is
+      kept. Unit: `EngineTaskKeyedGatewayTasksOnObjectTest` 2,
+      `AdviceTaskStoreTest` +2, `CaseAttentionConditionServiceTest` +1
+      (mutation-checked).
+      5 Dec (or-10, second read): the case advice read.
+      `GET /api/cases/{id}/advice-requests` (`AdviceService::getAdviceForCase`)
+      answers from the task store under `task` through
+      `AdviceRequestFiling::requestsOnCase`: only tasks standing for an
+      `adviesAanvraag` row, each as that row's id (from
+      `metadata.legacyRef`, which openregister#12459 now hands back on
+      `ObjectTaskRecord`), the task uuid, advisor (external party, else
+      assignee), requestedAt, deadline, receivedAt and status
+      (`AdviceTaskRow`). The engine away answers the rows. DECISION (or-10):
+      the closing guard (`applyWorkflowGuard`) keeps reading the rows, since
+      an external advice's task stays open after its row is received until
+      4.5. Unit: `AdviceServiceCaseReadTest` 2, `AdviceRequestFilingTest` +2,
+      `AdviceTaskStoreTest` +1, `EngineTaskKeyedGatewayTasksOnObjectTest`
+      updated; each mutation-checked; 547 advice/task tests OK.
+      Open: the card itself still queries `adviesAanvraag` in the manifest
+      (`case-advice-requests` record-list); moving it onto this endpoint
+      (`endpointSource`) is the next step (the task-store answer already
+      comes newest first, as the card lists it, since a record-list shows
+      endpoint rows in the order they come; check live that the list
+      refetches after the header's Ask for advice), then the consultations page, the
+      department inbox and the personal queue.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).

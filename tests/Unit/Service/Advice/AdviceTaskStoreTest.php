@@ -436,6 +436,103 @@ class AdviceTaskStoreTest extends TestCase {
 	}//end testARowIsMovedOnce()
 
 	/**
+	 * A store on the given setting whose engine lists the given tasks on case-1.
+	 *
+	 * @param string                                $setting The advice_store value.
+	 * @param array<int, array<string, mixed>>|null $tasks   The rows the engine answers; null for not asked.
+	 *
+	 * @return AdviceTaskStore
+	 */
+	private function storeListing(string $setting, ?array $tasks): AdviceTaskStore {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturn($setting);
+		$gateway = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$gateway->method('tasksOnObject')->with('case-1')->willReturn($tasks);
+
+		return new AdviceTaskStore(settings: $settings, tasks: $gateway);
+	}//end storeListing()
+
+	/**
+	 * The case's advice tasks read as advice requests, in the status a reader of adviesAanvraag knows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
+	 */
+	public function testAdviceTasksReadAsAdviceRequests(): void {
+		$row = static fn (string $id, ?string $kind, string $state, bool $done, ?string $outcome = null): array => [
+			'uuid' => $id, 'title' => 'T' . $id, 'kind' => $kind, 'state' => $state, 'isTerminal' => $done, 'outcome' => $outcome, 'dueAt' => '2026-11-20',
+		];
+		$store = $this->storeListing(
+			setting: 'task',
+			tasks: [
+				$row('1', 'advice', 'available', false),
+				$row('2', 'advice', 'completed', true, 'received'),
+				$row('3', 'advice', 'completed', true, 'expired'),
+				$row('4', 'advice', 'cancelled', true),
+				$row('5', null, 'available', false),
+			]
+		);
+
+		$requests = $store->adviceRequestsOn(caseId: 'case-1');
+
+		$this->assertSame(expected: ['1', '2', '3', '4'], actual: array_column($requests, 'id'));
+		$this->assertSame(expected: ['requested', 'received', 'expired', 'withdrawn'], actual: array_column($requests, 'status'));
+		$this->assertSame(
+			expected: [
+				'id' => '1', 'task' => '1', 'subject' => 'T1', 'advisor' => '', 'requestedAt' => null,
+				'deadline' => '2026-11-20', 'receivedAt' => null, 'status' => 'requested',
+			],
+			actual: $requests[0]
+		);
+	}//end testAdviceTasksReadAsAdviceRequests()
+
+	/**
+	 * An advice task reads as the row it stands for: that row's id, its advisor, when it was asked and when the answer came.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function testAnAdviceTaskReadsAsTheRowItStandsFor(): void {
+		$task  = static fn (string $id, string $state, bool $done, array $metadata, ?string $assignee): array => [
+			'uuid' => $id, 'title' => 'Welstand', 'kind' => 'advice', 'state' => $state, 'isTerminal' => $done,
+			'outcome' => [true => 'received', false => null][$done],
+			'dueAt' => '2026-11-20', 'assignee' => $assignee, 'createdAt' => '2026-11-01T09:00:00+00:00',
+			'decidedAt' => [true => '2026-11-10T12:00:00+00:00', false => ''][$done],
+			'metadata' => $metadata,
+		];
+		$store = $this->storeListing(
+			setting: 'task',
+			tasks: [
+				$task('task-1', 'completed', true, ['legacyRef' => 'adviesAanvraag/row-1', 'route' => 'case'], 'lars'),
+				$task('task-2', 'available', false, ['legacyRef' => 'adviesAanvraag/row-2', 'externalParty' => 'Welstandscommissie'], null),
+				$task('task-3', 'available', false, ['legacyRef' => 'consultation/row-3'], 'karin'),
+			]
+		);
+
+		$requests = $store->adviceRequestsOn(caseId: 'case-1');
+
+		$this->assertSame(expected: ['row-1', 'row-2', 'task-3'], actual: array_column($requests, 'id'));
+		$this->assertSame(expected: ['task-1', 'task-2', 'task-3'], actual: array_column($requests, 'task'));
+		$this->assertSame(expected: ['lars', 'Welstandscommissie', 'karin'], actual: array_column($requests, 'advisor'));
+		$this->assertSame(expected: '2026-11-01T09:00:00+00:00', actual: $requests[0]['requestedAt']);
+		$this->assertSame(expected: '2026-11-10T12:00:00+00:00', actual: $requests[0]['receivedAt']);
+		$this->assertNull(actual: $requests[1]['receivedAt']);
+	}//end testAnAdviceTaskReadsAsTheRowItStandsFor()
+
+	/**
+	 * Under the schema store, or when the engine cannot be asked, the answer is null: not asked.
+	 *
+	 * @return void
+	 */
+	public function testNoAdviceRequestsReadWhenNotAsked(): void {
+		$this->assertNull(actual: $this->storeListing(setting: 'schema', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
+		$this->assertNull(actual: $this->storeListing(setting: 'task', tasks: null)->adviceRequestsOn(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->storeListing(setting: 'task', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
+	}//end testNoAdviceRequestsReadWhenNotAsked()
+
+	/**
 	 * A committee referral is one advice task on the objection, offered to the committee and due with the referral.
 	 *
 	 * @return void
