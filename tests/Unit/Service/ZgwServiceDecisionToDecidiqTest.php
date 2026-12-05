@@ -119,7 +119,7 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 				$service->objectService        = $objects;
 				$service->zgwMappingService    = $mappings;
 				$service->businessRulesService = $rules;
-				$service->notificationService  = $notifications;
+				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
 				$service->mappingService       = $mapper;
 				$service->besluitStore         = $besluitStore;
 				// The parts behind resources() are built together; a list is not asked here.

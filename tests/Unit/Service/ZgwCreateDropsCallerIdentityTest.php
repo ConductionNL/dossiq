@@ -13,12 +13,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -63,7 +63,7 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		$service = new ZgwService(
 			zgwMappingService: $mappings,
 			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			notificationService: $this->createMock(originalClassName: NotificatieService::class),
+			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
 			businessRulesService: $rules,
 			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
 			logger: new NullLogger(),

@@ -133,6 +133,11 @@
       `ZgwResourceOperations`). Cost: the 3 tests that call the constructor and the 11 that build `ZgwService`
       without one and set its properties (the besluit-store tests set `besluitStore`/`besluitRecords` on the
       service itself); the container wiring needs a live check, since unit tests do not build the service from it.
+      Measured 5 Dec after `ZgwService` took `ZgwNotifications` from the container (its `resourceKeys` defaults to
+      `ZgwService::RESOURCE_MAP`, so it autowires; the four golden tests set `notifications` on the service):
+      coupling 18; `CouplingBetweenObjects` still reported. Tried and dropped the same day: a static
+      `ZgwResourceOperations::over()` that built its own parts took `ZgwService` to 18 but put
+      `ZgwResourceOperations` itself over 13 (16) and added a `StaticAccess` finding.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
