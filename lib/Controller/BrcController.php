@@ -471,7 +471,7 @@ class BrcController extends ZgwController {
 	 */
 	private function decisionMapping(string $uuid, array $mappingConfig): array {
 		try {
-			$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+			$records = $this->zgwService->resources()->decidiqBesluiten(mappingConfig: $mappingConfig);
 
 			return $records?->mappingFor(uuid: $uuid, mappingConfig: $mappingConfig) ?? $mappingConfig;
 		} catch (\Throwable) {

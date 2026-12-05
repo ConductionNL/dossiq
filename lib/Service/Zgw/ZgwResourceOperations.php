@@ -42,13 +42,15 @@ class ZgwResourceOperations {
 	 * @param ZgwServiceInterface       $zgw           The ZGW service (mapping, request parts, error answers)
 	 * @param ZgwResourceParts          $parts         The lister, reader, writer and deleter
 	 * @param object|null               $objectService The OpenRegister ObjectService; null when it is not installed
-	 * @param DecidiqDecisionStore|null $besluitStore  Where a new besluit goes when decidiq carries it (REQ-BRC-022)
+	 * @param DecidiqDecisionStore|null  $besluitStore   Where a new besluit goes when decidiq carries it (REQ-BRC-022)
+	 * @param DecidiqBesluitRecords|null $besluitRecords The besluiten decidiq holds, read beside the own schema (REQ-BRC-023)
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwResourceParts $parts,
 		private readonly ?object $objectService,
 		private readonly ?DecidiqDecisionStore $besluitStore,
+		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 	}//end __construct()
 
@@ -243,6 +245,24 @@ class ZgwResourceOperations {
 	}//end mappingOrRefusal()
 
 	/**
+	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
+	 *
+	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
+	 *
+	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords {
+		$records = $this->besluitRecords;
+		if ($records === null || $records->readsBeside(mappingConfig: $mappingConfig) === false) {
+			return null;
+		}
+
+		return $records;
+	}//end decidiqBesluiten()
+
+	/**
 	 * The decidiq besluit records when this route reads both besluit stores, else null.
 	 *
 	 * Null without decidiq, for any resource but besluiten, and when the mapping
@@ -260,7 +280,7 @@ class ZgwResourceOperations {
 			return null;
 		}
 
-		return $this->zgw->decidiqBesluiten(mappingConfig: $mappingConfig);
+		return $this->decidiqBesluiten(mappingConfig: $mappingConfig);
 	}//end besluitRecordsFor()
 
 	/**

@@ -93,7 +93,7 @@ final class AutorisatieHandler {
 			return null;
 		}
 
-		$directory = new ApplicatieDirectory(consumerMapper: $this->zgwService->getConsumerMapper());
+		$directory = new ApplicatieDirectory(consumerMapper: $this->zgwService->callerAuth()->consumers());
 
 		return new JSONResponse(
 			data: [
@@ -142,7 +142,7 @@ final class AutorisatieHandler {
 	public function createAutorisatie(array $body): object {
 		$consumerData = (new ApplicatieRepresentation())->toConsumer(body: $body);
 
-		return $this->zgwService->getConsumerMapper()->createFromArray(object: $consumerData);
+		return $this->zgwService->callerAuth()->consumers()->createFromArray(object: $consumerData);
 	}//end createAutorisatie()
 
 	/**
