@@ -102,6 +102,19 @@ class VoorbeeldzakenEstherOverviewTest extends TestCase {
 	}//end testTheParkingPermitIsClosedWithAResult()
 
 	/**
+	 * The case points back at its result, so resultPublicLabel says Verleend
+	 * and the portal row reads 'Verleend op <day>' (board rijkshuisstijl/PtOverview).
+	 *
+	 * @return void
+	 */
+	public function testTheParkingPermitPointsAtItsResult(): void {
+		$changes = array_column($this->read(path: self::PART)['changes'], null, 'key');
+		$link    = $changes['zdr-parkeren-esther-uitkomst'];
+		$this->assertSame(expected: 'zdr-parkeren-esther', actual: $link['object']);
+		$this->assertSame(expected: '{{object:zdr-parkeren-esther-resultaat.id}}', actual: $link['set']['result']);
+	}//end testTheParkingPermitPointsAtItsResult()
+
+	/**
 	 * Every status and result the part looks up is one its case type ships.
 	 *
 	 * @return void
