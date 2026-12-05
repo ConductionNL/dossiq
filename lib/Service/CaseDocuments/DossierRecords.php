@@ -193,7 +193,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function documentsOf(string $caseId, array $scope = []): array {
@@ -382,7 +382,7 @@ final class DossierRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 */
 	public function uploadClassification(string $type, array $metadata): string {
 		$classification = (string)($metadata['vertrouwelijkheidaanduiding'] ?? '');
@@ -413,7 +413,7 @@ final class DossierRecords {
 	 *
 	 * @return bool True when the level ranks below the type's floor.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 */
 	private function belowTypeFloor(string $type, string $classification): bool {
 		$store = $this->informatieobjects();

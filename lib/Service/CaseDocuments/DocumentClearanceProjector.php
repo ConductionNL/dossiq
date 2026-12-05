@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+ * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Projects the tenant's clearance map onto the document schema's classification block.
  *
- * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+ * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
  */
 class DocumentClearanceProjector {
 
@@ -98,7 +98,7 @@ class DocumentClearanceProjector {
 	 * @param ContainerInterface $container The DI container, for OpenRegister's SchemaMapper.
 	 * @param LoggerInterface    $logger    The logger.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -117,7 +117,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return bool True when the schema was rewritten.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function reapply(): bool {
 		try {
@@ -143,7 +143,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return array<string, mixed> The block to hold.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function block(array $shipped, array $tenant): array {
 		$levels  = (array)($shipped['levels'] ?? []);
@@ -162,7 +162,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function shippedBlock(): ?array {
 		$settings = __DIR__ . '/../../Settings';
@@ -185,7 +185,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return array{map: string, default: string}
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function tenant(): array {
 		return [
@@ -199,7 +199,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return object|null
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function schemaMapper(): ?object {
 		if ($this->container->has(self::SCHEMA_MAPPER) === true) {
@@ -217,7 +217,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return bool True when the schema was written.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function writeToSchema(?object $schemaMapper): bool {
 		if ($schemaMapper === null) {
@@ -262,7 +262,7 @@ class DocumentClearanceProjector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function alignBaseline(array $block): void {
 		try {

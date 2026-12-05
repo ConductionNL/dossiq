@@ -303,7 +303,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 *
 	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 */
 	public function presentDocumentsOfCase(string $caseId): array {
 		return $this->records->documentsOf(caseId: $caseId, scope: ['_rbac' => false, '_multitenancy' => false]);

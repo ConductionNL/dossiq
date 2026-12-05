@@ -29,7 +29,7 @@ use RuntimeException;
  * enforces, so reading the order from it keeps dossiq's own comparisons (the
  * ZGW scope check, the clearance map, the intake scheme) on the same scale.
  *
- * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
+ * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md#3.4
  */
 final class DeclaredClassificationLevels {
 
@@ -54,7 +54,7 @@ final class DeclaredClassificationLevels {
 	 *
 	 * @throws RuntimeException When the shipped declaration cannot be read.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
 	public function ordered(): array {
 		if (self::$levels !== null) {
@@ -79,7 +79,7 @@ final class DeclaredClassificationLevels {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
 	public function has(string $level): bool {
 		return in_array($level, $this->ordered(), true);
