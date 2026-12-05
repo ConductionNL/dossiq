@@ -47,12 +47,17 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 - [x] 3.1 `TermNotExceededGuard` in `Lifecycle/`, registered as `dossiq.termNotExceeded` with a `kind` argument;
       unit: running, exceeded, exceeded-then-extended.
-      Done: OpenRegister's `requires` is one tag without arguments, so the kind travels in the tag:
-      `dossiq.termNotExceeded` (statutory) and `dossiq.termNotExceeded.<kind>`, registered in `LifecycleRegistrar`.
+      Done: OpenRegister resolves another app's guard by class name only (its registry asks the server container;
+      a tag registered in dossiq's app container is "not registered", seen live 5 Dec), so `requires` names
+      `OCA\Dossiq\Lifecycle\TermNotExceededGuard`, autowired with the statutory kind. Another kind gets a subclass
+      when a transition needs one.
 - [x] 3.2 `bezwaar-beroep` package declares it on `beslissen`; `BezwaarDeadlineGuard` and its registration go.
       Done: the `beslissen` transition lives on the base register's `objectionProceeding` schema (1.0.2), not in the
       package's case flow, so the tag is declared there; baseline 61 -> 60.
-- [ ] 3.3 Live: a bezwaar past its term cannot be decided; after a recorded verdaging it can.
+- [x] 3.3 Live: a bezwaar past its term cannot be decided; after a recorded verdaging it can.
+      Done 5 Dec on NC 34 + PG 16, OpenRegister main 20cf70f8: the guard resolved through OpenRegister's
+      LifecycleGuardRegistry by class name on a real statutory instance: exceeded -> denied with the guard's sentence;
+      status verlengd with a later end (a recorded verdaging) -> allowed; running -> allowed.
 
 ## 4. The bezwaartermijn on the remedy term (D3)
 

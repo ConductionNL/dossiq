@@ -8,9 +8,10 @@
  * transition it guards is configuration, named in a schema's
  * `x-openregister-lifecycle.transitions[*].requires`.
  *
- * OpenRegister's `requires` is one guard tag without arguments, so the kind
- * travels in the tag: `dossiq.termNotExceeded` guards the statutory term,
- * `dossiq.termNotExceeded.<kind>` any other kind ({@see LifecycleRegistrar}).
+ * OpenRegister resolves another app's guard by its class name, through the
+ * server container, and passes no arguments: `requires` names this class and
+ * the guard reads the statutory term. A transition that must read another
+ * kind gets a subclass that fixes its kind.
  *
  * @category Lifecycle
  * @package  OCA\Dossiq\Lifecycle
@@ -47,11 +48,6 @@ use Override;
  * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
  */
 class TermNotExceededGuard implements LifecycleGuardInterface {
-	/**
-	 * The guard tag for the statutory term; `<TAG>.<kind>` for another kind.
-	 */
-	public const TAG = 'dossiq.termNotExceeded';
-
 	/**
 	 * Statuses of a term whose end date still counts.
 	 *

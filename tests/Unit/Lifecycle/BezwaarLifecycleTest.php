@@ -136,7 +136,7 @@ final class BezwaarLifecycleTest extends TestCase {
 	}//end testIntrekkenAcceptedFromOpenStatesOnly()
 
 	/**
-	 * The hearing-skip and beslissen transitions declare their guard tags.
+	 * The hearing-skip and beslissen transitions declare their guard FQCNs.
 	 *
 	 * @return void
 	 */
@@ -147,7 +147,7 @@ final class BezwaarLifecycleTest extends TestCase {
 			($transitions['hoorzitting_overslaan']['requires'] ?? null)
 		);
 		$this->assertSame(
-			'dossiq.termNotExceeded',
+			'OCA\\Dossiq\\Lifecycle\\TermNotExceededGuard',
 			($transitions['beslissen']['requires'] ?? null)
 		);
 	}//end testGuardedTransitionsDeclareRequires()
