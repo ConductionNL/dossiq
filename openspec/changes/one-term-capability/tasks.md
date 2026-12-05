@@ -24,9 +24,13 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       on the submission date. `DsoCaseService::computeDeadline()` and `isWorkingDay()` go.
       Done: the payload already carries `receivedAt` from the submission moment, which the intake term start reads;
       `DsoCaseService` no longer writes `deadlineDate` and drops its `WorkingDayCalculator` argument.
-- [ ] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
+- [x] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
       convert non-default lead settings into definition overrides, delete the two settings, report moved dates as
       `rebound` events.
+      Done: `Repair/MoveOwnDeadlineClocksOntoTerms` + `Repair/Support/CaseClockRebind` (info.xml); `rebound` added to
+      `termijnGebeurtenis.type` (1.3.0). Deviation, conservative: an administrator's non-default lead is converted
+      (working days x 7 / 5, rounded up) and REPORTED as the rungs to set, not written into definition rows; the keys
+      are deleted either way. DECISION in COORDINATOR-QUEUE.
 - [x] 2.4 Remove `DsoDeadlineTimer`, `DsoTermSpan`, `DsoDeadlineTimerListener`, `DsoDeadlineTimerFiredListener`,
       `DsoDeadlineActs`, `ArmDsoDeadlineTimers`, their interfaces, bindings and tests; shrink
       `.procedure-code-baseline.json`.
