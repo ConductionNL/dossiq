@@ -272,6 +272,7 @@ class EngineTaskKeyedGatewayTest extends TestCase {
 		$this->assertFalse(condition: $gateway->completeWithResult(taskId: 'refused', outcome: 'received', resultText: null, actor: 'x'));
 		$this->assertSame(expected: 'Only the assignee may complete this task.', actual: $gateway->lastError());
 		$this->assertFalse(condition: $gateway->completeWithResult(taskId: ' ', outcome: 'received', resultText: null, actor: 'x'));
-		$this->assertFalse(condition: $this->gatewayWith(service: null)->completeWithResult(taskId: 'task-1', outcome: 'received', resultText: null, actor: 'x'));
+		$unreachable = $this->gatewayWith(service: null);
+		$this->assertFalse(condition: $unreachable->completeWithResult(taskId: 'task-1', outcome: 'received', resultText: null, actor: 'x'));
 	}//end testCompletingWithAResultUsesTheEnginesAnswerVerb()
 }//end class
