@@ -27,7 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 /**
- * Maps a document and stores its content.
+ * Maps a document and stores its content. The host holds the ZGW service as `$zgwService` and the
+ * document file store as `$documents`.
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
@@ -85,7 +86,7 @@ trait MapsAndStoresDocumentContent {
 	private function storeInhoud(array $objectData, string $objectUuid, mixed $inhoud, array $mappingConfig): array {
 		$fileName = $this->documentFileName(objectData: $objectData);
 
-		$fileSize = $this->zgwService->getDocumentService()->storeBase64(uuid: $objectUuid, fileName: $fileName, content: $inhoud);
+		$fileSize = $this->documents->storeBase64(uuid: $objectUuid, fileName: $fileName, content: $inhoud);
 
 		// The file id, and NOT only the size. Three surfaces resolve a
 		// document through `fileId` and each of them fails SILENTLY
@@ -183,7 +184,7 @@ trait MapsAndStoresDocumentContent {
 	 */
 	private function resolveStoredFileId(string $uuid, string $fileName): int {
 		try {
-			return $this->zgwService->getDocumentService()->getFileId(
+			return $this->documents->getFileId(
 				uuid: $uuid,
 				fileName: $fileName
 			);

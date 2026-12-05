@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
@@ -112,15 +111,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function getConsumerMapper(): ?object;
-
-	/**
-	 * Get the document service.
-	 *
-	 * @return ZgwDocumentServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getDocumentService(): ZgwDocumentServiceInterface;
 
 	/**
 	 * Get the logger.

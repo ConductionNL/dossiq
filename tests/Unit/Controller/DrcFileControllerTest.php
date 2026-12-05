@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -128,7 +129,8 @@ class DrcFileControllerTest extends TestCase {
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class)
 		);
 
 		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));

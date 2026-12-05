@@ -131,12 +131,17 @@ class DrcRelationSearchGoldenTest extends TestCase {
 				return new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);
 			}
 		);
-		$zgw->method('getDocumentService')->willReturn($this->createMock(ZgwDocumentService::class));
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n);
+		return new DrcController(
+			appName: 'dossiq',
+			request: $this->createMock(IRequest::class),
+			zgwService: $zgw,
+			l10n: $l10n,
+			documents: $this->createMock(ZgwDocumentService::class)
+		);
 	}//end controller()
 
 	/**

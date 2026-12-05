@@ -30,7 +30,6 @@ use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
@@ -79,7 +78,6 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$this->service = new ZgwService(
 			$this->createMock(ZgwMappingService::class),
 			$this->createMock(ZgwPaginationHelper::class),
-			$this->createMock(ZgwDocumentService::class),
 			$this->createMock(NotificatieService::class),
 			$this->createMock(ZgwBusinessRulesService::class),
 			$this->resolver,

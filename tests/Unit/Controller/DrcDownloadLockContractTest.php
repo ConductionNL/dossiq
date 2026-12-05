@@ -164,6 +164,13 @@ class DrcDownloadLockContractTest extends TestCase {
 	private DrcFileController $files;
 
 	/**
+	 * The document file store the controllers are built with.
+	 *
+	 * @var ZgwDocumentService&MockObject
+	 */
+	private ZgwDocumentService&MockObject $documents;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -173,6 +180,7 @@ class DrcDownloadLockContractTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->documents  = $this->createMock(ZgwDocumentService::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
@@ -182,12 +190,14 @@ class DrcDownloadLockContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
 		);
 		$this->files = new DrcFileController(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
 		);
 	}//end setUp()
 
@@ -239,7 +249,7 @@ class DrcDownloadLockContractTest extends TestCase {
 		$refusal = $this->refuseJwt();
 		$this->zgwService->expects($this->never())->method('getObjectService');
 		$this->zgwService->expects($this->never())->method('getZgwMappingService');
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$download = $this->files->download(uuid: 'doc-1');
 		$lock = $this->files->lock(uuid: 'doc-1');
@@ -289,7 +299,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			->with('enkelvoudiginformatieobject')
 			->willReturn(null);
 		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->download(uuid: 'doc-1');
 
@@ -323,7 +333,7 @@ class DrcDownloadLockContractTest extends TestCase {
 		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
 
 		$probed = [];
-		$documentService = $this->createMock(ZgwDocumentService::class);
+		$documentService = $this->documents;
 		$documentService->expects($this->once())
 			->method('fileExists')
 			->willReturnCallback(
@@ -333,7 +343,6 @@ class DrcDownloadLockContractTest extends TestCase {
 				}
 			);
 		$documentService->expects($this->never())->method('getContent');
-		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
 		$response = $this->files->download(uuid: 'doc-1');
 
@@ -462,9 +471,8 @@ class DrcDownloadLockContractTest extends TestCase {
 		);
 		$this->zgwService->method('getZgwMappingService')->willReturn($mappingService);
 
-		$documentService = $this->createMock(ZgwDocumentService::class);
+		$documentService = $this->documents;
 		$documentService->method('fileExists')->willReturn(false);
-		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
 		$download = $this->files->download(uuid: 'doc-1');
 		$lock = $this->files->lock(uuid: 'doc-1');

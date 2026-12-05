@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
@@ -114,6 +115,7 @@ class DrcDocumentUpdateTest extends TestCase {
 
 		$this->update = new DrcDocumentUpdate(
 			zgwService: $this->zgwService,
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
 			objects: new MappedObjectCalls()
@@ -207,6 +209,7 @@ class DrcDocumentUpdateTest extends TestCase {
 
 		$update = new DrcDocumentUpdate(
 			zgwService: $zgwService,
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			objects: new MappedObjectCalls()

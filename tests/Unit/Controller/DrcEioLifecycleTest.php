@@ -182,12 +182,11 @@ class DrcEioLifecycleTest extends TestCase {
 		$documents->method('deleteFiles')->willReturnCallback(function (string $uuid): void {
 			$this->seen['files'][] = $uuid;
 		});
-		$zgw->method('getDocumentService')->willReturn($documents);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n);
+		return new DrcController(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n, documents: $documents);
 
 	}//end controller()
 

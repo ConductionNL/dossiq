@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\AppFramework\Http;
@@ -60,6 +61,7 @@ final class DrcDocumentRemoval {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface    $zgwService     The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents      Stores and reads the document files.
 	 * @param IRequest               $request        The incoming request.
 	 * @param DocumentReferenceRules $referenceRules Refuses a delete a document's references forbid, and keeps its usage rights in step.
 	 * @param MappedObjectCalls      $objects        The calls on the object service for an object of a mapped schema.
@@ -68,6 +70,7 @@ final class DrcDocumentRemoval {
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		private readonly DocumentReferenceRules $referenceRules,
 		private readonly MappedObjectCalls $objects,
@@ -152,7 +155,7 @@ final class DrcDocumentRemoval {
 	 */
 	private function deleteStoredFiles(string $uuid): void {
 		try {
-			$this->zgwService->getDocumentService()->deleteFiles(uuid: $uuid);
+			$this->documents->deleteFiles(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$this->zgwService->getLogger()->warning(
 				'DRC file cleanup failed: ' . $e->getMessage(),

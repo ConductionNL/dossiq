@@ -297,7 +297,6 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturn($scoped);
 		$zgw->method('getLogger')->willReturn($this->logger);
 		$zgw->method('getObjectService')->willReturn($objects);
-		$zgw->method('getDocumentService')->willReturn($this->docs);
 		$zgw->method('getBusinessRulesService')->willReturn($this->rules);
 		if (is_callable($mapping) === true) {
 			$zgw->method('loadMappingConfig')->willReturnCallback($mapping);
@@ -338,7 +337,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param ZgwService           $zgw    The ZGW service.
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N}
+	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService}
 	 */
 	private function controllerArgs(ZgwService $zgw, array $params): array {
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -351,7 +350,7 @@ class DrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs];
 	}//end controllerArgs()
 
 	/**
@@ -696,7 +695,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->resourcesOf($zgw)->expects($this->once())->method('destroy')
 			->with($this->isInstanceOf(className: IRequest::class), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)
 			->willReturn($deleted);
-		$zgw->expects($this->never())->method('getDocumentService');
+		$this->docs->expects($this->never())->method($this->anything());
 
 		$this->assertSame(expected: $deleted, actual: $this->controller(zgw: $zgw)->destroy(resource: 'enkelvoudiginformatieobjecten', uuid: self::UUID));
 	}//end testDeletingAnEioWithoutOpenRegisterOnlyDeletes()
