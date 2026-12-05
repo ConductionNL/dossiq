@@ -26,7 +26,6 @@ use OCA\Dossiq\Kernel\Contracts\CompanyNumberLookupInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -59,12 +58,10 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @param SettingsService $settingsService The register, the object service and OpenRegister's classes.
 	 * @param IL10N           $l10n            The notice's words.
-	 * @param LoggerInterface $logger          Records a failed take-over, never the number.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IL10N $l10n,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -113,6 +110,8 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, notice?: string}
 	 *
+	 * @throws Throwable When the register refuses the company.
+	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function fromRegistry(object $objectService, string $register, string $kvkNumber): array {
@@ -146,22 +145,19 @@ class CompanyNumberLookup implements CompanyNumberLookupInterface {
 	 * @param string               $register      The register.
 	 * @param array<string, mixed> $company       The company.
 	 *
-	 * @return array<string, mixed>|null The stored company, or null when it could not be stored.
+	 * @return array<string, mixed>|null The stored company, or null when it cannot be read back as one.
+	 *
+	 * @throws Throwable When the register refuses the company; the controller answers that.
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	private function takeOver(object $objectService, string $register, array $company): ?array {
-		try {
-			return $this->saveObjectAsArrayUnscoped(
+		return $this->saveObjectAsArrayUnscoped(
 				objectService: $objectService,
 				register: $register,
 				schema: self::SCHEMA,
 				object: $company
 			);
-		} catch (Throwable $error) {
-			$this->logger->warning('Dossiq: a company from the registry could not be taken over', ['error' => $error->getMessage()]);
-			return null;
-		}
 	}//end takeOver()
 
 	/**
