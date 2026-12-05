@@ -31,7 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * A store that records the decision search and answers its hits.
@@ -89,7 +89,7 @@ class ZrcCaseListsStore {
  */
 class ZrcCaseListsTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * Error lines logged.

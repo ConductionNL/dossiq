@@ -32,7 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The rules, the save, the side effects and the answer of a create.
@@ -46,7 +46,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZrcCreateTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The resource mapping every create here uses.
@@ -140,7 +140,7 @@ final class ZrcCreateTest extends TestCase {
 	public function testARefusedBodyIsNotSaved(): void {
 		$rules = ['valid' => false, 'status' => 400, 'errors' => ['x']];
 		$this->checks->method('rulesResult')->with('rollen', ['omschrijving' => 'sent'], self::MAPPING)->willReturn($rules);
-		$this->zgw->method('buildValidationError')->with($rules)->willReturn(['code' => 'invalid']);
+		$this->answersOf($this->zgw)->method('validationError')->with($rules)->willReturn(['code' => 'invalid']);
 		$this->zgw->expects($this->never())->method('publishNotification');
 
 		$answer = $this->create()->run(resource: 'rollen', mappingConfig: self::MAPPING);

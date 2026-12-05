@@ -45,7 +45,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An object store fake that records what the controller asks of it.
@@ -180,7 +180,7 @@ class ZrcCoverageStore {
  */
 class ZrcControllerCoverageTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * A zaaktype uuid.
@@ -335,7 +335,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->allowCreate();
 		$notFound = new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND);
 		$this->zgw->expects($this->once())->method('loadMappingConfig')->with('zaken', 'rollen')->willReturn(null);
-		$this->zgw->expects($this->once())->method('mappingNotFoundResponse')->with('zaken', 'rollen')->willReturn($notFound);
+		$this->answersOf($this->zgw)->expects($this->once())->method('mappingNotFound')->with('zaken', 'rollen')->willReturn($notFound);
 		$this->partsOf($this->zgw)->expects($this->never())->method('body');
 
 		$this->assertSame(expected: $notFound, actual: $this->controller()->create('rollen'));

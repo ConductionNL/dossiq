@@ -30,7 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each helper the factory builds is the real implementation, wired to the collaborator it was given.
@@ -50,7 +50,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZtcHelperFactoryTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	/**
 	 * A ZGW service without OpenRegister, which must be asked exactly once.
 	 *

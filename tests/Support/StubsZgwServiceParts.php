@@ -1,0 +1,88 @@
+<?php
+
+/**
+ * Wires the concern mocks (request parts, error answers) onto a ZgwService mock, one each per service mock.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Support;
+
+use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
+use PHPUnit\Framework\MockObject\MockObject;
+
+/**
+ * Callers read the request through `ZgwServiceInterface::requestParts()` and answer errors through
+ * `errorAnswers()`; a test stubs the methods on the mocks this trait hands out.
+ *
+ * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ */
+trait StubsZgwServiceParts {
+
+	/**
+	 * The concern mocks per service mock, keyed by the accessor that answers them.
+	 *
+	 * @var \WeakMap<object, array<string, MockObject>>|null
+	 */
+	private ?\WeakMap $zgwPartMocks = null;
+
+	/**
+	 * The ZgwRequestParts mock the given ZgwService mock answers from requestParts().
+	 *
+	 * @param MockObject $zgw The ZgwService (or interface) mock
+	 *
+	 * @return ZgwRequestParts&MockObject
+	 */
+	protected function partsOf(MockObject $zgw): ZgwRequestParts&MockObject {
+		return $this->zgwPart(zgw: $zgw, accessor: 'requestParts', class: ZgwRequestParts::class);
+	}//end partsOf()
+
+	/**
+	 * The ZgwErrorAnswers mock the given ZgwService mock answers from errorAnswers().
+	 *
+	 * @param MockObject $zgw The ZgwService (or interface) mock
+	 *
+	 * @return ZgwErrorAnswers&MockObject
+	 */
+	protected function answersOf(MockObject $zgw): ZgwErrorAnswers&MockObject {
+		return $this->zgwPart(zgw: $zgw, accessor: 'errorAnswers', class: ZgwErrorAnswers::class);
+	}//end answersOf()
+
+	/**
+	 * The mock of a class the service mock answers from an accessor, created and wired on first use.
+	 *
+	 * @param MockObject $zgw      The ZgwService (or interface) mock
+	 * @param string     $accessor The accessor method on the service
+	 * @param string     $class    The class the accessor answers
+	 *
+	 * @return MockObject
+	 */
+	private function zgwPart(MockObject $zgw, string $accessor, string $class): MockObject {
+		$this->zgwPartMocks ??= new \WeakMap();
+		$mocks = $this->zgwPartMocks[$zgw] ?? [];
+		if (isset($mocks[$accessor]) === false) {
+			$mocks[$accessor] = $this->createMock(originalClassName: $class);
+			$zgw->method($accessor)->willReturn($mocks[$accessor]);
+			$this->zgwPartMocks[$zgw] = $mocks;
+		}
+
+		return $mocks[$accessor];
+	}//end zgwPart()
+}//end trait

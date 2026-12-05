@@ -78,7 +78,7 @@ class ZrcCaseDecisions {
 	 */
 	public function decisionsOfCase(string $zaakUuid): JSONResponse {
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');

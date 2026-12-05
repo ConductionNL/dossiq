@@ -40,7 +40,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Body, rules, inbound mapping, then the store (decidiq or the mapped schema), the notification and the answer.
@@ -53,7 +53,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZgwResourceWriteTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 
@@ -103,7 +103,7 @@ final class ZgwResourceWriteTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->partsOf($zgw)->method('body')->willReturn(['naam' => 'Nieuw']);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['refused' => $ruleResult['detail']]);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['name' => $body['naam']]);

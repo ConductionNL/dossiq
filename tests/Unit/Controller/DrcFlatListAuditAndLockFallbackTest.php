@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The OpenRegister ObjectService surface these paths call, without a lock system.
@@ -69,7 +69,7 @@ interface DrcFallbackObjectServiceStub {
  */
 class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -230,9 +230,9 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('validateJwtAuth')->willReturn(null);
 		$zgw->method('getObjectService')->willReturnOnConsecutiveCalls(null, $this->objects);
-		$zgw->method('unavailableResponse')->willReturn($unavailable);
+		$this->answersOf($zgw)->method('unavailable')->willReturn($unavailable);
 		$zgw->method('loadMappingConfig')->willReturn(null);
-		$zgw->method('mappingNotFoundResponse')->with('documenten', 'gebruiksrechten')->willReturn($notMapped);
+		$this->answersOf($zgw)->method('mappingNotFound')->with('documenten', 'gebruiksrechten')->willReturn($notMapped);
 		$this->zgw = $zgw;
 
 		$this->assertSame($unavailable, $this->controller()->index(resource: 'gebruiksrechten'));

@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Minimal OpenRegister ObjectService stub for the download/lock contract tests.
@@ -124,6 +125,8 @@ interface DrcDownloadLockObjectServiceStub {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class DrcDownloadLockContractTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -218,7 +221,7 @@ class DrcDownloadLockContractTest extends TestCase {
 	 * @return void
 	 */
 	private function withUnavailableResponse(): void {
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
