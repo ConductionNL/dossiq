@@ -93,7 +93,6 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\DisclosureDeadlineService
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
  * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
@@ -390,8 +389,6 @@ class StatutoryTermParityTest extends TestCase {
 			),
 		);
 		$deadlines = new DisclosureDeadlineService(
-			settingsService: $settings,
-			notificationManager: $this->createMock(INotificationManager::class),
 			logger: new NullLogger(),
 			dates: $this->caseDates(),
 			definitions: $definitions,
