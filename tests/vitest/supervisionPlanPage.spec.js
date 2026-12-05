@@ -64,16 +64,42 @@ describe('the Supervision plan page', () => {
 		}
 	})
 
-	it('opens on a year the reader can change, written to @workspace.year', () => {
-		expect(widget('supervision-plan-year')).toMatchObject({
-			type: 'workspace-filter',
-			content: { style: 'input', inputType: 'year', writes: '@workspace.year' },
-		})
+	it('picks the year on the description line, as the board draws no year card: next year above the current one', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const year = (page.config.pageFilters || []).find((f) => f.key === 'year')
+		expect(year).toMatchObject({ type: 'year', ahead: 1, placement: 'description' })
+		expect(year.default).toBeUndefined()
+		expect(nl.translations[year.label]).toBeTruthy()
+		expect(page.config.widgets.find((w) => w.type === 'workspace-filter')).toBeUndefined()
+		expect(page.config.layout.find((l) => l.widgetId === 'supervision-plan-year')).toBeUndefined()
+	})
+
+	it('ends the description line with Set categories and capacity as a link, as the board writes it', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const placed = page.config.headerActions.filter((a) => a.placement === 'description').map((a) => a.id)
+		expect(placed).toEqual(['supervision-plan-settings'])
+	})
+
+	it('draws a category\'s bar between its name and its figure, the line under the bar', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		expect(widget('supervision-plan-per-category').content.bar).toEqual({ valueField: 'completed', maxField: 'planned', placement: 'middle' })
+	})
+
+	it('lists the route clusters beside the map and puts the schedule table, which the board does not draw, last', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const at = Object.fromEntries(page.config.layout.map((l) => [l.widgetId, l]))
+		expect(at['supervision-plan-map']).toMatchObject({ gridX: 0, gridWidth: 8 })
+		for (const id of ['supervision-plan-unplaced', 'supervision-plan-clusters']) {
+			expect(at[id], id).toMatchObject({ gridX: 8, gridWidth: 4 })
+			expect(at[id].gridY, id).toBeGreaterThanOrEqual(at['supervision-plan-map'].gridY)
+		}
+		const last = Math.max(...page.config.layout.map((l) => l.gridY))
+		expect(at['supervision-plan-proposal'].gridY).toBe(last)
 	})
 
 	it('offers the board\'s Year | Quarter on the header line: Quarter counts the first three figures and the category rows over the quarter', () => {
 		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
-		const filters = page.config.pageFilters || []
+		const filters = (page.config.pageFilters || []).filter((f) => f.key === 'period')
 		expect(filters).toHaveLength(1)
 		expect(filters[0]).toMatchObject({ key: 'period', control: 'segmented', placement: 'description', default: 'year' })
 		expect(filters[0].options.map((o) => o.value)).toEqual(['year', 'quarter'])
@@ -91,7 +117,6 @@ describe('the Supervision plan page', () => {
 		}
 		expect(widget('supervision-plan-completion').content.caption).toBe('{targetLine}')
 		expect(nl.translations["of the quarter's target"]).toBe('van het kwartaaldoel')
-		expect(page.config.layout.find((l) => l.widgetId === 'supervision-plan-year')).toMatchObject({ gridY: 0, gridWidth: 12 })
 	})
 
 	it('reads every figure from the year progress endpoint the routes declare', () => {
