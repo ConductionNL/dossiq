@@ -14409,6 +14409,8 @@
         "Put a case on hold": "Put a case on hold",
         "Hold the case until a date, or take it off hold, with a reason in its journal.": "Hold the case until a date, or take it off hold, with a reason in its journal.",
         "Choose whether the step holds or releases the case.": "Choose whether the step holds or releases the case.",
-        "The step needs a case.": "The step needs a case."
+        "The step needs a case.": "The step needs a case.",
+        "Record what the case is missing": "Record what the case is missing",
+        "Record which required fields of the case were knowingly left empty, with an entry in its journal.": "Record which required fields of the case were knowingly left empty, with an entry in its journal."
     }
 }
