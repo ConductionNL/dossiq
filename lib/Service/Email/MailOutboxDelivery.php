@@ -25,7 +25,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * One message through Mail's outbox, built and read by NextcloudMailGateway only.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MailOutboxDelivery {
 
@@ -76,7 +76,7 @@ final class MailOutboxDelivery {
 	 * @return array{state: string, outboxId: int|null} What became of it; unavailable when Mail would not take it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deliver(array $through, array $message): array {
 		[$accountId, $account, $outbox] = $through;
@@ -107,7 +107,7 @@ final class MailOutboxDelivery {
 	 *
 	 * @return array<int, array{email: string}>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function recipientsOf(array $message): array {
 		$recipients = [];
@@ -125,7 +125,7 @@ final class MailOutboxDelivery {
 	 *
 	 * @return array<int, array{type: string, fileName: string}>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function attachmentsOf(array $message): array {
 		$attachments = [];
@@ -143,7 +143,7 @@ final class MailOutboxDelivery {
 	 *
 	 * @return string SENT, SENT_NOT_FILED or QUEUED.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function stateOfStatus(int $status): string {
 		if ($status === self::STATUS_PROCESSED) {
@@ -166,7 +166,7 @@ final class MailOutboxDelivery {
 	 *
 	 * @return bool Whether Mail took it.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveToOutbox(OutboxSend $send, array $message): bool {
 		$recipients = self::recipientsOf(message: $message);
@@ -201,7 +201,7 @@ final class MailOutboxDelivery {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function outboxIdOf(object $saved): ?int {
 		$outboxId = (int)$this->values->call(entity: $saved, getter: ['getId', 0]);
@@ -219,7 +219,7 @@ final class MailOutboxDelivery {
 	 *
 	 * @return array{state: string, outboxId: int|null}
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function sendFromOutbox(OutboxSend $send): array {
 		try {

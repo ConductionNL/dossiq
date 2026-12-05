@@ -851,7 +851,7 @@ export async function uploadFixtureFile(
  * File an informatieobject that satisfies its schema.
  *
  * `informatieobject` requires title, fileName, vertrouwelijkheidaanduiding
- * and informatieobjecttype (lib/Settings/register.d/70-document-zaakdossier.json,
+ * and informatieobjecttype (lib/Settings/register.d/70-documents-of-the-case.json,
  * since 96aa93a23; `titel` became `title` in f3ca3f782). A spec that filed a
  * bare `{ titel }` was refused in its setup and never reached the behaviour it
  * was written for, so the required fields are supplied here once. The type is

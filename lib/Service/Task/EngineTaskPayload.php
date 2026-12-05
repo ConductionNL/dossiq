@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Task;
  * every call to the engine and this class keeps the field mapping. The
  * reasons for each field are on {@see EngineTaskGateway::toEnginePayload()}.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class EngineTaskPayload {
 
@@ -62,7 +62,7 @@ final class EngineTaskPayload {
      *
      * @return array<string, mixed> The engine payload.
      *
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function build(array $task, string $caseId): array {
         $payload = [

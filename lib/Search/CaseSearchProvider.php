@@ -112,7 +112,7 @@ class CaseSearchProvider implements IProvider {
 	 * @return SearchResult
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {

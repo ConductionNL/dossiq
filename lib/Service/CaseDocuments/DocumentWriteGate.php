@@ -115,7 +115,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 			return $refusal;
 		}
 
-		if ($this->bulk->allReadable(user: $user, ids: $ids) === false) {
+		if ($this->bulk->allReadable(ids: $ids) === false) {
 			return new JSONResponse(
 				['error' => 'Insufficient clearance for one or more selected documents'],
 				Http::STATUS_FORBIDDEN,
@@ -128,7 +128,6 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	/**
 	 * Apply one metadata change to every listed document, reporting per id.
 	 *
-	 * @param IUser                $user     The caller.
 	 * @param array<mixed>         $ids      The document ids.
 	 * @param array<string, mixed> $metadata The metadata to apply.
 	 *
@@ -136,8 +135,8 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function updateAll(IUser $user, array $ids, array $metadata): array {
-		return $this->bulk->updateAll(user: $user, ids: $ids, metadata: $metadata);
+	public function updateAll(array $ids, array $metadata): array {
+		return $this->bulk->updateAll(ids: $ids, metadata: $metadata);
 	}//end updateAll()
 
 	/**

@@ -211,7 +211,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return string The id, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reference(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

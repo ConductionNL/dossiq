@@ -505,7 +505,7 @@ class SessionService implements SessionServiceInterface {
 	 * @throws InvalidArgumentException When the session's definition cannot be told.
 	 * @throws RuntimeException When the session or its case cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function loadSession(string $sessionId): StoredSession {
 		$session = new StoredSession();

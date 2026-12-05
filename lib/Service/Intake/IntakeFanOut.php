@@ -367,7 +367,7 @@ class IntakeFanOut implements IntakeFanOutInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function noteRouting(FanOutRun $run): void {
 		$created = $run->created;

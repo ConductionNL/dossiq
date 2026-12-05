@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\TestCase;
 
@@ -105,7 +104,7 @@ class DocumentClearanceDeclarationTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->block['clearances']);
 		$this->assertSame(expected: 'top', actual: $this->block['administratorClearance']);
 		$this->assertSame(
-			expected: [['scope' => 'public', 'atOrAbove' => InformatieobjectAccessGuard::PUBLISH_THRESHOLD]],
+			expected: [['scope' => 'public', 'atOrAbove' => 'vertrouwelijk']],
 			actual: $this->block['ceilings']
 		);
 		$this->assertSame(

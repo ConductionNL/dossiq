@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
 /**
  * The optional collaborators of a suspended term.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermPauseFollowUp {
 
@@ -50,7 +50,7 @@ final class TermPauseFollowUp {
 	 * @param CaseObjectReaderInterface|null $cases Reads the case behind the term, for the handler the
 	 *        resume is told to and the title it names.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		public readonly ?AanvullingsverzoekResolutionServiceInterface $aanvullingen = null,

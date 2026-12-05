@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * The forward and move acts on one intake log entry.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class ForwardActs {
 
@@ -47,7 +47,7 @@ class ForwardActs {
 	 * @param BounceActionInterface $bounce  The forwarding act.
 	 * @param MoveActionInterface   $move    The mailbox act.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeEntries $entries,
@@ -65,7 +65,7 @@ class ForwardActs {
 	 * @return JSONResponse Whether it was sent.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function bounceEntry(array $entry, array $forward): JSONResponse {
 		$result = $this->bounce->bounce(
@@ -113,7 +113,7 @@ class ForwardActs {
 	 * @return JSONResponse Whether the mail server confirmed it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function moveEntry(array $entry, array $filing): JSONResponse {
 		$result = $this->move->move(

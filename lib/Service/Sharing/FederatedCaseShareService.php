@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class FederatedCaseShareService {
 	/**
@@ -75,7 +75,7 @@ class FederatedCaseShareService {
 	 * @param LoggerInterface $logger The logger
 	 * @param TenantAuditTrailService $auditTrailService Audit-trail emitter for cross-org actions
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -211,7 +211,7 @@ class FederatedCaseShareService {
 	 *                                                                     and share schema, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function federatedShareConfig(array $sharedFields): array {
 		$refusal = $this->snapshot->fieldRefusal(sharedFields: $sharedFields);
@@ -240,7 +240,7 @@ class FederatedCaseShareService {
 	 * @return array The snapshot record, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function buildShareData(FederatedShareRequest $request, FederatedShareStore $store, string $caseSchema): array {
 		$caseData = $this->loadCaseForFederatedShare(store: $store, caseId: $request->caseId, caseSchema: (int)$caseSchema);
@@ -464,7 +464,7 @@ class FederatedCaseShareService {
 	 * @return array The updated share data
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storeRevokedShare(FederatedShareStore $store, array $shareData, string $shareId, string $userId): array {
 		$shareData = $this->snapshot->revoked(shareData: $shareData, userId: $userId);
@@ -534,7 +534,7 @@ class FederatedCaseShareService {
 	 * @return string|null The caseId, or null when not found
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readShareCaseId(FederatedShareStore $store, string $shareId): ?string {
 		$shareObj = $store->objectService->find($shareId, new ObjectFindOptions(register: (int)$store->register, schema: (int)$store->shareSchema));

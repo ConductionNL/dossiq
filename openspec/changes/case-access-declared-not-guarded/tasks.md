@@ -75,4 +75,5 @@
       > nobody votes on. Fixed by `Listener/CaseHandleVerbListener` declaring `handle` with OpenRegister's new
       > `rulesDecide` flag (openregister change an-app-declares-object-access-rather-than-guarding-it 1.3).
       > Still open: the Playwright specs, the handling-team row and a deelzaak through its parent, live.
-- [ ] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
+- [x] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
+      > Ticked there in openregister#11967 (merged 5 Dec 2026).

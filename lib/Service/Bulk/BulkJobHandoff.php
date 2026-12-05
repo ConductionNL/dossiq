@@ -360,7 +360,7 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $job): array {
 		return (new SerialisedResult())->arrayOf(value: $job);

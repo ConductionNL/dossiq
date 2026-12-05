@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * here from this class's own collaborators, so the constructor and the
  * container wiring are unchanged.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DsoCaseService implements DsoCaseServiceInterface {
 
@@ -82,7 +82,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @param WorkingDayCalculator $workingDays Weekend and Dutch-holiday
 	 *                                          arithmetic for the statutory deadlines
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -124,7 +124,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createZaakFromVergunningaanvraag(string $permitApplicationId, ?array $permitApplication = null): array {
 		$objectService = $this->objectService;
@@ -204,7 +204,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/specs/vth-dso-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function transitionStatus(
 		string $caseId,
@@ -255,7 +255,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function announce(array $change): void {
 		if ($change['requestRef'] !== '') {
@@ -333,7 +333,7 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function authorizeZaakMutation(array $case, IUser $user): void {
 		$this->guard->authorize(case: $case, user: $user);

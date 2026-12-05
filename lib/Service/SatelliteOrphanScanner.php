@@ -269,7 +269,7 @@ class SatelliteOrphanScanner implements SatelliteOrphanScannerInterface {
 	 *
 	 * @spec openspec/changes/tenancy-onto-openregister-organisation/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function tenantResolves(array &$tenants, string $tenantRef): bool {
 		if (array_key_exists($tenantRef, $tenants['resolves']) === false) {

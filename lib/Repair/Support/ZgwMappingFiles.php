@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
  * are written in, stay in {@see DefaultMappingTables::SCHEMA_SETTINGS}.
  * A file is read once per process.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class ZgwMappingFiles {
 	/**
@@ -75,7 +75,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @return array<string, array<string, mixed>> The mappings by resource key.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function loadZaakMappings(): array {
 		return $this->read(category: 'zaak')['mappings'];
@@ -86,7 +86,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @return array<string, array<string, mixed>> The mappings by resource key.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function loadDocumentMappings(): array {
 		return $this->read(category: 'documents')['mappings'];
@@ -97,7 +97,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @return array<string, array<string, mixed>> The mappings by resource key.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function loadBesluitMappings(): array {
 		return $this->read(category: 'besluit')['mappings'];
@@ -108,7 +108,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @return array<string, array<string, mixed>> The mappings by resource key.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function loadCatalogiMappings(): array {
 		return $this->read(category: 'catalogi')['mappings'];
@@ -119,7 +119,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @return array<string, int> The version by category.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function versions(): array {
 		$versions = [];
@@ -137,7 +137,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @return list<string> The resource keys.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function resourceKeysOf(string $category): array {
 		return array_keys($this->read(category: $category)['mappings']);
@@ -150,7 +150,7 @@ final class ZgwMappingFiles {
 	 *
 	 * @throws RuntimeException When a resource has no mapping in any file.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function byResource(): array {
 		$mappings = array_merge(

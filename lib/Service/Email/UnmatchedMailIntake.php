@@ -381,7 +381,7 @@ class UnmatchedMailIntake implements UnmatchedMailIntakeInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normaliseObjectRow(mixed $row): array {
 		return (new SerialisedResult())->arrayOf(value: $row);

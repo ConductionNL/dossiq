@@ -238,7 +238,7 @@ class WorkflowStepAuthorizationResolver {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

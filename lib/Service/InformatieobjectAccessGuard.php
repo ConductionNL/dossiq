@@ -3,17 +3,14 @@
 /**
  * Dossiq Informatieobject Access Guard
  *
- * Service-layer enforcement of the ZGW DRC `vertrouwelijkheidaanduiding`
- * (confidentiality) hierarchy on every read, share, publish and download
- * of an informatieobject. The guard fails closed: an unknown classification
- * is treated as the most restrictive level and an unresolved user clearance
- * is treated as the baseline (lowest) clearance.
- *
- * The user's clearance is derived from their Nextcloud group membership via
- * the `dossier_clearance_group_map` app-config key (a comma-separated list of
- * `<groupId>:<level>` pairs); administrators always receive the top clearance.
- * Users with no mapped group fall back to `dossier_default_clearance`
- * (default `intern`).
+ * What is left of dossiq's own enforcement of the ZGW DRC
+ * `vertrouwelijkheidaanduiding` (confidentiality) hierarchy. Who may read a
+ * document is declared on the informatieobject schema
+ * (`x-openregister-classification`, with the tenant's group map written in by
+ * DocumentClearanceProjector) and OpenRegister answers it on every caller
+ * read; the public-share ceiling is declared there too. What remains here is
+ * the upload's check that a submitted level is not below the document type's,
+ * made before the file is stored (document-clearance-declared-on-the-schema 3.3).
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -35,44 +32,13 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
-use OCA\Dossiq\Service\CaseDocuments\ClearanceGroupMap;
-use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
-use OCP\Files\NotPermittedException;
-use OCP\IGroupManager;
-use OCP\IUser;
-use Psr\Log\LoggerInterface;
 
 /**
- * Enforces vertrouwelijkheidaanduiding-based access control on informatieobjecten.
+ * The vertrouwelijkheidaanduiding hierarchy, and the upload's floor check against a document type's level.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T03
  */
 class InformatieobjectAccessGuard implements InformatieobjectAccessGuardInterface {
-	/**
-	 * Classification at or above which a public share is forbidden.
-	 */
-	public const PUBLISH_THRESHOLD = 'vertrouwelijk';
-
-	/**
-	 * Clearance used when no group maps and no default is configured.
-	 */
-	private const FALLBACK_CLEARANCE = 'intern';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param SettingsService $settingsService Settings service (config + groups map).
-	 * @param IGroupManager $groupManager Nextcloud group manager.
-	 * @param LoggerInterface $logger Logger.
-	 * @param DocumentAccessExceptionRule $exceptions The access exception a document may carry: only named people and groups, and the case's handler.
-	 */
-	public function __construct(
-		private readonly SettingsService $settingsService,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
-		private readonly DocumentAccessExceptionRule $exceptions,
-	) {
-	}//end __construct()
 
 	/**
 	 * Map a classification string to its ordinal in the hierarchy.
@@ -96,162 +62,6 @@ class InformatieobjectAccessGuard implements InformatieobjectAccessGuardInterfac
 	}//end ordinalOf()
 
 	/**
-	 * Resolve a user's clearance ordinal.
-	 *
-	 * Administrators receive the top clearance. Otherwise the highest level
-	 * among the user's mapped groups is used; users without a mapped group
-	 * fall back to the configured default clearance, then to `intern`.
-	 *
-	 * @param IUser $user The user whose clearance is resolved.
-	 *
-	 * @return int Clearance ordinal.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T03
-	 */
-	public function getUserClearanceOrdinal(IUser $user): int {
-		$uid = $user->getUID();
-
-		if ($this->groupManager->isAdmin($uid) === true) {
-			return (count(self::HIERARCHY) - 1);
-		}
-
-		$clearance = $this->defaultClearanceOrdinal();
-
-		$groupMap = $this->parseGroupMap(raw: $this->settingsService->getConfigValue('dossier_clearance_group_map', ''));
-		if (empty($groupMap) === true) {
-			return $clearance;
-		}
-
-		return $this->highestGroupClearance(user: $user, levels: ['groupMap' => $groupMap, 'clearance' => $clearance]);
-	}//end getUserClearanceOrdinal()
-
-	/**
-	 * The ordinal of the configured default clearance, `intern` when it is not a known level.
-	 *
-	 * @return int Clearance ordinal.
-	 */
-	private function defaultClearanceOrdinal(): int {
-		$defaultLevel = $this->settingsService->getConfigValue('dossier_default_clearance', self::FALLBACK_CLEARANCE);
-		if (in_array($defaultLevel, self::HIERARCHY, true) === false) {
-			$defaultLevel = self::FALLBACK_CLEARANCE;
-		}
-
-		return $this->ordinalOf(level: $defaultLevel);
-	}//end defaultClearanceOrdinal()
-
-	/**
-	 * The highest clearance among the user's mapped groups and the one given.
-	 *
-	 * @param IUser                 $user      The user whose clearance is resolved.
-	 * @param array{groupMap: array<string, string>, clearance: int} $levels Group id to clearance level, and the
-	 *                                                                      clearance so far.
-	 *
-	 * @return int Clearance ordinal.
-	 */
-	private function highestGroupClearance(IUser $user, array $levels): int {
-		['groupMap' => $groupMap, 'clearance' => $clearance] = $levels;
-		$userGroups = $this->groupManager->getUserGroupIds($user);
-		foreach ($userGroups as $groupId) {
-			if (isset($groupMap[$groupId]) === false) {
-				continue;
-			}
-
-			$ordinal = $this->ordinalOf(level: $groupMap[$groupId]);
-			if ($ordinal > $clearance) {
-				$clearance = $ordinal;
-			}
-		}
-
-		return $clearance;
-	}//end highestGroupClearance()
-
-	/**
-	 * Determine whether a user may read an informatieobject.
-	 *
-	 * @param IUser $user The requesting user.
-	 * @param array<string, mixed> $informatieobject The informatieobject record.
-	 *
-	 * @return bool True when the user's clearance meets or exceeds the document's classification
-	 *              and the document's access exception, if any, admits the user.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T03
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
-	 */
-	public function canRead(IUser $user, array $informatieobject): bool {
-		$docOrdinal = $this->ordinalOf(level: (string)($informatieobject['vertrouwelijkheidaanduiding'] ?? ''));
-		$userOrdinal = $this->getUserClearanceOrdinal(user: $user);
-
-		return $userOrdinal >= $docOrdinal
-			&& $this->exceptions->admits(user: $user, record: $informatieobject) === true;
-	}//end canRead()
-
-	/**
-	 * Assert that a user may read an informatieobject, throwing on denial.
-	 *
-	 * @param IUser $user The requesting user.
-	 * @param array<string, mixed> $informatieobject The informatieobject record.
-	 *
-	 * @return void
-	 *
-	 * @throws NotPermittedException When the user lacks sufficient clearance.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T03
-	 */
-	public function assertCanRead(IUser $user, array $informatieobject): void {
-		if ($this->canRead(user: $user, informatieobject: $informatieobject) === false) {
-			$this->logger->warning(
-				'Dossiq dossier: read denied on informatieobject for user ' . $user->getUID(),
-				['classification' => ($informatieobject['vertrouwelijkheidaanduiding'] ?? 'unknown')],
-			);
-			throw new NotPermittedException('Insufficient clearance for this document');
-		}
-	}//end assertCanRead()
-
-	/**
-	 * Determine whether an informatieobject may be published via a public share.
-	 *
-	 * Documents classified at or above the publish threshold (vertrouwelijk)
-	 * may never be exposed through a public share link.
-	 *
-	 * @param array<string, mixed> $informatieobject The informatieobject record.
-	 *
-	 * @return bool True when public publication is allowed.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T03
-	 */
-	public function canPublish(array $informatieobject): bool {
-		$docOrdinal = $this->ordinalOf(level: (string)($informatieobject['vertrouwelijkheidaanduiding'] ?? ''));
-		$thresholdOrdinal = $this->ordinalOf(level: self::PUBLISH_THRESHOLD);
-
-		return $docOrdinal < $thresholdOrdinal;
-	}//end canPublish()
-
-	/**
-	 * Remove informatieobjecten the user is not cleared to see.
-	 *
-	 * @param IUser $user The requesting user.
-	 * @param array<int, array<string, mixed>> $informatieobjecten The candidate records.
-	 *
-	 * @return array<int, array<string, mixed>> Records the user may read (re-indexed).
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T03
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
-	 */
-	public function filterDossierForUser(IUser $user, array $informatieobjecten): array {
-		$userOrdinal = $this->getUserClearanceOrdinal(user: $user);
-
-		$allowed = [];
-		foreach ($informatieobjecten as $record) {
-			$docOrdinal = $this->ordinalOf(level: (string)($record['vertrouwelijkheidaanduiding'] ?? ''));
-			if ($userOrdinal >= $docOrdinal && $this->exceptions->admits(user: $user, record: $record) === true) {
-				$allowed[] = $record;
-			}
-		}
-
-		return $allowed;
-	}//end filterDossierForUser()
-
-	/**
 	 * Reject an attempt to lower a classification below a type's default.
 	 *
 	 * Per REQ-ZAK-003d a user may override the default classification of an
@@ -272,17 +82,4 @@ class InformatieobjectAccessGuard implements InformatieobjectAccessGuardInterfac
 
 		return $this->ordinalOf(level: $requestedLevel) >= $this->ordinalOf(level: $defaultLevel);
 	}//end isClassificationAllowed()
-
-	/**
-	 * Parse the `<groupId>:<level>` comma-separated group clearance map.
-	 *
-	 * @param string $raw The raw config value.
-	 *
-	 * @return array<string, string> Map of group id to clearance level.
-	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
-	 */
-	private function parseGroupMap(string $raw): array {
-		return (new ClearanceGroupMap())->parse(raw: $raw);
-	}//end parseGroupMap()
 }//end class

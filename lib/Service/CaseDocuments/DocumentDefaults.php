@@ -190,7 +190,7 @@ class DocumentDefaults {
 	 * @return string The uuid, or ''.
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function idOf(array $row): string {
 		$self = (array)($row['@self'] ?? []);
@@ -206,7 +206,7 @@ class DocumentDefaults {
 	 * @return array<string, mixed> The record to store.
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refreshed(array $record, File $node): array {
 		$record['bestandsomvang'] = $node->getSize();
@@ -226,7 +226,7 @@ class DocumentDefaults {
 	 * @return array<string, mixed> The record to store.
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function renamed(array $record, array $names): array {
 		$record['fileName'] = $names['current'];

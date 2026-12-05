@@ -330,7 +330,7 @@ interface ZgwServiceInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleCreate(
 		IRequest $request,
@@ -355,7 +355,7 @@ interface ZgwServiceInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleDestroy(
 		IRequest $request,
@@ -414,7 +414,7 @@ interface ZgwServiceInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleUpdate(
 		IRequest $request,

@@ -160,7 +160,7 @@ class OverviewWords {
 	 * @return array<int|string, mixed> The collections, labels spoken.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function collectionsSpoken(array $collections): array {
 		foreach ($collections as $key => $collection) {
@@ -180,7 +180,7 @@ class OverviewWords {
 	 * @return array<int|string, mixed> The collection, labels spoken.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function collectionSpoken(array $collection): array {
 		if (is_string(($collection['label'] ?? null)) === true) {
@@ -210,7 +210,7 @@ class OverviewWords {
 	 * @return array<int|string, mixed> The fields, labels spoken.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fieldsSpoken(array $fields): array {
 		foreach ($fields as $at => $field) {

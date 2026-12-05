@@ -633,7 +633,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 * Before a zaak goes: an unsearchable ZIO mapping refuses with 409, no mapping lets the delete go on,
 	 * and a searchable one sync-deletes the OIOs of its ZIOs first.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */

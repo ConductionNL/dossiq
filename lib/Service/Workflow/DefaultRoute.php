@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ final class DefaultRoute {
 	 * @return string The route slug, never empty.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function variantOf(array $row): string {
 		$variant = trim((string)($row['variant'] ?? ''));
@@ -98,7 +98,7 @@ final class DefaultRoute {
 	 * @return string The definition UUID, or the empty string.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function definitionIdFor(string $caseTypeId): string {
 		if ($caseTypeId === '') {
@@ -134,7 +134,7 @@ final class DefaultRoute {
 	 * @return array<string, mixed> The chosen definition.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function among(array $active, string $caseTypeId): array {
 		if (count($active) === 1) {
@@ -172,7 +172,7 @@ final class DefaultRoute {
 	 *
 	 * @return array{0: string, 1: int} The sort key.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function routeOrder(array $row): array {
 		return [$this->variantOf(row: $row), -(int)($row['version'] ?? 0)];
@@ -185,7 +185,7 @@ final class DefaultRoute {
 	 *
 	 * @return string The uuid, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['uuid'] ?? ''));

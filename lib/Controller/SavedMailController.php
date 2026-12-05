@@ -78,7 +78,7 @@ class SavedMailController extends Controller {
 	 * @param SavedMailFiles  $files           The file as the caller reaches it, and its bytes.
 	 * @param IUserSession    $userSession     The caller.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -99,7 +99,7 @@ class SavedMailController extends Controller {
 	 * @return JSONResponse What was read, or why it could not be.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function read(string $caseId, int $fileId): JSONResponse {
@@ -157,7 +157,7 @@ class SavedMailController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function importFile(SavedMailRead $read): JSONResponse {
 		if ($read->node->getSize() > self::MAX_BYTES) {

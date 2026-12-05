@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Updates a ZRC resource whose refusals the controller already checked, and enriches the answer.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcUpdate {
 
@@ -88,7 +88,7 @@ class ZrcUpdate {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function applyUpdate(string $resource, string $uuid, bool $isPatch): JSONResponse {
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
@@ -111,7 +111,7 @@ class ZrcUpdate {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function enrichUpdated(string $resource, string $uuid, JSONResponse $response): JSONResponse {
 		if ($response->getStatus() !== Http::STATUS_OK) {

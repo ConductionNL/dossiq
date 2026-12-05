@@ -84,7 +84,7 @@ use Throwable;
  *  demo import. Pointing this at the first-time-setup spec would report
  *  conformance to a requirement that says nothing about the fork.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class RepairDemoDataSchemaFork implements IRepairStep {
 

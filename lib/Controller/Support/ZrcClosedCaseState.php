@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
 /**
  * The zaak-closed state and the forced-update scope of an existing resource.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcClosedCaseState {
 	use NormalisesObjectRows;
@@ -94,7 +94,7 @@ class ZrcClosedCaseState {
 	 *
 	 * @return array{0: ?bool, 1: bool} [zaakClosed, hasGeforceerd]
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolveCaseClosedForExisting(string $resource, string $uuid): array {
 		$caseClosed = null;

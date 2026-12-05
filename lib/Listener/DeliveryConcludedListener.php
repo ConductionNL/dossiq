@@ -75,7 +75,7 @@ class DeliveryConcludedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		SettingsServiceInterface $settingsService,
@@ -116,7 +116,7 @@ class DeliveryConcludedListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/dossiq-delivers-nothing/specs/besluitvorming-delivery/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function answer(Event $event): void {
 		// The event class is integriq's and optional at runtime; instanceof on

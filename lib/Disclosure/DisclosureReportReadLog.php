@@ -149,7 +149,7 @@ class DisclosureReportReadLog implements DisclosureReportReadLogInterface {
 	 * @throws RefusedException When the entry cannot be written.
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordOn(array $target, array $read): bool {
 		[$objectService, $mapper, $register, $schema] = $target;

@@ -71,7 +71,7 @@ class TakeBackTimerFiredListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
@@ -102,7 +102,7 @@ class TakeBackTimerFiredListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The metadata, carrying a case and where it was routed, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function takeBackFire(FlowTimerFiredEvent $event): ?array {
 		$metadata = (new TimerFire())->metadataFrom(event: $event, source: TakeBackWindowInterface::METADATA_SOURCE);

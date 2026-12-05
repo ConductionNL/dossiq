@@ -453,7 +453,7 @@ that matched nothing cannot report success.
 
 An `informatieobject` SHALL carry `keywords`, an optional list of free-text
 strings of at most 64 characters each, declared facetable on the schema
-(`lib/Settings/register.d/70-document-zaakdossier.json`). A keyword carries no
+(`lib/Settings/register.d/70-documents-of-the-case.json`). A keyword carries no
 confidentiality default and no type: a document has one type and any number of
 keywords. A handler SHALL edit them in the Document properties dialog that the
 Files tab offers on every file row (`src/modals/DocumentMetadataDialog.vue`,

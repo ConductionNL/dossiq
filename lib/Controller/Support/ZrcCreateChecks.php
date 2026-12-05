@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * The rules run of a create and its refusals before the save.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateChecks {
 
@@ -96,7 +96,7 @@ class ZrcCreateChecks {
 	 *
 	 * @return array The rules result: valid, status, enrichedBody, errors.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rulesResult(string $resource, array $body, array $mappingConfig): array {
 		// ZRC-specific: resolve zaak closed from body before validation.
@@ -129,7 +129,7 @@ class ZrcCreateChecks {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function saveRefusal(string $resource, array $originalBody, array $body): ?JSONResponse {
 		if ($resource === 'statussen') {
@@ -151,7 +151,7 @@ class ZrcCreateChecks {
 	 *
 	 * @return string The zaak URL or uuid, '' when absent.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function joinCaseUrl(array $originalBody, array $body): string {
 		return (string)($originalBody['zaak'] ?? ($originalBody['case'] ?? ($body['zaak'] ?? ($body['case'] ?? ''))));

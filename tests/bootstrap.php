@@ -588,6 +588,16 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\FlowNodeRegistry') === fal
 	include_once __DIR__ . '/Stubs/Flow/FlowNodeRegistry.php';
 }
 
+// OpenRegister's principal-resolver contract: dossiq contributes the `role`
+// type (flow-typed-principals 8.1).
+if (interface_exists('\\OCA\\OpenRegister\\Service\\Flow\\Principal\\IPrincipalResolver') === false) {
+	include_once __DIR__ . '/Stubs/Flow/Principal/IPrincipalResolver.php';
+}
+
+if (class_exists('\\OCA\\OpenRegister\\Service\\Flow\\Principal\\RegisterPrincipalResolversEvent') === false) {
+	include_once __DIR__ . '/Stubs/Flow/Principal/RegisterPrincipalResolversEvent.php';
+}
+
 // The flow-run surface the human-step listener reads: the run itself, the
 // mapper that finds it, the service that resumes it, and the assignee rule.
 //

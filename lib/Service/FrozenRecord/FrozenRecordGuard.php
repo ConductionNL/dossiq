@@ -220,7 +220,7 @@ class FrozenRecordGuard implements FrozenRecordGuardInterface {
 	 *
 	 * @return bool True when equal.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function same(mixed $left, mixed $right): bool {
 		$canonical = new CanonicalValue();

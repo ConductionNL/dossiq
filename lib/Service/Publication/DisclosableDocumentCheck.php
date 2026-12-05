@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue;
 /**
  * The refusal a set of disclosable documents earns before it is published.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-never-published
  */
 class DisclosableDocumentCheck {
@@ -45,7 +45,7 @@ class DisclosableDocumentCheck {
 	 *
 	 * @return array{available: false, reason: string, documents: list<string>}|null The refusal.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-never-published
 	 */
 	public function refusal(array $documents): ?array {
@@ -72,7 +72,7 @@ class DisclosableDocumentCheck {
 	 *
 	 * @return list<string> Their names.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function unreadable(array $documents): array {
 		$names = [];
@@ -93,7 +93,7 @@ class DisclosableDocumentCheck {
 	 *
 	 * @return list<string> Their names.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-never-published
 	 */
 	private function restricted(array $documents): array {
@@ -115,7 +115,7 @@ class DisclosableDocumentCheck {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function nameOf(array $document): string {
 		return (string)($document['fileName'] ?? ($document['title'] ?? ($document['id'] ?? '')));

@@ -129,7 +129,7 @@ class InformatieobjectMetadataWriteTest extends TestCase {
 
 		return new CaseDocumentsService(
 			$settings,
-			new InformatieobjectAccessGuard($settings, $this->createMock(IGroupManager::class), $logger, $this->createConfiguredMock(DocumentAccessExceptionRule::class, ['admits' => true])),
+			new InformatieobjectAccessGuard(),
 			new InformatieobjectStatusLifecycle($settings, $logger),
 			new InformatieobjectMetadataNormaliser(),
 			$logger,

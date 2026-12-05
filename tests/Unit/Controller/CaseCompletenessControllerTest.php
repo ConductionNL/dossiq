@@ -25,7 +25,6 @@ use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
-use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -73,13 +72,6 @@ class CaseCompletenessControllerTest extends TestCase {
 	private CaseDocumentsService $dossier;
 
 	/**
-	 * Document reader mock.
-	 *
-	 * @var InformatieobjectReader|MockObject
-	 */
-	private InformatieobjectReader $reader;
-
-	/**
 	 * Build the controller.
 	 *
 	 * @param IUser|null $user The caller.
@@ -93,12 +85,11 @@ class CaseCompletenessControllerTest extends TestCase {
 		$this->cases     = $this->createMock(CaseStatusStore::class);
 		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
 		$this->dossier   = $this->createMock(CaseDocumentsService::class);
-		$this->reader    = $this->createMock(InformatieobjectReader::class);
 
 		return new CaseCompletenessController(
 			request: $this->createMock(IRequest::class),
 			caseAccess: $this->access,
-			completeness: new CaseCompleteness(cases: $this->cases, caseTypes: $this->caseTypes, dossier: $this->dossier, reader: $this->reader),
+			completeness: new CaseCompleteness(cases: $this->cases, caseTypes: $this->caseTypes, dossier: $this->dossier),
 			userSession: $session,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -152,7 +143,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	}//end testACaseTypeWithoutAListAnswersEmpty()
 
 	/**
-	 * With a list, the documents are ticked and the reader's filter names the evidence.
+	 * With a list, the documents are ticked and the caller's own dossier read names the evidence.
 	 *
 	 * @return void
 	 *
@@ -166,8 +157,8 @@ class CaseCompletenessControllerTest extends TestCase {
 		$this->caseTypes->method('effectiveCaseType')->with('ct-woo')->willReturn(
 			['intakeRequirements' => ['completenessItems' => [['key' => 'verzoek', 'label' => 'Verzoek', 'documentTitleContains' => 'verzoek']]]]
 		);
+		$this->dossier->method('presentDocumentsOfCase')->with('case-1')->willReturn([$doc]);
 		$this->dossier->method('getDossierForCase')->with('case-1')->willReturn(['informatieobjecten' => [$doc]]);
-		$this->reader->method('filterForUser')->willReturn([$doc]);
 
 		$data = $controller->show(caseId: 'case-1')->getData();
 

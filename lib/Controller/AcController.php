@@ -478,7 +478,7 @@ class AcController extends ZgwController {
 	 *
 	 * @return AutorisatieHandler
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handler(): AutorisatieHandler {
 		return new AutorisatieHandler(zgwService: $this->zgwService, l10n: $this->l10n, request: $this->request);
@@ -489,7 +489,7 @@ class AcController extends ZgwController {
 	 *
 	 * @return ApplicatieDirectory
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function directory(): ApplicatieDirectory {
 		return new ApplicatieDirectory(consumerMapper: $this->zgwService->getConsumerMapper());

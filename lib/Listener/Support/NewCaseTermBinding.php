@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * The term and the other clocks of a newly received case.
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class NewCaseTermBinding {
 
@@ -53,7 +53,7 @@ final class NewCaseTermBinding {
 	 * @param CaseTermsServiceInterface|null $caseTerms   Binds the planned end and the internal target.
 	 * @param IntakeTermStartInterface|null  $intake      When the term starts: at receipt.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermServiceInterface $termService,
@@ -76,7 +76,7 @@ final class NewCaseTermBinding {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bind(NewCaseIdentity $identity, array $payload, array $resolved): void {
 		$resolution = $resolved['statutory'];
@@ -117,7 +117,7 @@ final class NewCaseTermBinding {
 	 *
 	 * @throws NoTermDefinitionException When no definition matches the case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createTerm(CreatedCase $created, ?array $resolution): void {
 		$this->termService->createTermijnInstance(
@@ -135,7 +135,7 @@ final class NewCaseTermBinding {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function warnNoDefinition(NewCaseIdentity $identity): void {
 		$caseId = $identity->caseId;
@@ -156,7 +156,7 @@ final class NewCaseTermBinding {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function logBindFailure(NewCaseIdentity $identity, \Throwable $error): void {
 		$caseId = $identity->caseId;
@@ -187,7 +187,7 @@ final class NewCaseTermBinding {
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-statutory-term-counts-from-receipt-req-ote-02
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function bindTheOtherClocks(CreatedCase $created, ?array $plannedDefinition = null): void {
 		if ($this->caseTerms === null) {

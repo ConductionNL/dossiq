@@ -128,7 +128,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return list<list<array<string, mixed>>> The clusters, each in date order.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function clustersOf(array $rows): array {
 		$k = min(self::CLUSTERS, count($rows));
@@ -170,7 +170,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return list<array{0: float, 1: float}> The centres, as latitude and longitude.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function seedCentres(array $rows, int $k): array {
 		$centres = [[$rows[0]['lat'], $rows[0]['lng']]];
@@ -199,7 +199,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return int The centre's index.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function nearestCentre(array $row, array $centres): int {
 		$distances = $this->distancesTo(row: $row, centres: $centres);
@@ -215,7 +215,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return list<float> The distances.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function distancesTo(array $row, array $centres): array {
 		return array_map(fn (array $c): float => $this->kilometres(lat1: $row['lat'], lng1: $row['lng'], lat2: $c[0], lng2: $c[1]), $centres);
@@ -230,7 +230,7 @@ class SupervisionPlannedMap {
 	 *
 	 * @return list<array{0: float, 1: float}> The centres, moved.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recentred(array $rows, array $assigned, array $centres): array {
 		$membersOf = [];

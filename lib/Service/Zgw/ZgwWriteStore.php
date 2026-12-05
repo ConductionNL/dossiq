@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * register and schema; a create without the keys that name a stored object.
  * The write is announced through the ZGW service and answered outbound.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwWriteStore {
 
@@ -68,7 +68,7 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The created object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storeCreated(ResourceWrite $write, array $ruleResult, \Closure $decidiq): JSONResponse {
 		$englishData = $this->mapping->createdData(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping);
@@ -103,7 +103,7 @@ class ZgwWriteStore {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storeInDecidiq(ResourceWrite $write, DecidiqDecisionStore $store, array $besluit): JSONResponse {
 		try {
@@ -127,7 +127,7 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The created object, 201
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createdAnswer(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;
@@ -153,7 +153,7 @@ class ZgwWriteStore {
 	 * @return JSONResponse The updated object
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storeUpdated(ResourceWrite $write, array $data, ?DecidiqBesluitRecords $records): JSONResponse {
 		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
@@ -183,7 +183,7 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The updated object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function updatedAnswer(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;

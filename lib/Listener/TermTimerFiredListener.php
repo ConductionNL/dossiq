@@ -94,7 +94,7 @@ class TermTimerFiredListener implements IEventListener {
 	 *        handler the resume is told to and the title it names. Optional: without
 	 *        it the term still resumes, and nobody is told.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermServiceInterface $termService,
@@ -123,7 +123,7 @@ class TermTimerFiredListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
@@ -154,7 +154,7 @@ class TermTimerFiredListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function dispatch(FlowTimerFiredEvent $event): void {
 		$metadata = $this->actions->termMetadata(event: $event);

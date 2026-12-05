@@ -402,7 +402,7 @@ class SubCaseDeriver {
 	 *
 	 * @return array<string, mixed> The object.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $object): array {
 		return (new SerialisedResult())->arrayOf(value: $object);

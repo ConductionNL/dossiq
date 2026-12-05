@@ -103,7 +103,7 @@ class BagObjectReader implements BagObjectReaderInterface {
 	 *
 	 * @return array{available:bool,reason:string,found:bool,simulated:bool}
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalised(mixed $answer, IntegriqLeaf $leaf): array {
 		if (is_array($answer) === false

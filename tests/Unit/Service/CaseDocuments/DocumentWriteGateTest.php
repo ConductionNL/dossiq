@@ -97,7 +97,7 @@ final class DocumentWriteGateTest extends TestCase {
 
 	public function testABulkTransitionNeedsClearanceForEveryDocument(): void {
 		$this->caseWrites->method('firstRefused')->willReturn(null);
-		$this->bulk->expects($this->once())->method('allReadable')->with($this->user, ['a', 'b'])->willReturn(false);
+		$this->bulk->expects($this->once())->method('allReadable')->with(['a', 'b'])->willReturn(false);
 
 		$response = $this->gate->refusedBulkTransition($this->user, ['a', 'b']);
 
@@ -113,10 +113,10 @@ final class DocumentWriteGateTest extends TestCase {
 	}//end testAClearedBulkTransitionIsLetThrough()
 
 	public function testUpdatesAndChangeRightsAreDelegated(): void {
-		$this->bulk->expects($this->once())->method('updateAll')->with($this->user, ['a'], ['k' => 'v'])->willReturn([['id' => 'a', 'success' => true]]);
+		$this->bulk->expects($this->once())->method('updateAll')->with(['a'], ['k' => 'v'])->willReturn([['id' => 'a', 'success' => true]]);
 		$this->caseWrites->expects($this->once())->method('withChangeRight')->with($this->user, [['id' => 'a']])->willReturn([['id' => 'a', 'canChange' => true]]);
 
-		$this->assertSame([['id' => 'a', 'success' => true]], $this->gate->updateAll($this->user, ['a'], ['k' => 'v']));
+		$this->assertSame([['id' => 'a', 'success' => true]], $this->gate->updateAll(['a'], ['k' => 'v']));
 		$this->assertSame([['id' => 'a', 'canChange' => true]], $this->gate->withChangeRight($this->user, [['id' => 'a']]));
 	}//end testUpdatesAndChangeRightsAreDelegated()
 }//end class

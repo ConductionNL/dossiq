@@ -360,7 +360,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The created object.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveNew(CaseTypeDerivation $derivation, array $payload): ?array {
 		$target = $derivation->target;
@@ -470,7 +470,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return mixed What the store answers.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveChild(CaseTypeChildCopy $copy, array $child): mixed {
 		$payload = $this->stripIdentity(data: $child);
@@ -582,7 +582,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fetchObject(CaseTypeCopyTarget $target, string $id): ?array {
 		if ($id === '') {

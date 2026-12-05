@@ -424,7 +424,7 @@ class TenantMigrationService implements TenantMigrationServiceInterface {
 	 * @return array{created:bool, refused:bool, repaired:bool, hasOrganisation:bool, tenantUuid:string, organisationUuid:string, slug?:string}
 	 *         The row's result.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function placeTenant(TenantMigrationRun $run, LegacyTenant $tenant): array {
 		// 🔴 THE UUID IS THE IDEMPOTENCY KEY, NOT THE SLUG.
