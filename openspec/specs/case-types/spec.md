@@ -2681,69 +2681,6 @@ key edited here SHALL be kept.
 - WHEN a newer version of the package is installed
 - THEN the case type takes the newer version and keeps that field's value
 
-## UI References
-
-- **Case Type List**: See wireframe 3.6 in DESIGN-REFERENCES.md (admin settings, case type cards with status/deadline/validity)
-- **Case Type Editor**: See wireframe 3.7 in DESIGN-REFERENCES.md (tabbed interface: General, Statuses, Results, Roles, Properties, Docs)
-
-## Dependencies
-
-- **Case Management spec** (`../case-management/spec.md`): Cases reference case types for behavioral controls (statuses, deadlines, confidentiality, document requirements, property requirements, result types, role types).
-- **OpenRegister**: All case type data is stored as OpenRegister objects in the `dossiq` register under the respective schemas (caseType, statusType, resultType, roleType, propertyDefinition, documentType, decisionType).
-- **Nextcloud Admin Settings**: Case type management is exposed via the Nextcloud admin settings panel (`OCA\Dossiq\Settings\AdminSettings`).
-
-### Current Implementation Status
-
-**Substantially implemented (MVP).** Core case type CRUD and status type management are functional.
-
-**Implemented:**
-- Case type CRUD via OpenRegister object store -- create, read, update, delete case types as OpenRegister objects in the `dossiq` register with the `caseType` schema.
-- Case type list display (`src/views/settings/CaseTypeList.vue`) with title, isDraft badge (Draft/Published), processing deadline (formatted via `durationHelpers.js`), validity period, default star icon, delete action, set-as-default action (published only).
-- Case type detail/edit with tabbed interface (`src/views/settings/CaseTypeDetail.vue`) -- General and Statuses tabs implemented. Publish/unpublish buttons with validation error display.
-- General tab (`src/views/settings/tabs/GeneralTab.vue`) with all core fields: title, description, purpose, trigger, subject, processing deadline, service target, extension allowed/period, suspension allowed, origin, confidentiality, publication required/text, valid from, valid until.
-- Statuses tab (`src/views/settings/tabs/StatusesTab.vue`) with ordered status type list, drag-and-drop reorder, inline editing, add/delete, isFinal checkbox, notifyInitiator toggle with notification text.
-- Draft/published lifecycle with publish validation (publish errors displayed in UI).
-- Case type validation utilities (`src/utils/caseTypeValidation.js`).
-- All case type sub-entity schemas defined in `dossiq_register.json` and mapped in `SettingsService::SLUG_TO_CONFIG_KEY`: caseType, statusType, resultType, roleType, propertyDefinition, documentType, decisionType.
-- ZGW Catalogi API compatibility via `ZtcController` (`lib/Controller/ZtcController.php`) and `ZgwZtcRulesService` (`lib/Service/ZgwZtcRulesService.php`).
-
-**Not yet implemented (V1):**
-- REQ-CT-07: Result type management tab (schema exists, no UI).
-- REQ-CT-08: Role type management tab (schema exists, no UI).
-- REQ-CT-09: Property definition management tab (schema exists, no UI).
-- REQ-CT-10: Document type management tab (schema exists, no UI).
-- REQ-CT-11: Decision type management (schema exists, no UI).
-- REQ-CT-12: Confidentiality default enforcement on case creation (field exists, enforcement unclear).
-- Backend validation for publish prerequisites (at least one status type, at least one final status, validFrom set).
-- Delete case type blocking when active cases reference it.
-- Status type name uniqueness validation within a case type.
-- Duplicate order number detection and auto-renumbering.
-
-### Standards & References
-
-- **ZGW Catalogi API (VNG)**: Direct mapping to ZaakType, StatusType, ResultaatType, RolType, Eigenschap, InformatieObjectType, BesluitType. The `ZtcController` implements ZGW Catalogi API endpoints.
-- **CMMN 1.1**: CaseDefinition concept for case type, Milestone sequence for status types, TimerEventListener for processing deadlines.
-- **Schema.org**: `PropertyValueSpecification` for property definitions.
-- **ISO 8601**: Duration format for all time-based fields (processingDeadline, extensionPeriod, retentionPeriod, objectionPeriod, publicationPeriod).
-- **GEMMA**: ZaakType configuration follows GEMMA zaakgericht werken reference architecture.
-- **Archiefwet / Selectielijst**: Result types with archiveAction (retain/destroy) and retentionPeriod follow Dutch archiving legislation.
-
-### Specificity Assessment
-
-This is a comprehensive, highly detailed spec that is implementation-ready for both MVP and V1. It includes complete data models with field-level ZGW mappings.
-
-**Strengths:** Exhaustive data model tables with type/required/mapping columns. 16 requirements with detailed scenarios. Clear feature tier separation. Validation rules explicitly specified.
-
----
-
-**Missing/Ambiguous:**
-- No specification of how sub-entity schemas (statusType, resultType, etc.) relate to each other via OpenRegister references (reference resolution mechanics).
-- No specification of bulk operations (e.g., import multiple status types at once).
-- Case type versioning strategy not specified -- can a published type be edited in-place or must it be versioned?
-- No specification of case type search/filter in the admin list.
-
-<!-- Synced from openspec/changes/archive/2026-11-25-case-type-conditional-rules (25 Nov 2026) -->
-
 ### Requirement: A case type carries conditional rules
 
 A case type SHALL carry an ordered list of rules. Each rule SHALL have a moment (created, saved, status entered), a list
@@ -2935,3 +2872,66 @@ who opted out; besluit and statutory templates SHALL.
 - **GIVEN** the shipped templates Ontvangstbevestiging, Informatieverzoek and Besluit
 - **THEN** Ontvangstbevestiging and Informatieverzoek are of message category statutory and Besluit of besluit
 - **AND** the Besluit template reaches an applicant who opted out, and goes out while the opt-out cannot be asked
+
+## UI References
+
+- **Case Type List**: See wireframe 3.6 in DESIGN-REFERENCES.md (admin settings, case type cards with status/deadline/validity)
+- **Case Type Editor**: See wireframe 3.7 in DESIGN-REFERENCES.md (tabbed interface: General, Statuses, Results, Roles, Properties, Docs)
+
+## Dependencies
+
+- **Case Management spec** (`../case-management/spec.md`): Cases reference case types for behavioral controls (statuses, deadlines, confidentiality, document requirements, property requirements, result types, role types).
+- **OpenRegister**: All case type data is stored as OpenRegister objects in the `dossiq` register under the respective schemas (caseType, statusType, resultType, roleType, propertyDefinition, documentType, decisionType).
+- **Nextcloud Admin Settings**: Case type management is exposed via the Nextcloud admin settings panel (`OCA\Dossiq\Settings\AdminSettings`).
+
+### Current Implementation Status
+
+**Substantially implemented (MVP).** Core case type CRUD and status type management are functional.
+
+**Implemented:**
+- Case type CRUD via OpenRegister object store -- create, read, update, delete case types as OpenRegister objects in the `dossiq` register with the `caseType` schema.
+- Case type list display (`src/views/settings/CaseTypeList.vue`) with title, isDraft badge (Draft/Published), processing deadline (formatted via `durationHelpers.js`), validity period, default star icon, delete action, set-as-default action (published only).
+- Case type detail/edit with tabbed interface (`src/views/settings/CaseTypeDetail.vue`) -- General and Statuses tabs implemented. Publish/unpublish buttons with validation error display.
+- General tab (`src/views/settings/tabs/GeneralTab.vue`) with all core fields: title, description, purpose, trigger, subject, processing deadline, service target, extension allowed/period, suspension allowed, origin, confidentiality, publication required/text, valid from, valid until.
+- Statuses tab (`src/views/settings/tabs/StatusesTab.vue`) with ordered status type list, drag-and-drop reorder, inline editing, add/delete, isFinal checkbox, notifyInitiator toggle with notification text.
+- Draft/published lifecycle with publish validation (publish errors displayed in UI).
+- Case type validation utilities (`src/utils/caseTypeValidation.js`).
+- All case type sub-entity schemas defined in `dossiq_register.json` and mapped in `SettingsService::SLUG_TO_CONFIG_KEY`: caseType, statusType, resultType, roleType, propertyDefinition, documentType, decisionType.
+- ZGW Catalogi API compatibility via `ZtcController` (`lib/Controller/ZtcController.php`) and `ZgwZtcRulesService` (`lib/Service/ZgwZtcRulesService.php`).
+
+**Not yet implemented (V1):**
+- REQ-CT-07: Result type management tab (schema exists, no UI).
+- REQ-CT-08: Role type management tab (schema exists, no UI).
+- REQ-CT-09: Property definition management tab (schema exists, no UI).
+- REQ-CT-10: Document type management tab (schema exists, no UI).
+- REQ-CT-11: Decision type management (schema exists, no UI).
+- REQ-CT-12: Confidentiality default enforcement on case creation (field exists, enforcement unclear).
+- Backend validation for publish prerequisites (at least one status type, at least one final status, validFrom set).
+- Delete case type blocking when active cases reference it.
+- Status type name uniqueness validation within a case type.
+- Duplicate order number detection and auto-renumbering.
+
+### Standards & References
+
+- **ZGW Catalogi API (VNG)**: Direct mapping to ZaakType, StatusType, ResultaatType, RolType, Eigenschap, InformatieObjectType, BesluitType. The `ZtcController` implements ZGW Catalogi API endpoints.
+- **CMMN 1.1**: CaseDefinition concept for case type, Milestone sequence for status types, TimerEventListener for processing deadlines.
+- **Schema.org**: `PropertyValueSpecification` for property definitions.
+- **ISO 8601**: Duration format for all time-based fields (processingDeadline, extensionPeriod, retentionPeriod, objectionPeriod, publicationPeriod).
+- **GEMMA**: ZaakType configuration follows GEMMA zaakgericht werken reference architecture.
+- **Archiefwet / Selectielijst**: Result types with archiveAction (retain/destroy) and retentionPeriod follow Dutch archiving legislation.
+
+### Specificity Assessment
+
+This is a comprehensive, highly detailed spec that is implementation-ready for both MVP and V1. It includes complete data models with field-level ZGW mappings.
+
+**Strengths:** Exhaustive data model tables with type/required/mapping columns. 16 requirements with detailed scenarios. Clear feature tier separation. Validation rules explicitly specified.
+
+---
+
+**Missing/Ambiguous:**
+- No specification of how sub-entity schemas (statusType, resultType, etc.) relate to each other via OpenRegister references (reference resolution mechanics).
+- No specification of bulk operations (e.g., import multiple status types at once).
+- Case type versioning strategy not specified -- can a published type be edited in-place or must it be versioned?
+- No specification of case type search/filter in the admin list.
+
+<!-- Synced from openspec/changes/archive/2026-11-25-case-type-conditional-rules (25 Nov 2026) -->
