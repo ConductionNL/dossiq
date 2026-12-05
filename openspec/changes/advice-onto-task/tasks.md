@@ -30,12 +30,11 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       reaches the advisor only: `AdviceServiceOutcomePinTest`),
       AdvisoryBodyService 3 (create without id, update with it, answer
       array or saved id: `AdvisoryBodyServiceTest` +2), ConsultationService
-      3 of 4 (the question is required; the overdue read keeps only what
-      the reader may read; only an obligation that exists is settled:
-      `ConsultationServiceTest` +3). Still surviving in ConsultationService:
-      the saved-id read (`idOf`, needs a full create fixture). Open: that
-      one, and tests for the case advice card and the personal queue's
-      advice group (front-end).
+      4 of 4 (the question is required; the overdue read keeps only what
+      the reader may read; only an obligation that exists is settled; a
+      saved array names the consultation: `ConsultationServiceTest` +4).
+      No PHP survivor left. Open: tests for the case advice card and the
+      personal queue's advice group (front-end).
 - [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
       writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.

@@ -348,6 +348,61 @@ class ConsultationServiceTest extends TestCase {
 	}//end testOnlyAnObligationThatExistsIsSettled()
 
 	/**
+	 * A save that answers the stored array names the consultation by the id it was stored under (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testASavedArrayNamesTheConsultation(): void {
+		$objectService = new class {
+			/**
+			 * Store the consultation under a new id.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param mixed                $options Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, mixed $options = null): array {
+				return ['id' => 'con-9'] + $object;
+			}
+
+			/**
+			 * Accept a partial write.
+			 *
+			 * @param ObjectPatch $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(ObjectPatch $patch): array {
+				return ['id' => $patch->objectId] + $patch->data;
+			}
+		};
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+		$repository = $this->createMock(ConsultationRepository::class);
+		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
+		$this->adviceDelegation->expects($this->once())->method('raiseAdviceDecision')
+			->with('consultation', 'con-9', $this->anything())->willReturn('dec-1');
+		$service = new ConsultationService(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			adviceDelegation: $this->adviceDelegation,
+			records: new ConsultationRecords(
+				repository: $repository,
+				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
+				obligations: $this->createMock(ObligationService::class),
+			),
+			dates: $this->caseDates(),
+		);
+
+		$created = $service->createConsultation(
+			data: ['parentCase' => 'case-1', 'adviceAuthority' => 'Brandweer', 'questionFormulation' => 'Is het brandveilig?', 'latestResponseDate' => '2026-07-01']
+		);
+
+		$this->assertSame(expected: 'con-9', actual: $created['id']);
+	}//end testASavedArrayNamesTheConsultation()
+
+	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
 	 *
 	 * @return void
