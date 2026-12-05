@@ -119,12 +119,12 @@ class TermResolution implements TermResolutionInterface {
 
 		// A definition whose case condition does not hold is no candidate at
 		// all; one whose condition holds is tried before the rest (D1).
-		$candidates = self::conditionHolds(candidates: $candidates, context: $context);
+		$candidates = (new TermCaseCondition())->holdingFor(candidates: $candidates, context: $context);
 		if ($candidates === []) {
 			return null;
 		}
 
-		$conditioned = array_values(array_filter($candidates, static fn (array $row): bool => self::conditionOf(definition: $row) !== []));
+		$conditioned = (new TermCaseCondition())->conditioned(candidates: $candidates);
 		if ($conditioned !== []) {
 			$chosen = self::choose(candidates: $conditioned, context: $context, pick: $this->pickOf(context: $context));
 			if ($chosen !== null) {
@@ -162,63 +162,6 @@ class TermResolution implements TermResolutionInterface {
 			?? self::picked(candidates: $candidates, id: $pick)
 			?? self::general(candidates: $candidates));
 	}//end choose()
-
-	/**
-	 * The candidates whose case condition holds for this case; a candidate without one always does.
-	 *
-	 * The case's values are read from `case` in the context, else from the context itself.
-	 * Equality on named fields only: anything richer belongs in a calculation the case carries.
-	 *
-	 * @param array<int, array<string, mixed>> $candidates The definitions of the wanted kind.
-	 * @param array<string, mixed>             $context    The case's own values.
-	 *
-	 * @return array<int, array<string, mixed>> The candidates that remain.
-	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-every-clock-on-a-case-is-a-term-instance-req-term-one-01
-	 */
-	private static function conditionHolds(array $candidates, array $context): array {
-		$values = (is_array($context['case'] ?? null) === true) ? $context['case'] : $context;
-		$kept = [];
-		foreach ($candidates as $candidate) {
-			$holds = true;
-			foreach (self::conditionOf(definition: $candidate) as $field => $wanted) {
-				$actual = ($values[$field] ?? null);
-				if (is_scalar($actual) === false || trim((string)$actual) !== $wanted) {
-					$holds = false;
-					break;
-				}
-			}
-
-			if ($holds === true) {
-				$kept[] = $candidate;
-			}
-		}
-
-		return $kept;
-	}//end conditionHolds()
-
-	/**
-	 * A definition's case condition: case property to the value it must equal, trimmed, empty keys dropped.
-	 *
-	 * @param array<string, mixed> $definition A term definition.
-	 *
-	 * @return array<string, string> The condition, or [] when the definition declares none.
-	 */
-	private static function conditionOf(array $definition): array {
-		$declared = ($definition['whenCase'] ?? null);
-		if (is_array($declared) === false) {
-			return [];
-		}
-
-		$condition = [];
-		foreach ($declared as $field => $value) {
-			if (is_string($field) === true && trim($field) !== '' && is_scalar($value) === true) {
-				$condition[trim($field)] = trim((string)$value);
-			}
-		}
-
-		return $condition;
-	}//end conditionOf()
 
 	/**
 	 * The service norm a case gets, resolved by the same order as its term.
@@ -425,7 +368,7 @@ class TermResolution implements TermResolutionInterface {
 			'durationDays' => (int)($chosen['definition']['standardDurationDays'] ?? 0),
 			'deadlineDefinition' => (string)($chosen['definition']['id'] ?? ''),
 		];
-		$condition = self::conditionOf(definition: $chosen['definition']);
+		$condition = (new TermCaseCondition())->declaredOn(definition: $chosen['definition']);
 		if ($condition !== []) {
 			// The condition that chose the definition, so the term card can name it.
 			$snapshot['whenCase'] = $condition;
