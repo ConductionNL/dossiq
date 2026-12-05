@@ -332,17 +332,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getZgwMappingService()
 
 	/**
-	 * Get the pagination helper.
-	 *
-	 * @return ZgwPaginationHelper
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getPaginationHelper(): ZgwPaginationHelper {
-		return $this->paginationHelper;
-	}//end getPaginationHelper()
-
-	/**
 	 * Get the document service.
 	 *
 	 * @return ZgwDocumentService
