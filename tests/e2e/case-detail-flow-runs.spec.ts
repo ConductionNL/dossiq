@@ -28,9 +28,9 @@
  * or OpenRegister refuses a seeding call, the spec fails naming it rather
  * than skipping: a skip cannot tell "not seeded" from "the seeder is broken".
  *
- * @e2e pending proof rig: written against the widget's DOM contract and the
- * OpenRegister endpoints it reads; not yet run against an instance serving
- * this bundle (the local instance mounts another checkout as dossiq).
+ * Proven live on 5 Dec 2026: 5 passed on Nextcloud 34 + PostgreSQL 16 with
+ * OpenRegister main and dossiq development (openregister
+ * flow-runs-subject-scope 5.3).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
