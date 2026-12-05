@@ -683,3 +683,14 @@ export function endpointFor(entry) {
 
 	return String(entry.id ?? '')
 }
+
+/**
+ * The body of a declared action's run: OpenRegister reads the inputs as one object.
+ *
+ * @param {object} sent The fields the act asks.
+ * @return {{inputs: object}} The request body.
+ * @spec openspec/specs/process-step-configuration/spec.md
+ */
+export function declaredActionBody(sent) {
+	return { inputs: sent?.reason ? { reason: sent.reason } : {} }
+}

@@ -168,6 +168,7 @@ import {
 	ACTION_NOT_OFFERED_REASON,
 	ACTION_UNREAD_REASON,
 	buildActsMenu,
+	declaredActionBody,
 	endpointFor,
 	iconFor,
 	namesDeclaredActions,
@@ -968,8 +969,10 @@ export default {
 		 * @spec openspec/specs/process-step-configuration/spec.md
 		 */
 		async postDeclaredAction(sent) {
-			const body = sent.reason ? { reason: sent.reason } : {}
-			await axios.post(objectActionUrl(this.targetCaseId, String(this.chosen.action)), body)
+			await axios.post(
+				objectActionUrl(this.targetCaseId, String(this.chosen.action)),
+				declaredActionBody(sent),
+			)
 		},
 
 		/**
