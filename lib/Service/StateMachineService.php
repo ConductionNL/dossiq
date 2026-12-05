@@ -13,8 +13,9 @@
  * are declared on the register (`x-openregister-lifecycle` on the beschikking
  * schema) and OpenRegister answers and enforces them; this class asks, it holds
  * no table of its own. From `ondertekend` onward the beschikking content is
- * immutable, declared there too and still guarded here until
- * decision-lifecycle-on-the-register phase 3.
+ * immutable and cannot be deleted, declared there too and refused by
+ * OpenRegister. What is left here is the transition log and the question
+ * "is this beschikking signed yet" (isImmutable) a correction asks.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -44,7 +45,6 @@ use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Guards beschikking state transitions and logs them immutably.
@@ -201,67 +201,6 @@ class StateMachineService implements StateMachineServiceInterface {
 			],
 		];
 	}//end transitionRecord()
-
-	/**
-	 * Refuse a content edit on a beschikking that has been signed.
-	 *
-	 * The STORED status decides. A payload that claims `draft` over a row that
-	 * is `sent` must be refused, and it is, because `$changed` is only ever
-	 * consulted for which fields the caller means to touch.
-	 *
-	 * Process events stay allowed at every status: `dispatch`, the bezwaar
-	 * link and `archive` are not content, and a beschikking that could not
-	 * record its own delivery would be unusable.
-	 *
-	 * @param array<string, mixed> $stored The beschikking as it is in the store.
-	 * @param array<string, mixed> $changed The fields the caller intends to change, keyed by name.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException 'immutable' when the stored status is frozen and a content field is touched,
-	 *                          or a write-once field already holds a different value.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	public function assertMutable(array $stored, array $changed): void {
-		foreach (self::WRITE_ONCE_FIELDS as $field) {
-			$was = (string)($stored[$field] ?? '');
-			if ($was !== '' && array_key_exists($field, $changed) === true && (string)$changed[$field] !== $was) {
-				throw new RuntimeException(self::IMMUTABLE_ERROR);
-			}
-		}
-
-		if ($this->isImmutable(status: (string)($stored['currentStatus'] ?? '')) === false) {
-			return;
-		}
-
-		foreach (array_keys($changed) as $field) {
-			if (in_array($field, self::CONTENT_FIELDS, true) === true) {
-				throw new RuntimeException(self::IMMUTABLE_ERROR);
-			}
-		}
-	}//end assertMutable()
-
-	/**
-	 * Refuse a delete on a beschikking that has been signed.
-	 *
-	 * A signed beschikking is evidence. Correcting it is a successor
-	 * (REQ-BES-012); removing it is never an answer.
-	 *
-	 * @param array<string, mixed> $stored The beschikking as it is in the store.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException 'immutable' when the stored status is frozen.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	public function assertDeletable(array $stored): void {
-		if ($this->isImmutable(status: (string)($stored['currentStatus'] ?? '')) === true) {
-			throw new RuntimeException(self::IMMUTABLE_ERROR);
-		}
-	}//end assertDeletable()
 
 	/**
 	 * Normalise an ObjectService return value to an array.

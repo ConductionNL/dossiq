@@ -76,6 +76,8 @@
           },
           "states": {
             "signed": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
               "fields": {
                 "readOnly": [
                   {
@@ -96,6 +98,8 @@
               }
             },
             "sent": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
               "fields": {
                 "readOnly": [
                   {
@@ -116,6 +120,8 @@
               }
             },
             "received-confirmation": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
               "fields": {
                 "readOnly": [
                   {
@@ -136,6 +142,8 @@
               }
             },
             "archived": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
               "fields": {
                 "readOnly": [
                   {
