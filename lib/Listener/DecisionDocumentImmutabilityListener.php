@@ -10,6 +10,12 @@
  * object API, which never reaches that method, so the guard covered the door
  * nobody uses. This listener guards the store itself.
  *
+ * Since decision-lifecycle-on-the-register 2.1b it guards the DELETE only.
+ * The content freeze is declared on the register (the beschikking schema's
+ * fields are `readOnly` from `signed`, `supersededBy` is `immutable`) and
+ * OpenRegister refuses it on every route; phase 3 moves the delete there too
+ * once a lifecycle state can refuse it.
+ *
  * It subscribes to OpenRegister's PRE-persist, stoppable events. The
  * post-persist pair cannot be used: OpenRegister dispatches
  * `ObjectUpdatedEvent` / `ObjectDeletedEvent` after the row has already been
@@ -56,7 +62,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Reject a content edit or a delete on a signed beschikking.
+ * Reject a delete, permanent or soft, on a signed beschikking.
  *
  * @implements IEventListener<Event>
  *
@@ -156,16 +162,15 @@ class DecisionDocumentImmutabilityListener implements IEventListener {
 			return $this->stateMachine->isImmutable(status: (string)($stored['currentStatus'] ?? '')) === false;
 		}
 
+		// A content edit is the register's to refuse: the beschikking schema
+		// declares its fields readOnly from `signed` and `supersededBy`
+		// immutable (decision-lifecycle-on-the-register 2.1b). What stays here
+		// is the delete half, which arrives as an update when it is soft.
 		if ($this->isSoftDelete(stored: $stored, incoming: $incoming) === true) {
 			return $this->passes(assertion: fn () => $this->stateMachine->assertDeletable(stored: $stored));
 		}
 
-		$changed = $this->changedContentFields(stored: $stored, incoming: $incoming);
-		if ($changed === []) {
-			return true;
-		}
-
-		return $this->passes(assertion: fn () => $this->stateMachine->assertMutable(stored: $stored, changed: $changed));
+		return true;
 	}//end mayWrite()
 
 	/**
@@ -259,36 +264,6 @@ class DecisionDocumentImmutabilityListener implements IEventListener {
 			['uuid' => $uuid]
 		);
 	}//end reject()
-
-	/**
-	 * Which content fields the incoming payload moves.
-	 *
-	 * A payload that repeats a stored value changes nothing, and the generic
-	 * object API sends the whole object on every write, so presence alone
-	 * would refuse a legitimate dispatch record.
-	 *
-	 * @param array<string, mixed> $stored The state in the database.
-	 * @param array<string, mixed> $incoming The state being written.
-	 *
-	 * @return array<string, mixed> The content fields that differ, keyed by name.
-	 */
-	private function changedContentFields(array $stored, array $incoming): array {
-		$changed = [];
-		$guarded = array_merge(StateMachineServiceInterface::CONTENT_FIELDS, StateMachineServiceInterface::WRITE_ONCE_FIELDS);
-		foreach ($guarded as $field) {
-			if (array_key_exists($field, $incoming) === false) {
-				continue;
-			}
-
-			if (($stored[$field] ?? null) === $incoming[$field]) {
-				continue;
-			}
-
-			$changed[$field] = $incoming[$field];
-		}
-
-		return $changed;
-	}//end changedContentFields()
 
 	/**
 	 * Read an object entity's payload, or null when it cannot be read.

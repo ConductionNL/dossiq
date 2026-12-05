@@ -412,8 +412,8 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	public function updateFields(string $decisionId, array $updates): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 
-		$this->stateMachine->assertMutable(stored: $decision, changed: $updates);
-
+		// The freeze is the register's (x-openregister-lifecycle readOnly from
+		// `signed`, `supersededBy` immutable); the save answers 'immutable'.
 		foreach ($updates as $field => $value) {
 			$decision[$field] = $value;
 		}
