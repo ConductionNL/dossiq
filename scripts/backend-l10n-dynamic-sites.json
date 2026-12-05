@@ -21,6 +21,14 @@
 			"source": "tree",
 			"from": "the 'reason' literals of the field list in the same class"
 		},
+		"lib/Flow/DossiqCaseApprovalNode.php::refusal::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences of ApprovalRequest and the approval gate, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
+		},
+		"lib/Flow/DossiqCaseHoldNode.php::refusal::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences of CaseHoldActs, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
+		},
 		"lib/Controller/Support/TranslatesRefusals.php::refusalSentence::$sentence": {
 			"source": "tree",
 			"from": "RefusedException sentences, written in lib/ where each is thrown; a sentence built at runtime (an exception message passed on) is no catalogue key and comes back unchanged, as it does today"
