@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
@@ -94,9 +95,8 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		};
 		$service = new ZgwService(
 			zgwMappingService: $mappings,
-			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
 			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
-			businessRulesService: $rules,
+			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(originalClassName: ZgwPaginationHelper::class), rules: $rules, logger: new NullLogger()),
 			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
 			logger: new NullLogger(),
 			fieldMapping: new ZgwFieldMapping(mappingService: $mapper),

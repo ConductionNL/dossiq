@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
@@ -153,9 +154,8 @@ final class ZgwServiceRequestTest extends TestCase {
 	private function service(): ZgwService {
 		return new ZgwService(
 			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
-			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
 			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
-			businessRulesService: $this->createMock(originalClassName: ZgwBusinessRulesService::class),
+			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(originalClassName: ZgwPaginationHelper::class), rules: $this->createMock(originalClassName: ZgwBusinessRulesService::class), logger: new NullLogger()),
 			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
 			logger: new NullLogger(),
 			fieldMapping: new ZgwFieldMapping(mappingService: null),

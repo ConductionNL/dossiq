@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -79,9 +80,8 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new ZgwService(
 			$this->createMock(ZgwMappingService::class),
-			$this->createMock(ZgwPaginationHelper::class),
 			$this->createMock(ZgwNotifications::class),
-			$this->createMock(ZgwBusinessRulesService::class),
+			$this->createMock(ZgwResourceOperationsFactory::class),
 			new ZgwCallerAuth(credentials: $this->resolver, consumerMapper: null, logger: $this->logger),
 			$this->logger,
 			new ZgwFieldMapping(mappingService: null),
