@@ -80,6 +80,8 @@ final class NoticeTemplates {
 	 * @param string $language The declared language.
 	 *
 	 * @return array{subject: string, body: string}|null The wording.
+	 *
+	 * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
 	 */
 	public function find(string $key, string $language): ?array {
 		$rows = $this->rows();
@@ -107,6 +109,8 @@ final class NoticeTemplates {
 	 * The rows the fragment ships.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/one-term-capability/tasks.md#5-term-notices-as-templates-d5
 	 */
 	public static function shipped(): array {
 		$fragment = json_decode((string)file_get_contents(self::SHIPPED), true);
