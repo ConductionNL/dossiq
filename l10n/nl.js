@@ -14239,7 +14239,12 @@ OC.L10N.register(
         "Put a case on hold": "Zaak aanhouden",
         "Hold the case until a date, or take it off hold, with a reason in its journal.": "Houd de zaak aan tot een datum, of haal de aanhouding eraf, met de reden in het journaal.",
         "Choose whether the step holds or releases the case.": "Kies of de stap de zaak aanhoudt of de aanhouding eraf haalt.",
-        "The step needs a case.": "De stap heeft een zaak nodig."
+        "The step needs a case.": "De stap heeft een zaak nodig.",
+        "Record what the case is missing": "Vastleggen wat de zaak mist",
+        "Record which required fields of the case were knowingly left empty, with an entry in its journal.": "Leg vast welke verplichte velden van de zaak bewust leeg zijn gelaten, met een regel in het journaal.",
+        "Ask for an approval": "Goedkeuring vragen",
+        "Ask for the approval a gated act of the case needs, and record the link on the case.": "Vraag de goedkeuring die een handeling op de zaak nodig heeft, en leg de koppeling vast op de zaak.",
+        "Sign in first.": "Meld je eerst aan."
     },
     "nplurals=2; plural=(n != 1);"
 )

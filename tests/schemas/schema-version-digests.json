@@ -364,8 +364,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_mock_register.json::objectionProceeding": {
-        "version": "1.0.1",
-        "digest": "e667add371e6dc69dbc5534dfbddeb1f32e370a1b7836da9e8cf3e8bf8cf02b3"
+        "version": "1.0.2",
+        "digest": "6713e3e28a999526fed3a681b0d49318ec6aba522230a44b05ecd11c59061b49"
     },
     "lib/Settings/dossiq_mock_register.json::organisatieRol": {
         "version": "1.1.0",
@@ -792,8 +792,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_register.json::objectionProceeding": {
-        "version": "1.0.2",
-        "digest": "16913be70c71e0f9a7640c1bd846513324cd03aab179f1d52c5860b63de87792"
+        "version": "1.0.3",
+        "digest": "3a1cc8d90f5b10ef75c2cdd5b954a565efb1bcd9fd2aca387f91a1a2aa9eeaa7"
     },
     "lib/Settings/dossiq_register.json::obligation": {
         "version": "1.1.0",
@@ -1835,6 +1835,10 @@
         "version": "1.62.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-claim-release-actions.json::case": {
+        "version": "1.86.1",
+        "digest": "610a3a2cfe67c2b97ef4f8244224d72f036bff694b9ad13a829b2d271dd12c2d"
+    },
     "lib/Settings/register.d/99-case-co-applicant.json::case": {
         "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1878,6 +1882,14 @@
     "lib/Settings/register.d/99-case-handoff-case-type.json::case": {
         "version": "1.60.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-hold-actions.json::case": {
+        "version": "1.87.1",
+        "digest": "62b72840e1898e206883b758a00b0a9b4d2b8e215283a09251326006d5c88d0b"
+    },
+    "lib/Settings/register.d/99-case-incompleteness-action.json::case": {
+        "version": "1.88.0",
+        "digest": "6674668df67fca67cd01c7a3b86a1545b9d545407b3bda3860a1401813e68cba"
     },
     "lib/Settings/register.d/99-case-intake-answers.json::case": {
         "version": "1.70.0",
