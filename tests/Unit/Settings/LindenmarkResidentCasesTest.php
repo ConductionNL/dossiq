@@ -84,7 +84,7 @@ class LindenmarkResidentCasesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryFieldIsDeclared(): void {
-		$schemas = ['case', 'informatieobject', 'zaakinformatieobject', 'brpPerson', 'aanvullingsverzoek'];
+		$schemas = ['case', 'informatieobject', 'zaakinformatieobject', 'brpPerson', 'aanvullingsverzoek', 'organisatieRol'];
 		foreach ($schemas as $schema) {
 			$declared = array_keys($this->declared(schema: $schema));
 			foreach ($this->objects(schema: $schema) as $object) {

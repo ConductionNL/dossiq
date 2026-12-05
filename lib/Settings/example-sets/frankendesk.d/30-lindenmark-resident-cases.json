@@ -1,6 +1,42 @@
 {
-	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Install the case type package first: `occ dossiq:package:install burgerzaken` (Verhuizing doorgeven, Paspoort aanvragen, Uittreksel bevolkingsregister); every case type and status is found by a lookup, because the set loader cannot install a package and a published case type cannot be removed with the set. The inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. One open request for that proof (aanvullingsverzoek, due in four days), the board's 'Vraagt uw actie' row. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. The teams are cast groups. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set.",
+	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Install the case type package first: `occ dossiq:package:install burgerzaken` (Verhuizing doorgeven, Paspoort aanvragen, Uittreksel bevolkingsregister); every case type and status is found by a lookup, because the set loader cannot install a package and a published case type cannot be removed with the set. The inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. One open request for that proof (aanvullingsverzoek, due in four days), the board's 'Vraagt uw actie' row. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. Each case carries its public history (timelineEntries, nl and en), as board PtCase's Verloop lists it. The teams are cast groups, each with an organisatieRol whose public name the portal shows as the case's handler. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set.",
 	"objects": [
+		{
+			"key": "lm-team-bevolkingsregister",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team Bevolkingsregister",
+				"publicName": "Team Bevolkingsregister",
+				"description": "Inschrijvingen, verhuizingen en uittreksels uit het bevolkingsregister",
+				"roleType": "ambtelijk",
+				"ncGroupId": "{{cast:bevolkingsregister.gid}}"
+			}
+		},
+		{
+			"key": "lm-team-reisdocumenten",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team Reisdocumenten",
+				"publicName": "Team Reisdocumenten",
+				"description": "Paspoorten en identiteitskaarten",
+				"roleType": "ambtelijk",
+				"ncGroupId": "{{cast:reisdocumenten.gid}}"
+			}
+		},
+		{
+			"key": "lm-team-openbaarheid",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team Openbaarheid",
+				"publicName": "Team Openbaarheid",
+				"description": "Verzoeken om inzage en actieve openbaarmaking",
+				"roleType": "ambtelijk",
+				"ncGroupId": "{{cast:openbaarheid.gid}}"
+			}
+		},
 		{
 			"key": "lm-persoon-noor",
 			"register": "dossiq",
@@ -551,6 +587,177 @@
 				"state": "open",
 				"actionLabel": "Beantwoorden",
 				"portalSubject": "{{cast:noor.uid}}"
+			}
+		}
+	],
+	"timelineEntries": [
+		{
+			"key": "lm-verloop-verhuizing-ingediend",
+			"data": {
+				"object": "{{object:lm-zaak-verhuizing.id}}",
+				"kind": "ontvangstbevestiging",
+				"at": "{{datetime:-3 09:48}}",
+				"visibility": "public",
+				"message": "Aanvraag ingediend. Ontvangstbewijs met zaaknummer LM-2026-00871 verstuurd.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Application submitted. Receipt with case number LM-2026-00871 sent."
+						}
+					},
+					"channel": "portal",
+					"sentAt": "{{datetime:-3 09:48}}"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-verhuizing-toegewezen",
+			"data": {
+				"object": "{{object:lm-zaak-verhuizing.id}}",
+				"kind": "toewijzing",
+				"at": "{{datetime:-3 11:30}}",
+				"visibility": "public",
+				"message": "Zaak toegewezen aan Team Bevolkingsregister.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Case assigned to Team Bevolkingsregister."
+						}
+					},
+					"act": "team",
+					"to": "Team Bevolkingsregister"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-verhuizing-bewijs-gevraagd",
+			"data": {
+				"object": "{{object:lm-zaak-verhuizing.id}}",
+				"kind": "taak",
+				"at": "{{datetime:0 10:12}}",
+				"visibility": "public",
+				"message": "Team Bevolkingsregister vraagt een bewijs van uw nieuwe adres, uiterlijk 9 december.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Team Bevolkingsregister asks for a proof of your new address, by 9 December."
+						}
+					},
+					"act": "created",
+					"title": "Stuur een bewijs van uw nieuwe adres"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-paspoort-ingediend",
+			"data": {
+				"object": "{{object:lm-zaak-paspoort.id}}",
+				"kind": "ontvangstbevestiging",
+				"at": "{{datetime:-11 14:21}}",
+				"visibility": "public",
+				"message": "Aanvraag ingediend met de pasfoto van Ava. Ontvangstbewijs verstuurd.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Application submitted with Ava's photo. Receipt sent."
+						}
+					},
+					"channel": "portal",
+					"sentAt": "{{datetime:-11 14:21}}"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-paspoort-toegewezen",
+			"data": {
+				"object": "{{object:lm-zaak-paspoort.id}}",
+				"kind": "toewijzing",
+				"at": "{{datetime:-10 09:05}}",
+				"visibility": "public",
+				"message": "Zaak toegewezen aan Team Reisdocumenten.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Case assigned to Team Reisdocumenten."
+						}
+					},
+					"act": "team",
+					"to": "Team Reisdocumenten"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-paspoort-besluit",
+			"data": {
+				"object": "{{object:lm-zaak-paspoort.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-4 15:40}}",
+				"visibility": "public",
+				"message": "Besluit genomen: het paspoort ligt klaar aan het loket op Burgerplein 1. Haal het binnen drie maanden op.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Decision taken: the passport is ready at the desk at Burgerplein 1. Collect it within three months."
+						}
+					},
+					"to": "Besluit genomen"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-inzage-ontvangen",
+			"data": {
+				"object": "{{object:lm-zaak-inzage.id}}",
+				"kind": "ontvangstbevestiging",
+				"at": "{{datetime:-25 19:40}}",
+				"visibility": "public",
+				"message": "Verzoek om inzage ontvangen. Ontvangstbevestiging verstuurd.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Request for access received. Acknowledgement sent."
+						}
+					},
+					"channel": "portal",
+					"sentAt": "{{datetime:-25 19:41}}"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-inzage-in-behandeling",
+			"data": {
+				"object": "{{object:lm-zaak-inzage.id}}",
+				"kind": "toewijzing",
+				"at": "{{datetime:-7 10:00}}",
+				"visibility": "public",
+				"message": "Zaak toegewezen aan Team Openbaarheid. Het team verzamelt de nota's en beoordeelt per document wat openbaar kan.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Case assigned to Team Openbaarheid. The team gathers the notes and assesses per document what can be made public."
+						}
+					},
+					"act": "team",
+					"to": "Team Openbaarheid"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-uittreksel-verstrekt",
+			"data": {
+				"object": "{{object:lm-zaak-uittreksel.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-52 09:02}}",
+				"visibility": "public",
+				"message": "Uittreksel verstrekt. Het staat bij uw documenten en is geldig tot 14 april 2027.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Extract issued. It is with your documents and valid until 14 April 2027."
+						}
+					},
+					"to": "Afgerond"
+				}
 			}
 		}
 	]
