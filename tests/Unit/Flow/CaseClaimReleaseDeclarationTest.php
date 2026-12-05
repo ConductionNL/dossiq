@@ -45,7 +45,7 @@ class CaseClaimReleaseDeclarationTest extends TestCase {
 		$step = $release['steps'][0];
 		$this->assertSame(expected: 'openregister.object-write', actual: $step['type']);
 		$this->assertSame(expected: 'update', actual: $step['config']['operation']);
-		$this->assertSame(expected: [['property' => 'uuid', 'value' => '{{ uuid }}']], actual: $step['config']['match']);
+		$this->assertSame(expected: [['property' => 'uuid', 'value' => '{{ id }}']], actual: $step['config']['match']);
 		$this->assertSame(expected: ['assignee' => null], actual: $step['config']['fields']);
 		$this->assertSame(expected: ['==' => [['var' => 'object.assignee'], ['var' => 'user.id']]], actual: $release['when']);
 		$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization']['release']);

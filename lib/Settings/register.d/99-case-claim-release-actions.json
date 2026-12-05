@@ -1,5 +1,5 @@
 {
-  "_note": "Claim and release as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9: 'dossiq claim/release: actions claim/release, set-fields assignee = @user / null, when assignee empty'). `claim` is OpenRegister's selfAssign body: it writes the caller into `assignee` under an empty-property claim, so of two colleagues claiming the same case a second apart the second is refused, which is the read-compare-write the claim route exists for. Granted to the staff group, as `create` is. `release` writes `assignee` back to empty, only for the assignee (the same match as `handle`). The routes /api/case/{caseId}/claim and /release stay one release with a Deprecation header. The route's claim also clears `routingNote`; the declared claim does not (a selfAssign body takes nothing else), so the note stays until the case is next routed. case 1.86.0 so an existing instance re-imports it.",
+  "_note": "Claim and release as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9: 'dossiq claim/release: actions claim/release, set-fields assignee = @user / null, when assignee empty'). `claim` is OpenRegister's selfAssign body: it writes the caller into `assignee` under an empty-property claim, so of two colleagues claiming the same case a second apart the second is refused, which is the read-compare-write the claim route exists for. Granted to the staff group, as `create` is. `release` writes `assignee` back to empty, only for the assignee (the same match as `handle`). The routes /api/case/{caseId}/claim and /release stay one release with a Deprecation header. The route's claim also clears `routingNote`; the declared claim does not (a selfAssign body takes nothing else), so the note stays until the case is next routed. case 1.86.1 so an existing instance re-imports it.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,7 +7,7 @@
   "components": {
     "schemas": {
       "case": {
-        "version": "1.86.0",
+        "version": "1.86.1",
         "configuration": {
           "x-openregister-action": {
             "claim": {
@@ -37,7 +37,7 @@
                     "register": "dossiq",
                     "schema": "case",
                     "operation": "update",
-                    "match": [ { "property": "uuid", "value": "{{ uuid }}" } ],
+                    "match": [ { "property": "uuid", "value": "{{ id }}" } ],
                     "fields": { "assignee": null }
                   }
                 }
