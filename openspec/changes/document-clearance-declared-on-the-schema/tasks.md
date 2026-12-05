@@ -81,14 +81,14 @@
       > and phpstan clean on the changed files, psalm 22 `MissingOverrideAttribute` against development's 23.
 - [x] 3.3 Replace `isClassificationAllowed()` with OpenRegister's floor, keeping dossiq's 422 wording.
       > Done (app lane thematiq, overflow, 5 Dec): OpenRegister got the contract the earlier note asked for,
-      > openregister#12031: `validateObject()` runs the classification floor (`ClassificationFloorCheck` in
+      > openregister#12027 (merged): `validateObject()` runs the classification floor (`ClassificationFloorCheck` in
       > `ObjectSaveChecks`, the same `ClassificationFloorGuard` the save runs) and names a below-floor label with rule
       > `classification-floor`. `DossierRecords::uploadClassification()` puts a submitted level to it (sample
       > `{vertrouwelijkheidaanduiding, informatieobjecttype}` on the informatieobject schema) BEFORE
       > `UploadedDocumentWriter` stores the file, and answers the same "Classification may not be less restrictive
       > than the document type default" (422). Only the floor rule counts; the rest of the record is judged at save.
       > A type whose level cannot be read now refuses nothing (OpenRegister's rule; dossiq used to assume `intern`).
-      > Needs openregister#12031 on the instance: on an older OpenRegister the verdict carries no floor rule and the
+      > Needs openregister#12027 on the instance: on an older OpenRegister the verdict carries no floor rule and the
       > save-time floor still refuses, after the file is stored.
 - [x] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
       `ClassificationSchemes` reads the levels from the schema.
