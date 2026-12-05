@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
 use OCP\AppFramework\Http;
@@ -69,13 +70,15 @@ class ZrcUpdate {
 	 * @param ZgwServiceInterface $zgwService   The shared ZGW service.
 	 * @param IRequest            $request      The request, for the update, its body and the consumer's scopes.
 	 * @param ZrcRelatedCases     $relatedCases The zaak's relevanteAndereZaken, both ways.
+	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaak is closed.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZrcRelatedCases $relatedCases,
+		ZgwParentStateResolver $parentState,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request);
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState);
 		$this->joinAnswer = new ZrcJoinAnswer();
 	}//end __construct()
 
