@@ -18,7 +18,6 @@ use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Service\People\CompanyNumberLookup
@@ -127,7 +126,7 @@ class CompanyNumberLookupTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new CompanyNumberLookup($settings, $l10n, $this->createMock(LoggerInterface::class));
+		return new CompanyNumberLookup($settings, $l10n);
 	}//end lookup()
 
 	/**
