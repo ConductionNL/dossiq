@@ -27,6 +27,12 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).
 - [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
   - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
+  - Fragment filenames (5 Dec 2026): `register.d/45-deelzaak-seed.json` is now `45-sub-case-demo.json` and
+    `70-document-zaakdossier.json` is `70-documents-of-the-case.json` (both keep their merge position), and
+    `DocumentZaakdossierSchemaTest` is `DocumentsOfTheCaseSchemaTest`. Every citation of the old paths moved with
+    them, including the schema version digests and the parity evidence. Left: schema slugs (`informatieobject`,
+    `zaakinformatieobject`) are the ZGW DRC standard's own names and stay with the standards adapter, and the spec
+    capability `document-zaakdossier` keeps its name until it is archived under a new one.
   - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).
 - [x] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane
   - The baseline is `.procedure-code-baseline.json` at the repo root (AGENTS.md, decision 182; the

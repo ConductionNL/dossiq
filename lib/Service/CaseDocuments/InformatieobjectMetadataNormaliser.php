@@ -43,7 +43,7 @@ class InformatieobjectMetadataNormaliser {
 	/**
 	 * The values `informatieobject.direction` accepts.
 	 *
-	 * Mirrors the enum in lib/Settings/register.d/70-document-zaakdossier.json.
+	 * Mirrors the enum in lib/Settings/register.d/70-documents-of-the-case.json.
 	 *
 	 * @var string[]
 	 */

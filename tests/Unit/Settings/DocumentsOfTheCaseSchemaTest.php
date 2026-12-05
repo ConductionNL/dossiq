@@ -34,12 +34,12 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\SettingsService
  */
-class DocumentZaakdossierSchemaTest extends TestCase {
+class DocumentsOfTheCaseSchemaTest extends TestCase {
 
 	/**
 	 * The register fragment path.
 	 */
-	private const FRAGMENT = __DIR__ . '/../../../lib/Settings/register.d/70-document-zaakdossier.json';
+	private const FRAGMENT = __DIR__ . '/../../../lib/Settings/register.d/70-documents-of-the-case.json';
 
 	/**
 	 * The decoded fragment.
