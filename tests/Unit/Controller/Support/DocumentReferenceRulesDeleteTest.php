@@ -28,6 +28,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
@@ -43,6 +44,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  */
 class DocumentReferenceRulesDeleteTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -80,12 +83,12 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 
 		$this->store = new DrcFakeObjectService();
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(value: $this->store);
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
 		);
 
-		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($this->zgwService));
 	}//end setUp()
 
 	/**

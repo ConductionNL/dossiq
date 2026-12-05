@@ -54,6 +54,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -119,6 +120,8 @@ interface DrcContractObjectServiceStub {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class DrcControllerContractTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -186,6 +189,7 @@ class DrcControllerContractTest extends TestCase {
 			documents: $this->documents,
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->files = new DrcFileController(
 			appName: 'dossiq',
@@ -195,6 +199,7 @@ class DrcControllerContractTest extends TestCase {
 			documents: $this->documents,
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -245,7 +250,7 @@ class DrcControllerContractTest extends TestCase {
 	 */
 	public function testAllThreeEndpointsRefuseAnUnauthenticatedCaller(): void {
 		$refusal = $this->refuseJwt();
-		$this->zgwService->expects($this->never())->method('getObjectService');
+		$this->bridgeOf($this->zgwService)->expects($this->never())->method('objectService');
 		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
@@ -344,7 +349,7 @@ class DrcControllerContractTest extends TestCase {
 		$objectService->method('find')->willReturn(['fileName' => 'brief.pdf']);
 		$objectService->expects($this->never())->method('unlockObject');
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -369,7 +374,7 @@ class DrcControllerContractTest extends TestCase {
 		$objectService->method('find')->willReturn(['lockId' => 'the-real-lock']);
 		$objectService->expects($this->never())->method('unlockObject');
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -417,7 +422,7 @@ class DrcControllerContractTest extends TestCase {
 			}
 		);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -438,7 +443,7 @@ class DrcControllerContractTest extends TestCase {
 	 */
 	public function testUnlockAnswers503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(null);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(null);
 		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
@@ -461,7 +466,7 @@ class DrcControllerContractTest extends TestCase {
 	 */
 	public function testUploadChunkResolvesTheEioMappingAndAnswers404WhenAbsent(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(
 			$this->createMock(DrcContractObjectServiceStub::class)
 		);
 
@@ -490,7 +495,7 @@ class DrcControllerContractTest extends TestCase {
 		$objectService = $this->createMock(DrcContractObjectServiceStub::class);
 		$objectService->method('find')->willReturn(['fileName' => 'brief.pdf', 'fileParts' => '']);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -516,7 +521,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		$this->withRequestParams(['sequenceNumber' => '4']);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -542,7 +547,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		$this->withRequestParams(['sequenceNumber' => '1']);
 
-		$this->zgwService->method('getObjectService')->willReturn($objectService);
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);

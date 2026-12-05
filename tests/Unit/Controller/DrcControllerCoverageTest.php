@@ -28,10 +28,12 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -239,6 +241,8 @@ final class DrcCoverageInputStream {
  */
 class DrcControllerCoverageTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 
 	/**
@@ -302,7 +306,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn($scoped);
-		$zgw->method('getObjectService')->willReturn($objects);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($objects);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		if (is_callable($mapping) === true) {
 			$zgw->method('loadMappingConfig')->willReturnCallback($mapping);
@@ -343,7 +347,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param ZgwService           $zgw    The ZGW service.
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingService, logger: LoggerInterface}
+	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingService, logger: LoggerInterface, openRegister: OpenRegisterBridge}
 	 */
 	private function controllerArgs(ZgwService $zgw, array $params): array {
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -356,7 +360,7 @@ class DrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(originalClassName: ZgwMappingService::class), 'logger' => $this->logger];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(originalClassName: ZgwMappingService::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($zgw)];
 	}//end controllerArgs()
 
 	/**
@@ -607,7 +611,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn(true);
-		$zgw->method('getObjectService')->willReturnOnConsecutiveCalls($objects, null);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnOnConsecutiveCalls($objects, null);
 		$zgw->method('loadMappingConfig')->willReturn(self::MAPPING);
 		$this->resourcesOf($zgw)->method('destroy')->willReturn(new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT));
 		$this->assertSame(

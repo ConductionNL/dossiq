@@ -40,6 +40,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
@@ -182,6 +183,7 @@ final class FakeOpenRegisterStore {
  */
 final class DrcGebruiksrechtScopeTest extends TestCase {
 
+	use StubsObjectStoreBridge;
 	use StubsZgwServiceParts;
 	/**
 	 * The uuid of the document under test.
@@ -249,7 +251,7 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		$zgwService = $this->createMock(ZgwService::class);
 		$this->authOf($zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
-		$zgwService->method('getObjectService')->willReturn($this->store);
+		$this->bridgeOf($zgwService)->method('objectService')->willReturn($this->store);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): ?array => ($mappings[$resource] ?? null)
 		);
@@ -275,6 +277,7 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 			documents: $this->createMock(ZgwDocumentService::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end controllerWith()
 

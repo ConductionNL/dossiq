@@ -32,6 +32,7 @@ use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
 use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
 use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcDocumentActsTest extends TestCase {
+
 
 	/**
 	 * Each accessor answers its own helper, the same instance on every call.
@@ -103,7 +105,8 @@ final class DrcDocumentActsTest extends TestCase {
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
 		);
 	}//end acts()
 

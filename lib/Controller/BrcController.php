@@ -457,7 +457,7 @@ class BrcController extends ZgwController {
 			}
 		}
 
-		return $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: 'Not found');
+		return $this->missingResourceRefusal(objectService: $this->zgwService->getObjectService(), resource: $resource, uuid: $uuid, detail: 'Not found');
 	}//end missingDecisionRefusal()
 
 	/**

@@ -416,7 +416,7 @@ class DrcController extends ZgwController {
 	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
 		// Drc-008c (VNG): Return 404 if the parent resource no longer exists.
 		return $this->requireValidJwt()
-			?? $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: $this->l10n->t('Not found.'))
+			?? $this->missingResourceRefusal(objectService: $this->openRegister->objectService(), resource: $resource, uuid: $uuid, detail: $this->l10n->t('Not found.'))
 			?? $this->zgwService->auditTrail()->listAnswer($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
 

@@ -40,6 +40,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -50,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
  */
 class DrcFileControllerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -125,7 +128,7 @@ class DrcFileControllerTest extends TestCase {
 		$refused = new JSONResponse(data: ['code' => 'not_authenticated'], statusCode: 401);
 		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->authOf($zgw)->method('refusal')->willReturn($refused);
-		$zgw->expects($this->never())->method('getObjectService');
+		$this->bridgeOf($zgw)->expects($this->never())->method('objectService');
 
 		$files = new DrcFileController(
 			appName: 'dossiq',
@@ -134,7 +137,8 @@ class DrcFileControllerTest extends TestCase {
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));
