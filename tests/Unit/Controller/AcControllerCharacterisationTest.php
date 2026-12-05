@@ -39,6 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
@@ -49,6 +50,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Controller\Support\ApplicatieRepresentation
  */
 class AcControllerCharacterisationTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The shared ZGW service.
@@ -139,8 +142,8 @@ class AcControllerCharacterisationTest extends TestCase {
 		$this->zgwService->method('getConsumerMapper')->willReturnCallback(
 			fn () => ($this->mapperAvailable === true ? $this->mapper : null)
 		);
-		$this->zgwService->method('getRequestBody')->willReturnCallback(fn () => $this->body);
-		$this->zgwService->method('buildBaseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
+		$this->partsOf($this->zgwService)->method('body')->willReturnCallback(fn () => $this->body);
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
 	}//end setUp()
 

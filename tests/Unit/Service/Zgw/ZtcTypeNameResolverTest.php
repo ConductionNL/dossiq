@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * An informatieobjecttype named by its omschrijving is replaced by its uuid (ztc-010m).
@@ -36,6 +37,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZtcTypeNameResolverTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	/**
 	 * The searches made, as their request parameters.
 	 *
@@ -83,7 +86,7 @@ final class ZtcTypeNameResolverTest extends TestCase {
 			static fn (string $api, string $resource): ?array => ($api === 'catalogi' && $resource === 'informatieobjecttypen') ? $mapping : null
 		);
 		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(LoggerInterface::class));
-		$zgw->method('updateCachedBodyField')->willReturnCallback(
+		$this->partsOf($zgw)->method('replaceField')->willReturnCallback(
 			function (string $key, mixed $value): void {
 				$this->written[] = [$key, $value];
 			}

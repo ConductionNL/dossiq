@@ -36,6 +36,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The catalogue endpoints' list, create, parent-draft and audit-trail answers.
@@ -53,6 +54,8 @@ use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
  * @uses \OCA\Dossiq\Service\Zgw\ZtcStoredUuidUrls
  */
 class ZtcControllerCoverageTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	/**
 	 * A besluittype uuid the object store holds as a concept.
 	 *
@@ -189,13 +192,13 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->allow();
 		$body = ['zaaktype' => 'zt-url', 'informatieobjecttype' => 'Bijlage'];
 		$store = new ZtcCoverageObjectServiceStub(rows: [], search: ['total' => 1, 'results' => [['id' => 'iot-uuid']]]);
-		$this->zgw->method('getRequestBody')->with($this->request)->willReturn($body);
+		$this->partsOf($this->zgw)->method('body')->with($this->request)->willReturn($body);
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->parentState->expects(self::once())->method('resolveParentZaaktypeDraftFromBody')
 			->with($store, 'zaaktype-informatieobjecttypen', $body)->willReturn(true);
 		$this->zgw->method('loadMappingConfig')->with('catalogi', 'informatieobjecttypen')
 			->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-iot']);
-		$this->zgw->expects(self::once())->method('updateCachedBodyField')->with('informatieobjecttype', 'iot-uuid');
+		$this->partsOf($this->zgw)->expects(self::once())->method('replaceField')->with('informatieobjecttype', 'iot-uuid');
 		$answer = new JSONResponse(data: ['url' => 'ziot'], statusCode: 201);
 		$this->zgw->expects(self::once())->method('handleCreate')
 			->with($this->request, 'catalogi', 'zaaktype-informatieobjecttypen', null, true, true)
@@ -212,9 +215,9 @@ class ZtcControllerCoverageTest extends TestCase {
 	 */
 	public function testACreatedZaaktypeIsReAnsweredAndARefusalPassesThrough(): void {
 		$this->allow();
-		$this->zgw->method('getRequestBody')->willReturn(['omschrijving' => 'A']);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['omschrijving' => 'A']);
 		$this->parentState->method('resolveParentZaaktypeDraftFromBody')->willReturn(null);
-		$this->zgw->expects(self::never())->method('updateCachedBodyField');
+		$this->partsOf($this->zgw)->expects(self::never())->method('replaceField');
 		$created = new JSONResponse(data: ['url' => 'zt', 'omschrijving' => 'A'], statusCode: 201);
 		$refused = new JSONResponse(data: ['detail' => 'invalid'], statusCode: 400);
 		$this->zgw->method('handleCreate')->willReturnOnConsecutiveCalls($created, $refused);

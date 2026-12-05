@@ -29,12 +29,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  * @covers \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
 class ZrcRelatedCasesTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	private const UUID_A = 'aaaaaaaa-1111-2222-3333-444444444444';
 	private const UUID_B = 'bbbbbbbb-1111-2222-3333-444444444444';
@@ -74,7 +77,7 @@ class ZrcRelatedCasesTest extends TestCase {
 	 */
 	private function controller(array $relations): ZrcController {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('buildBaseUrl')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			function (): string {
 				$this->baseUrls++;
 				return 'https://nc/zaken/api/v1/zaken';

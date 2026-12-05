@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * A store whose find and delete answers each test sets.
@@ -77,6 +78,8 @@ final class ZrcDestroyStore {
 }//end class
 
 final class ZrcDestroyCaseTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcDestroyStore $store;
@@ -120,7 +123,7 @@ final class ZrcDestroyCaseTest extends TestCase {
 		);
 		$zgwService->method('unavailableResponse')->willReturn(new JSONResponse(['detail' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE));
 		$zgwService->method('mappingNotFoundResponse')->willReturn(new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND));
-		$zgwService->method('buildBaseUrl')->willReturn('https://example.test/zaken');
+		$this->partsOf($zgwService)->method('baseUrl')->willReturn('https://example.test/zaken');
 		$zgwService->method('publishNotification')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->published[] = $action . ' ' . $url;

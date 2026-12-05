@@ -45,6 +45,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * An object store fake that records what the controller asks of it.
@@ -178,6 +179,8 @@ class ZrcCoverageStore {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class ZrcControllerCoverageTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * A zaaktype uuid.
@@ -333,7 +336,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$notFound = new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND);
 		$this->zgw->expects($this->once())->method('loadMappingConfig')->with('zaken', 'rollen')->willReturn(null);
 		$this->zgw->expects($this->once())->method('mappingNotFoundResponse')->with('zaken', 'rollen')->willReturn($notFound);
-		$this->zgw->expects($this->never())->method('getRequestBody');
+		$this->partsOf($this->zgw)->expects($this->never())->method('body');
 
 		$this->assertSame(expected: $notFound, actual: $this->controller()->create('rollen'));
 	}//end testCreateWithoutMappingAnswersMappingNotFound()
@@ -346,7 +349,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testCreateFailureIsLoggedAndAnswered400(): void {
 		$this->allowCreate();
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
-		$this->zgw->method('getRequestBody')->willThrowException(new \RuntimeException('body broken'));
+		$this->partsOf($this->zgw)->method('body')->willThrowException(new \RuntimeException('body broken'));
 		$this->logger->expects($this->once())->method('error')
 			->with('ZRC create error: body broken', $this->callback(callback: static fn (array $ctx): bool => $ctx['exception'] instanceof \RuntimeException));
 
@@ -388,7 +391,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testEnrichUpdatedPassesOtherResourcesThrough(): void {
 		$response = new JSONResponse(['url' => 'x'], Http::STATUS_OK);
-		$this->zgw->expects($this->never())->method('getRequestBody');
+		$this->partsOf($this->zgw)->expects($this->never())->method('body');
 
 		// The update path moved to ZrcUpdate (method-decomposition 8zr2); the same call on the helper the controller builds.
 		$update = $this->call(method: 'writeParts', args: [])->updatePath();
@@ -610,7 +613,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->oioMapping(oioMapping: ['sourceRegister' => '21', 'sourceSchema' => '22']);
 		$this->zgw->method('loadMappingConfig')->with('zaken', 'zaakinformatieobjecten')
 			->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
-		$this->zgw->method('buildBaseUrl')->with($this->request, 'zaken', 'zaken')->willReturn('https://h/zaken');
+		$this->partsOf($this->zgw)->method('baseUrl')->with($this->request, 'zaken', 'zaken')->willReturn('https://h/zaken');
 		$this->store->rows['zio-1'] = ['id' => 'zio-1', 'case' => 'case-1', 'document' => 'https://io/1'];
 		$this->store->rows['zio-2'] = ['zaak' => 'case-1', 'informatieobject' => ''];
 		$this->store->pages = [

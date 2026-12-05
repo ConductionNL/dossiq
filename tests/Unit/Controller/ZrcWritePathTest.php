@@ -36,6 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 final class ZrcWriteStore {
 	/** @var array<int, array<string, mixed>> */
@@ -52,6 +53,8 @@ final class ZrcWriteStore {
 }//end class
 
 final class ZrcWritePathTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	private const CASE_URL = 'https://nc/zaken/api/v1/zaken/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcWriteStore $store;
@@ -111,14 +114,14 @@ final class ZrcWritePathTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$zgw->method('buildValidationError')->willReturn(['detail' => 'rule refused']);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnCallback(fn () => $this->inbound);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/zaken/api/v1/x');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/x');
 		$zgw->method('publishNotification')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->calls[] = $action . ' ' . $url;

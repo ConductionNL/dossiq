@@ -54,6 +54,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * Minimal OpenRegister ObjectService stub for the DRC contract tests.
@@ -115,6 +116,8 @@ interface DrcContractObjectServiceStub {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class DrcControllerContractTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -353,7 +356,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->method('getRequestBody')->willReturn(['lock' => 'a-guessed-lock']);
+		$this->partsOf($this->zgwService)->method('body')->willReturn(['lock' => 'a-guessed-lock']);
 
 		$this->zgwService->expects($this->once())
 			->method('consumerHasScope')
@@ -401,7 +404,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->method('getRequestBody')->willReturn(['lock' => 'the-real-lock']);
+		$this->partsOf($this->zgwService)->method('body')->willReturn(['lock' => 'the-real-lock']);
 		$this->zgwService->expects($this->never())->method('consumerHasScope');
 
 		$response = $this->files->unlock(uuid: 'doc-1');

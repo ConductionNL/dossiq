@@ -32,6 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * The rules, the save, the side effects and the answer of a create.
@@ -44,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCreateTest extends TestCase {
+
+	use StubsZgwRequestParts;
 
 	/**
 	 * The resource mapping every create here uses.
@@ -120,11 +123,11 @@ final class ZrcCreateTest extends TestCase {
 		};
 
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
+		$this->partsOf($this->zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('applyInboundMapping')->willReturnArgument(0);
 		$this->zgw->method('applyOutboundMapping')->willReturnArgument(0);
-		$this->zgw->method('buildBaseUrl')->willReturn('https://h/zaken');
+		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken');
 		$this->checks  = $this->createMock(originalClassName: ZrcCreateChecks::class);
 		$this->effects = $this->createMock(originalClassName: ZrcCreateEffects::class);
 	}//end setUp()

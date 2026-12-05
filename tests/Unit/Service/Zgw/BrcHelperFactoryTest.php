@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
 
 /**
  * Each BRC helper the factory builds is the real implementation, wired to the collaborators it was given.
@@ -45,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * @spec exclude Structural factory, no functional requirement.
  */
 final class BrcHelperFactoryTest extends TestCase {
+
+	use StubsZgwRequestParts;
 	/**
 	 * The sync reads the store from the given ZGW service and the schema from the given settings.
 	 *
@@ -85,13 +88,13 @@ final class BrcHelperFactoryTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
-		$zgw->method('getRequestBody')->willReturn($body);
+		$this->partsOf($zgw)->method('body')->willReturn($body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnArgument(0);
 		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnArgument(0);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
 
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->once())->method('createOioInDrc')->with($body['besluit'], $body['informatieobject']);
