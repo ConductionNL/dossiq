@@ -202,6 +202,21 @@ describe('the Supervision plan page', () => {
 		expect(cell).toMatchObject({ gridX: risk.gridX, gridY: risk.gridY + risk.gridHeight, showTitle: false })
 	})
 
+	it('leaves no empty card frame beside the map while the coming month has nothing to list there', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		for (const [id, field] of [['supervision-plan-unplaced', 'unplaced'], ['supervision-plan-clusters', 'clusters']]) {
+			const list = widget(id)
+			expect(list.visibleWhen, id).toEqual({ endpoint: '/apps/dossiq/api/supervision-plans/planned-map', field, op: 'notEmpty' })
+			expect(list.content.endpointSource, id).toEqual({ url: '/apps/dossiq/api/supervision-plans/planned-map', responsePath: field })
+		}
+	})
+
+	it('labels the quarter tiles in Dutch as DqSupervisionPlan does', () => {
+		const labels = widget('supervision-plan-quarters').content.cells.map((cell) => nl.translations[cell.label])
+		expect(labels).toEqual(['Gepland', 'Afgerond', 'Geannuleerd', 'Resterend'])
+		expect(nl.translations[widget('supervision-plan-scheduled').title]).toBe('Gepland')
+	})
+
 	it('names the year in its title once one is chosen', () => {
 		expect(page.config.titleWhen).toEqual([{ when: { workspace: 'year', op: 'notEmpty' }, title: 'Supervision plan {workspace.year}' }])
 	})

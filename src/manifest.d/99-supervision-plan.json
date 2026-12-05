@@ -438,6 +438,12 @@
 						"type": "record-list",
 						"title": "Not on the map",
 						"_note": "Board DqSupervisionPlan: an object without BAG coordinates is not on the map and is listed first, asking for its address. A row opens its case, where the location is added.",
+						"_visibleWhenNote": "Shown only while an inspection of the coming month has no address from the BAG, so a month without one draws no empty card frame beside the map.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/planned-map",
+							"field": "unplaced",
+							"op": "notEmpty"
+						},
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/planned-map",
@@ -462,6 +468,12 @@
 						"type": "record-list",
 						"title": "Route clusters",
 						"_note": "Board DqSupervisionPlan, beside the map, as the board lists them: the placed inspections in at most three clusters of nearby addresses (k-means over the address points, seeded with the earliest inspection), numbered cluster by cluster so each cluster is one range of pins, each worded server-side (SupervisionClusterWords): its streets, the range, the categories, the days and inspectors already planned and the route length through its addresses in number order.",
+						"_visibleWhenNote": "Shown only while the coming month has placed inspections to cluster, so a month without them draws no empty card frame beside the map.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/planned-map",
+							"field": "clusters",
+							"op": "notEmpty"
+						},
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/planned-map",
