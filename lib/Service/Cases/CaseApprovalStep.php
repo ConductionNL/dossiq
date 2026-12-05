@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+ * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Cases;
  * role, the state word, whether it counts as signed, when, and the remark.
  * Pure: it reads nothing, so {@see CaseApprovalRoute} does the reading.
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+ * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
 class CaseApprovalStep {
 
@@ -39,7 +39,7 @@ class CaseApprovalStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
 	 */
 	public function personOf(array $stage, array $last): string {
 		$actor = trim((string)($last['actor'] ?? ''));
@@ -60,7 +60,7 @@ class CaseApprovalStep {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
 	 */
 	public function row(array $stage, array $last, array $names, string $previousAt): array {
 		$label = trim((string)($stage['label'] ?? ''));

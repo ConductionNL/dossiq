@@ -7,7 +7,7 @@
  * Paraaf zetten as transitionActions written per language, so a Dutch reader
  * gets the board's labels and an English reader English ones.
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md
+ * @spec openspec/specs/voorbeeldzaken-navigation/spec.md
  */
 
 import fs from 'node:fs'
