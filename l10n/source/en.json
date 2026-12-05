@@ -11735,6 +11735,7 @@
         "The term is extended. The requester was not told.": "The term is extended. The requester was not told.",
         "The term is extended. The requester was told.": "The term is extended. The requester was told.",
         "The term of the new case ends on {date}.": "The term of the new case ends on {date}.",
+        "The term of this case has run out. Record an extension or a suspension before you go on.": "The term of this case has run out. Record an extension or a suspension before you go on.",
         "The term of this case was already extended as often as its case type allows.": "The term of this case was already extended as often as its case type allows.",
         "The term opens": "The term opens",
         "the term ran out {days} days ago.": "the term ran out {days} days ago.",

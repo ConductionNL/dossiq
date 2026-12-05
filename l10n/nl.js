@@ -11565,6 +11565,7 @@ OC.L10N.register(
         "The term is extended. The requester was not told.": "De termijn is verlengd. De verzoeker heeft geen bericht gekregen.",
         "The term is extended. The requester was told.": "De termijn is verlengd. De verzoeker heeft bericht gekregen.",
         "The term of the new case ends on {date}.": "De termijn van de nieuwe zaak eindigt op {date}.",
+        "The term of this case has run out. Record an extension or a suspension before you go on.": "De termijn van deze zaak is verstreken. Leg eerst een verlenging of opschorting vast voordat je verdergaat.",
         "The term of this case was already extended as often as its case type allows.": "De termijn van deze zaak is al zo vaak verlengd als het zaaktype toestaat.",
         "The term opens": "Vanaf hier loopt de termijn",
         "the term ran out {days} days ago.": "de termijn is {days} dagen geleden verlopen.",

@@ -6189,7 +6189,7 @@
             "objectionProceeding": {
                 "slug": "objectionProceeding",
                 "icon": "Gavel",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "x-schema-org": "schema:LegalCase",
                 "x-zgw-equivalent": "Bezwaarzaak",
                 "title": "Objection",
@@ -6556,7 +6556,7 @@
                                     "In handling"
                                 ],
                                 "to": "Decision on objection",
-                                "requires": "OCA\\Dossiq\\Lifecycle\\BezwaarDeadlineGuard",
+                                "requires": "dossiq.termNotExceeded",
                                 "description": "Neem de beslissing op bezwaar (AWB 7:11). Geweigerd wanneer de beslistermijn is verstreken zonder verdaging/opschorting."
                             },
                             "afronden": {

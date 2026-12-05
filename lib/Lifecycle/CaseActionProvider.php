@@ -12,7 +12,7 @@
  * workflowTemplate, whose transitions an administrator edits. OpenRegister's
  * static `transitions` map and its `graph` mode can express neither, which is
  * what dossiq#1678 ruled. Provider mode is the third answer: OpenRegister asks
- * this class, exactly as it already asks {@see BezwaarDeadlineGuard} whether a
+ * this class, exactly as it already asks {@see TermNotExceededGuard} whether a
  * move is permitted.
  *
  * @category Lifecycle

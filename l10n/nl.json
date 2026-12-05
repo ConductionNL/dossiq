@@ -824,6 +824,7 @@
         "the status is %1$s": "de status %1$s is",
         "The statutory acknowledgement of receipt was removed from this case type's automatic messages. Awb 4:3a asks for one on every electronic submission.": "De wettelijke ontvangstbevestiging is uit de automatische berichten van dit zaaktype gehaald. Awb 4:3a vraagt er een bij elke elektronische indiening.",
         "The stopping rule cannot be stored, so nothing was declared.": "De stopregel kan niet worden opgeslagen, dus er is niets vastgelegd.",
+        "The term of this case has run out. Record an extension or a suspension before you go on.": "De termijn van deze zaak is verstreken. Leg eerst een verlenging of opschorting vast voordat je verdergaat.",
         "The triage rules cannot be stored or applied, so nothing was marked.": "De regels kunnen niet worden opgeslagen of toegepast, dus er is niets gemarkeerd.",
         "the window has passed": "de termijn is verstreken",
         "The withheld documents were not recorded: opencatalogi gave an error. The publication stands.": "De geweigerde documenten zijn niet vastgelegd: opencatalogi gaf een fout. De publicatie blijft staan.",

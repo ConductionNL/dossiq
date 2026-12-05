@@ -49,7 +49,7 @@ final class InheritedSignaturesSayOverrideTest extends TestCase {
 			[\OCA\Dossiq\BackgroundJob\SpecialistBeschikbaarheidRefreshJob::class, 'run'],
 			[\OCA\Dossiq\BackgroundJob\TriageWakeJob::class, 'run'],
 			[\OCA\Dossiq\Command\MigratePartnersCommand::class, 'execute'],
-			[\OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard::class, 'check'],
+			[\OCA\Dossiq\Lifecycle\TermNotExceededGuard::class, 'check'],
 			[\OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard::class, 'check'],
 			[\OCA\Dossiq\Middleware\ApiContractMiddleware::class, 'afterController'],
 			[\OCA\Dossiq\Middleware\ZgwAuthMiddleware::class, 'afterException'],
