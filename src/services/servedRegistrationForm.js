@@ -165,7 +165,7 @@ export function withServedForm(candidate, form) {
 	}
 	const written = { ...candidate }
 	for (const preset of Array.isArray(form.presets) ? form.presets : []) {
-		const key = typeof preset?.key === 'string' ? preset.key : ''
+		const key = nameOf(preset, 'field')
 		if (key !== '' && isAnswered(preset.value) && !isAnswered(written[key]) && fits(key, preset.value)) {
 			written[key] = preset.value
 		}
@@ -193,6 +193,25 @@ function fits(key, value) {
 }
 
 /**
+ * The name an entry of the served form goes by. buildiq names a field and a
+ * section by `name` and a preset by `field`; `key` / `id` are read first so a
+ * consumer-side shape keeps working.
+ *
+ * @param {object} entry A served field, section or preset.
+ * @param {string} served The property buildiq names it by.
+ * @return {string} The name, or ''.
+ */
+function nameOf(entry, served) {
+	for (const prop of ['key', 'id', served]) {
+		const value = entry?.[prop]
+		if (typeof value === 'string' && value !== '') {
+			return value
+		}
+	}
+	return ''
+}
+
+/**
  * The first order a served field gets: below every order the case schema
  * authors, so the served fields come before the ones the form leaves out.
  */
@@ -217,13 +236,14 @@ export function servedFormLayout(form) {
 	const fields = Array.isArray(form?.fields) ? form.fields : []
 	const sections = new Map()
 	for (const section of Array.isArray(form?.sections) ? form.sections : []) {
-		if (typeof section?.id === 'string' && section.id !== '') {
-			sections.set(section.id, typeof section.label === 'string' && section.label !== '' ? section.label : section.id)
+		const id = nameOf(section, 'name')
+		if (id !== '') {
+			sections.set(id, typeof section.label === 'string' && section.label !== '' ? section.label : id)
 		}
 	}
 	const layout = {}
 	fields.forEach((field) => {
-		const key = typeof field?.key === 'string' ? field.key : ''
+		const key = nameOf(field, 'name')
 		if (key === '' || key.includes('.') || Object.hasOwn(layout, key)) {
 			return
 		}

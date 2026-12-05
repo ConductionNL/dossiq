@@ -238,3 +238,25 @@ describe('the caller\'s draft of the served form (15.4 drafts)', () => {
 		expect(await caseTypeServedDraft('ct-1')).toBeNull()
 	})
 })
+
+describe('buildiq\'s own served shape (fields and sections by name, presets by field)', () => {
+	const buildiqForm = {
+		id: 'rf-1',
+		channel: 'balie',
+		sections: [{ name: 'aanvrager', label: 'Aanvrager', order: 1 }, { name: 'verzoek', order: 2 }],
+		fields: [{ name: 'requester', section: 'aanvrager' }, { name: 'title', section: 'verzoek' }, { name: 'note' }],
+		presets: [{ field: 'confidentiality', value: 'intern', hidden: true }],
+	}
+
+	it('lays the fields out by name under their section labels', () => {
+		expect(servedFormLayout(buildiqForm)).toEqual({
+			requester: { order: SERVED_ORDER_FROM, section: 'Aanvrager' },
+			title: { order: SERVED_ORDER_FROM + 1, section: 'verzoek' },
+			note: { order: SERVED_ORDER_FROM + 2 },
+		})
+	})
+
+	it('writes a preset named by field', () => {
+		expect(withServedForm({ title: 'x' }, buildiqForm)).toEqual(expect.objectContaining({ confidentiality: 'intern', intakeChannel: 'balie' }))
+	})
+})
