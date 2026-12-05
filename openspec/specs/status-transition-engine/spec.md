@@ -11,6 +11,8 @@ status: in-progress
 
 ## Purpose
 
+A case moves between statuses only through allowed transitions: guards decide which moves a user may make, and entering a status brings its checklist tasks, which can hold the case there until they are done.
+
 ## Requirements
 
 ### Requirement: Guard Evaluation Engine
