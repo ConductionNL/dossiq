@@ -35,6 +35,7 @@ use OCA\Dossiq\Flow\DossiqCaseHoldNode;
 use OCA\Dossiq\Flow\DossiqCaseIncompletenessNode;
 use OCA\Dossiq\Flow\DossiqCaseApprovalNode;
 use OCA\Dossiq\Flow\DossiqCaseEndingNode;
+use OCA\Dossiq\Flow\DossiqCasePublicationNode;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
@@ -74,6 +75,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
         DossiqCaseIncompletenessNode::class => 'dossiq.case-incompleteness',
         DossiqCaseApprovalNode::class => 'dossiq.case-approval',
         DossiqCaseEndingNode::class => 'dossiq.case-ending',
+        DossiqCasePublicationNode::class => 'dossiq.case-publication',
     ];
 
 
