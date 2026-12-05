@@ -613,7 +613,7 @@ The steps MUST come from the case type and never from the page. This is a new re
 #### Scenario: A Woo request in assessment
 - **GIVEN** a case of the seeded Woo type in status "Zoeken documenten"
 - **WHEN** portaliq asks `caseSteps` for it
-- **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgehandeld (todo)
+- **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgerond (todo), Afgerond being the closing status's public label as boards rijkshuisstijl/PtOverview, kvk/PtOverview and zuiddrecht/PtCaseTypeDisplay draw it (its status name stays Afgehandeld)
 
 #### Scenario: Another resident's case
 - **GIVEN** a case id that is not in the resident's `mijnZaken`
