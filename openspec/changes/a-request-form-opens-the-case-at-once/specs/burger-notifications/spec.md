@@ -1,8 +1,3 @@
-# burger-notifications Delta: a-request-form-opens-the-case-at-once
-
-**Status**: draft
-**Scope**: a case that comes in through a Nextcloud Forms form owes an acknowledgement of receipt by default (decision 236).
-
 ## MODIFIED Requirements
 
 ### Requirement: The acknowledgement of receipt has a trigger (REQ-TERM-020)

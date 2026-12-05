@@ -1,8 +1,3 @@
-# leaf-integrations Delta: a-request-form-opens-the-case-at-once
-
-**Status**: draft
-**Scope**: the Nextcloud Forms intake follows the one start date rule and goes through the form submit (decisions 181 and 218).
-
 ## MODIFIED Requirements
 
 ### Requirement: REQ-LEAF-103 — Forms citizen intake creates cases through the intake conventions

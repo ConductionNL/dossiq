@@ -1,13 +1,8 @@
-# case-intake-destination Delta: a-request-form-opens-the-case-at-once
-
-**Status**: draft
-**Scope**: dossiq case schema, intake listeners, portal actions, case-type publishing. Implements hydra `form-submits-into-its-destination-object` for dossiq.
-
 ## ADDED Requirements
 
 ### Requirement: The case create MUST carry its term fields
 
-`receivedAt`, `termStartsAt` and `receivedOutsideWorkingHours` SHALL be set before the case is saved, so the create result holds them. A case in OpenRegister status `draft` SHALL carry none of them; they SHALL be set on the save that moves the case out of `draft` (decision 180). When dossiq sets `startDate` and the term starts on a later day than the request came in, `startDate` SHALL be the day of `termStartsAt` (decision 181). Sending a draft SHALL set `startDate` again, from the moment it was sent.
+`receivedAt`, `termStartsAt` and `receivedOutsideWorkingHours` SHALL be set before the case is saved, so the create result holds them. A case in OpenRegister status `draft` SHALL carry none of them; they SHALL be set on the save that moves the case out of `draft` (decision 180).
 
 #### Scenario: A Sunday request returns its term in the submit response
 
@@ -22,6 +17,10 @@
 - **THEN** it is in status `draft` with no `receivedAt` and no `termStartsAt`
 - **AND** no acknowledgement is queued
 
+### Requirement: A case's start date MUST follow its term start
+
+When dossiq sets `startDate` and the term starts on a later day than the request came in, `startDate` SHALL be the day of `termStartsAt` (decision 181). Sending a draft SHALL set `startDate` again, from the moment it was sent.
+
 #### Scenario: Sending the draft starts the term
 - **GIVEN** that draft, completed and sent on Sunday 11 October 2026 at 21:40
 - **WHEN** the case leaves `draft`
@@ -33,8 +32,6 @@
 
 A case in OpenRegister status `draft` SHALL NOT get a case number, SHALL NOT be placed in a group of similar reports and SHALL NOT get a case plan. Each SHALL happen once, when the draft is sent, on the event OpenRegister sends for it (decisions 180 and 201). A case created outside `draft` SHALL get all three on its create, as before.
 
-OpenRegister announces a sent draft in one of two ways, and both SHALL give the same result. On OpenRegister without decision 227 a draft's create is a created event for a draft and sending it is an activated event. On OpenRegister with decision 227 a draft's create reaches no created listener, and sending it is a created event followed by an activated event for the same object. A listener that sits on both events SHALL do its creation work once per case under either: the case number, the grouping, the case plan, the acknowledgement of receipt and the term binding.
-
 #### Scenario: A draft has no case number until it is sent
 @e2e exclude a draft is saved and sent through the portal, which the dossiq e2e rig does not run; covered by `tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testADraftIsNumberedWhenItIsSent`
 
@@ -43,6 +40,10 @@ OpenRegister announces a sent draft in one of two ways, and both SHALL give the 
 - **THEN** no case number is assigned, no grouping job is queued and no case plan is projected
 - **WHEN** the resident sends it
 - **THEN** the case gets its number, is queued for grouping once and gets its plan
+
+### Requirement: A sent draft MUST be handled once under either event model
+
+OpenRegister announces a sent draft in one of two ways, and both SHALL give the same result. On OpenRegister without decision 227 a draft's create is a created event for a draft and sending it is an activated event. On OpenRegister with decision 227 a draft's create reaches no created listener, and sending it is a created event followed by an activated event for the same object. A listener that sits on both events SHALL do its creation work once per case under either: the case number, the grouping, the case plan, the acknowledgement of receipt and the term binding.
 
 #### Scenario: A sent draft is announced twice and handled once
 @e2e exclude the two events come from OpenRegister inside one save and need an OpenRegister with decision 227, which is not on development; covered by `tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels`
@@ -66,7 +67,7 @@ OpenRegister announces a sent draft in one of two ways, and both SHALL give the 
 
 ### Requirement: A case type's intake form MUST be checked against the case schema when it is bound
 
-A case type MAY carry `intakeFormMapping` next to `intakeFormRef`: `fields`, one entry per answer with the question (`field`), the case property it fills (`property`) and the kind of answer (`type`), and `fixed`, the values every case of this form gets. Saving a case type that has `intakeFormRef` set SHALL validate that mapping against the case schema with OpenRegister's form destination validator, before the case type is stored. The mapping judged SHALL include what the binding itself writes: `caseType`, `intakeChannel` `forms`, the case type's first status, and a title when no answer fills it. A save with findings SHALL be refused and SHALL return the findings (decision 181). A submission of the bound form SHALL be written through OpenRegister's form submit with that same mapping. Where OpenRegister has no validator the case type SHALL be saved and the missing check SHALL be logged.
+Saving a case type that has `intakeFormRef` set SHALL validate its `intakeFormMapping` against the case schema with OpenRegister's form destination validator, before the case type is stored. The mapping judged SHALL include what the binding itself writes: `caseType`, `intakeChannel` `forms`, the case type's first status, and a title when no answer fills it. A save with findings SHALL be refused and SHALL return the findings (decision 181). Where OpenRegister has no validator the case type SHALL be saved and the missing check SHALL be logged.
 
 #### Scenario: An answer into a property the case does not have is refused at the save
 @e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testANewCaseTypeWithAWrongBindingIsRefused`
@@ -75,6 +76,10 @@ A case type MAY carry `intakeFormMapping` next to `intakeFormRef`: `fields`, one
 - **WHEN** the case type is saved
 - **THEN** the save is refused with finding `property-unknown` on `onderwerp`
 - **AND** the case type is not stored
+
+### Requirement: A bound intake form MUST be submitted through the form submit with its mapping
+
+A case type MAY carry `intakeFormMapping` next to `intakeFormRef`: `fields`, one entry per answer with the question (`field`), the case property it fills (`property`) and the kind of answer (`type`), and `fixed`, the values every case of this form gets. A submission of the bound form SHALL be written through OpenRegister's form submit with that same mapping.
 
 #### Scenario: A binding without a mapping keeps working
 @e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/Intake/IntakeFormBindingTest.php::testABindingWithoutAnswersKeepsWhatItDid`
@@ -86,7 +91,7 @@ A case type MAY carry `intakeFormMapping` next to `intakeFormRef`: `fields`, one
 
 ### Requirement: Publishing a case type MUST re-check the forms bound to it
 
-Publishing a case type SHALL validate every form bound to it against the case schema plus that type's `intakeRequirements.requiredBeforeCreation`. A finding SHALL block the publish or unpublish the form, per the `formDestinationBreak` setting. The case type's own intake form (`intakeFormRef`) is part of the case type, so a finding on it SHALL refuse the save: every `requiredBeforeCreation` property SHALL be filled by an answer or a fixed value of `intakeFormMapping` on a case type that is not a draft. A draft case type SHALL NOT be held to that list until it is published.
+Publishing a case type SHALL validate every form bound to it against the case schema plus that type's `intakeRequirements.requiredBeforeCreation`. A finding SHALL block the publish or unpublish the form, per the `formDestinationBreak` setting.
 
 #### Scenario: A new intake requirement catches a form that lacks it
 @e2e exclude the forms are another app's (portaliq) and the e2e rig runs dossiq alone; covered by `tests/Unit/AppInfo/BoundFormsRegistrationTest.php::testByDefaultTheBrokenFormIsUnpublishedAfterTheSaveAndItsAuthorIsTold` and `::testAFormThatLacksANewIntakeRequirementRefusesThePublishWhereItsAppSaysSo`
@@ -103,6 +108,10 @@ Publishing a case type SHALL validate every form bound to it against the case sc
 - **WHEN** OpenRegister asks which forms write into the case schema before that schema changes
 - **THEN** dossiq names the binding with its mapping and the case type's owner
 - **AND** when the change breaks it, the binding is taken off the case type and its mapping is kept
+
+### Requirement: A case type's own intake form MUST fill its intake requirements once published
+
+The case type's own intake form (`intakeFormRef`) is part of the case type, so a finding on it SHALL refuse the save: every `requiredBeforeCreation` property SHALL be filled by an answer or a fixed value of `intakeFormMapping` on a case type that is not a draft. A draft case type SHALL NOT be held to that list until it is published.
 
 #### Scenario: Publishing a case type whose own intake form leaves out an intake requirement is refused
 @e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/AppInfo/IntakeFormBindingRegistrationTest.php::testPublishingReChecksTheFormAgainstTheIntakeRequirements`
