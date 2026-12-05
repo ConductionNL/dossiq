@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
@@ -73,6 +74,7 @@ class ZrcUpdate {
 	 * @param ZrcRelatedCases     $relatedCases The zaak's relevanteAndereZaken, both ways.
 	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaak is closed.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -80,8 +82,9 @@ class ZrcUpdate {
 		private readonly ZrcRelatedCases $relatedCases,
 		ZgwParentStateResolver $parentState,
 		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger);
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger, openRegister: $openRegister);
 		$this->joinAnswer = new ZrcJoinAnswer();
 	}//end __construct()
 

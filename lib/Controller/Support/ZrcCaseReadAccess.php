@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\CaseConfidentiality;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -58,12 +59,14 @@ class ZrcCaseReadAccess {
 	 * @param IRequest            $request    The request, for the consumer's autorisaties.
 	 * @param \Closure            $denied     Builds the controller's permission denied response.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly \Closure $denied,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -181,7 +184,7 @@ class ZrcCaseReadAccess {
 		}
 
 		$caseData = $this->objectToArray(
-			row: $this->zgwService->getObjectService()->find(
+			row: $this->openRegister->objectService()->find(
 				$uuid,
 				new ObjectFindOptions(
 					register: $mappingConfig['sourceRegister'],

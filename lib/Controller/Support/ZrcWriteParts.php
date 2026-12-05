@@ -95,7 +95,8 @@ class ZrcWriteParts {
 			request: $this->caseParts->request,
 			relatedCases: $this->caseParts->relatedCases(),
 			parentState: $this->caseParts->parentState(),
-			logger: $this->caseParts->logger
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end updatePath()
 
@@ -113,7 +114,8 @@ class ZrcWriteParts {
 			documentLinks: $this->caseParts->documentLinks(),
 			caseRemoval: $this->caseParts->caseRemoval(),
 			parentState: $this->caseParts->parentState(),
-			logger: $this->caseParts->logger
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end destroyPath()
 
@@ -130,7 +132,8 @@ class ZrcWriteParts {
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
 			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope),
-			parentState: $this->caseParts->parentState()
+			parentState: $this->caseParts->parentState(),
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end createChecks()
 
@@ -152,7 +155,8 @@ class ZrcWriteParts {
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
 			),
-			logger: $this->caseParts->logger
+			logger: $this->caseParts->logger,
+			openRegister: $this->caseParts->openRegister
 		);
 	}//end createPath()
 

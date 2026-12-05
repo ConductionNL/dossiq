@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
@@ -67,6 +68,7 @@ class ZrcDestroy {
 	 * @param ZrcCaseRemoval      $caseRemoval   The zaak delete's refusals, the delete and its announcement.
 	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaak is closed.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -75,8 +77,9 @@ class ZrcDestroy {
 		private readonly ZrcCaseRemoval $caseRemoval,
 		ZgwParentStateResolver $parentState,
 		LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger);
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger, openRegister: $openRegister);
 	}//end __construct()
 
 	/**
@@ -186,7 +189,7 @@ class ZrcDestroy {
 			return $refusal;
 		}
 
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 
 		$deleteError = $this->removeCase(objectService: $objectService, uuid: $uuid);
 		if ($deleteError !== null) {
@@ -235,7 +238,7 @@ class ZrcDestroy {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return $this->zgwService->errorAnswers()->unavailable();
 		}
