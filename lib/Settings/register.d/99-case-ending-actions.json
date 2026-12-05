@@ -1,5 +1,5 @@
 {
-  "_note": "Finish, abort and archive as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9). Design D-9 names them `kind: transition` actions over the provider lifecycle, but the case's lifecycle field is a reference to a statusType row each tenant creates (99-case-lifecycle-final.json), so there is no static list of moves to serve; they run the app node `dossiq.case-ending` over CaseEndingActs whole instead, which keeps the reason, the role per act (LifecycleActorGate), the complete-data check on finish, the result, the terminal status, the retention nomination and the journal entry exactly as /api/case/{caseId}/finish, /abort and /archive write them. Offered to the case's handler, the same match as `handle`. The routes stay one release with a Deprecation header. case 1.90.0 so an existing instance re-imports it.",
+  "_note": "Finish, abort and archive as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9). Design D-9 names them `kind: transition` actions over the provider lifecycle, but the case's lifecycle field is a reference to a statusType row each tenant creates (99-case-lifecycle-final.json), so there is no static list of moves to serve; they run the app node `dossiq.case-ending` over CaseEndingActs whole instead, which keeps the reason, the role per act (LifecycleActorGate), the complete-data check on finish, the result, the terminal status, the retention nomination and the journal entry exactly as /api/case/{caseId}/finish, /abort and /archive write them. Offered to the case's handler, the same match as `handle`; archive also to administrators, because LifecycleActorGate lets archiving fall closed to an administrator when the case type names no archive group, and an administrator is seldom the handler. The routes stay one release with a Deprecation header. case 1.90.1 so an existing instance re-imports it.",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -7,7 +7,7 @@
   "components": {
     "schemas": {
       "case": {
-        "version": "1.90.0",
+        "version": "1.90.1",
         "configuration": {
           "x-openregister-action": {
             "finish": {
@@ -81,7 +81,8 @@
             { "group": "authenticated", "match": { "assignee": "$userId" } }
           ],
           "archive": [
-            { "group": "authenticated", "match": { "assignee": "$userId" } }
+            { "group": "authenticated", "match": { "assignee": "$userId" } },
+            "admin"
           ]
         }
       }

@@ -126,7 +126,7 @@ class DossiqCaseEndingNodeTest extends TestCase {
 	}//end testAnUnknownActIsRefused()
 
 	/**
-	 * The case schema runs the node from finish, abort and archive, for the handler only.
+	 * The case schema runs the node from finish, abort and archive, for the handler, and archive also for administrators.
 	 *
 	 * @return void
 	 */
@@ -138,8 +138,11 @@ class DossiqCaseEndingNodeTest extends TestCase {
 			$this->assertSame(expected: 'dossiq.case-ending', actual: $actions[$act]['steps'][0]['type']);
 			$this->assertSame(expected: ['act' => $act], actual: $actions[$act]['steps'][0]['config']);
 			$this->assertSame(expected: ['reason'], actual: $actions[$act]['inputs']['required']);
-			$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization'][$act]);
 		}
+
+		$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization']['finish']);
+		$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization']['abort']);
+		$this->assertSame(expected: array_merge($schema['authorization']['handle'], ['admin']), actual: $schema['authorization']['archive']);
 
 		$this->assertSame(expected: ['!' => [['var' => 'object.endDate']]], actual: $actions['finish']['when']);
 		$this->assertSame(expected: ['!!' => [['var' => 'object.endDate']]], actual: $actions['archive']['when']);
