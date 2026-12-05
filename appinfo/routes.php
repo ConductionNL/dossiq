@@ -153,6 +153,7 @@ $extra = [
     ['name' => 'partyTicket#openTickets',      'url' => '/api/parties/open-tickets/list', 'verb' => 'GET'],
     ['name' => 'personReachability#show',      'url' => '/api/people/{id}/reachability',  'verb' => 'GET'],
     ['name' => 'personLookup#lookup',          'url' => '/api/people/lookup',             'verb' => 'POST'],
+    ['name' => 'companyLookup#lookup',         'url' => '/api/companies/lookup',          'verb' => 'POST'],
     ['name' => 'caseNextStatus#show',          'url' => '/api/cases/{caseId}/next-status', 'verb' => 'GET'],
     // Board DqNota Parafen: the sign-off route decidiq holds for the case.
     ['name' => 'caseApprovalRoute#show',       'url' => '/api/cases/{caseId}/approval-route', 'verb' => 'GET'],

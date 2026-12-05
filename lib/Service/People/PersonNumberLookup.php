@@ -60,11 +60,13 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 	 * @param GuardedCitizenLookup $lookups         Who may look a citizen up, and the record.
 	 * @param SettingsService      $settingsService The register and the object service.
 	 * @param TrustedRevealRead    $trusted         Runs the filter on the BSN.
+	 * @param PersonRegistryLookup|null $registry   Asks the connected person registry when the register knows nobody.
 	 */
 	public function __construct(
 		private readonly GuardedCitizenLookup $lookups,
 		private readonly SettingsService $settingsService,
 		private readonly TrustedRevealRead $trusted,
+		private readonly ?PersonRegistryLookup $registry = null,
 	) {
 	}//end __construct()
 
@@ -96,6 +98,35 @@ class PersonNumberLookup implements PersonNumberLookupInterface {
 
 		return array_map(static fn (array $person): array => self::answer(person: $person), $people);
 	}//end find()
+
+	/**
+	 * The people with this BSN, asking the connected registry when the register
+	 * knows nobody; null when the caller may not look citizens up.
+	 *
+	 * @param IUser  $user The caller.
+	 * @param string $bsn  The BSN typed.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, notice?: string}|null
+	 *
+	 * @throws Throwable When the register cannot be read.
+	 *
+	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 */
+	public function findWithRegistry(IUser $user, string $bsn): ?array {
+		$people = $this->find(user: $user, bsn: $bsn);
+		if ($people === null) {
+			return null;
+		}
+
+		if ($people !== [] || $this->registry === null || self::isBsn(value: trim($bsn)) === false) {
+			return ['results' => $people];
+		}
+
+		$answer = $this->registry->find(bsn: trim($bsn));
+		$answer['results'] = array_map(static fn (array $person): array => self::answer(person: $person), $answer['results']);
+
+		return $answer;
+	}//end findWithRegistry()
 
 	/**
 	 * Whether a value is a BSN: nine digits that pass the 11-proef.

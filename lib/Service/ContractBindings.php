@@ -356,6 +356,7 @@ use OCA\Dossiq\Kernel\Contracts\PersonalAgendaItemServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalQueueServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalStageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonLinkReaderInterface;
+use OCA\Dossiq\Kernel\Contracts\CompanyNumberLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonNumberLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonReachabilityInterface;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
@@ -662,6 +663,7 @@ use OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder;
 use OCA\Dossiq\Service\People\LeaverHandoverService;
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\People\PersonLinkReader;
+use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\People\PersonReachability;
 use OCA\Dossiq\Service\People\RequesterProjection;
@@ -1189,6 +1191,7 @@ final class ContractBindings {
 		PermitChangeRefusedInterface::class => PermitChangeRefused::class,
 		PermitPlateChangeInterface::class => PermitPlateChange::class,
 		PersonLinkReaderInterface::class => PersonLinkReader::class,
+		CompanyNumberLookupInterface::class => CompanyNumberLookup::class,
 		PersonNumberLookupInterface::class => PersonNumberLookup::class,
 		PersonReachabilityInterface::class => PersonReachability::class,
 		PersonalAgendaItemServiceInterface::class => PersonalAgendaItemService::class,

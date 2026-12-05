@@ -33,10 +33,12 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 
 ---
 
-### Requirement: Only The Case Snapshot Is Federatable, And A Share Names Its Payload
+### Requirement: Only The Case Snapshot And The Transfer Record Are Federatable, And A Share Names Its Payload
 
-The `caseFederatedShare` schema SHALL declare `configuration.federatable: true`, and no other dossiq schema SHALL
-declare it, so OpenRegister refuses a federated share of the live case or any other record. A federated case share
+The `caseFederatedShare` schema SHALL declare `configuration.federatable: true`, and so SHALL the `casetransfer`
+schema, whose record a cross-instance transfer points its read-write, object-scoped share at (see the transfer
+requirement below). No other dossiq schema SHALL declare it, so OpenRegister refuses a federated share of the live case
+or any other record. A federated case share
 SHALL name what crosses as `["data"]`: the snapshot's fields and document references, never its files or timeline.
 Dossiq SHALL register no cloud federation provider of its own.
 
@@ -52,6 +54,13 @@ Dossiq SHALL register no cloud federation provider of its own.
 - **GIVEN** a share request for an object of the `case` schema
 - **WHEN** OpenRegister checks it
 - **THEN** it is refused, because `case` does not declare `federatable`
+
+#### Scenario: a transfer to another instance mints its share
+
+- **GIVEN** a handler initiates a transfer with a `remoteCloudId`
+- **WHEN** dossiq asks OpenRegister for the transfer-scoped share
+- **THEN** OpenRegister accepts it because `casetransfer` declares itself federatable, and the share points at the
+  transfer record only
 
 ### Requirement: Federated Share Revocation Is Immediate And Single-Sourced
 
