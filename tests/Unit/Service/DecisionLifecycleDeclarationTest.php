@@ -112,6 +112,14 @@ class DecisionLifecycleDeclarationTest extends TestCase {
 		}
 	}//end testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone()
 
+	public function testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut(): void {
+		$states = $this->schema()['x-openregister-lifecycle']['states'];
+		foreach (StateMachineService::IMMUTABLE_STATUSES as $state) {
+			$this->assertTrue($states[$state]['refusesDelete'] ?? false, $state);
+			$this->assertStringContainsString('wijzigingsbeschikking', (string)($states[$state]['refusesDeleteMessage'] ?? ''), $state);
+		}
+	}//end testEveryFrozenStateRefusesDeleteForEveryoneWithTheSuccessorAsTheWayOut()
+
 	public function testEveryFrozenFieldIsAPropertyOfTheSchema(): void {
 		$properties = $this->schema()['properties'];
 		foreach (StateMachineServiceInterface::CONTENT_FIELDS as $field) {

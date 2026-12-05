@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use RuntimeException;
 
 /**
  * Contract of StateMachineService.
@@ -86,22 +85,6 @@ interface StateMachineServiceInterface {
 	 */
 	public const IMMUTABLE_MESSAGE = 'This beschikking has been signed and cannot be edited. '
 		. 'Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.';
-
-	/**
-	 * Refuse a delete on a beschikking that has been signed.
-	 *
-	 * A signed beschikking is evidence. Correcting it is a successor
-	 * (REQ-BES-012); removing it is never an answer.
-	 *
-	 * @param array<string, mixed> $stored The beschikking as it is in the store.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException 'immutable' when the stored status is frozen.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	public function assertDeletable(array $stored): void;
 
 	/**
 	 * Whether the given status locks the beschikking content.

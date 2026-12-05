@@ -164,31 +164,4 @@ class StateMachineServiceLogAndFreezeTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $this->service()->logTransition(decisionId: 'd3', from: 'sent', to: 'archived'));
 	}//end testFailedWriteIsLoggedAndSwallowed()
-
-	/**
-	 * A beschikking that is not signed yet may be deleted.
-	 *
-	 * Content edits are the register's to refuse now (the schema declares the
-	 * freeze); see FrozenDecisionRefusalTest and BeschikkingServiceTest.
-	 *
-	 * @return void
-	 */
-	public function testAnUnsignedBeschikkingMayBeDeleted(): void {
-		$this->service()->assertDeletable(stored: ['currentStatus' => 'approved-mandate']);
-		$this->service()->assertDeletable(stored: []);
-
-		$this->addToAssertionCount(count: 2);
-	}//end testAnUnsignedBeschikkingMayBeDeleted()
-
-	/**
-	 * A sent beschikking cannot be deleted.
-	 *
-	 * @return void
-	 */
-	public function testFrozenCannotBeDeleted(): void {
-		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessage(message: StateMachineService::IMMUTABLE_ERROR);
-
-		$this->service()->assertDeletable(stored: ['currentStatus' => 'sent']);
-	}//end testFrozenCannotBeDeleted()
 }//end class

@@ -13,8 +13,9 @@
  * are declared on the register (`x-openregister-lifecycle` on the beschikking
  * schema) and OpenRegister answers and enforces them; this class asks, it holds
  * no table of its own. From `ondertekend` onward the beschikking content is
- * immutable, declared there too and refused by OpenRegister; what this class
- * still guards is the delete (decision-lifecycle-on-the-register phase 3).
+ * immutable and cannot be deleted, declared there too and refused by
+ * OpenRegister. What is left here is the transition log and the question
+ * "is this beschikking signed yet" (isImmutable) a correction asks.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -44,7 +45,6 @@ use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Guards beschikking state transitions and logs them immutably.
@@ -201,26 +201,6 @@ class StateMachineService implements StateMachineServiceInterface {
 			],
 		];
 	}//end transitionRecord()
-
-	/**
-	 * Refuse a delete on a beschikking that has been signed.
-	 *
-	 * A signed beschikking is evidence. Correcting it is a successor
-	 * (REQ-BES-012); removing it is never an answer.
-	 *
-	 * @param array<string, mixed> $stored The beschikking as it is in the store.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException 'immutable' when the stored status is frozen.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	public function assertDeletable(array $stored): void {
-		if ($this->isImmutable(status: (string)($stored['currentStatus'] ?? '')) === true) {
-			throw new RuntimeException(self::IMMUTABLE_ERROR);
-		}
-	}//end assertDeletable()
 
 	/**
 	 * Normalise an ObjectService return value to an array.

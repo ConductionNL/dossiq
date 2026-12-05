@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener\Support;
 
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
-use OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener;
 use OCA\Dossiq\Listener\BewijsstukImmutabilityListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
@@ -43,7 +42,6 @@ use ReflectionMethod;
  * Every listener's schema check answers the same table for the schema its setting names.
  *
  * @covers \OCA\Dossiq\Listener\Support\SchemaMembership
- * @uses \OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener
  * @uses \OCA\Dossiq\Listener\BewijsstukImmutabilityListener
  * @uses \OCA\Dossiq\Listener\CaseMarkerDerivationListener
  * @uses \OCA\Dossiq\Listener\CaseRequesterProjectionListener
@@ -90,7 +88,6 @@ class SchemaMembershipTest extends TestCase {
 			'case priority' => [CasePriorityDerivationListener::class, 'isCaseSchema', 'case_schema'],
 			'checklist run' => [ChecklistRunImmutabilityListener::class, 'isChecklistRunSchema', 'inspection_checklist_run_schema'],
 			'deadline follows term' => [CaseDeadlineFollowsTermListener::class, 'isCaseSchema', 'case_schema'],
-			'beschikking' => [DecisionDocumentImmutabilityListener::class, 'isBeschikkingSchema', 'beschikking_schema'],
 			'inherited deadline' => [CaseInheritedDeadlineListener::class, 'isCaseSchema', 'case_schema'],
 			'bewijsstuk' => [BewijsstukImmutabilityListener::class, 'isBewijsstukSchema', 'bewijsstuk_schema'],
 			'derived status' => [DerivedStatusListener::class, 'isCaseSchema', 'case_schema'],
