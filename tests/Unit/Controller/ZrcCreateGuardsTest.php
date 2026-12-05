@@ -58,7 +58,7 @@ class ZrcCreateGuardsTest extends TestCase {
 	private ?JSONResponse $jwtError = null;
 
 	/**
-	 * What getObjectService answers.
+	 * What the bridge's objectService answers.
 	 *
 	 * @var object|null
 	 */

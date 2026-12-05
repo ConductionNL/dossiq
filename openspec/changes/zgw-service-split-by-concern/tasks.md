@@ -28,7 +28,7 @@
 - [x] 5. The response builders become one builder class with its own test.
       (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
       Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
-- [ ] 6. Each getter on `ZgwService` goes once no caller uses it.
+- [x] 6. Each getter on `ZgwService` goes once no caller uses it.
       `getPaginationHelper` went 5 Dec (no caller). `getDocumentService` went 5 Dec: `DrcController` and
       `DrcFileController` take `ZgwDocumentServiceInterface` and hand it through `DrcDocumentActs` to the five
       document helpers; `ZgwService` no longer holds the document service. `getConsumerMapper` went 5 Dec:
@@ -77,7 +77,8 @@
       `ZrcCaseBodyChecks`, `ZrcCaseReadAccess` and `ZrcDocumentLinkSync`, and `ZrcWriteParts` to `ZrcDestroy`,
       `ZrcCreateChecks`, `ZrcCreate` (to `ZrcCreateStore`) and `ZrcUpdate` (both to `ZrcClosedCaseState`);
       `ZrcNestedController` takes it for `ZrcCaseDecisions` (5 Dec, dossiq-1). No call through the ZGW service is
-      left in `lib/`; `getObjectService` itself is still on `ZgwService` and its interface.
+      left in `lib/`. `getObjectService` went 5 Dec too (dossiq-1): it left `ZgwService` and
+      `ZgwServiceInterface`, so no getter is left on the ZGW service.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
@@ -117,6 +118,10 @@
       (the mapping store is still used by `loadMappingConfig`).
       Measured 5 Dec after `getLogger` left: coupling 20; `CouplingBetweenObjects` still reported. Only
       `getObjectService` is left of the getters.
+      Measured 5 Dec after `getObjectService` left: 393 lines, coupling 19; `CouplingBetweenObjects` still
+      reported. What is left are the concern objects `ZgwService` builds itself (request parts, error answers,
+      caller auth, field mapping, audit trail, notifications, resource operations) and the services it builds them
+      from; below 13 needs those built by the container and injected.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
