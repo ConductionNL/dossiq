@@ -16723,7 +16723,8 @@
 							"pill": {
 								"field": "status.name",
 								"variant": "purple",
-								"colorField": "status.colour"
+								"colorField": "status.colour",
+								"variantWhen": [{ "when": { "field": "isFinalStatus", "op": "eq", "value": true }, "variant": "success" }]
 							},
 							"trailing": [
 								"Done {endDate|date}",
@@ -17615,7 +17616,8 @@
 							"pill": {
 								"field": "status.name",
 								"variant": "purple",
-								"colorField": "status.colour"
+								"colorField": "status.colour",
+								"variantWhen": [{ "when": { "field": "isFinalStatus", "op": "eq", "value": true }, "variant": "success" }]
 							},
 							"trailing": [
 								"Done {endDate|date}",
