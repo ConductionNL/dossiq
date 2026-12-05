@@ -103,10 +103,24 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 - [x] 5.1 Golden test first: render all eight `TermLetters` messages in every shipped language into fixtures.
       Done: `tests/Unit/Service/Term/TermLettersGoldenTest.php` -> `tests/fixtures/golden/term-letters.json`, 8 types x nl/en x
       5 context variants (80 letters), stable across time zones; `GOLDEN_RECORD=1` rewrites it.
-- [ ] 5.2 `noticeTemplate` schema in the register; rows for the eight messages in the base register and the packages
+- [x] 5.2 `noticeTemplate` schema in the register; rows for the eight messages in the base register and the packages
       that send them.
-- [ ] 5.3 `TermLetters` renders from the rows; the golden test is byte-identical; the PHP wording goes.
+      Done: `lib/Settings/register.d/67-term-notices.json`, schema `noticeTemplate` (key, language, subject, body,
+      placeholders; slug-map key `notice_template_schema`) and 31 rows. Every letter is case-type independent (the term
+      core sends it), so all rows are in the base register and no package ships one. A dotted key is a part a letter
+      includes when it applies (`ontvangstbevestiging.term`, `extension.reason`), so no row needs conditional syntax.
+      Dutch-only wording (extension, ingebrekestelling receipt, dwangsom payment, the default doorzending
+      destination) ships as an nl row only, and every language falls back to it, as before.
+- [x] 5.3 `TermLetters` renders from the rows; the golden test is byte-identical; the PHP wording goes.
+      Done: `Service/Term/NoticeTemplates` reads the shipped rows with the register's rows on top (unscoped: notices
+      are written by background jobs; an unreadable register leaves the shipped wording), by language with an nl
+      fallback. `TermLetters` keeps only which rows a letter is made of and the computed values, filled in one pass.
+      `TermLettersGoldenTest` byte-identical (80 letters); `NoticeTemplatesTest` covers fallback, a register row
+      winning, an unreadable register and a value never filled twice.
 - [ ] 5.4 An administrator's edited template row survives a package re-install (adopt, do not overwrite).
+      Open: the rows ship in the base register, not a package (see 5.2). OpenRegister's import keeps every value of
+      a stored seed when its shipped content did not change (`ShippedSeedContent`), so an edit survives a re-import;
+      a release that changes a row's wording writes it (OpenRegister's seed rule). Live check on NC 34 + PG 16 pending.
 
 ## 6. Close
 
