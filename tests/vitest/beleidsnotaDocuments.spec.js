@@ -8,7 +8,7 @@
  * The card is generic (any case type that lists it in its overviewCards) and
  * reads the same dossier listing as the Files tab.
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-voorbeeldzaken-nota-board/tasks.md
  */
 
 import fs from 'fs'

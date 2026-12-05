@@ -41,7 +41,7 @@ interface CaseApprovalRouteInterface {
 	 *
 	 * @throws Throwable When decidiq or the register cannot be read.
 	 *
-	 * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
 	 */
 	public function forCase(string $caseId): array;
 }//end interface

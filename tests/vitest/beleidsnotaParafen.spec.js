@@ -8,7 +8,7 @@
  * reads the route decidiq holds (GET /api/cases/{id}/approval-route); the card
  * is generic, shown on a case whose type lists it.
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+ * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
 
 import fs from 'fs'

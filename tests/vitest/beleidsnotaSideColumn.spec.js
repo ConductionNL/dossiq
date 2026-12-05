@@ -8,7 +8,7 @@
  * Voorbeeldzaken set gives the Wdto note the tasks and the course the board
  * shows.
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-voorbeeldzaken-nota-board/tasks.md
  */
 
 import fs from 'fs'

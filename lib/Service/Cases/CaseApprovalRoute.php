@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+ * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * a decidiq or register that fails to answer throws, so the card says the
  * route could not be read instead of claiming there is none.
  *
- * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+ * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
 class CaseApprovalRoute implements CaseApprovalRouteInterface {
 
@@ -80,7 +80,7 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	 *
 	 * @throws Throwable When decidiq or the register cannot be read; the endpoint answers that, not "no route".
 	 *
-	 * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
+	 * @spec openspec/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
 	 */
 	#[Override]
 	public function forCase(string $caseId): array {
