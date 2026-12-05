@@ -58,7 +58,9 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 5. Term notices as templates (D5)
 
-- [ ] 5.1 Golden test first: render all eight `TermLetters` messages in every shipped language into fixtures.
+- [x] 5.1 Golden test first: render all eight `TermLetters` messages in every shipped language into fixtures.
+      Done: `tests/Unit/Service/Term/TermLettersGoldenTest.php` -> `tests/fixtures/golden/term-letters.json`, 8 types x nl/en x
+      5 context variants (80 letters), stable across time zones; `GOLDEN_RECORD=1` rewrites it.
 - [ ] 5.2 `noticeTemplate` schema in the register; rows for the eight messages in the base register and the packages
       that send them.
 - [ ] 5.3 `TermLetters` renders from the rows; the golden test is byte-identical; the PHP wording goes.
