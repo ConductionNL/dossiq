@@ -1,0 +1,32 @@
+# Tasks: ask-person-onto-the-user-task-node
+
+Serves OpenRegister `flow-typed-principals` 8.2.
+
+## 1. Measure the gaps (no code moves before these are answered)
+
+- [ ] 1.1 Run one shipped ask both ways on a live stack (NC 34 + PostgreSQL 16, OpenRegister main, dossiq development): the bag each node writes for a completed task, and every downstream condition in the 9 shipped nodes' flows that reads it. Write the two bags side by side here.
+- [x] 1.2 Does `openregister.user-task` accept a relative `dueAt`? If not, decide between an engine PR on main and a dossiq pre-step (D2).
+  - Yes, no engine change (or-06, 5 Dec, OpenRegister main cd338a28): `UserTaskConfig::taskData()` renders `dueAt` as a template and `TaskBuilder::parseDate()` builds it with `new DateTime($value)`, so `dueInDays: N` maps to `dueAt: "+N days"`, counted from task creation as `dueInDays` was. Seen: `new DateTime("+3 days")` parses. Note for 2.1: `taskData()` stores `routingFallback` through `trim((string) ...)`, so a typed `{type, id}` object there would be stored as `Array` on the task row (the performers read it typed); keep `routingFallback` a string or fix that line on OpenRegister main first.
+- [ ] 1.3 Where the cast of `{{cast:<area>.gid}}` is known at run time, and whether a `cast` principal resolver is needed (D3).
+- [ ] 1.4 The case page Tasks tab lists an engine task anchored only by `objectUuid` (the user-task node's `subjectAnchor()`), with no `case` field.
+- [ ] 1.5 The four re-read cases of "An ask advances on its task, not on a signal" hold for `openregister.user-task` (completed, terminated, gone, unreadable store).
+
+## 2. Shipped declarations
+
+- [ ] 2.1 Rewrite the 9 nodes per D2 and D3, with `routingFallback` where the case handler was implied; bump the touched schema/flow versions so installs re-import.
+- [ ] 2.2 `CaseFlowDeclarationTest` and `ProvisionAssignedGroupsTest` read the new keys (every templated assignee has a declared fallback; every group named is provisioned).
+
+## 3. Stored flows
+
+- [ ] 3.1 Repair step: rewrite `dossiq.askPerson` nodes in stored flows per D2/D3, idempotent, and report by flow and node every one it cannot map, leaving that node untouched.
+- [ ] 3.2 Unit test with the measured shapes: a literal group, a templated case assignee, a cast area, a fallback, an unmappable value.
+
+## 4. Deprecate, then remove
+
+- [ ] 4.1 `dossiq.askPerson` logs a deprecation warning naming the flow and node; the palette entry in `src/manifest.json` goes.
+- [ ] 4.2 One release later: remove `DossiqAskPersonNode`, `AskPerson*`, the `flow:DossiqAskPersonNode` origin in `EngineTaskSource` and the askPerson half of `TaskCompletionResumeListener`; the requirements in `case-flow-human-steps` that name `dossiq.askPerson` move to the engine's spec or are removed.
+
+## 5. Verify
+
+- [ ] 5.1 Live: the Zuiddrecht regulier case flow and a bezwaar committee referral each create one engine task for the right person, advance on completion, and the case page lists the task.
+- [ ] 5.2 `composer check:strict` on changed files, the unit tests of touched classes, `openspec validate ask-person-onto-the-user-task-node --strict`.
