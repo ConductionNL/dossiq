@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.226.0",
+	"version": "2.227.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -5551,12 +5551,13 @@
 												"type": ["array", "null"],
 												"items": {
 													"type": "object",
-													"required": ["field"],
+													"anyOf": [{ "required": ["field"] }, { "required": ["kind"] }],
 													"properties": {
 														"field": { "type": "string", "minLength": 1 },
+"kind": { "type": "string", "enum": ["quickFilters", "sort"], "description": "quickFilters: the select picks the quick filter; sort: it picks the order from options (each with an optional order)." },
 														"label": { "type": "string" },
 														"allLabel": { "type": "string" },
-														"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" } } } },
+														"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" }, "order": { "type": ["string", "object", "array"] } } } },
 														"source": { "type": "object", "properties": { "register": { "type": "string" }, "schema": { "type": "string" }, "labelField": { "type": "string" }, "filter": { "type": "object" } } }
 													}
 												},
@@ -6578,16 +6579,17 @@
 							"type": ["array", "null"],
 							"items": {
 								"type": "object",
-								"required": ["field"],
+								"anyOf": [{ "required": ["field"] }, { "required": ["kind"] }],
 								"properties": {
 									"field": { "type": "string", "minLength": 1 },
+"kind": { "type": "string", "enum": ["quickFilters", "sort"], "description": "quickFilters: the select picks the quick filter; sort: it picks the order from options (each with an optional order)." },
 									"label": { "type": "string" },
 									"allLabel": { "type": "string" },
-									"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" } } } },
+									"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" }, "order": { "type": ["string", "object", "array"] } } } },
 									"source": { "type": "object", "properties": { "register": { "type": "string" }, "schema": { "type": "string" }, "labelField": { "type": "string" }, "filter": { "type": "object" } } }
 								}
 												},
-							"description": "type='index': selects before the search field, after the segment switch, `[{ field, label?, allLabel?, options?, source? }]`. Each reads '<label>: All'; a choice sets the page filter on its field, All takes it off. Options: the declared ones, else the field's enum, else the records the field references (`source` or the property's $ref) by `labelField` (default title). Absent draws nothing (index-page-filter-selects)."
+							"description": "type='index': selects before the search field, after the segment switch, `[{ field, label?, allLabel?, options?, source? }]`. Each reads '<label>: All'; a choice sets the page filter on its field, All takes it off. Options: the declared ones, else the field's enum, else the records the field references (`source` or the property's $ref) by `labelField` (default title). Absent draws nothing (index-page-filter-selects). An entry `{ kind: 'quickFilters', label? }` picks the quick filter instead, `{ kind: 'sort', label?, options: [{ value, label, order? }] }` the order; neither offers All (filter-select-quick-filters-and-sort)."
 						},
 						"actionToggles": {
 							"type": "object",
