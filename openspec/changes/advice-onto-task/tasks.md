@@ -13,6 +13,11 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `ExternalConsultationLinkService`, `AdvisoryBodyService`,
       `AdvisoryCommitteeService`, the case advice card and the personal queue's
       advice group. List the ones that had none.
+      5 Dec (dossiq-3) survey: every PHP class named has a unit test
+      (`AdviceService` through `AdviceServiceRequestGoldenTest`,
+      `AdviceServiceAuthorizationTest`, `AdviceKindAndOutcomeTest`; the others
+      through `<Class>Test.php`). Open: a mutation check per class, and tests
+      for the case advice card and the personal queue's advice group.
 - [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
       writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.
