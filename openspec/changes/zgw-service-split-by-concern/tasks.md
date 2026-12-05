@@ -122,6 +122,17 @@
       reported. What is left are the concern objects `ZgwService` builds itself (request parts, error answers,
       caller auth, field mapping, audit trail, notifications, resource operations) and the services it builds them
       from; below 13 needs those built by the container and injected.
+      Path to 13 (5 Dec, dossiq-1, measured, not built): the seven concern types and `ZgwServiceInterface`,
+      `ZgwMappingService` (for `loadMappingConfig`) and `LoggerInterface` stay, so six of the nineteen must go:
+      `NotificatieService` (inject `ZgwNotifications`; its `resourceKeys` needs a default of
+      `ZgwServiceInterface::RESOURCE_MAP` to be autowired), `ApiCredentialResolver` (inject `ZgwCallerAuth`; its
+      optional OpenRegister consumer store needs a container registration in `ContractBindings` or a lazy
+      lookup through `OpenRegisterBridge`), `CommunicationChannel` (inject `ZgwFieldMapping`, same for the
+      OpenRegister mapping service), `ZgwResourceParts` (let `ZgwResourceOperations` build its own parts) and
+      `DecidiqDecisionStore`/`DecidiqBesluitRecords` (resolved where the besluit store is chosen, in
+      `ZgwResourceOperations`). Cost: the 3 tests that call the constructor and the 11 that build `ZgwService`
+      without one and set its properties (the besluit-store tests set `besluitStore`/`besluitRecords` on the
+      service itself); the container wiring needs a live check, since unit tests do not build the service from it.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
