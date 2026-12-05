@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
@@ -50,9 +51,11 @@ class ZrcEindstatus {
 	 * Constructor.
 	 *
 	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings).
+	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
 	 */
 	public function __construct(
 		private readonly ZgwService $zgwService,
+		private readonly ZgwMappingService $mappings,
 	) {
 	}//end __construct()
 
@@ -72,7 +75,7 @@ class ZrcEindstatus {
 	 */
 	public function finalState(array $body): bool|string|null {
 		$statustypeUuid = $this->uuidOf(value: (string)($body['statustype'] ?? ''));
-		$stConfig = $this->zgwService->getZgwMappingService()->getMapping('statustype');
+		$stConfig = $this->mappings->getMapping('statustype');
 		if ($statustypeUuid === null || $stConfig === null) {
 			return 'none';
 		}
@@ -108,7 +111,7 @@ class ZrcEindstatus {
 	 */
 	public function explicitlyFinal(array $body): ?bool {
 		$statustypeUuid = $this->uuidOf(value: (string)($body['statustype'] ?? ''));
-		$stConfig = $this->zgwService->getZgwMappingService()->getMapping('statustype');
+		$stConfig = $this->mappings->getMapping('statustype');
 		if ($statustypeUuid === null || $stConfig === null) {
 			return null;
 		}

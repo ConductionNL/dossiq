@@ -149,15 +149,18 @@ class ZrcStatusEffectsTest extends TestCase {
 		];
 	}
 
-	protected function zgw(): ZgwService {
+	protected function mappings(): ZgwMappingService {
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturnCallback(
 			fn (string $key): ?array => (in_array($key, $this->unmapped, true) === true || isset(self::SCHEMAS[$key]) === false)
 				? null
 				: ['sourceRegister' => '1', 'sourceSchema' => self::SCHEMAS[$key]]
 		);
+		return $mappings;
+	}
+
+	protected function zgw(): ZgwService {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$zgw->method('getLogger')->willReturn($this->logger);
 		return $zgw;
@@ -186,13 +189,15 @@ class ZrcStatusEffectsTest extends TestCase {
 	 * @return object
 	 */
 	protected function effects(): object {
-		$zgw = $this->zgw();
+		$zgw      = $this->zgw();
+		$mappings = $this->mappings();
 		return new ZrcStatusEffects(
 			zgwService: $zgw,
+			mappings: $mappings,
 			dates: $this->dates(),
 			archivalDeriver: $this->deriver(),
-			usageRights: new ZrcUsageRights(zgwService: $zgw),
-			eindstatus: new ZrcEindstatus(zgwService: $zgw),
+			usageRights: new ZrcUsageRights(zgwService: $zgw, mappings: $mappings),
+			eindstatus: new ZrcEindstatus(zgwService: $zgw, mappings: $mappings),
 		);
 	}
 
