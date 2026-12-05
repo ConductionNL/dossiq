@@ -26,17 +26,26 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     types at it (8 status types on the adopted id). Working as built; the duplicate case type row in that fragment is
     for T02-style cleanup when 30-beschikking becomes a package.
 - [ ] **T04** R2 StUF, DigiD, eHerkenning and external ZGW and ZTC clients out to integriq
+  - Open (5 Dec 2026): a move into integriq per adapter (StufZkn, DigiD, eHerkenning, ZGW/ZTC clients); hydra R2 puts it after L4 `adopt-connection-registry`. Its own change per adapter, not one PR.
 - [ ] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
+  - Open (5 Dec 2026): hydra R2 'after': waits on integriq property sources and filinq's LibreSign surface.
 - [ ] **T06** R3 LHS onto OpenRegister DMN; dwangsom and notice of default onto C16; inspection checklist onto C18
+  - Open (5 Dec 2026): carried by `inspection-checklists-onto-task` (C18, lane dossiq-3) and OpenRegister DMN; dwangsom onto C16 has no change yet.
 - [ ] **T07** R4 subsidie package
+  - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
 - [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
+  - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
 - [ ] **T09** R6 one term capability and notice templates
+  - Open (5 Dec 2026): hydra R6 'after'; the classes inventory.md lists under `termijn` are all still present. Its own change.
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
+  - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+  - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
 - [ ] **T12** R9 mandate registry in decidiq
   - Carries admin-dead-settings-cards-removed 4 (mandate half, moved 4 Dec 2026): the stored keys
     `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no
     reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).
+  - Open (5 Dec 2026): ten Mandaat* classes move into decidiq; its own change in decidiq first (registry), then the generic guard here.
 - [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
   - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
   - Fragment filenames (5 Dec 2026): `register.d/45-deelzaak-seed.json` is now `45-sub-case-demo.json` and
