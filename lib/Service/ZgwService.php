@@ -40,7 +40,6 @@ use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
-use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
@@ -133,13 +132,6 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var object|null
 	 */
 	private $objectService = null;
-
-	/**
-	 * The parent zaak / zaaktype resolver, built on first use.
-	 *
-	 * @var ZgwParentStateResolver|null
-	 */
-	private ?ZgwParentStateResolver $parentStateResolver = null;
 
 	/**
 	 * The audit trail reader, built on first use.
@@ -579,25 +571,6 @@ class ZgwService implements ZgwServiceInterface {
 	public function getRequestBody(IRequest $request): array {
 		return $this->requestParts()->body(request: $request);
 	}//end getRequestBody()
-
-	/**
-	 * Extract the UUID from the request URL path.
-	 *
-	 * Nextcloud's controller argument injection merges JSON body params into
-	 * getParam(), so a body "uuid" field overrides the route's {uuid} param.
-	 * This method extracts the UUID directly from the URL path to avoid that.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $uuid The controller-injected UUID (potentially wrong)
-	 *
-	 * @return string The correct UUID from the URL path, or the fallback
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function resolvePathUuid(IRequest $request, string $uuid): string {
-		return $this->requestParts()->pathUuid(request: $request, uuid: $uuid);
-	}//end resolvePathUuid()
 
 	/**
 	 * Update a field in the cached request body.
@@ -1061,7 +1034,12 @@ class ZgwService implements ZgwServiceInterface {
 	): JSONResponse {
 		// Resolve UUID from URL path — Nextcloud's getParam() merges JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $this->resolvePathUuid(request: $request, uuid: $uuid));
+		$route = new ResourceRoute(
+			request: $request,
+			api: $zgwApi,
+			resource: $resource,
+			uuid: $this->requestParts()->pathUuid(request: $request, uuid: $uuid)
+		);
 		$action = match ($partial) { true => 'patch', default => 'update' };
 		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
 
@@ -1320,95 +1298,4 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $this->auditTrail;
 	}//end auditTrail()
-
-	/**
-	 * Resolve whether a zaak is closed (has einddatum set).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $existingData The existing object data
-	 *
-	 * @return bool|null True if closed, false if open, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveZaakClosed(string $resource, array $existingData): ?bool {
-		return $this->getParentStateResolver()->resolveZaakClosed(
-			objectService: $this->objectService,
-			resource: $resource,
-			existingData: $existingData
-		);
-	}//end resolveZaakClosed()
-
-	/**
-	 * Resolve whether a zaak is closed from a request body (for sub-resource creation).
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $body The request body
-	 *
-	 * @return bool|null True if closed, false if open, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveZaakClosedFromBody(string $resource, array $body): ?bool {
-		return $this->getParentStateResolver()->resolveZaakClosedFromBody(
-			objectService: $this->objectService,
-			resource: $resource,
-			body: $body
-		);
-	}//end resolveZaakClosedFromBody()
-
-	/**
-	 * Resolve whether the parent zaaktype is in draft (concept) state.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $existingData The existing sub-resource object data
-	 *
-	 * @return bool|null True if draft, false if published, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveParentZaaktypeDraft(string $resource, array $existingData): ?bool {
-		return $this->getParentStateResolver()->resolveParentZaaktypeDraft(
-			objectService: $this->objectService,
-			resource: $resource,
-			existingData: $existingData
-		);
-	}//end resolveParentZaaktypeDraft()
-
-	/**
-	 * Resolve parent zaaktype draft status from a request body (for sub-resource creation).
-	 *
-	 * Extracts the zaaktype URL/UUID from the body and looks up whether
-	 * the zaaktype is still in draft (concept) state.
-	 *
-	 * @param string $resource The ZGW resource name
-	 * @param array $body The request body (Dutch field names)
-	 *
-	 * @return bool|null True if draft, false if published, null if N/A
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolveParentZaaktypeDraftFromBody(string $resource, array $body): ?bool {
-		return $this->getParentStateResolver()->resolveParentZaaktypeDraftFromBody(
-			objectService: $this->objectService,
-			resource: $resource,
-			body: $body
-		);
-	}//end resolveParentZaaktypeDraftFromBody()
-
-	/**
-	 * The resolver for the parent zaak and parent zaaktype answers, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 */
-	private function getParentStateResolver(): ZgwParentStateResolver {
-		if ($this->parentStateResolver === null) {
-			$this->parentStateResolver = new ZgwParentStateResolver(
-				zgwMappingService: $this->zgwMappingService,
-				logger: $this->logger
-			);
-		}
-
-		return $this->parentStateResolver;
-	}//end getParentStateResolver()
 }//end class

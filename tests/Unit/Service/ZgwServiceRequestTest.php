@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -269,7 +270,6 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathUuidWinsOverTheInjectedOne(): void {
-		$service = $this->service();
 		$path    = $this->createMock(originalClassName: IRequest::class);
 		$path->method('getRequestUri')->willReturn(
 			value: '/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/AAAAAAAA-1111-2222-3333-444444444444/audittrail/bbbbbbbb-1111-2222-3333-444444444444'
@@ -277,8 +277,10 @@ final class ZgwServiceRequestTest extends TestCase {
 		$none = $this->createMock(originalClassName: IRequest::class);
 		$none->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken');
 
-		$this->assertSame(expected: 'AAAAAAAA-1111-2222-3333-444444444444', actual: $service->resolvePathUuid(request: $path, uuid: 'injected'));
-		$this->assertSame(expected: 'injected', actual: $service->resolvePathUuid(request: $none, uuid: 'injected'));
+		// The answer moved off ZgwService to the request parts its callers take (zgw-service-split-by-concern 1).
+		$parts = new ZgwRequestParts();
+		$this->assertSame(expected: 'AAAAAAAA-1111-2222-3333-444444444444', actual: $parts->pathUuid(request: $path, uuid: 'injected'));
+		$this->assertSame(expected: 'injected', actual: $parts->pathUuid(request: $none, uuid: 'injected'));
 	}//end testThePathUuidWinsOverTheInjectedOne()
 
 	/**

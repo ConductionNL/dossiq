@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 
 /**
  * Open, closed, unmapped and unreadable resources.
@@ -61,12 +62,13 @@ final class ZrcClosedCaseStateTest extends TestCase {
 	public function testAnOpenZaakNeedsNoForcedScope(): void {
 		$zgw = $this->zgw(store: $this->store(row: ['id' => 'u-1']));
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-		$zgw->method('resolveZaakClosed')->willReturn(false);
+		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState->method('resolveZaakClosed')->willReturn(false);
 		$zgw->expects($this->never())->method('consumerHasScope');
 
 		$this->assertSame(
 			expected: [false, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: $parentState))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnOpenZaakNeedsNoForcedScope()
