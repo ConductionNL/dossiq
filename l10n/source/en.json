@@ -14366,6 +14366,8 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Handling organisation": "Handling organisation",
+        "The name of the organisation that handles this case, as the resident reads it on the portal (Gemeente Zuiddrecht, Dienst Voorbeeldregelingen). Shown in front of the case on the resident's overview and over the open case. Leave it empty when the portal names a single organisation itself. Never a number: the authority's OIN belongs in Competent authority.": "The name of the organisation that handles this case, as the resident reads it on the portal (Gemeente Zuiddrecht, Dienst Voorbeeldregelingen). Shown in front of the case on the resident's overview and over the open case. Leave it empty when the portal names a single organisation itself. Never a number: the authority's OIN belongs in Competent authority."
     }
 }

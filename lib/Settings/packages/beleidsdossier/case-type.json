@@ -77,6 +77,69 @@
           }
         }
       ],
+      "overviewCards": [
+        "case-overview-sections",
+        "case-documents-list"
+      ],
+      "sideCards": [
+        "side-related-cases",
+        "side-social-people",
+        "side-case-course"
+      ],
+      "overviewSections": [
+        {
+          "id": "kerngegevens",
+          "title": {
+            "nl": "Kerngegevens",
+            "en": "Key facts"
+          },
+          "columns": 3,
+          "rows": [
+            {
+              "label": {
+                "nl": "Dossiernummer",
+                "en": "Dossier number"
+              },
+              "field": "identifier"
+            },
+            {
+              "label": {
+                "nl": "Beleidsterrein",
+                "en": "Policy area"
+              },
+              "field": "beleidsterrein"
+            },
+            {
+              "label": {
+                "nl": "Directie",
+                "en": "Directorate"
+              },
+              "field": "assignedGroupPublicName"
+            },
+            {
+              "label": {
+                "nl": "Opdrachtgever",
+                "en": "Commissioner"
+              },
+              "field": "opdrachtgever"
+            },
+            {
+              "label": {
+                "nl": "Beoogde inwerkingtreding",
+                "en": "Intended entry into force"
+              },
+              "field": "beoogdeInwerkingtreding"
+            },
+            {
+              "label": {
+                "nl": "Rubricering",
+                "en": "Classification"
+              },
+              "field": "rubricering"
+            }
+          ]
+        }
+      ],
       "initialStatus": "4d7d96ce-9b82-5d59-8073-ae8e66d4867e"
     }
   ],

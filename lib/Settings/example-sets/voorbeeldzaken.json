@@ -419,6 +419,7 @@
 					"verzoekerEmail": "{{cast:esther.email}}"
 				},
 				"extensionCount": 1,
+				"organisationPublicName": "Ministerie van Voorbeeldzaken",
 				"portalSubject": "{{cast:esther.uid}}",
 				"portalParty": "subject:{{cast:esther.uid}}"
 			}
@@ -2628,6 +2629,53 @@
 			}
 		},
 		{
+			"key": "mvz-dossier-wdto-zio-advies",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:mvz-dossier-wdto.id}}",
+				"informatieobject": "{{object:mvz-nota-wdto-doc-advies.id}}",
+				"registrationDate": "{{datetime:-11 14:10}}"
+			}
+		},
+		{
+			"key": "mvz-dossier-wdto-zio-verslag",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:mvz-dossier-wdto.id}}",
+				"informatieobject": "{{object:mvz-nota-wdto-doc-verslag.id}}",
+				"registrationDate": "{{datetime:-4 16:25}}"
+			}
+		},
+		{
+			"key": "mvz-dossier-wdto-eigenaar",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "beleidsdossier"
+					}
+				},
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Eigenaar"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:wouter.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:mvz-dossier-wdto.id}}",
+				"participant": "{{cast:wouter.email}}",
+				"description": "Senior beleidsmedewerker, eigenaar van het dossier."
+			}
+		},
+		{
 			"key": "mvz-dossier-wdto-opdrachtgever",
 			"register": "dossiq",
 			"schema": "role",
@@ -3637,6 +3685,60 @@
 				"fields": {
 					"act": "completed",
 					"title": "Wetgevingstoets afronden"
+				}
+			}
+		},
+		{
+			"key": "mvz-dossier-wdto-verloop-consultatie",
+			"data": {
+				"object": "{{object:mvz-dossier-wdto.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-45 10:00}}",
+				"message": "Consultatieversie gepubliceerd, internetconsultatie geopend",
+				"author": "{{cast:wouter.uid}}",
+				"fields": {
+					"to": "Internetconsultatie"
+				}
+			}
+		},
+		{
+			"key": "mvz-dossier-wdto-verloop-advies",
+			"data": {
+				"object": "{{object:mvz-dossier-wdto.id}}",
+				"kind": "document",
+				"at": "{{datetime:-11 14:10}}",
+				"message": "Advies toezichthouder ontvangen",
+				"author": "{{cast:femke.uid}}",
+				"fields": {
+					"act": "linked",
+					"title": "Advies toezichthouder over de Wdto.pdf"
+				}
+			}
+		},
+		{
+			"key": "mvz-dossier-wdto-verloop-consultatie-gesloten",
+			"data": {
+				"object": "{{object:mvz-dossier-wdto.id}}",
+				"kind": "document",
+				"at": "{{datetime:-4 16:25}}",
+				"message": "Internetconsultatie gesloten: 23 reacties gekoppeld",
+				"author": "{{cast:femke.uid}}",
+				"fields": {
+					"act": "linked",
+					"title": "Consultatieverslag Wdto, concept.docx"
+				}
+			}
+		},
+		{
+			"key": "mvz-dossier-wdto-verloop-nota-route",
+			"data": {
+				"object": "{{object:mvz-dossier-wdto.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-1 11:52}}",
+				"message": "Nota MVZ-2026-4021 in de route gezet",
+				"author": "{{cast:wouter.uid}}",
+				"fields": {
+					"to": "Ter besluitvorming"
 				}
 			}
 		}

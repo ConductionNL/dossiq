@@ -630,6 +630,24 @@ internal team name MUST never reach the portal. This is a new requirement.
 - **WHEN** the resident opens the case
 - **THEN** "Behandeld door" MUST NOT be shown
 
+### Requirement: A case names the organisation that handles it in public words
+The case schema MUST carry `organisationPublicName`, a plain string naming the organisation
+that handles the case as a resident reads it (Gemeente Zuiddrecht, Dienst Voorbeeldregelingen).
+It MUST be on the citizen case fields, so a portal that shows cases of more than one
+organisation can put it in front of a case row and over the open case (board
+rijkshuisstijl/PtOverview). It MUST NOT hold an OIN or RSIN; those are `competentAuthority`
+and `sourceOrganisation`. Empty means the portal names the organisation itself.
+
+#### Scenario: Cases at three organisations
+- **GIVEN** Esther van Dam's cases MVZ-2026-1187, DVR-2026-33019 and Z-2026-04412 in the voorbeeldzaken example set
+- **WHEN** portaliq projects them to the citizen case fields
+- **THEN** each MUST carry its organisation: Ministerie van Voorbeeldzaken, Dienst Voorbeeldregelingen and Gemeente Zuiddrecht
+
+#### Scenario: A case without one
+- **GIVEN** a case whose `organisationPublicName` is empty
+- **WHEN** a portal line reads `{organisationPublicName} · {identifier}`
+- **THEN** the organisation part MUST be left out, not drawn empty
+
 ### Requirement: The resident pages are declared, and none of them is a menu entry (REQ-SRPD-005)
 The citizen contribution MUST declare the pages `overzicht`, `mijnZaken`, `berichten` and
 `verzoeken` with the blocks of design D4, using only block types and keys portaliq
