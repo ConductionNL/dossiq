@@ -17,6 +17,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\SettingsService;
+use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -122,7 +123,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 			],
 		];
 
-		$this->assertSame('2 advice request(s) are past the date they were asked for.', $service->reasonFor('advice-request-overdue', [], self::now(), $context));
+		$this->assertSame('2 advice requests are past the date they were asked for.', $service->reasonFor('advice-request-overdue', [], self::now(), $context));
 		$this->assertSame('', $service->reasonFor('advice-request-overdue', [], self::now(), ['adviceRequests' => 'broken']));
 		$this->assertSame('', $service->reasonFor('advice-request-overdue', [], self::now()));
 	}//end testOverdueAdviceRequestsAreCounted()
@@ -156,6 +157,31 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		$this->assertSame('', $service->reasonFor('term-exceeded', [], self::now()));
 		$this->assertSame('', $service->reasonFor('something-else', ['deadline' => '2020-01-01'], self::now()));
 	}//end testAnExceededTerm()
+
+	/**
+	 * With the app's l10n the reasons are the reader's language; the advice count is a plural, never "(s)".
+	 *
+	 * @return void
+	 */
+	public function testTheReasonsAreTranslated(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text): string => [
+				'The date this case had to be decided by has passed.' => 'De datum waarop over deze zaak besloten moest zijn, is voorbij.',
+			][$text] ?? $text
+		);
+		$l10n->expects($this->once())->method('n')
+			->with('%n advice request is past the date it was asked for.', '%n advice requests are past the date they were asked for.', 1)
+			->willReturn('1 adviesaanvraag is over de gevraagde datum heen.');
+		$service = new CaseAttentionConditionService($this->createMock(LoggerInterface::class), null, $l10n);
+
+		$this->assertSame(
+			'De datum waarop over deze zaak besloten moest zijn, is voorbij.',
+			$service->reasonFor('term-exceeded', ['deadline' => '2026-11-13'], self::now())
+		);
+		$context = ['adviceRequests' => [['status' => 'open', 'deadline' => '2026-11-01']]];
+		$this->assertSame('1 adviesaanvraag is over de gevraagde datum heen.', $service->reasonFor('advice-request-overdue', [], self::now(), $context));
+	}//end testTheReasonsAreTranslated()
 
 	/**
 	 * The context is the case's advice requests, searched by slug with the case filter and a limit.
