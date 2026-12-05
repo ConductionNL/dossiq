@@ -14405,6 +14405,10 @@
         "{weeks} weeks": "{weeks} weeks",
         "{who} changed them afterwards, on {date}.": "{who} changed them afterwards, on {date}.",
         "{who} set these rights.": "{who} set these rights.",
-        "{years} years": "{years} years"
+        "{years} years": "{years} years",
+        "Put a case on hold": "Put a case on hold",
+        "Hold the case until a date, or take it off hold, with a reason in its journal.": "Hold the case until a date, or take it off hold, with a reason in its journal.",
+        "Choose whether the step holds or releases the case.": "Choose whether the step holds or releases the case.",
+        "The step needs a case.": "The step needs a case."
     }
 }

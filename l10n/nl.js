@@ -14235,7 +14235,11 @@ OC.L10N.register(
         "{weeks} weeks": "{weeks} weken",
         "{who} changed them afterwards, on {date}.": "{who} heeft ze daarna gewijzigd, op {date}.",
         "{who} set these rights.": "{who} heeft deze rechten ingesteld.",
-        "{years} years": "{years} jaar"
+        "{years} years": "{years} jaar",
+        "Put a case on hold": "Zaak aanhouden",
+        "Hold the case until a date, or take it off hold, with a reason in its journal.": "Houd de zaak aan tot een datum, of haal de aanhouding eraf, met de reden in het journaal.",
+        "Choose whether the step holds or releases the case.": "Kies of de stap de zaak aanhoudt of de aanhouding eraf haalt.",
+        "The step needs a case.": "De stap heeft een zaak nodig."
     },
     "nplurals=2; plural=(n != 1);"
 )
