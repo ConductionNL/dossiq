@@ -693,6 +693,11 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  AdviceDeadlineJob retired, expiring the overdue ones.
                  Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmAdviceTimers</step>
+            <!-- advice-onto-task 4.6: writes the advice task of every
+                 adviesAanvraag and consultation row that has none, only while
+                 advice_store is task. Keyed on the row, so a second run
+                 writes nothing. -->
+            <step>OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks</step>
             <!-- Arms the bezwaartermijn timer of every trigger active before
                  BezwaarTermijnJob retired, handling the ones already due.
                  Supersedes, so a second run arms nothing twice. -->
@@ -995,6 +1000,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               MigrateCommitteesToDecidiq        raises existing committees; none are seeded
               ArmTermijnEngineTimers            arms existing TermijnInstances; none exist yet
               ArmAdviceTimers                   arms existing open advice requests; none exist yet
+              MoveAdviceRequestsOntoTasks       moves existing advice rows onto tasks; only with advice_store=task
               ArmObjectionPeriodArchiveTimers   arms existing bezwaar triggers; none exist yet
               ArmDsoDeadlineTimers              arms existing open DSO cases; none exist yet
               ArmMilestoneStallTimers           arms existing cases waiting on a milestone; none exist yet

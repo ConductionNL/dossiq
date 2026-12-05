@@ -89,6 +89,32 @@ class AdviceTaskStore {
 	public const ROUTE_CONSULTATION = 'consultation';
 
 	/**
+	 * A moved row's state and outcome, per schema and row status (design D2, D4).
+	 *
+	 * An expired request ends `completed` with outcome `expired`, as the
+	 * engine's timer path leaves one that expires while both stores run.
+	 * `received` and `in_handling` are both taken (D4); `closed` is a
+	 * completed advice the case worker processed.
+	 *
+	 * @var array<string, array<string, array{0: string, 1: string|null}>>
+	 */
+	private const MOVED_STATES = [
+		'adviesAanvraag' => [
+			'requested' => ['available', null],
+			'received' => ['done', 'received'],
+			'expired' => ['done', 'expired'],
+		],
+		'consultation' => [
+			'open' => ['available', null],
+			'received' => ['active', null],
+			'in_handling' => ['active', null],
+			'advice_uitgebracht' => ['done', 'received'],
+			'closed' => ['done', 'received'],
+			'withdrawn' => ['cancelled', null],
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService   $settings The dossiq settings.
@@ -147,26 +173,7 @@ class AdviceTaskStore {
 			return '';
 		}
 
-		$advisor  = trim((string)($request['advisor'] ?? ''));
-		$external = (($request['type'] ?? '') === 'extern');
-		$metadata = $this->metadata(route: self::ROUTE_CASE, legacyRef: 'adviesAanvraag/' . $rowId);
-
-		$task = [
-			'title'         => (string)($request['subject'] ?? ''),
-			'description'   => (string)($request['questions'] ?? ''),
-			'dueDate'       => (string)($request['deadline'] ?? ''),
-			'requester'     => (string)($request['requestedBy'] ?? ''),
-			'performerType' => 'user',
-			'assignee'      => $advisor,
-		];
-		if ($external === true) {
-			// An organisation is never anybody's assignee: nobody is notified.
-			unset($task['assignee']);
-			$task['performerType']     = 'external';
-			$metadata['externalParty'] = $advisor;
-		}
-
-		return $this->write(task: $task, metadata: $metadata, caseId: (string)($request['case'] ?? ''), rowId: $rowId);
+		return $this->write(...$this->adviceRequestTask(request: $request, rowId: $rowId));
 	}//end fileAdviceRequest()
 
 	/**
@@ -232,6 +239,99 @@ class AdviceTaskStore {
 			return '';
 		}
 
+		return $this->write(...$this->consultationTask(consultation: $consultation, rowId: $rowId));
+	}//end fileConsultation()
+
+	/**
+	 * Move one existing row to its advice task, once (advice-onto-task 4.6).
+	 *
+	 * Idempotent on the row: a row whose keyed task exists is `present`. The
+	 * task is written in the state the row is in, through the engine's
+	 * trusted import, which accepts a task born completed.
+	 *
+	 * @param string               $slug `adviesAanvraag` or `consultation`.
+	 * @param array<string, mixed> $row  The stored row.
+	 *
+	 * @return string `moved`, `present`, `failed`, or `skipped` (unknown slug, no id or no case).
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function move(string $slug, array $row): string {
+		$rowId = trim((string)($row['id'] ?? ($row['uuid'] ?? '')));
+		if (isset(self::MOVED_STATES[$slug]) === false || $rowId === '') {
+			return 'skipped';
+		}
+
+		if ($this->tasks->keyedTaskId(key: 'dossiq:' . $slug . '/' . $rowId) !== '') {
+			return 'present';
+		}
+
+		$built = $this->consultationTask(consultation: $row, rowId: $rowId);
+		if ($slug === 'adviesAanvraag') {
+			$built = $this->adviceRequestTask(request: $row, rowId: $rowId);
+		}
+
+		[$state, $outcome] = (self::MOVED_STATES[$slug][(string)($row['status'] ?? '')] ?? ['available', null]);
+		$built['task']['status'] = $state;
+		if ($outcome !== null) {
+			$built['task']['outcome'] = $outcome;
+		}
+
+		if (($row['status'] ?? '') === 'closed') {
+			$built['metadata']['processedAt'] = (string)($row['closedAt'] ?? '');
+		}
+
+		if (trim($built['caseId']) === '') {
+			return 'skipped';
+		}
+
+		if ($this->write(...$built) === '') {
+			return 'failed';
+		}
+
+		return 'moved';
+	}//end move()
+
+	/**
+	 * The task an adviesAanvraag row becomes (design D2 stack A), its metadata and its case.
+	 *
+	 * @param array<string, mixed> $request The adviesAanvraag row or payload.
+	 * @param string               $rowId   The row's uuid.
+	 *
+	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
+	 */
+	private function adviceRequestTask(array $request, string $rowId): array {
+		$advisor  = trim((string)($request['advisor'] ?? ''));
+		$external = (($request['type'] ?? '') === 'extern');
+		$metadata = $this->metadata(route: self::ROUTE_CASE, legacyRef: 'adviesAanvraag/' . $rowId);
+
+		$task = [
+			'title'         => (string)($request['subject'] ?? ''),
+			'description'   => (string)($request['questions'] ?? ''),
+			'dueDate'       => (string)($request['deadline'] ?? ''),
+			'requester'     => (string)($request['requestedBy'] ?? ''),
+			'performerType' => 'user',
+			'assignee'      => $advisor,
+		];
+		if ($external === true) {
+			// An organisation is never anybody's assignee: nobody is notified.
+			unset($task['assignee']);
+			$task['performerType']     = 'external';
+			$metadata['externalParty'] = $advisor;
+		}
+
+		return ['task' => $task, 'metadata' => $metadata, 'caseId' => (string)($request['case'] ?? ''), 'rowId' => $rowId];
+	}//end adviceRequestTask()
+
+	/**
+	 * The task a consultation row becomes (design D2 stack B), its metadata and its case.
+	 *
+	 * @param array<string, mixed> $consultation The consultation row or data.
+	 * @param string               $rowId        The row's uuid.
+	 *
+	 * @return array{task: array<string, mixed>, metadata: array<string, mixed>, caseId: string, rowId: string}
+	 */
+	private function consultationTask(array $consultation, string $rowId): array {
 		$metadata = $this->metadata(route: self::ROUTE_CONSULTATION, legacyRef: 'consultation/' . $rowId);
 		foreach (['consultationNumber', 'adviceAuthority', 'advisoryBodyId'] as $field) {
 			$value = trim((string)($consultation[$field] ?? ''));
@@ -256,8 +356,8 @@ class AdviceTaskStore {
 			'requester'   => (string)($consultation['applicant'] ?? ''),
 		];
 
-		return $this->write(task: $task, metadata: $metadata, caseId: (string)($consultation['parentCase'] ?? ''), rowId: $rowId);
-	}//end fileConsultation()
+		return ['task' => $task, 'metadata' => $metadata, 'caseId' => (string)($consultation['parentCase'] ?? ''), 'rowId' => $rowId];
+	}//end consultationTask()
 
 	/**
 	 * The metadata every advice task carries.
@@ -287,7 +387,7 @@ class AdviceTaskStore {
 		}
 
 		$task['kind']     = self::KIND;
-		$task['status']   = 'available';
+		$task['status']   = ($task['status'] ?? 'available');
 		$task['onceKey']  = 'dossiq:' . $metadata['legacyRef'];
 		$task['metadata'] = $metadata;
 
