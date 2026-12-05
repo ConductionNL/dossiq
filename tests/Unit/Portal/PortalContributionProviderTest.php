@@ -169,7 +169,7 @@ class PortalContributionProviderTest extends TestCase {
 		);
 
 		// The card reads one field; the two facts behind it travel with it.
-		foreach (['portalTurn', 'waitingOnApplicant', 'waitingOn', 'assignedGroupPublicName'] as $field) {
+		foreach (['portalTurn', 'waitingOnApplicant', 'waitingOn', 'assignedGroupPublicName', 'organisationPublicName'] as $field) {
 			$this->assertContains($field, $cases['fields'], $field);
 			$this->assertArrayHasKey($field, $this->schemas['case']['properties'], $field . ' must exist on case');
 		}
