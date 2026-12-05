@@ -1,0 +1,17 @@
+{
+  "_note": "case-share-federatable (or-06 HANDBACK 5 Dec 2026, openregister platform-cloud-federation-provider 3.1): OpenRegister refuses a federated share of a schema that does not declare configuration.federatable. Dossiq federates only the field-scoped case snapshot (caseFederatedShare, FederatedCaseShareService); the live case and every other schema stay undeclared, so they can never be shared to another instance. The share names its payload itself (crosses: data). caseFederatedShare moves to 1.1.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseFederatedShare": {
+        "version": "1.1.0",
+        "configuration": {
+          "federatable": true
+        }
+      }
+    }
+  }
+}

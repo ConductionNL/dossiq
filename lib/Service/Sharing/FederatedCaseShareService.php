@@ -604,6 +604,9 @@ class FederatedCaseShareService {
 					// Always 'read' — the case-summary share never grants
 					// the remote org write access to the case.
 					'permissions' => 'read',
+					// Only the snapshot's own data crosses: its document
+					// references are data, its files and timeline stay here.
+					'crosses' => ['data'],
 				]
 			);
 		} catch (\Throwable $e) {

@@ -1911,6 +1911,10 @@
         "version": "1.69.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-share-federatable.json::caseFederatedShare": {
+        "version": "1.1.0",
+        "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
+    },
     "lib/Settings/register.d/99-case-statutory-extension.json::case": {
         "version": "1.55.0",
         "digest": "bc8d855756851a962ff59a34ac7430362f735d04c334f1a97f91528a713a11a5"
@@ -2085,6 +2089,10 @@
     },
     "lib/Settings/register.d/99-document-access-exception.json::informatieobject": {
         "version": "1.7.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-document-type-starting-file-style.json::documentType": {
+        "version": "1.4.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-document-type-starting-file.json::documentType": {

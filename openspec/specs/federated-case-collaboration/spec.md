@@ -33,6 +33,26 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 
 ---
 
+### Requirement: Only The Case Snapshot Is Federatable, And A Share Names Its Payload
+
+The `caseFederatedShare` schema SHALL declare `configuration.federatable: true`, and no other dossiq schema SHALL
+declare it, so OpenRegister refuses a federated share of the live case or any other record. A federated case share
+SHALL name what crosses as `["data"]`: the snapshot's fields and document references, never its files or timeline.
+Dossiq SHALL register no cloud federation provider of its own.
+
+#### Scenario: a case summary is shared
+
+- **GIVEN** a handler shares a case summary with `bob@partner.example`
+- **WHEN** dossiq asks OpenRegister for the outgoing share
+- **THEN** the share points at the `caseFederatedShare` snapshot with `permissions: read` and `crosses: ["data"]`, and
+  OpenRegister accepts it because the schema declares itself federatable
+
+#### Scenario: the live case cannot be federated
+
+- **GIVEN** a share request for an object of the `case` schema
+- **WHEN** OpenRegister checks it
+- **THEN** it is refused, because `case` does not declare `federatable`
+
 ### Requirement: Federated Share Revocation Is Immediate And Single-Sourced
 
 Dossiq SHALL revoke a federated case share by setting the underlying OpenRegister `FederatedShare.status` to `revoked` via `FederationShareService::setStatus()`. Every downstream check (OR's own federation-object read endpoint, dossiq's transfer-token resolution, dossiq's remote-activity token resolution) SHALL consult that same status column, so revocation takes effect immediately across all surfaces without a separate dossiq-side flag to keep in sync.
