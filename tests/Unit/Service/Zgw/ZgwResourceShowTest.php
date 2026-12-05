@@ -81,7 +81,7 @@ final class ZgwResourceShowTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData): array => ['url' => $objectData['id']]
 		);

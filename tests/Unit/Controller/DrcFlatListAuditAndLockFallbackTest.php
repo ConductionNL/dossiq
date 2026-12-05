@@ -172,7 +172,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 */
 	public function testGebruiksrechtenListAsAPlainMappedArray(): void {
 		$this->zgw->expects($this->never())->method('handleIndex');
-		$this->zgw->method('translateQueryParams')->willReturnCallback(
+		$this->mappingOf($this->zgw)->method('queryFilters')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['informatieobject' => $params['informatieobject']]
 		);
 		$this->objects->expects($this->once())->method('buildSearchQuery')
@@ -182,7 +182,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 			['results' => [['id' => 'g-1', 'omschrijving' => 'Eén'], ['id' => 'g-2', 'omschrijving' => 'Twee']]]
 		);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
-		$this->zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
 		);
@@ -205,7 +205,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingFlatListIs500AndOtherResourcesUseTheGenericList(): void {
-		$this->zgw->method('translateQueryParams')->willReturn([]);
+		$this->mappingOf($this->zgw)->method('queryFilters')->willReturn([]);
 		$this->objects->method('buildSearchQuery')->willThrowException(new RuntimeException('database down'));
 		$this->logger->expects($this->once())->method('error')->with($this->stringContains('DRC list objectinformatieobjecten error: database down'));
 

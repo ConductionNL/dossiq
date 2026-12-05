@@ -144,7 +144,7 @@ class ZrcDocumentLinkSync {
 			'informatieobject' => $ioUrl,
 		];
 
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $oioConfig);
+		$inboundMapping = $this->zgwService->fieldMapping()->inboundEntity(mappingConfig: $oioConfig);
 		$englishData = $this->zgwService->applyInboundMapping(
 			body: $oioData,
 			mapping: $inboundMapping,

@@ -17,7 +17,11 @@
       characterisation suites call through it, assertions unchanged and green.)
 - [x] 4. The mapping methods move behind one mapping runner; `ZgwMappingStepsGoldenTest` unchanged and green.
       (`Service/Zgw/ZgwFieldMapping` now also builds both mapping entities and the query filters; the
-      mapping config lookup stays on `ZgwService` with its `RESOURCE_MAP`. Golden test green 5 Dec, dossiq-1.)
+      mapping config lookup stays on `ZgwService` with its `RESOURCE_MAP`. Golden test green 5 Dec, dossiq-1.
+      `translateQueryParams`, `createOutboundMapping` and `createInboundMapping` left `ZgwService` and its
+      interface 5 Dec: callers use `fieldMapping()`; test subclasses answer plain entities through
+      `tests/Support/PlainEntitiesFieldMapping`. The golden test is unchanged and green.
+      `applyOutboundMapping` and `applyInboundMapping` stay until their callers build the run objects.)
 - [x] 5. The response builders become one builder class with its own test.
       (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
       Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
@@ -33,4 +37,9 @@
       coupling 34; all five still reported.
       Measured 5 Dec after the caller-auth delegates left: 1,020 lines, 39 methods, 20 public, complexity 74,
       coupling 34; all five still reported.
+      Measured 5 Dec after the three mapping-entity and query delegates left (callers use `fieldMapping()`):
+      under 1,000 lines, 36 methods, 18 public, complexity 71, coupling 34. `ExcessiveClassLength` is no
+      longer reported and its suppression went; `.debt-baseline.json` `phpmd.suppressWarnings` 39 to 37
+      (38 on development before, one other suppression had gone). Four remain: coupling, complexity,
+      method count, public method count.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

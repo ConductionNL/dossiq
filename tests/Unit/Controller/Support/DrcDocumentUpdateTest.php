@@ -98,8 +98,8 @@ class DrcDocumentUpdateTest extends TestCase {
 		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->zgwService->method('getBusinessRulesService')->willReturn(value: $this->rules);
-		$this->zgwService->method('createInboundMapping')->willReturn(value: new \stdClass());
-		$this->zgwService->method('createOutboundMapping')->willReturn(value: new \stdClass());
+		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(value: new \stdClass());
 		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
 			callback: static fn (array $body): array => ['title' => $body['titel'] ?? null]
 		);

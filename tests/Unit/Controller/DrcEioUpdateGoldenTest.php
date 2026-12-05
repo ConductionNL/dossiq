@@ -157,8 +157,8 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
 		$this->zgwService->method('getDocumentService')->willReturn($this->documents);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
-		$this->zgwService->method('createInboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
 			static fn (array $body): array => ['title' => ($body['titel'] ?? ''), 'content' => 'raw', 'locked' => 'from-body']
 		);

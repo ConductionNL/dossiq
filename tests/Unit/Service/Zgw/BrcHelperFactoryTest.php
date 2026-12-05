@@ -90,9 +90,9 @@ final class BrcHelperFactoryTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
 		$this->partsOf($zgw)->method('body')->willReturn($body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnArgument(0);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnArgument(0);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
 

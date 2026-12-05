@@ -188,7 +188,7 @@ class ZtcPublishController extends ZgwController {
 	 */
 	private function mapPublished(string $resource, array $mappingConfig, array $objectData): array {
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 		return $this->zgwService->applyOutboundMapping(
 			objectData: $objectData,
 			mapping: $outboundMapping,

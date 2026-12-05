@@ -131,7 +131,7 @@ class ZgwResourceShow {
 	 */
 	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
 		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgw->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 
 		$objectData = $object;
 		if (is_array($object) === false) {

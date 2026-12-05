@@ -561,7 +561,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$config = ['sourceRegister' => '21', 'sourceSchema' => '22'];
 		$this->oioMapping(oioMapping: $config);
 		$mapping = new \stdClass();
-		$this->zgw->expects($this->once())->method('createInboundMapping')->with($config)->willReturn($mapping);
+		$this->mappingOf($this->zgw)->expects($this->once())->method('inboundEntity')->with($config)->willReturn($mapping);
 		$this->zgw->expects($this->once())->method('applyInboundMapping')
 			->with(['object' => 'https://z/1', 'objectType' => 'case', 'informatieobject' => 'https://io/1'], $mapping, $config)
 			->willReturn(['object' => 'https://z/1', 'document' => 'https://io/1']);
@@ -595,7 +595,7 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testSyncCreateFailureIsLogged(): void {
 		$this->oioMapping(oioMapping: ['sourceRegister' => '21', 'sourceSchema' => '22']);
-		$this->zgw->method('createInboundMapping')->willThrowException(new \RuntimeException('mapping broke'));
+		$this->mappingOf($this->zgw)->method('inboundEntity')->willThrowException(new \RuntimeException('mapping broke'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('zrc-005a: Failed to create ObjectInformatieObject: mapping broke');
 

@@ -18,6 +18,7 @@ use OCP\AppFramework\Http;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The row trait, through a minimal host class.
@@ -25,6 +26,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Support\MapsZgwRows
  */
 final class MapsZgwRowsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ZGW service the host delegates to.
@@ -83,7 +86,7 @@ final class MapsZgwRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFilteredRowsSearchTheMappedRegister(): void {
-		$this->zgwService->method('translateQueryParams')->willReturn(['case' => 'c1']);
+		$this->mappingOf($this->zgwService)->method('queryFilters')->willReturn(['case' => 'c1']);
 		$objectService = new class {
 			/**
 			 * The parameters the last query was built from.
@@ -134,7 +137,7 @@ final class MapsZgwRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutboundRowsMapEachRow(): void {
-		$this->zgwService->expects($this->once())->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->expects($this->once())->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['id']]
 		);

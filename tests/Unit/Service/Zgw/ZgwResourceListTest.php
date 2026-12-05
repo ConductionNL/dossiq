@@ -103,9 +103,9 @@ final class ZgwResourceListTest extends TestCase {
 		};
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('translateQueryParams')->willReturn(['status' => 'open']);
+		$this->mappingOf($zgw)->method('queryFilters')->willReturn(['status' => 'open']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/zaken');
-		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping): array => ['url' => $objectData['id'], 'via' => $mapping->name]
 		);

@@ -63,7 +63,6 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -397,47 +396,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end loadMappingConfig()
 
 	/**
-	 * Translate ZGW query parameters to OpenRegister filter parameters.
-	 *
-	 * @param array $params The request query parameters
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array Translated filter parameters
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function translateQueryParams(array $params, array $mappingConfig): array {
-		return $this->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
-	}//end translateQueryParams()
-
-	/**
-	 * Create a Mapping object for outbound (English to Dutch) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The outbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return $this->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
-	}//end createOutboundMapping()
-
-	/**
-	 * Create a Mapping object for inbound (Dutch to English) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The inbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createInboundMapping(array $mappingConfig): object {
-		return $this->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig);
-	}//end createInboundMapping()
-
-	/**
 	 * Apply outbound mapping (English to Dutch) to an object.
 	 *
 	 * @param array $objectData The English-language object data
@@ -488,7 +446,7 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function fieldMapping(): ZgwFieldMapping {
+	public function fieldMapping(): ZgwFieldMapping {
 		if ($this->fieldMapping === null) {
 			$this->fieldMapping = new ZgwFieldMapping(mappingService: $this->mappingService, channels: ($this->channels ?? null));
 		}

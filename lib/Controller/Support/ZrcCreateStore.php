@@ -67,7 +67,7 @@ class ZrcCreateStore {
 	public function inboundCreateData(array $body, array $mappingConfig): array {
 		return $this->zgwService->applyInboundMapping(
 			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
+			mapping: $this->zgwService->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 	}//end inboundCreateData()
