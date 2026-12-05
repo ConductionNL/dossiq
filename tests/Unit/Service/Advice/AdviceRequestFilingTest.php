@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -210,4 +211,74 @@ final class AdviceRequestFilingTest extends TestCase {
 
 		self::assertCount(expectedCount: 1, haystack: $this->saves);
 	}//end testAnUnansweredDecisionFailsClosed()
+	/**
+	 * Under the task store the case's advice requests are the tasks that stand for a request row; a consultation's task is not one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function testTheCasesAdviceRequestsComeFromTheTaskStore(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('adviceRequestsOn')->with('case-1')->willReturn(
+			[
+				['id' => 'row-1', 'task' => 'task-1', 'status' => 'requested'],
+				['id' => 'task-2', 'task' => 'task-2', 'status' => 'requested'],
+			]
+		);
+		$filing = new AdviceRequestFiling(
+			delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $store
+		);
+
+		$this->assertSame(expected: [['id' => 'row-1', 'task' => 'task-1', 'status' => 'requested']], actual: $filing->requestsOnCase(caseId: 'case-1'));
+	}//end testTheCasesAdviceRequestsComeFromTheTaskStore()
+
+	/**
+	 * The task store's requests come newest first, as the case card lists them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function testTheCasesAdviceRequestsComeNewestFirst(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('adviceRequestsOn')->willReturn(
+			[
+				['id' => 'row-1', 'task' => 'task-1', 'requestedAt' => '2026-11-01T09:00:00+00:00'],
+				['id' => 'row-2', 'task' => 'task-2', 'requestedAt' => '2026-11-20T09:00:00+00:00'],
+				['id' => 'row-3', 'task' => 'task-3', 'requestedAt' => '2026-11-10T09:00:00+00:00'],
+			]
+		);
+		$filing = new AdviceRequestFiling(
+			delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $store
+		);
+
+		$this->assertSame(expected: ['row-2', 'row-3', 'row-1'], actual: array_column($filing->requestsOnCase(caseId: 'case-1'), 'id'));
+	}//end testTheCasesAdviceRequestsComeNewestFirst()
+
+	/**
+	 * Without a task store, or when it answers not asked (schema store, engine away), the answer is null so the rows are read.
+	 *
+	 * @return void
+	 */
+	public function testNoTaskStoreAnswerMeansTheRowsAreRead(): void {
+		$filing = $this->filing(delegation: $this->createMock(originalClassName: AdviceDelegationService::class));
+		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
+
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->method('adviceRequestsOn')->willReturn(null);
+		$filing = new AdviceRequestFiling(
+			delegation: $this->createMock(originalClassName: AdviceDelegationService::class),
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: new NullLogger(),
+			taskStore: $store
+		);
+		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
+	}//end testNoTaskStoreAnswerMeansTheRowsAreRead()
 }//end class

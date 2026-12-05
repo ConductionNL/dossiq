@@ -46,6 +46,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -97,11 +98,14 @@ class CaseAttentionConditionService {
 	 *                                         not on the case itself.
 	 * @param IL10N|null      $l10n            The reasons a person reads;
 	 *                                         English when absent.
+	 * @param AdviceTaskStore|null $adviceTasks The advice tasks, read when
+	 *                                         `advice_store` is `task`.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ?SettingsService $settingsService = null,
 		private readonly ?IL10N $l10n = null,
+		private readonly ?AdviceTaskStore $adviceTasks = null,
 	) {
 	}//end __construct()
 
@@ -140,6 +144,16 @@ class CaseAttentionConditionService {
 	 */
 	public function contextFor(string $caseId): array {
 		$caseId = trim($caseId);
+		if ($caseId !== '' && $this->adviceTasks?->writesTasks() === true) {
+			// The task store answers; null is "not asked", never "no advice".
+			$requests = $this->adviceTasks->adviceRequestsOn(caseId: $caseId);
+			if ($requests === null) {
+				return [];
+			}
+
+			return ['adviceRequests' => $requests];
+		}
+
 		$store = $this->adviceStore(caseId: $caseId);
 		if ($store === null) {
 			return [];

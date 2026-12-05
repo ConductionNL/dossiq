@@ -25,6 +25,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Task;
 
 use OCA\OpenRegister\Service\Task\TaskAnswer;
+use OCA\Dossiq\Service\SettingsService;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -40,6 +43,79 @@ use Throwable;
  * @spec openspec/changes/advice-onto-task/tasks.md
  */
 class EngineTaskKeyedGateway extends EngineTaskGateway {
+
+    /**
+     * OpenRegister's published read of the tasks on an object.
+     *
+     * @var string
+     */
+    private const OBJECT_TASK_READER = 'OCA\OpenRegister\Contract\ObjectTaskReaderInterface';
+
+    /**
+     * Constructor.
+     *
+     * @param SettingsService    $settings  The dossiq settings seam.
+     * @param ContainerInterface $container The DI container.
+     * @param LoggerInterface    $logger    The logger.
+     */
+    public function __construct(
+        SettingsService $settings,
+        private readonly ContainerInterface $container,
+        LoggerInterface $logger,
+    ) {
+        parent::__construct(settings: $settings, container: $container, logger: $logger);
+    }//end __construct()
+
+    /**
+     * The tasks on an object, as plain rows, or null when OpenRegister cannot be asked.
+     *
+     * Each row: `uuid`, `title`, `kind`, `state`, `isTerminal`, `outcome` and
+     * `dueAt` (`Y-m-d`, '' when none). An OpenRegister whose records carry no
+     * `kind` cannot tell one kind of work from another, so it answers null.
+     *
+     * @param string $objectUuid The object.
+     *
+     * @return array<int, array<string, mixed>>|null The rows, or null when not asked.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
+     */
+    public function tasksOnObject(string $objectUuid): ?array {
+        if (trim($objectUuid) === '' || interface_exists(self::OBJECT_TASK_READER) === false) {
+            return null;
+        }
+
+        try {
+            $rows = [];
+            foreach ($this->container->get(self::OBJECT_TASK_READER)->tasksOnObject(trim($objectUuid)) as $record) {
+                if (property_exists($record, 'kind') === false) {
+                    return null;
+                }
+
+                $rows[] = [
+                    'uuid'       => (string)$record->uuid,
+                    'title'      => (string)$record->title,
+                    'kind'       => $record->kind,
+                    'state'      => (string)$record->state,
+                    'isTerminal' => ($record->isTerminal === true),
+                    'outcome'    => $record->outcome,
+                    'dueAt'      => (string)$record->dueAt?->format('Y-m-d'),
+                    'assignee'   => $record->assignee,
+                    'createdAt'  => (string)$record->createdAt?->format('c'),
+                    'decidedAt'  => (string)$record->decidedAt?->format('c'),
+                    'metadata'   => (array)($record->metadata ?? []),
+                ];
+            }
+
+            return $rows;
+        } catch (Throwable $e) {
+            $this->engineRefused(
+                sentence: 'Dossiq: the engine could not list the tasks on an object',
+                context: ['exception' => $e->getMessage(), 'task' => 'on object ' . $objectUuid]
+            );
+        }
+
+        return null;
+    }//end tasksOnObject()
 
     /**
      * The uuid of the task carrying this external key, or '' when there is none.

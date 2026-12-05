@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\CaseAttentionConditionService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IL10N;
@@ -237,4 +238,35 @@ class CaseAttentionConditionServiceTest extends TestCase {
 
 		$this->assertSame([], $this->service(self::objectService(new RuntimeException('register down')), 'dossiq', $logger)->contextFor('case-1'));
 	}//end testAFailedReadIsLoggedAndGivesNoContext()
+
+	/**
+	 * With advice_store task the context is the case's advice tasks, and the schemas are not searched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
+	 */
+	public function testTheTaskStoreAnswersTheContext(): void {
+		$objects = self::objectService(answer: [['status' => 'open']]);
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturn('dossiq');
+		$overdue = [['id' => 't-1', 'subject' => 'Welstand', 'deadline' => '2026-11-01', 'status' => 'requested']];
+
+		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks->method('writesTasks')->willReturn(true);
+		$tasks->method('adviceRequestsOn')->willReturnOnConsecutiveCalls($overdue, null);
+		$service = new CaseAttentionConditionService(
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: $settings,
+			l10n: null,
+			adviceTasks: $tasks
+		);
+
+		$context = $service->contextFor(' case-1 ');
+		$this->assertSame(expected: ['adviceRequests' => $overdue], actual: $context);
+		$this->assertNotSame(expected: '', actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context));
+		$this->assertSame(expected: [], actual: $service->contextFor('case-1'), message: 'not asked keeps the marker as it stood');
+		$this->assertSame(expected: [], actual: $objects->calls);
+	}//end testTheTaskStoreAnswersTheContext()
 }//end class

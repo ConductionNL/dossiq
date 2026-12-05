@@ -29,6 +29,10 @@
 			"source": "tree",
 			"from": "RefusedException sentences of CaseHoldActs, written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
 		},
+		"lib/Flow/DossiqCaseEndingNode.php::refusal::$sentence": {
+			"source": "tree",
+			"from": "RefusedException sentences of the case endings (finish, abort, archive), written in lib/ where each is thrown; an empty sentence falls back to the exception message, untranslated"
+		},
 		"lib/Controller/Support/TranslatesRefusals.php::refusalSentence::$sentence": {
 			"source": "tree",
 			"from": "RefusedException sentences, written in lib/ where each is thrown; a sentence built at runtime (an exception message passed on) is no catalogue key and comes back unchanged, as it does today"

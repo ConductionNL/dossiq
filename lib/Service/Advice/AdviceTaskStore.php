@@ -173,6 +173,44 @@ class AdviceTaskStore {
 	}//end writesTasks()
 
 	/**
+	 * The advice requests on a case, read from its advice tasks (advice-onto-task 4.3).
+	 *
+	 * Rows in the shape a reader of `adviesAanvraag` knows: `id`, `subject`,
+	 * `deadline` and `status` (`requested` while open; once finished
+	 * `expired`, `withdrawn` for a cancelled task, else `received`). Null
+	 * when the schemas are the store or the engine cannot be asked: the
+	 * caller then knows nothing, which is not the same as no advice.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return array<int, array<string, mixed>>|null The advice requests, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
+	 */
+	public function adviceRequestsOn(string $caseId): ?array {
+		if ($this->writesTasks() === false) {
+			return null;
+		}
+
+		$tasks = $this->tasks->tasksOnObject(objectUuid: $caseId);
+		if ($tasks === null) {
+			return null;
+		}
+
+		$requests = [];
+		$rows     = new AdviceTaskRow();
+		foreach ($tasks as $task) {
+			if (($task['kind'] ?? null) !== self::KIND) {
+				continue;
+			}
+
+			$requests[] = $rows->fromTask(task: $task);
+		}
+
+		return $requests;
+	}//end adviceRequestsOn()
+
+	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
 	 *
 	 * @param array<string, mixed> $request The saved adviesAanvraag payload.
