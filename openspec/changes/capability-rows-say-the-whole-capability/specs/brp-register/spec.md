@@ -21,7 +21,7 @@ When a person or company registry is connected, a handler's lookup SHALL ask tha
 Rows: `12.6` (dossiq matrix).
 
 #### Scenario: No registry connected
-@e2e exclude not built: task 1.11 waits on integriq's live registry lookups
+@e2e exclude needs an instance whose registry sources are switched off, which other suites rely on; covered by tests/Unit/Service/People/CompanyNumberLookupTest.php::testNoRegistryConnectedIsSaid and PersonRegistryLookupTest.php
 - **GIVEN** an instance with no company registry connected
 - **WHEN** a handler looks up a KvK number
 - **THEN** the answer says no registry is connected

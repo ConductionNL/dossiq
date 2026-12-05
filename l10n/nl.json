@@ -514,11 +514,13 @@
         "no": "nee",
         "No account is chosen.": "Er is geen account gekozen.",
         "No archive action date has been derived for this case.": "Voor deze zaak is geen archiefactiedatum afgeleid.",
+        "No company registry is connected, so only companies already known here are found.": "Er is geen bedrijvenregister gekoppeld, dus je vindt alleen bedrijven die hier al bekend zijn.",
         "No complaint was handled this quarter": "Dit kwartaal is geen klacht afgehandeld",
         "No documents have been collected yet. Found nothing? Record that with an explanation": "Er zijn nog geen documenten verzameld. Niets gevonden? Leg dat vast met een toelichting",
         "No DSO intake schema is set. Set dso_vergunningaanvraag_schema to the id of integriq's dso_verzoek schema to turn it on.": "Er is geen DSO-intakeschema ingesteld. Zet dso_vergunningaanvraag_schema op het id van het dso_verzoek-schema van integriq om de intake aan te zetten.",
         "No longer want updates about this case?": "Wilt u geen berichten meer over deze zaak?",
         "No open case in another domain.": "Geen lopende zaak in een ander domein.",
+        "No person registry is connected, so only people already known here are found.": "Er is geen personenregister gekoppeld, dus je vindt alleen mensen die hier al bekend zijn.",
         "No schema: the links point to no register": "Geen schema: de koppelingen verwijzen niet naar een register",
         "No sender is wired, so the requester was not told.": "Er is geen verzender ingesteld, dus de verzoeker heeft geen bericht gekregen.",
         "No signatory is known.": "Er is geen ondertekenaar bekend.",
@@ -764,6 +766,8 @@
         "The chosen account does not exist.": "Het gekozen account bestaat niet.",
         "The chosen account is disabled.": "Het gekozen account is uitgeschakeld.",
         "The chosen account is not in the group %s.": "Het gekozen account zit niet in de groep %s.",
+        "The company registry knows no company with this KvK number.": "Het bedrijvenregister kent geen bedrijf met dit KvK-nummer.",
+        "The company was found in the registry but could not be added. Try again later.": "Het bedrijf staat in het register, maar kon niet worden toegevoegd. Probeer het later opnieuw.",
         "The confirmation could not be recorded.": "De bevestiging kon niet worden vastgelegd.",
         "The consent for %1$s ran to %2$s and has ended, so the case was not handed on.": "De toestemming voor %1$s liep tot %2$s en is verlopen, dus de zaak is niet overgedragen.",
         "The consent for %1$s was withdrawn, so the case was not handed on.": "De toestemming voor %1$s is ingetrokken, dus de zaak is niet overgedragen.",
@@ -794,6 +798,8 @@
         "The other system did not answer. Check the endpoint and try again.": "Het andere systeem antwoordde niet. Controleer het endpoint en probeer het opnieuw.",
         "The other system rejected it. Open the endpoint log to see why.": "Het andere systeem wees het af. Open het logboek van het endpoint om te zien waarom.",
         "The party the case is filed for.": "De betrokkene voor wie de zaak is ingediend.",
+        "The person registry knows nobody with this BSN.": "Het personenregister kent niemand met dit BSN.",
+        "The person was found in the registry but could not be added. Try again later.": "De persoon staat in het register, maar kon niet worden toegevoegd. Probeer het later opnieuw.",
         "The place this case is about.": "De plaats waar deze zaak over gaat.",
         "The planned item could not be written.": "Het ingeplande item kon niet weggeschreven worden.",
         "The publication could not be changed.": "De publicatie kon niet worden gewijzigd.",
@@ -979,12 +985,6 @@
         "zaaktype is required when a scope related to zaken is specified.": "zaaktype is verplicht wanneer een scope m.b.t. zaken is opgegeven.",
         "ZGW APIs": "ZGW API's",
         "ZIP export failed": "ZIP-export mislukt",
-        "{percent}% of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent}% van de geregistreerde overgangen keert terug naar een status die de zaak al had verlaten. Een hoog herbewerkingspercentage duidt meestal op voorwaarden of routering die nader onderzoek verdienen.",
-        "The date this case had to be decided by has passed.": "De datum waarop over deze zaak besloten moest zijn, is voorbij.",
-        "This case is waiting on the applicant to complete their submission.": "Deze zaak wacht tot de aanvrager de aanvraag aanvult.",
-        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
-            "%n adviesaanvraag is over de gevraagde datum heen.",
-            "%n adviesaanvragen zijn over de gevraagde datum heen."
-        ]
+        "{percent}% of recorded transitions revisit a status the case had already left. A high rework rate usually means guard conditions or handler routing need a closer look.": "{percent}% van de geregistreerde overgangen keert terug naar een status die de zaak al had verlaten. Een hoog herbewerkingspercentage duidt meestal op voorwaarden of routering die nader onderzoek verdienen."
     }
 }
