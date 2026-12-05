@@ -1,0 +1,230 @@
+<?php
+
+/**
+ * Tests for AdviceTaskStore.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Unit\Service\Advice
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service\Advice;
+
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
+use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Task\EngineTaskGateway;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The advice_store setting and the advice task written beside the schema row.
+ *
+ * @covers \OCA\Dossiq\Service\Advice\AdviceTaskStore
+ *
+ * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-an-advice-request-runs-as-an-openregister-task-req-adv-task-01
+ */
+class AdviceTaskStoreTest extends TestCase {
+
+	/**
+	 * What the engine was handed, per call.
+	 *
+	 * @var list<array{task: array<string, mixed>, caseId: string, actor: ?string}>
+	 */
+	private array $written = [];
+
+	/**
+	 * A store on the given setting value, recording every engine write.
+	 *
+	 * @param string $setting The advice_store value.
+	 *
+	 * @return AdviceTaskStore
+	 */
+	private function store(string $setting): AdviceTaskStore {
+		/** @var SettingsService&MockObject $settings */
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			fn (string $key, string $default = ''): string => ($key === AdviceTaskStore::SETTING) ? $setting : $default
+		);
+
+		/** @var EngineTaskGateway&MockObject $tasks */
+		$tasks = $this->createMock(EngineTaskGateway::class);
+		$tasks->method('mirrorImport')->willReturnCallback(
+			function (array $task, string $caseId, ?string $actor): string {
+				$this->written[] = ['task' => $task, 'caseId' => $caseId, 'actor' => $actor];
+				return 'task-' . count($this->written);
+			}
+		);
+
+		return new AdviceTaskStore(settings: $settings, tasks: $tasks);
+	}//end store()
+
+	/**
+	 * An adviesAanvraag payload as AdviceService saves it.
+	 *
+	 * @param string $type intern or extern.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function request(string $type = 'intern'): array {
+		return [
+			'case' => 'case-1',
+			'requestedBy' => 'behandelaar',
+			'advisor' => 'welstand',
+			'type' => $type,
+			'subject' => 'Gevelwijziging',
+			'deadline' => '2026-11-20',
+			'status' => 'requested',
+			'questions' => 'Past de gevel?',
+		];
+	}//end request()
+
+	/**
+	 * Only `task` selects the task store; empty, `schema` and a typo keep the schemas.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTaskSelectsTheTaskStore(): void {
+		$this->assertSame(expected: 'task', actual: $this->store(setting: ' Task ')->store());
+		$this->assertTrue($this->store(setting: 'task')->writesTasks());
+		foreach (['', 'schema', 'tasks'] as $value) {
+			$this->assertSame(expected: 'schema', actual: $this->store(setting: $value)->store(), message: $value);
+			$this->assertFalse($this->store(setting: $value)->writesTasks(), $value);
+		}
+	}//end testOnlyTaskSelectsTheTaskStore()
+
+	/**
+	 * With the schema store nothing reaches the engine.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaStoreWritesNoTask(): void {
+		$store = $this->store(setting: 'schema');
+
+		$this->assertSame(expected: '', actual: $store->fileAdviceRequest(request: self::request(), rowId: 'row-1'));
+		$this->assertSame(expected: '', actual: $store->fileConsultation(consultation: ['parentCase' => 'case-1'], rowId: 'row-2'));
+		$this->assertSame(expected: [], actual: $this->written);
+	}//end testTheSchemaStoreWritesNoTask()
+
+	/**
+	 * Asking Welstand for advice writes one advice task on the case, assigned and due.
+	 *
+	 * @return void
+	 */
+	public function testAnInternalAdviceRequestIsAnAssignedAdviceTask(): void {
+		$id = $this->store(setting: 'task')->fileAdviceRequest(request: self::request(), rowId: 'row-1');
+
+		$this->assertSame(expected: 'task-1', actual: $id);
+		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertSame(expected: 'case-1', actual: $this->written[0]['caseId']);
+		$this->assertSame(expected: 'behandelaar', actual: $this->written[0]['actor']);
+		$this->assertSame(
+			expected: [
+				'title' => 'Gevelwijziging',
+				'description' => 'Past de gevel?',
+				'dueDate' => '2026-11-20',
+				'requester' => 'behandelaar',
+				'performerType' => 'user',
+				'assignee' => 'welstand',
+				'kind' => 'advice',
+				'status' => 'available',
+				'onceKey' => 'dossiq:adviesAanvraag/row-1',
+				'metadata' => ['route' => 'case', 'legacyRef' => 'adviesAanvraag/row-1'],
+			],
+			actual: $this->written[0]['task']
+		);
+	}//end testAnInternalAdviceRequestIsAnAssignedAdviceTask()
+
+	/**
+	 * An external advisor is a party on the task, never its assignee.
+	 *
+	 * @return void
+	 */
+	public function testAnExternalAdvisorIsNotTheAssignee(): void {
+		$this->store(setting: 'task')->fileAdviceRequest(request: ['advisor' => 'Veiligheidsregio'] + self::request(type: 'extern'), rowId: 'row-1');
+
+		$task = $this->written[0]['task'];
+		$this->assertSame(expected: 'external', actual: $task['performerType']);
+		$this->assertArrayNotHasKey(key: 'assignee', array: $task);
+		$this->assertSame(expected: 'Veiligheidsregio', actual: $task['metadata']['externalParty']);
+	}//end testAnExternalAdvisorIsNotTheAssignee()
+
+	/**
+	 * A consultation writes its advice task with its number, body, urgency and mandate.
+	 *
+	 * @return void
+	 */
+	public function testAConsultationIsAnAdviceTaskOnItsParentCase(): void {
+		$this->store(setting: 'task')->fileConsultation(
+			consultation: [
+				'parentCase' => 'case-9',
+				'consultationNumber' => 'ADV-2026-0007',
+				'adviceAuthority' => 'Brandweer',
+				'subject' => 'Vluchtwegen',
+				'questionFormulation' => 'Voldoen de vluchtwegen?',
+				'latestResponseDate' => '2026-12-31',
+				'priority' => 'spoed',
+				'mandatory' => true,
+				'applicant' => 'jan',
+			],
+			rowId: 'row-7'
+		);
+
+		$written = $this->written[0];
+		$this->assertSame(expected: 'case-9', actual: $written['caseId']);
+		$this->assertSame(expected: 'jan', actual: $written['actor']);
+		$this->assertSame(expected: 'advice', actual: $written['task']['kind']);
+		$this->assertSame(expected: 'high', actual: $written['task']['priority']);
+		$this->assertSame(expected: '2026-12-31', actual: $written['task']['dueDate']);
+		$this->assertSame(expected: 'Vluchtwegen', actual: $written['task']['title']);
+		$this->assertSame(expected: 'Voldoen de vluchtwegen?', actual: $written['task']['description']);
+		$this->assertSame(expected: 'dossiq:consultation/row-7', actual: $written['task']['onceKey']);
+		$this->assertSame(
+			expected: [
+				'route' => 'consultation',
+				'legacyRef' => 'consultation/row-7',
+				'consultationNumber' => 'ADV-2026-0007',
+				'adviceAuthority' => 'Brandweer',
+				'mandatory' => true,
+			],
+			actual: $written['task']['metadata']
+		);
+	}//end testAConsultationIsAnAdviceTaskOnItsParentCase()
+
+	/**
+	 * A normal consultation without a requester is written by the system at normal priority.
+	 *
+	 * @return void
+	 */
+	public function testANormalConsultationWithoutApplicantIsWrittenBySystem(): void {
+		$this->store(setting: 'task')->fileConsultation(consultation: ['parentCase' => 'case-9', 'priority' => 'normaal'], rowId: 'row-7');
+
+		$this->assertNull($this->written[0]['actor']);
+		$this->assertSame(expected: 'normal', actual: $this->written[0]['task']['priority']);
+		$this->assertFalse($this->written[0]['task']['metadata']['mandatory']);
+	}//end testANormalConsultationWithoutApplicantIsWrittenBySystem()
+
+	/**
+	 * Without a case or a schema row there is nothing to key the task on: nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testNoCaseOrNoRowWritesNothing(): void {
+		$store = $this->store(setting: 'task');
+
+		$this->assertSame(expected: '', actual: $store->fileAdviceRequest(request: ['case' => ''] + self::request(), rowId: 'row-1'));
+		$this->assertSame(expected: '', actual: $store->fileAdviceRequest(request: self::request(), rowId: ' '));
+		$this->assertSame(expected: [], actual: $this->written);
+	}//end testNoCaseOrNoRowWritesNothing()
+}//end class
