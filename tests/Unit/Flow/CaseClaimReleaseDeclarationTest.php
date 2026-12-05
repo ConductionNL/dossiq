@@ -25,11 +25,11 @@ class CaseClaimReleaseDeclarationTest extends TestCase {
 	public function testClaimSelfAssignsTheAssigneeOfAFreeCase(): void {
 		$claim = ShippedRegisterSchema::schema(slug: 'case')['configuration']['x-openregister-action']['claim'];
 
-		$this->assertSame(['field' => 'assignee'], $claim['selfAssign']);
-		$this->assertSame(['!' => [['var' => 'object.assignee']]], $claim['when']);
-		$this->assertNotSame('', $claim['name']);
-		$this->assertNotSame('', $claim['description']);
-		$this->assertArrayNotHasKey('inputs', $claim);
+		$this->assertSame(expected: ['field' => 'assignee'], actual: $claim['selfAssign']);
+		$this->assertSame(expected: ['!' => [['var' => 'object.assignee']]], actual: $claim['when']);
+		$this->assertNotSame(expected: '', actual: $claim['name']);
+		$this->assertNotSame(expected: '', actual: $claim['description']);
+		$this->assertArrayNotHasKey(key: 'inputs', array: $claim);
 	}//end testClaimSelfAssignsTheAssigneeOfAFreeCase()
 
 	/**
@@ -41,14 +41,14 @@ class CaseClaimReleaseDeclarationTest extends TestCase {
 		$schema  = ShippedRegisterSchema::schema(slug: 'case');
 		$release = $schema['configuration']['x-openregister-action']['release'];
 
-		$this->assertCount(1, $release['steps']);
+		$this->assertCount(expectedCount: 1, haystack: $release['steps']);
 		$step = $release['steps'][0];
-		$this->assertSame('openregister.object-write', $step['type']);
-		$this->assertSame('update', $step['config']['operation']);
-		$this->assertSame([['property' => 'uuid', 'value' => '{{ uuid }}']], $step['config']['match']);
-		$this->assertSame(['assignee' => null], $step['config']['fields']);
-		$this->assertSame(['==' => [['var' => 'object.assignee'], ['var' => 'user.id']]], $release['when']);
-		$this->assertSame($schema['authorization']['handle'], $schema['authorization']['release']);
+		$this->assertSame(expected: 'openregister.object-write', actual: $step['type']);
+		$this->assertSame(expected: 'update', actual: $step['config']['operation']);
+		$this->assertSame(expected: [['property' => 'uuid', 'value' => '{{ uuid }}']], actual: $step['config']['match']);
+		$this->assertSame(expected: ['assignee' => null], actual: $step['config']['fields']);
+		$this->assertSame(expected: ['==' => [['var' => 'object.assignee'], ['var' => 'user.id']]], actual: $release['when']);
+		$this->assertSame(expected: $schema['authorization']['handle'], actual: $schema['authorization']['release']);
 	}//end testReleaseEmptiesTheAssigneeForTheAssigneeOnly()
 
 	/**
@@ -60,7 +60,7 @@ class CaseClaimReleaseDeclarationTest extends TestCase {
 	public function testClaimIsGrantedToTheStaffAndTheSchemaVersionMoved(): void {
 		$schema = ShippedRegisterSchema::schema(slug: 'case');
 
-		$this->assertSame(['dossiq-medewerkers', 'dossiq-background-service'], $schema['authorization']['claim']);
-		$this->assertTrue(version_compare($schema['version'], '1.86.0', '>='));
+		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service'], actual: $schema['authorization']['claim']);
+		$this->assertTrue(condition: version_compare(version1: $schema['version'], version2: '1.86.0', operator: '>='));
 	}//end testClaimIsGrantedToTheStaffAndTheSchemaVersionMoved()
 }//end class
