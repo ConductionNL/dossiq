@@ -45,6 +45,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TaskAttachmentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TaskEffectsInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Task\TaskCompletionAction;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -82,6 +83,9 @@ class TaskCompletionEffectsListener implements IEventListener {
 	 * @param SettingsServiceInterface       $settings    Reads the case the task is on.
 	 * @param IUserSession          $userSession Names who completed it.
 	 * @param LoggerInterface       $logger      The logger.
+	 * @param TaskCompletionAction|null $completionAction Runs the declared case action the task
+	 *                                                    names as its completion effect. Optional
+	 *                                                    so an existing construction site keeps working.
 	 */
 	public function __construct(
 		private readonly TaskEffectsInterface $effects,
@@ -89,6 +93,7 @@ class TaskCompletionEffectsListener implements IEventListener {
 		private readonly SettingsServiceInterface $settings,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?TaskCompletionAction $completionAction = null,
 	) {
 	}//end __construct()
 
@@ -120,6 +125,7 @@ class TaskCompletionEffectsListener implements IEventListener {
 		}
 
 		$this->runEffects(task: $task, caseId: $caseId);
+		$this->runCompletionAction(task: $task, caseId: $caseId);
 		$this->publishFiles(taskId: (string)$task['id'], caseId: $caseId);
 	}//end handle()
 
@@ -158,6 +164,28 @@ class TaskCompletionEffectsListener implements IEventListener {
 			]
 		);
 	}//end runEffects()
+
+	/**
+	 * Run the declared case action the task names as its completion effect.
+	 *
+	 * The declared-actions form of `effects[]`: the work is the steps of an
+	 * action on the case schema, run through OpenRegister as the completer.
+	 *
+	 * @param array<string, mixed> $task   The completed task.
+	 * @param string               $caseId The case it is on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-management/spec.md
+	 */
+	private function runCompletionAction(array $task, string $caseId): void {
+		$key = ($this->completionAction?->declaredOn(task: $task) ?? '');
+		if ($key === '') {
+			return;
+		}
+
+		$this->completionAction->run(key: $key, caseId: $caseId, context: ['taskId' => (string)$task['id']]);
+	}//end runCompletionAction()
 
 	/**
 	 * Turn the files the task was holding into documents on the case.

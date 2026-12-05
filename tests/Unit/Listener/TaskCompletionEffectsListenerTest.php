@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\TaskCompletionEffectsListener;
+use OCA\Dossiq\Service\Task\TaskCompletionAction;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\TaskAttachmentService;
 use OCA\Dossiq\Service\Task\TaskEffects;
@@ -175,6 +176,35 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 
 		$this->listener(uid: null)->handle($this->event($this->task()));
 	}//end testNoSessionUserRunsWithAnEmptyUser()
+
+	/**
+	 * A task naming a completion action runs it on its case, beside its effects.
+	 *
+	 * @return void
+	 */
+	public function testACompletionActionRunsOnTheCase(): void {
+		$this->effects->method('declaredOn')->willReturn([]);
+		$action = $this->createMock(TaskCompletionAction::class);
+		$action->method('declaredOn')->willReturn('send-decision');
+		$action->expects($this->once())->method('run')->with('send-decision', 'case-1', ['taskId' => 'task-1'])->willReturn(true);
+		$this->attachments->expects($this->once())->method('publish')->with('case-1', 'task-1');
+
+		$this->listener(completionAction: $action)->handle($this->event($this->task()));
+	}//end testACompletionActionRunsOnTheCase()
+
+	/**
+	 * A task without a completion action runs none.
+	 *
+	 * @return void
+	 */
+	public function testNoCompletionActionRunsNone(): void {
+		$this->effects->method('declaredOn')->willReturn([]);
+		$action = $this->createMock(TaskCompletionAction::class);
+		$action->method('declaredOn')->willReturn('');
+		$action->expects($this->never())->method('run');
+
+		$this->listener(completionAction: $action)->handle($this->event($this->task()));
+	}//end testNoCompletionActionRunsNone()
 
 	/**
 	 * A task that declares no effects still publishes its files, and its case
@@ -470,7 +500,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 	 *
 	 * @return TaskCompletionEffectsListener
 	 */
-	private function listener(?string $uid = 'alice'): TaskCompletionEffectsListener {
+	private function listener(?string $uid = 'alice', ?TaskCompletionAction $completionAction = null): TaskCompletionEffectsListener {
 		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
@@ -486,6 +516,7 @@ class TaskCompletionEffectsListenerTest extends TestCase {
 			settings: $this->settings,
 			userSession: $session,
 			logger: $this->logger,
+			completionAction: $completionAction,
 		);
 	}//end listener()
 }//end class
