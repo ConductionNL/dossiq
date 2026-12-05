@@ -30,6 +30,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\InformatieobjectStore;
+use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -174,18 +175,24 @@ final class DossierRecords {
 	}//end unlink()
 
 	/**
-	 * The informatieobjecten joined to a case.
+	 * The informatieobjecten joined to a case, as the caller may read them unless a scope lifts that.
 	 *
-	 * @param string $caseId The case (zaak) UUID.
+	 * A lifted scope (`['_rbac' => false, '_multitenancy' => false]`) is only for an
+	 * answer that counts documents without showing them, such as a case's
+	 * completeness, to a caller already allowed to read the case.
+	 *
+	 * @param string              $caseId The case (zaak) UUID.
+	 * @param array<string, bool> $scope  The scope-lifting parameters, or none for the caller's read.
 	 *
 	 * @return list<array<string, mixed>> The documents.
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function documentsOf(string $caseId): array {
+	public function documentsOf(string $caseId, array $scope = []): array {
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 		$store = new InformatieobjectStore(
@@ -194,27 +201,50 @@ final class DossierRecords {
 			infoSchema: $this->settingsService->getConfigValue('dossier_informatieobject_schema'),
 		);
 
-		$joins = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
+		$joins = $this->rowsOf(
+			store: $store,
 			schema: $joinSchema,
 			filters: ['case' => $caseId, '_limit' => 500],
+			scope: $scope,
 		);
 
-		return $this->joinedDocuments(store: $store, joins: $joins);
+		return $this->joinedDocuments(store: $store, joins: $joins, scope: $scope);
 	}//end documentsOf()
+
+	/**
+	 * Rows of one schema in the store's register, in the given scope.
+	 *
+	 * @param InformatieobjectStore $store   The register and object service.
+	 * @param string                $schema  The schema.
+	 * @param array<string, mixed>  $filters The search filters.
+	 * @param array<string, bool>   $scope   The scope-lifting parameters, or none for the caller's read.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsOf(InformatieobjectStore $store, string $schema, array $filters, array $scope): array {
+		return $this->searchObjectsWithin(
+			search: new ObjectSearch(
+				objectService: $store->objectService,
+				register: $store->register,
+				schema: $schema,
+				filters: $filters,
+				scope: $scope
+			)
+		);
+	}//end rowsOf()
 
 	/**
 	 * The informatieobjecten the join rows point at, skipping rows without one and documents that do not resolve.
 	 *
-	 * @param InformatieobjectStore $store Where the informatieobjecten are read from.
+	 * @param InformatieobjectStore            $store Where the informatieobjecten are read from.
 	 * @param array<int, array<string, mixed>> $joins The zaakinformatieobject join rows.
+	 * @param array<string, bool>              $scope The scope-lifting parameters, or none for the caller's read.
 	 *
 	 * @return array<int, array<string, mixed>> The documents.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
-	private function joinedDocuments(InformatieobjectStore $store, array $joins): array {
+	private function joinedDocuments(InformatieobjectStore $store, array $joins, array $scope): array {
 		$ids = [];
 		foreach ($joins as $join) {
 			$infoId = (string)($join['informatieobject'] ?? '');
@@ -233,11 +263,11 @@ final class DossierRecords {
 		// starting document read the dossier for its file name: ~110 ms of
 		// that request). The same access rules apply as to a single find.
 		$byId = [];
-		$rows = $this->searchObjectsAsArrays(
-			objectService: $store->objectService,
-			register: $store->register,
+		$rows = $this->rowsOf(
+			store: $store,
 			schema: $store->infoSchema,
 			filters: ['_ids' => array_values(array_unique($ids)), '_limit' => count(array_unique($ids))],
+			scope: $scope,
 		);
 		foreach ($rows as $row) {
 			$byId[(string)($row['id'] ?? '')] = $row;

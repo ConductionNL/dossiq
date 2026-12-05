@@ -224,12 +224,7 @@ class CaseDocumentsServiceTest extends TestCase {
 				return ($map[$key] ?? $default);
 			}
 		);
-		$this->accessGuard = new InformatieobjectAccessGuard(
-			settingsService: $this->settings,
-			groupManager: $this->createMock(\OCP\IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			exceptions: $this->createConfiguredMock(DocumentAccessExceptionRule::class, ['admits' => true]),
-		);
+		$this->accessGuard = new InformatieobjectAccessGuard();
 		// A REAL lifecycle collaborator over the same mocked settings, so the
 		// status-transition tests below still exercise the production state
 		// machine end to end rather than a mock's canned answers.

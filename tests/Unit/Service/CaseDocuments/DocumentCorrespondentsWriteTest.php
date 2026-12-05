@@ -199,12 +199,7 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->service = new CaseDocumentsService(
 			settingsService: $settings,
-			accessGuard: new InformatieobjectAccessGuard(
-				settingsService: $settings,
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				logger: $logger,
-				exceptions: $this->createConfiguredMock(DocumentAccessExceptionRule::class, ['admits' => true]),
-			),
+			accessGuard: new InformatieobjectAccessGuard(),
 			statusLifecycle: new InformatieobjectStatusLifecycle(settingsService: $settings, logger: $logger),
 			normaliser: new InformatieobjectMetadataNormaliser(),
 			logger: $logger,

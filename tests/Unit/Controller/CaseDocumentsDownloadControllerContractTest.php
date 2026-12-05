@@ -203,7 +203,7 @@ class CaseDocumentsDownloadControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('loadReadable')
-			->with($this->anything(), 'io-vertrouwelijk')
+			->with('io-vertrouwelijk')
 			->willReturn($denial);
 
 		$this->reader->expects($this->never())->method('contentFor');
@@ -261,7 +261,7 @@ class CaseDocumentsDownloadControllerContractTest extends TestCase {
 
 		$this->reader->expects($this->once())
 			->method('loadReadable')
-			->with($this->anything(), 'eio-9')
+			->with('eio-9')
 			->willReturn($denial);
 
 		$this->reader->expects($this->never())->method('contentFor');

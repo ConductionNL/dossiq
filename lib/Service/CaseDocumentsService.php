@@ -9,8 +9,8 @@
  * `zaakinformatieobject` join, enforces the `concept -> definitief ->
  * gearchiveerd` status lifecycle, computes a SHA-256 integrity hash, lists a
  * dossier grouped by informatieobjecttype, and performs bulk status
- * transitions. Confidentiality is enforced by {@see InformatieobjectAccessGuard}
- * at the controller boundary.
+ * transitions. Every read is the caller's own: confidentiality is declared on
+ * the informatieobject schema and OpenRegister enforces it on that read.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -266,9 +266,8 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	/**
 	 * List the dossier for a case, grouped by informatieobjecttype with counts.
 	 *
-	 * The returned `informatieobjecten` list is NOT clearance-filtered here;
-	 * the controller applies {@see InformatieobjectAccessGuard::filterDossierForUser()}
-	 * so the service stays testable without a user context.
+	 * The `informatieobjecten` are read as the caller, so OpenRegister has already
+	 * left out what their clearance or a document's access exception hides.
 	 *
 	 * @param string $caseId The case (zaak) UUID.
 	 * @param string $correspondent Narrow to the documents naming this party, or '' for all.
@@ -292,6 +291,25 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 
 		return $this->groupByType(documents: $described);
 	}//end getDossierForCase()
+
+	/**
+	 * Every document of a case, read as the system, to count without showing.
+	 *
+	 * For an answer such as completeness, given to a caller already allowed to
+	 * read the case: a document they may not read still counts as present, and
+	 * only {@see getDossierForCase()} says which of them they may see.
+	 *
+	 * @param string $caseId The case (zaak) UUID.
+	 *
+	 * @return list<array<string, mixed>> The documents.
+	 *
+	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md
+	 */
+	public function presentDocumentsOfCase(string $caseId): array {
+		return $this->records->documentsOf(caseId: $caseId, scope: ['_rbac' => false, '_multitenancy' => false]);
+	}//end presentDocumentsOfCase()
 
 	/**
 	 * Group a list of informatieobjecten by informatieobjecttype with counts.
