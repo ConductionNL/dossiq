@@ -47,6 +47,13 @@ describe('the Supervision plan page', () => {
 		}
 	})
 
+	it('draws Suggest a schedule as the primary button and Download beside it as secondary, as the board does', () => {
+		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
+		const byId = Object.fromEntries(page.config.headerActions.map((a) => [a.id, a]))
+		expect(byId['supervision-plan-suggest-schedule'].variant).toBe('primary')
+		expect(byId['supervision-plan-download'].variant).toBeUndefined()
+	})
+
 	it('shows Set categories and capacity to administrators only, the readers the VTH admin tab opens for', () => {
 		// @spec openspec/changes/supervision-plan-page/tasks.md#task-4
 		const settings = page.config.headerActions.find((a) => a.id === 'supervision-plan-settings')
