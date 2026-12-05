@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwMappingService;
-use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -53,12 +53,12 @@ class ZrcUsageRights {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where the effects' failures are written.
 	 */
 	public function __construct(
-		private readonly ZgwService $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
 		private readonly ZgwMappingService $mappings,
 		private readonly LoggerInterface $logger,
 	) {
@@ -275,7 +275,7 @@ class ZrcUsageRights {
 		unset($docData['@self'], $docData['organisation']);
 		$docData['usageRightsIndication'] = $hasGr;
 		$docData['id'] = $docUuid;
-		$this->zgwService->getObjectService()->saveObject(
+		$this->openRegister->objectService()->saveObject(
 			object: $docData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
@@ -299,7 +299,7 @@ class ZrcUsageRights {
 		// Unknown (null) unless the lookup answers: "could not look" is not "none found".
 		$hasGr = null;
 		try {
-			$objects = $this->zgwService->getObjectService();
+			$objects = $this->openRegister->objectService();
 			$grQuery = $objects->buildSearchQuery(
 				requestParams: ['document' => $docUuid, '_limit' => 1],
 				register: $grScope->register,
@@ -330,7 +330,7 @@ class ZrcUsageRights {
 			return null;
 		}
 
-		$objects = $this->zgwService->getObjectService();
+		$objects = $this->openRegister->objectService();
 		$query = $objects->buildSearchQuery(
 			requestParams: ['case' => $caseUuid, '_limit' => 100],
 			register: $zioConfig['sourceRegister'],
