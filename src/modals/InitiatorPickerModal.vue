@@ -32,10 +32,12 @@
 				}}
 			</p>
 
+			<label for="initiator-picker-search-input" class="hidden-visually">{{ t('dossiq', 'Search initiator') }}</label>
 			<CnPartyPicker
 				:modelValue="selection ? (selection.requester || selection.initiatorSourceId) : null"
 				:sources="sources"
 				:selectedLabel="selection ? selection.initiatorDisplayName : ''"
+				inputId="initiator-picker-search-input"
 				:inputLabel="t('dossiq', 'Search initiator')"
 				:labelOutside="true"
 				:placeholder="t('dossiq', 'Name, BSN, trade name or KvK number')"
@@ -86,7 +88,7 @@ import { initiatorChoice } from '../services/initiatorSearch.js'
  */
 const PARTY_SOURCES_WITH_CONTACTS = Object.freeze([
 	{ id: 'person', register: 'dossiq', schema: 'brpPerson', lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' }, label: 'Resident', title: '{displayName}', secondary: '{birth.date}' },
-	{ id: 'company', register: 'dossiq', schema: 'kvkCompany', label: 'Organisation', title: '{tradeName}', secondary: 'KVK {kvkNumber}' },
+	{ id: 'company', register: 'dossiq', schema: 'kvkCompany', lookup: { url: '/apps/dossiq/api/companies/lookup', when: '^[0-9]{8}$' }, label: 'Organisation', title: '{tradeName}', secondary: 'KVK {kvkNumber}' },
 	{ id: 'organisation', register: 'dossiq', schema: 'unregisteredOrganisation', label: 'Organisation', title: '{name}', secondary: '{country}' },
 	{ id: 'contact', type: 'contacts', label: 'Contact' },
 ])

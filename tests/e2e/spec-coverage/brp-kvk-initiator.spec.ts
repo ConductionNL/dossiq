@@ -106,6 +106,33 @@ const createdParties: Array<[string, string]> = []
 const createdCases: string[] = []
 
 /**
+ * The uuid of the party row with this number, or null.
+ *
+ * A BSN is revealed only on request and OpenRegister refuses a filter on it
+ * (400), so a person is found through dossiq's own BSN lookup, the one the
+ * picker uses; a company is filtered on its KvK number.
+ *
+ * @param schema The party schema slug.
+ * @param field  The identifying field.
+ * @param value  The identifying number.
+ * @return The uuid, or null when there is none.
+ */
+async function findParty(schema: string, field: string, value: string): Promise<string | null> {
+	if (schema === 'brpPerson') {
+		const res = await api.post('/apps/dossiq/api/people/lookup', {
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { term: value },
+		})
+		expect(res.ok(), `BSN lookup -> ${res.status()}`).toBeTruthy()
+		const first = ((await res.json())?.results ?? [])[0]
+		return first ? objectId(first) : null
+	}
+	const existing = await listObjects(api, schema, { [field]: value })
+	const match = existing.find((row: any) => String(row[field]) === value)
+	return match ? objectId(match) : null
+}
+
+/**
  * Find a party row by its identifying number, or create it.
  *
  * Reused rather than always created, for the reason `case-requester.spec.ts`
@@ -126,10 +153,9 @@ async function ensureParty(
 	value: string,
 	body: Record<string, unknown>,
 ): Promise<string> {
-	const existing = await listObjects(api, schema, { [field]: value })
-	const match = existing.find((row: any) => String(row[field]) === value)
-	if (match) {
-		return objectId(match)
+	const found = await findParty(schema, field, value)
+	if (found !== null) {
+		return found
 	}
 	const id = objectId(await createObject(api, token, schema, body))
 	createdParties.push([schema, id])
@@ -366,7 +392,8 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		const dialog = await openInitiatorStep(page)
 		// One search over every source; the person row is the brpPerson hit.
 		await dialog.getByLabel('Search initiator').fill(PERSON.surname)
-		const result = dialog
+		// The options list is teleported to <body>, outside the dialog.
+		const result = page
 			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
 			.first()
 		// "listed with name, birthdate, and BSN": the name matched above, the
@@ -384,7 +411,8 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		// By number, not name: a KvK number is what a handler types off a
 		// letterhead, and it is the one field a trade name search cannot reach.
 		await dialog.getByLabel('Search initiator').fill(COMPANY.kvk)
-		const result = dialog
+		// The options list is teleported to <body>, outside the dialog.
+		const result = page
 			.locator('[data-testid="cn-search-select-row"]', { hasText: COMPANY.name })
 			.first()
 		await expect(result).toBeVisible({ timeout: 15_000 })
@@ -472,7 +500,8 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 	}) => {
 		const dialog = await openInitiatorStep(page)
 		await dialog.getByLabel('Search initiator').fill(PERSON.surname)
-		await dialog
+		// The options list is teleported to <body>, outside the dialog.
+		await page
 			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
 			.first()
 			.click()
