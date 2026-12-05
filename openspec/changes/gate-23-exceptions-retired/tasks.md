@@ -9,8 +9,8 @@ Decided on 5 December 2026 (proposal.md, Decision): option C, the exceptions sta
 
 ## 2. Retire what has a target (option A)
 
-- [ ] 2.1 `StateMachineService`: declare the decision lifecycle on the register (`x-openregister-lifecycle`: six states, one back edge), move "immutable from signed" into a guard OpenRegister enforces, repoint its callers (`BeschikkingService`, `ContractBindings`, `DecisionDocument/*`, `SigningConclusionRecorder`, `DecisionDocumentImmutabilityListener`) and delete the class, its interface and its tests. Drop its path from ADR-005.
-  - Open: a change of its own, reviewed, because it carries the rule that a signed decision cannot change. Started 5 Dec 2026 as `decision-lifecycle-on-the-register`: phase 1 (the declaration, enforced beside the PHP guard) built; phase 2 repoints the callers and deletes the class.
+- [x] 2.1 `StateMachineService`: declare the decision lifecycle on the register (`x-openregister-lifecycle`: six states, one back edge), move "immutable from signed" into a guard OpenRegister enforces, repoint its callers (`BeschikkingService`, `ContractBindings`, `DecisionDocument/*`, `SigningConclusionRecorder`, `DecisionDocumentImmutabilityListener`) and delete the class, its interface and its tests. Drop its path from ADR-005.
+  - Open: a change of its own, reviewed, because it carries the rule that a signed decision cannot change. Done 5 Dec 2026 by `decision-lifecycle-on-the-register` (dossiq#8304, #8317, #8323, #8328 and this PR; openregister#12151, #12172, #12187): the lifecycle, the freeze, the write-once pointer and the delete refusal are declared on the register and enforced by OpenRegister; the remainder is `DecisionMoves`, and the path is off ADR-005.
 - [ ] 2.2 `CopyEmbeddedObjectionAuditTrail`: delete it once its dry run reports zero embedded arrays on every instance.
   - Open: needs that measurement on the live instances.
 - [ ] 2.3 `TenantMigrationService`: deleted by `tenancy-onto-openregister-organisation` task 6.4.

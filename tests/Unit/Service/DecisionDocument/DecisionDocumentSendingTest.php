@@ -29,7 +29,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSending;
 use OCA\Dossiq\Service\DecisionDocument\ObjectionTermScheduler;
 use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Notification\RequesterNoticeSender;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,9 +51,9 @@ class DecisionDocumentSendingTest extends TestCase {
 	/**
 	 * The state-machine guard.
 	 *
-	 * @var StateMachineService&MockObject
+	 * @var DecisionMoves&MockObject
 	 */
-	private StateMachineService&MockObject $stateMachine;
+	private DecisionMoves&MockObject $stateMachine;
 
 	/**
 	 * Beschikking persistence.
@@ -97,7 +97,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->delivery = $this->createMock(originalClassName: DecisionDocumentDelivery::class);
 		$this->scheduler = $this->createMock(originalClassName: ObjectionTermScheduler::class);

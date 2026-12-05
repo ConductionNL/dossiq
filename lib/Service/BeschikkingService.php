@@ -9,7 +9,7 @@
  * requester notice sender (sent only when a transport took it), the
  * field-edit immutability contract, and the verifiable audit-pakket export.
  *
- * All state changes go through StateMachineService, which enforces the formal
+ * All state changes go through DecisionMoves, which enforces the formal
  * transition rules and writes an immutable stateMachineLog record. This class
  * owns the transitions themselves and nothing else: persistence lives in
  * {@see DecisionDocumentRepository}, the authority rules in {@see MandaatVerifier},
@@ -104,7 +104,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService $stateMachine The state-machine guard.
+	 * @param DecisionMoves $stateMachine The state-machine guard.
 	 * @param DecisionDocumentSending $sending Sends the beschikking and, only when a transport took it, marks it sent.
 	 * @param DecisionSignatureRequest $signatureRequest Asks filinq for the signature.
 	 * @param DecisionDocumentArchive $archive Archives the beschikking and assembles its audit packet.
@@ -119,7 +119,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentSending $sending,
 		private readonly DecisionSignatureRequest $signatureRequest,
 		private readonly DecisionDocumentArchive $archive,
@@ -412,8 +412,8 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	public function updateFields(string $decisionId, array $updates): array {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 
-		$this->stateMachine->assertMutable(stored: $decision, changed: $updates);
-
+		// The freeze is the register's (x-openregister-lifecycle readOnly from
+		// `signed`, `supersededBy` immutable); the save answers 'immutable'.
 		foreach ($updates as $field => $value) {
 			$decision[$field] = $value;
 		}

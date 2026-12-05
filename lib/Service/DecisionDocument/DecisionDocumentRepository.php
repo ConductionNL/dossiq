@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Reads and writes beschikking objects via OpenRegister.
@@ -165,7 +167,9 @@ class DecisionDocumentRepository {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws RuntimeException When storage is unavailable or unconfigured.
+	 * @throws RuntimeException When storage is unavailable or unconfigured, or 'immutable' when the
+	 *                          register refuses a content edit on a signed beschikking or a second
+	 *                          successor pointer (REQ-BES-008, REQ-BES-012).
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
@@ -180,12 +184,22 @@ class DecisionDocumentRepository {
 			throw new RuntimeException('beschikking_schema_not_configured');
 		}
 
-		return $this->toArray(
-			value: $objectService->saveObject(
+		try {
+			$saved = $objectService->saveObject(
 				object: $decision,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			)
-		);
+			);
+		} catch (Throwable $e) {
+			// The freeze is declared on the register (decision-lifecycle-on-the-register);
+			// its refusal reaches callers in the words they already answer with 409.
+			if ((new FrozenDecisionRefusal())->isFreeze(refusal: $e) === true) {
+				throw new RuntimeException(DecisionMoves::IMMUTABLE_ERROR, 0, $e);
+			}
+
+			throw $e;
+		}
+
+		return $this->toArray(value: $saved);
 	}//end save()
 
 	/**
