@@ -25,7 +25,10 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 - [ ] 2.4 Remove `DsoDeadlineTimer`, `DsoTermSpan`, `DsoDeadlineTimerListener`, `DsoDeadlineTimerFiredListener`,
       `DsoDeadlineActs`, `ArmDsoDeadlineTimers`, their interfaces, bindings and tests; shrink
       `.procedure-code-baseline.json`.
-- [ ] 2.5 Remove `DisclosureDeadlineService::checkAndWarn()` and its interface method.
+- [x] 2.5 Remove `DisclosureDeadlineService::checkAndWarn()` and its interface method.
+      Done: the interface never declared it; with it went its private helpers, the then-unused `SettingsService` and
+      notification manager constructor arguments, and `DeadlineWarningNotice` (its only sender). The Notifier keeps
+      rendering the two subjects for notifications already sent.
 - [ ] 2.6 Live (NC 34 + PostgreSQL 16, OpenRegister main): a DSO intake creates a case whose term card shows 8 weeks
       (regular) and 6 months (extended); an existing open DSO case is re-bound by the repair step with one timer left.
 

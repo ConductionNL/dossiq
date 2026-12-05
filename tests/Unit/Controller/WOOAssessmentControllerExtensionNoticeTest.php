@@ -74,7 +74,6 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Controller\Support\PublicationActs
  * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Support\LetterDays
  * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
  * @uses \OCA\Dossiq\Service\Notification\RequesterNoticeSender
@@ -202,8 +201,6 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 		}
 
 		$deadlines = new DisclosureDeadlineService(
-			settingsService: $settings,
-			notificationManager: $this->createMock(INotificationManager::class),
 			logger: $logger,
 			dates: $this->caseDates(),
 			definitions: new TermDefinitions(settingsService: $settings, logger: $logger, timer: $timer),
