@@ -27,6 +27,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Lifecycle\TermNotExceededGuard;
+use OCA\Dossiq\Service\TermKind;
 use ReflectionProperty;
 
 /**
@@ -34,6 +36,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\Dossiq\Lifecycle\LifecycleRegistrar
  * @uses \OCA\Dossiq\Lifecycle\CaseActionProvider
+ * @uses \OCA\Dossiq\Lifecycle\TermNotExceededGuard
  */
 class LifecycleRegistrarTest extends TestCase {
 
@@ -61,12 +64,33 @@ class LifecycleRegistrarTest extends TestCase {
 		return $context;
 	}//end recordingContext()
 
-	public function testOnlyTheCaseActionProviderIsRegistered(): void {
+	public function testTheCaseActionProviderAndOneTermGuardPerKindAreRegistered(): void {
 		(new LifecycleRegistrar())->register(context: $this->recordingContext());
 
-		self::assertCount(1, $this->services);
-		self::assertSame(CaseActionProvider::class, $this->services[0][0]);
-	}//end testOnlyTheCaseActionProviderIsRegistered()
+		$names = array_column($this->services, 0);
+		$expected = [CaseActionProvider::class, TermNotExceededGuard::TAG];
+		foreach (TermKind::ALL as $kind) {
+			$expected[] = TermNotExceededGuard::TAG.'.'.$kind;
+		}
+
+		self::assertSame($expected, $names);
+	}//end testTheCaseActionProviderAndOneTermGuardPerKindAreRegistered()
+
+	public function testATermGuardTagBuildsAGuardForItsKind(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => $this->createMock(originalClassName: $id)
+		);
+
+		(new LifecycleRegistrar())->register(context: $this->recordingContext());
+		$byName = array_column($this->services, 1, 0);
+		$statutory = ($byName[TermNotExceededGuard::TAG])($container);
+		$remedy = ($byName[TermNotExceededGuard::TAG.'.'.TermKind::REMEDY])($container);
+
+		self::assertInstanceOf(TermNotExceededGuard::class, $statutory);
+		self::assertSame(TermKind::STATUTORY, (new ReflectionProperty(TermNotExceededGuard::class, 'kind'))->getValue($statutory));
+		self::assertSame(TermKind::REMEDY, (new ReflectionProperty(TermNotExceededGuard::class, 'kind'))->getValue($remedy));
+	}//end testATermGuardTagBuildsAGuardForItsKind()
 
 	public function testTheFactoryWiresEachCollaboratorIntoItsOwnSlot(): void {
 		$deps = [

@@ -28,6 +28,9 @@ namespace OCA\Dossiq\Lifecycle;
 
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
+use OCA\Dossiq\Service\TermKind;
+use OCP\IL10N;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -52,11 +55,10 @@ class LifecycleRegistrar {
 	 * the whole available-actions call answer 502, and a user would read that
 	 * as a case whose timeline is dead rather than as a missing binding.
 	 *
-	 * The two guards this app already hands to the same engine
-	 * ({@see \OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard} and
-	 * {@see \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard}) are named the same
-	 * way, from a transition's `requires`, and are left to autowiring. Neither
-	 * takes a constructor dependency, so there is nothing to state about them.
+	 * {@see \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard} is named the same
+	 * way, from a transition's `requires`, and is left to autowiring: it takes
+	 * no constructor dependency. The term guard does take one, and a kind, so
+	 * it is registered under its tags below.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -83,5 +85,38 @@ class LifecycleRegistrar {
 				logger: $container->get(LoggerInterface::class),
 			)
 		);
+
+		$this->registerTermGuards(context: $context);
 	}//end register()
+
+	/**
+	 * Register the term guard once per term kind, under the tag a transition's `requires` names.
+	 *
+	 * OpenRegister's `requires` is one tag without arguments, so the kind is
+	 * part of the tag: `dossiq.termNotExceeded` reads the statutory term,
+	 * `dossiq.termNotExceeded.<kind>` the term of that kind.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
+	 */
+	private function registerTermGuards(IRegistrationContext $context): void {
+		$tags = [TermNotExceededGuard::TAG => TermKind::STATUTORY];
+		foreach (TermKind::ALL as $kind) {
+			$tags[TermNotExceededGuard::TAG.'.'.$kind] = $kind;
+		}
+
+		foreach ($tags as $tag => $kind) {
+			$context->registerService(
+				$tag,
+				static fn (ContainerInterface $container): TermNotExceededGuard => new TermNotExceededGuard(
+					terms: $container->get(TermServiceInterface::class),
+					l10n: $container->get(IL10N::class),
+					kind: $kind,
+				)
+			);
+		}
+	}//end registerTermGuards()
 }//end class

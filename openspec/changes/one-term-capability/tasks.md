@@ -31,9 +31,13 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 3. Refuse after a term ran out (D4)
 
-- [ ] 3.1 `TermNotExceededGuard` in `Lifecycle/`, registered as `dossiq.termNotExceeded` with a `kind` argument;
+- [x] 3.1 `TermNotExceededGuard` in `Lifecycle/`, registered as `dossiq.termNotExceeded` with a `kind` argument;
       unit: running, exceeded, exceeded-then-extended.
-- [ ] 3.2 `bezwaar-beroep` package declares it on `beslissen`; `BezwaarDeadlineGuard` and its registration go.
+      Done: OpenRegister's `requires` is one tag without arguments, so the kind travels in the tag:
+      `dossiq.termNotExceeded` (statutory) and `dossiq.termNotExceeded.<kind>`, registered in `LifecycleRegistrar`.
+- [x] 3.2 `bezwaar-beroep` package declares it on `beslissen`; `BezwaarDeadlineGuard` and its registration go.
+      Done: the `beslissen` transition lives on the base register's `objectionProceeding` schema (1.0.2), not in the
+      package's case flow, so the tag is declared there; baseline 61 -> 60.
 - [ ] 3.3 Live: a bezwaar past its term cannot be decided; after a recorded verdaging it can.
 
 ## 4. The bezwaartermijn on the remedy term (D3)
