@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Mcp;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Mcp\TaskTools;
 use OCA\Dossiq\Service\Transitions\ActionResult;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -74,8 +74,8 @@ final class TaskToolsTest extends TestCase {
 			static fn (string $caseId): ?array => (($readable === true && in_array($caseId, ['case-1', 'case-2'], true) === true) ? ['id' => $caseId, 'assignee' => 'bob'] : null)
 		);
 
-		$access = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$access->method('hasCaseMutationAccess')->willReturnCallback(
+		$access = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$access->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $caller): bool => ($mayEdit === true && $caller->getUID() === $uid && in_array($caseId, $editable, true) === true)
 		);
 

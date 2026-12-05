@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\StatusTransitionService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -81,8 +81,8 @@ class StatusTransitionControllerBodyRegressionTest extends TestCase {
 		$this->transitionEngine = $this->createMock(StatusTransitionService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$caseAccessGuard = $this->createMock(CaseAccessGuard::class);
-		$caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
+		$caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->controller = new StatusTransitionController(
 			'dossiq',

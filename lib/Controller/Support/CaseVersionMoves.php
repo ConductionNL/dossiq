@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseVersionMoveInterface;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -45,14 +45,14 @@ class CaseVersionMoves {
 	 * Constructor.
 	 *
 	 * @param CaseVersionMoveInterface $move        What a move would change, and the move.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession             $userSession The session.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseVersionMoveInterface $move,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()

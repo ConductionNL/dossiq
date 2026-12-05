@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\AccruingAmountController;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\AppFramework\Http;
@@ -77,9 +77,9 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 	/**
 	 * The guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * The owning-case resolver double.
@@ -97,11 +97,11 @@ class AccruingAmountControllerVerbsTest extends TestCase {
 		$this->settler = $this->createMock(AccruingAmountSettlerInterface::class);
 		$this->objection = $this->createMock(AmountObjectionServiceInterface::class);
 		$this->settings = $this->createMock(SettingsServiceInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->owningCase = $this->createMock(OwningCaseResolverInterface::class);
 		$this->owningCase->method('resolveVia')->willReturn('case-1');
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sofie');

@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Documents;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
@@ -46,13 +46,13 @@ class CallerReadable {
 	 * Constructor.
 	 *
 	 * @param IRootFolder              $rootFolder  The caller's own files.
-	 * @param CaseAccessGuardInterface $accessGuard Whether the caller may read a case.
+	 * @param CaseAccessQuestionInterface $accessGuard Whether the caller may read a case.
 	 *
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 	) {
 	}//end __construct()
 
@@ -88,7 +88,7 @@ class CallerReadable {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function mayReadCase(IUser $user, string $caseId): bool {
-		return $caseId !== '' && $this->accessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === true;
+		return $caseId !== '' && $this->accessGuard->allowsRead(caseId: $caseId, user: $user) === true;
 	}//end mayReadCase()
 
 	/**

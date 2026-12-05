@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ExternalInspectionRunInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -59,7 +59,7 @@ class ExternalInspectionRunController extends Controller {
 	 * @param IRequest                       $request         The request.
 	 * @param IUserSession                   $userSession     User session.
 	 * @param LoggerInterface                $logger          Logger.
-	 * @param CaseAccessGuardInterface       $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface       $caseAccessGuard Per-case authorization (fails closed).
 	 * @param ExternalInspectionRunInterface $runs            External runs as portal tasks.
 	 */
 	public function __construct(
@@ -67,7 +67,7 @@ class ExternalInspectionRunController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly ExternalInspectionRunInterface $runs,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -76,7 +76,7 @@ class ExternalInspectionRunController extends Controller {
 	/**
 	 * Give an external inspector a checklist to run on the case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`, asked
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`, asked
 	 * before the payload is read.
 	 *
 	 * @param string $id UUID of the case.
@@ -96,7 +96,7 @@ class ExternalInspectionRunController extends Controller {
 			throw new OCSForbiddenException('Not authenticated');
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $id, user: $user) === false) {
 			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 

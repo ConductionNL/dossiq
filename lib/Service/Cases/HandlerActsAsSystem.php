@@ -40,7 +40,7 @@ namespace OCA\Dossiq\Service\Cases;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -58,12 +58,12 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseAccessGuard $guard    Whether the caller is the case's handler.
+	 * @param CaseAccessQuestionInterface $guard    Whether the caller is the case's handler.
 	 * @param CaseStatusStore $store    Reads the case.
 	 * @param SettingsService $settings The OpenRegister object service.
 	 */
 	public function __construct(
-		private readonly CaseAccessGuard $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly CaseStatusStore $store,
 		private readonly SettingsService $settings,
 	) {
@@ -110,7 +110,7 @@ class HandlerActsAsSystem implements HandlerActsAsSystemInterface {
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	private function assertHandler(string $caseId, IUser $user): void {
-		if ($this->guard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			throw new RefusedException(
 				rule: 'not-the-handler',
 				sentence: 'Claim this case first: only its handler can do this.',

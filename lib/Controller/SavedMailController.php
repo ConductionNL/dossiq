@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SavedMailImportInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -74,7 +74,7 @@ class SavedMailController extends Controller {
 	 *
 	 * @param IRequest        $request         Inbound request.
 	 * @param SavedMailImportInterface $import          Hands the bytes to integriq's reader.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization.
 	 * @param SavedMailFiles  $files           The file as the caller reaches it, and its bytes.
 	 * @param IUserSession    $userSession     The caller.
 	 *
@@ -83,7 +83,7 @@ class SavedMailController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly SavedMailImportInterface $import,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly SavedMailFiles $files,
 		private readonly IUserSession $userSession,
 	) {
@@ -138,7 +138,7 @@ class SavedMailController extends Controller {
 			return new JSONResponse(['error' => 'A case id is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: trim($caseId), user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: trim($caseId), user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 

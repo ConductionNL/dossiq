@@ -21,7 +21,7 @@
  * 🔴 WHAT ENFORCES THE PRIVACY, EXACTLY. Two things, and neither is a new
  * permission model. The lists exclude `isDraft: true`, so a draft is in
  * nobody's queue, count or report. And dossiq's own case endpoints already go
- * through `CaseAccessGuard`, which grants a case to its assignee, its
+ * through `CaseAccessQuestion`, which grants a case to its assignee, its
  * assignees and an administrator and denies everyone else; a draft is created
  * assigned to its author, so those endpoints answer the author alone. What
  * this change does NOT add is a per-object grant inside OpenRegister: a reader
@@ -119,7 +119,7 @@ class DraftCaseActs {
 		$case['plannedEndDate'] = null;
 		if (trim((string)($case['assignee'] ?? '')) === '') {
 			// A draft with no assignee is a draft nobody owns, which is a
-			// draft nobody can reach: `CaseAccessGuard` grants by assignee.
+			// draft nobody can reach: `CaseAccessQuestion` grants by assignee.
 			$case['assignee'] = $this->journal->actor();
 		}
 

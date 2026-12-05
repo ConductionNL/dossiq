@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\TriageRulesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -38,7 +38,7 @@ use OCP\IUserSession;
 /**
  * Lists, creates, changes, deletes and applies the triage rules of a case.
  *
- * Every route checks the case through CaseAccessGuard in its body: listing
+ * Every route checks the case through CaseAccessQuestion in its body: listing
  * the rules needs read access to the case, everything else mutation access.
  *
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
@@ -50,7 +50,7 @@ class TriageRuleController extends Controller {
 	 *
 	 * @param IRequest        $request         The request.
 	 * @param TriageRulesInterface     $rules           The triage rules.
-	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case access check.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard The per-case access check.
 	 * @param IUserSession    $userSession     The session.
 	 * @param IL10N           $l10n            The translations.
 	 *
@@ -59,7 +59,7 @@ class TriageRuleController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly TriageRulesInterface $rules,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -241,10 +241,10 @@ class TriageRuleController extends Controller {
 	 */
 	private function hasAccess(string $caseId, IUser $user, bool $mutate): bool {
 		if ($mutate === true) {
-			return $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+			return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 		}
 
-		return $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user);
 	}//end hasAccess()
 
 	/**

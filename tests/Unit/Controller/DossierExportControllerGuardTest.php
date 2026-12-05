@@ -6,7 +6,7 @@
  * The plan spans every case linked through `_sourceCase`, so one unauthorised
  * call walks a whole bezwaar and beroep chain rather than a single case. The
  * endpoint is `#[NoAdminRequired]` for the right reason — caseworkers export
- * dossiers, not admins — which puts the entire refusal on `CaseAccessGuard`,
+ * dossiers, not admins — which puts the entire refusal on `CaseAccessQuestion`,
  * and these arms are what prove it is asked before anything is read.
  *
  * The doubles use `onlyMethods`, not `addMethods`: a double that can invent a
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DossierExportController;
 use OCA\Dossiq\Service\BeroepDossierExport;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\DossierExportController
  * @uses \OCA\Dossiq\Service\BeroepDossierExport
- * @uses \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  */
 class DossierExportControllerGuardTest extends TestCase {
 	/**
@@ -56,7 +56,7 @@ class DossierExportControllerGuardTest extends TestCase {
 	private $fileExport;
 
 	/**
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
 	private $caseAccessGuard;
 
@@ -76,9 +76,9 @@ class DossierExportControllerGuardTest extends TestCase {
 			->onlyMethods(['buildPlan'])
 			->getMock();
 
-		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessGuard::class)
+		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseReadAccess'])
+			->onlyMethods(['allowsRead'])
 			->getMock();
 
 		$user = $this->createMock(IUser::class);
@@ -111,7 +111,7 @@ class DossierExportControllerGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCallerWithoutCaseAccessIsRefusedBeforeThePlanIsBuilt(): void {
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$this->fileExport->expects($this->never())->method('buildPlan');
 
 		$response = $this->controller()->export('someone-elses-case');
@@ -127,7 +127,7 @@ class DossierExportControllerGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCallerWithCaseAccessStillGetsThePlan(): void {
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->fileExport->expects($this->once())
 			->method('buildPlan')
 			->willReturn(['documents' => []]);
@@ -145,7 +145,7 @@ class DossierExportControllerGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankCaseIdIsRefusedBeforeTheGuardIsAsked(): void {
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 
 		$response = $this->controller()->export('   ');
 

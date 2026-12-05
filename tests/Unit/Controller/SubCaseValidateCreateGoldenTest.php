@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubCaseController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
@@ -96,8 +96,8 @@ class SubCaseValidateCreateGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($world['user'] === true ? $this->createMock(IUser::class) : null);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			function (string $caseId) use ($world): bool {
 				$this->calls[] = 'hasCaseReadAccess ' . $caseId;
 				return $world['read'];

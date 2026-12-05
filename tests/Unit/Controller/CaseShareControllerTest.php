@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseShareController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\CaseShareList;
@@ -45,9 +45,9 @@ class CaseShareControllerTest extends TestCase {
 	/**
 	 * Case guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $access;
+	private CaseAccessQuestion $access;
 
 	/**
 	 * Link shares mock.
@@ -69,7 +69,7 @@ class CaseShareControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(static fn (string $one, string $more, int $count): string => str_replace('%n', (string)$count, ($count === 1) ? $one : $more));
-		$this->access     = $this->createMock(CaseAccessGuard::class);
+		$this->access     = $this->createMock(CaseAccessQuestion::class);
 		$this->linkShares = $this->createMock(CaseLinkShares::class);
 
 		return new CaseShareController(
@@ -91,7 +91,7 @@ class CaseShareControllerTest extends TestCase {
 	 */
 	public function testTheListMapsEachShare(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('listForCase')->with('case-1')->willReturn(
 			[
 				['accessLinkId' => 7, 'state' => 'live', 'createdBy' => 'anouk', 'label' => '', 'sharedDocuments' => '["d1","d2"]', 'accessLinkUrl' => 'https://x/s/7', 'expiresAt' => '2026-12-01T00:00:00Z'],
@@ -121,7 +121,7 @@ class CaseShareControllerTest extends TestCase {
 	 */
 	public function testTheListIsRefusedWithoutCaseAccess(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(false);
+		$this->access->method('allowsRead')->willReturn(false);
 		$this->linkShares->expects($this->never())->method('listForCase');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $controller->index(caseId: 'case-1')->getStatus());
@@ -136,7 +136,7 @@ class CaseShareControllerTest extends TestCase {
 	 */
 	public function testAShareOfAnotherCaseIsNotRevoked(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('belongsToCase')->with(7, 'case-1')->willReturn(false);
 		$this->linkShares->expects($this->never())->method('revokeLink');
 
@@ -152,7 +152,7 @@ class CaseShareControllerTest extends TestCase {
 	 */
 	public function testARefusedRevokeAnswersWithANotice(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('belongsToCase')->willReturn(true);
 		$this->linkShares->method('revokeLink')->with(7, 'anouk')->willReturn(false);
 
@@ -172,7 +172,7 @@ class CaseShareControllerTest extends TestCase {
 	 */
 	public function testARevokeIsDone(): void {
 		$controller = $this->controller();
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->linkShares->method('belongsToCase')->willReturn(true);
 		$this->linkShares->method('revokeLink')->willReturn(true);
 

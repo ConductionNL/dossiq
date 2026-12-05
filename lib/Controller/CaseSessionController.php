@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SessionServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -55,14 +55,14 @@ class CaseSessionController extends Controller {
 	 * @param IRequest                 $request     The request.
 	 * @param SessionServiceInterface  $sessions    Reads and plans the sessions.
 	 * @param IUserSession             $userSession The user session.
-	 * @param CaseAccessGuardInterface $caseAccess  Per-case authorization guard.
+	 * @param CaseAccessQuestionInterface $caseAccess  Per-case authorization guard.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly SessionServiceInterface $sessions,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -82,7 +82,7 @@ class CaseSessionController extends Controller {
 	public function index(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not read this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -111,7 +111,7 @@ class CaseSessionController extends Controller {
 	public function create(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -159,7 +159,7 @@ class CaseSessionController extends Controller {
 		$caseId    = trim($caseId);
 		$sessionId = trim($sessionId);
 		$user      = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -201,7 +201,7 @@ class CaseSessionController extends Controller {
 		$caseId    = trim($caseId);
 		$sessionId = trim($sessionId);
 		$user      = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -242,7 +242,7 @@ class CaseSessionController extends Controller {
 	public function waive(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 

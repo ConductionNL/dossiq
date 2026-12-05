@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,13 +53,13 @@ class CaseActCalls {
 	 * Constructor.
 	 *
 	 * @param CaseActsInterface $acts Every act on a case, behind one collaborator.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization, failing closed.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private readonly CaseActsInterface $acts,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -91,7 +91,7 @@ class CaseActCalls {
 			return $this->signInFirst();
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->notOnTheCase();
 		}
 
@@ -109,7 +109,7 @@ class CaseActCalls {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function mayAct(string $caseId, IUser $user): bool {
-		return $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+		return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 	}//end mayAct()
 
 	/**

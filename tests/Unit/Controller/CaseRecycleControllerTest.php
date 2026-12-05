@@ -34,7 +34,7 @@ use OCA\Dossiq\Controller\CaseRecycleController;
 use OCA\Dossiq\Controller\RetentionClocksController;
 use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
 use OCA\Dossiq\Controller\Support\LiveCaseRetentionClocks;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Recycle\CaseDestructionService;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
 use OCA\Dossiq\Service\Recycle\RetentionClocks;
@@ -82,9 +82,9 @@ class CaseRecycleControllerTest extends TestCase {
 	/**
 	 * The per-case guard, consulted on the clocks read.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * Whether the caller is an administrator.
@@ -116,7 +116,7 @@ class CaseRecycleControllerTest extends TestCase {
 		$this->recycle = $this->createMock(originalClassName: CaseRecycleService::class);
 		$this->destruction = $this->createMock(originalClassName: CaseDestructionService::class);
 		$this->clocks = $this->createMock(originalClassName: RetentionClocks::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->request = $this->createMock(originalClassName: IRequest::class);
@@ -340,7 +340,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
 	 */
 	public function testTheClocksReadIsGuarded(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->recycle->expects($this->never())->method('liveCase');
 		$this->clocks->expects($this->never())->method('clocksFor');
 
@@ -357,7 +357,7 @@ class CaseRecycleControllerTest extends TestCase {
 	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
 	 */
 	public function testTheClocksReadAnswersBothDates(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->recycle->method('liveCase')->willReturn(['identifier' => 'ZAAK-2026-0009']);
 		$this->clocks->method('clocksFor')->willReturn(
 			[

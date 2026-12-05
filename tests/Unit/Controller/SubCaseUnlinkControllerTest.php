@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubCaseController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SubCaseService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -76,9 +76,9 @@ class SubCaseUnlinkControllerTest extends TestCase {
 	 * about the partial-unlink REPORTING, so the guard grants throughout and
 	 * the refusal path is covered by the authorization tests next to it.
 	 *
-	 * @var CaseAccessGuard|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseAccessQuestion|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * Set up mocks.
@@ -89,9 +89,9 @@ class SubCaseUnlinkControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(SubCaseService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 	}//end setUp()
 
 	/**

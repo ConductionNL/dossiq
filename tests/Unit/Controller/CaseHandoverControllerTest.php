@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseHandoverController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTransferService;
 use OCA\Dossiq\Service\Transfer\TeamDirectory;
 use OCP\AppFramework\Http;
@@ -70,9 +70,9 @@ class CaseHandoverControllerTest extends TestCase {
 	/**
 	 * The per-case guard, which fails closed.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The teams the caller belongs to.
@@ -109,13 +109,13 @@ class CaseHandoverControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->transfers = $this->createMock(originalClassName: CaseTransferService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->body[$key] ?? $default)
 		);
@@ -129,8 +129,8 @@ class CaseHandoverControllerTest extends TestCase {
 	 * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md#requirement-a-case-is-handed-to-another-team-as-a-recorded-act-req-hand-01
 	 */
 	public function testACallerWithoutCaseAccessCannotHandTheCaseOn(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->transfers->expects(self::never())->method('handToTeam');
 		$this->body = ['team' => 'toezicht', 'reason' => 'handhaving'];
 

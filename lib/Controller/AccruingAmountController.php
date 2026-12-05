@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -63,7 +63,7 @@ class AccruingAmountController extends Controller {
 	 * @param AmountObjectionServiceInterface $objection Objection service.
 	 * @param SettingsServiceInterface $settings Settings.
 	 * @param IUserSession $userSession User session.
-	 * @param CaseAccessGuardInterface $caseAccess Per-case authorization guard.
+	 * @param CaseAccessQuestionInterface $caseAccess Per-case authorization guard.
 	 * @param OwningCaseResolverInterface $owningCase Resolves a berekening's owning case.
 	 */
 	public function __construct(
@@ -73,7 +73,7 @@ class AccruingAmountController extends Controller {
 		private readonly AmountObjectionServiceInterface $objection,
 		private readonly SettingsServiceInterface $settings,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly OwningCaseResolverInterface $owningCase,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -90,7 +90,7 @@ class AccruingAmountController extends Controller {
 	 *
 	 * A berekening has no owner field of its own. It belongs to a case through
 	 * `termijnInstance` -> `zaak`, so the decision is delegated to
-	 * {@see CaseAccessGuard} on the owning case, exactly as the other
+	 * {@see CaseAccessQuestion} on the owning case, exactly as the other
 	 * case-scoped surfaces in this app do.
 	 *
 	 * Fails closed at every branch: an unresolvable chain, an absent
@@ -147,10 +147,10 @@ class AccruingAmountController extends Controller {
 	 */
 	private function mayAccessCase(string $caseId, IUser $user, bool $mutation): bool {
 		if ($mutation === true) {
-			return $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user);
+			return $this->caseAccess->allowsHandle(caseId: $caseId, user: $user);
 		}
 
-		return $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
 	}//end mayAccessCase()
 
 	/**

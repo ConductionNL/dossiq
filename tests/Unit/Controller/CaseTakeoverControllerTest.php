@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTakeoverController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -53,9 +53,9 @@ class CaseTakeoverControllerTest extends TestCase {
 	/**
 	 * The access guard double.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The controller under test.
@@ -71,8 +71,8 @@ class CaseTakeoverControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->takeovers = $this->createMock(CaseTakeoverRequest::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
+		$this->guard->method('allowsRead')->willReturn(true);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sofie');
@@ -100,7 +100,7 @@ class CaseTakeoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadAccessMayAsk(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->takeovers->expects(self::once())->method('request')->willReturn(['id' => 'tk-1']);
 
 		self::assertSame(Http::STATUS_OK, $this->controller->ask('case-1')->getStatus());
@@ -112,7 +112,7 @@ class CaseTakeoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutMutationAccessNobodyAnswers(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->takeovers->expects(self::never())->method('accept');
 		$this->takeovers->expects(self::never())->method('refuse');
 
@@ -126,7 +126,7 @@ class CaseTakeoverControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnswerIsBoundToTheAuthorisedCase(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->takeovers->expects(self::once())->method('accept')
 			->with('tk-1', 'sofie', 'case-1')
 			->willReturn(['status' => 'accepted']);

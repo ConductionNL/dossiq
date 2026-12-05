@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use Closure;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CitizenLookupGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -44,11 +44,11 @@ final class HouseholdReaderGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseAccessGuardInterface    $caseAccess Whether the reader may read a case.
+	 * @param CaseAccessQuestionInterface    $caseAccess Whether the reader may read a case.
 	 * @param CitizenLookupGuardInterface $sensitive  Whether the reader may see the social domain's sensitive fields.
 	 */
 	public function __construct(
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly CitizenLookupGuardInterface $sensitive,
 	) {
 	}//end __construct()
@@ -69,7 +69,7 @@ final class HouseholdReaderGate {
 		}
 
 		if ($this->sensitive->maySeeSensitiveFields(user: $user) === false
-			|| $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false
+			|| $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false
 		) {
 			return new JSONResponse(
 				[
@@ -93,7 +93,7 @@ final class HouseholdReaderGate {
 	 * @spec openspec/changes/method-decomposition/tasks.md
 	 */
 	public function caseFilterFor(IUser $user): Closure {
-		return fn (string $caseId): bool => $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return fn (string $caseId): bool => $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
 	}//end caseFilterFor()
 
 	/**

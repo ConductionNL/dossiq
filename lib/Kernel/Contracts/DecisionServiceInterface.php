@@ -52,7 +52,7 @@ interface DecisionServiceInterface {
 	 * The case a bezwaar belongs to, for the per-case guard.
 	 *
 	 * A controller cannot authorise a decision on an objection without one:
-	 * `CaseAccessGuard` answers per CASE, and an objection names its case.
+	 * `CaseAccessQuestion` answers per CASE, and an objection names its case.
 	 * Answering null denies, which is the posture every other bezwaar surface
 	 * takes on an unresolvable id.
 	 *

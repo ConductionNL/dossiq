@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseCompletenessController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\Intake\CaseCompleteness;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -47,9 +47,9 @@ class CaseCompletenessControllerTest extends TestCase {
 	/**
 	 * Case access guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $access;
+	private CaseAccessQuestion $access;
 
 	/**
 	 * Case store mock.
@@ -89,7 +89,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	private function controller(?IUser $user): CaseCompletenessController {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$this->access    = $this->createMock(CaseAccessGuard::class);
+		$this->access    = $this->createMock(CaseAccessQuestion::class);
 		$this->cases     = $this->createMock(CaseStatusStore::class);
 		$this->caseTypes = $this->createMock(CaseTypeResolver::class);
 		$this->dossier   = $this->createMock(CaseDocumentsService::class);
@@ -113,7 +113,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	 */
 	public function testACallerWhoMayNotReadTheCaseIsRefusedBeforeAnyRead(): void {
 		$controller = $this->controller(user: $this->createMock(IUser::class));
-		$this->access->method('hasCaseReadAccess')->willReturn(false);
+		$this->access->method('allowsRead')->willReturn(false);
 		$this->cases->expects($this->never())->method('loadCase');
 		$this->dossier->expects($this->never())->method('getDossierForCase');
 
@@ -140,7 +140,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	 */
 	public function testACaseTypeWithoutAListAnswersEmpty(): void {
 		$controller = $this->controller(user: $this->createMock(IUser::class));
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->cases->method('loadCase')->willReturn(['caseType' => 'ct-1']);
 		$this->caseTypes->method('effectiveCaseType')->with('ct-1')->willReturn(['title' => 'Melding']);
 		$this->dossier->expects($this->never())->method('getDossierForCase');
@@ -161,7 +161,7 @@ class CaseCompletenessControllerTest extends TestCase {
 	public function testTheItemsAreTickedAgainstTheDocuments(): void {
 		$controller = $this->controller(user: $this->createMock(IUser::class));
 		$doc = ['id' => 'd1', 'bestandsnaam' => 'verzoek.pdf'];
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->cases->method('loadCase')->willReturn(['caseType' => ['id' => 'ct-woo']]);
 		$this->caseTypes->method('effectiveCaseType')->with('ct-woo')->willReturn(
 			['intakeRequirements' => ['completenessItems' => [['key' => 'verzoek', 'label' => 'Verzoek', 'documentTitleContains' => 'verzoek']]]]

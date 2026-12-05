@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DecisionAdviceController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
 use OCP\AppFramework\Http;
@@ -44,7 +44,7 @@ class DecisionAdviceControllerTest extends TestCase {
 
 	private IUserSession&MockObject $session;
 
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	private DecisionAdviceController $controller;
 
@@ -52,7 +52,7 @@ class DecisionAdviceControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->advice = $this->createMock(DecisionAdviceService::class);
 		$this->session = $this->createMock(IUserSession::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->controller = new DecisionAdviceController('dossiq', $this->request, $this->advice, $this->session, $this->guard);
 	}//end setUp()
 
@@ -84,7 +84,7 @@ class DecisionAdviceControllerTest extends TestCase {
 	public function testRecommendAsksTheServiceForAGuardedCase(): void {
 		$user = $this->signedIn();
 		$this->params(['caseId' => 'case-1', 'inputs' => ['behaviour' => 'C', 'consequence' => '3']]);
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('case-1', $user)->willReturn(true);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('case-1', $user)->willReturn(true);
 		$this->advice->expects($this->once())->method('recommend')
 			->with('case-1', ['behaviour' => 'C', 'consequence' => '3'], 'handler')
 			->willReturn(['id' => 'advice-1', 'recommendation' => 'Bestuurlijke sanctie']);
@@ -105,7 +105,7 @@ class DecisionAdviceControllerTest extends TestCase {
 	public function testRecommendWithoutCaseOrInputsAnswers400BeforeTheGuard(): void {
 		$this->signedIn();
 		$this->params(['caseId' => 'case-1', 'inputs' => 'behaviour=C']);
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 
 		$response = $this->controller->recommend();
 
@@ -116,7 +116,7 @@ class DecisionAdviceControllerTest extends TestCase {
 	public function testRecommendOnACaseTheCallerMayNotChangeAnswers403(): void {
 		$this->signedIn();
 		$this->params(['caseId' => 'case-1', 'inputs' => []]);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->advice->expects($this->never())->method('recommend');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->recommend()->getStatus());
@@ -125,7 +125,7 @@ class DecisionAdviceControllerTest extends TestCase {
 	public function testACaseTypeWithoutATableAnswers409(): void {
 		$this->signedIn();
 		$this->params(['caseId' => 'case-1', 'inputs' => []]);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->advice->method('recommend')->willThrowException(
 			new DecisionAdviceRefusal('Het zaaktype van deze zaak noemt geen beslistabel voor advies', Http::STATUS_CONFLICT)
 		);
@@ -141,7 +141,7 @@ class DecisionAdviceControllerTest extends TestCase {
 		$this->params(['adviceId' => 'advice-1', 'outcome' => 'Bestuurlijke sanctie']);
 		$stored = ['id' => 'advice-1', 'case' => 'case-1', 'recommendation' => 'Bestuurlijke sanctie'];
 		$this->advice->method('find')->with('advice-1')->willReturn($stored);
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('case-1', $user)->willReturn(true);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('case-1', $user)->willReturn(true);
 		$this->advice->expects($this->once())->method('decide')
 			->with($stored, 'Bestuurlijke sanctie', '', 'handler')
 			->willReturn($stored + ['outcome' => 'Bestuurlijke sanctie', 'accepted' => true]);
@@ -156,7 +156,7 @@ class DecisionAdviceControllerTest extends TestCase {
 		$this->signedIn();
 		$this->params(['adviceId' => 'advice-1', 'outcome' => 'Aanspreken']);
 		$this->advice->method('find')->willReturn(['id' => 'advice-1', 'case' => 'case-1', 'recommendation' => 'X']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->advice->method('decide')->willThrowException(new DecisionAdviceRefusal(DecisionAdviceService::REASON_REQUIRED, Http::STATUS_BAD_REQUEST));
 
 		$response = $this->controller->override();
@@ -169,7 +169,7 @@ class DecisionAdviceControllerTest extends TestCase {
 		$this->signedIn();
 		$this->params(['adviceId' => 'advice-1', 'outcome' => 'X']);
 		$this->advice->method('find')->willReturn(['id' => 'advice-1', 'case' => 'case-1', 'recommendation' => 'X']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->advice->expects($this->never())->method('decide');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->override()->getStatus());
@@ -184,7 +184,7 @@ class DecisionAdviceControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($key === 'adviceId' ? 'gone' : $default));
 		$this->advice->method('find')->willThrowException(new DecisionAdviceRefusal('Dit advies bestaat niet', Http::STATUS_NOT_FOUND));
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$controller = new DecisionAdviceController('dossiq', $request, $this->advice, $this->session, $this->guard);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->override()->getStatus());
@@ -192,8 +192,8 @@ class DecisionAdviceControllerTest extends TestCase {
 
 	public function testFormAnswersTheServiceFormForACaseTheCallerMayRead(): void {
 		$user = $this->signedIn();
-		$this->guard->expects($this->once())->method('hasCaseReadAccess')->with('case-1', $user)->willReturn(true);
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(true);
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$form = ['available' => true, 'decisionTable' => 't', 'inputs' => [['name' => 'behaviour', 'type' => 'string', 'options' => ['A']]], 'outcomes' => ['Waarschuwen']];
 		$this->advice->expects($this->once())->method('form')->with('case-1')->willReturn($form);
 
@@ -205,7 +205,7 @@ class DecisionAdviceControllerTest extends TestCase {
 
 	public function testFormOnACaseTheCallerMayNotReadAnswers403AndAsksNothing(): void {
 		$this->signedIn();
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->advice->expects($this->never())->method('form');
 
 		$response = $this->controller->form(caseId: 'case-1');
@@ -215,7 +215,7 @@ class DecisionAdviceControllerTest extends TestCase {
 	}
 
 	public function testFormWithoutSessionOrCaseIsRefusedBeforeTheGuard(): void {
-		$this->guard->expects($this->never())->method('hasCaseReadAccess');
+		$this->guard->expects($this->never())->method('allowsRead');
 		$this->advice->expects($this->never())->method('form');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->form(caseId: 'case-1')->getStatus());
@@ -226,7 +226,7 @@ class DecisionAdviceControllerTest extends TestCase {
 
 	public function testFormOfAnUnknownCaseAnswersTheRefusalStatus(): void {
 		$this->signedIn();
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->advice->method('form')->willThrowException(new DecisionAdviceRefusal('Deze zaak bestaat niet', Http::STATUS_NOT_FOUND));
 
 		$response = $this->controller->form(caseId: 'case-1');

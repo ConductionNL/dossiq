@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SociaalDomeinPlanController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanGoals;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanReview;
@@ -100,11 +100,11 @@ class SociaalDomeinPlanReadAccessTest extends TestCase {
 			}
 		);
 
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => in_array(needle: $caseId, haystack: $mayRead, strict: true)
 		);
-		$guard->method('hasCaseMutationAccess')->willReturn(false);
+		$guard->method('allowsHandle')->willReturn(false);
 
 		$goals = $this->createMock(originalClassName: CasePlanGoals::class);
 		$goals->method('ofPlan')->willReturnCallback(

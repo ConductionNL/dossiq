@@ -315,7 +315,7 @@ class PlannedActionService implements PlannedActionServiceInterface {
 	 * An unreadable register answers an EMPTY LIST and logs, rather than
 	 * throwing: a case page that cannot show its next action is worse than one
 	 * that shows none, and this is a planning aid rather than an access
-	 * decision. `CaseAccessGuard` answers the opposite way, on purpose.
+	 * decision. `CaseAccessQuestion` answers the opposite way, on purpose.
 	 *
 	 * @param string $schemaKey The config key naming the schema, one of SCHEMA_SLUGS' keys.
 	 * @param array<string, mixed> $filters The filters.

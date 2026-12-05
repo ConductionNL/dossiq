@@ -12,7 +12,7 @@
  *
  * These live beside {@see CaseLifecycleController} rather than on it, because
  * every gesture here acts on a case that is already in OpenRegister's recycle
- * state. `CaseAccessGuard` reads the live case to decide, and a deleted case is
+ * state. `CaseAccessQuestion` reads the live case to decide, and a deleted case is
  * gone from that read, so it would deny every one of them. The authority here
  * is the destroying role the case type declares, which is the control
  * C-documents-20 asks for and the one an auditor can check afterwards.

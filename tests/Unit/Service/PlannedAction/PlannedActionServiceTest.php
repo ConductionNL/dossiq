@@ -372,7 +372,7 @@ class PlannedActionServiceTest extends TestCase {
 	/**
 	 * An unreadable register answers nothing rather than throwing.
 	 *
-	 * The opposite of `CaseAccessGuard`, on purpose: this is a planning aid,
+	 * The opposite of `CaseAccessQuestion`, on purpose: this is a planning aid,
 	 * and a case page that cannot show its next action is better than a case
 	 * page that will not render.
 	 *
