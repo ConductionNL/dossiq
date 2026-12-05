@@ -313,9 +313,12 @@ class CaseActsController extends Controller {
 			$fields = [];
 		}
 
-		return $this->calls->guarded(
-			caseId: $caseId,
-			run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
+		return $this->deprecatedBy(
+			action: 'record-incompleteness',
+			response: $this->calls->guarded(
+				caseId: $caseId,
+				run: fn (): array => $this->calls->acts()->recordIncompleteness(caseId: $caseId, fields: $fields),
+			),
 		);
 	}//end incompleteness()
 
