@@ -223,7 +223,11 @@ class ZtcController extends ZgwController {
 
 		// Ztc-010m: For ZIOT, resolve informatieobjecttype by omschrijving if not a UUID/URL.
 		if ($resource === 'zaaktype-informatieobjecttypen') {
-			(new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $this->zgwService, openRegister: $this->openRegister, logger: $this->logger)->resolveInformatieobjecttype(body: $body);
+			(new ZtcHelperFactory())->ztcTypeNameResolver(
+				zgwService: $this->zgwService,
+				openRegister: $this->openRegister,
+				logger: $this->logger
+			)->resolveInformatieobjecttype(body: $body);
 		}
 
 		$response = $this->zgwService->resources()->create(
@@ -439,7 +443,11 @@ class ZtcController extends ZgwController {
 	private function enrichCrossReferences(string $resource, array $data): array {
 		$baseUrl = $this->request->getServerProtocol() . '://' . $this->request->getServerHost() . '/index.php/apps/dossiq/api/zgw/catalogi/v1';
 
-		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwService, openRegister: $this->openRegister, logger: $this->logger);
+		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(
+			zgwService: $this->zgwService,
+			openRegister: $this->openRegister,
+			logger: $this->logger
+		);
 
 		return $enricher->enrich(resource: $resource, data: $data, baseUrl: $baseUrl);
 	}//end enrichCrossReferences()

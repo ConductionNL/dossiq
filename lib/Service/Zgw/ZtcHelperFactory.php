@@ -51,7 +51,11 @@ final class ZtcHelperFactory {
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcTypeNameResolver(ZgwServiceInterface $zgwService, OpenRegisterBridge $openRegister, LoggerInterface $logger): ZtcTypeNameResolverInterface {
+	public function ztcTypeNameResolver(
+		ZgwServiceInterface $zgwService,
+		OpenRegisterBridge $openRegister,
+		LoggerInterface $logger
+	): ZtcTypeNameResolverInterface {
 		return new ZtcTypeNameResolver(zgwService: $zgwService, openRegister: $openRegister, logger: $logger);
 	}//end ztcTypeNameResolver()
 
@@ -66,7 +70,11 @@ final class ZtcHelperFactory {
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcCrossReferenceEnricher(ZgwServiceInterface $zgwService, OpenRegisterBridge $openRegister, LoggerInterface $logger): ZtcCrossReferenceEnricherInterface {
+	public function ztcCrossReferenceEnricher(
+		ZgwServiceInterface $zgwService,
+		OpenRegisterBridge $openRegister,
+		LoggerInterface $logger
+	): ZtcCrossReferenceEnricherInterface {
 		return new ZtcCrossReferenceEnricher(zgwService: $zgwService, openRegister: $openRegister, logger: $logger);
 	}//end ztcCrossReferenceEnricher()
 
