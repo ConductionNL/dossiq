@@ -57,6 +57,10 @@
             "%1$s (%n klacht, van %2$s naar %n)",
             "%1$s (%n klachten, van %2$s naar %n)"
         ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n adviesaanvraag is over de gevraagde datum heen.",
+            "%n adviesaanvragen zijn over de gevraagde datum heen."
+        ],
         "_%n as substitute_::_%n as substitute_": [
             "%n als waarnemer",
             "%n als waarnemer"
@@ -773,6 +777,7 @@
         "The consent for %1$s was withdrawn, so the case was not handed on.": "De toestemming voor %1$s is ingetrokken, dus de zaak is niet overgedragen.",
         "The consent was not withdrawn.": "De toestemming is niet ingetrokken.",
         "The contact moment could not be saved: %s": "Het contactmoment kon niet worden opgeslagen: %s",
+        "The date this case had to be decided by has passed.": "De datum waarop over deze zaak besloten moest zijn, is voorbij.",
         "The decision on your Woo request has been published": "Het besluit op uw Woo-verzoek is gepubliceerd",
         "The decision waits until every required page has been seen.": "Het besluit wacht tot elke verplichte pagina is gezien.",
         "The decisions of %s declare no remedy, so they print no bezwaarclausule. Name the kind, the term in days and the body it is lodged with.": "De besluiten van %s noemen geen rechtsmiddel, dus ze drukken geen bezwaarclausule af. Geef de soort, de termijn in dagen en het orgaan waar het wordt ingediend.",
@@ -848,6 +853,7 @@
         "This case is not at the step where this can be done.": "Deze zaak is niet bij de stap waarin dit kan.",
         "This case is not flagged as needing attention.": "Deze zaak is niet gemarkeerd als aandacht nodig.",
         "This case is not in the recovery window.": "Deze zaak zit niet in de terughaaltermijn.",
+        "This case is waiting on the applicant to complete their submission.": "Deze zaak wacht tot de aanvrager de aanvraag aanvult.",
         "This case names no scoring formula. Set the scoring formula on the case first.": "Deze zaak noemt geen beoordelingsformule. Stel eerst de beoordelingsformule op de zaak in.",
         "This case still has sub-cases.": "Deze zaak heeft nog deelzaken.",
         "this case type": "dit zaaktype",
