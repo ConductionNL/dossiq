@@ -52,25 +52,22 @@ describe('DqNota Parafen: the Wdto note\'s route in the set', () => {
 	const decidiq = set.objects.filter((object) => object.register === 'decidiq')
 
 	it('is optional, so an instance without decidiq installs the set without it', () => {
-		expect(decidiq.length).toBe(8)
+		expect(decidiq.length).toBe(3)
 		for (const object of decidiq) {
 			expect(object.optional, object.key).toBe(true)
 		}
 	})
 
-	it('holds the board\'s five steps: two signed, the director on turn, the DG and the minister after', () => {
-		const stages = decidiq.filter((object) => object.schema === 'decision-stage').map((object) => object.data)
-		expect(stages.map((stage) => [stage.sequence, stage.label, stage.status])).toEqual([
-			[1, 'opsteller', 'decided'],
-			[2, 'medeparaaf, juridisch adviseur', 'decided'],
-			[3, 'directeur Beleid', 'active'],
-			[4, 'De directeur-generaal', 'pending'],
-			[5, 'De minister', 'pending'],
+	it('holds the board\'s five steps on the route, and seeds no stages until the demo build keeps them', () => {
+		const route = decidiq.find((object) => object.schema === 'approval-route').data
+		expect(route.steps.map((step) => [step.order, step.label])).toEqual([
+			[1, 'opsteller'],
+			[2, 'medeparaaf, juridisch adviseur'],
+			[3, 'directeur Beleid'],
+			[4, 'De directeur-generaal'],
+			[5, 'De minister'],
 		])
-		for (const stage of stages) {
-			expect(stage.decision).toBe(NOTE)
-			expect(stage.route).toBe('{{object:mvz-nota-wdto-route.id}}')
-		}
+		expect(decidiq.filter((object) => object.schema === 'decision-stage')).toEqual([])
 	})
 
 	it('records Daan\'s co-signature with the board\'s remark', () => {
