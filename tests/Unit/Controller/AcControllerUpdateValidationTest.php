@@ -143,6 +143,7 @@ class AcControllerUpdateValidationTest extends TestCase {
 			request: $request,
 			zgwService: $this->zgwService,
 			l10n: $l10n,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

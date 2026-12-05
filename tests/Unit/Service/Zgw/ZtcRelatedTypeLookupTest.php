@@ -86,7 +86,7 @@ class ZtcRelatedTypeLookupTest extends TestCase {
 			fn (string $api, string $resource): ?array => $this->mappings[$resource] ?? null
 		);
 
-		return new ZtcRelatedTypeLookup(zgwService: $zgw);
+		return new ZtcRelatedTypeLookup(zgwService: $zgw, logger: $this->logger);
 	}
 
 	/**

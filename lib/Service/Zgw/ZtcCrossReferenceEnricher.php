@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds the cross-reference URL lists of ZTC zaaktypen and besluittypen.
@@ -83,11 +84,13 @@ class ZtcCrossReferenceEnricher implements ZtcCrossReferenceEnricherInterface {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService Supplies the ObjectService and the ZGW mappings
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly LoggerInterface $logger,
 	) {
-		$this->lookup   = new ZtcRelatedTypeLookup(zgwService: $zgwService);
+		$this->lookup   = new ZtcRelatedTypeLookup(zgwService: $zgwService, logger: $logger);
 		$this->uuidUrls = new ZtcStoredUuidUrls();
 	}//end __construct()
 
