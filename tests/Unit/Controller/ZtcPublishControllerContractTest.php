@@ -137,6 +137,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
+			logger: $this->zgwService->getLogger(),
 		);
 	}//end setUp()
 

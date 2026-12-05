@@ -151,7 +151,8 @@ class ZrcWriteParts {
 				documentLinks: $this->caseParts->documentLinks(),
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
-			)
+			),
+			logger: $this->caseParts->logger
 		);
 	}//end createPath()
 

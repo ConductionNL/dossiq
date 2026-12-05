@@ -62,7 +62,7 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 
-		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync))
+		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $zgw->getLogger()))
 			->destroy(request: $this->createMock(originalClassName: IRequest::class), uuid: self::BIO);
 
 		$this->assertSame(expected: $notFound, actual: $response);

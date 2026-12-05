@@ -93,7 +93,7 @@ class DrcFileController extends ZgwController {
 		IL10N $l10n,
 		ZgwDocumentServiceInterface $documents,
 		ZgwMappingServiceInterface $mappings,
-		LoggerInterface $logger,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$this->acts = new DrcDocumentActs(

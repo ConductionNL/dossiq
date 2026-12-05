@@ -61,7 +61,7 @@ class ZrcCreateStoreTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getObjectService')->willReturn($store);
-		$create = new ZrcCreateStore(zgwService: $zgw);
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $zgw->getLogger());
 		$mapping = ['sourceRegister' => '12', 'sourceSchema' => '34'];
 
 		$this->assertSame(
@@ -101,7 +101,7 @@ class ZrcCreateStoreTest extends TestCase {
 				)
 			)
 			->willReturn(['omschrijving' => 'x', 'url' => 'https://h/zaken/u-1']);
-		$create = new ZrcCreateStore(zgwService: $zgw);
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $zgw->getLogger());
 
 		$this->assertSame(expected: ['description' => 'x'], actual: $create->inboundCreateData(body: ['omschrijving' => 'x'], mappingConfig: $mapping));
 		$this->assertSame(

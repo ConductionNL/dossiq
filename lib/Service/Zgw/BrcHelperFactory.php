@@ -62,12 +62,17 @@ final class BrcHelperFactory {
 	 *
 	 * @param ZgwServiceInterface           $zgwService The ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync       The cross-register sync.
+	 * @param LoggerInterface               $logger     Where a failure is written.
 	 *
 	 * @return BrcDocumentLinkHandlerInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function brcDocumentLinkHandler(ZgwServiceInterface $zgwService, BrcCrossRegisterSyncInterface $sync): BrcDocumentLinkHandlerInterface {
-		return new BrcDocumentLinkHandler(zgwService: $zgwService, sync: $sync);
+	public function brcDocumentLinkHandler(
+		ZgwServiceInterface $zgwService,
+		BrcCrossRegisterSyncInterface $sync,
+		LoggerInterface $logger,
+	): BrcDocumentLinkHandlerInterface {
+		return new BrcDocumentLinkHandler(zgwService: $zgwService, sync: $sync, logger: $logger);
 	}//end brcDocumentLinkHandler()
 }//end class
