@@ -73,5 +73,6 @@ class ServiceRegistrar {
 		// EMPTY, which accepts every message and looks exactly like one that ran.
 		(new MailIntakeRegistrar())->register(context: $context);
 		(new RepairPortRegistrar())->register(context: $context);
+		(new ZgwPartsRegistrar())->register(context: $context);
 	}//end register()
 }//end class

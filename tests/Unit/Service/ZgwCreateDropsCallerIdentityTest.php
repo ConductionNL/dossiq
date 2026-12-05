@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
@@ -60,15 +61,6 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 			]
 		);
 
-		$service = new ZgwService(
-			zgwMappingService: $mappings,
-			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
-			businessRulesService: $rules,
-			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
-			logger: new NullLogger(),
-		);
-
 		$objects = new class () {
 			/** @var array<int, array<string, mixed>> */
 			public array $saved = [];
@@ -100,8 +92,16 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 				return ['title' => (string)($input['omschrijving'] ?? '')];
 			}
 		};
+		$service = new ZgwService(
+			zgwMappingService: $mappings,
+			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
+			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
+			businessRulesService: $rules,
+			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
+			logger: new NullLogger(),
+			fieldMapping: new ZgwFieldMapping(mappingService: $mapper),
+		);
 		(new ReflectionProperty(class: ZgwService::class, property: 'objectService'))->setValue(objectOrValue: $service, value: $objects);
-		(new ReflectionProperty(class: ZgwService::class, property: 'mappingService'))->setValue(objectOrValue: $service, value: $mapper);
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(value: ['omschrijving' => 'Nieuw zaaktype']);
 
