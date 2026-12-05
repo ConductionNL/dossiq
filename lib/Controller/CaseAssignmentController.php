@@ -139,9 +139,12 @@ class CaseAssignmentController extends Controller {
 			return $refusal;
 		}
 
-		return $this->answer(
-			caseId: $caseId,
-			run: fn (): array => $this->assignment->claim(caseId: $caseId, userId: $user->getUID()),
+		return $this->deprecated(
+			response: $this->answer(
+				caseId: $caseId,
+				run: fn (): array => $this->assignment->claim(caseId: $caseId, userId: $user->getUID()),
+			),
+			action: 'claim',
 		);
 	}//end claim()
 
@@ -168,11 +171,32 @@ class CaseAssignmentController extends Controller {
 			);
 		}
 
-		return $this->answer(
-			caseId: $caseId,
-			run: fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID()),
+		return $this->deprecated(
+			response: $this->answer(
+				caseId: $caseId,
+				run: fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID()),
+			),
+			action: 'release',
 		);
 	}//end release()
+
+	/**
+	 * Marks a claim or release answer as deprecated in favour of the declared action.
+	 *
+	 * The case schema declares `claim` and `release` (register.d/99-case-claim-release-actions.json);
+	 * OpenRegister runs them at /api/objects/dossiq/case/{id}/actions/{key}. This route stays one release.
+	 *
+	 * @param JSONResponse $response The route's answer.
+	 * @param string       $action   The declared action that succeeds it.
+	 *
+	 * @return JSONResponse The same answer with Deprecation and successor headers.
+	 */
+	private function deprecated(JSONResponse $response, string $action): JSONResponse {
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.'.$action);
+
+		return $response;
+	}//end deprecated()
 
 	/**
 	 * The per-case guard for a claim, decided from STORED state.
