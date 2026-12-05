@@ -200,6 +200,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			l10n: $this->l10n,
 			documents: $this->documents,
 			mappings: $this->mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 		$this->files = new DrcFileController(
 			appName: 'dossiq',
@@ -208,6 +209,7 @@ class DrcDownloadLockContractTest extends TestCase {
 			l10n: $this->l10n,
 			documents: $this->documents,
 			mappings: $this->mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

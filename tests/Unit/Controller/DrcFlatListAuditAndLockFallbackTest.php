@@ -157,7 +157,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingServiceInterface}
+	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingServiceInterface, logger: LoggerInterface}
 	 */
 	private function controllerArgs(array $params): array {
 		$request = $this->createMock(IRequest::class);
@@ -165,7 +165,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class)];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class), 'logger' => $this->logger];
 	}//end controllerArgs()
 
 	/**

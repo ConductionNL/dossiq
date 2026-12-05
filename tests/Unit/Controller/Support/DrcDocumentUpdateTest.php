@@ -118,7 +118,8 @@ class DrcDocumentUpdateTest extends TestCase {
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -212,7 +213,8 @@ class DrcDocumentUpdateTest extends TestCase {
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		$response = $update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);

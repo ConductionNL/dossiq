@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\DrcFileController
@@ -132,7 +133,8 @@ class DrcFileControllerTest extends TestCase {
 			zgwService: $zgw,
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
-			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));

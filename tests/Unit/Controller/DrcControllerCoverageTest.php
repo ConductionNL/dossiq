@@ -344,7 +344,7 @@ class DrcControllerCoverageTest extends TestCase {
 	 * @param ZgwService           $zgw    The ZGW service.
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingService}
+	 * @return array{appName: string, request: IRequest, zgwService: ZgwService, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingService, logger: LoggerInterface}
 	 */
 	private function controllerArgs(ZgwService $zgw, array $params): array {
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -357,7 +357,7 @@ class DrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(originalClassName: ZgwMappingService::class)];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $zgw, 'l10n' => $l10n, 'documents' => $this->docs, 'mappings' => $this->mappings ?? $this->createMock(originalClassName: ZgwMappingService::class), 'logger' => $this->logger];
 	}//end controllerArgs()
 
 	/**
