@@ -644,8 +644,9 @@ export function inputsFor(entry) {
 	const id = String(entry?.id ?? '')
 	if (String(entry?.action ?? '') !== '') {
 		// A declared action asks what its own inputs schema names, and of
-		// those this dialog knows the reason field.
-		return { reason: entry?.inputs?.properties?.reason !== undefined, result: false, until: false, days: false }
+		// those this dialog knows the reason and the until fields.
+		const named = entry?.inputs?.properties ?? {}
+		return { reason: named.reason !== undefined, result: false, until: named.until !== undefined, days: false }
 	}
 
 	return {
@@ -692,5 +693,12 @@ export function endpointFor(entry) {
  * @spec openspec/specs/process-step-configuration/spec.md
  */
 export function declaredActionBody(sent) {
-	return { inputs: sent?.reason ? { reason: sent.reason } : {} }
+	const inputs = {}
+	for (const field of ['reason', 'until']) {
+		if (sent?.[field]) {
+			inputs[field] = sent[field]
+		}
+	}
+
+	return { inputs }
 }
