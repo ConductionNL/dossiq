@@ -71,7 +71,10 @@ class DecisionMovesTest extends TestCase {
 		$this->service = new DecisionMoves(
 			settingsService: $this->settingsService,
 			logger: $logger,
-			moves: new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => ($id === 'b-1' ? $this->status : null)),
+			moves: new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => match ($id) {
+				'b-1' => $this->status,
+				default => null,
+			}),
 		);
 	}//end setUp()
 
