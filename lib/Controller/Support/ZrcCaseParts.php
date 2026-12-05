@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -92,6 +93,19 @@ class ZrcCaseParts {
 		private readonly CaseRelationServiceInterface $caseRelationService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The uuid in the request path, else the injected one: a body "uuid" can override controller args.
+	 *
+	 * @param string $uuid The controller-injected uuid.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function pathUuid(string $uuid): string {
+		return (new ZgwRequestParts())->pathUuid(request: $this->request, uuid: $uuid);
+	}//end pathUuid()
 
 	/**
 	 * The zaak body checks.

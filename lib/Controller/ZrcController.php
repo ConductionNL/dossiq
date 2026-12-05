@@ -302,7 +302,7 @@ class ZrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function update(string $resource, string $uuid): JSONResponse {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
-		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
+		$uuid = $this->caseParts()->pathUuid(uuid: $uuid);
 
 		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {
@@ -361,7 +361,7 @@ class ZrcController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function patch(string $resource, string $uuid): JSONResponse {
 		// Resolve UUID from URL path — body "uuid" can override controller args.
-		$uuid = $this->zgwService->resolvePathUuid($this->request, $uuid);
+		$uuid = $this->caseParts()->pathUuid(uuid: $uuid);
 
 		$refusal = $this->updateRefusal(resource: $resource);
 		if ($refusal !== null) {

@@ -573,25 +573,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getRequestBody()
 
 	/**
-	 * Extract the UUID from the request URL path.
-	 *
-	 * Nextcloud's controller argument injection merges JSON body params into
-	 * getParam(), so a body "uuid" field overrides the route's {uuid} param.
-	 * This method extracts the UUID directly from the URL path to avoid that.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $uuid The controller-injected UUID (potentially wrong)
-	 *
-	 * @return string The correct UUID from the URL path, or the fallback
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function resolvePathUuid(IRequest $request, string $uuid): string {
-		return $this->requestParts()->pathUuid(request: $request, uuid: $uuid);
-	}//end resolvePathUuid()
-
-	/**
 	 * Update a field in the cached request body.
 	 *
 	 * Used when pre-processing resolves a value (e.g., IOT omschrijving → UUID).
@@ -1053,7 +1034,12 @@ class ZgwService implements ZgwServiceInterface {
 	): JSONResponse {
 		// Resolve UUID from URL path — Nextcloud's getParam() merges JSON body
 		// into controller args, so a body "uuid" field can override the route's {uuid}.
-		$route = new ResourceRoute(request: $request, api: $zgwApi, resource: $resource, uuid: $this->resolvePathUuid(request: $request, uuid: $uuid));
+		$route = new ResourceRoute(
+			request: $request,
+			api: $zgwApi,
+			resource: $resource,
+			uuid: $this->requestParts()->pathUuid(request: $request, uuid: $uuid)
+		);
 		$action = match ($partial) { true => 'patch', default => 'update' };
 		$flags = new RuleFlags(action: $action, parentCaseTypeDraft: $parentZtDraft, caseClosed: $caseClosed, hasGeforceerd: $hasForceer);
 

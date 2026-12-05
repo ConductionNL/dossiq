@@ -2,6 +2,10 @@
 
 - [ ] 1. Callers of `getRequestBody`, `resolvePathUuid`, `updateCachedBodyField`, `buildBaseUrl` take
       `Service/Zgw/ZgwRequestParts` directly; the four delegates leave `ZgwService` and its interface.
+      Done for `resolvePathUuid` (5 Dec, dossiq-1: `ZrcCaseParts::pathUuid()`; the uuid is read from the path,
+      no shared state). Open: `getRequestBody`, `updateCachedBodyField`, `buildBaseUrl`. The body is cached
+      per request and `ZtcTypeNameResolver` rewrites it before `handleCreate` reads it, so its callers must
+      share one `ZgwRequestParts` instance (Nextcloud's container keeps one per request).
 - [x] 2. Callers of the four parent-state answers take `Service/Zgw/ZgwParentStateResolver` directly.
       (`ZrcClosedCaseState`, `ZrcCreateChecks`, `ZtcController`; the four delegates left `ZgwService` and its interface.)
 - [ ] 3. `validateJwtAuth`, `consumerHasScope`, `getConsumerAuthorisaties` move behind one consumer-access

@@ -494,22 +494,6 @@ interface ZgwServiceInterface {
 	): void;
 
 	/**
-	 * Extract the UUID from the request URL path.
-	 *
-	 * Nextcloud's controller argument injection merges JSON body params into
-	 * getParam(), so a body "uuid" field overrides the route's {uuid} param.
-	 * This method extracts the UUID directly from the URL path to avoid that.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $uuid The controller-injected UUID (potentially wrong)
-	 *
-	 * @return string The correct UUID from the URL path, or the fallback
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function resolvePathUuid(IRequest $request, string $uuid): string;
-
-	/**
 	 * The answer for a store call that failed: 404 not found, 403 not allowed, or 503 not reached.
 	 *
 	 * Every ZGW read, update and delete of a stored object answers its failures through here,
