@@ -1,354 +1,6 @@
 {
-	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Three case types of the ministry's own, as configuration: Verhuizing doorgeven (Ingediend, In behandeling, Besloten), Paspoort aanvragen (Ingediend, In behandeling, Besloten, Opgehaald) and Uittreksel bevolkingsregister (Ingediend, Verstrekt); the inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. The teams are cast groups. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set.",
+	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Install the case type package first: `occ dossiq:package:install burgerzaken` (Verhuizing doorgeven, Paspoort aanvragen, Uittreksel bevolkingsregister); every case type and status is found by a lookup, because the set loader cannot install a package and a published case type cannot be removed with the set. The inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. One open request for that proof (aanvullingsverzoek, due in four days), the board's 'Vraagt uw actie' row. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. The teams are cast groups. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set.",
 	"objects": [
-		{
-			"key": "lm-zaaktype-verhuizing",
-			"register": "dossiq",
-			"schema": "caseType",
-			"data": {
-				"title": {
-					"nl": "Verhuizing doorgeven",
-					"en": "Report a move"
-				},
-				"identifier": "verhuizing-doorgeven",
-				"description": "Een inwoner geeft een verhuizing door; het team schrijft de nieuwe bewoners in op het nieuwe adres zodra er een bewijs van het adres is.",
-				"category": "Burgerzaken",
-				"version": 1,
-				"isDraft": false,
-				"versionDate": "{{date:-400}}",
-				"validFrom": "{{date:-400}}",
-				"processingDeadline": "P5D",
-				"handlingModel": "bpmn",
-				"confidentiality": "zaakvertrouwelijk",
-				"internalOrExternal": "extern",
-				"colour": "blue",
-				"icon": "TruckOutline",
-				"portalIdentityKind": [
-					"account"
-				]
-			}
-		},
-		{
-			"key": "lm-status-verhuizing-ingediend",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Ingediend",
-					"en": "Submitted"
-				},
-				"description": "Uw verhuisbericht is binnen; u kreeg een ontvangstbewijs met zaaknummer.",
-				"caseType": "{{object:lm-zaaktype-verhuizing.id}}",
-				"order": 1,
-				"isFinal": false,
-				"role": "intake",
-				"publicLabel": {
-					"nl": "Ingediend",
-					"en": "Submitted"
-				},
-				"publicDescription": {
-					"nl": "Uw verhuisbericht is binnen; u kreeg een ontvangstbewijs met zaaknummer."
-				}
-			}
-		},
-		{
-			"key": "lm-status-verhuizing-in-behandeling",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "In behandeling",
-					"en": "In progress"
-				},
-				"description": "Team Bevolkingsregister verwerkt uw verhuizing.",
-				"caseType": "{{object:lm-zaaktype-verhuizing.id}}",
-				"order": 2,
-				"isFinal": false,
-				"role": "in-progress",
-				"publicLabel": {
-					"nl": "In behandeling",
-					"en": "In progress"
-				},
-				"publicDescription": {
-					"nl": "Team Bevolkingsregister verwerkt uw verhuizing."
-				}
-			}
-		},
-		{
-			"key": "lm-status-verhuizing-besloten",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Besloten",
-					"en": "Decided"
-				},
-				"description": "U staat ingeschreven op uw nieuwe adres; de bevestiging staat bij uw documenten.",
-				"caseType": "{{object:lm-zaaktype-verhuizing.id}}",
-				"order": 3,
-				"isFinal": true,
-				"role": "closed",
-				"publicLabel": {
-					"nl": "Besloten",
-					"en": "Decided"
-				},
-				"publicDescription": {
-					"nl": "U staat ingeschreven op uw nieuwe adres; de bevestiging staat bij uw documenten."
-				}
-			}
-		},
-		{
-			"key": "lm-resultaat-verhuizing-ingeschreven",
-			"register": "dossiq",
-			"schema": "resultType",
-			"data": {
-				"name": "Ingeschreven",
-				"description": "De bewoners staan ingeschreven op het nieuwe adres.",
-				"caseType": "{{object:lm-zaaktype-verhuizing.id}}",
-				"archivalAction": "vernietigen",
-				"archivalPeriod": "P7Y"
-			}
-		},
-		{
-			"key": "lm-resultaat-verhuizing-ingetrokken",
-			"register": "dossiq",
-			"schema": "resultType",
-			"data": {
-				"name": "Ingetrokken",
-				"description": "De inwoner trok het verhuisbericht in.",
-				"caseType": "{{object:lm-zaaktype-verhuizing.id}}",
-				"archivalAction": "vernietigen",
-				"archivalPeriod": "P7Y"
-			}
-		},
-		{
-			"key": "lm-zaaktype-paspoort",
-			"register": "dossiq",
-			"schema": "caseType",
-			"data": {
-				"title": {
-					"nl": "Paspoort aanvragen",
-					"en": "Apply for a passport"
-				},
-				"identifier": "paspoort-aanvragen",
-				"description": "Een aanvraag voor een paspoort, voor uzelf of namens een kind onder uw gezag; na het besluit haalt de aanvrager het paspoort op aan het loket.",
-				"category": "Burgerzaken",
-				"version": 1,
-				"isDraft": false,
-				"versionDate": "{{date:-400}}",
-				"validFrom": "{{date:-400}}",
-				"processingDeadline": "P6D",
-				"handlingModel": "bpmn",
-				"confidentiality": "zaakvertrouwelijk",
-				"internalOrExternal": "extern",
-				"colour": "teal",
-				"icon": "PassportBiometric",
-				"portalIdentityKind": [
-					"account"
-				]
-			}
-		},
-		{
-			"key": "lm-status-paspoort-ingediend",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Ingediend",
-					"en": "Submitted"
-				},
-				"description": "Uw aanvraag is binnen; u kreeg een ontvangstbewijs.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"order": 1,
-				"isFinal": false,
-				"role": "intake",
-				"publicLabel": {
-					"nl": "Ingediend",
-					"en": "Submitted"
-				},
-				"publicDescription": {
-					"nl": "Uw aanvraag is binnen; u kreeg een ontvangstbewijs."
-				}
-			}
-		},
-		{
-			"key": "lm-status-paspoort-in-behandeling",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "In behandeling",
-					"en": "In progress"
-				},
-				"description": "Team Reisdocumenten beoordeelt de aanvraag en laat het paspoort maken.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"order": 2,
-				"isFinal": false,
-				"role": "in-progress",
-				"publicLabel": {
-					"nl": "In behandeling",
-					"en": "In progress"
-				},
-				"publicDescription": {
-					"nl": "Team Reisdocumenten beoordeelt de aanvraag en laat het paspoort maken."
-				}
-			}
-		},
-		{
-			"key": "lm-status-paspoort-besloten",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Besloten",
-					"en": "Decided"
-				},
-				"description": "Het paspoort ligt klaar. Haal het binnen drie maanden op aan het loket.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"order": 3,
-				"isFinal": false,
-				"role": "review",
-				"publicLabel": {
-					"nl": "Besloten",
-					"en": "Decided"
-				},
-				"publicDescription": {
-					"nl": "Het paspoort ligt klaar. Haal het binnen drie maanden op aan het loket."
-				}
-			}
-		},
-		{
-			"key": "lm-status-paspoort-opgehaald",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Opgehaald",
-					"en": "Collected"
-				},
-				"description": "Het paspoort is opgehaald.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"order": 4,
-				"isFinal": true,
-				"role": "closed",
-				"publicLabel": {
-					"nl": "Afgerond",
-					"en": "Completed"
-				},
-				"publicDescription": {
-					"nl": "Het paspoort is opgehaald."
-				}
-			}
-		},
-		{
-			"key": "lm-resultaat-paspoort-verstrekt",
-			"register": "dossiq",
-			"schema": "resultType",
-			"data": {
-				"name": "Verstrekt",
-				"description": "Het paspoort is gemaakt en verstrekt.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"archivalAction": "vernietigen",
-				"archivalPeriod": "P7Y"
-			}
-		},
-		{
-			"key": "lm-resultaat-paspoort-geweigerd",
-			"register": "dossiq",
-			"schema": "resultType",
-			"data": {
-				"name": "Geweigerd",
-				"description": "De aanvraag is afgewezen; de reden staat in het besluit.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"archivalAction": "vernietigen",
-				"archivalPeriod": "P7Y"
-			}
-		},
-		{
-			"key": "lm-zaaktype-uittreksel",
-			"register": "dossiq",
-			"schema": "caseType",
-			"data": {
-				"title": {
-					"nl": "Uittreksel bevolkingsregister",
-					"en": "Extract from the population register"
-				},
-				"identifier": "uittreksel-bevolkingsregister",
-				"description": "Een gewaarmerkt uittreksel uit het bevolkingsregister, digitaal verstrekt in het portaal.",
-				"category": "Burgerzaken",
-				"version": 1,
-				"isDraft": false,
-				"versionDate": "{{date:-400}}",
-				"validFrom": "{{date:-400}}",
-				"processingDeadline": "P1D",
-				"handlingModel": "bpmn",
-				"confidentiality": "zaakvertrouwelijk",
-				"internalOrExternal": "extern",
-				"colour": "green",
-				"icon": "FileCertificateOutline",
-				"portalIdentityKind": [
-					"account"
-				]
-			}
-		},
-		{
-			"key": "lm-status-uittreksel-ingediend",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Ingediend",
-					"en": "Submitted"
-				},
-				"description": "Uw aanvraag is binnen.",
-				"caseType": "{{object:lm-zaaktype-uittreksel.id}}",
-				"order": 1,
-				"isFinal": false,
-				"role": "intake",
-				"publicLabel": {
-					"nl": "Ingediend",
-					"en": "Submitted"
-				},
-				"publicDescription": {
-					"nl": "Uw aanvraag is binnen."
-				}
-			}
-		},
-		{
-			"key": "lm-status-uittreksel-verstrekt",
-			"register": "dossiq",
-			"schema": "statusType",
-			"data": {
-				"name": {
-					"nl": "Verstrekt",
-					"en": "Issued"
-				},
-				"description": "Uw uittreksel staat bij uw documenten.",
-				"caseType": "{{object:lm-zaaktype-uittreksel.id}}",
-				"order": 2,
-				"isFinal": true,
-				"role": "closed",
-				"publicLabel": {
-					"nl": "Afgerond",
-					"en": "Completed"
-				},
-				"publicDescription": {
-					"nl": "Uw uittreksel staat bij uw documenten."
-				}
-			}
-		},
-		{
-			"key": "lm-resultaat-uittreksel-verstrekt",
-			"register": "dossiq",
-			"schema": "resultType",
-			"data": {
-				"name": "Verstrekt",
-				"description": "Het uittreksel is verstrekt.",
-				"caseType": "{{object:lm-zaaktype-uittreksel.id}}",
-				"archivalAction": "vernietigen",
-				"archivalPeriod": "P7Y"
-			}
-		},
 		{
 			"key": "lm-persoon-noor",
 			"register": "dossiq",
@@ -384,8 +36,8 @@
 				"identifier": "LM-2026-00871",
 				"title": "Verhuizing doorgeven, Lindelaan 12",
 				"description": "Noor Lindqvist en haar dochter Ava verhuizen op 15 december 2026 van Kastanjehof 4 naar Lindelaan 12 in Lindenstad (huur, Woonstichting Linde). Het team wacht op een bewijs van het nieuwe adres, uiterlijk 9 december.",
-				"caseType": "{{object:lm-zaaktype-verhuizing.id}}",
-				"status": "{{object:lm-status-verhuizing-in-behandeling.id}}",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
 				"initiatorType": "person",
 				"requester": "{{object:lm-persoon-noor.id}}",
 				"initiatorDisplayName": "{{cast:noor.displayName}}",
@@ -396,11 +48,11 @@
 				"startDate": "{{date:-3}}",
 				"statusHistory": [
 					{
-						"status": "{{object:lm-status-verhuizing-ingediend.id}}",
+						"status": "{{lookup:status-ontvangen}}",
 						"enteredAt": "{{datetime:-3 09:48}}"
 					},
 					{
-						"status": "{{object:lm-status-verhuizing-in-behandeling.id}}",
+						"status": "{{lookup:status-in-behandeling}}",
 						"enteredAt": "{{datetime:-3 11:30}}"
 					}
 				],
@@ -421,6 +73,28 @@
 					"huurOfKoop": "Huur, verhuurder Woonstichting Linde",
 					"bewijsVanHetAdres": "nog niet meegestuurd"
 				}
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "verhuizing-doorgeven"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
 			}
 		},
 		{
@@ -434,8 +108,8 @@
 				"identifier": "LM-2026-00794",
 				"title": "Paspoort aanvragen, Ava Lindqvist",
 				"description": "Noor Lindqvist vraagt namens haar dochter Ava (12) een paspoort aan. Het paspoort ligt sinds het besluit klaar aan het loket op Burgerplein 1; ophalen binnen drie maanden.",
-				"caseType": "{{object:lm-zaaktype-paspoort.id}}",
-				"status": "{{object:lm-status-paspoort-besloten.id}}",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-besluit-genomen}}",
 				"initiatorType": "person",
 				"requester": "{{object:lm-persoon-noor.id}}",
 				"initiatorDisplayName": "{{cast:noor.displayName}}",
@@ -446,15 +120,15 @@
 				"startDate": "{{date:-11}}",
 				"statusHistory": [
 					{
-						"status": "{{object:lm-status-paspoort-ingediend.id}}",
+						"status": "{{lookup:status-ontvangen}}",
 						"enteredAt": "{{datetime:-11 14:20}}"
 					},
 					{
-						"status": "{{object:lm-status-paspoort-in-behandeling.id}}",
+						"status": "{{lookup:status-in-behandeling}}",
 						"enteredAt": "{{datetime:-10 09:05}}"
 					},
 					{
-						"status": "{{object:lm-status-paspoort-besloten.id}}",
+						"status": "{{lookup:status-besluit-genomen}}",
 						"enteredAt": "{{datetime:-4 15:40}}"
 					}
 				],
@@ -472,6 +146,35 @@
 					"grondslag": "ouderlijk gezag",
 					"document": "paspoort",
 					"pasfoto": "meegestuurd"
+				}
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "paspoort-aanvragen"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-besluit-genomen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Besluit genomen"
+					}
 				}
 			}
 		},
@@ -598,8 +301,8 @@
 				"identifier": "LM-2026-00512",
 				"title": "Uittreksel bevolkingsregister",
 				"description": "Noor Lindqvist vroeg een gewaarmerkt uittreksel uit het bevolkingsregister aan; het is dezelfde dag digitaal verstrekt en geldig tot 14 april 2027.",
-				"caseType": "{{object:lm-zaaktype-uittreksel.id}}",
-				"status": "{{object:lm-status-uittreksel-verstrekt.id}}",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgerond}}",
 				"initiatorType": "person",
 				"requester": "{{object:lm-persoon-noor.id}}",
 				"initiatorDisplayName": "{{cast:noor.displayName}}",
@@ -610,11 +313,15 @@
 				"startDate": "{{date:-52}}",
 				"statusHistory": [
 					{
-						"status": "{{object:lm-status-uittreksel-ingediend.id}}",
+						"status": "{{lookup:status-ontvangen}}",
 						"enteredAt": "{{datetime:-52 08:55}}"
 					},
 					{
-						"status": "{{object:lm-status-uittreksel-verstrekt.id}}",
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-52 08:58}}"
+					},
+					{
+						"status": "{{lookup:status-afgerond}}",
 						"enteredAt": "{{datetime:-52 09:02}}"
 					}
 				],
@@ -628,6 +335,35 @@
 				"tags": [
 					"uittreksel"
 				]
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "uittreksel-bevolkingsregister"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-afgerond": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgerond"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
 			}
 		},
 		{
@@ -793,6 +529,28 @@
 				"case": "{{object:lm-zaak-uittreksel.id}}",
 				"informatieobject": "{{object:lm-doc-uittreksel.id}}",
 				"registrationDate": "{{datetime:-52 09:02}}"
+			}
+		},
+		{
+			"key": "lm-aanvulling-verhuizing-bewijs",
+			"register": "dossiq",
+			"schema": "aanvullingsverzoek",
+			"data": {
+				"case": "{{object:lm-zaak-verhuizing.id}}",
+				"caseTitle": "Verhuizing doorgeven, Lindelaan 12",
+				"caseIdentifier": "LM-2026-00871",
+				"summary": "Stuur een huurovereenkomst of koopakte mee bij uw verhuizing",
+				"missingItems": [
+					{
+						"item": "Huurovereenkomst of koopakte van Lindelaan 12, of een toestemming van de hoofdbewoner",
+						"received": false
+					}
+				],
+				"requestedAt": "{{datetime:0 10:12}}",
+				"hersteltermijn": "{{date:4}}",
+				"state": "open",
+				"actionLabel": "Beantwoorden",
+				"portalSubject": "{{cast:noor.uid}}"
 			}
 		}
 	]

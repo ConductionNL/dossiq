@@ -5,7 +5,8 @@
  * fit the register the app ships, so OpenRegister does not refuse the set:
  * every case and status field is declared, every case is held by Noor's
  * portal subject for the ministry, every reference to another object of the
- * fragment names one that exists, and every document's file ships.
+ * fragment names one that exists, every case type and status is found in the
+ * burgerzaken package, and every document's file ships.
  *
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\Settings
@@ -78,12 +79,13 @@ class LindenmarkResidentCasesTest extends TestCase {
 	}//end objects()
 
 	/**
-	 * Every field of a case, case type, status type and document is one its schema declares.
+	 * Every field of a case, a document, the person and the request is one its schema declares.
 	 *
 	 * @return void
 	 */
 	public function testEveryFieldIsDeclared(): void {
-		foreach (['case', 'caseType', 'statusType', 'resultType', 'informatieobject', 'zaakinformatieobject', 'brpPerson'] as $schema) {
+		$schemas = ['case', 'informatieobject', 'zaakinformatieobject', 'brpPerson', 'aanvullingsverzoek'];
+		foreach ($schemas as $schema) {
 			$declared = array_keys($this->declared(schema: $schema));
 			foreach ($this->objects(schema: $schema) as $object) {
 				$unknown = array_values(array_diff(array_keys($object['data']), $declared));
@@ -112,46 +114,57 @@ class LindenmarkResidentCasesTest extends TestCase {
 	}//end testEveryCaseIsNoorsAtTheMinistry()
 
 	/**
-	 * Every {{object:key.id}} names an object of the fragment, and a case's status is one of its own type.
+	 * Every {{object:key.id}} names an object of the fragment.
 	 *
 	 * @return void
 	 */
 	public function testEveryReferenceResolvesInTheFragment(): void {
 		$objects = $this->read(path: self::FRAGMENT)['objects'];
-		$byKey   = array_column($objects, null, 'key');
 		preg_match_all('/\{\{object:([a-z0-9-]+)\.id\}\}/', (string) json_encode($objects), $matches);
-		$this->assertSame(expected: [], actual: array_values(array_diff(array_unique($matches[1]), array_keys($byKey))));
-
-		foreach ($this->objects(schema: 'case') as $case) {
-			if (preg_match('/^\{\{object:(.+)\.id\}\}$/', $case['data']['status'], $status) !== 1) {
-				continue;
-			}
-
-			$this->assertSame(expected: $case['data']['caseType'], actual: $byKey[$status[1]]['data']['caseType'], message: $case['key']);
-			foreach ($case['data']['statusHistory'] as $entry) {
-				preg_match('/^\{\{object:(.+)\.id\}\}$/', $entry['status'], $step);
-				$this->assertSame(expected: $case['data']['caseType'], actual: $byKey[$step[1]]['data']['caseType'], message: $case['key']);
-			}
-		}
+		$this->assertSame(expected: [], actual: array_values(array_diff(array_unique($matches[1]), array_column($objects, 'key'))));
 	}//end testEveryReferenceResolvesInTheFragment()
 
 	/**
-	 * Every case type ends in exactly one final status, and every status carries a public label.
+	 * Every case finds its type in the burgerzaken package by identifier, and every status it looks up is one of that type.
 	 *
 	 * @return void
 	 */
-	public function testEveryCaseTypeEndsOnceAndSpeaksToTheResident(): void {
-		foreach ($this->objects(schema: 'caseType') as $type) {
-			$ref      = '{{object:'.$type['key'].'.id}}';
-			$statuses = array_filter($this->objects(schema: 'statusType'), static fn (array $s): bool => $s['data']['caseType'] === $ref);
-			$finals   = array_filter($statuses, static fn (array $s): bool => $s['data']['isFinal'] === true);
-			$this->assertCount(expectedCount: 1, haystack: $finals, message: $type['key']);
-			foreach ($statuses as $status) {
-				$this->assertNotEmpty(actual: $status['data']['publicLabel']['nl'], message: $status['key']);
+	public function testEveryLookupFindsThePackagesType(): void {
+		$package = $this->read(path: 'packages/burgerzaken/case-type.json');
+		$ids     = array_column($package['caseType'], 'id', 'identifier');
+		foreach ($this->objects(schema: 'case') as $case) {
+			$identifier = $case['lookups']['caseType']['where']['identifier'];
+			if ($identifier === 'woo-verzoek') {
+				continue;
+			}
+
+			$this->assertArrayHasKey(key: $identifier, array: $ids, message: $case['key']);
+			$names = array_column(array_filter($package['statusTypes'], static fn (array $s): bool => $s['caseType'] === $ids[$identifier]), 'name');
+			foreach ($case['lookups'] as $key => $lookup) {
+				if (str_starts_with($key, 'status-') === true) {
+					$this->assertContains(needle: $lookup['where']['name'], haystack: $names, message: $case['key'].' '.$key);
+				}
 			}
 		}
-	}//end testEveryCaseTypeEndsOnceAndSpeaksToTheResident()
+	}//end testEveryLookupFindsThePackagesType()
 
+	/**
+	 * Every type of the package ends in exactly one final status, and every status carries a public label.
+	 *
+	 * @return void
+	 */
+	public function testEveryPackageTypeEndsOnceAndSpeaksToTheResident(): void {
+		$package = $this->read(path: 'packages/burgerzaken/case-type.json');
+		foreach ($package['caseType'] as $type) {
+			$statuses = array_filter($package['statusTypes'], static fn (array $s): bool => $s['caseType'] === $type['id']);
+			$finals   = array_filter($statuses, static fn (array $s): bool => $s['isFinal'] === true);
+			$this->assertCount(expectedCount: 1, haystack: $finals, message: $type['identifier']);
+			$this->assertSame(expected: reset($statuses)['id'], actual: $type['initialStatus'], message: $type['identifier']);
+			foreach ($statuses as $status) {
+				$this->assertNotEmpty(actual: $status['publicLabel']['nl'], message: $status['name']);
+			}
+		}
+	}//end testEveryPackageTypeEndsOnceAndSpeaksToTheResident()
 	/**
 	 * Every document's file ships beside the set.
 	 *
