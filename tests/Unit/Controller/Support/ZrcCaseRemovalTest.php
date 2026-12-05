@@ -31,6 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each part of a zaak delete on its own.
@@ -40,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCaseRemovalTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The zaken mapping the refusals read.
@@ -148,12 +151,12 @@ final class ZrcCaseRemovalTest extends TestCase {
 	 */
 	private function removal(?CaseRelationServiceInterface $relations = null): ZrcCaseRemoval {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn (IRequest $request, string $component, string $scope): bool => $this->forced && $scope === 'zaken.geforceerd-verwijderen'
 		);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
 		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url): void {
 				$this->published[] = $url;
 			}

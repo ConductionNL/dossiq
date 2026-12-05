@@ -12,12 +12,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The row trait, through a minimal host class.
@@ -25,6 +27,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Support\MapsZgwRows
  */
 final class MapsZgwRowsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ZGW service the host delegates to.
@@ -83,7 +87,7 @@ final class MapsZgwRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFilteredRowsSearchTheMappedRegister(): void {
-		$this->zgwService->method('translateQueryParams')->willReturn(['case' => 'c1']);
+		$this->mappingOf($this->zgwService)->method('queryFilters')->willReturn(['case' => 'c1']);
 		$objectService = new class {
 			/**
 			 * The parameters the last query was built from.
@@ -134,9 +138,9 @@ final class MapsZgwRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutboundRowsMapEachRow(): void {
-		$this->zgwService->expects($this->once())->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['id']]
+		$this->mappingOf($this->zgwService)->expects($this->once())->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['id']]
 		);
 
 		$rows = $this->host()->call('outboundRows', ['rows' => [['id' => 'a'], ['id' => 'b']], 'mappingConfig' => [], 'baseUrl' => 'https://x']);

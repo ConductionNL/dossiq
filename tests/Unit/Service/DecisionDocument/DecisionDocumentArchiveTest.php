@@ -98,7 +98,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	public function testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest(): void {
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'draft']);
-		$this->stateMachine->method('validateTransition')->willReturn(false);
+		$this->stateMachine->method('allowsMove')->willReturn(false);
 		$this->adapter->expects($this->never())->method('ingest');
 		$this->repository->expects($this->never())->method('save');
 
@@ -122,7 +122,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 				'compositeContent' => ['fileId' => '77'],
 			]
 		);
-		$this->stateMachine->method('validateTransition')->with('sent', 'archived')->willReturn(true);
+		$this->stateMachine->method('allowsMove')->with('b-1', 'archived')->willReturn(true);
 		$this->adapter->expects($this->once())->method('ingest')
 			->with(
 				'b-1',

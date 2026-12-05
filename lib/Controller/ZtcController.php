@@ -159,7 +159,7 @@ class ZtcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function listOf(string $resource): JSONResponse {
-		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		$response = $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 
 		if ($response->getStatus() !== Http::STATUS_OK) {
 			return $response;
@@ -224,7 +224,7 @@ class ZtcController extends ZgwController {
 		}
 
 		// Ztc-010: Resolve parent zaaktype draft status for sub-resource creation.
-		$body = $this->zgwService->getRequestBody($this->request);
+		$body = $this->zgwService->requestParts()->body($this->request);
 		$parentCaseTypeDraft = $this->parentState()->resolveParentZaaktypeDraftFromBody(
 			objectService: $this->zgwService->getObjectService(),
 			resource: $resource,
@@ -236,7 +236,7 @@ class ZtcController extends ZgwController {
 			(new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $this->zgwService)->resolveInformatieobjecttype(body: $body);
 		}
 
-		$response = $this->zgwService->handleCreate(
+		$response = $this->zgwService->resources()->create(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -287,7 +287,7 @@ class ZtcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function shownResource(string $resource, string $uuid): JSONResponse {
-		$response = $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		$response = $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 
 		return $this->presented(resource: $resource, response: $response);
 	}//end shownResource()
@@ -381,7 +381,7 @@ class ZtcController extends ZgwController {
 	private function updated(string $resource, string $uuid, bool $isPatch): JSONResponse {
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleUpdate(
+		$response = $this->zgwService->resources()->update(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -420,7 +420,7 @@ class ZtcController extends ZgwController {
 
 		$parentZtDraft = $this->resolveParentDraft(resource: $resource, uuid: $uuid);
 
-		return $this->zgwService->handleDestroy(
+		return $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,

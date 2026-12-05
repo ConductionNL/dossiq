@@ -38,6 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Unit tests for BrcDecisionDeletion.
@@ -46,6 +47,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  */
 final class BrcDecisionDeletionTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The besluiten mapping.
@@ -128,10 +131,10 @@ final class BrcDecisionDeletionTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $result): array => ['invalid' => $result['detail']]);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc.example/zgw/besluiten/v1/besluiten');
-		$zgw->method('notFoundResponse')->willReturn(new JSONResponse(['detail' => 'not found'], 404));
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $result): array => ['invalid' => $result['detail']]);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc.example/zgw/besluiten/v1/besluiten');
+		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(['detail' => 'not found'], 404));
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => new JSONResponse(
 				[$operation, $object, $error->getMessage()],
 				503

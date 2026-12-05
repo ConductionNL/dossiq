@@ -133,7 +133,7 @@ class ZrcController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function listOf(string $resource): JSONResponse {
-		$response = $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		$response = $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 
 		// Zrc-006a: Filter zaken results based on consumer's vertrouwelijkheidaanduiding.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
@@ -171,7 +171,7 @@ class ZrcController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -213,12 +213,12 @@ class ZrcController extends ZgwController {
 			$requiredScope = 'zaken.aanmaken';
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', $requiredScope) === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', $requiredScope) === false) {
 			return $this->permissionDeniedResponse();
 		}
 
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return null;
@@ -249,7 +249,7 @@ class ZrcController extends ZgwController {
 			return $refusal;
 		}
 
-		$response = $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		$response = $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 
 		// Related-case-linking: populate relevanteAndereZaken from relatedCases.
 		if ($resource === 'zaken' && $response->getStatus() === Http::STATUS_OK) {
@@ -328,7 +328,7 @@ class ZrcController extends ZgwController {
 		}
 
 		// C3: Gate updates and patches on zrc.bijwerken scope.
-		if ($this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.bijwerken') === false) {
 			return $this->permissionDeniedResponse();
 		}
 

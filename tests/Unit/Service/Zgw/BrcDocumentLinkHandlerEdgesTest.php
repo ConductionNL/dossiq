@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * A delete whose read the store answers with no object, rather than an exception.
@@ -38,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	private const BIO = '33333333-3333-4333-8333-333333333333';
 
 	/**
@@ -53,9 +56,9 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
-		$zgw->expects($this->once())->method('notFoundResponse')->willReturn($notFound);
-		$zgw->expects($this->never())->method('storeFailureResponse');
-		$zgw->expects($this->never())->method('notifyDeleted');
+		$this->answersOf($zgw)->expects($this->once())->method('notFound')->willReturn($notFound);
+		$this->answersOf($zgw)->expects($this->never())->method('storeFailure');
+		$this->notificationsOf($zgw)->expects($this->never())->method('deleted');
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 

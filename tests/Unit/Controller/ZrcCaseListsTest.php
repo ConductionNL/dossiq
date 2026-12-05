@@ -24,6 +24,7 @@ use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -31,6 +32,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * A store that records the decision search and answers its hits.
@@ -87,6 +89,8 @@ class ZrcCaseListsStore {
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  */
 class ZrcCaseListsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * Error lines logged.
@@ -146,15 +150,15 @@ class ZrcCaseListsTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('getLogger')->willReturn($logger);
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			fn (array $objectData, $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . ($objectData['id'] ?? '?')]
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . ($objectData['id'] ?? '?')]
 		);
 
 		return $zgw;

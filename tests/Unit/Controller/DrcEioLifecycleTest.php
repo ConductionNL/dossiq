@@ -30,6 +30,7 @@ use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The ObjectService shape the EIO paths call.
@@ -72,6 +74,8 @@ interface DrcLifecycleObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
  */
 class DrcEioLifecycleTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -146,44 +150,43 @@ class DrcEioLifecycleTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => isset(self::SCHEMAS[$resource]) === true
 				? ['sourceRegister' => '1', 'sourceSchema' => self::SCHEMAS[$resource]]
 				: null
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid) use ($destroyStatus): JSONResponse {
 				$this->seen['destroyed'][] = $resource.':'.$uuid;
 				return new JSONResponse(data: [], statusCode: $destroyStatus);
 			}
 		);
-		$zgw->method('buildValidationError')->willReturnCallback(
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['detail' => $ruleResult['detail'], 'code' => ($ruleResult['code'] ?? '')]
 		);
-		$zgw->method('getRequestBody')->willReturn($body);
+		$this->partsOf($zgw)->method('body')->willReturn($body);
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturn(['title' => 'Brief', 'content' => 'raw']);
-		$zgw->method('buildBaseUrl')->willReturn('http://localhost/drc/enkelvoudiginformatieobjecten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['titel' => $objectData['title'] ?? '']
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inbound')->willReturn(['title' => 'Brief', 'content' => 'raw']);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('http://localhost/drc/enkelvoudiginformatieobjecten');
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['titel' => $objectData['title'] ?? '']
 		);
 		$documents = $this->createMock(ZgwDocumentService::class);
 		$documents->method('deleteFiles')->willReturnCallback(function (string $uuid): void {
 			$this->seen['files'][] = $uuid;
 		});
-		$zgw->method('getDocumentService')->willReturn($documents);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n);
+		return new DrcController(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n, documents: $documents);
 
 	}//end controller()
 

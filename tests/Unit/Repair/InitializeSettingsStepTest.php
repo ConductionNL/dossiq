@@ -182,7 +182,7 @@ final class InitializeSettingsStepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function testTheDocumentClearancesAreWrittenBackAfterTheImport(): void {
 		$this->clearances = true;

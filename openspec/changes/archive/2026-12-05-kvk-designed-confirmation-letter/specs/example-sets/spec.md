@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: The KvK registration case carries a designed confirmation letter
 The kvk example set SHALL attach a styled, Dutch-language confirmation letter to case HR-2026-0412.

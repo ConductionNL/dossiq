@@ -36,6 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 final class ZrcWriteStore {
 	/** @var array<int, array<string, mixed>> */
@@ -52,6 +53,8 @@ final class ZrcWriteStore {
 }//end class
 
 final class ZrcWritePathTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	private const CASE_URL = 'https://nc/zaken/api/v1/zaken/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 	private ZrcWriteStore $store;
@@ -103,28 +106,28 @@ final class ZrcWritePathTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$zgw->method('getZgwMappingService')->willReturn($this->createMock(ZgwMappingService::class));
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturn(['detail' => 'rule refused']);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturnCallback(fn () => $this->inbound);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/zaken/api/v1/x');
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->answersOf($zgw)->method('validationError')->willReturn(['detail' => 'rule refused']);
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(fn () => $this->inbound);
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(fn (array $objectData): array => ['out' => $objectData['id'] ?? '']);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/x');
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->calls[] = $action . ' ' . $url;
 			}
 		);
-		$zgw->method('handleUpdate')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('update')->willReturnCallback(
 			function (...$args): JSONResponse {
 				$this->updates[] = $args;
 				return $this->updateResponse;

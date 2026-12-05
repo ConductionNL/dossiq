@@ -108,11 +108,11 @@ class ZgwResourceShow {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
 		if ($object === null) {
-			return $this->zgw->notFoundResponse();
+			return $this->zgw->errorAnswers()->notFound();
 		}
 
 		return $object;
@@ -130,8 +130,7 @@ class ZgwResourceShow {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function showMapped(ResourceRoute $route, array $mappingConfig, mixed $object): JSONResponse {
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 
 		$objectData = $object;
 		if (is_array($object) === false) {
@@ -139,9 +138,8 @@ class ZgwResourceShow {
 		}
 
 		return new JSONResponse(
-			data: $this->zgw->applyOutboundMapping(
+			data: $this->zgw->fieldMapping()->outboundFor(
 				objectData: $objectData,
-				mapping: $outboundMapping,
 				mappingConfig: $mappingConfig,
 				baseUrl: $baseUrl
 			)

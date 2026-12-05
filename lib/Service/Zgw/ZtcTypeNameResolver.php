@@ -80,7 +80,7 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 		try {
 			$iotUuid = $this->findIotUuidByOmschrijving(lookup: $lookup, omschrijving: $iotValue);
 			if ($iotUuid !== '') {
-				$this->zgwService->updateCachedBodyField('informatieobjecttype', $iotUuid);
+				$this->zgwService->requestParts()->replaceField('informatieobjecttype', $iotUuid);
 			}
 		} catch (\Throwable $e) {
 			$this->zgwService->getLogger()->debug(

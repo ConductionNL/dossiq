@@ -74,7 +74,7 @@ class ZrcCaseReadAccess {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(string $uuid): ?JSONResponse {
-		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
+		$autorisaties = $this->zgwService->callerAuth()->authorisaties($this->request, 'zrc');
 		if ($autorisaties === null) {
 			// Unrestricted (superuser or no consumer found).
 			return null;
@@ -99,7 +99,7 @@ class ZrcCaseReadAccess {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function filtered(JSONResponse $response): JSONResponse {
-		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
+		$autorisaties = $this->zgwService->callerAuth()->authorisaties($this->request, 'zrc');
 		if ($autorisaties === null) {
 			// Unrestricted: return all.
 			return $response;

@@ -97,11 +97,11 @@ final class BrcDecisionDeletion {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete besluit', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete besluit', object: $object);
 		}
 
 		if ($existingObj === null) {
-			return $this->zgwService->notFoundResponse();
+			return $this->zgwService->errorAnswers()->notFound();
 		}
 
 		try {
@@ -111,7 +111,7 @@ final class BrcDecisionDeletion {
 				decision: ['uuid' => $uuid, 'request' => $request]
 			);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete besluit', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete besluit', object: $object);
 		}//end try
 	}//end delete()
 
@@ -138,13 +138,13 @@ final class BrcDecisionDeletion {
 		$ruleResult            = $this->zgwService->getBusinessRulesService()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}
 
 		// Build the besluit URL for OIO cleanup.
-		$decisionUrl = $this->zgwService->buildBaseUrl(
+		$decisionUrl = $this->zgwService->requestParts()->baseUrl(
 			$request,
 			self::ZGW_API,
 			'besluiten'

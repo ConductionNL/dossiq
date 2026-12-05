@@ -36,6 +36,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
@@ -43,6 +44,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 class ZrcDocumentLinkSyncTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * What the store was asked, in order.
@@ -174,7 +177,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('getLogger')->willReturn($logger);
 		$this->zgw->method('getZgwMappingService')->willReturn($mappingService);
-		$this->zgw->method('buildBaseUrl')->willReturn('https://h/zaken/api/v1/zaken');
+		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken/api/v1/zaken');
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
@@ -190,8 +193,8 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	 */
 	public function testACreatedLinkIsSavedWhereItsMappingSays(): void {
 		$sync = $this->sync(mappings: ['objectinformatieobject' => ['sourceRegister' => '21', 'sourceSchema' => '22']]);
-		$this->zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$this->zgw->method('applyInboundMapping')->willReturnCallback(
+		$this->mappingOf($this->zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgw)->method('inbound')->willReturnCallback(
 			static fn (array $body): array => [
 				'object' => $body['object'],
 				'document' => $body['informatieobject'],

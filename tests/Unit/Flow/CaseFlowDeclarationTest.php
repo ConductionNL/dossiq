@@ -184,6 +184,9 @@ class CaseFlowDeclarationTest extends TestCase {
 			// dossiq's, each registered in DossiqFlowNodeListener::NODES.
 			'dossiq.setStatus',
 			'dossiq.askPerson',
+			// OpenRegister's user-task node, which every shipped ask uses
+			// (change ask-person-onto-the-user-task-node).
+			'openregister.user-task',
 			// Their owners' (change flow-nodes-to-their-owners).
 			'decidiq.request-decision',
 			'filinq.generate-document',
@@ -462,7 +465,7 @@ class CaseFlowDeclarationTest extends TestCase {
 			['file' => $file, 'flow' => $flow] = $entry;
 
 			foreach ((array)($flow['nodes'] ?? []) as $node) {
-				if (($node['type'] ?? '') !== 'dossiq.askPerson') {
+				if (self::isAsk(node: $node) === false) {
 					continue;
 				}
 
@@ -471,14 +474,20 @@ class CaseFlowDeclarationTest extends TestCase {
 
 				$this->assertNotSame(
 					'',
-					trim((string)($node['config']['assignee'] ?? '')),
-					sprintf('%s names nobody. validateConfig refuses that, so the run dies at this step.', $where)
+					self::performerId(value: ($node['config']['assignee'] ?? '')),
+					sprintf('%s names nobody. An unassigned step is open to anyone.', $where)
 				);
 				$this->assertNotSame(
 					'',
-					trim((string)($node['config']['question'] ?? '')),
+					trim((string)($node['config']['title'] ?? $node['config']['question'] ?? '')),
 					sprintf('%s asks nothing.', $where)
 				);
+				if ($node['type'] === 'openregister.user-task') {
+					$this->assertTrue(
+						($node['config']['failOnWithdraw'] ?? false),
+						sprintf('%s continues on a cancelled task as if it were answered; set failOnWithdraw.', $where)
+					);
+				}
 			}
 		}
 
@@ -510,25 +519,25 @@ class CaseFlowDeclarationTest extends TestCase {
 			['file' => $file, 'flow' => $flow] = $entry;
 
 			foreach ((array)($flow['nodes'] ?? []) as $node) {
-				if (($node['type'] ?? '') !== 'dossiq.askPerson') {
+				if (self::isAsk(node: $node) === false) {
 					continue;
 				}
 
-				$assignee = trim((string)($node['config']['assignee'] ?? ''));
+				$assignee = self::performerId(value: ($node['config']['assignee'] ?? ''));
 				if (str_contains($assignee, '{{') === false) {
 					continue;
 				}
 
 				$checked++;
 				$where = sprintf('%s, flow "%s", node "%s"', $file, (string)($flow['name'] ?? '?'), (string)($node['id'] ?? '?'));
-				$fallback = trim((string)($node['config']['assigneeFallback'] ?? ''));
+				$fallback = self::performerId(value: ($node['config']['routingFallback'] ?? $node['config']['assigneeFallback'] ?? ''));
 
 				$this->assertNotSame(
 					'',
 					$fallback,
 					sprintf(
-						'%s names the template "%s" and no assigneeFallback. When it resolves to nobody the '
-						. 'step throws and the run dies, which is what a case filed with no assignee did.',
+						'%s names the template "%s" and no routingFallback. When it resolves to nobody the '
+						. 'task is open to anyone, and askPerson threw, which is what a case filed with no assignee did.',
 						$where,
 						$assignee
 					)
@@ -543,6 +552,32 @@ class CaseFlowDeclarationTest extends TestCase {
 
 		$this->assertGreaterThan(0, $checked, 'No shipped ask templates its assignee: the query, not the data, is broken.');
 	}//end testEveryTemplatedAssigneeDeclaresALiteralFallback()
+
+	/**
+	 * Whether a node asks a person: the user-task node, or the deprecated dossiq.askPerson.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 *
+	 * @return bool
+	 */
+	private static function isAsk(array $node): bool {
+		return in_array(($node['type'] ?? ''), ['openregister.user-task', 'dossiq.askPerson'], true);
+	}//end isAsk()
+
+	/**
+	 * The id a performer value names: a bare string, or the `id` of a `{type, id}` reference.
+	 *
+	 * @param mixed $value The configured performer.
+	 *
+	 * @return string The trimmed id, or ''.
+	 */
+	private static function performerId(mixed $value): string {
+		if (is_array($value) === true) {
+			return trim((string)($value['id'] ?? ''));
+		}
+
+		return trim((string)$value);
+	}//end performerId()
 
 	/**
 	 * Every flow declared in every shipped register file.
@@ -890,6 +925,12 @@ class CaseFlowDeclarationTest extends TestCase {
 			$signalKey = trim((string)($config['signalKey'] ?? ''));
 			if ($signalKey !== '') {
 				$written[$signalKey] = $node['id'];
+			}
+
+			// The user-task node writes its outcome bag under outcomeKey.
+			$outcomeKey = trim((string)($config['outcomeKey'] ?? ''));
+			if ($type === 'openregister.user-task' && $outcomeKey !== '') {
+				$written[$outcomeKey] = $node['id'];
 			}
 		}//end foreach
 

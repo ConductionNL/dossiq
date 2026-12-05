@@ -25,11 +25,13 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The besluiten of one zaak, read by its `case` and mapped with the besluiten URL.
@@ -39,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCaseDecisionsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The besluiten mapping.
@@ -86,8 +90,8 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		};
 
 		$zgw = $this->zgw(store: $store);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);
 
 		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
@@ -152,8 +156,8 @@ final class ZrcCaseDecisionsTest extends TestCase {
 
 		$zgw = $this->zgw(store: $store);
 		$zgw->method('decidiqBesluiten')->willReturn($records);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, mixed $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['uuid']]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);
 
 		$response = (new ZrcCaseDecisions(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
@@ -204,7 +208,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 
 		$noStore = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$noStore->method('getObjectService')->willReturn(null);
-		$noStore->method('unavailableResponse')->willReturn(new JSONResponse(data: ['detail' => 'down'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
+		$this->answersOf($noStore)->method('unavailable')->willReturn(new JSONResponse(data: ['detail' => 'down'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
 		$noStore->expects($this->never())->method('loadMappingConfig');
 		$down = (new ZrcCaseDecisions(zgwService: $noStore, request: $request))->decisionsOfCase(zaakUuid: 'zaak-1');
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $down->getStatus());
@@ -263,8 +267,8 @@ final class ZrcCaseDecisionsTest extends TestCase {
 	private function zgw(object $store): ZgwServiceInterface {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
 
 		return $zgw;

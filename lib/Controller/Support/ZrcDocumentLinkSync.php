@@ -144,19 +144,10 @@ class ZrcDocumentLinkSync {
 			'informatieobject' => $ioUrl,
 		];
 
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $oioConfig);
-		$englishData = $this->zgwService->applyInboundMapping(
+		return $this->zgwService->fieldMapping()->inboundFor(
 			body: $oioData,
-			mapping: $inboundMapping,
 			mappingConfig: $oioConfig
 		);
-
-		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
-		if (is_array($englishData) === false) {
-			$englishData = $oioData;
-		}
-
-		return $englishData;
 	}//end oioEnglishData()
 
 	/**
@@ -226,7 +217,7 @@ class ZrcDocumentLinkSync {
 		}
 
 		// Build zaak URL from the UUID (case field stores UUID).
-		$caseBaseUrl = $this->zgwService->buildBaseUrl($this->request, 'zaken', 'zaken');
+		$caseBaseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'zaken', 'zaken');
 
 		return [
 			'zaakUrl' => $caseBaseUrl . '/' . $zaakUuid,

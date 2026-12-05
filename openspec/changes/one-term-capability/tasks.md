@@ -1,0 +1,72 @@
+# Tasks: one-term-capability
+
+Parent: `procedures-are-configuration-dossiq` T09 (hydra lane R6). One PR per numbered group unless a task says
+otherwise; `--base development`, `[skip ci]`, merge development in, never rebase.
+
+## 1. A definition chosen by a case condition (D1)
+
+- [x] 1.1 `deadlineDefinition` gains `whenCase` (object, string values), schema version bumped; `TermResolution`
+      prefers a matching definition and drops a non-matching one. Unit: two definitions on one case type, the case's
+      `procedureType` picks.
+- [x] 1.2 The case page's term card names the condition that chose the definition (REQ-TERM-ANCHOR-02 already shows
+      the rule; add the condition to it).
+      Done: `TermCaseCondition` reads `whenCase`, `TermResolution` records it in `resolutionSnapshot.whenCase`
+      (`resolvedFrom` `caseCondition`), `/api/cases/{id}/terms` answers it as `chosenBy`, the Terms tab names it.
+
+## 2. The DSO term on the core (D2, D6)
+
+- [ ] 2.1 `vth` package: statutory definitions for the DSO case types, regular 8 weeks and extended 6 months
+      (`whenCase.procedureType`), `tellHandlerAt [20, 7, 0]`, changelog line.
+- [ ] 2.2 `DsoIntakeCasePayload` writes no `deadlineDate`; the DSO case binds its term through `TermStarts`, anchored
+      on the submission date. `DsoCaseService::computeDeadline()` and `isWorkingDay()` go.
+- [ ] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
+      convert non-default lead settings into definition overrides, delete the two settings, report moved dates as
+      `rebound` events.
+- [ ] 2.4 Remove `DsoDeadlineTimer`, `DsoTermSpan`, `DsoDeadlineTimerListener`, `DsoDeadlineTimerFiredListener`,
+      `DsoDeadlineActs`, `ArmDsoDeadlineTimers`, their interfaces, bindings and tests; shrink
+      `.procedure-code-baseline.json`.
+- [x] 2.5 Remove `DisclosureDeadlineService::checkAndWarn()` and its interface method.
+      Done: the interface never declared it; with it went its private helpers, the then-unused `SettingsService` and
+      notification manager constructor arguments, and `DeadlineWarningNotice` (its only sender). The Notifier keeps
+      rendering the two subjects for notifications already sent.
+- [ ] 2.6 Live (NC 34 + PostgreSQL 16, OpenRegister main): a DSO intake creates a case whose term card shows 8 weeks
+      (regular) and 6 months (extended); an existing open DSO case is re-bound by the repair step with one timer left.
+
+## 3. Refuse after a term ran out (D4)
+
+- [x] 3.1 `TermNotExceededGuard` in `Lifecycle/`, registered as `dossiq.termNotExceeded` with a `kind` argument;
+      unit: running, exceeded, exceeded-then-extended.
+      Done: OpenRegister's `requires` is one tag without arguments, so the kind travels in the tag:
+      `dossiq.termNotExceeded` (statutory) and `dossiq.termNotExceeded.<kind>`, registered in `LifecycleRegistrar`.
+- [x] 3.2 `bezwaar-beroep` package declares it on `beslissen`; `BezwaarDeadlineGuard` and its registration go.
+      Done: the `beslissen` transition lives on the base register's `objectionProceeding` schema (1.0.2), not in the
+      package's case flow, so the tag is declared there; baseline 61 -> 60.
+- [ ] 3.3 Live: a bezwaar past its term cannot be decided; after a recorded verdaging it can.
+
+## 4. The bezwaartermijn on the remedy term (D3)
+
+- [ ] 4.1 A remedy declaration may carry `onExpiry` (closed list, first act `archiveDecision`); the breach rung of a
+      remedy instance runs the declared acts through OpenRegister's lifecycle; `RemedyLodging` completes the remedy
+      instance when an objection is lodged in time.
+- [ ] 4.2 The case types that ship a remedy declare `onExpiry: ["archiveDecision"]` where `bezwaarTrigger` was used.
+- [ ] 4.3 Repair step: every active `bezwaarTrigger` without a remedy instance gets one; its old timer is cancelled in
+      the same step; rows that cannot be bound are reported.
+- [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
+      `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
+      interfaces, bindings, slug map entries and tests (drain; its own PR).
+- [ ] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
+
+## 5. Term notices as templates (D5)
+
+- [x] 5.1 Golden test first: render all eight `TermLetters` messages in every shipped language into fixtures.
+      Done: `tests/Unit/Service/Term/TermLettersGoldenTest.php` -> `tests/fixtures/golden/term-letters.json`, 8 types x nl/en x
+      5 context variants (80 letters), stable across time zones; `GOLDEN_RECORD=1` rewrites it.
+- [ ] 5.2 `noticeTemplate` schema in the register; rows for the eight messages in the base register and the packages
+      that send them.
+- [ ] 5.3 `TermLetters` renders from the rows; the golden test is byte-identical; the PHP wording goes.
+- [ ] 5.4 An administrator's edited template row survives a package re-install (adopt, do not overwrite).
+
+## 6. Close
+
+- [ ] 6.1 `composer check:strict` on changed files, unit tests of touched classes, `npm run test:l10n`.
+- [ ] 6.2 Sync the delta into `openspec/specs/termijn-binding/spec.md`; tick T09 in the parent change; archive.

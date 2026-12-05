@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * ObjectService stub for the DRC create path.
@@ -92,6 +93,8 @@ interface DrcStampObjectServiceStub {
  */
 class DrcFileIdStampContractTest extends TestCase {
 
+	use StubsZgwServiceParts;
+
 	/** @var IRequest&MockObject The request. */
 	private IRequest $request;
 
@@ -105,6 +108,13 @@ class DrcFileIdStampContractTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * The document file store the controllers are built with.
+	 *
+	 * @var ZgwDocumentService&MockObject
+	 */
+	private ZgwDocumentService&MockObject $documents;
+
+	/**
 	 * Build the controller over a fully stubbed ZGW facade.
 	 *
 	 * @return void
@@ -114,6 +124,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->documents  = $this->createMock(ZgwDocumentService::class);
 		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$l10n = $this->createMock(IL10N::class);
@@ -124,6 +135,7 @@ class DrcFileIdStampContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $l10n,
+			documents: $this->documents,
 		);
 	}//end setUp()
 
@@ -136,8 +148,8 @@ class DrcFileIdStampContractTest extends TestCase {
 	 * @return void
 	 */
 	private function wireCreate(int $fileId, array $storedExtra = []): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
@@ -149,7 +161,7 @@ class DrcFileIdStampContractTest extends TestCase {
 			// what used to skip the stamp.
 			'bestandsomvang' => 9,
 		];
-		$this->zgwService->method('getRequestBody')->willReturn($body);
+		$this->partsOf($this->zgwService)->method('body')->willReturn($body);
 
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
@@ -157,8 +169,8 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		// Both mapping factories return an OBJECT, not an array: the stub has to
 		// agree with the CALLEE's signature, or it cannot stand in for it.
-		$this->zgwService->method('createInboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyInboundMapping')->willReturn(
+		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('inbound')->willReturn(
 			[
 				'title' => 'Brief',
 				'fileName' => 'brief.pdf',
@@ -193,7 +205,7 @@ class DrcFileIdStampContractTest extends TestCase {
 		);
 		$this->zgwService->method('getObjectService')->willReturn($objectService);
 
-		$documentService = $this->createMock(ZgwDocumentService::class);
+		$documentService = $this->documents;
 		$documentService->method('storeBase64')->willReturn(9);
 		if ($fileId > 0) {
 			$documentService->method('getFileId')->willReturn($fileId);
@@ -203,11 +215,9 @@ class DrcFileIdStampContractTest extends TestCase {
 			);
 		}
 
-		$this->zgwService->method('getDocumentService')->willReturn($documentService);
-
-		$this->zgwService->method('buildBaseUrl')->willReturn('http://localhost/drc');
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyOutboundMapping')->willReturn(['url' => 'http://localhost/drc/eio-1']);
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('http://localhost/drc');
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturn(['url' => 'http://localhost/drc/eio-1']);
 	}//end wireCreate()
 
 	/**

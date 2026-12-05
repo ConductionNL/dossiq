@@ -22,8 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 
@@ -44,14 +43,13 @@ class ZgwScopeFlagsArePassedTest extends TestCase {
 	public static function arguments(): array {
 		$rows = [];
 		$flags = [
-			'handleCreate' => ['caseClosed', 'hasForceer'],
-			'handleUpdate' => ['partial', 'parentZtDraft', 'caseClosed', 'hasForceer'],
-			'handleDestroy' => ['parentZtDraft', 'caseClosed', 'hasForceer'],
+			'create' => ['caseClosed', 'hasForceer'],
+			'update' => ['partial', 'parentZtDraft', 'caseClosed', 'hasForceer'],
+			'destroy' => ['parentZtDraft', 'caseClosed', 'hasForceer'],
 		];
 		foreach ($flags as $method => $names) {
 			foreach ($names as $name) {
-				$rows["$method $name, contract"] = [ZgwServiceInterface::class, $method, $name];
-				$rows["$method $name, service"] = [ZgwService::class, $method, $name];
+				$rows["$method $name"] = [ZgwResourceOperations::class, $method, $name];
 			}
 		}
 

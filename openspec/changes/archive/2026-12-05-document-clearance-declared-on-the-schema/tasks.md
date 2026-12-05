@@ -79,15 +79,28 @@
       > dossier endpoint is not paged: one `_ids` search, filtered in the query). Unit suite 20809 tests, 0 failures
       > (development in the same setup: 6 errors in `CaseTypeRightsRowsListenerTest`, not this change); phpcs, phpmd
       > and phpstan clean on the changed files, psalm 22 `MissingOverrideAttribute` against development's 23.
-- [ ] 3.3 Replace `isClassificationAllowed()` with OpenRegister's floor, keeping dossiq's 422 wording.
-      > Open (helper-dossiq-4, 5 Dec): OpenRegister's floor does refuse a below-floor label on save (live: `intern` on
-      > a document whose type is `vertrouwelijk` answers "Classification "intern" is below the floor "vertrouwelijk"
-      > for this object"), but only at save, and `UploadedDocumentWriter` stores the file on the case BEFORE it saves
-      > the record, so leaning on that refusal would leave an orphan file behind each refused upload. The check is
-      > `ClassificationFloorGuard`/`ClassificationLimits`, internal to OpenRegister (`Service\Rbac`), with no public
-      > way to ask it first. Needs an OpenRegister contract that answers "would this label pass the floor for this
-      > record?" before the write (queued as a NOTE for the OR lane), or the upload saving the record before the file.
-- [ ] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
+- [x] 3.3 Replace `isClassificationAllowed()` with OpenRegister's floor, keeping dossiq's 422 wording.
+      > Done (integriq-2 overflow, 5 Dec): OpenRegister main now answers the floor before a write:
+      > `ObjectService::validateObject()` runs `ClassificationFloorCheck` (rule `classification-floor`), the same guard
+      > the save uses. `DossierRecords::uploadClassification()` asks it with `{vertrouwelijkheidaanduiding,
+      > informatieobjecttype}` and refuses only on that rule, with dossiq's wording; it runs before
+      > `UploadedDocumentWriter` stores the file. Without a validate call (older OpenRegister) nothing is refused
+      > before the write and the save still refuses. `CaseDocumentsService` and `DossierRecords` no longer take the
+      > guard. Tests: DossierRecordsTest (floor asked with the level and type, only the floor verdict refuses, no
+      > validate call refuses nothing), CaseDocumentsServiceTest (refused upload saves nothing).
+      > Live (NC 34.0.6, PostgreSQL 16.16, OpenRegister main 2.2.0-dev.71): `validateObject` on `informatieobject`
+      > for a type at `vertrouwelijk` answers `classification-floor` for `intern` and nothing for `vertrouwelijk` and
+      > `geheim`; `CaseDocumentsService::uploadDocument()` with `intern` throws "Classification may not be less
+      > restrictive than the document type default" and leaves 0 informatieobjects; `geheim` and the default pass.
+- [x] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
       `ClassificationSchemes` reads the levels from the schema.
-      > After 3.3. Also delete `DocumentAccessExceptionRule::admits()` and its case-handler walk then: since 3.2
-      > nothing in lib/ calls it (the declared read rule answers it).
+      > Done (dossiq-3 overflow, 5 Dec, on top of 3.3 from dossiq#8337; the 3.4 code is the app lane thematiq's from
+      > dossiq#8290, which also carried a second 3.3). `InformatieobjectAccessGuard`, `InformatieobjectAccessGuardInterface`
+      > and `InformatieobjectAccessGuardTest` are deleted (no binding was left). The level order comes from
+      > `DeclaredClassificationLevels`, which reads `levels` from the informatieobject schema's
+      > `x-openregister-classification` block (register.d/99-document-clearance.json); `ClassificationSchemes::shipped()`,
+      > `ClearanceGroupMap::parse()`, `DocumentClearanceProjector`, `DossierRecords::defaultClassification()` and the
+      > ZGW scope check in `ZgwAuthMiddleware` read it. `DocumentAccessExceptionRule::admits()` and its group walk are
+      > deleted with the `IGroupManager` it needed; `handlesACaseOf()` stays (`FileRestrictionAdmitListener` asks it).
+      > Verified: CaseDocuments (361), CaseDocumentsService (24), Middleware (89), Intake classification, Settings
+      > clearance and DocumentAccessExceptionController tests green; phpcs, phpmd, phpstan clean on the changed files.

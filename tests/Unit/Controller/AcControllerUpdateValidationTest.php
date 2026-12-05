@@ -35,11 +35,14 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests that AcController::update() applies the AC business rules.
  */
 class AcControllerUpdateValidationTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ZgwService mock.
@@ -129,10 +132,10 @@ class AcControllerUpdateValidationTest extends TestCase {
 		};
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('getConsumerMapper')->willReturn($this->mapper);
-		$this->zgwService->method('buildBaseUrl')->willReturn('https://example.test/applicaties');
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://example.test/applicaties');
 		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$this->controller = new AcController(
@@ -217,7 +220,7 @@ class AcControllerUpdateValidationTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateRejectsAClientIdUsedByAnotherApplicatie(): void {
-		$this->zgwService->method('getRequestBody')->willReturn([
+		$this->partsOf($this->zgwService)->method('body')->willReturn([
 			'clientIds' => ['client-other'],
 			'heeftAlleAutorisaties' => false,
 			'autorisaties' => [['component' => 'nrc', 'scopes' => ['notificaties.lezen']]],
@@ -236,7 +239,7 @@ class AcControllerUpdateValidationTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateRejectsAZakenScopeWithoutRequiredFields(): void {
-		$this->zgwService->method('getRequestBody')->willReturn([
+		$this->partsOf($this->zgwService)->method('body')->willReturn([
 			'clientIds' => ['client-self'],
 			'heeftAlleAutorisaties' => false,
 			'autorisaties' => [['component' => 'zrc', 'scopes' => ['zaken.lezen']]],
@@ -254,7 +257,7 @@ class AcControllerUpdateValidationTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateKeepingItsOwnClientIdSucceeds(): void {
-		$this->zgwService->method('getRequestBody')->willReturn([
+		$this->partsOf($this->zgwService)->method('body')->willReturn([
 			'clientIds' => ['client-self'],
 			'heeftAlleAutorisaties' => false,
 			'autorisaties' => [['component' => 'nrc', 'scopes' => ['notificaties.lezen']]],

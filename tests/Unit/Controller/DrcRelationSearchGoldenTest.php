@@ -35,6 +35,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The object service methods a delete reads through.
@@ -81,6 +82,8 @@ interface DrcRelationSearchObjectServiceStub {
  */
 class DrcRelationSearchGoldenTest extends TestCase {
 
+	use StubsZgwServiceParts;
+
 	private const UUID = 'eio-1';
 
 	/**
@@ -113,8 +116,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			function (string $api, string $resource) use ($mappings): ?array {
@@ -122,18 +125,23 @@ class DrcRelationSearchGoldenTest extends TestCase {
 				return isset($mappings[$resource]) === true ? ['sourceRegister' => 'r-' . $api, 'sourceSchema' => $mappings[$resource]] : null;
 			}
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function (): JSONResponse {
 				$this->calls[] = ['destroy'];
 				return new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);
 			}
 		);
-		$zgw->method('getDocumentService')->willReturn($this->createMock(ZgwDocumentService::class));
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(appName: 'dossiq', request: $this->createMock(IRequest::class), zgwService: $zgw, l10n: $l10n);
+		return new DrcController(
+			appName: 'dossiq',
+			request: $this->createMock(IRequest::class),
+			zgwService: $zgw,
+			l10n: $l10n,
+			documents: $this->createMock(ZgwDocumentService::class)
+		);
 	}//end controller()
 
 	/**

@@ -134,7 +134,7 @@ class ZrcCaseRemoval {
 	private function archivedCaseDeleteRefusal(mixed $caseObj): ?JSONResponse {
 		$archiefstatus = ($this->objectToArray(row: $caseObj)['archiefstatus'] ?? '');
 		if ($archiefstatus !== '' && $archiefstatus !== 'nog_te_archiveren'
-			&& $this->zgwService->consumerHasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
+			&& $this->zgwService->callerAuth()->hasScope($this->request, 'zrc', 'zaken.geforceerd-verwijderen') === false
 		) {
 			return new JSONResponse(
 				data: [
@@ -221,8 +221,8 @@ class ZrcCaseRemoval {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseDestroyed(string $uuid): JSONResponse {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, 'zaken');
-		$this->zgwService->publishNotification(
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, 'zaken');
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			'zaken',
 			$baseUrl . '/' . $uuid,

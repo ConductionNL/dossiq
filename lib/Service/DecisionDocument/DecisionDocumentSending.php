@@ -120,7 +120,7 @@ class DecisionDocumentSending {
 		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
 		$run->current = (string)($run->decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->validateTransition($run->current, 'sent') === false) {
+		if ($this->stateMachine->allowsMove(decisionId: $run->decisionId, nextStatus: 'sent') === false) {
 			throw new RuntimeException('invalid_transition');
 		}
 

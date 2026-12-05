@@ -51,6 +51,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Minimal OpenRegister ObjectService stub for the ZTC publish tests.
@@ -97,6 +98,8 @@ interface ZtcContractObjectServiceStub {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class ZtcPublishControllerContractTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -147,7 +150,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			data: ['code' => 'not_authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
-		$this->zgwService->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($refusal);
 
 		return $refusal;
 	}//end refuseJwt()
@@ -158,8 +161,8 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			static fn (IRequest $request, string $component, string $scope): bool => $component === 'ztc' && $scope === 'catalogi.schrijven'
 		);
 	}//end acceptJwt()
@@ -192,11 +195,11 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'zaaktype']
 		);
-		$this->zgwService->method('buildValidationError')->willReturnCallback(
+		$this->answersOf($this->zgwService)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['detail' => $ruleResult['detail'], 'code' => $ruleResult['code']]
 		);
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyOutboundMapping')->willReturn(['concept' => false]);
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturn(['concept' => false]);
 
 		return $guard;
 	}//end storedDraftZaaktype()
@@ -207,8 +210,8 @@ class ZtcPublishControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllThreePublishRoutesRequireTheCatalogiWriteScope(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(false);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(false);
 		$this->zgwService->expects($this->never())->method('getObjectService');
 
 		$responses = [
@@ -314,7 +317,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 				return null;
 			}
 		);
-		$this->zgwService->method('mappingNotFoundResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('mappingNotFound')->willReturn(
 			new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND)
 		);
 
@@ -345,7 +348,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$this->zgwService->method('getObjectService')->willReturn(null);
 		$this->zgwService->expects($this->never())->method('loadMappingConfig');
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
@@ -394,8 +397,8 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'besluittype']
 		);
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyOutboundMapping')->willReturn(
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturn(
 			['url' => 'https://example.test/besluittypen/bt-1', 'concept' => false]
 		);
 
@@ -444,8 +447,8 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'informatieobjecttype']
 		);
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyOutboundMapping')->willReturn(['concept' => false]);
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturn(['concept' => false]);
 
 		$response = $this->controller->publishInformatieobjecttype(uuid: 'iot-1');
 

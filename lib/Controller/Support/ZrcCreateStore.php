@@ -65,9 +65,8 @@ class ZrcCreateStore {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inboundCreateData(array $body, array $mappingConfig): array {
-		return $this->zgwService->applyInboundMapping(
+		return $this->zgwService->fieldMapping()->inboundFor(
 			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 	}//end inboundCreateData()

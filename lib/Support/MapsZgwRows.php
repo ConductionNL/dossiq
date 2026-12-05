@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -48,7 +49,7 @@ trait MapsZgwRows {
 	 * @return array<mixed> The matching rows.
 	 */
 	private function filteredRows(object $objectService, array $mappingConfig, array $params): array {
-		$filters = $this->zgwService->translateQueryParams(
+		$filters = $this->zgwService->fieldMapping()->queryFilters(
 			params: $params,
 			mappingConfig: $mappingConfig
 		);
@@ -75,14 +76,13 @@ trait MapsZgwRows {
 	 * @return array<int, array<string, mixed>> The mapped rows.
 	 */
 	private function outboundRows(array $rows, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
+		$outbound = new ZgwOutboundMapping(mapping: $outboundMapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 		$mapped = [];
 		foreach ($rows as $object) {
-			$mapped[] = $this->zgwService->applyOutboundMapping(
+			$mapped[] = $this->zgwService->fieldMapping()->outbound(
 				objectData: $this->objectToArray(row: $object),
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
+				outbound: $outbound
 			);
 		}
 

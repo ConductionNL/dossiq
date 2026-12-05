@@ -109,7 +109,7 @@ class ZrcDestroy {
 
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleDestroy(
+		$response = $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -231,12 +231,12 @@ class ZrcDestroy {
 	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
 		$objectService = $this->zgwService->getObjectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaken');
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, 'zaken');
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, 'zaken');
 		}
 
 		return $this->caseRemoval->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);

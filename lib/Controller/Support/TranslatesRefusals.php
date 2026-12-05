@@ -20,7 +20,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
-use OCP\L10N\IFactory;
+use OCP\Util;
 use Throwable;
 
 /**
@@ -128,6 +128,9 @@ trait TranslatesRefusals {
 	 *
 	 * @return IL10N|null The translator.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `\OCP\Util::getL10N()` is the public helper for the app's translator;
+	 *   a trait takes no constructor injection.
+	 *
 	 * @spec openspec/specs/frontend-locale-completeness/spec.md
 	 */
 	private function refusalTranslator(): ?IL10N {
@@ -137,10 +140,10 @@ trait TranslatesRefusals {
 		}
 
 		try {
-			// The service locator, because a trait takes no constructor
+			// The public helper, because a trait takes no constructor
 			// injection. A controller that can inject `IL10N` overrides
 			// refusalL10n() above and never reaches this line.
-			return \OCP\Server::get(IFactory::class)->get(AppIdentity::APP_ID);
+			return Util::getL10N(AppIdentity::APP_ID);
 		} catch (Throwable) {
 			return null;
 		}

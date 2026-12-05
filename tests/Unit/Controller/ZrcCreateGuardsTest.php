@@ -30,11 +30,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  */
 class ZrcCreateGuardsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * Scopes the consumer holds.
@@ -99,13 +102,13 @@ class ZrcCreateGuardsTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
-		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
+		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('getZgwMappingService')->willThrowException(new \RuntimeException('products check reached'));
-		$zgw->method('getRequestBody')->willReturnCallback(
+		$this->partsOf($zgw)->method('body')->willReturnCallback(
 			function (): array {
 				if ($this->body instanceof \Throwable) {
 					throw $this->body;

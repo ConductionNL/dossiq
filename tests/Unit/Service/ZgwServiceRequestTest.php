@@ -27,7 +27,6 @@ use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
@@ -154,7 +153,6 @@ final class ZgwServiceRequestTest extends TestCase {
 		return new ZgwService(
 			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
 			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
 			notificationService: $this->createMock(originalClassName: NotificatieService::class),
 			businessRulesService: $this->createMock(originalClassName: ZgwBusinessRulesService::class),
 			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
@@ -195,7 +193,7 @@ final class ZgwServiceRequestTest extends TestCase {
 
 		$body = $this->served(
 			input: json_encode(value: ['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]),
-			read: fn () => $service->getRequestBody(request: $request)
+			read: fn () => $service->requestParts()->body(request: $request)
 		);
 
 		$this->assertSame(
@@ -220,8 +218,8 @@ final class ZgwServiceRequestTest extends TestCase {
 		ZgwRequestInputStream::$opened = 0;
 		$service = $this->service();
 
-		$first  = $this->served(input: '{"a":1}', read: fn () => $service->getRequestBody(request: $this->request(params: [])));
-		$second = $this->served(input: '{"a":2}', read: fn () => $service->getRequestBody(request: $this->request(params: ['ignored' => true])));
+		$first  = $this->served(input: '{"a":1}', read: fn () => $service->requestParts()->body(request: $this->request(params: [])));
+		$second = $this->served(input: '{"a":2}', read: fn () => $service->requestParts()->body(request: $this->request(params: ['ignored' => true])));
 
 		$this->assertSame(expected: ['a' => 1], actual: $first);
 		$this->assertSame(expected: $first, actual: $second);
@@ -236,9 +234,9 @@ final class ZgwServiceRequestTest extends TestCase {
 	public function testInputThatIsNotJsonFallsBackToTheParameters(): void {
 		$service = $this->service();
 
-		$first  = $this->served(input: '{broken', read: fn () => $service->getRequestBody(request: $this->request(params: ['titel' => 'Formulier'])));
-		$second = $this->served(input: '{"titel":"json"}', read: fn () => $service->getRequestBody(request: $this->request(params: ['titel' => 'Anders'])));
-		$empty  = $this->served(input: '', read: fn () => $this->service()->getRequestBody(request: $this->request(params: ['leeg' => true])));
+		$first  = $this->served(input: '{broken', read: fn () => $service->requestParts()->body(request: $this->request(params: ['titel' => 'Formulier'])));
+		$second = $this->served(input: '{"titel":"json"}', read: fn () => $service->requestParts()->body(request: $this->request(params: ['titel' => 'Anders'])));
+		$empty  = $this->served(input: '', read: fn () => $this->service()->requestParts()->body(request: $this->request(params: ['leeg' => true])));
 
 		$this->assertSame(expected: ['titel' => 'Formulier'], actual: $first);
 		$this->assertSame(expected: ['titel' => 'Formulier'], actual: $second);
@@ -253,12 +251,12 @@ final class ZgwServiceRequestTest extends TestCase {
 	public function testAFieldIsReplacedOnlyInABodyAlreadyRead(): void {
 		$service = $this->service();
 
-		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
-		$first = $this->served(input: '{"informatieobjecttype":"Besluit"}', read: fn () => $service->getRequestBody(request: $this->request(params: [])));
+		$service->requestParts()->replaceField(key: 'informatieobjecttype', value: 'iot-uuid');
+		$first = $this->served(input: '{"informatieobjecttype":"Besluit"}', read: fn () => $service->requestParts()->body(request: $this->request(params: [])));
 
-		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
-		$service->updateCachedBodyField(key: 'nieuw', value: ['x']);
-		$second = $service->getRequestBody(request: $this->request(params: []));
+		$service->requestParts()->replaceField(key: 'informatieobjecttype', value: 'iot-uuid');
+		$service->requestParts()->replaceField(key: 'nieuw', value: ['x']);
+		$second = $service->requestParts()->body(request: $this->request(params: []));
 
 		$this->assertSame(expected: ['informatieobjecttype' => 'Besluit'], actual: $first);
 		$this->assertSame(expected: ['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], actual: $second);
@@ -295,7 +293,7 @@ final class ZgwServiceRequestTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'https://dossiq.example/index.php/apps/dossiq/api/zgw/catalogi/v1/zaaktypen',
-			actual: $this->service()->buildBaseUrl(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen')
+			actual: $this->service()->requestParts()->baseUrl(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen')
 		);
 	}//end testTheBaseUrlNamesTheApiAndTheResource()
 }//end class

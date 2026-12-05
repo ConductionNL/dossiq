@@ -91,7 +91,6 @@ class LocalStatusMachineryTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED_TABLES = [
-		'lib/Service/StateMachineService.php' => 'the AWB beschikking legal machine with content immutability and immutable stateMachineLog records; termijnbewaking-op-engine-timers 2.2 keeps it explicitly and moves only the cron trigger.',
 		'lib/Service/CaseDocuments/InformatieobjectStatusLifecycle.php' => 'the ZGW/DRC-mandated document status canon; also declared on the document schema lifecycle. This file is the single definition.',
 		'lib/Service/CaseDocumentsService.php' => 're-exports of the InformatieobjectStatusLifecycle canon for existing callers; declares no machine of its own.',
 		'lib/Service/Consultation/ConsultationStatusRules.php' => 'moved out of ConsultationService (method-decomposition slice 8y); agrees with the consultation schema x-openregister-lifecycle; thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',

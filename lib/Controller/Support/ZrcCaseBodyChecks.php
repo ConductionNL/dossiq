@@ -71,7 +71,7 @@ class ZrcCaseBodyChecks {
 	 */
 	public function bodyRefusal(): ?JSONResponse {
 		try {
-			$body = $this->zgwService->getRequestBody($this->request);
+			$body = $this->zgwService->requestParts()->body($this->request);
 
 			// Zrc-010: Validate communicatiekanaal URL.
 			$channelError = $this->communicationChannelRefusal(channel: ($body['communicatiekanaal'] ?? null));

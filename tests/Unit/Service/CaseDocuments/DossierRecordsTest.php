@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DossierRecords;
+use OCA\Dossiq\Tests\Support\FloorAskingRegister;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -64,15 +64,14 @@ class DossierRecordsTest extends TestCase {
 	/**
 	 * Records over the register.
 	 *
-	 * @param array<string, string>            $config The configuration values.
-	 * @param InformatieobjectAccessGuard|null $guard  The access guard; a mock when left out.
-	 * @param bool                             $withOr Whether OpenRegister is available.
+	 * @param array<string, string> $config        The configuration values.
+	 * @param bool                  $withOr        Whether OpenRegister is available.
+	 * @param object|null           $objectService The object service, the register when left out.
 	 *
 	 * @return DossierRecords The records.
 	 */
-	private function records(array $config = self::CONFIG, ?InformatieobjectAccessGuard $guard = null, bool $withOr = true): DossierRecords {
-		$objectService = null;
-		if ($withOr === true) {
+	private function records(array $config = self::CONFIG, bool $withOr = true, ?object $objectService = null): DossierRecords {
+		if ($objectService === null && $withOr === true) {
 			$objectService = $this->register;
 		}
 
@@ -82,10 +81,7 @@ class DossierRecordsTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new DossierRecords(
-			settingsService: $settings,
-			accessGuard: ($guard ?? $this->createMock(originalClassName: InformatieobjectAccessGuard::class))
-		);
+		return new DossierRecords(settingsService: $settings);
 	}//end records()
 
 	/**
@@ -186,26 +182,56 @@ class DossierRecordsTest extends TestCase {
 	}//end testTheDefaultClassificationIsTheTypesLevel()
 
 	/**
-	 * An upload takes the type default, may tighten it, and may not loosen it.
+	 * An upload takes the type default, and a submitted level is asked of
+	 * OpenRegister's floor: refused only on a classification-floor verdict.
 	 *
 	 * @return void
 	 */
 	public function testAnUploadMayOnlyTightenTheClassification(): void {
-		$this->register->seed(schema: 'iot', uuid: 'type-1', row: ['vertrouwelijkheidaanduiding' => 'vertrouwelijk']);
-		$guard = $this->createMock(originalClassName: InformatieobjectAccessGuard::class);
-		$guard->method('isClassificationAllowed')->willReturnCallback(
-			static fn (string $default, string $requested): bool => $requested !== 'openbaar'
-		);
-		$records = $this->records(guard: $guard);
+		$floor = new FloorAskingRegister();
+		$floor->seed(schema: 'iot', uuid: 'type-1', row: ['vertrouwelijkheidaanduiding' => 'vertrouwelijk']);
+		$records = $this->records(objectService: $floor);
 
 		$this->assertSame(expected: 'vertrouwelijk', actual: $records->uploadClassification(type: 'type-1', metadata: []));
+		$this->assertSame(expected: [], actual: $floor->asked, message: 'the type default is not asked');
 		$this->assertSame(
 			expected: 'geheim',
 			actual: $records->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'geheim'])
 		);
+		$this->assertSame(
+			expected: [[['vertrouwelijkheidaanduiding' => 'geheim', 'informatieobjecttype' => 'type-1'], 'dossiq', 'io']],
+			actual: $floor->asked
+		);
 		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Classification may not be less restrictive than the document type default');
 		$records->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'openbaar']);
 	}//end testAnUploadMayOnlyTightenTheClassification()
+
+	/**
+	 * Another rule's refusal of the partial sample does not refuse the level.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheFloorVerdictRefusesALevel(): void {
+		$floor = new FloorAskingRegister(refusals: [['property' => 'titel', 'message' => 'required', 'rule' => 'required']]);
+
+		$this->assertSame(
+			expected: 'intern',
+			actual: $this->records(objectService: $floor)->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'intern'])
+		);
+	}//end testOnlyTheFloorVerdictRefusesALevel()
+
+	/**
+	 * An OpenRegister without a validate call refuses nothing before the write.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAValidateCallNothingIsRefusedBeforeTheWrite(): void {
+		$this->assertSame(
+			expected: 'openbaar',
+			actual: $this->records()->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'openbaar'])
+		);
+	}//end testWithoutAValidateCallNothingIsRefusedBeforeTheWrite()
 
 	/**
 	 * The saved uuid is read from an entity, an array id or its `@self`.

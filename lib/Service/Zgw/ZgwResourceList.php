@@ -107,7 +107,7 @@ class ZgwResourceList {
 	 */
 	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
 		$params  = $route->request->getParams();
-		$filters = $this->zgw->translateQueryParams(params: $params, mappingConfig: $mappingConfig);
+		$filters = $this->zgw->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 
 		[$page, $pageSize] = $this->pageWindow(params: $params);
 
@@ -115,7 +115,7 @@ class ZgwResourceList {
 		$result = $this->listedPage(filters: $filters, window: $window, mappingConfig: $mappingConfig, records: $records);
 
 		$objects = $result['results'] ?? [];
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 		$mapped  = $this->mapListObjects(objects: $objects, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
 		return $this->pageResponse(mapped: $mapped, totalCount: $result['total'] ?? count($objects), params: $params, baseUrl: $baseUrl);
@@ -225,7 +225,8 @@ class ZgwResourceList {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgw->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
+		$outbound = new ZgwOutboundMapping(mapping: $outboundMapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 		$mapped = [];
 		foreach ($objects as $object) {
 			$objectData = $object;
@@ -233,11 +234,9 @@ class ZgwResourceList {
 				$objectData = $object->jsonSerialize();
 			}
 
-			$mapped[] = $this->zgw->applyOutboundMapping(
+			$mapped[] = $this->zgw->fieldMapping()->outbound(
 				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
+				outbound: $outbound
 			);
 		}
 

@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * decidiq first, the mapped schema second, and the ZGW service's answers when nothing is found.
@@ -39,6 +40,8 @@ use Psr\Log\NullLogger;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwResourceShowTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ids the local store was asked for.
@@ -77,12 +80,12 @@ final class ZgwResourceShowTest extends TestCase {
 		};
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('buildBaseUrl')->willReturn('https://host.example/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/besluiten');
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
 			static fn (array $objectData): array => ['url' => $objectData['id']]
 		);
-		$zgw->method('notFoundResponse')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404));
+		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404));
 
 		return new ZgwResourceShow(zgw: $zgw, objectService: $store, logger: new NullLogger());
 	}//end reader()

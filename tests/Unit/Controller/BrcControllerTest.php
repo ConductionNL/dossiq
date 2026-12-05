@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -42,6 +43,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An object store that records what the Besluiten API reads, writes and deletes.
@@ -160,6 +162,8 @@ final class BrcStore {
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcControllerTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
@@ -325,8 +329,8 @@ final class BrcControllerTest extends TestCase {
 		}
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->authError);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->authError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			function (IRequest $request, string $component, string $scope): bool {
 				$this->scopesAsked[] = $component . ':' . $scope;
 				return in_array($scope, $this->scopes, true);
@@ -339,45 +343,50 @@ final class BrcControllerTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $zgwApi, string $resource): ?array => ($this->mappings[$zgwApi . '/' . $resource] ?? null)
 		);
-		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(data: ['detail' => 'unavailable'], statusCode: 503));
-		$zgw->method('mappingNotFoundResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: ['detail' => 'unavailable'], statusCode: 503));
+		$this->answersOf($zgw)->method('mappingNotFound')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): JSONResponse => new JSONResponse(data: ['detail' => 'no mapping ' . $zgwApi . '/' . $resource], statusCode: 404)
 		);
-		$zgw->method('translateQueryParams')->willReturnCallback(
+		$this->mappingOf($zgw)->method('queryFilters')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['decision' => $params['besluit']]
 		);
-		$zgw->method('buildBaseUrl')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['out' => $objectData, 'base' => $baseUrl]
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['out' => $objectData, 'base' => $outbound->baseUrl]
 		);
-		$zgw->method('applyInboundMapping')->willReturnCallback(
-			static fn (array $body, object $mapping, array $mappingConfig): array => ['in' => $body]
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(
+			static fn (array $body): array => ['in' => $body]
 		);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action): void {
 				$this->notifications[] = [$zgwApi, $resource, $resourceUrl, $action];
 			}
 		);
 		$answers = new StoreFailureAnswer(logger: $logger);
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => $answers->respond(error: $error, operation: $operation, object: $object)
 		);
-		$zgw->method('notFoundResponse')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
-		$zgw->method('notifyDeleted')->willReturnCallback(
+		$this->answersOf($zgw)->method('notFound')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
+		$this->notificationsOf($zgw)->method('deleted')->willReturnCallback(
 			function (IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 				$this->notifications[] = [$zgwApi, $resource, self::BASE . $resource . '/' . $uuid, 'destroy'];
 			}
 		);
 		// The arguments the controller passes; the handlers' own defaults behind them are cut off.
-		$passed = ['handleIndex' => 2, 'handleShow' => 3, 'handleUpdate' => 4, 'handleDestroy' => 3, 'handleAudittrailIndex' => 3, 'handleAudittrailShow' => 4];
+		$passed = ['index' => 2, 'show' => 3, 'update' => 4, 'destroy' => 3, 'listAnswer' => 3, 'entryAnswer' => 4];
 		foreach ($passed as $handler => $count) {
-			$zgw->method($handler)->willReturnCallback(
+			$stub = $this->resourcesOf($zgw);
+			if ($handler === 'listAnswer' || $handler === 'entryAnswer') {
+				$stub = $this->auditOf($zgw);
+			}
+
+			$stub->method($handler)->willReturnCallback(
 				function (IRequest $request, ...$arguments) use ($handler, $count): JSONResponse {
 					$this->handled[] = [$handler, array_slice($arguments, 0, $count)];
 					return new JSONResponse(data: ['by' => $handler]);
@@ -385,9 +394,9 @@ final class BrcControllerTest extends TestCase {
 			);
 		}
 
-		$zgw->method('handleCreate')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('create')->willReturnCallback(
 			function (IRequest $request, ...$arguments): JSONResponse {
-				$this->handled[] = ['handleCreate', array_slice($arguments, 0, 2)];
+				$this->handled[] = ['create', array_slice($arguments, 0, 2)];
 				return $this->created;
 			}
 		);
@@ -436,7 +445,7 @@ final class BrcControllerTest extends TestCase {
 	public function testABesluitDecidiqHoldsHasItsAuditTrailAndIsDeletedThere(): void {
 		$this->decidiq = $this->decidiqHoldingTheBesluit();
 		$trail = $this->controller()->audittrailIndex(resource: 'besluiten', uuid: self::BESLUIT);
-		$this->assertSame(expected: ['by' => 'handleAudittrailIndex'], actual: $trail->getData());
+		$this->assertSame(expected: ['by' => 'listAnswer'], actual: $trail->getData());
 		$this->assertSame(expected: [], actual: $this->store->callsOf(method: 'find'));
 
 		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
@@ -532,22 +541,22 @@ final class BrcControllerTest extends TestCase {
 	public function testThePlainRoutesPassThrough(): void {
 		$c = $this->controller();
 
-		$this->assertSame(['by' => 'handleIndex'], $c->index('besluiten')->getData());
-		$this->assertSame(['by' => 'handleShow'], $c->show('besluitinformatieobjecten', self::BIO)->getData());
-		$this->assertSame(['by' => 'handleUpdate'], $c->update('besluiten', self::BESLUIT)->getData());
-		$this->assertSame(['by' => 'handleUpdate'], $c->patch('besluiten', self::BESLUIT)->getData());
-		$this->assertSame(['by' => 'handleDestroy'], $c->destroy('anders', 'u-1')->getData());
-		$this->assertSame(['by' => 'handleAudittrailShow'], $c->audittrailShow('besluiten', self::BESLUIT, 'a-1')->getData());
+		$this->assertSame(['by' => 'index'], $c->index('besluiten')->getData());
+		$this->assertSame(['by' => 'show'], $c->show('besluitinformatieobjecten', self::BIO)->getData());
+		$this->assertSame(['by' => 'update'], $c->update('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(['by' => 'update'], $c->patch('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(['by' => 'destroy'], $c->destroy('anders', 'u-1')->getData());
+		$this->assertSame(['by' => 'entryAnswer'], $c->audittrailShow('besluiten', self::BESLUIT, 'a-1')->getData());
 		$this->assertSame($this->created, $c->create('anders'));
 		$this->assertSame(
 			[
-				['handleIndex', ['besluiten', 'besluiten']],
-				['handleShow', ['besluiten', 'besluitinformatieobjecten', self::BIO]],
-				['handleUpdate', ['besluiten', 'besluiten', self::BESLUIT, false]],
-				['handleUpdate', ['besluiten', 'besluiten', self::BESLUIT, true]],
-				['handleDestroy', ['besluiten', 'anders', 'u-1']],
-				['handleAudittrailShow', ['besluiten', 'besluiten', self::BESLUIT, 'a-1']],
-				['handleCreate', ['besluiten', 'anders']],
+				['index', ['besluiten', 'besluiten']],
+				['show', ['besluiten', 'besluitinformatieobjecten', self::BIO]],
+				['update', ['besluiten', 'besluiten', self::BESLUIT, false]],
+				['update', ['besluiten', 'besluiten', self::BESLUIT, true]],
+				['destroy', ['besluiten', 'anders', 'u-1']],
+				['entryAnswer', ['besluiten', 'besluiten', self::BESLUIT, 'a-1']],
+				['create', ['besluiten', 'anders']],
 			],
 			$this->handled
 		);
@@ -585,13 +594,13 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame([], $this->handled);
 
 		$this->store->objects[self::BESLUIT] = ['id' => self::BESLUIT];
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('besluiten', self::BESLUIT)->getData());
+		$this->assertSame(['by' => 'listAnswer'], $this->controller()->audittrailIndex('besluiten', self::BESLUIT)->getData());
 		$this->assertSame([self::BESLUIT, '7', '70'], $this->store->callsOf('find')[1]);
-		$this->assertSame([['handleAudittrailIndex', ['besluiten', 'besluiten', self::BESLUIT]]], $this->handled);
+		$this->assertSame([['listAnswer', ['besluiten', 'besluiten', self::BESLUIT]]], $this->handled);
 
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('onbekend', 'u-9')->getData());
+		$this->assertSame(['by' => 'listAnswer'], $this->controller()->audittrailIndex('onbekend', 'u-9')->getData());
 		$this->store = null;
-		$this->assertSame(['by' => 'handleAudittrailIndex'], $this->controller()->audittrailIndex('besluiten', 'u-9')->getData());
+		$this->assertSame(['by' => 'listAnswer'], $this->controller()->audittrailIndex('besluiten', 'u-9')->getData());
 	}//end testTheAuditTrailNeedsItsResource()
 
 	/**
@@ -606,7 +615,7 @@ final class BrcControllerTest extends TestCase {
 		$this->assertSame($this->created, $this->controller()->create('besluiten'));
 		$this->assertSame([['8', '81', ['case' => self::ZAAK, 'decision' => $url]]], $this->store->callsOf('saveObject'));
 		$this->assertSame(['info: brc-006: Created zaakbesluit for zaak=' . self::ZAAK . ' besluit=' . $url], $this->log);
-		$this->assertSame([['handleCreate', ['besluiten', 'besluiten']]], $this->handled);
+		$this->assertSame([['create', ['besluiten', 'besluiten']]], $this->handled);
 	}//end testACreatedBesluitIsLinkedToItsZaak()
 
 	/**

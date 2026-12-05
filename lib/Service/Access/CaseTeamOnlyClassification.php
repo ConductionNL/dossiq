@@ -58,7 +58,7 @@ class CaseTeamOnlyClassification {
 	 * @param CaseTeamOnlyScale         $scale     Builds the block.
 	 * @param ShippedAnnotationBaseline $baseline  Records the block in the shipped baseline.
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function __construct(
 		private readonly CaseTeamOnlyScale $scale=new CaseTeamOnlyScale(),
@@ -111,7 +111,7 @@ class CaseTeamOnlyClassification {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-type-can-require-a-special-category-classification-and-keep-cases-to-its-team-req-sdc-safe-01
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function withScale(array $configuration, ?array $block): array {
 		return $this->baseline->withAnnotation(configuration: $configuration, annotation: CaseTeamOnlyScale::ANNOTATION, block: $block);
@@ -129,7 +129,7 @@ class CaseTeamOnlyClassification {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function alignBaseline(ContainerInterface $container, LoggerInterface $logger, ?array $block): void {
 		try {

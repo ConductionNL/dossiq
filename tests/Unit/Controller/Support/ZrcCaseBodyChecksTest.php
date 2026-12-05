@@ -32,11 +32,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
  */
 class ZrcCaseBodyChecksTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The checks over a body, or over a body read that fails.
@@ -49,9 +52,9 @@ class ZrcCaseBodyChecksTest extends TestCase {
 	private function checks(?array $body, ?LoggerInterface $logger = null): ZrcCaseBodyChecks {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		if ($body === null) {
-			$zgw->method('getRequestBody')->willThrowException(new \RuntimeException('no body'));
+			$this->partsOf($zgw)->method('body')->willThrowException(new \RuntimeException('no body'));
 		} else {
-			$zgw->method('getRequestBody')->willReturn($body);
+			$this->partsOf($zgw)->method('body')->willReturn($body);
 		}
 
 		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(originalClassName: LoggerInterface::class));

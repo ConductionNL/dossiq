@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The sub-resource delete with its OIO cleanup, and the zaak delete's steps; the scope is the controller's.
@@ -40,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcDestroyTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The shared ZGW service.
@@ -85,7 +88,7 @@ final class ZrcDestroyTest extends TestCase {
 		$this->zgw->method('loadMappingConfig')->willReturn(null);
 		$this->links->method('getZioDataForOioSync')->with('zio-1')->willReturn(['zaakUrl' => 'z-url', 'ioUrl' => 'io-url']);
 		$gone = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
-		$this->zgw->expects($this->once())->method('handleDestroy')
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('destroy')
 			->with($this->anything(), 'zaken', 'zaakinformatieobjecten', 'zio-1', null, null, true)
 			->willReturn($gone);
 		$this->links->expects($this->once())->method('syncDeleteObjectInformatieObject')->with('z-url', 'io-url');
@@ -100,7 +103,7 @@ final class ZrcDestroyTest extends TestCase {
 	 */
 	public function testAFailedOrOtherDeleteSyncsNothing(): void {
 		$this->zgw->method('loadMappingConfig')->willReturn(null);
-		$this->zgw->method('handleDestroy')->willReturnOnConsecutiveCalls(
+		$this->resourcesOf($this->zgw)->method('destroy')->willReturnOnConsecutiveCalls(
 			new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND),
 			new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT)
 		);
@@ -123,9 +126,9 @@ final class ZrcDestroyTest extends TestCase {
 		$unavailable = new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$unmapped = new JSONResponse(data: [], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		$this->zgw->method('getObjectService')->willReturnOnConsecutiveCalls(null, new \stdClass());
-		$this->zgw->method('unavailableResponse')->willReturn($unavailable);
+		$this->answersOf($this->zgw)->method('unavailable')->willReturn($unavailable);
 		$this->zgw->method('loadMappingConfig')->with('zaken', 'zaken')->willReturn(null);
-		$this->zgw->method('mappingNotFoundResponse')->willReturn($unmapped);
+		$this->answersOf($this->zgw)->method('mappingNotFound')->willReturn($unmapped);
 		$this->removal->expects($this->never())->method('storedCaseDeleteRefusal');
 
 		$this->assertSame(expected: $unavailable, actual: $this->destroy()->destroy(resource: 'zaken', uuid: 'z-1'));
@@ -141,7 +144,7 @@ final class ZrcDestroyTest extends TestCase {
 		$store = new \stdClass();
 		$done = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$steps = [];
-		$this->zgw->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgw)->expects($this->never())->method('hasScope');
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
 		$this->removal->method('storedCaseDeleteRefusal')->willReturnCallback(function () use (&$steps) {

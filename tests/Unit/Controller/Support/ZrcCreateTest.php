@@ -32,6 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The rules, the save, the side effects and the answer of a create.
@@ -44,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCreateTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The resource mapping every create here uses.
@@ -120,11 +123,11 @@ final class ZrcCreateTest extends TestCase {
 		};
 
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
+		$this->partsOf($this->zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->zgw->method('getObjectService')->willReturn($store);
-		$this->zgw->method('applyInboundMapping')->willReturnArgument(0);
-		$this->zgw->method('applyOutboundMapping')->willReturnArgument(0);
-		$this->zgw->method('buildBaseUrl')->willReturn('https://h/zaken');
+		$this->mappingOf($this->zgw)->method('inbound')->willReturnArgument(0);
+		$this->mappingOf($this->zgw)->method('outbound')->willReturnArgument(0);
+		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken');
 		$this->checks  = $this->createMock(originalClassName: ZrcCreateChecks::class);
 		$this->effects = $this->createMock(originalClassName: ZrcCreateEffects::class);
 	}//end setUp()
@@ -137,8 +140,8 @@ final class ZrcCreateTest extends TestCase {
 	public function testARefusedBodyIsNotSaved(): void {
 		$rules = ['valid' => false, 'status' => 400, 'errors' => ['x']];
 		$this->checks->method('rulesResult')->with('rollen', ['omschrijving' => 'sent'], self::MAPPING)->willReturn($rules);
-		$this->zgw->method('buildValidationError')->with($rules)->willReturn(['code' => 'invalid']);
-		$this->zgw->expects($this->never())->method('publishNotification');
+		$this->answersOf($this->zgw)->method('validationError')->with($rules)->willReturn(['code' => 'invalid']);
+		$this->notificationsOf($this->zgw)->expects($this->never())->method('publish');
 
 		$answer = $this->create()->run(resource: 'rollen', mappingConfig: self::MAPPING);
 
@@ -158,7 +161,7 @@ final class ZrcCreateTest extends TestCase {
 		$after  = new JSONResponse(data: ['code' => 'after'], statusCode: 400);
 		$this->checks->method('saveRefusal')->willReturnOnConsecutiveCalls($before, null);
 		$this->effects->method('afterSave')->willReturn($after);
-		$this->zgw->expects($this->never())->method('publishNotification');
+		$this->notificationsOf($this->zgw)->expects($this->never())->method('publish');
 
 		$this->assertSame(expected: $before, actual: $this->create()->run(resource: 'zaken', mappingConfig: self::MAPPING));
 		$this->assertSame(expected: [], actual: $this->saved);
@@ -176,7 +179,7 @@ final class ZrcCreateTest extends TestCase {
 		$this->effects->expects($this->once())->method('afterSave')->with($this->anything(), 'o-1', ['omschrijving' => 'enriched', 'id' => 'o-1']);
 		$this->effects->method('relatedOf')->willReturn(['r']);
 		$this->effects->expects($this->never())->method('linkJoin');
-		$this->zgw->expects($this->once())->method('publishNotification')->with('zaken', 'zaken', 'https://h/zaken/o-1', 'create');
+		$this->notificationsOf($this->zgw)->expects($this->once())->method('publish')->with('zaken', 'zaken', 'https://h/zaken/o-1', 'create');
 
 		$answer = $this->create()->run(resource: 'zaken', mappingConfig: self::MAPPING);
 

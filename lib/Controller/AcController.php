@@ -175,7 +175,7 @@ class AcController extends ZgwController {
 		}
 
 		try {
-			$body = $this->zgwService->getRequestBody($this->request);
+			$body = $this->zgwService->requestParts()->body($this->request);
 
 			// C2: Block setting superuser=true unless the requesting consumer is itself a superuser.
 			// Then run the AC business rules validation.
@@ -271,7 +271,7 @@ class AcController extends ZgwController {
 				return $this->notFound();
 			}
 
-			$body = $this->zgwService->getRequestBody($this->request);
+			$body = $this->zgwService->requestParts()->body($this->request);
 
 			// C1: Block setting heeftAlleAutorisaties=true unless caller has ac.superuser scope,
 			// then run the same AC business rules as create (ac-001/002/003). The
@@ -454,7 +454,7 @@ class AcController extends ZgwController {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function applicatieBaseUrl(): string {
-		return $this->zgwService->buildBaseUrl($this->request, 'autorisaties', 'applicaties');
+		return $this->zgwService->requestParts()->baseUrl($this->request, 'autorisaties', 'applicaties');
 	}//end applicatieBaseUrl()
 
 	/**

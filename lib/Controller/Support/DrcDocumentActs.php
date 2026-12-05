@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\IL10N;
@@ -90,33 +91,36 @@ final class DrcDocumentActs {
 	/**
 	 * Constructor: builds every helper over one MappedObjectCalls.
 	 *
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param IRequest            $request    The incoming request.
-	 * @param IL10N               $l10n       The localization service.
+	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
+	 * @param IRequest                    $request    The incoming request.
+	 * @param IL10N                       $l10n       The localization service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function __construct(ZgwServiceInterface $zgwService, IRequest $request, IL10N $l10n) {
+	public function __construct(ZgwServiceInterface $zgwService, IRequest $request, IL10N $l10n, ZgwDocumentServiceInterface $documents) {
 		$objects              = new MappedObjectCalls();
 		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $objects);
 		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
-		$this->update         = new DrcDocumentUpdate(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
-		$this->chunkedUpload  = new DrcChunkedUpload(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
+		$this->update         = new DrcDocumentUpdate(zgwService: $zgwService, documents: $documents, request: $request, l10n: $l10n, objects: $objects);
+		$this->chunkedUpload  = new DrcChunkedUpload(zgwService: $zgwService, documents: $documents, request: $request, l10n: $l10n, objects: $objects);
 		$this->create         = new DrcDocumentCreate(
 			zgwService: $zgwService,
+			documents: $documents,
 			request: $request,
 			objects: $objects,
 			chunkedUpload: $this->chunkedUpload
 		);
 		$this->removal        = new DrcDocumentRemoval(
 			zgwService: $zgwService,
+			documents: $documents,
 			request: $request,
 			referenceRules: $this->referenceRules,
 			objects: $objects
 		);
-		$this->download       = new DrcDocumentDownload(zgwService: $zgwService, l10n: $l10n, objects: $objects);
+		$this->download       = new DrcDocumentDownload(zgwService: $zgwService, documents: $documents, l10n: $l10n, objects: $objects);
 	}//end __construct()
 
 	/**
