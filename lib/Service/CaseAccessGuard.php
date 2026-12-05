@@ -51,6 +51,8 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Service\Access\AssignedGroupReadRows;
+use OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows;
 use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
@@ -226,7 +228,7 @@ class CaseAccessGuard implements CaseAccessGuardInterface {
 	 * `deelzaken-inherit-the-parent-grants` said would go the moment the
 	 * platform could answer. It can, so it has.
 	 *
-	 * WHAT IS LEFT IS THREE WAYS IN, AND NONE IS A SCHEMA READ RULE THAT LETS EVERY USER IN.
+	 * WHAT IS LEFT IS FOUR WAYS IN, AND NONE IS A SCHEMA READ RULE THAT LETS EVERY USER IN.
 	 *
 	 *  - the per-case RELATIONSHIP: the caller is named on the case, as its
 	 *    assignee or in `assignees`. dossiq's own rule, unchanged since the
@@ -235,7 +237,9 @@ class CaseAccessGuard implements CaseAccessGuardInterface {
 	 *    includes an inherited one.
 	 *  - membership of a HANDLING TEAM of the case's case type, the team
 	 *    OpenRegister's own case rule lets read the case (REQ-ACC-10), so a
-	 *    team member opens an unclaimed case of their team.
+	 *    team member opens an unclaimed case of their team;
+	 *  - membership of the case's own `assignedGroup`, read only and up to
+	 *    `vertrouwelijk` (REQ-ACC-10, amended 2026-11-03).
 	 *
 	 * 🔴 IT DOES NOT DEFER WHOLESALE TO `loadCase()` RESOLVING. That was the
 	 * tempting shape and it is a silent widening: `ObjectService::find()`
@@ -274,8 +278,45 @@ class CaseAccessGuard implements CaseAccessGuardInterface {
 			return false;
 		}
 
-		return ($this->isNamedOn(case: $case, uid: $uid) === true || $this->inHandlingTeam(case: $case, uid: $uid) === true);
+		return ($this->isNamedOn(case: $case, uid: $uid) === true
+			|| $this->inHandlingTeam(case: $case, uid: $uid) === true
+			|| $this->readsThroughAssignedGroup(case: $case, uid: $uid) === true);
 	}//end hasCaseReadAccess()
+
+	/**
+	 * Whether the caller reads the case as a member of its `assignedGroup`.
+	 *
+	 * REQ-ACC-10 as amended on 2026-11-03: a member of the case's own group
+	 * reads it, up to and including `vertrouwelijk`; a higher, missing or
+	 * unknown level does not read through the group. OpenRegister carries the
+	 * same rule as matrix rows ({@see AssignedGroupReadRows}) and keeps the read
+	 * inside the case's organisation, which {@see self::loadCase()} already
+	 * applied. Read only: {@see self::hasCaseMutationAccess()} does not call this.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 * @param string $uid The caller.
+	 *
+	 * @return bool True when the caller is in the case's group and its level allows a group read.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-team-is-a-nextcloud-group-a-case-types-handling-team-reads-its-cases-and-the-handler-acts-after-claiming-req-acc-10
+	 */
+	private function readsThroughAssignedGroup(array $case, string $uid): bool {
+		$group = trim((string)($case['assignedGroup'] ?? ''));
+		if ($group === '' || in_array(strtolower($group), AssignedGroupReadRows::RESERVED_GROUPS, true) === true) {
+			return false;
+		}
+
+		$readable = array_slice(
+			CaseTypeRightsMatrixRows::LEVELS,
+			0,
+			((int)array_search(AssignedGroupReadRows::HIGHEST_LEVEL, CaseTypeRightsMatrixRows::LEVELS, true) + 1)
+		);
+		if (in_array((string)($case['confidentiality'] ?? ''), $readable, true) === false) {
+			return false;
+		}
+
+		return ($this->groupManager->isInGroup($uid, $group) === true);
+	}//end readsThroughAssignedGroup()
 
 	/**
 	 * Whether the caller is named on the case, as its assignee or in `assignees`.
@@ -302,7 +343,8 @@ class CaseAccessGuard implements CaseAccessGuardInterface {
 	 *
 	 * The same teams OpenRegister lets read the case (REQ-ACC-10), read off the
 	 * case type here so a team member can open a case of their team before
-	 * anyone claims it. A case's own `assignedGroup` grants nothing. Read only:
+	 * anyone claims it. The case's own `assignedGroup` is read separately,
+	 * {@see self::readsThroughAssignedGroup()}. Read only:
 	 * {@see self::hasCaseMutationAccess()} does not call this.
 	 *
 	 * @param array<string, mixed> $case The case.

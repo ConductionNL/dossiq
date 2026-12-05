@@ -301,17 +301,20 @@ class CaseAccessGuardReadAccessTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $handling The case type's `handling` block.
 	 * @param list<string>         $groups   The groups `alice` is in.
+	 * @param array<string, mixed> $case     Fields laid over the unclaimed case.
 	 *
 	 * @return CaseAccessGuard
 	 */
-	private function guardForTeamCase(array $handling, array $groups): CaseAccessGuard {
-		$objectService = new class($handling) {
+	private function guardForTeamCase(array $handling, array $groups, array $case = []): CaseAccessGuard {
+		$objectService = new class($handling, $case) {
 
 			/**
 			 * @param array<string, mixed> $handling The case type's handling block.
+			 * @param array<string, mixed> $case     Fields laid over the case.
 			 */
 			public function __construct(
 				private readonly array $handling,
+				private readonly array $case,
 			) {
 			}
 
@@ -327,7 +330,7 @@ class CaseAccessGuardReadAccessTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				if ($schema === 'case') {
-					return ['id' => $id, 'assignee' => null, 'assignedGroup' => 'elsewhere', 'caseType' => 'type-1'];
+					return array_merge(['id' => $id, 'assignee' => null, 'assignedGroup' => 'elsewhere', 'caseType' => 'type-1'], $this->case);
 				}
 
 				return ['id' => 'type-1', 'handling' => $this->handling];
@@ -389,4 +392,39 @@ class CaseAccessGuardReadAccessTest extends TestCase {
 		$noTeams = $this->guardForTeamCase(handling: [], groups: ['behandelaars']);
 		$this->assertFalse($noTeams->hasCaseReadAccess('case-1', $this->user('alice')), 'a case type without teams grants nobody');
 	}//end testSomeoneOutsideTheHandlingTeamsReadsNothing()
+
+	/**
+	 * A member of the case's own group reads it up to vertrouwelijk, and cannot change it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-team-is-a-nextcloud-group-a-case-types-handling-team-reads-its-cases-and-the-handler-acts-after-claiming-req-acc-10
+	 */
+	public function testAMemberOfTheCasesGroupReadsUpToVertrouwelijk(): void {
+		foreach (['openbaar', 'intern', 'zaakvertrouwelijk', 'vertrouwelijk'] as $level) {
+			$guard = $this->guardForTeamCase(handling: [], groups: ['elsewhere'], case: ['confidentiality' => $level]);
+			$this->assertTrue($guard->hasCaseReadAccess('case-1', $this->user('alice')), $level . ' reads through the group');
+			$this->assertFalse($guard->hasCaseMutationAccess('case-1', $this->user('alice')), 'the group reads, it does not act');
+		}
+	}//end testAMemberOfTheCasesGroupReadsUpToVertrouwelijk()
+
+	/**
+	 * Above vertrouwelijk, or without a known level, or outside the group, the group reads nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md#requirement-a-team-is-a-nextcloud-group-a-case-types-handling-team-reads-its-cases-and-the-handler-acts-after-claiming-req-acc-10
+	 */
+	public function testTheCasesGroupDoesNotReadAboveVertrouwelijk(): void {
+		foreach (['confidentieel', 'geheim', 'zeer_geheim', 'onbekend', ''] as $level) {
+			$guard = $this->guardForTeamCase(handling: [], groups: ['elsewhere'], case: ['confidentiality' => $level]);
+			$this->assertFalse($guard->hasCaseReadAccess('case-1', $this->user('alice')), '"' . $level . '" does not read through the group');
+		}
+
+		$outside = $this->guardForTeamCase(handling: [], groups: ['toezicht'], case: ['confidentiality' => 'intern']);
+		$this->assertFalse($outside->hasCaseReadAccess('case-1', $this->user('alice')), 'another group reads nothing');
+
+		$reserved = $this->guardForTeamCase(handling: [], groups: ['authenticated'], case: ['assignedGroup' => 'authenticated', 'confidentiality' => 'intern']);
+		$this->assertFalse($reserved->hasCaseReadAccess('case-1', $this->user('alice')), 'a reserved group is no team');
+	}//end testTheCasesGroupDoesNotReadAboveVertrouwelijk()
 }//end class
