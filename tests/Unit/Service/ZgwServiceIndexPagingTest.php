@@ -130,6 +130,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 				$service->objectService     = $store;
 				$service->zgwMappingService = $mappings;
 				$service->paginationHelper  = $pagination;
+				$service->fieldMapping      = new ZgwFieldMapping(mappingService: null);
 				// The parts behind resources() are built together; no write is asked here.
 				$service->businessRulesService = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwBusinessRulesService::class))->newInstanceWithoutConstructor();
 			},

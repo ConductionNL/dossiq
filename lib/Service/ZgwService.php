@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
@@ -100,13 +99,6 @@ class ZgwService implements ZgwServiceInterface {
 	];
 
 	/**
-	 * The OpenRegister MappingService (loaded dynamically).
-	 *
-	 * @var object|null
-	 */
-	private $mappingService = null;
-
-	/**
 	 * The OpenRegister ObjectService (loaded dynamically).
 	 *
 	 * @var object|null
@@ -119,20 +111,6 @@ class ZgwService implements ZgwServiceInterface {
 	 * @var ZgwAuditTrail|null
 	 */
 	private ?ZgwAuditTrail $auditTrail = null;
-
-	/**
-	 * The caller's credential check and scope reader, built on first use.
-	 *
-	 * @var ZgwCallerAuth|null
-	 */
-	private ?ZgwCallerAuth $callerAuth = null;
-
-	/**
-	 * The field mapper, built on first use.
-	 *
-	 * @var ZgwFieldMapping|null
-	 */
-	private ?ZgwFieldMapping $fieldMapping = null;
 
 	/**
 	 * The list, show, create, update and delete of a resource (built on first use).
@@ -156,13 +134,6 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwErrorAnswers $errorAnswers = null;
 
 	/**
-	 * The OpenRegister ConsumerMapper (loaded dynamically).
-	 *
-	 * @var object|null
-	 */
-	private $consumerMapper = null;
-
-	/**
 	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022); null without it.
 	 *
 	 * @var DecidiqDecisionStore|null
@@ -183,9 +154,9 @@ class ZgwService implements ZgwServiceInterface {
 	 * @param ZgwPaginationHelper $paginationHelper The pagination helper
 	 * @param ZgwNotifications $notifications The notifications of ZGW creates, updates and deletes
 	 * @param ZgwBusinessRulesService $businessRulesService The business rules service
-	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
+	 * @param ZgwCallerAuth $callerAuth The caller's credential check and scope reader
 	 * @param LoggerInterface $logger The logger
-	 * @param CommunicationChannel|null $channels Maps a zaak's communicatiekanaal onto a channel slug (decision 171)
+	 * @param ZgwFieldMapping $fieldMapping The mapper between stored objects and their ZGW shape
 	 *
 	 * @return void
 	 */
@@ -194,22 +165,11 @@ class ZgwService implements ZgwServiceInterface {
 		private readonly ZgwPaginationHelper $paginationHelper,
 		private readonly ZgwNotifications $notifications,
 		private readonly ZgwBusinessRulesService $businessRulesService,
-		private readonly ApiCredentialResolver $credentials,
+		private readonly ZgwCallerAuth $callerAuth,
 		private readonly LoggerInterface $logger,
-		private readonly ?CommunicationChannel $channels = null,
+		private readonly ZgwFieldMapping $fieldMapping,
 	) {
 		$container = \OC::$server;
-
-		try {
-			$this->mappingService = $container->get(
-				'OCA\OpenRegister\Service\MappingService'
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'ZgwService: MappingService not available',
-				['exception' => $e->getMessage()]
-			);
-		}
 
 		try {
 			$this->objectService = $container->get(
@@ -228,17 +188,6 @@ class ZgwService implements ZgwServiceInterface {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ZgwService: the decidiq besluit store is not available',
-				['exception' => $e->getMessage()]
-			);
-		}
-
-		try {
-			$this->consumerMapper = $container->get(
-				'OCA\OpenRegister\Db\ConsumerMapper'
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'ZgwService: Auth services not available',
 				['exception' => $e->getMessage()]
 			);
 		}
@@ -277,17 +226,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end loadMappingConfig()
 
 	/**
-	 * The mapper between stored objects and their ZGW shape, built on first use.
+	 * The mapper between stored objects and their ZGW shape, built by the container.
 	 *
 	 * @return ZgwFieldMapping
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fieldMapping(): ZgwFieldMapping {
-		if ($this->fieldMapping === null) {
-			$this->fieldMapping = new ZgwFieldMapping(mappingService: $this->mappingService, channels: ($this->channels ?? null));
-		}
-
 		return $this->fieldMapping;
 	}//end fieldMapping()
 
@@ -308,21 +253,13 @@ class ZgwService implements ZgwServiceInterface {
 	}//end requestParts()
 
 	/**
-	 * The credential check and scope reader of the caller; built on first use.
+	 * The credential check and scope reader of the caller, built by the container.
 	 *
 	 * @return ZgwCallerAuth
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function callerAuth(): ZgwCallerAuth {
-		if ($this->callerAuth === null) {
-			$this->callerAuth = new ZgwCallerAuth(
-				credentials: $this->credentials,
-				consumerMapper: $this->consumerMapper,
-				logger: $this->logger
-			);
-		}
-
 		return $this->callerAuth;
 	}//end callerAuth()
 

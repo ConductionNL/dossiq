@@ -138,6 +138,12 @@
       coupling 18; `CouplingBetweenObjects` still reported. Tried and dropped the same day: a static
       `ZgwResourceOperations::over()` that built its own parts took `ZgwService` to 18 but put
       `ZgwResourceOperations` itself over 13 (16) and added a `StaticAccess` finding.
+      Measured 5 Dec after `ZgwService` took `ZgwCallerAuth` and `ZgwFieldMapping` from the container (built by
+      the new `Service/Registrar/ZgwPartsRegistrar`, which resolves OpenRegister's `ConsumerMapper` and
+      `MappingService` as optional and logs when they are missing): coupling 16; `ApiCredentialResolver` and
+      `CommunicationChannel` left the class, and so did its own lookups of both OpenRegister services.
+      `CouplingBetweenObjects` still reported. Left of the path: `ZgwResourceParts`, `DecidiqDecisionStore`,
+      `DecidiqBesluitRecords` into `ZgwResourceOperations`.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the

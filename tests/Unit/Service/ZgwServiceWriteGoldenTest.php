@@ -260,7 +260,7 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 				$service->zgwMappingService    = $mappings;
 				$service->businessRulesService = $rules;
 				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
-				$service->mappingService       = $mapper;
+				$service->fieldMapping         = new ZgwFieldMapping(mappingService: $mapper);
 				// The parts behind resources() are built together; a list is not asked here.
 				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();
 			},
