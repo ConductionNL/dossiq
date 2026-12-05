@@ -37,6 +37,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -83,6 +84,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -127,6 +129,7 @@
       "remedy": {
         "enabled": true,
         "kind": "bezwaar",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "de Kamer van Koophandel",
         "caseType": "b3c1a000-0000-4000-a000-00000000be2a",
@@ -171,6 +174,7 @@
       "remedy": {
         "enabled": true,
         "kind": "beroep",
+        "onExpiry": ["archiveDecision"],
         "termDays": 42,
         "body": "het College van Beroep voor het bedrijfsleven",
         "caseType": "b3c1a000-0000-4000-a000-00000000be30",
