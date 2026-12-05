@@ -43,6 +43,14 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 class LifecycleRegistrar {
+
+	/**
+	 * The term guard's tag, equal to TermNotExceededGuard::TAG.
+	 *
+	 * @var string
+	 */
+	public const TERM_GUARD_TAG = 'dossiq.termNotExceeded';
+
 	/**
 	 * Register the case lifecycle action provider.
 	 *
@@ -103,9 +111,14 @@ class LifecycleRegistrar {
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
 	 */
 	private function registerTermGuards(IRegistrationContext $context): void {
-		$tags = [TermNotExceededGuard::TAG => TermKind::STATUTORY];
+		// The tag is spelled here, not read as TermNotExceededGuard::TAG: reading
+		// the constant autoloads the guard, which implements an OpenRegister
+		// interface, and dossiq registers before OpenRegister's autoloader exists.
+		// That aborted dossiq's whole register() (5 Dec 2026, Nextcloud 34: no
+		// listeners, no flow nodes, no service aliases). Kept equal by a test.
+		$tags = [self::TERM_GUARD_TAG => TermKind::STATUTORY];
 		foreach (TermKind::ALL as $kind) {
-			$tags[TermNotExceededGuard::TAG.'.'.$kind] = $kind;
+			$tags[self::TERM_GUARD_TAG.'.'.$kind] = $kind;
 		}
 
 		foreach ($tags as $tag => $kind) {
