@@ -3746,3 +3746,17 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         Then the parameter went; both tests unchanged but for the dropped argument. The 5 test files that name the
         service, its caller or the DSO controller are green on development and after. `@SuppressWarnings(PHPMD.*)`
         in `lib/` 78 to 77 on development; phpmd (both rulesets), phpcs and phpstan: no finding on the three files.
+  - [x] 8td4 The term definition readings are asked of an instance (2 method-level StaticAccess suppressions, on
+        `CaseTermsService::bindPlanned()` and `Term/TermTimerConfigs::slaFor()`). `TermDefinitions` is a store with
+        collaborators, and its three public static readings of one definition row (`countingModeOf()`,
+        `isStatutory()`, `plannedClock()`) made each caller outside it carry a suppression. They moved to the new
+        stateless reader `Term/TermDefinitionReadings` as instance methods, bodies unchanged; `TermDefinitions` keeps
+        only its private `plusDays()` static and asks the reader itself in `activeFor()` and `countedEndDateFor()`.
+        The two callers write `(new TermDefinitionReadings())->...`, as in 8gv, so no constructor or container change
+        and no behaviour change; the counting-mode rule still has one home. `@SuppressWarnings(PHPMD.*)` in `lib/` 42
+        to 40, back to the `.debt-baseline.json` figure. phpmd and phpcs: no finding on the four files.
+        Characterisation, green on development first and unchanged after but for the call form and `@uses` lines:
+        `tests/Unit/Service/Term` and the planned, timer, phase and kind suites (396 tests). Own test:
+        `TermDefinitionReadingsTest` (3: the counting mode of every spelling, a planned definition's own mode, and
+        no public static method left on `TermDefinitions` nor a `TermDefinitions::` call in `lib/`);
+        `StatelessReadersTest` holds the reader to no static method.
