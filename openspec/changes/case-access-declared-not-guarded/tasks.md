@@ -82,6 +82,6 @@
       > member read, handle 403; stranger neither) 5 passed; `deelzaken-inherit-the-parent-grants.spec.ts` 6 passed,
       > none skipped (its schema read now pages, the first 200 schemas missed `case`); `handling-team-claims-from-the-queue.spec.ts`
       > 1 passed (its row locator also reads the object list the queue now draws); `case-access-card.spec.ts` and
-      > `case-sharing-mints-access-links.spec.ts` 6 passed.
+      > `case-sharing-mints-access-links.spec.ts` 7 passed.
 - [x] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
       > Ticked there in openregister#11967 (merged 5 Dec 2026).
