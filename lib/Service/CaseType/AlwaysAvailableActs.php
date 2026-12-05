@@ -80,7 +80,8 @@ class AlwaysAvailableActs {
 	 * @param string $caseId The case.
 	 * @param string $userId Who is asking.
 	 *
-	 * @return array<int, array{id: string, label: string, description: string, alwaysAvailable: bool, available: bool, reason: string, action: string}> The acts.
+	 * @return array<int, array<string, string|bool>> The acts: id, label, description, alwaysAvailable,
+	 *                                             available, reason and action.
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
