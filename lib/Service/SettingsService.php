@@ -84,6 +84,15 @@ class SettingsService implements SettingsServiceInterface {
 	public const VALUE_RULES = 'OCA\\Dossiq\\Service\\Settings\\SettingValueRules';
 
 	/**
+	 * Copies the clearance settings onto the document schema after a save
+	 * ({@see \OCA\Dossiq\Service\CaseDocuments\DocumentClearanceSync}). A string
+	 * for the same coupling reason as VALUE_RULES.
+	 *
+	 * @var string
+	 */
+	public const CLEARANCE_SYNC = 'OCA\\Dossiq\\Service\\CaseDocuments\\DocumentClearanceSync';
+
+	/**
 	 * Current key => the procedure-named key it replaces, read while the current key is missing.
 	 *
 	 * @var array<string, string>
@@ -420,6 +429,10 @@ class SettingsService implements SettingsServiceInterface {
 			if (isset($data[$key]) === true) {
 				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
 			}
+		}
+
+		if ($this->container->has(self::CLEARANCE_SYNC) === true) {
+			$this->container->get(self::CLEARANCE_SYNC)->afterSave(saved: $data);
 		}
 
 		$this->logger->info('Dossiq settings updated', ['keys' => array_keys($data)]);

@@ -1,0 +1,34 @@
+{
+ "_note": "document-clearance-declared-on-the-schema (handover 6.1 from OpenRegister's classification-clearance-on-an-object). The clearance rule InformatieobjectAccessGuard applies in dossiq, declared on the schema so OpenRegister applies it too, in SQL on lists and on its own object API: the eight ZGW levels lowest first, an unmapped user at `intern`, administrators at the top (no administratorClearance key), no public share at or above `vertrouwelijk`, and a write may not lower a document below its document type's level. The group clearances are tenant configuration: WriteDocumentClearanceIntoSchema copies `dossier_clearance_group_map` and `dossier_default_clearance` into this block after every register import and on every settings save, so nothing here ships `clearances`. Minor bump: OpenRegister's importer compares only properties, required and authorization, so the version must move for the block to reach an instance.",
+ "components": {
+  "schemas": {
+   "informatieobject": {
+    "version": "1.8.0",
+    "x-openregister-classification": {
+     "property": "vertrouwelijkheidaanduiding",
+     "levels": [
+      "openbaar",
+      "beperkt_openbaar",
+      "intern",
+      "zaakvertrouwelijk",
+      "vertrouwelijk",
+      "confidentieel",
+      "geheim",
+      "zeer_geheim"
+     ],
+     "default": "intern",
+     "ceilings": [
+      {
+       "scope": "public",
+       "atOrAbove": "vertrouwelijk"
+      }
+     ],
+     "floor": {
+      "property": "vertrouwelijkheidaanduiding",
+      "sourceRelation": "informatieobjecttype"
+     }
+    }
+   }
+  }
+ }
+}

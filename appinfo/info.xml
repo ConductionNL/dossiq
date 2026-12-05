@@ -365,6 +365,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Dossiq\Repair\RenameCollidingSchemaSlugs</step>
             <step>OCA\Dossiq\Repair\InitializeSettings</step>
             <!--
+                After the register import: the document schema's classification
+                block takes the tenant's clearance map and default
+                (document-clearance-declared-on-the-schema).
+            -->
+            <step>OCA\Dossiq\Repair\WriteDocumentClearanceIntoSchema</step>
+            <!--
                 After the import, so the case schema already declares the
                 channel slug enum and communicationChannelSource (decision 171):
                 every stored ZGW channel URL or intake word becomes a slug, the
@@ -1105,6 +1111,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Dossiq\Repair\RenameCollidingSchemaSlugs</step>
             <step>OCA\Dossiq\Repair\InitializeSettings</step>
+            <!--
+                After the register import: the document schema's classification
+                block takes the tenant's clearance map and default
+                (document-clearance-declared-on-the-schema).
+            -->
+            <step>OCA\Dossiq\Repair\WriteDocumentClearanceIntoSchema</step>
             <!--
                 BASELINE-CREATING, AND ONLY A FRESH INSTALL NEEDS IT MOST.
                 The shipped case flow assigns its behandelaar step to the
