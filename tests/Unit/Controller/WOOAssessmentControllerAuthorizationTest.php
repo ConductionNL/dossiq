@@ -46,6 +46,7 @@ use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Tests\Support\GuardBackedCaseAccess;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
@@ -205,10 +206,10 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $guard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $guard),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
 				'l10n' => $this->createMock(originalClassName: IL10N::class),
-				'handlerActs' => new HandlerActsAsSystem(guard: $guard, store: $store, settings: $this->settingsService),
+				'handlerActs' => new HandlerActsAsSystem(guard: new GuardBackedCaseAccess(guard: $guard), store: $store, settings: $this->settingsService),
 			]
 		);
 	}//end controllerFor()

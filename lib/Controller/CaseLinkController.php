@@ -5,7 +5,7 @@
  *
  * The HTTP surface of the linked-case-with-a-role capability: which roles a
  * case can be linked with, linking it, and running an outcome cascade. Every
- * act is checked against the case it touches with `CaseAccessGuard`, which
+ * act is checked against the case it touches with `CaseAccessQuestion`, which
  * fails closed; the services behind it never decide access.
  *
  * @category Controller
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Controller;
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\OutcomeCascadeInterface;
 use OCA\Dossiq\Kernel\Contracts\RoleLinkServiceInterface;
 use OCP\AppFramework\Controller;
@@ -58,7 +58,7 @@ class CaseLinkController extends Controller {
 	 * @param IRequest        $request     The request.
 	 * @param RoleLinkServiceInterface $links       Links a case with a role.
 	 * @param OutcomeCascadeInterface  $cascades    Runs a configured cascade.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession    $userSession The session.
 	 *
 	 * @return void
@@ -68,7 +68,7 @@ class CaseLinkController extends Controller {
 		IRequest $request,
 		private readonly RoleLinkServiceInterface $links,
 		private readonly OutcomeCascadeInterface $cascades,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -169,7 +169,7 @@ class CaseLinkController extends Controller {
 	 * @throws RefusedException When the caller may not.
 	 */
 	private function guardCascadeAccess(string $caseId, IUser $user): void {
-		if ($caseId === '' || $this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId === '' || $this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			throw new RefusedException(
 				rule: 'cascade-target-not-yours',
 				sentence: 'Not authorized',

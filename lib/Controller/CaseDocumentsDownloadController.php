@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Http\RangeStreamResponse;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Kernel\Contracts\InformatieobjectReaderInterface;
 use OCP\AppFramework\Controller;
@@ -68,7 +68,7 @@ class CaseDocumentsDownloadController extends Controller {
 	 * @param DossierZipExporterInterface $zipExporter The ZIP export collaborator.
 	 * @param IUserSession $userSession The user session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 *
 	 * @return void
 	 */
@@ -79,7 +79,7 @@ class CaseDocumentsDownloadController extends Controller {
 		private readonly DossierZipExporterInterface $zipExporter,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -87,7 +87,7 @@ class CaseDocumentsDownloadController extends Controller {
 	/**
 	 * Export a case dossier as a ZIP with manifest, clearance-filtered.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`.
 	 *
 	 * ⚠️ THE CLEARANCE FILTER DEEPER DOWN IS NOT THIS GUARD. `buildZipData()`
 	 * routes through `ZipManifestBuilder::filterByClearance()` →
@@ -100,7 +100,7 @@ class CaseDocumentsDownloadController extends Controller {
 	 * could download any case's dossier by supplying its id.
 	 *
 	 * The sibling capability was already guarded this way:
-	 * `DossierExportController::plan()` calls `hasCaseReadAccess()` before
+	 * `DossierExportController::plan()` calls `allowsRead()` before
 	 * returning the export PLAN. This endpoint returns the BYTES the plan
 	 * describes, so the two were inconsistent rather than deliberately
 	 * different.
@@ -157,7 +157,7 @@ class CaseDocumentsDownloadController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 

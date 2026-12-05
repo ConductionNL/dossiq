@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -42,12 +42,12 @@ class CaseChangeGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case mutation authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case mutation authorization (fails closed).
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 	}//end __construct()
 
@@ -65,7 +65,7 @@ class CaseChangeGate {
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function requireChange(string $caseId, IUser $user): void {
-		$this->caseAccessGuard->assertCaseMutationAccess(caseId: $caseId, user: $user);
+		$this->caseAccessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
 	}//end requireChange()
 
 	/**
@@ -84,7 +84,7 @@ class CaseChangeGate {
 	 */
 	public function refusal(string $caseId, IUser $user): ?JSONResponse {
 		try {
-			$this->caseAccessGuard->assertCaseMutationAccess(caseId: $caseId, user: $user);
+			$this->caseAccessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
 		} catch (OCSForbiddenException) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}

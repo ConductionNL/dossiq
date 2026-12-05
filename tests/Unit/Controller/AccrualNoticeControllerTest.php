@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\AccrualNoticeController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Money\AccrualNoticeService;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\AppFramework\Http;
@@ -57,8 +57,8 @@ class AccrualNoticeControllerTest extends TestCase {
 	private function controller(AccrualNoticeService $service, bool $mayMutate, array $body, bool $signedIn = true): AccrualNoticeController {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn ? $this->createMock(IUser::class) : null);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayMutate);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayMutate);
 
 		return new class('dossiq', $this->createMock(IRequest::class), $service, $this->createMock(SettingsService::class), $session, $this->createMock(LoggerInterface::class), $guard, $body) extends AccrualNoticeController {
 			/**
@@ -68,7 +68,7 @@ class AccrualNoticeControllerTest extends TestCase {
 			 * @param SettingsService      $settings    Settings.
 			 * @param IUserSession         $userSession Session.
 			 * @param LoggerInterface      $logger      Logger.
-			 * @param CaseAccessGuard      $caseAccess  Guard.
+			 * @param CaseAccessQuestion      $caseAccess  Guard.
 			 * @param array<string, mixed> $body        The body this request carries.
 			 */
 			public function __construct(
@@ -78,7 +78,7 @@ class AccrualNoticeControllerTest extends TestCase {
 				SettingsService $settings,
 				IUserSession $userSession,
 				LoggerInterface $logger,
-				CaseAccessGuard $caseAccess,
+				CaseAccessQuestion $caseAccess,
 				private readonly array $body,
 			) {
 				parent::__construct($appName, $request, $service, $settings, $userSession, $logger, $caseAccess);

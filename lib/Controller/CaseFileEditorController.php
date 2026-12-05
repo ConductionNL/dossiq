@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseFileChecks;
 use OCA\Dossiq\Controller\Support\EditShare;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -100,7 +100,7 @@ class CaseFileEditorController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request         Inbound request.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization.
 	 * @param IUserSession             $userSession     The caller.
 	 * @param CaseFileChecks           $fileChecks      Whether the file is on the case and the caller may edit it.
 	 * @param EditShare                $editShare       Shares the file for editing and builds the editor link.
@@ -109,7 +109,7 @@ class CaseFileEditorController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly CaseFileChecks $fileChecks,
 		private readonly EditShare $editShare,
@@ -140,7 +140,7 @@ class CaseFileEditorController extends Controller {
 			return new JSONResponse(['error' => 'A case id is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'You may not change this case, so its files cannot be edited.'], Http::STATUS_FORBIDDEN);
 		}
 

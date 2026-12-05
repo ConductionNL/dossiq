@@ -81,6 +81,10 @@ class ReportingEndpointIsGuardedTest extends TestCase {
 		'isInAudience',
 		'maySee',
 		'Guard',
+		// CaseAccessGuard's call sites ask CaseAccessQuestion (OpenRegister's
+		// answer) since case-access-declared-not-guarded: the same per-case
+		// gate under its new name, so the marker moves with it.
+		'allowsRead',
 	];
 
 	/**

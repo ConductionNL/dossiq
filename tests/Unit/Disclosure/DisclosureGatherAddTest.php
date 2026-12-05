@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -307,8 +307,8 @@ class DisclosureGatherAddTest extends TestCase {
 			fn (string $handle, string $userId): ?array => ($this->fetchable[$handle] ?? null)
 		);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			fn (string $caseId, IUser $user): bool => ($caseId === self::OTHER_CASE_ID && $this->readsOtherCase)
 		);
 

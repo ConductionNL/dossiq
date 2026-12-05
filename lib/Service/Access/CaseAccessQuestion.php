@@ -76,9 +76,9 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
-	public function mayRead(string $caseId, IUser $user): bool {
+	public function allowsRead(string $caseId, IUser $user): bool {
 		return $this->asks(caseId: $caseId, user: $user, action: 'read');
-	}//end mayRead()
+	}//end allowsRead()
 
 	/**
 	 * Whether the user may act on the case.
@@ -90,9 +90,9 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
-	public function mayHandle(string $caseId, IUser $user): bool {
+	public function allowsHandle(string $caseId, IUser $user): bool {
 		return $this->asks(caseId: $caseId, user: $user, action: self::HANDLE);
-	}//end mayHandle()
+	}//end allowsHandle()
 
 	/**
 	 * Refuse unless the user may act on the case.
@@ -106,13 +106,13 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
-	public function assertMayHandle(string $caseId, IUser $user): void {
-		if ($this->mayHandle(caseId: $caseId, user: $user) === true) {
+	public function assertAllowsHandle(string $caseId, IUser $user): void {
+		if ($this->allowsHandle(caseId: $caseId, user: $user) === true) {
 			return;
 		}
 
 		throw new OCSForbiddenException('Not authorized to modify case ' . $caseId);
-	}//end assertMayHandle()
+	}//end assertAllowsHandle()
 
 	/**
 	 * Find the case and ask OpenRegister for one verb on it.

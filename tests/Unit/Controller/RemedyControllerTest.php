@@ -15,7 +15,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\RemedyController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCP\IRequest;
 use OCP\IUser;
@@ -42,8 +42,8 @@ class RemedyControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayEdit);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayEdit);
 
 		return new RemedyController('dossiq', $request, $lodging, $guard, $session);
 	}//end controller()

@@ -54,7 +54,7 @@ interface CaseRelationServiceInterface {
 	 * with no `authorization` block and `enforce_default_closed` defaults
 	 * false, and none of dossiq's 85 schemas declares one — so an existing
 	 * case never resolved to null for anybody (ConductionNL/.github#372).
-	 * Authorisation is now enforced by `CaseAccessGuard` in
+	 * Authorisation is now enforced by `CaseAccessQuestion` in
 	 * `CaseRelationController`, ahead of every call into this service. Do not
 	 * re-state the RBAC claim here unless the schemas declare `authorization`
 	 * AND a test fails when that declaration is removed.

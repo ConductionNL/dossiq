@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureGatherAddInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
@@ -57,7 +57,7 @@ class WooSourcesController extends Controller {
 	 * @param IRequest        $request     The request.
 	 * @param DisclosureSourcesInterface      $sources     The sources, and integriq's search.
 	 * @param DisclosureGatherAddInterface    $gatherAdd   Adds picks to the case.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case read and change access, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case read and change access, failing closed.
 	 * @param IUserSession    $userSession The caller.
 	 * @param IL10N           $l10n        Refusal sentences.
 	 * @param DisclosureSearchPlansInterface  $plans       The recorded search plan collection waits for (woo-request-corpus-collection).
@@ -68,7 +68,7 @@ class WooSourcesController extends Controller {
 		IRequest $request,
 		private readonly DisclosureSourcesInterface $sources,
 		private readonly DisclosureGatherAddInterface $gatherAdd,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly DisclosureSearchPlansInterface $plans,
@@ -93,7 +93,7 @@ class WooSourcesController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->accessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->accessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -310,7 +310,7 @@ class WooSourcesController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 

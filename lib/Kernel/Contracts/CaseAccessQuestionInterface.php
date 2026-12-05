@@ -58,7 +58,7 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
-	public function mayRead(string $caseId, IUser $user): bool;
+	public function allowsRead(string $caseId, IUser $user): bool;
 
 	/**
 	 * Whether the user may act on the case, as the declared `handle` verb decides it.
@@ -70,7 +70,7 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
-	public function mayHandle(string $caseId, IUser $user): bool;
+	public function allowsHandle(string $caseId, IUser $user): bool;
 
 	/**
 	 * Refuse unless the user may act on the case.
@@ -84,5 +84,5 @@ interface CaseAccessQuestionInterface {
 	 *
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
-	public function assertMayHandle(string $caseId, IUser $user): void;
+	public function assertAllowsHandle(string $caseId, IUser $user): void;
 }//end interface

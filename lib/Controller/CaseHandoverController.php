@@ -12,7 +12,7 @@
  *
  * 🔴 EVERY ENDPOINT CHECKS THE CASE, NOT THE ROLE. `#[NoAdminRequired]` with
  * no per-object guard is an IDOR, and handing somebody else's case to a team
- * they cannot reach is a good way to lose it. {@see CaseAccessGuard} answers
+ * they cannot reach is a good way to lose it. {@see CaseAccessQuestion} answers
  * per case and fails closed (ADR-005 Rule 3).
  *
  * @category Controller
@@ -41,7 +41,7 @@ use OCA\Dossiq\Controller\Support\FindsCaseWriter;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -70,7 +70,7 @@ class CaseHandoverController extends Controller {
 	 *
 	 * @param IRequest            $request     The request.
 	 * @param CaseTransferServiceInterface $transfers   The one door to every case move.
-	 * @param CaseAccessGuardInterface     $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface     $accessGuard Per-case authorization, failing closed.
 	 * @param IGroupManager       $groups      The teams a caller belongs to.
 	 * @param IUserSession        $userSession The session.
 	 * @param LoggerInterface     $logger      The logger.
@@ -82,7 +82,7 @@ class CaseHandoverController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CaseTransferServiceInterface $transfers,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IGroupManager $groups,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,

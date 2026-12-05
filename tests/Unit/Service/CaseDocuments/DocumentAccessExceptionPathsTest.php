@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Portal\PortalCaseDocuments;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
@@ -86,8 +86,8 @@ class DocumentAccessExceptionPathsTest extends TestCase {
 
 		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willReturn([self::CASE_ID]);
-		$cases = $this->createMock(CaseAccessGuard::class);
-		$cases->method('hasCaseMutationAccess')->willReturnCallback(
+		$cases = $this->createMock(CaseAccessQuestion::class);
+		$cases->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => in_array($user->getUID(), ['hanna', 'root'], true)
 		);
 

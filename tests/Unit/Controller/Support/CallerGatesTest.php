@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\ReportingAudienceGuard;
 use OCA\Dossiq\Controller\Support\SignedIn;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -78,11 +78,11 @@ final class CallerGatesTest extends TestCase {
 	 */
 	public function testReaderNeedsReadAccess(): void {
 		$user  = $this->createMock(IUser::class);
-		$guard = $this->createMock(CaseAccessGuard::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->expects(self::exactly(2))
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->willReturnCallback(static fn (string $caseId, IUser $who): bool => ($caseId === 'case-1' && $who === $user));
-		$guard->expects(self::never())->method('hasCaseMutationAccess');
+		$guard->expects(self::never())->method('allowsHandle');
 		$caller = new CaseCaller(userSession: $this->session(user: $user), accessGuard: $guard);
 
 		self::assertSame(expected: $user, actual: $caller->reader(caseId: 'case-1'));
@@ -96,10 +96,10 @@ final class CallerGatesTest extends TestCase {
 	 */
 	public function testWriterNeedsMutationAccess(): void {
 		$user  = $this->createMock(IUser::class);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn(true);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn(true);
 		$guard->expects(self::exactly(2))
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->willReturnCallback(static fn (string $caseId, IUser $who): bool => ($caseId === 'case-1'));
 		$caller = new CaseCaller(userSession: $this->session(user: $user), accessGuard: $guard);
 
@@ -113,9 +113,9 @@ final class CallerGatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnonymousCallerIsNeitherReaderNorWriter(): void {
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->expects(self::never())->method('hasCaseReadAccess');
-		$guard->expects(self::never())->method('hasCaseMutationAccess');
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->expects(self::never())->method('allowsRead');
+		$guard->expects(self::never())->method('allowsHandle');
 		$caller = new CaseCaller(userSession: $this->session(user: null), accessGuard: $guard);
 
 		self::assertNull(actual: $caller->reader(caseId: 'case-1'));
@@ -128,7 +128,7 @@ final class CallerGatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotYoursIsAForbiddenNamingTheRule(): void {
-		$caller  = new CaseCaller(userSession: $this->session(user: null), accessGuard: $this->createMock(CaseAccessGuard::class));
+		$caller  = new CaseCaller(userSession: $this->session(user: null), accessGuard: $this->createMock(CaseAccessQuestion::class));
 		$refusal = $caller->notYours();
 
 		self::assertSame(expected: 403, actual: $refusal->getStatus());

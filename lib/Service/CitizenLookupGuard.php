@@ -8,7 +8,7 @@
  *
  * These endpoints have no per-object owner to check against: the subject is a
  * citizen, not a case, and a KCC agent legitimately answers a call from a
- * citizen they have never handled before. `CaseAccessGuard` therefore does not
+ * citizen they have never handled before. `CaseAccessQuestion` therefore does not
  * apply — the question is not "does this user handle this case?" but "is this
  * user a klantcontactcentrum handler at all?".
  *
@@ -20,7 +20,7 @@
  * change (finding PROC-IDOR-01).
  *
  * Fails closed, and deliberately in the opposite direction to the bug
- * `CaseAccessGuard` was written for: there, a group that did not exist made
+ * `CaseAccessQuestion` was written for: there, a group that did not exist made
  * `groupExists() && !isInGroup()` short-circuit to "authorized". Here the
  * absence of every listed group grants nothing — only an actual membership, or
  * Nextcloud admin, passes.

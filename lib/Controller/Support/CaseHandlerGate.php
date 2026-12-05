@@ -30,7 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 
 /**
  * Admits the caller to an act on one case: signed in, and allowed to change it.
@@ -44,13 +44,13 @@ class CaseHandlerGate {
 	 * Constructor.
 	 *
 	 * @param IUserSession             $userSession     The caller.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization.
 	 *
 	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 	}//end __construct()
 
@@ -88,7 +88,7 @@ class CaseHandlerGate {
 	 */
 	private function refuseUnauthorized(string $caseId, IUser $user): ?JSONResponse {
 		try {
-			$this->caseAccessGuard->assertCaseMutationAccess(caseId: $caseId, user: $user);
+			$this->caseAccessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
 		} catch (OCSForbiddenException $e) {
 			return new JSONResponse(
 				['message' => 'You may not refuse this case.', 'error' => 'not-authorized'],

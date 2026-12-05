@@ -15,7 +15,7 @@
  * 🔴 THE MOVE CHECKS THE CASE, NOT A ROLE. `#[NoAdminRequired]` with no
  * per-object guard is an IDOR, and moving somebody else's case onto another
  * version of its type rewrites the statuses and the fields it is governed by.
- * {@see CaseAccessGuard} answers per case and fails closed (ADR-005 Rule 3).
+ * {@see CaseAccessQuestion} answers per case and fails closed (ADR-005 Rule 3).
  * The chain read is open to any authenticated user for the reason the blueprint
  * read is: it is the catalogue a new-case form already shows.
  *

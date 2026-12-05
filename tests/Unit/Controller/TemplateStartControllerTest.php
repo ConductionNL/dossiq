@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\TemplateStartController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Conversation\CaseRecordStore;
 use OCA\Dossiq\Service\Starter\CaseTemplateService;
 use OCA\Dossiq\Service\Starter\ContentTemplateService;
@@ -66,9 +66,9 @@ class TemplateStartControllerTest extends TestCase {
 	/**
 	 * Who may read which case.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -102,9 +102,9 @@ class TemplateStartControllerTest extends TestCase {
 			->onlyMethods(['offered'])
 			->getMock();
 
-		$this->guard = $this->getMockBuilder(CaseAccessGuard::class)
+		$this->guard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseReadAccess'])
+			->onlyMethods(['allowsRead'])
 			->getMock();
 
 		$user = $this->createMock(IUser::class);
@@ -169,7 +169,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartingFromATemplateTheHandlerMayNotReadIsRefused(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->cases->expects($this->never())->method('startFrom');
 
 		$response = $this->controller->startFromTemplate(templateId: 'tpl-1');
@@ -186,7 +186,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPermittedHandlerStartsACaseFromTheTemplate(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->cases->method('startFrom')->willReturn(
 			['ok' => true, 'reason' => '', 'case' => ['id' => 'case-9', 'startedFromTemplate' => 'tpl-1']]
 		);
@@ -203,7 +203,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartingFromSomethingThatIsNotATemplateIsAConflict(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->cases->method('startFrom')->willReturn(
 			['ok' => false, 'reason' => 'not_a_template', 'case' => []]
 		);
@@ -237,7 +237,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseNamesTheCaseTypeWhenNoneIsAsked(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->content->expects($this->once())
 			->method('offered')
 			->with('note', 'type-1', '')
@@ -260,7 +260,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAskedCaseTypeIsNotOverruled(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->content->expects($this->once())->method('offered')->with('note', 'type-asked', '')->willReturn([]);
 
 		$records = $this->getMockBuilder(className: CaseRecordStore::class)
@@ -278,7 +278,7 @@ class TemplateStartControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseLeavesTheListUnscoped(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->content->expects($this->once())->method('offered')->with('task', '', '')->willReturn([]);
 
 		$records = $this->getMockBuilder(className: CaseRecordStore::class)

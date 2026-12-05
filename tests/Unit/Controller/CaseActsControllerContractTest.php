@@ -33,7 +33,7 @@ use OCA\Dossiq\Controller\CaseActsController;
 use OCA\Dossiq\Controller\CaseArchiveController;
 use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Lifecycle\CaseActs;
 use OCA\Dossiq\Service\Lifecycle\CaseActsMenu;
 use OCA\Dossiq\Service\Lifecycle\CaseActsOverview;
@@ -124,9 +124,9 @@ class CaseActsControllerContractTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The store the facade reads the case from.
@@ -239,9 +239,9 @@ class CaseActsControllerContractTest extends TestCase {
 		$this->processStatus = $this->createMock(originalClassName: ProcessOwnedStatusRule::class);
 		$this->processStatus->method('allowsHandSet')->willReturn(true);
 
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('ahmed');
@@ -305,9 +305,9 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @return CaseActsController
 	 */
 	private function controllerFor(bool $reads, bool $acts): CaseActsController {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($reads);
-		$guard->method('hasCaseMutationAccess')->willReturn($acts);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($reads);
+		$guard->method('allowsHandle')->willReturn($acts);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('thomas');
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -470,8 +470,8 @@ class CaseActsControllerContractTest extends TestCase {
 	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
 	 */
 	public function testARefusedCallerNeverReachesTheAct(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn(false);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn(false);
 
 		$this->endings = $this->createMock(originalClassName: CaseEndingActs::class);
 		$this->endings->expects($this->never())->method('finish');

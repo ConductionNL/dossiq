@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Tests\Support\GuardBackedCaseAccess;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\DeadlineExtensionService;
@@ -228,7 +229,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
 				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $session,
-				'caseAccessGuard' => new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger),
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $logger)),
 				'logger' => $logger,
 				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: HandlerActsAsSystem::class),

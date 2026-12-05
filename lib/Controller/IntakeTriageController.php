@@ -9,7 +9,7 @@
  * out into several cases.
  *
  * 🔴 THE THREE ACTS ARE GATED, THE READ IS NOT THE SAME GATE. Refusing a case
- * is a mutation of that case, so it goes through {@see CaseAccessGuard} like
+ * is a mutation of that case, so it goes through {@see CaseAccessQuestion} like
  * every other case mutation. Sleeping an item and fanning a submission out
  * touch the intake log and the triage queue, which hold the original of
  * everything the mailbox received, so they are gated on the intake role the

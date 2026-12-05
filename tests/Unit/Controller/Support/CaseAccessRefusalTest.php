@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -37,9 +37,9 @@ final class CaseAccessRefusalTest extends TestCase {
 	private function refusal(bool $signedIn, bool $access): CaseAccessRefusal {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
-		$guard = $this->createMock(CaseAccessGuardInterface::class);
-		$guard->method('hasCaseReadAccess')->willReturn($access);
-		$guard->method('hasCaseMutationAccess')->willReturn($access);
+		$guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$guard->method('allowsRead')->willReturn($access);
+		$guard->method('allowsHandle')->willReturn($access);
 
 		return new CaseAccessRefusal(userSession: $session, guard: $guard);
 	}//end refusal()

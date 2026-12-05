@@ -57,8 +57,8 @@ class CaseAccessQuestionTest extends TestCase {
 
 		$question = $this->question(objectService: $this->finding(result: $case), right: $right);
 
-		$this->assertTrue($question->mayRead('case-1', $this->user(uid: 'alice')));
-		$this->assertFalse($question->mayHandle('case-1', $this->user(uid: 'alice')));
+		$this->assertTrue($question->allowsRead('case-1', $this->user(uid: 'alice')));
+		$this->assertFalse($question->allowsHandle('case-1', $this->user(uid: 'alice')));
 	}//end testAsksOpenRegisterForTheVerbAboutTheNamedUser()
 
 	/**
@@ -70,7 +70,7 @@ class CaseAccessQuestionTest extends TestCase {
 		$right = $this->createMock(ObjectActionRight::class);
 		$right->expects($this->never())->method('permits');
 
-		$this->assertFalse($this->question(objectService: null, right: $right)->mayRead('case-1', $this->user(uid: 'alice')));
+		$this->assertFalse($this->question(objectService: null, right: $right)->allowsRead('case-1', $this->user(uid: 'alice')));
 	}//end testNoOpenRegisterIsNo()
 
 	/**
@@ -82,9 +82,9 @@ class CaseAccessQuestionTest extends TestCase {
 		$right = $this->createMock(ObjectActionRight::class);
 		$right->expects($this->never())->method('permits');
 
-		$this->assertFalse($this->question(objectService: $this->finding(result: null), right: $right)->mayHandle('case-1', $this->user(uid: 'alice')));
+		$this->assertFalse($this->question(objectService: $this->finding(result: null), right: $right)->allowsHandle('case-1', $this->user(uid: 'alice')));
 		$this->assertFalse(
-			$this->question(objectService: $this->finding(result: new RuntimeException('gone')), right: $right)->mayHandle('case-1', $this->user(uid: 'alice'))
+			$this->question(objectService: $this->finding(result: new RuntimeException('gone')), right: $right)->allowsHandle('case-1', $this->user(uid: 'alice'))
 		);
 	}//end testMissingOrUnreadableCaseIsNo()
 
@@ -98,12 +98,12 @@ class CaseAccessQuestionTest extends TestCase {
 		$right->expects($this->never())->method('permits');
 		$question = $this->question(objectService: $this->finding(result: new stdClass()), right: $right);
 
-		$this->assertFalse($question->mayRead('', $this->user(uid: 'alice')));
-		$this->assertFalse($question->mayRead('case-1', $this->user(uid: '')));
+		$this->assertFalse($question->allowsRead('', $this->user(uid: 'alice')));
+		$this->assertFalse($question->allowsRead('case-1', $this->user(uid: '')));
 	}//end testEmptyCallerOrCaseIsNo()
 
 	/**
-	 * assertMayHandle refuses with a forbidden when OpenRegister says no.
+	 * assertAllowsHandle refuses with a forbidden when OpenRegister says no.
 	 *
 	 * @return void
 	 */
@@ -112,7 +112,7 @@ class CaseAccessQuestionTest extends TestCase {
 		$right->method('permits')->willReturn(false);
 
 		$this->expectException(OCSForbiddenException::class);
-		$this->question(objectService: $this->finding(result: new stdClass()), right: $right)->assertMayHandle('case-1', $this->user(uid: 'tom'));
+		$this->question(objectService: $this->finding(result: new stdClass()), right: $right)->assertAllowsHandle('case-1', $this->user(uid: 'tom'));
 	}//end testAssertMayHandleRefuses()
 
 	/**

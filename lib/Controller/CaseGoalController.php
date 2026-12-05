@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CasePlanGoalsInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseReasonReaderInterface;
 use OCP\AppFramework\Controller;
@@ -58,7 +58,7 @@ class CaseGoalController extends Controller {
 	 *
 	 * @param IRequest          $request         Inbound request.
 	 * @param IUserSession      $userSession     Current user session.
-	 * @param CaseAccessGuardInterface   $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface   $caseAccessGuard Per-case authorization (fails closed).
 	 * @param CasePlanGoalsInterface     $goals           The goal store's rules.
 	 * @param PauseReasonReaderInterface $caseTypes       The one walk from a case to its case type.
 	 * @param LoggerInterface   $logger          Logger.
@@ -66,7 +66,7 @@ class CaseGoalController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly CasePlanGoalsInterface $goals,
 		private readonly PauseReasonReaderInterface $caseTypes,
 		private readonly LoggerInterface $logger,
@@ -77,7 +77,7 @@ class CaseGoalController extends Controller {
 	/**
 	 * The case's goals, and the case type's prompt for a case without any.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`, before the read.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`, before the read.
 	 *
 	 * @param string $caseId Case UUID.
 	 *
@@ -92,7 +92,7 @@ class CaseGoalController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -115,7 +115,7 @@ class CaseGoalController extends Controller {
 	/**
 	 * Add a goal to the case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`, before the write.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`, before the write.
 	 *
 	 * @param string $caseId Case UUID.
 	 *
@@ -216,7 +216,7 @@ class CaseGoalController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 

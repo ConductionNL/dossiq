@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Tests\Support\GuardBackedCaseAccess;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -171,7 +172,7 @@ class WOOAssessmentControllerTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $this->caseAccessGuard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 				'logger' => $this->logger,
 				'l10n' => $this->untranslated(),
 				'handlerActs' => $this->handlerActs(),
@@ -191,7 +192,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		$store->method('loadCase')->willReturn($case);
 
 		return new HandlerActsAsSystem(
-			guard: $this->caseAccessGuard,
+			guard: new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 			store: $store,
 			settings: $this->createMock(SettingsService::class),
 		);
@@ -290,7 +291,7 @@ class WOOAssessmentControllerTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $this->caseAccessGuard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 				'logger' => $this->logger,
 				'l10n' => $this->untranslated(),
 				'handlerActs' => $this->handlerActs(),
@@ -360,7 +361,7 @@ class WOOAssessmentControllerTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $this->caseAccessGuard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 				'logger' => $this->logger,
 				'l10n' => $this->untranslated(),
 				'handlerActs' => $this->handlerActs(),
@@ -527,7 +528,7 @@ class WOOAssessmentControllerTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $this->caseAccessGuard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 				'logger' => $this->logger,
 				'l10n' => $this->untranslated(),
 				'handlerActs' => $this->handlerActs(),
@@ -573,7 +574,7 @@ class WOOAssessmentControllerTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $this->caseAccessGuard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 				'logger' => $this->logger,
 				'l10n' => $this->untranslated(),
 				'handlerActs' => $this->handlerActs(),
@@ -690,7 +691,7 @@ class WOOAssessmentControllerTest extends TestCase {
 				'publicationService' => $this->publicationService,
 				'anonymisationAssist' => $this->anonymisationAssist,
 				'userSession' => $this->userSession,
-				'caseAccessGuard' => $this->caseAccessGuard,
+				'caseAccessGuard' => new GuardBackedCaseAccess(guard: $this->caseAccessGuard),
 				'logger' => $this->logger,
 				'l10n' => $dutch,
 				'handlerActs' => $this->handlerActs(),
