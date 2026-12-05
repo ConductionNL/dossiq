@@ -58,6 +58,12 @@
       `DrcDocumentDownload`; `ZrcController` takes it too, and `ZrcCaseParts` hands it to `ZrcCaseBodyChecks` and
       `ZrcDocumentLinkSync` and builds the one `ZgwParentStateResolver` that `ZrcCreateChecks`, `ZrcUpdate` and
       `ZrcDestroy` (through `ZrcClosedCaseState`) require. Tests pass the store to the constructors.
+      `getObjectService` callers move to `Service/Settings/OpenRegisterBridge` (5 Dec, dossiq-1): it is container-built
+      and already resolves OpenRegister's ObjectService lazily (null without OpenRegister). `ZrcUsageRights`,
+      `ZrcEindstatus`, `ZrcStatusEffects` (and their `FindsMappedObjects` trait) no longer hold `ZgwService` at all;
+      `ZtcController` takes the bridge from the container and hands it through `ZtcHelperFactory` to
+      `ZtcTypeNameResolver`, `ZtcCrossReferenceEnricher` and `ZtcUrlValidityFilter`. Left: 50 calls in 23 files
+      (DRC helpers, ZRC helpers, BRC sync, `ZtcPublishController`, `GuardsZgwRequests`).
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
