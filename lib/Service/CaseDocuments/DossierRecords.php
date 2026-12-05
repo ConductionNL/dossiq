@@ -359,7 +359,7 @@ final class DossierRecords {
 		);
 
 		$level = (string)($record['vertrouwelijkheidaanduiding'] ?? '');
-		if (DeclaredClassificationLevels::has(level: $level) === true) {
+		if ((new DeclaredClassificationLevels())->has(level: $level) === true) {
 			return $level;
 		}
 

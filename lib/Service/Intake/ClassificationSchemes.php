@@ -75,7 +75,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
 	public static function shipped(): array {
-		return ['vertrouwelijkheidaanduiding' => DeclaredClassificationLevels::ordered()];
+		return ['vertrouwelijkheidaanduiding' => (new DeclaredClassificationLevels())->ordered()];
 	}//end shipped()
 
 	/**

@@ -56,7 +56,7 @@ class ClearanceGroupMap {
 
 			$groupId = trim($parts[0]);
 			$level   = trim($parts[1]);
-			if ($groupId !== '' && DeclaredClassificationLevels::has(level: $level) === true) {
+			if ($groupId !== '' && (new DeclaredClassificationLevels())->has(level: $level) === true) {
 				$map[$groupId] = $level;
 			}
 		}

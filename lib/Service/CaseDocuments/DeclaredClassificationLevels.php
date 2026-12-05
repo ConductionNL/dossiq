@@ -56,7 +56,7 @@ final class DeclaredClassificationLevels {
 	 *
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
-	public static function ordered(): array {
+	public function ordered(): array {
 		if (self::$levels !== null) {
 			return self::$levels;
 		}
@@ -81,7 +81,7 @@ final class DeclaredClassificationLevels {
 	 *
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
-	public static function has(string $level): bool {
-		return in_array($level, self::ordered(), true);
+	public function has(string $level): bool {
+		return in_array($level, $this->ordered(), true);
 	}//end has()
 }//end class

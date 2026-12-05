@@ -91,7 +91,7 @@ class DocumentClearanceDeclarationTest extends TestCase {
 			expected: $this->schema['properties']['vertrouwelijkheidaanduiding']['enum'],
 			actual: $this->block['levels']
 		);
-		$this->assertSame(expected: DeclaredClassificationLevels::ordered(), actual: $this->block['levels']);
+		$this->assertSame(expected: (new DeclaredClassificationLevels())->ordered(), actual: $this->block['levels']);
 	}//end testTheLevelsEqualThePropertyEnum()
 
 	/**

@@ -413,7 +413,7 @@ class ZgwAuthMiddleware extends Middleware {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function isConfidentialityAllowed(string $actual, string $max): bool {
-		$order = DeclaredClassificationLevels::ordered();
+		$order = (new DeclaredClassificationLevels())->ordered();
 		$actualIndex = array_search(needle: $actual, haystack: $order, strict: true);
 		$maxIndex = array_search(needle: $max, haystack: $order, strict: true);
 

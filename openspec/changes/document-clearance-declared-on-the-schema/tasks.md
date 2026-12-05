@@ -79,15 +79,26 @@
       > dossier endpoint is not paged: one `_ids` search, filtered in the query). Unit suite 20809 tests, 0 failures
       > (development in the same setup: 6 errors in `CaseTypeRightsRowsListenerTest`, not this change); phpcs, phpmd
       > and phpstan clean on the changed files, psalm 22 `MissingOverrideAttribute` against development's 23.
-- [ ] 3.3 Replace `isClassificationAllowed()` with OpenRegister's floor, keeping dossiq's 422 wording.
-      > Open (helper-dossiq-4, 5 Dec): OpenRegister's floor does refuse a below-floor label on save (live: `intern` on
-      > a document whose type is `vertrouwelijk` answers "Classification "intern" is below the floor "vertrouwelijk"
-      > for this object"), but only at save, and `UploadedDocumentWriter` stores the file on the case BEFORE it saves
-      > the record, so leaning on that refusal would leave an orphan file behind each refused upload. The check is
-      > `ClassificationFloorGuard`/`ClassificationLimits`, internal to OpenRegister (`Service\Rbac`), with no public
-      > way to ask it first. Needs an OpenRegister contract that answers "would this label pass the floor for this
-      > record?" before the write (queued as a NOTE for the OR lane), or the upload saving the record before the file.
-- [ ] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
+- [x] 3.3 Replace `isClassificationAllowed()` with OpenRegister's floor, keeping dossiq's 422 wording.
+      > Done (app lane thematiq, overflow, 5 Dec): OpenRegister got the contract the earlier note asked for,
+      > openregister#12031: `validateObject()` runs the classification floor (`ClassificationFloorCheck` in
+      > `ObjectSaveChecks`, the same `ClassificationFloorGuard` the save runs) and names a below-floor label with rule
+      > `classification-floor`. `DossierRecords::uploadClassification()` puts a submitted level to it (sample
+      > `{vertrouwelijkheidaanduiding, informatieobjecttype}` on the informatieobject schema) BEFORE
+      > `UploadedDocumentWriter` stores the file, and answers the same "Classification may not be less restrictive
+      > than the document type default" (422). Only the floor rule counts; the rest of the record is judged at save.
+      > A type whose level cannot be read now refuses nothing (OpenRegister's rule; dossiq used to assume `intern`).
+      > Needs openregister#12031 on the instance: on an older OpenRegister the verdict carries no floor rule and the
+      > save-time floor still refuses, after the file is stored.
+- [x] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
       `ClassificationSchemes` reads the levels from the schema.
-      > After 3.3. Also delete `DocumentAccessExceptionRule::admits()` and its case-handler walk then: since 3.2
-      > nothing in lib/ calls it (the declared read rule answers it).
+      > Done (app lane thematiq, overflow, 5 Dec): `InformatieobjectAccessGuard`, `InformatieobjectAccessGuardInterface`
+      > and `InformatieobjectAccessGuardTest` are deleted (there was no binding left). The level order now comes from
+      > `DeclaredClassificationLevels`, which reads `levels` from the informatieobject schema's
+      > `x-openregister-classification` block (register.d/99-document-clearance.json); `ClassificationSchemes::shipped()`,
+      > `ClearanceGroupMap::parse()`, `DossierRecords::defaultClassification()` and the ZGW scope check in
+      > `ZgwAuthMiddleware` read it. `DocumentAccessExceptionRule::admits()` and its group walk are deleted with the
+      > `IGroupManager` it needed; `handlesACaseOf()` stays, `FileRestrictionAdmitListener` still asks it.
+      > Verified: the CaseDocuments, Intake, Settings, Middleware unit tests and the touched controller/listener tests
+      > (1924 tests) green; phpcs, phpmd, phpstan clean on the changed files; psalm only the pre-existing
+      > `MissingOverrideAttribute` on untouched methods.
