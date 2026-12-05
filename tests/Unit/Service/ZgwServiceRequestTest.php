@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -153,7 +153,7 @@ final class ZgwServiceRequestTest extends TestCase {
 		return new ZgwService(
 			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
 			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			notificationService: $this->createMock(originalClassName: NotificatieService::class),
+			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
 			businessRulesService: $this->createMock(originalClassName: ZgwBusinessRulesService::class),
 			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
 			logger: new NullLogger(),
