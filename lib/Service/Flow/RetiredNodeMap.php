@@ -71,6 +71,14 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	public const ASK_PERSON = 'ask-person';
 
 	/**
+	 * Retired types that are still registered for one release: a step the
+	 * repair could not carry over keeps running until the type goes.
+	 *
+	 * @var array<int, string>
+	 */
+	public const STILL_RUNS = ['dossiq.askPerson'];
+
+	/**
 	 * Why the owned-elsewhere steps left, written into every log line.
 	 *
 	 * @var string
