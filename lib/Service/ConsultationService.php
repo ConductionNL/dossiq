@@ -204,11 +204,15 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @return mixed The consultation id
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	private function idOf(mixed $consultation, array $data): mixed {
 		$consultationId = ($data['id'] ?? '');
 		if (is_object($consultation) === true) {
 			$consultationId = $consultation->getUuid();
+		} else if (is_array($consultation) === true && (string)($consultation['id'] ?? '') !== '') {
+			// A save that answers the stored array carries the id it was stored under.
+			$consultationId = $consultation['id'];
 		}
 
 		return $consultationId;

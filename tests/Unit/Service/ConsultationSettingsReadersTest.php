@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationRecords;
 use DateTimeImmutable;
 use OCA\Dossiq\Controller\ConsultationReportController;
 use OCA\Dossiq\Service\AdviceDelegationService;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationReports;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
@@ -126,7 +127,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 *
 	 * @return ConsultationService
 	 */
-	private function service(SettingsReadersObjectStore $store, array $config = []): ConsultationService {
+	private function service(SettingsReadersObjectStore $store, array $config = [], ?AdviceTaskStore $taskStore = null): ConsultationService {
 		$config += ['register' => 'dossiq', 'consultation_schema' => 'consultation'];
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
@@ -154,6 +155,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 			),
 			dates: $this->caseDates(),
 			terms: new ConsultationTerms(settingsService: $settings, today: new DateTimeImmutable('2026-10-24')),
+			taskStore: $taskStore,
 		);
 	}//end service()
 
@@ -235,4 +237,24 @@ class ConsultationSettingsReadersTest extends TestCase {
 			self::assertTrue(method_exists(ConsultationReportController::class, $method));
 		}
 	}//end testTheEndpointsAreRoutedBeforeTheIdRoute()
+	/**
+	 * A created consultation reaches the advice_store gateway with its id and its deadline.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testACreatedConsultationReachesTheTaskStore(): void {
+		$taskStore = $this->createMock(AdviceTaskStore::class);
+		$taskStore->expects($this->once())->method('fileConsultation')->with(
+			$this->callback(static fn (array $data): bool => $data['parentCase'] === 'case-1' && $data['latestResponseDate'] === '2026-11-14' && $data['status'] === 'open'),
+			'cn-new'
+		)->willReturn('task-1');
+
+		$this->service(new SettingsReadersObjectStore(), ['consultation_default_deadline_days' => '21'], $taskStore)->createConsultation(data: [
+			'parentCase' => 'case-1',
+			'adviceAuthority' => 'Welstandscommissie',
+			'questionFormulation' => 'Past de gevel?',
+		]);
+	}//end testACreatedConsultationReachesTheTaskStore()
 }//end class

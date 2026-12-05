@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard;
 use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AdviceService;
 use OCA\Dossiq\Service\SettingsService;
@@ -122,10 +123,11 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 	 *
 	 * @param mixed $saved   What the first save answers.
 	 * @param bool  $refuses Whether decidesk refuses.
+	 * @param AdviceTaskStore|null $taskStore The advice_store gateway, when the test needs one.
 	 *
 	 * @return AdviceService
 	 */
-	private function service(mixed $saved, bool $refuses): AdviceService {
+	private function service(mixed $saved, bool $refuses, ?AdviceTaskStore $taskStore = null): AdviceService {
 		$objects = $this->createMock(originalClassName: AdviceGoldenSaveStub::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (mixed $object = null, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($saved): mixed {
@@ -187,6 +189,31 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 			guard: $this->createMock(originalClassName: AdviceAuthorizationGuard::class),
 			notifier: $notifier,
 			dates: $this->caseDates(),
+			taskStore: $taskStore,
 		);
 	}//end service()
+
+	/**
+	 * The saved row reaches the advice_store gateway with its id, after the decision and the notice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testTheSavedRowReachesTheTaskStore(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->expects($this->once())->method('fileAdviceRequest')->willReturnCallback(
+			function (array $request, string $rowId): string {
+				$this->log[] = ['fileAdviceRequest' => ['case' => $request['case'], 'advisor' => $request['advisor'], 'rowId' => $rowId]];
+				return 'task-1';
+			}
+		);
+
+		$this->service(saved: ['uuid' => 'advice-2'], refuses: false, taskStore: $store)
+			->requestAdvice(caseId: 'case-1', data: ['advisor' => 'alice', 'question' => 'Vraag'], requestedBy: 'bob');
+
+		$calls = array_values(array_filter($this->log, fn (array $call): bool => isset($call['fileAdviceRequest']) || isset($call['notifyAdviseur'])));
+		$this->assertSame(expected: ['case' => 'case-1', 'advisor' => 'alice', 'rowId' => 'advice-2'], actual: $calls[1]['fileAdviceRequest']);
+		$this->assertArrayHasKey(key: 'notifyAdviseur', array: $calls[0]);
+	}//end testTheSavedRowReachesTheTaskStore()
 }//end class
