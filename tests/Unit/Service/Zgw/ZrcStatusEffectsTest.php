@@ -194,9 +194,10 @@ class ZrcStatusEffectsTest extends TestCase {
 		return new ZrcStatusEffects(
 			zgwService: $zgw,
 			mappings: $mappings,
+			logger: $this->logger,
 			dates: $this->dates(),
 			archivalDeriver: $this->deriver(),
-			usageRights: new ZrcUsageRights(zgwService: $zgw, mappings: $mappings),
+			usageRights: new ZrcUsageRights(zgwService: $zgw, mappings: $mappings, logger: $this->logger),
 			eindstatus: new ZrcEindstatus(zgwService: $zgw, mappings: $mappings),
 		);
 	}
