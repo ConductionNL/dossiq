@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Service\Intake\IntakeSourceRecords;
@@ -79,8 +78,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	 * @param DsoCaseSteps $steps The status change notifier, the intake case payload and the case journal.
 	 * @param LoggerInterface $logger The logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service (ADR-084)
-	 * @param WorkingDayCalculator $workingDays Weekend and Dutch-holiday
-	 *                                          arithmetic for the statutory deadlines
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -90,7 +87,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 		private readonly DsoCaseSteps $steps,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly WorkingDayCalculator $workingDays,
 	) {
 		$this->records = new IntakeSourceRecords(objectService: $objectService, appConfig: $appConfig, logger: $logger);
 		$this->guard = new AssigneeOrAdminGuard(container: $container, logger: $logger);
@@ -143,8 +139,9 @@ class DsoCaseService implements DsoCaseServiceInterface {
 			return $existing[0];
 		}
 
+		// No deadline of its own: the case binds the statutory term of its case
+		// type on create, and its procedureType chooses the definition.
 		$case = $this->steps->intakeCases->payloadFor(permitApplicationId: $permitApplicationId, permitApplication: $permitApplication);
-		$case['deadlineDate'] = $this->computeDeadline(submissionDate: $case['startDate'], procedureType: $case['procedureType']);
 
 		// The saveObject() call returns an ObjectEntityInterface (ADR-084); this
 		// method declares `: array`. Normalise, exactly as findObjectAsArray()
@@ -176,7 +173,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 				'vergunningaanvraagId' => $permitApplicationId,
 				'caseType' => $case['caseType'],
 				'procedureType' => $case['procedureType'],
-				'deadlineDate' => $case['deadlineDate'],
 			]
 		);
 	}//end logCreated()
@@ -284,40 +280,6 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	}//end config()
 
 	/**
-	 * Compute the statutory deadline for a vergunningaanvraag.
-	 *
-	 * Reguliere procedure: 40 working days (8 weeks).
-	 * Uitgebreide procedure: 130 working days (26 weeks).
-	 * Working days exclude weekends (Saturday = 6, Sunday = 7 per date('N'))
-	 * and a fixed set of Dutch national holidays.
-	 *
-	 * @param string $submissionDate ISO 8601 date of submission
-	 * @param string $procedureType 'reguliere' or 'uitgebreide'
-	 *
-	 * @return string ISO 8601 date string of the computed deadline
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
-	 */
-	public function computeDeadline(string $submissionDate, string $procedureType): string {
-		$workingDaysTarget = 40;
-		if ($procedureType === 'uitgebreide') {
-			$workingDaysTarget = 130;
-		}
-
-		$current = new DateTimeImmutable($submissionDate);
-		$workingDays = 0;
-
-		while ($workingDays < $workingDaysTarget) {
-			$current = $current->modify('+1 day');
-			if ($this->isWorkingDay(date: $current) === true) {
-				$workingDays++;
-			}
-		}
-
-		return $current->format('Y-m-d');
-	}//end computeDeadline()
-
-	/**
 	 * Authorise a zaak mutation for the given user.
 	 *
 	 * Checks whether the user is either the assigned user on the zaak or
@@ -338,18 +300,4 @@ class DsoCaseService implements DsoCaseServiceInterface {
 	public function authorizeZaakMutation(array $case, IUser $user): void {
 		$this->guard->authorize(case: $case, user: $user);
 	}//end authorizeZaakMutation()
-
-	/**
-	 * Check whether a given date is a working day.
-	 *
-	 * Delegates to WorkingDayCalculator, the app's single implementation of
-	 * the weekend and Dutch-holiday rules.
-	 *
-	 * @param \DateTimeImmutable $date The date to check
-	 *
-	 * @return bool True when the date is a working day
-	 */
-	private function isWorkingDay(\DateTimeImmutable $date): bool {
-		return $this->workingDays->isWorkingDay(date: $date);
-	}//end isWorkingDay()
 }//end class
