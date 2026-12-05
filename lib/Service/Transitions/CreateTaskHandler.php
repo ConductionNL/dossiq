@@ -402,7 +402,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	}//end declared()
 
 	/**
-	 * The form and the effects, in the shapes their readers expect.
+	 * The form, the effects and the completion action, in the shapes their readers expect.
 	 *
 	 * `form` is OpenRegister's own declaration shape, read by its task form
 	 * resolver off `metadata.form`; `dossiq.effects` is dossiq's, read back by
@@ -425,6 +425,11 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 		$effects = ($declaration['effects'] ?? []);
 		if (is_array($effects) === true && $effects !== []) {
 			$metadata['dossiq'] = ['effects' => array_values($effects)];
+		}
+
+		$completionAction = trim((string)($declaration['completionAction'] ?? ''));
+		if ($completionAction !== '') {
+			$metadata['dossiq'] = (($metadata['dossiq'] ?? []) + ['completionAction' => $completionAction]);
 		}
 
 		return $metadata;
