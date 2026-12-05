@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -193,7 +193,7 @@ class DecisionDocumentRepository {
 			// The freeze is declared on the register (decision-lifecycle-on-the-register);
 			// its refusal reaches callers in the words they already answer with 409.
 			if ((new FrozenDecisionRefusal())->isFreeze(refusal: $e) === true) {
-				throw new RuntimeException(StateMachineService::IMMUTABLE_ERROR, 0, $e);
+				throw new RuntimeException(DecisionMoves::IMMUTABLE_ERROR, 0, $e);
 			}
 
 			throw $e;

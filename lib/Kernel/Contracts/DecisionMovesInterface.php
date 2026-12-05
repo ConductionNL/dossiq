@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of StateMachineService
+ * Contract of DecisionMoves
  *
- * The public surface of StateMachineService that other components call, so they depend
+ * The public surface of DecisionMoves that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 
 
 /**
- * Contract of StateMachineService.
+ * Contract of DecisionMoves.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface StateMachineServiceInterface {
+interface DecisionMovesInterface {
 
 	/**
 	 * Fields that may NOT be edited once a beschikking is frozen.

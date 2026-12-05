@@ -415,7 +415,7 @@ use OCA\Dossiq\Kernel\Contracts\ShippedFlowAdoptionInterface;
 use OCA\Dossiq\Kernel\Contracts\SignedPayoutCallbackInterface;
 use OCA\Dossiq\Kernel\Contracts\SilenceCloseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SociaalDomeinStoreInterface;
-use OCA\Dossiq\Kernel\Contracts\StateMachineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMovesInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusDeclarationsInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
@@ -1251,7 +1251,7 @@ final class ContractBindings {
 		SignedPayoutCallbackInterface::class => SignedPayoutCallback::class,
 		SilenceCloseServiceInterface::class => SilenceCloseService::class,
 		SociaalDomeinStoreInterface::class => SociaalDomeinStore::class,
-		StateMachineServiceInterface::class => StateMachineService::class,
+		DecisionMovesInterface::class => DecisionMoves::class,
 		StatusDeclarationsInterface::class => StatusDeclarations::class,
 		StatusTransitionServiceInterface::class => StatusTransitionService::class,
 		StatusTypeLookupInterface::class => StatusTypeLookup::class,

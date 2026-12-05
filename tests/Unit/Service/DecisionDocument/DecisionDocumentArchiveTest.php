@@ -24,7 +24,7 @@ use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,9 +39,9 @@ class DecisionDocumentArchiveTest extends TestCase {
 	/**
 	 * The state-machine guard.
 	 *
-	 * @var StateMachineService&MockObject
+	 * @var DecisionMoves&MockObject
 	 */
-	private StateMachineService&MockObject $stateMachine;
+	private DecisionMoves&MockObject $stateMachine;
 
 	/**
 	 * Beschikking persistence.
@@ -71,7 +71,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
 		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);

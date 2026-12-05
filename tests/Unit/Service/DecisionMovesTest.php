@@ -1,7 +1,7 @@
 <?php
 
 /**
- * StateMachineService Unit Tests.
+ * DecisionMoves Unit Tests.
  *
  * Verifies the formal beschikking state-machine: permitted transitions, the
  * single back-edge, immutability boundaries, and that transition logging is
@@ -27,17 +27,17 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Unit tests for StateMachineService.
+ * Unit tests for DecisionMoves.
  *
- * @covers \OCA\Dossiq\Service\StateMachineService
+ * @covers \OCA\Dossiq\Service\DecisionMoves
  */
-class StateMachineServiceTest extends TestCase {
+class DecisionMovesTest extends TestCase {
 	/**
 	 * The settings service mock.
 	 *
@@ -48,9 +48,9 @@ class StateMachineServiceTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StateMachineService
+	 * @var DecisionMoves
 	 */
-	private StateMachineService $service;
+	private DecisionMoves $service;
 
 	/**
 	 * The status the beschikking under test stands in.
@@ -68,10 +68,13 @@ class StateMachineServiceTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->status = 'draft';
-		$this->service = new StateMachineService(
-			$this->settingsService,
-			$logger,
-			new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => ($id === 'b-1' ? $this->status : null)),
+		$this->service = new DecisionMoves(
+			settingsService: $this->settingsService,
+			logger: $logger,
+			moves: new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => match ($id) {
+				'b-1' => $this->status,
+				default => null,
+			}),
 		);
 	}//end setUp()
 

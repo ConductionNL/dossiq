@@ -1,7 +1,7 @@
 <?php
 
 /**
- * StateMachineService transition log and freeze Unit Tests
+ * DecisionMoves transition log and freeze Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,10 +31,10 @@ use RuntimeException;
 /**
  * Persisting a beschikking's transition log, and refusing edits and deletes once it is frozen.
  *
- * @covers \OCA\Dossiq\Service\StateMachineService
+ * @covers \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
-class StateMachineServiceLogAndFreezeTest extends TestCase {
+class DecisionMovesLogTest extends TestCase {
 
 	/**
 	 * The mocked settings service.
@@ -63,10 +63,14 @@ class StateMachineServiceLogAndFreezeTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @return StateMachineService The service.
+	 * @return DecisionMoves The service.
 	 */
-	private function service(): StateMachineService {
-		return new StateMachineService(settingsService: $this->settings, logger: $this->logger, moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class));
+	private function service(): DecisionMoves {
+		return new DecisionMoves(
+			settingsService: $this->settings,
+			logger: $this->logger,
+			moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class)
+		);
 	}//end service()
 
 	/**
@@ -95,7 +99,7 @@ class StateMachineServiceLogAndFreezeTest extends TestCase {
 	public function testLogWithoutSchemaWarnsAndWritesNothing(): void {
 		$store = new InMemoryRegister();
 		$this->configure(store: $store, schema: '');
-		$this->logger->expects($this->once())->method('warning')->with('StateMachineService: log schema not configured');
+		$this->logger->expects($this->once())->method('warning')->with('DecisionMoves: log schema not configured');
 
 		$this->assertSame(expected: [], actual: $this->service()->logTransition(decisionId: 'd1', from: 'draft', to: 'approved-mandate'));
 		$this->assertSame(expected: 0, actual: $store->writes);
@@ -158,7 +162,7 @@ class StateMachineServiceLogAndFreezeTest extends TestCase {
 		$store->refusedSchemas = ['transitionLog'];
 		$this->configure(store: $store, schema: 'transitionLog');
 		$this->logger->expects($this->once())->method('error')->with(
-			'StateMachineService: failed to persist transition log',
+			'DecisionMoves: failed to persist transition log',
 			['exception' => 'Save refused for transitionLog', 'decisionId' => 'd3']
 		);
 
