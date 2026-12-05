@@ -147,8 +147,10 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `AdviceServiceCaseReadTest` +1, both mutations (flipped order, no
       sort) killed. Left for the card: point it at the endpoint and check
       live that a request made from its header appears without a reload
-      (or-10 found endpoint rows are not refetched after the open-form),
-      and give `withdrawn` a pill tone.
+      (or-10 found endpoint rows are not refetched after the open-form).
+      A withdrawn request (a cancelled task) now shows as Withdrawn
+      (Ingetrokken) in the quiet tone, without Remind
+      (`adviceRequestsCardPin.spec.js`).
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).
