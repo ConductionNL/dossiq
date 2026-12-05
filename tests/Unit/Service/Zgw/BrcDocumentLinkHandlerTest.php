@@ -152,7 +152,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action): void {
 				$this->notifications[] = [$resource, $resourceUrl, $action];
 			}
@@ -162,7 +162,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => $answers->respond(error: $error, operation: $operation, object: $object)
 		);
 		$this->answersOf($zgw)->method('notFound')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
-		$zgw->method('notifyDeleted')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('deleted')->willReturnCallback(
 			function (IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 				$this->notifications[] = [$resource, 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource . '/' . $uuid, 'destroy'];
 			}

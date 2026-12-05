@@ -91,7 +91,7 @@ class DrcDocumentHelpersTest extends TestCase {
 		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'x']);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$this->answersOf($zgw)->method('validationError')->willReturn(['code' => 'invalid']);
-		$zgw->expects($this->never())->method('publishNotification');
+		$this->notificationsOf($zgw)->expects($this->never())->method('publish');
 
 		$create = new DrcDocumentCreate(
 			zgwService: $zgw,

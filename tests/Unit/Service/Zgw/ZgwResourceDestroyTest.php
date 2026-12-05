@@ -109,7 +109,7 @@ final class ZgwResourceDestroyTest extends TestCase {
 				statusCode: 503
 			)
 		);
-		$zgw->method('notifyDeleted')->willReturnCallback(
+		$this->notificationsOf($zgw)->method('deleted')->willReturnCallback(
 			function (IRequest $request, string $zgwApi, string $resource, string $uuid) use (&$steps): void {
 				$steps[] = 'notify ' . $zgwApi . ' ' . $resource . ' ' . $uuid;
 			}

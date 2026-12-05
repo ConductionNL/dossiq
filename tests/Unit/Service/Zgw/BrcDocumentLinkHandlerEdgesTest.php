@@ -58,7 +58,7 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
 		$this->answersOf($zgw)->expects($this->once())->method('notFound')->willReturn($notFound);
 		$this->answersOf($zgw)->expects($this->never())->method('storeFailure');
-		$zgw->expects($this->never())->method('notifyDeleted');
+		$this->notificationsOf($zgw)->expects($this->never())->method('deleted');
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 

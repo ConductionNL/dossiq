@@ -244,7 +244,7 @@ final class DrcDocumentUpdate {
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $run->resource);
 		$mapped = $this->mapEioOut(objectData: $objectData, mappingConfig: $run->mappingConfig, baseUrl: $baseUrl);
 
-		$this->zgwService->publishNotification(
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			$run->resource,
 			$baseUrl . '/' . $run->objectUuid,

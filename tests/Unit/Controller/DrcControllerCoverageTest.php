@@ -867,7 +867,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw->method('applyOutboundMapping')->willReturn(['titel' => 'Brief']);
 		$this->docs->expects($this->once())->method('storeBase64')->with(self::UUID, 'document', 'aGVsbG8=')->willReturn(5);
 		$this->docs->expects($this->once())->method('getFileId')->with(self::UUID, 'document')->willReturn(7);
-		$zgw->expects($this->once())->method('publishNotification')
+		$this->notificationsOf($zgw)->expects($this->once())->method('publish')
 			->with('documenten', 'enkelvoudiginformatieobjecten', 'https://drc.example/eio/' . self::UUID, 'create');
 
 		$response = $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten');

@@ -133,7 +133,7 @@ class ZgwWriteStore {
 		$route = $write->route;
 		$outbound = $this->mapping->outboundFor(write: $write, object: $object);
 		$objectUuid = $outbound['objectData']['id'] ?? ($outbound['objectData']['@self']['id'] ?? '');
-		$this->zgw->publishNotification(
+		$this->zgw->notifications()->publish(
 			zgwApi: $route->api,
 			resource: $route->resource,
 			resourceUrl: $outbound['baseUrl'] . '/' . $objectUuid,
@@ -188,7 +188,7 @@ class ZgwWriteStore {
 	private function updatedAnswer(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;
 		$outbound = $this->mapping->outboundFor(write: $write, object: $object);
-		$this->zgw->publishNotification(
+		$this->zgw->notifications()->publish(
 			zgwApi: $route->api,
 			resource: $route->resource,
 			resourceUrl: $outbound['baseUrl'] . '/' . $route->uuid,

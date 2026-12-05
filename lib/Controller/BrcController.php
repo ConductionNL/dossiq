@@ -488,7 +488,7 @@ class BrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function notifiedDeletion(string $resource, string $uuid): JSONResponse {
-		$this->zgwService->notifyDeleted(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
+		$this->zgwService->notifications()->deleted(request: $this->request, zgwApi: self::ZGW_API, resource: $resource, uuid: $uuid);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end notifiedDeletion()

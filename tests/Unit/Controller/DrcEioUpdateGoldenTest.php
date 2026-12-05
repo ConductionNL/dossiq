@@ -165,7 +165,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['id'], 'titel' => $objectData['title'] ?? '']
 		);
-		$this->zgwService->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($this->zgwService)->method('publish')->willReturnCallback(
 			function (...$args): void {
 				$this->calls[] = ['notify', ...$args];
 			}

@@ -44,4 +44,7 @@
       method count, public method count.
       Measured 5 Dec after the audit-trail answers moved into `ZgwAuditTrail` (callers use `auditTrail()`):
       31 methods, 17 public, complexity 66, coupling 33; the four still reported.
+      Measured 5 Dec after `publishNotification` and `notifyDeleted` moved into the new
+      `Service/Zgw/ZgwNotifications` (with `ZgwNotificationsTest`; callers use `notifications()`):
+      30 methods, 16 public, complexity 64, coupling 34; the four still reported.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

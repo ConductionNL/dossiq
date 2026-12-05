@@ -124,7 +124,7 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$this->answersOf($zgwService)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE));
 		$this->answersOf($zgwService)->method('mappingNotFound')->willReturn(new JSONResponse(['detail' => 'no mapping'], Http::STATUS_NOT_FOUND));
 		$this->partsOf($zgwService)->method('baseUrl')->willReturn('https://example.test/zaken');
-		$zgwService->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($zgwService)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url, string $action): void {
 				$this->published[] = $action . ' ' . $url;
 			}

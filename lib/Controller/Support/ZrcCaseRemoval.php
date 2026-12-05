@@ -222,7 +222,7 @@ class ZrcCaseRemoval {
 	 */
 	public function caseDestroyed(string $uuid): JSONResponse {
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, 'zaken');
-		$this->zgwService->publishNotification(
+		$this->zgwService->notifications()->publish(
 			self::ZGW_API,
 			'zaken',
 			$baseUrl . '/' . $uuid,

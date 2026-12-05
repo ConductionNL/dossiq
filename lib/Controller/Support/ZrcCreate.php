@@ -142,7 +142,7 @@ class ZrcCreate {
 			$mapped['relevanteAndereZaken'] = $this->effects->relatedOf(mapped: $mapped);
 		}
 
-		$this->zgwService->publishNotification(self::ZGW_API, $create->resource, $baseUrl . '/' . $objectUuid, 'create');
+		$this->zgwService->notifications()->publish(self::ZGW_API, $create->resource, $baseUrl . '/' . $objectUuid, 'create');
 
 		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
 	}//end createFromBody()
