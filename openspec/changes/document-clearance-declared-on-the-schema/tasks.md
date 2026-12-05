@@ -2,9 +2,14 @@
 
 ## 0. Open
 
-- [ ] 0.1 OpenRegister lane: does a re-import of a schema keep its `x-openregister-classification.clearances` and
+- [x] 0.1 OpenRegister lane: does a re-import of a schema keep its `x-openregister-classification.clearances` and
       `default` set after the first import? The answer decides whether 2.1 runs on every upgrade or once.
       > queued 2026-12-05 by helper-dossiq-1 (NOTE in COORDINATOR-QUEUE.md).
+      > Answered from OpenRegister main by lane thematiq (5 Dec, closed #8233): the shipped-baseline guard
+      > (`ShippedSchemaBaseline` / `GuardedAnnotations`) merges `configuration` annotations path by path against the
+      > recorded baseline, so a `clearances` list the app never ships and a `default` it does not change stay local.
+      > That holds only where the guard is wired and a baseline exists, so 2.1 runs on every upgrade anyway
+      > (`DocumentClearanceProjector` is idempotent and records what it writes in the baseline).
 
 ## 1. Declaration (handover 6.1, first half)
 
