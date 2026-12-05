@@ -7,4 +7,9 @@
 - [x] 5a. The side column of board DqNota: Termijn, Gekoppeld, Taken, Verloop (beleidsnota sideCards; generic side cards
   `side-case-tasks` and `side-case-course` shown on a case type that lists them; the set gives the Wdto note the board's two
   finished tasks and its course as internal timeline entries; package 1.4.0)
-- [ ] 5b. Parafen (the per-signatory route; no record of its own yet, see design.md) and Documenten in the body of board DqNota
+- [x] 5b. Documenten in the body of board DqNota: a generic Overview card `case-documents-list` (record-list over the
+  dossier listing the Files tab reads, file name, when, by whom and a note, the document type as a chip, Add document
+  opening the Files tab), listed by beleidsnota after its sections (package 1.5.0); the set gives the Wdto note the
+  board's other three documents with their files (Kamerbrief bijlage 1, advies toezichthouder bijlage 2,
+  consultatieverslag).
+- [ ] 5c. Parafen in the body of board DqNota (the per-signatory route; no record of its own yet, see design.md)
