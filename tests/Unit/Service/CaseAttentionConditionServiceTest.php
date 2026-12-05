@@ -117,6 +117,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 				['status' => 'open', 'deadline' => '2026-11-14'],
 				['status' => ' Received ', 'deadline' => '2026-10-01'],
 				['status' => 'withdrawn', 'deadline' => '2026-10-01'],
+				['status' => 'expired', 'deadline' => '2026-10-01'],
 				['status' => 'open', 'deadline' => ''],
 				['status' => 'open', 'deadline' => 'not a date'],
 				'not-a-row',
@@ -196,13 +197,15 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	/**
 	 * The context is the case's advice requests, searched by slug with the case filter and a limit.
 	 *
+	 * The slug is `adviesAanvraag`, where every advice writer files; the old `adviceRequest` slug has no rows.
+	 *
 	 * @return void
 	 */
 	public function testTheContextIsTheCasesAdviceRequests(): void {
 		$objects = self::objectService([['status' => 'open'], 'skipped']);
 
 		$this->assertSame(['adviceRequests' => [['status' => 'open']]], $this->service($objects)->contextFor(' case-1 '));
-		$this->assertSame([['dossiq', 'adviceRequest', ['case' => 'case-1', '_limit' => 100]]], $objects->calls);
+		$this->assertSame([['dossiq', 'adviesAanvraag', ['case' => 'case-1', '_limit' => 100]]], $objects->calls);
 	}//end testTheContextIsTheCasesAdviceRequests()
 
 	/**

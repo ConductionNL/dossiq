@@ -13,9 +13,12 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `ExternalConsultationLinkService`, `AdvisoryBodyService`,
       `AdvisoryCommitteeService`, the case advice card and the personal queue's
       advice group. List the ones that had none.
-- [ ] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
-      writers write (`advies_aanvraag_schema`), not the ghost `adviceRequest`
+- [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
+      writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.
+      5 Dec (dossiq-3): slug changed; `testTheContextIsTheCasesAdviceRequests`
+      goes red with the old slug (mutation-checked), 8/8 green with the new
+      one; an `expired` row is now pinned as not overdue.
 
 ## 2. Map
 

@@ -179,7 +179,7 @@ class CaseAttentionConditionService {
 	}//end adviceStore()
 
 	/**
-	 * The case's advice requests.
+	 * The case's advice requests, from `adviesAanvraag`, the schema every advice writer files into.
 	 *
 	 * @param array{0: object, 1: string} $store  The object service and the register.
 	 * @param string                      $caseId The case UUID.
@@ -189,6 +189,7 @@ class CaseAttentionConditionService {
 	 * @throws Throwable When OpenRegister cannot be read.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
 	 */
 	private function adviceRequestsOf(array $store, string $caseId): array {
 		[$objectService, $register] = $store;
@@ -196,7 +197,7 @@ class CaseAttentionConditionService {
 		return $this->searchObjectsAsArrays(
 			objectService: $objectService,
 			register: $register,
-			schema: 'adviceRequest',
+			schema: 'adviesAanvraag',
 			filters: ['case' => $caseId, '_limit' => 100]
 		);
 	}//end adviceRequestsOf()
