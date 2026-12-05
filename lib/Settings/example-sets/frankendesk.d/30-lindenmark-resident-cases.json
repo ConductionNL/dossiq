@@ -470,7 +470,10 @@
 			"files": [
 				{
 					"path": "frankendesk/Uw aanvraag verhuizing.pdf",
-					"title": "Uw aanvraag verhuizing"
+					"title": "Uw aanvraag verhuizing",
+					"tags": [
+						"portal:from-applicant"
+					]
 				}
 			],
 			"data": {
@@ -560,6 +563,42 @@
 				"case": "{{object:lm-zaak-paspoort.id}}",
 				"informatieobject": "{{object:lm-doc-ontvangstbewijs-paspoort.id}}",
 				"registrationDate": "{{datetime:-11 14:21}}"
+			}
+		},
+		{
+			"key": "lm-doc-pasfoto-ava",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Pasfoto Ava Lindqvist.jpg",
+					"title": "Pasfoto Ava Lindqvist",
+					"tags": [
+						"portal:from-applicant"
+					]
+				}
+			],
+			"data": {
+				"title": "Pasfoto Ava Lindqvist",
+				"fileName": "Pasfoto Ava Lindqvist.jpg",
+				"format": "image/jpeg",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Bijlage",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-11}}",
+				"taal": "nld",
+				"sender": "{{cast:noor.displayName}}"
+			}
+		},
+		{
+			"key": "lm-zio-pasfoto-ava",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-paspoort.id}}",
+				"informatieobject": "{{object:lm-doc-pasfoto-ava.id}}",
+				"registrationDate": "{{datetime:-11 14:20}}"
 			}
 		},
 		{
