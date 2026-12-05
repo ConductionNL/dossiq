@@ -235,6 +235,14 @@ named change is archived.
     > dropped (buildiq's own contract test asks `dossiq/Zaak/<type value>`, a host
     > the route 404s). Waits on buildiq matching a form on `typeValue` when the
     > host is the type object (BLOCKED line in the coordinator queue).
+    > 5 Dec 2026: unblocked. buildiq#2088 matches a form on `register` and `typeValue` when
+    > the leaf is asked on the case type object. Drafts: buildiq answers the caller's own
+    > drafts beside the form (`{registrationFormId, values, step, updatedAt}`); nextcloud-vue
+    > `draftFrom` (schema 2.228.0) offers one on the create form with Restore and Discard,
+    > and every `new-case` action names `draftFrom: {key: caseType, handler:
+    > caseTypeServedDraft}`, which offers the newest draft of the served form (the picked type
+    > and nested keys left out) and shares the leaf read with the layout. Tests:
+    > tests/vitest/servedRegistrationForm.spec.js.
   - [x] 15.5 Write `case.intakeChannel` from the served form's `channel` when a
     case is created from it (buildiq `forms-per-case-type` 8.4).
     > Done 25 Nov 2026: `src/services/servedRegistrationForm.js`, read in the
