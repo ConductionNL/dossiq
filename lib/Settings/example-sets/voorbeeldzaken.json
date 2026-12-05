@@ -2599,6 +2599,36 @@
 			}
 		},
 		{
+			"key": "mvz-nota-wdto-wetgevingstoets",
+			"data": {
+				"title": "Wetgevingstoets afronden",
+				"description": "Versie 2 van de hoofdlijnennota toetsen op wetgevingskwaliteit, voor de route naar de minister.",
+				"objectUuid": "{{object:mvz-nota-wdto.id}}",
+				"state": "completed",
+				"assignee": "{{cast:daan.uid}}",
+				"priority": "high",
+				"dueAt": "{{date:-1}}",
+				"createdAt": "{{datetime:-6 14:00}}",
+				"completedAt": "{{datetime:-1 09:12}}",
+				"completedBy": "{{cast:daan.uid}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-advies-verwerken",
+			"data": {
+				"title": "Advies toezichthouder verwerken",
+				"description": "Het advies van de toezichthouder verwerken in versie 3 van de hoofdlijnennota.",
+				"objectUuid": "{{object:mvz-nota-wdto.id}}",
+				"state": "completed",
+				"assignee": "{{cast:wouter.uid}}",
+				"priority": "normal",
+				"dueAt": "{{date:-1}}",
+				"createdAt": "{{datetime:-12 10:30}}",
+				"completedAt": "{{datetime:-1 08:40}}",
+				"completedBy": "{{cast:wouter.uid}}"
+			}
+		},
+		{
 			"key": "mvz-nota-wdto-paraaf",
 			"data": {
 				"title": "Paraaf directeur op de hoofdlijnennota Wdto",
@@ -3320,6 +3350,100 @@
 					"occurredAt": "{{datetime:0 10:05}}",
 					"dueAt": "{{date:14}}",
 					"basis": "artikel 4.4 Woo"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-aangemaakt",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-60 09:00}}",
+				"message": "Nota aangemaakt in dossier Wdto",
+				"author": "{{cast:wouter.uid}}",
+				"fields": {
+					"to": "Opstellen"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-advies-ontvangen",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "document",
+				"at": "{{datetime:-12 10:30}}",
+				"message": "Advies toezichthouder ontvangen en gekoppeld",
+				"author": "{{cast:femke.uid}}",
+				"fields": {
+					"act": "linked",
+					"title": "Advies toezichthouder over de Wdto.pdf"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-versie-2",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "document",
+				"at": "{{datetime:-10 16:00}}",
+				"message": "Versie 2 na afstemming met Femke de Wit",
+				"author": "{{cast:wouter.uid}}",
+				"fields": {
+					"act": "added",
+					"title": "Nota hoofdlijnen Wdto v2.docx"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-route-gestart",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-6 14:00}}",
+				"message": "Route gestart: medeparaaf, directeur, DG, minister",
+				"author": "{{cast:wouter.uid}}",
+				"fields": {
+					"to": "Juridische toets"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-termijn",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "termijngebeurtenis",
+				"at": "{{datetime:-6 14:05}}",
+				"message": "Termijn verankerd aan de ministerstaf van donderdag",
+				"fields": {
+					"event": "started"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-versie-3",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "document",
+				"at": "{{datetime:-1 08:40}}",
+				"message": "Versie 3 toegevoegd: advies toezichthouder verwerkt",
+				"author": "{{cast:wouter.uid}}",
+				"fields": {
+					"act": "added",
+					"title": "Nota hoofdlijnen Wdto v3.docx"
+				}
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-verloop-paraaf-daan",
+			"data": {
+				"object": "{{object:mvz-nota-wdto.id}}",
+				"kind": "taak",
+				"at": "{{datetime:-1 09:12}}",
+				"message": "Paraaf met opmerking: Daan Mulder",
+				"author": "{{cast:daan.uid}}",
+				"fields": {
+					"act": "completed",
+					"title": "Wetgevingstoets afronden"
 				}
 			}
 		}

@@ -1998,6 +1998,58 @@
 						}
 					},
 					{
+						"id": "side-case-tasks",
+						"type": "tasks",
+						"title": "Tasks",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-tasks"
+						},
+						"_note": "DqNota Taken: the tasks on this case as a short checkbox list, open first and finished struck through, each with who holds it under its title. Shown on a case whose type lists it in its sideCards (the policy note does); the full task table stays on the Tasks tab.",
+						"content": {
+							"variant": "list",
+							"objectUuid": "@objectId",
+							"includeDone": true,
+							"limit": 6,
+							"rowRoute": "TaskDetail",
+							"completeUrl": "/apps/dossiq/api/case-tasks/{id}/complete",
+							"emptyText": "No tasks on this case yet"
+						}
+					},
+					{
+						"id": "side-case-course",
+						"type": "record-list",
+						"title": "Course of the case",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-course"
+						},
+						"_note": "DqNota Verloop: the latest entries of the case's timeline as one line each, when, what and who, newest first. Reads the same OpenRegister timeline as the History tab. Shown on a case whose type lists it in its sideCards (the policy note does).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
+								"responsePath": "results"
+							},
+							"presentation": "rows",
+							"density": "compact",
+							"sort": {
+								"field": "created",
+								"dir": "desc"
+							},
+							"limit": 7,
+							"title": "{message}",
+							"meta": {
+								"parts": [
+									"{created|date}",
+									"{author|user}"
+								]
+							},
+							"emptyText": "Nothing has happened on this case yet"
+						}
+					},
+					{
 						"id": "side-social-history",
 						"type": "audit-trail",
 						"title": "History",

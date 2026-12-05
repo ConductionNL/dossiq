@@ -108,6 +108,13 @@
       "overviewCards": [
         "case-overview-sections"
       ],
+      "sideCards": [
+        "case-banner-stack",
+        "case-tile-deadline",
+        "side-related-cases",
+        "side-case-tasks",
+        "side-case-course"
+      ],
       "overviewSections": [
         {
           "id": "gevraagd-besluit",
