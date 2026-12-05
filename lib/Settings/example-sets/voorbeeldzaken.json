@@ -2195,7 +2195,6 @@
 				"decision": "{{object:mvz-nota-wdto.id}}",
 				"note": "case",
 				"route": "{{object:mvz-nota-wdto-route.id}}",
-				"assignedPerson": "{{cast:wouter.uid}}",
 				"decidedAt": "{{datetime:-6 14:00}}",
 				"outcome": "approved"
 			}
@@ -2215,7 +2214,6 @@
 				"decision": "{{object:mvz-nota-wdto.id}}",
 				"note": "case",
 				"route": "{{object:mvz-nota-wdto-route.id}}",
-				"assignedPerson": "{{cast:daan.uid}}",
 				"decidedAt": "{{datetime:-1 09:12}}",
 				"outcome": "endorsed"
 			}
@@ -2234,8 +2232,7 @@
 				"mandatory": true,
 				"decision": "{{object:mvz-nota-wdto.id}}",
 				"note": "case",
-				"route": "{{object:mvz-nota-wdto-route.id}}",
-				"assignedPerson": "{{cast:annemiek.uid}}"
+				"route": "{{object:mvz-nota-wdto-route.id}}"
 			}
 		},
 		{

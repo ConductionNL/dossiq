@@ -28,8 +28,8 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Support\FleetAppId;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -38,7 +38,9 @@ use Throwable;
  * own route engine (`ApprovalRouteService::stagesFor`, the one reader of
  * stage rows), the remarks from its append-only approval actions. Nothing is
  * copied onto the case, so the card cannot disagree with decidiq's page.
- * Without decidiq, or for a case nobody routed, the answer is `routed: false`.
+ * Without decidiq, or for a case nobody routed, the answer is `routed: false`;
+ * a decidiq or register that fails to answer throws, so the card says the
+ * route could not be read instead of claiming there is none.
  *
  * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
@@ -60,14 +62,12 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	 * @param SettingsService    $settingsService The object service.
 	 * @param IUserManager       $users           Display names of the signers.
 	 * @param IUserSession       $session         The reader, whose own step reads "your turn".
-	 * @param LoggerInterface    $logger          A failing decidiq costs its card, nothing else.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly SettingsService $settingsService,
 		private readonly IUserManager $users,
 		private readonly IUserSession $session,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -78,8 +78,11 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 	 *
 	 * @return array{routed: bool, steps: array<int, array<string, mixed>>}
 	 *
+	 * @throws Throwable When decidiq or the register cannot be read; the endpoint answers that, not "no route".
+	 *
 	 * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$caseId = trim($caseId);
 		$engine = FleetAppId::getService(container: $this->container, canonical: 'decidiq', relative: 'Service\\ApprovalRouteService');
@@ -87,19 +90,12 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 			return self::NOT_ROUTED;
 		}
 
-		try {
-			$stages = (array)$engine->stagesFor(subject: $caseId);
-		} catch (Throwable $e) {
-			$this->logger->warning('Dossiq could not read the sign-off route of case ' . $caseId . ': ' . $e->getMessage());
-
-			return self::NOT_ROUTED;
-		}
-
+		$stages = (array)$engine->stagesFor(subject: $caseId);
 		if ($stages === []) {
 			return self::NOT_ROUTED;
 		}
 
-		return ['routed' => true, 'steps' => $this->steps(stages: $stages, actions: $this->actions(caseId: $caseId))];
+		return ['routed' => true, 'steps' => $this->steps(stages: $this->withPersons(stages: $stages), actions: $this->actions(caseId: $caseId))];
 	}//end forCase()
 
 	/**
@@ -114,6 +110,8 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 		$rows = [];
 		usort($stages, static fn ($one, $two): int => ((int)(((array)$one)['sequence'] ?? 0) <=> (int)(((array)$two)['sequence'] ?? 0)));
 		$previousAt = '';
+		$reader = (string)($this->session->getUser()?->getUID() ?? '');
+		$shaper = new CaseApprovalStep();
 		foreach ($stages as $stage) {
 			$stage = (array)$stage;
 			$sequence = (int)($stage['sequence'] ?? 0);
@@ -123,7 +121,8 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 				$last = $atStep[count($atStep) - 1];
 			}
 
-			$row = $this->row(stage: $stage, last: $last, previousAt: $previousAt);
+			$uid = $shaper->personOf(stage: $stage, last: $last);
+			$row = $shaper->row(stage: $stage, last: $last, names: ['person' => $this->displayName(uid: $uid), 'reader' => $reader], previousAt: $previousAt);
 			$rows[] = $row;
 			if ($row['at'] !== '') {
 				$previousAt = $row['at'];
@@ -133,83 +132,69 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 		return $rows;
 	}//end steps()
 
-	/**
-	 * One step as the card reads it.
-	 *
-	 * @param array<string, mixed> $stage      The stage.
-	 * @param array<string, mixed> $last       The latest action at this step, or [].
-	 * @param string               $previousAt When the step before was completed, '' when none.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function row(array $stage, array $last, string $previousAt): array {
-		$label = trim((string)($stage['label'] ?? ''));
-		$status = (string)($stage['status'] ?? 'pending');
-		$uid = trim((string)($last['actor'] ?? ''));
-		if ($uid === '' || $status !== 'decided') {
-			$uid = trim((string)($stage['assignedPerson'] ?? ''));
-		}
-
-		$name = $this->displayName(uid: $uid);
-		$state = $this->state(stage: $stage, last: $last, uid: $uid);
-		$done = ($status === 'decided' && $state !== 'returned');
-		$at = '';
-		if ($status === 'decided') {
-			$at = (string)($last['recordedAt'] ?? ($stage['decidedAt'] ?? ''));
-		}
-
-		$waitingSince = '';
-		if ($status === 'active') {
-			$waitingSince = $previousAt;
-		}
-
-		return [
-			'sequence' => (int)($stage['sequence'] ?? 0),
-			'name' => ($name !== '' ? $name : $label),
-			'role' => ($name !== '' ? $label : ''),
-			'state' => $state,
-			'signed' => ($done === true ? 'yes' : 'no'),
-			'at' => $at,
-			'waitingSince' => $waitingSince,
-			'comment' => trim((string)($last['comment'] ?? ($last['advice'] ?? ''))),
-		];
-	}//end row()
 
 	/**
-	 * The step's state word: submitted, approved, approvedWithRemark, returned,
-	 * skipped, yours (the reader's own open step), active or pending.
+	 * The stages, each naming its person: its own assignedPerson, else the person its route's step names.
 	 *
-	 * @param array<string, mixed> $stage The stage.
-	 * @param array<string, mixed> $last  The latest action at this step, or [].
-	 * @param string               $uid   The person at this step, '' for a role.
+	 * A stage instantiated from a route copies the step's person only when the step names one by uuid; a
+	 * route whose step names a user (`actorType: person`, `actor: <uid>`) leaves the stage without one, so
+	 * the open step would read as nobody's. The route template is decidiq's own row, read, never written.
 	 *
-	 * @return string
+	 * @param array<int, mixed> $stages The stages.
+	 *
+	 * @return array<int, array<string, mixed>>
 	 */
-	private function state(array $stage, array $last, string $uid): string {
-		$status = (string)($stage['status'] ?? 'pending');
-		if ($status === 'skipped') {
-			return 'skipped';
+	private function withPersons(array $stages): array {
+		$stages = array_map(static fn ($stage): array => (array)$stage, $stages);
+		$routeIds = array_map(static fn (array $stage): string => trim((string)($stage['route'] ?? '')), $stages);
+		$routeIds = array_values(array_unique(array_filter($routeIds)));
+		if ($routeIds === []) {
+			return $stages;
 		}
 
-		if ($status === 'active') {
-			$reader = $this->session->getUser()?->getUID();
-			return ($uid !== '' && $uid === $reader) ? 'yours' : 'active';
+		$people = $this->routePeople(routeIds: $routeIds);
+		foreach ($stages as $index => $stage) {
+			if (trim((string)($stage['assignedPerson'] ?? '')) === '') {
+				$stages[$index]['assignedPerson'] = ($people[(string)($stage['route'] ?? '')][(int)($stage['sequence'] ?? 0)] ?? '');
+			}
 		}
 
-		if ($status !== 'decided') {
-			return 'pending';
+		return $stages;
+	}//end withPersons()
+
+	/**
+	 * Per route, the user each person step names, keyed by the step's order.
+	 *
+	 * @param array<int, string> $routeIds The routes.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	private function routePeople(array $routeIds): array {
+		$objectService = $this->settingsService->getObjectService();
+		if ($objectService === null) {
+			return [];
 		}
 
-		if ((string)($last['action'] ?? '') === 'returned' || (string)($stage['outcome'] ?? '') === 'returned') {
-			return 'returned';
+		$routes = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: 'decidiq',
+			schema: 'approval-route',
+			filters: ['_ids' => $routeIds, '_limit' => count($routeIds)]
+		);
+
+		$people = [];
+		foreach ($routes as $route) {
+			$id = (string)($route['id'] ?? ($route['@self']['id'] ?? ''));
+			foreach ((array)($route['steps'] ?? []) as $step) {
+				$step = (array)$step;
+				if ((string)($step['actorType'] ?? 'role') === 'person' && trim((string)($step['actor'] ?? '')) !== '') {
+					$people[$id][(int)($step['order'] ?? 0)] = trim((string)$step['actor']);
+				}
+			}
 		}
 
-		if ((string)($stage['stageType'] ?? '') === 'preparatory') {
-			return 'submitted';
-		}
-
-		return trim((string)($last['comment'] ?? '')) !== '' ? 'approvedWithRemark' : 'approved';
-	}//end state()
+		return $people;
+	}//end routePeople()
 
 	/**
 	 * The case's approval actions per step, oldest first.
@@ -224,13 +209,12 @@ class CaseApprovalRoute implements CaseApprovalRouteInterface {
 			return [];
 		}
 
-		try {
-			$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: 'decidiq', schema: 'approval-action', filters: ['subject' => $caseId, '_limit' => 200]);
-		} catch (Throwable $e) {
-			$this->logger->info('Dossiq read no approval actions of case ' . $caseId . ': ' . $e->getMessage());
-
-			return [];
-		}
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: 'decidiq',
+			schema: 'approval-action',
+			filters: ['subject' => $caseId, '_limit' => 200]
+		);
 
 		usort($rows, static fn (array $one, array $two): int => ((string)($one['recordedAt'] ?? '') <=> (string)($two['recordedAt'] ?? '')));
 		$perStep = [];

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
+use Throwable;
+
 /**
  * Contract of CaseApprovalRoute.
  *
@@ -36,6 +38,8 @@ interface CaseApprovalRouteInterface {
 	 *
 	 * @return array{routed: bool, steps: array<int, array<string, mixed>>}
 	 *         `routed` false and no steps when decidiq is absent or holds no route for the case.
+	 *
+	 * @throws Throwable When decidiq or the register cannot be read.
 	 *
 	 * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
 	 */

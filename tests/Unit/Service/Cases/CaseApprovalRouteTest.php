@@ -20,7 +20,6 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -60,6 +59,10 @@ class CaseApprovalRouteTest extends TestCase {
 			 * @return array<int, array<string, mixed>>
 			 */
 			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+				if ($register === 'decidiq' && $schema === 'approval-route') {
+					return [['id' => 'r1', 'steps' => [['order' => 1, 'actorType' => 'person', 'actor' => 'daan'], ['order' => 2, 'actorType' => 'person', 'actor' => 'annemiek'], ['order' => 3, 'actorType' => 'role', 'actor' => 'minister']]]];
+				}
+
 				if ($register !== 'decidiq' || $schema !== 'approval-action') {
 					return [];
 				}
@@ -76,7 +79,7 @@ class CaseApprovalRouteTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new CaseApprovalRoute($container, $settings, $users, $session, $this->createMock(LoggerInterface::class));
+		return new CaseApprovalRoute($container, $settings, $users, $session);
 	}//end service()
 
 	/**
@@ -162,14 +165,40 @@ class CaseApprovalRouteTest extends TestCase {
 	}//end testAnotherReaderAndAReturnedStep()
 
 	/**
-	 * No decidiq, no route for the case, or a decidiq that throws: not routed.
+	 * A stage without a person takes the person its route's step names; a role step stays nobody's.
+	 *
+	 * @return void
+	 */
+	public function testAStageWithoutAPersonTakesTheRouteStepsPerson(): void {
+		$stages = [
+			['sequence' => 2, 'route' => 'r1', 'label' => 'directeur Beleid', 'stageType' => 'endorsement', 'status' => 'active'],
+			['sequence' => 3, 'route' => 'r1', 'label' => 'De minister', 'stageType' => 'decisive', 'status' => 'pending'],
+		];
+
+		$steps = $this->service(engine: $this->engine($stages))->forCase(caseId: 'note')['steps'];
+
+		$this->assertSame(['Annemiek Vos', 'directeur Beleid', 'yours'], [$steps[0]['name'], $steps[0]['role'], $steps[0]['state']]);
+		$this->assertSame(['De minister', '', 'pending'], [$steps[1]['name'], $steps[1]['role'], $steps[1]['state']]);
+	}//end testAStageWithoutAPersonTakesTheRouteStepsPerson()
+
+	/**
+	 * No decidiq or no route for the case: not routed.
 	 *
 	 * @return void
 	 */
 	public function testNotRouted(): void {
 		$this->assertSame(CaseApprovalRoute::NOT_ROUTED, $this->service(engine: null)->forCase(caseId: 'note'));
 		$this->assertSame(CaseApprovalRoute::NOT_ROUTED, $this->service(engine: $this->engine([['sequence' => 1]]))->forCase(caseId: 'other'));
-		$this->assertSame(CaseApprovalRoute::NOT_ROUTED, $this->service(engine: $this->engine(null))->forCase(caseId: 'note'));
 		$this->assertSame(CaseApprovalRoute::NOT_ROUTED, $this->service(engine: $this->engine([['sequence' => 1]]))->forCase(caseId: ' '));
 	}//end testNotRouted()
+
+	/**
+	 * A decidiq that fails to answer is not "no route": the failure reaches the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDecidiqThrows(): void {
+		$this->expectException(RuntimeException::class);
+		$this->service(engine: $this->engine(null))->forCase(caseId: 'note');
+	}//end testAFailingDecidiqThrows()
 }//end class

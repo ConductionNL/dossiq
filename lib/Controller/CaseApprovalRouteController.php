@@ -32,7 +32,7 @@ use OCP\IRequest;
 use Throwable;
 
 /**
- * `GET /api/cases/{caseId}/approval-route`: `{routed, steps}`, 404 for a case the user may not read.
+ * `GET /api/cases/{caseId}/approval-route`: `{routed, steps}`, 404 for a case the user may not read, 503 when the route cannot be read.
  *
  * @spec openspec/changes/voorbeeldzaken-nota-board/specs/voorbeeldzaken-navigation/spec.md#requirement-the-policy-note-shows-its-sign-off-route
  */
@@ -74,10 +74,12 @@ class CaseApprovalRouteController extends Controller {
 			if ($this->readable->findsAsCaller(schema: 'case', id: $caseId) === false) {
 				return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 			}
+
+			$route = $this->route->forCase(caseId: trim($caseId));
 		} catch (Throwable) {
-			return new JSONResponse(['error' => 'The case could not be read. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['error' => 'The sign-off route could not be read. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		return new JSONResponse($this->route->forCase(caseId: trim($caseId)));
+		return new JSONResponse($route);
 	}//end show()
 }//end class
