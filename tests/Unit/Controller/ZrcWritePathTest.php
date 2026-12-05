@@ -113,7 +113,6 @@ final class ZrcWritePathTest extends TestCase {
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
 		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
-		$zgw->method('resolveZaakClosedFromBody')->willReturn(null);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$zgw->method('buildValidationError')->willReturn(['detail' => 'rule refused']);
 		$zgw->method('createInboundMapping')->willReturn(new \stdClass());

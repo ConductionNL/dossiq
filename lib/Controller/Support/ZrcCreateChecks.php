@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -59,14 +60,32 @@ class ZrcCreateChecks {
 	 * @param DocumentJoinHomingInterface $joinHoming    Refuses a join to a case without a folder.
 	 * @param \Closure                    $scopeDenial   Given a ZRC scope, the controller's permission denied
 	 *                                                   response when the consumer lacks it, else null.
+	 * @param ZgwParentStateResolver|null $parentState   Answers whether the parent zaak is closed; built on first use when null.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
 		private readonly \Closure $scopeDenial,
+		private ?ZgwParentStateResolver $parentState=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The resolver for the parent zaak's state, built on first use.
+	 *
+	 * @return ZgwParentStateResolver
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	private function parentState(): ZgwParentStateResolver {
+		$this->parentState ??= new ZgwParentStateResolver(
+			zgwMappingService: $this->zgwService->getZgwMappingService(),
+			logger: $this->zgwService->getLogger()
+		);
+
+		return $this->parentState;
+	}//end parentState()
 
 	/**
 	 * Run the ZGW business rules for a create, knowing whether the zaak is closed.
@@ -81,7 +100,11 @@ class ZrcCreateChecks {
 	 */
 	public function rulesResult(string $resource, array $body, array $mappingConfig): array {
 		// ZRC-specific: resolve zaak closed from body before validation.
-		$caseClosed = $this->zgwService->resolveZaakClosedFromBody($resource, $body);
+		$caseClosed = $this->parentState()->resolveZaakClosedFromBody(
+			objectService: $this->zgwService->getObjectService(),
+			resource: $resource,
+			body: $body
+		);
 		$hasGeforceerd = true;
 		if ($caseClosed === true) {
 			$denial = ($this->scopeDenial)('zaken.geforceerd-bijwerken');

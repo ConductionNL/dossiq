@@ -44,6 +44,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 
 /**
  * An object store fake that records what the controller asks of it.
@@ -363,7 +364,8 @@ class ZrcControllerCoverageTest extends TestCase {
 	public function testValidateCreateOnClosedCaseAsksForcedScope(): void {
 		$body = ['zaak' => 'https://x/zaken/1'];
 		$mapping = ['sourceRegister' => '1', 'sourceSchema' => '2'];
-		$this->zgw->expects($this->once())->method('resolveZaakClosedFromBody')->with('statussen', $body)->willReturn(true);
+		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState->expects($this->once())->method('resolveZaakClosedFromBody')->with($this->store, 'statussen', $body)->willReturn(true);
 		$this->zgw->expects($this->once())->method('consumerHasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(false);
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesServiceInterface::class);
@@ -373,6 +375,7 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
 
 		$checks = $this->call(method: 'writeParts', args: [])->createChecks();
+		(new \ReflectionProperty($checks, 'parentState'))->setValue($checks, $parentState);
 		$result = $checks->rulesResult(resource: 'statussen', body: $body, mappingConfig: $mapping);
 
 		$this->assertSame(expected: ['valid' => false, 'status' => 400], actual: $result);
@@ -402,13 +405,14 @@ class ZrcControllerCoverageTest extends TestCase {
 	 */
 	public function testClosedStateOfAClosedCaseAsksForcedScope(): void {
 		$this->store->rows['u-1'] = ['id' => 'u-1', 'status' => 'closed'];
-		$this->zgw->expects($this->once())->method('resolveZaakClosed')
-			->with('statussen', ['id' => 'u-1', 'status' => 'closed'])->willReturn(true);
+		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState->expects($this->once())->method('resolveZaakClosed')
+			->with($this->store, 'statussen', ['id' => 'u-1', 'status' => 'closed'])->willReturn(true);
 		$this->zgw->expects($this->once())->method('consumerHasScope')
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(true);
 
 		// The closed state moved to ZrcClosedCaseState (method-decomposition 8gm); the same call on the helper.
-		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request);
+		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request, parentState: $parentState);
 		$result = (new \ReflectionMethod($closedState, 'closedStateOf'))->invokeArgs(
 			$closedState,
 			['resource' => 'statussen', 'uuid' => 'u-1', 'mappingConfig' => ['sourceRegister' => '7', 'sourceSchema' => '8']]

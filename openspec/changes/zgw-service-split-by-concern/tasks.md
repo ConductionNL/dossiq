@@ -2,7 +2,8 @@
 
 - [ ] 1. Callers of `getRequestBody`, `resolvePathUuid`, `updateCachedBodyField`, `buildBaseUrl` take
       `Service/Zgw/ZgwRequestParts` directly; the four delegates leave `ZgwService` and its interface.
-- [ ] 2. Callers of the four parent-state answers take `Service/Zgw/ZgwParentStateResolver` directly.
+- [x] 2. Callers of the four parent-state answers take `Service/Zgw/ZgwParentStateResolver` directly.
+      (`ZrcClosedCaseState`, `ZrcCreateChecks`, `ZtcController`; the four delegates left `ZgwService` and its interface.)
 - [ ] 3. `validateJwtAuth`, `consumerHasScope`, `getConsumerAuthorisaties` move behind one consumer-access
       class with its own test; characterisation `ZgwServiceAuthenticationTest` and
       `ZgwServiceConsumerScopeTest` unchanged and green.

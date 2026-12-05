@@ -135,7 +135,6 @@ class ZrcShowDestroyTest extends TestCase {
 			fn (string $api, string $resource): ?array => ($resource === 'zaken') ? null : ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
 		$zgw->method('buildBaseUrl')->willReturnCallback(fn ($r, string $api, string $resource): string => 'https://nc/' . $api . '/' . $resource);
-		$zgw->method('resolveZaakClosed')->willReturn(false);
 		$zgw->method('handleShow')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid): JSONResponse {
 				$this->calls[] = 'show ' . $resource . ' ' . $uuid;
@@ -227,10 +226,14 @@ class ZrcShowDestroyTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'destroy zaakinformatieobjecten zio-1 false true',
+				// The real parent-state resolver reads the zaak's mapping; this store has no zaak, so the state is unknown.
+				'mapping case',
+				'destroy zaakinformatieobjecten zio-1 NULL true',
 				'mapping objectinformatieobject',
-				'destroy rollen rol-1 false true',
-				'destroy zaakinformatieobjecten zio-2 false true',
+				'mapping case',
+				'destroy rollen rol-1 NULL true',
+				'mapping case',
+				'destroy zaakinformatieobjecten zio-2 NULL true',
 			],
 			$this->calls
 		);
