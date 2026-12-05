@@ -4,6 +4,42 @@
 
 ## ADDED Requirements
 
+### Requirement: No case delete succeeds, and a refusal says why (REQ-CM-35)
+
+No user-driven delete of a `case` SHALL succeed (REQ-CM-90): the `case`
+schema declares `x-openregister-archival`, so OpenRegister's object API SHALL
+refuse every such delete with **403** `SCHEMA_ARCHIVAL_IMMUTABLE`, held or
+not, and the case SHALL be unchanged. On the path that still removes a case
+(the archival destruction list), a delete SHALL be refused while any of these
+hold: an open statutory term (`deadlineInstance` in `lopend`, `verlengd` or
+`paused`), a case naming it as `parentCase`, an active legal hold, or a closed
+case still inside its retention period; that refusal SHALL name every rule
+that holds in one message.
+
+#### Scenario: An open term blocks the delete
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** an open case with a running beslistermijn
+- **WHEN** you delete the case through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there
+
+#### Scenario: Two rules are named together
+@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; no user door reaches the listener since the case schema is archival
+
+- **GIVEN** a case with a sub-case and a running term
+- **WHEN** the delete event fires
+- **THEN** the event SHALL be stopped
+- **AND** the message SHALL name both the sub-case and the term
+
+#### Scenario: A free case is not deleted either
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** a closed case past its retention with no sub-cases and no hold
+- **WHEN** you delete it through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there; it leaves only through a destruction list
+
 ### Requirement: A case is never deleted; it is withdrawn or closed (REQ-CM-90)
 
 A case SHALL NOT be deleted by any role. `POST /api/case/{caseId}/delete`
@@ -43,42 +79,6 @@ NOT offer a delete.
 
 ## MODIFIED Requirements
 
-### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
-
-No user-driven delete of a `case` SHALL succeed (REQ-CM-90): the `case`
-schema declares `x-openregister-archival`, so OpenRegister's object API SHALL
-refuse every such delete with **403** `SCHEMA_ARCHIVAL_IMMUTABLE`, held or
-not, and the case SHALL be unchanged. On the path that still removes a case
-(the archival destruction list), a delete SHALL be refused while any of these
-hold: an open statutory term (`deadlineInstance` in `lopend`, `verlengd` or
-`paused`), a case naming it as `parentCase`, an active legal hold, or a closed
-case still inside its retention period; that refusal SHALL name every rule
-that holds in one message.
-
-#### Scenario: An open term blocks the delete
-@e2e tests/e2e/case-delete-guard.spec.ts
-
-- **GIVEN** an open case with a running beslistermijn
-- **WHEN** you delete the case through the object API
-- **THEN** the delete SHALL be refused with status 403
-- **AND** the case SHALL still be there
-
-#### Scenario: Two rules are named together
-@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; no user door reaches the listener since the case schema is archival
-
-- **GIVEN** a case with a sub-case and a running term
-- **WHEN** the delete event fires
-- **THEN** the event SHALL be stopped
-- **AND** the message SHALL name both the sub-case and the term
-
-#### Scenario: A free case is not deleted either
-@e2e tests/e2e/case-delete-guard.spec.ts
-
-- **GIVEN** a closed case past its retention with no sub-cases and no hold
-- **WHEN** you delete it through the object API
-- **THEN** the delete SHALL be refused with status 403
-- **AND** the case SHALL still be there; it leaves only through a destruction list
-
 ### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
 
 A case soft-deleted before cases became archival MAY still be restored by
@@ -87,7 +87,7 @@ case SHALL be a second act, SHALL record who decided, SHALL be permitted only
 to the role the case type declares, and SHALL also destroy the process data
 behind the case. No new case enters this state.
 
-#### Scenario: a case deleted before the decision is got back
+#### Scenario: a case is got back
 
 - **GIVEN** a case soft-deleted before cases became archival
 - **WHEN** a handler restores it through the API
@@ -100,7 +100,19 @@ behind the case. No new case enters this state.
 - **WHEN** a handler without that role tries to destroy a soft-deleted case
 - **THEN** the act SHALL be refused
 
+#### Scenario: nothing survives a destruction
+
+- **GIVEN** a destroyed case
+- **WHEN** its task history and notes are searched for
+- **THEN** none SHALL remain
+
 ## REMOVED Requirements
+
+### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
+
+**Reason**: no user-driven delete of a case succeeds any more (REQ-CM-90), so its scenario "A free case is deleted" no longer holds. The requirement returns under ADDED as "No case delete succeeds, and a refusal says why (REQ-CM-35)", same id, with the refusal rules of the destruction-list path.
+
+**Migration**: none for callers; a case delete answers 403 `SCHEMA_ARCHIVAL_IMMUTABLE`.
 
 ### Requirement: A deleted case is recoverable for a stated period (REQ-CRW-01)
 
