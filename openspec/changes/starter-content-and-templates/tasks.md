@@ -74,6 +74,12 @@ nothing.
     template is offered wherever a manifest sets `create` on a task table.
     Still open: the approval. An approval is raised in decidiq's route, so its
     template is offered there, not here.
+  - Board pass, 5 Dec 2026: board DqCaseNotes draws the Notes tab composer
+    without a template, and puts "Sjabloon" in the timeline's "Notitie
+    toevoegen" card, which `case-note-card` already draws from OpenRegister's
+    timeline text blocks. So the simple layout's Notes tab (`case-notes-tab`)
+    carries no template source; the Email tab's notes card (`case-notes-panel`,
+    composer behind Add note, not drawn open on DqCaseEmail) keeps it.
 - [x] 7.3 The reusable process step: referenced, not copied, with both
   directions readable and deletion refused while in use (D-6).
   - `tests/unit/Service/ReusableProcessStepTest.php`
