@@ -20,4 +20,8 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T13** R11 renames: `Zaakdossier` to case documents, `Deelzaak` to sub-case
   - PHP half of `Deelzaak`: `Service\SubCase`, `SubCaseService`, `SubCaseServiceInterface`, `SubCaseController` (the `/api/deelzaken` paths stay, they are the published API). Frontend half: `SubCaseCreateModal`, `useSubCaseStore` (store id `subCase`), `subCaseApi.js`, `subCaseHelpers.js`. Left: the schema.
   - PHP half of `Zaakdossier`: `Service\CaseDocuments`, `CaseDocumentsService`, `CaseDocumentsServiceInterface`, `CaseDocumentsController`, `CaseDocumentsDownloadController` (the `/api/cases/{caseId}/dossier` and `/api/informatieobjecten` paths are unchanged).
-- [ ] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane
+- [x] **T14** gate-119 baseline `.hydra/procedure-names.json`, then shrink it with every lane
+  - The baseline is `.procedure-code-baseline.json` at the repo root (AGENTS.md, decision 182; the
+    quality-gates spec names it as gate-119's input), not `.hydra/procedure-names.json`. It shrank with every
+    slice: 103 (#7664) -> 88 (#7668) -> 80 (#7670) -> 67 (#7671) -> 62 (#7672) -> 61 (#8247), measured from its
+    git history on 5 Dec 2026. Shrinking it further is part of each R-task above, not a task of its own.
