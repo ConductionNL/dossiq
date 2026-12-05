@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Portal;
  * A stateless reader: it reads no store, so callers build it with `new`.
  *
  * Moved off {@see PortalPages}, which was over its complexity ceiling
- * (method-decomposition 8cy).
+ * (method-decomposition 8pp1).
  *
  * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/changes/method-decomposition/tasks.md
