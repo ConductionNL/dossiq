@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwMappingService;
-use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 /**
@@ -50,11 +50,11 @@ class ZrcEindstatus {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings).
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
 	 */
 	public function __construct(
-		private readonly ZgwService $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
 		private readonly ZgwMappingService $mappings,
 	) {
 	}//end __construct()
@@ -175,7 +175,7 @@ class ZrcEindstatus {
 	 * @return array The paginated search answer.
 	 */
 	private function statusTypesOf(string $caseTypeUuid, array $stConfig): array {
-		$objects = $this->zgwService->getObjectService();
+		$objects = $this->openRegister->objectService();
 		try {
 			$query = $objects->buildSearchQuery(
 				requestParams: ['caseType' => $caseTypeUuid, '_limit' => 100],

@@ -35,8 +35,8 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Archival\ArchivalNominationDeriver;
 use OCA\Dossiq\Service\CaseDateNormaliser;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwMappingService;
-use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -68,7 +68,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where the effects' failures are written.
 	 * @param CaseDateNormaliser $dates The one date write path.
@@ -77,7 +77,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 * @param ZrcEindstatus $eindstatus Decides whether a status type is the eindstatus.
 	 */
 	public function __construct(
-		private readonly ZgwService $zgwService,
+		private readonly OpenRegisterBridge $openRegister,
 		private readonly ZgwMappingService $mappings,
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
@@ -419,7 +419,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	private function saveCase(array $loaded): void {
 		[$caseUuid, $caseConfig, $caseData] = $loaded;
 		$caseData['id'] = $caseUuid;
-		$this->zgwService->getObjectService()->saveObject(
+		$this->openRegister->objectService()->saveObject(
 			object: $caseData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
