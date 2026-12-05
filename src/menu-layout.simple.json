@@ -2825,6 +2825,7 @@
 										"case-tender-material-change",
 										"case-tender-notices",
 										"case-overview-sections",
+										"case-documents-list",
 										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
 										"case-payment-schedule",
@@ -3748,6 +3749,44 @@
 						"type": "case-overview-sections",
 						"visibleWhen": { "field": "@context.caseType.overviewSections", "op": "notEmpty" },
 						"_note": "The cards a case type declares itself: a complaint, a tender and a grant are configuration, so their cards live on the case type and this one widget draws them."
+					},
+					{
+						"id": "case-documents-list",
+						"type": "record-list",
+						"title": "Documents",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-documents-list"
+						},
+						"_note": "DqNota Documenten: the case's documents as a short list in the body, each with its file name, when it was made, by whom and a note (bijlage 1, 6 pagina's), and its document type as a chip. Reads the same dossier listing as the Files tab (GET /api/cases/{id}/dossier, the documents the reader may see), so it shows nothing the tab would hide. Add document opens the Files tab, where a document is uploaded with its metadata. Generic: shown on a case whose type lists it in its overviewCards (the policy note does).",
+						"headerActions": [
+							{ "label": "Add document", "icon": "Plus", "variant": "secondary", "action": { "type": "open-tab", "tab": "case-files" } }
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/dossier",
+								"responsePath": "informatieobjecten"
+							},
+							"presentation": "rows",
+							"iconTile": true,
+							"icon": "FileDocumentOutline",
+							"limit": 10,
+							"title": ["{fileName}", "{title}"],
+							"meta": {
+								"parts": [
+									"{creatiedatum|relative}",
+									"{sender}",
+									"{description}"
+								]
+							},
+							"pill": {
+								"field": "informatieobjecttype",
+								"variant": "default"
+							},
+							"emptyText": "No documents on this case yet",
+							"errorText": "The documents of this case could not be read"
+						}
 					},
 					{
 						"id": "case-type-terms-at-risk",

@@ -20,3 +20,13 @@ each reader one list, and a plain list (the KvK packages) is not language-keyed 
 Paraaf zetten and Paraaf met opmerking move the note to Vastgesteld (the decision); the per-signatory
 parafen route has no status of its own in this package. request-information stays in headerActions so
 La Frankendesk keeps its button.
+
+## Documenten (task 5b)
+The board's Documenten card lists the note's documents. It is a generic Overview card, `case-documents-list`, that any
+case type lists in `overviewCards`; its rows come from `GET /api/cases/{id}/dossier` (`informatieobjecten`), the
+listing the Files tab reads, so it shows a reader exactly the documents that tab shows them. Title is the file name,
+the meta line the creation date, the sender and the document's description (the board's "bijlage 1", "6 pagina's"),
+and the chip is the document type. "Document toevoegen" opens the Files tab (`open-tab`), where a document is uploaded
+with its metadata; the card has no upload of its own, so there is one way to add a document. The board's "Office"
+prefix and per-type chip colours are not drawn: the listing does not say which editor holds a file, and a generic card
+does not know which type names deserve the accent.

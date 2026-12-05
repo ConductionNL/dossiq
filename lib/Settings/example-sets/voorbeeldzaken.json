@@ -1956,7 +1956,8 @@
 				"direction": "internal",
 				"creatiedatum": "{{date:-3}}",
 				"taal": "nld",
-				"sender": "{{cast:wouter.displayName}}"
+				"sender": "{{cast:wouter.displayName}}",
+				"description": "6 pagina's"
 			}
 		},
 		{
@@ -1967,6 +1968,107 @@
 				"case": "{{object:mvz-nota-wdto.id}}",
 				"informatieobject": "{{object:mvz-nota-wdto-doc-nota.id}}",
 				"registrationDate": "{{datetime:-2 11:40}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-doc-brief",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "voorbeeldzaken/Brief aan de Tweede Kamer, concept.docx",
+					"title": "Brief aan de Tweede Kamer, concept"
+				}
+			],
+			"data": {
+				"title": "Brief aan de Tweede Kamer, concept",
+				"fileName": "Brief aan de Tweede Kamer, concept.docx",
+				"format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				"vertrouwelijkheidaanduiding": "vertrouwelijk",
+				"status": "draft",
+				"informatieobjecttype": "Brief",
+				"direction": "internal",
+				"creatiedatum": "{{date:-2}}",
+				"taal": "nld",
+				"sender": "{{cast:wouter.displayName}}",
+				"description": "bijlage 1"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-zio-brief",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:mvz-nota-wdto.id}}",
+				"informatieobject": "{{object:mvz-nota-wdto-doc-brief.id}}",
+				"registrationDate": "{{datetime:-2 11:52}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-doc-advies",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "voorbeeldzaken/Advies toezichthouder over de Wdto.pdf",
+					"title": "Advies toezichthouder over de Wdto"
+				}
+			],
+			"data": {
+				"title": "Advies toezichthouder over de Wdto",
+				"fileName": "Advies toezichthouder over de Wdto.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "vertrouwelijk",
+				"status": "draft",
+				"informatieobjecttype": "Advies",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-11}}",
+				"taal": "nld",
+				"description": "bijlage 2"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-zio-advies",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:mvz-nota-wdto.id}}",
+				"informatieobject": "{{object:mvz-nota-wdto-doc-advies.id}}",
+				"registrationDate": "{{datetime:-11 14:05}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-doc-verslag",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "voorbeeldzaken/Consultatieverslag Wdto, concept.docx",
+					"title": "Consultatieverslag Wdto, concept"
+				}
+			],
+			"data": {
+				"title": "Consultatieverslag Wdto, concept",
+				"fileName": "Consultatieverslag Wdto, concept.docx",
+				"format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				"vertrouwelijkheidaanduiding": "vertrouwelijk",
+				"status": "draft",
+				"informatieobjecttype": "Verslag",
+				"direction": "internal",
+				"creatiedatum": "{{date:-4}}",
+				"taal": "nld",
+				"sender": "{{cast:femke.displayName}}",
+				"description": "ook bij de nota consultatieverslag, bij de DG"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-zio-verslag",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:mvz-nota-wdto.id}}",
+				"informatieobject": "{{object:mvz-nota-wdto-doc-verslag.id}}",
+				"registrationDate": "{{datetime:-4 16:20}}"
 			}
 		},
 		{
@@ -3474,6 +3576,33 @@
 			"object": "mvz-nota-wdto-doc-nota",
 			"set": {
 				"fileId": "{{file:mvz-nota-wdto-doc-nota.0}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-doc-brief-bestand",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"object": "mvz-nota-wdto-doc-brief",
+			"set": {
+				"fileId": "{{file:mvz-nota-wdto-doc-brief.0}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-doc-advies-bestand",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"object": "mvz-nota-wdto-doc-advies",
+			"set": {
+				"fileId": "{{file:mvz-nota-wdto-doc-advies.0}}"
+			}
+		},
+		{
+			"key": "mvz-nota-wdto-doc-verslag-bestand",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"object": "mvz-nota-wdto-doc-verslag",
+			"set": {
+				"fileId": "{{file:mvz-nota-wdto-doc-verslag.0}}"
 			}
 		},
 		{
