@@ -118,7 +118,6 @@ final class ZgwResourceListTest extends TestCase {
 				$errors[] = $message;
 			}
 		);
-		$zgw->method('getLogger')->willReturn($logger);
 
 		$pagination = $this->createMock(originalClassName: ZgwPaginationHelper::class);
 		$pagination->method('wrapResults')->willReturnCallback(
@@ -128,7 +127,7 @@ final class ZgwResourceListTest extends TestCase {
 			}
 		);
 
-		return new ZgwResourceList(zgw: $zgw, pagination: $pagination, objectService: $store);
+		return new ZgwResourceList(zgw: $zgw, pagination: $pagination, objectService: $store, logger: $logger);
 	}//end lister()
 
 	/**

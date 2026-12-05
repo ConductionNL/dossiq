@@ -51,7 +51,7 @@ class ZgwResourceParts {
 	 * @param ZgwPaginationHelper          $pagination    Pages a list
 	 * @param ZgwBusinessRulesService      $rules         The business rules of a write
 	 * @param object|null                  $objectService The OpenRegister ObjectService; null when it is not installed
-	 * @param LoggerInterface              $logger        Logs a failed read
+	 * @param LoggerInterface              $logger        Logs a failed read or write
 	 */
 	public function __construct(
 		private readonly ZgwService $zgw,
@@ -70,7 +70,12 @@ class ZgwResourceParts {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function lister(): ZgwResourceList {
-		return ($this->parts['list'] ??= new ZgwResourceList(zgw: $this->zgw, pagination: $this->pagination, objectService: $this->objectService));
+		return ($this->parts['list'] ??= new ZgwResourceList(
+			zgw: $this->zgw,
+			pagination: $this->pagination,
+			objectService: $this->objectService,
+			logger: $this->logger
+		));
 	}//end lister()
 
 	/**
@@ -98,7 +103,8 @@ class ZgwResourceParts {
 				zgw: $this->zgw,
 				rules: $this->writeRules(),
 				mapping: $mapping,
-				store: new ZgwWriteStore(zgw: $this->zgw, mapping: $mapping, objectService: $this->objectService)
+				store: new ZgwWriteStore(zgw: $this->zgw, mapping: $mapping, objectService: $this->objectService, logger: $this->logger),
+				logger: $this->logger
 			);
 		}
 

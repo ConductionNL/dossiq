@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Stores a validated create or update and answers it.
@@ -49,6 +50,7 @@ class ZgwWriteStore {
 	 * @param ZgwServiceInterface $zgw           The ZGW service: the notification and the logger.
 	 * @param ZgwWriteMapping     $mapping       The inbound and outbound mapping of a write.
 	 * @param object              $objectService OpenRegister's ObjectService.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -56,6 +58,7 @@ class ZgwWriteStore {
 		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwWriteMapping $mapping,
 		private readonly object $objectService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -109,7 +112,7 @@ class ZgwWriteStore {
 		try {
 			$object = $store->write(besluit: $besluit);
 		} catch (\RuntimeException $e) {
-			$this->zgw->getLogger()->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
+			$this->logger->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
 			return new JSONResponse(
 				data: ['detail' => 'The besluit was not stored: the decision service did not accept it. '.$e->getMessage()],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE

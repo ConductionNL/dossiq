@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Lists one page of a ZGW resource over OpenRegister's object store.
@@ -51,6 +52,7 @@ class ZgwResourceList {
 	 * @param ZgwService          $zgw           The ZGW service: query translation, base URL and outbound mapping.
 	 * @param ZgwPaginationHelper $pagination    Wraps a page in the ZGW envelope.
 	 * @param object              $objectService OpenRegister's ObjectService.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -58,6 +60,7 @@ class ZgwResourceList {
 		private readonly ZgwService $zgw,
 		private readonly ZgwPaginationHelper $pagination,
 		private readonly object $objectService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -84,7 +87,7 @@ class ZgwResourceList {
 		try {
 			return $this->page(route: $route, mappingConfig: $mappingConfig, records: $records());
 		} catch (\Throwable $e) {
-			$this->zgw->getLogger()->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
+			$this->logger->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
 
 			return new JSONResponse(
 				data: ['detail' => 'Internal server error'],
