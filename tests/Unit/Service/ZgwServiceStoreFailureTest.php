@@ -158,10 +158,8 @@ final class ZgwServiceStoreFailureTest extends TestCase {
 				$service->logger               = $logger;
 				$service->objectService        = $store;
 				$service->zgwMappingService    = $mappings;
-				$service->businessRulesService = $rules;
+				$service->operations = new \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory(pagination: (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor(), rules: $rules, logger: $logger);
 				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
-				// The parts behind resources() are built together; a list is not asked here.
-				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();
 			},
 			null,
 			ZgwService::class

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use PHPUnit\Framework\TestCase;
@@ -44,10 +45,10 @@ class ZgwCommunicationChannelBoundaryTest extends TestCase {
 	private function service(array $mapped): ZgwService {
 		$reflection = new ReflectionClass(ZgwService::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$property = $reflection->getProperty('mappingService');
+		$property = $reflection->getProperty('fieldMapping');
 		$property->setValue(
 			$service,
-			new class($mapped) {
+			new ZgwFieldMapping(mappingService: new class($mapped) {
 				/**
 				 * @param array<string, mixed> $mapped The output.
 				 */
@@ -63,7 +64,7 @@ class ZgwCommunicationChannelBoundaryTest extends TestCase {
 				public function executeMapping(mixed $mapping, array $input): array {
 					return $this->mapped;
 				}
-			}
+			})
 		);
 
 		return $service;

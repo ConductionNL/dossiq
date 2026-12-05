@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CommunicationChannel;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use PHPUnit\Framework\TestCase;
@@ -81,8 +82,7 @@ class ZgwMappingStepsGoldenTest extends TestCase {
 		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
 		\Closure::bind(
 			static function () use ($service, $engine, $channels): void {
-				$service->mappingService = $engine;
-				$service->channels = $channels;
+				$service->fieldMapping = new ZgwFieldMapping(mappingService: $engine, channels: $channels);
 			},
 			null,
 			ZgwService::class

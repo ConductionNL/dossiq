@@ -129,9 +129,8 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 				$service->logger            = $logger;
 				$service->objectService     = $store;
 				$service->zgwMappingService = $mappings;
-				$service->paginationHelper  = $pagination;
-				// The parts behind resources() are built together; no write is asked here.
-				$service->businessRulesService = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwBusinessRulesService::class))->newInstanceWithoutConstructor();
+				$service->operations = new \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory(pagination: $pagination, rules: (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwBusinessRulesService::class))->newInstanceWithoutConstructor(), logger: $logger);
+				$service->fieldMapping      = new ZgwFieldMapping(mappingService: null);
 			},
 			null,
 			ZgwService::class

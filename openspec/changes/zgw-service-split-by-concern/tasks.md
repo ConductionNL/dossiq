@@ -79,7 +79,7 @@
       `ZrcNestedController` takes it for `ZrcCaseDecisions` (5 Dec, dossiq-1). No call through the ZGW service is
       left in `lib/`. `getObjectService` went 5 Dec too (dossiq-1): it left `ZgwService` and
       `ZgwServiceInterface`, so no getter is left on the ZGW service.
-- [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
+- [x] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
       Measured 5 Dec after task 1: 1,137 lines, 46 methods, 25 public, complexity 82, coupling 34; all five
@@ -138,6 +138,20 @@
       coupling 18; `CouplingBetweenObjects` still reported. Tried and dropped the same day: a static
       `ZgwResourceOperations::over()` that built its own parts took `ZgwService` to 18 but put
       `ZgwResourceOperations` itself over 13 (16) and added a `StaticAccess` finding.
+      Measured 5 Dec after `ZgwService` took `ZgwCallerAuth` and `ZgwFieldMapping` from the container (built by
+      the new `Service/Registrar/ZgwPartsRegistrar`, which resolves OpenRegister's `ConsumerMapper` and
+      `MappingService` as optional and logs when they are missing): coupling 16; `ApiCredentialResolver` and
+      `CommunicationChannel` left the class, and so did its own lookups of both OpenRegister services.
+      `CouplingBetweenObjects` still reported. Left of the path: `ZgwResourceParts`, `DecidiqDecisionStore`,
+      `DecidiqBesluitRecords` into `ZgwResourceOperations`.
+      Measured 5 Dec after `ZgwService` took the new `Service/Zgw/ZgwResourceOperationsFactory` from the
+      container (it holds the pagination helper, the business rules, the logger and the optional decidiq besluit
+      store and records, and builds `ZgwResourceParts` and `ZgwResourceOperations` for the service):
+      `ZgwPaginationHelper`, `ZgwBusinessRulesService`, `ZgwResourceParts`, `DecidiqDecisionStore` and
+      `DecidiqBesluitRecords` left the class, and so did its own container lookup of both decidiq services.
+      `CouplingBetweenObjects` is no longer reported and its suppression went; `.debt-baseline.json`
+      `phpmd.suppressWarnings` 34 to 33. No class-level suppression is left on `ZgwService`; the factory passes
+      `phpmd.xml` with none.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
@@ -160,3 +174,17 @@
       which 1,701 `MissingOverrideAttribute` (environment). PHPUnit 20,901 tests, 17 failures, none in ZGW
       (`CaseTypeRightsEnforcedAccessTest` 13, `CaseTypeRuleProjectorTest` 3, `StatusEntryRequirementsGuardTest` 1).
       Open until both are green on development.
+      5 Dec, dossiq-1, after parts 31-33 put the notifications, caller check, field mapper and resource operations
+      factory in the container (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main 340e8109, dossiq development
+      fb6f1d5a): Newman OAS 59 of 177 assertions red and business rules 98 of 354, the same counts as after parts
+      10-12. No request answered 5xx (OAS: 79x 200, 48x 201, 10x 204, 34x 400; business: 279x 201, 57x 403); the
+      requests without an answer go to collection variables an earlier create did not set, as before. So
+      `ZgwService` builds from the container with the injected parts. The reds are business-rule gaps outside
+      this change.
+      5 Dec, dossiq-1, development 9a4bfe5d: the 17 PHPUnit failures recorded above (`CaseTypeRightsEnforcedAccessTest`
+      13, `CaseTypeRuleProjectorTest` 3, `StatusEntryRequirementsGuardTest` 1) are the sandbox, not the code: they
+      read OpenRegister's vendor from a checkout beside the app (`tests/Support/SiblingOpenRegister`), and with one
+      there all 24 tests of the three classes pass. phpmd 23 findings; the ZGW ones are the seven coupling findings
+      already listed (`DrcDocumentActs`, `ZrcCaseParts`, `ZrcCaseRemoval`, `ZrcDocumentLinkSync`, `ZrcController`,
+      `BrcDocumentLinkHandler`, `ZgwWriteStore`), none on `ZgwService`. psalm not run: it needs PHP 8.3.16 or later,
+      the sandbox has 8.3.6. Open: phpmd and psalm red outside this change's classes, so `check:strict` is not green.

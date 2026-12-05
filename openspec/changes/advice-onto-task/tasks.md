@@ -5,7 +5,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 
 ## 1. Pin
 
-- [ ] 1.1 Every reader and writer of the seven schemas has a test that fails
+- [x] 1.1 Every reader and writer of the seven schemas has a test that fails
       when its behaviour changes, mutation-checked: `AdviceService`,
       `AdviceRepository`, `AdviceRequestFiling`, `AdviceTransitionWriter`,
       `AdviceTimer`, `AdviceNotifier`, `ConsultationService`,
@@ -35,6 +35,14 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       saved array names the consultation: `ConsultationServiceTest` +4).
       No PHP survivor left. Open: tests for the case advice card and the
       personal queue's advice group (front-end).
+      5 Dec (or-x8): the front-end half, done. The case advice card
+      (`case-advice-requests` record-list): 15 mutations of its config
+      against `adviceRequestsRows`, `adviceStatusPillTones` and
+      `adviceRequestedNotice`; five survived (sort, title, meta, limit,
+      emptyText) and are now killed by `adviceRequestsCardPin.spec.js`
+      (dossiq#8432). The personal queue's advice group (`ConsultationSource`,
+      "Advice asked of you"): 10 of 10 mutations killed by
+      `ConsultationSourceTest`. Classes that had no test: none.
 - [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
       writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.
@@ -136,6 +144,27 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       endpoint rows in the order they come; check live that the list
       refetches after the header's Ask for advice), then the consultations page, the
       department inbox and the personal queue.
+      5 Dec (or-x8): the endpoint answers newest first from either store
+      (`AdviceRequestFiling::newestFirst`, rows without a request date
+      last), since a record-list fed by `endpointSource` applies no sort;
+      `AdviceServiceCaseReadTest` +1, both mutations (flipped order, no
+      sort) killed. Left for the card: point it at the endpoint and check
+      live that a request made from its header appears without a reload
+      (or-10 found endpoint rows are not refetched after the open-form).
+      A withdrawn request (a cancelled task) now shows as Withdrawn
+      (Ingetrokken) in the quiet tone, without Remind
+      (`adviceRequestsCardPin.spec.js`).
+      5 Dec (b-dossiq, card): the `case-advice-requests` card reads
+      `endpointSource` `/apps/dossiq/api/cases/@objectId/advice-requests`,
+      so it lists what the setting's store answers, newest first (above).
+      The refetch after Ask for advice, read in nextcloud-vue
+      2.312.0-dev.23: the header form fires `cn:page:refresh` on save,
+      `useEndpointSource` force-reloads on that channel (`onPageRefresh`),
+      and the record-list's `endpointKey` watcher re-reads the rows; to see
+      live with 4.7. Vitest: `adviceRequestsRows` +1 (the endpoint),
+      `simpleCasePage`, `adviceRequestsCardPin` (order now the endpoint's).
+      Open: the consultations page, the department inbox and the personal
+      queue.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).

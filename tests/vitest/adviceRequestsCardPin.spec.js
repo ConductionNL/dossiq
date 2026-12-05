@@ -19,8 +19,9 @@ const caseDetail = simple.pages.find((entry) => entry.id === 'CaseDetail')
 const advice = caseDetail.configAppend.widgets.find((widget) => widget.id === 'case-advice-requests')
 
 describe('the case advice card, pinned for advice-onto-task', () => {
-	it('lists the newest request first, up to 25', () => {
-		expect(advice.content.sort).toEqual({ field: 'requestedAt', dir: 'desc' })
+	it('lists up to 25 requests in the order the case advice route answers them (newest first, advice-onto-task 4.3)', () => {
+		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
+		expect(advice.content).not.toHaveProperty('sort')
 		expect(advice.content.limit).toBe(25)
 	})
 
@@ -37,6 +38,13 @@ describe('the case advice card, pinned for advice-onto-task', () => {
 		expect(nl[advice.content.meta[0]]).toBe('Gevraagd {requestedAt|date} · ontvangen {receivedAt|date}')
 		expect(nl[advice.content.meta[1]]).toBe('Gevraagd {requestedAt|date} · antwoord uiterlijk {deadline|date}')
 		expect(nl[advice.content.meta[2]]).toBe('Antwoord uiterlijk {deadline|date}')
+	})
+
+	it('shows a withdrawn request (the task store answers it) as withdrawn, quiet and without a reminder', () => {
+		expect(advice.content.pill.labels.withdrawn).toBe('Withdrawn')
+		expect(nl[advice.content.pill.labels.withdrawn]).toBe('Ingetrokken')
+		expect(advice.content.pill.colorMap.withdrawn).toBe('default')
+		expect(advice.content.rowAction.labels.map.withdrawn).toBe('')
 	})
 
 	it('says so when no advice was asked yet', () => {
