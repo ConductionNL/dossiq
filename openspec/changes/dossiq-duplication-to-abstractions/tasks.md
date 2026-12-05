@@ -408,7 +408,7 @@ programme and the reason wave 1 goes first.
       Absorb the request/response mechanics into `Task` + task form; leave
       Awb-specific fields on a dossiq schema where they are genuinely legal
       procedure (D-7). Needs 1.1.
-      > Open (5 Dec 2026): no change of its own yet; the advice cluster is a change still to write, not code this umbrella owns.
+      > Open (5 Dec 2026): tracked by `advice-onto-task` (written 5 Dec by lane dossiq-3: map and decisions done, pin/move/remove open); ticks when that change is archived.
 - [ ] 3.2 **Inspection checklists** (7 schemas, 57 properties):
       `inspectieChecklist`, `inspectionChecklist`, `inspectionChecklistTemplate`,
       `inspectionChecklistRun`, `inspectionResult`, `checklistItem`,
