@@ -27,8 +27,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
-use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
@@ -36,7 +34,7 @@ use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
-use OCA\Dossiq\Service\Zgw\ZgwResourceParts;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -46,8 +44,6 @@ use Psr\Log\LoggerInterface;
  * Register-specific controllers delegate common operations to this service.
  *
  * @psalm-suppress UnusedClass
- *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -134,26 +130,11 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwErrorAnswers $errorAnswers = null;
 
 	/**
-	 * Where a new besluit goes when decidiq carries it (REQ-BRC-022); null without it.
-	 *
-	 * @var DecidiqDecisionStore|null
-	 */
-	private ?DecidiqDecisionStore $besluitStore = null;
-
-	/**
-	 * The besluiten decidiq holds, read before the local schema (REQ-BRC-023); null without them.
-	 *
-	 * @var DecidiqBesluitRecords|null
-	 */
-	private ?DecidiqBesluitRecords $besluitRecords = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
-	 * @param ZgwPaginationHelper $paginationHelper The pagination helper
 	 * @param ZgwNotifications $notifications The notifications of ZGW creates, updates and deletes
-	 * @param ZgwBusinessRulesService $businessRulesService The business rules service
+	 * @param ZgwResourceOperationsFactory $operations Builds the list, show, create, update and delete of a resource
 	 * @param ZgwCallerAuth $callerAuth The caller's credential check and scope reader
 	 * @param LoggerInterface $logger The logger
 	 * @param ZgwFieldMapping $fieldMapping The mapper between stored objects and their ZGW shape
@@ -162,9 +143,8 @@ class ZgwService implements ZgwServiceInterface {
 	 */
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
-		private readonly ZgwPaginationHelper $paginationHelper,
 		private readonly ZgwNotifications $notifications,
-		private readonly ZgwBusinessRulesService $businessRulesService,
+		private readonly ZgwResourceOperationsFactory $operations,
 		private readonly ZgwCallerAuth $callerAuth,
 		private readonly LoggerInterface $logger,
 		private readonly ZgwFieldMapping $fieldMapping,
@@ -178,16 +158,6 @@ class ZgwService implements ZgwServiceInterface {
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ZgwService: ObjectService not available',
-				['exception' => $e->getMessage()]
-			);
-		}
-
-		try {
-			$this->besluitStore   = $container->get(DecidiqDecisionStore::class);
-			$this->besluitRecords = $container->get(DecidiqBesluitRecords::class);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'ZgwService: the decidiq besluit store is not available',
 				['exception' => $e->getMessage()]
 			);
 		}
@@ -282,20 +252,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function resources(): ZgwResourceOperations {
-		// `??` on the besluit store and records: an instance built without its constructor (the golden tests) leaves it unset.
-		$this->resources ??= new ZgwResourceOperations(
-			zgw: $this,
-			parts: new ZgwResourceParts(
-				zgw: $this,
-				pagination: $this->paginationHelper,
-				rules: $this->businessRulesService,
-				objectService: $this->objectService,
-				logger: $this->logger
-			),
-			objectService: $this->objectService,
-			besluitStore: ($this->besluitStore ?? null),
-			besluitRecords: ($this->besluitRecords ?? null)
-		);
+		$this->resources ??= $this->operations->operationsFor(zgw: $this, objectService: $this->objectService);
 
 		return $this->resources;
 	}//end resources()

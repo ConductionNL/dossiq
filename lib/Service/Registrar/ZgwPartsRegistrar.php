@@ -39,8 +39,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Registers the ZGW caller check and field mapper; their OpenRegister services are optional (null without OpenRegister).
  *
- * @psalm-suppress UnusedClass
- *
  * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
  */
 class ZgwPartsRegistrar {

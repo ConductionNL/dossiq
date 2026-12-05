@@ -79,7 +79,7 @@
       `ZrcNestedController` takes it for `ZrcCaseDecisions` (5 Dec, dossiq-1). No call through the ZGW service is
       left in `lib/`. `getObjectService` went 5 Dec too (dossiq-1): it left `ZgwService` and
       `ZgwServiceInterface`, so no getter is left on the ZGW service.
-- [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
+- [x] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
       Measured 5 Dec after task 1: 1,137 lines, 46 methods, 25 public, complexity 82, coupling 34; all five
@@ -144,6 +144,14 @@
       `CommunicationChannel` left the class, and so did its own lookups of both OpenRegister services.
       `CouplingBetweenObjects` still reported. Left of the path: `ZgwResourceParts`, `DecidiqDecisionStore`,
       `DecidiqBesluitRecords` into `ZgwResourceOperations`.
+      Measured 5 Dec after `ZgwService` took the new `Service/Zgw/ZgwResourceOperationsFactory` from the
+      container (it holds the pagination helper, the business rules, the logger and the optional decidiq besluit
+      store and records, and builds `ZgwResourceParts` and `ZgwResourceOperations` for the service):
+      `ZgwPaginationHelper`, `ZgwBusinessRulesService`, `ZgwResourceParts`, `DecidiqDecisionStore` and
+      `DecidiqBesluitRecords` left the class, and so did its own container lookup of both decidiq services.
+      `CouplingBetweenObjects` is no longer reported and its suppression went; `.debt-baseline.json`
+      `phpmd.suppressWarnings` 34 to 33. No class-level suppression is left on `ZgwService`; the factory passes
+      `phpmd.xml` with none.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
