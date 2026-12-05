@@ -213,11 +213,33 @@ class LindenmarkResidentCasesTest extends TestCase {
 	 */
 	public function testEveryDocumentFileShips(): void {
 		$documents = $this->objects(schema: 'informatieobject');
-		$this->assertCount(expectedCount: 5, haystack: $documents);
+		$this->assertCount(expectedCount: 6, haystack: $documents);
 		foreach ($documents as $document) {
 			foreach ($document['files'] as $file) {
 				$this->assertFileExists(filename: self::SETTINGS.'example-sets/'.$file['path']);
 			}
 		}
 	}//end testEveryDocumentFileShips()
+
+	/**
+	 * What Noor sent herself (direction incoming, sender Noor) carries portaliq's applicant tag, so Mijn
+	 * Lindenmark lists it under 'Van u' (board frankendesk/PtDocuments); what the ministry sent never does.
+	 *
+	 * @return void
+	 */
+	public function testNoorsOwnDocumentsAreTaggedAsHers(): void {
+		$hers = [];
+		foreach ($this->objects(schema: 'informatieobject') as $document) {
+			$fromNoor = ($document['data']['direction'] === 'incoming' && $document['data']['sender'] === '{{cast:noor.displayName}}');
+			foreach ($document['files'] as $file) {
+				$this->assertSame(expected: $fromNoor, actual: in_array('portal:from-applicant', ($file['tags'] ?? []), true), message: $file['path']);
+			}
+
+			if ($fromNoor === true) {
+				$hers[] = $document['data']['title'];
+			}
+		}
+
+		$this->assertSame(expected: ['Uw aanvraag verhuizing', 'Pasfoto Ava Lindqvist'], actual: $hers);
+	}//end testNoorsOwnDocumentsAreTaggedAsHers()
 }//end class
