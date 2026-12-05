@@ -124,7 +124,7 @@ class DashboardController extends Controller {
 	 * @param IAppConfig    $appConfig    App configuration.
 	 * @param SurfaceLoadEvents $surfaces The Files and Viewer load events a page dispatches.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -179,7 +179,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->surfaces->forPage();
@@ -252,7 +252,7 @@ class DashboardController extends Controller {
 	 * @return TemplateResponse The base-layout page carrying the Files app's additional scripts.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -320,7 +320,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -336,7 +336,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]

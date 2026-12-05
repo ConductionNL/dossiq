@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Service\Reporting;
  * of one case type's tally.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PerTypeRows {
 
@@ -65,7 +65,7 @@ class PerTypeRows {
 	 * @return string The CSV.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function csv(array $perType): string {
 		$lines = [implode(',', $this->csvHeader())];
@@ -84,7 +84,7 @@ class PerTypeRows {
 	 *
 	 * @return array<string, mixed> The counted figures.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function counts(array $b, ?float $binnenPct): array {
 		return [
@@ -110,7 +110,7 @@ class PerTypeRows {
 	 *
 	 * @return float The average.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function averageDays(array $durations): float {
 		$avg = 0.0;
@@ -129,7 +129,7 @@ class PerTypeRows {
 	 * @return array<int, string> The header.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function csvHeader(): array {
 		return [
@@ -153,7 +153,7 @@ class PerTypeRows {
 	 * @return string The line.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function csvLine(string $type, $row): string {
 		$line = [

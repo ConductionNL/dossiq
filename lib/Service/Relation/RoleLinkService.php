@@ -259,7 +259,7 @@ class RoleLinkService implements RoleLinkServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the target cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resolveLinkedCase(RoleLinkScope $scope, string $targetId): string {
 		$location = $scope->location;

@@ -1,7 +1,7 @@
 # The shared ZGW service is split by concern
 
 ## Why
-`method-decomposition` removed every method-level complexity suppression from the ZGW surface and
+`method-decomposition` (archived 2026-12-05) removed every method-level complexity suppression from the ZGW surface and
 every class-level one from the eleven other files it targeted. One file is left: `lib/Service/ZgwService.php`
 still carries five class-level suppressions (measured 5 Dec 2026 on `development`: 1,339 lines of code
 against 1,000, 53 methods against 25, 31 public methods against 10, overall complexity 96 against 50,

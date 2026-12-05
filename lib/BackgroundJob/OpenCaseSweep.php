@@ -73,7 +73,7 @@ final class OpenCaseSweep {
 	 * @return self|null
 	 *
 	 * @spec openspec/specs/case-status-machinery/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ofSettings(SettingsServiceInterface $settingsService): ?self {
 		$objectService = $settingsService->getObjectService();

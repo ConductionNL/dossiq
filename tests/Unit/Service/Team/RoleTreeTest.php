@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ use ReflectionClass;
 /**
  * @covers \OCA\Dossiq\Service\Team\RoleTree
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class RoleTreeTest extends TestCase {
 
@@ -30,7 +30,7 @@ final class RoleTreeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testARolesIdIsReadAsOpenRegisterReturnsIt(): void {
 		$tree = new RoleTree();
@@ -47,7 +47,7 @@ final class RoleTreeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheTreeStopsAtACycleAndAMissingParent(): void {
 		$tree  = new RoleTree();
@@ -70,7 +70,7 @@ final class RoleTreeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheReadingsLeftTheService(): void {
 		foreach ((new ReflectionClass(objectOrClass: RoleTree::class))->getMethods() as $method) {

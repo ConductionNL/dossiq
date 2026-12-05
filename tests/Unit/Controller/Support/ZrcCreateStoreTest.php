@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -21,14 +21,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * The create store maps the body in through the resource's mapping, saves it where the mapping says, and maps it out.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateStoreTest extends TestCase {
 
 	/**
 	 * The saved object's uuid comes from its id, else from its @self id, else is empty.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */
@@ -71,7 +71,7 @@ class ZrcCreateStoreTest extends TestCase {
 	/**
 	 * The body goes in through the resource's inbound mapping and comes out through its outbound one.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */

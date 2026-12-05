@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IRequest;
 /**
  * Creates a document from a validated ZGW body.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcDocumentCreate {
 	use MapsAndStoresDocumentContent;
@@ -61,7 +61,7 @@ final class DrcDocumentCreate {
 	 * @param MappedObjectCalls   $objects       The calls on the object service for an object of a mapped schema.
 	 * @param DrcChunkedUpload    $chunkedUpload The marker and the parts of an upload in parts.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -81,7 +81,7 @@ final class DrcDocumentCreate {
 	 *
 	 * @throws \Throwable When validating, saving or storing fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(string $resource, array $mappingConfig): JSONResponse {
 		$body = $this->validatedEioBody(resource: $resource, mappingConfig: $mappingConfig);

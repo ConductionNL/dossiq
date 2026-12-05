@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * The assisted redaction proposal and its review.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class RedactionAssistActs {
 
@@ -46,7 +46,7 @@ class RedactionAssistActs {
 	 * @param AnonymisationAssistServiceInterface $anonymisationAssist Assisted redaction-span proposal service.
 	 * @param LoggerInterface                        $logger              Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly AnonymisationAssistServiceInterface $anonymisationAssist,
@@ -64,7 +64,7 @@ class RedactionAssistActs {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function propose(array $document, IUser $user, string $text): JSONResponse {
 		return $this->assistAnswer(
@@ -88,7 +88,7 @@ class RedactionAssistActs {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function review(array $document, IUser $user, array $review): JSONResponse {
 		return $this->assistAnswer(

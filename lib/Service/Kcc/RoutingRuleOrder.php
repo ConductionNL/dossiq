@@ -43,7 +43,7 @@ final class RoutingRuleOrder {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-03
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enabledByPriority(array $rules): array {
 		$enabled = array_values(
@@ -77,7 +77,7 @@ final class RoutingRuleOrder {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-03
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function customerType(array $contactMoment): string {
 		$ref = trim((string)($contactMoment['customerRef'] ?? ''));

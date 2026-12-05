@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/document-review/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IUserSession;
  * Who may read or change a case under review, asked of the case access guard.
  *
  * @spec openspec/specs/document-review/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ReviewCaseCaller {
 
@@ -50,7 +50,7 @@ final class ReviewCaseCaller {
 	 * @param CaseAccessQuestionInterface $accessGuard The per-case access check.
 	 * @param IL10N                    $l10n        Translates the 403.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
@@ -66,7 +66,7 @@ final class ReviewCaseCaller {
 	 *
 	 * @return IUser|JSONResponse The user, or 401 without a session user, or 403 without read access.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireReader(string $id): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -88,7 +88,7 @@ final class ReviewCaseCaller {
 	 *
 	 * @return IUser|JSONResponse The user, or 401 without a session user, or 403 without mutation access.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireWriter(string $id): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -108,7 +108,7 @@ final class ReviewCaseCaller {
 	 *
 	 * @return JSONResponse The 403.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function noAccess(): JSONResponse {
 		return new JSONResponse(

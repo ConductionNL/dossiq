@@ -320,7 +320,7 @@ class PartnerMigrationService implements PartnerMigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function migratePartner(object $mapper, PartnerRow $partner): array {
 		$partnerUuid = $partner->partnerUuid;

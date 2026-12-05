@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Reads a payout callback's fields and parses its payment date.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PayoutCallbackFields {
 	/**
@@ -47,7 +47,7 @@ class PayoutCallbackFields {
 	 * @param SignedPayoutCallbackInterface $callback Reads the body.
 	 * @param CaseDateNormaliserInterface   $dates    The one date write path.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SignedPayoutCallbackInterface $callback,
@@ -63,7 +63,7 @@ class PayoutCallbackFields {
 	 * @return array<string, mixed>|JSONResponse The fields plus `paymentDate` (null when absent).
 	 *
 	 * @spec openspec/specs/payout/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function read(string $rawBody): array|JSONResponse {
 		try {

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Enforcement;
  * Matrix cells to decision rules; reads no store.
  *
  * @spec openspec/specs/lhs-decision-table/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class LhsMatrixCells {
 
@@ -45,7 +45,7 @@ class LhsMatrixCells {
 	 * @return array<int, array<string, mixed>>|null The rules.
 	 *
 	 * @spec openspec/specs/lhs-decision-table/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rules(array $cells, array $axes): ?array {
 		$rules = [];

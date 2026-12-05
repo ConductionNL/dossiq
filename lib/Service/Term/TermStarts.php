@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
  * The start of a statutory term and its first stored instance.
  *
  * @spec openspec/specs/termijn-binding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermStarts {
 
@@ -51,7 +51,7 @@ final class TermStarts {
 	 * @param TermDefinitions   $definitions What a case type's term definitions say.
 	 * @param TermInstanceStore $store       Where a term instance is written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermDefinitions $definitions,
@@ -75,7 +75,7 @@ final class TermStarts {
 	 * @throws NoTermDefinitionException When no TermijnDefinitie matches the zaaktype.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function begin(string $caseId, array $start): TermStart {
 		[$caseType, $startDate, $resolution] = [$start['caseType'], $start['startDate'], $start['resolution']];
@@ -99,7 +99,7 @@ final class TermStarts {
 	 *
 	 * @throws NoTermDefinitionException When the case type has no active definition.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function definitionToStart(TermStart $start): array {
 		$definitie = (($start->resolution['definition'] ?? null) ?? $this->definitions->activeFor(caseType: $start->caseType));
@@ -125,7 +125,7 @@ final class TermStarts {
 	 * @throws RuntimeException When the instance could not be persisted.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function store(TermStart $start): array {
 		$saved = $this->store->save(schemaConfigKey: 'termijn_instance_schema', object: $this->startedInstance(start: $start));
@@ -145,7 +145,7 @@ final class TermStarts {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function startedInstance(TermStart $start): array {
 		// COUNTED AND ROLLED IN ONE CALL. The Algemene termijnenwet roll used to

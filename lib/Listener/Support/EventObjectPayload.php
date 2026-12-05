@@ -47,7 +47,7 @@ final class EventObjectPayload {
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function payloadOf(Event $event): ?array {
 		if (method_exists($event, 'getObject') === false) {
@@ -70,7 +70,7 @@ final class EventObjectPayload {
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function firstOf(Event $event, array $methods): ?array {
 		foreach ($methods as $method) {
@@ -96,7 +96,7 @@ final class EventObjectPayload {
 	 *
 	 * @spec openspec/specs/bezwaar-hearing/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fromValue(mixed $object): ?array {
 		return (new SerialisedResult())->rowOf(value: $object);

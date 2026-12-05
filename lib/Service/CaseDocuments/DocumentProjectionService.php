@@ -118,7 +118,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function projectNode(File $node): ?array {
 		$case = $this->resolveCaseForNode(node: $node);
@@ -204,7 +204,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function moveBetweenCases(array $move, File $node): void {
 		$record = $move['record'];
@@ -475,7 +475,7 @@ class DocumentProjectionService implements DocumentProjectionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function renameRecord(array $record, array $names): void {
 		$this->store->saveRecord(record: $this->defaults->renamed(record: $record, names: $names));

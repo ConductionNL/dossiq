@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Every act on a case, behind the session check and the per-case guard.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseActCalls {
 	use AnswersNotOnTheCase;
@@ -70,7 +70,7 @@ class CaseActCalls {
 	 *
 	 * @return CaseActsInterface
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function acts(): CaseActsInterface {
 		return $this->acts;
@@ -83,7 +83,7 @@ class CaseActCalls {
 	 *
 	 * @return IUser|JSONResponse The caller, or 401 for nobody signed in and 403 for a caller who may not read the case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function reader(string $caseId): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -106,7 +106,7 @@ class CaseActCalls {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mayAct(string $caseId, IUser $user): bool {
 		return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
@@ -175,7 +175,7 @@ class CaseActCalls {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function translated(string $sentence): string {
 		return ($this->refusalTranslator()?->t($sentence) ?? $sentence);

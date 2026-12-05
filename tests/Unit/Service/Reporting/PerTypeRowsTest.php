@@ -56,7 +56,7 @@ class PerTypeRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCsvHasTheHeaderAndALinePerType(): void {
 		$csv = (new PerTypeRows())->csv(perType: ['ct-1' => ['total' => 4, 'withinTermPct' => 75.0, 'penaltyTotalCents' => 120], 7 => []]);
@@ -75,7 +75,7 @@ class PerTypeRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCountsAndTheAverage(): void {
 		$rows = new PerTypeRows();

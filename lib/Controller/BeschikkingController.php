@@ -93,7 +93,7 @@ class BeschikkingController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(): JSONResponse {
 		$uid = $this->requireUser();
@@ -351,7 +351,7 @@ class BeschikkingController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function successor(string $id): JSONResponse {
 		try {
@@ -396,7 +396,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @throws Throwable When the original or its case access cannot be read; successor() answers it as a 500.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function successorRefusal(string $id): ?JSONResponse {
 		$user = $this->userSession->getUser();

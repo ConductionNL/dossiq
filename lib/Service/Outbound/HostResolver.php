@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\Dossiq\Support\SuppressesWarnings;
  *
  * Its own class so a test can put a name's answers in by hand.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class HostResolver {
 	use SuppressesWarnings;
@@ -49,7 +49,7 @@ class HostResolver {
 	 *
 	 * @return string[] The addresses, without duplicates; empty when nothing answers.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function addressesOf(string $host): array {
 		$addresses = $this->withoutWarnings(
@@ -85,7 +85,7 @@ class HostResolver {
 	 *
 	 * @return string The diagnostic, or '' when there was none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function lastWarning(): string {
 		return $this->lastSuppressedWarning();

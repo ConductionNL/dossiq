@@ -84,7 +84,7 @@ final class OrganisationLookup {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md#requirement-the-active-tenant-is-openregisters-active-organisation-req-tao-002
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function byUuid(object $mapper, string $uuid): ?object {
 		try {

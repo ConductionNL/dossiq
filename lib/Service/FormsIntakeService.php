@@ -387,7 +387,7 @@ class FormsIntakeService implements FormsIntakeServiceInterface {
 	 *
 	 * @return array<string, mixed> The row as an array.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function arrayOf(mixed $row): array {
 		return (new SerialisedResult())->arrayOf(value: $row);

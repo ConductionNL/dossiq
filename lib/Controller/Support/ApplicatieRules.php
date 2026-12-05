@@ -370,7 +370,7 @@ final class ApplicatieRules {
 	 * @return JSONResponse|null Error response or null if valid.
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function validateAutorisatieScopes(array $body): ?JSONResponse {
 		$autorisaties = $body['autorisaties'] ?? [];

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\Support\CallerIdentity;
  * The mappings and the base URL are asked of the ZGW service, so a service
  * that overrides them writes with its own.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwWriteMapping {
 
@@ -61,7 +61,7 @@ class ZgwWriteMapping {
 	 *
 	 * @return array{data: array, directFields: array} The mapped data and the direct fields
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mapInbound(array $enrichedBody, array $mappingConfig): array {
 		$directFields = $enrichedBody['_directFields'] ?? [];
@@ -91,7 +91,7 @@ class ZgwWriteMapping {
 	 *
 	 * @return array The data to store
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createdData(array $enrichedBody, array $mappingConfig): array {
 		$englishData = $this->mapInbound(enrichedBody: $enrichedBody, mappingConfig: $mappingConfig)['data'];
@@ -109,7 +109,7 @@ class ZgwWriteMapping {
 	 *                                                                  collection URL and the
 	 *                                                                  serialised object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function outboundFor(ResourceWrite $write, mixed $object): array {
 		$objectData = $object;
@@ -137,7 +137,7 @@ class ZgwWriteMapping {
 	 *
 	 * @return array The data to save
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updatedData(ResourceWrite $write, array $ruleResult): array {
 		// Map to English; direct OpenRegister fields bypass the Twig inbound mapping.

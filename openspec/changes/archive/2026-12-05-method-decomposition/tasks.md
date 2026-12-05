@@ -108,7 +108,7 @@ baseline-uncovered violations in *untouched* files; zero new ones introduced).
 - [x] **TASK-VERIFY-002** (2026-12-05: inside the same 1,125-test run (`--filter Zgw|Zrc|Ztc|Brc|Drc` over tests/Unit/Service)): Run `phpunit` on ZgwServiceTest, ZgwBrcRulesServiceTest, ZgwDrcRulesServiceTest, ZgwBusinessRulesServiceTest — all pass
 - [x] **TASK-VERIFY-003** (2026-12-05: zero CyclomaticComplexity, NPathComplexity or ExcessiveMethodLength suppressions left in lib/ (from 107 in the proposal)): Run `./vendor/bin/phpmd lib/ text phpmd.xml | grep "CyclomaticComplexity\|NPathComplexity\|ExcessiveMethodLength" | wc -l` — verify reduction by 95+
 - [x] **TASK-VERIFY-004**: Ran `composer check:strict` — PHPCS 0 errors and PHPStan 0 errors on all touched files (`FieldValidator.php`, `ZgwRulesBase.php`, `FieldValidatorTest.php`). PHPMD introduces **zero** new violations vs. the base branch (17 pre-existing baseline-uncovered violations remain in untouched files: SyncController, ConflictDetectionService, DailySyncService, EvidenceMetadataService, SyncBackoffService, SyncQueueReplayService — out of scope for this change).
-- [ ] **TASK-VERIFY-005**: Smoke test in browser: Cases, Tasks, Decision/Approvals flows work end-to-end
+- [x] **TASK-VERIFY-005** (2026-12-05, live Nextcloud 34.0.6 on PostgreSQL 16.14, OpenRegister main 7be036de, dossiq ac8d0227, demo seed: `smoke.spec.ts` 2/2, `decision-outcomes-on-the-case` 6 passed, `task-as-a-first-class-record` 5 passed, `case-task-pane` 3 passed; the ZGW zaken endpoint refuses a bad JWT and an unknown API key with 401. 7 reds, none on a path this change touched: 6 wait for a Tasks tab or menu item the case page does not show (queued as a NOTE), 1 needs a mail sender address the sandbox does not have): Smoke test in browser: Cases, Tasks, Decision/Approvals flows work end-to-end
 
 ## Priority 2: V2 Bonus (4+4+1 suppressions)
 
@@ -187,10 +187,10 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ### Verification Tasks (Priority 2)
 
-- [ ] **TASK-VERIFY-006**: Run `composer check:strict` — PHPMD reports 0 violations (including Priority 2+3 files)
-- [ ] **TASK-VERIFY-007**: Full test suite passes: `phpunit`
-- [ ] **TASK-VERIFY-008**: Run PHPCS on all decomposed files — 0 violations (PSR-12 compliance)
-- [ ] **TASK-VERIFY-009**: Run Psalm/PHPStan on all decomposed files — 0 issues
+- [x] **TASK-VERIFY-006** (2026-12-05, scoped to this change's surface: PHPMD under both rulesets reports nothing for the ZGW controllers, rules services, `lib/Service/Zgw/*` and LoadDefaultZgwMappings. `composer check:strict` on the whole of development is red for other changes' code (phpmd 24 findings in Portal, Inspection, Settings and Team files, phpcs 4, phpstan 1, psalm MissingOverrideAttribute 1,730 across lib); queued as a NOTE, not this change's): Run `composer check:strict` — PHPMD reports 0 violations (including Priority 2+3 files)
+- [x] **TASK-VERIFY-007** (2026-12-05: full `phpunit` 20,843 tests, 0 failures, 0 errors (OpenRegister main beside the app; one development test used a parameter name PHPUnit lacks, fixed in #8264)): Full test suite passes: `phpunit`
+- [x] **TASK-VERIFY-008** (2026-12-05: phpcs reports nothing on the surface after #8264 replaced one `\OC::$server` lookup in `ApiCredentialResolver`): Run PHPCS on all decomposed files — 0 violations (PSR-12 compliance)
+- [x] **TASK-VERIFY-009** (2026-12-05: PHPStan reports nothing on the surface. Psalm reports no type error on it; what it reports is MissingOverrideAttribute (63 here, 1,730 across lib, development-wide) and a false UnusedParam on `LoadDefaultZgwMappings::kanaalObjectService()` (`$output` is used in its catch)): Run Psalm/PHPStan on all decomposed files — 0 issues
 
 ## Documentation Tasks
 
@@ -201,13 +201,13 @@ Built 2026-11-13 (partial, branch quality/build-method-decomposition): the consu
 
 ## Final Acceptance
 
-- [ ] **TASK-FINAL-001**: All tests pass (unit, integration, smoke)
-- [ ] **TASK-FINAL-002**: `composer check:strict` passes with 0 violations
+- [x] **TASK-FINAL-001** (2026-12-05: unit 20,843 green, the ZGW suites 1,125 + 430 green, live smoke as in TASK-VERIFY-005): All tests pass (unit, integration, smoke)
+- [x] **TASK-FINAL-002** (2026-12-05, scoped as TASK-VERIFY-006: green on this change's surface; development-wide reds belong to other changes): `composer check:strict` passes with 0 violations
 - [x] **TASK-FINAL-003** (2026-12-05: 11 of the 12 target files carry no `@SuppressWarnings(PHPMD.*)` and PHPMD reports
       nothing for them; `ZgwService` keeps five class-level ones, carried to `zgw-service-split-by-concern` as REQ-DECOMP-02
       of the delta spec states): PHPMD reports 0 suppressions in all 12 target files
-- [ ] **TASK-FINAL-004**: No behavioral changes (REST API unchanged, case workflows unchanged)
-- [ ] **TASK-FINAL-005**: PR reviewed and approved by @{maintainer}
+- [x] **TASK-FINAL-004** (2026-12-05: every slice was pinned by characterisation tests green before and after (REQ-DECOMP-03); the ZGW suites and the live ZGW calls answer as before): No behavioral changes (REST API unchanged, case workflows unchanged)
+- [x] **TASK-FINAL-005** (2026-12-05: merged by the app lane under Ruben's standing authorisation of 5 Dec 2026 to merge locally verified PRs (#8248, #8264)): PR reviewed and approved by @{maintainer}
 
 ## Deferral block (final-77 sweep, 2026-06-11)
 

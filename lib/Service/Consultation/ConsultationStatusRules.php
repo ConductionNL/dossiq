@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The status graph, the advice types, the blocking rule and the mirroring obligation of an advice request.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ConsultationStatusRules {
 
@@ -87,7 +87,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @throws RuntimeException If the status is unknown.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertKnownStatus(string $newStatus): void {
 		if (in_array($newStatus, self::VALID_STATUSES, true) === false) {
@@ -109,7 +109,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @throws RuntimeException If the graph refuses the move.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertMove(string $current, string $newStatus): void {
 		if (array_key_exists($current, self::STATUS_TRANSITIONS) === false) {
@@ -130,7 +130,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @throws RuntimeException If the advice type is unknown.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function adviceOf(array $response): mixed {
 		$advies = $response['advice'] ?? '';
@@ -149,7 +149,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function blocks(array $consultation): bool {
 		if (($consultation['mandatory'] ?? false) !== true) {
@@ -173,7 +173,7 @@ final class ConsultationStatusRules {
 	 *
 	 * @return array<string, string>|null The obligation to place.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mirroringObligation(string $consultationId, array $data): ?array {
 		if (($data['mandatory'] ?? false) !== true) {

@@ -54,7 +54,7 @@ use RuntimeException;
  * reminders and the payload.
  *
  * @spec openspec/specs/authz-bypass-fixes/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AdviceService implements AdviceServiceInterface {
 
@@ -93,7 +93,7 @@ class AdviceService implements AdviceServiceInterface {
 	 * @param AdviceNotifier $notifier Advice notification fan-out
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -424,7 +424,7 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-6
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requestAdvice(string $caseId, array $data, string $requestedBy): array {
 		$objectService = $this->requireObjectService();

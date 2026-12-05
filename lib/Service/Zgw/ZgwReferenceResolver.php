@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * Reads the store through the rules' own {@see ZgwRuleLookups}, so it sees
  * the request's context the moment the rules class is given it.
  *
- * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
  */
 class ZgwReferenceResolver {
 	/**
@@ -81,7 +81,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array|null Validation error, or null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function typeUrlError(string $typeUrl, string $fieldName, string $schemaKey): ?array {
 		$extractedUuid = $this->fieldValidator->extractUuid($typeUrl);
@@ -102,7 +102,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array|null Validation error, or null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function informatieobjectUrlError(string $ioUrl): ?array {
 		if ($this->fieldValidator->isValidUrl($ioUrl) === false) {
@@ -129,7 +129,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array|null Validation error, or null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function externalUrlError(string $url, string $fieldName): ?array {
 		if ($this->fieldValidator->isValidUrl($url) === false) {
@@ -153,7 +153,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array|null Validation error, or null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function storedTypeError(array $type, string $fieldName): ?array {
 		$register = $this->lookups->register();
@@ -183,7 +183,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array|null Validation error, or null if published
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function draftTypeError(mixed $typeObject, string $fieldName): ?array {
 		$typeData = $typeObject;
@@ -207,7 +207,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array The validation error.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function badTypeUrlError(string $fieldName): array {
 		return $this->results->fieldRefusal(
@@ -225,7 +225,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array The validation error.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function informatieobjectRefusal(string $reason): array {
 		return $this->results->fieldRefusal(
@@ -244,7 +244,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return array The validation error.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function urlRefusal(string $code, string $fieldName): array {
 		$message = sprintf(self::URL_ERRORS[$code], $fieldName);
@@ -259,7 +259,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function probeLocalInformatieobject(string $ioUuid): void {
 		$objectService = $this->lookups->objectService();
@@ -284,7 +284,7 @@ class ZgwReferenceResolver {
 	 *
 	 * @return string The last path segment
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	private function lastPathSegment(string $url): string {
 		$path = parse_url($url, PHP_URL_PATH) ?? '';

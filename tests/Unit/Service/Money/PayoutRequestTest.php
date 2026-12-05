@@ -29,7 +29,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Money\PayoutRequest
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PayoutRequestTest extends TestCase {
 
@@ -54,7 +54,7 @@ class PayoutRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheIbanIsCheckedByLengthAndModNinetySeven(): void {
 		$this->assertTrue(condition: $this->request(iban: 'NL91ABNA0417164300')->hasValidIban());
@@ -68,7 +68,7 @@ class PayoutRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnpayableRequestIsRefusedWithItsReason(): void {
 		$this->request(iban: 'NL91ABNA0417164300')->assertPayable();

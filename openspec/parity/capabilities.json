@@ -14937,7 +14937,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
+				"evidence": "register.d/70-documents-of-the-case.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -15254,7 +15254,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
+				"evidence": "lib/Settings/register.d/70-documents-of-the-case.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
 				"readOn": "2026-10-07",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/document-zaakdossier",

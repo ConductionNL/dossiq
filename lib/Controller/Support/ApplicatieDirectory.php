@@ -38,7 +38,7 @@ final class ApplicatieDirectory {
 	 *
 	 * @param object|null $consumerMapper OpenRegister's consumer mapper, null when OpenRegister is absent.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ?object $consumerMapper,
@@ -56,7 +56,7 @@ final class ApplicatieDirectory {
 	 *
 	 * @return mixed The requested clientId, or null when the list is unfiltered
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requestedClientId(mixed $clientId, mixed $clientIds): mixed {
 		if ($clientId !== null && $clientId !== '') {
@@ -81,7 +81,7 @@ final class ApplicatieDirectory {
 	 *
 	 * @return string The client_id, or 'onbekend' when it cannot be read
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function clientIdOf(string $presentedToken): string {
 		$parts = explode('.', $presentedToken);
@@ -114,7 +114,7 @@ final class ApplicatieDirectory {
 	 *
 	 * @return array The matching consumers
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function listConsumers(mixed $filterClientId): array {
 		$consumers = $this->consumerMapper->findAll();

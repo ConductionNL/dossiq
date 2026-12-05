@@ -182,7 +182,7 @@ class DocumentJoinHomingListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The payload, or null when it cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payload(Event $event): ?array {
 		$object = null;

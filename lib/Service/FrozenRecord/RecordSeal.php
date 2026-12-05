@@ -114,7 +114,7 @@ class RecordSeal implements RecordSealInterface {
 	 *
 	 * @return string The hex digest.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function hash(array $fields, array $record): string {
 		$sealed = [];

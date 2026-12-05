@@ -171,7 +171,7 @@ export function formatSize(bytes) {
 /**
  * The direction values `informatieobject.direction` accepts, in the order the
  * metadata dialog offers them. Mirrors the enum in the register fragment
- * `lib/Settings/register.d/70-document-zaakdossier.json`.
+ * `lib/Settings/register.d/70-documents-of-the-case.json`.
  *
  * @type {string[]}
  */

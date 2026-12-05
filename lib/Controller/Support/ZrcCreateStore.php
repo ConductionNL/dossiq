@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Maps a created resource in, saves it, and maps it back out.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateStore {
 	use MapsZgwRows;
@@ -62,7 +62,7 @@ class ZrcCreateStore {
 	 *
 	 * @return array The mapped object.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inboundCreateData(array $body, array $mappingConfig): array {
 		return $this->zgwService->applyInboundMapping(
@@ -80,7 +80,7 @@ class ZrcCreateStore {
 	 *
 	 * @return array{0: array, 1: mixed} The saved object data and its uuid.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function saveCreatedObject(array $englishData, array $mappingConfig): array {
 		$objectData = $this->objectToArray(
@@ -106,7 +106,7 @@ class ZrcCreateStore {
 	 *
 	 * @return array The ZGW resource.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mapCreatedOut(array $objectData, array $mappingConfig, string $baseUrl): array {
 		return $this->outboundRows(rows: [$objectData], mappingConfig: $mappingConfig, baseUrl: $baseUrl)[0];

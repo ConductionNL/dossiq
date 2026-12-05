@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
  * Part of sending a beschikking, see {@see DecisionDocumentSending} (method-decomposition slice 8fp).
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DecisionObjectionTerm {
 
@@ -70,7 +70,7 @@ class DecisionObjectionTerm {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function readDeclaredDays(DecisionDocumentSendRun $run): void {
 		$run->declaredDays = $this->remedy->termDaysFor(caseId: (string)($run->decision['caseId'] ?? ''));
@@ -83,7 +83,7 @@ class DecisionObjectionTerm {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function compute(DecisionDocumentSendRun $run): void {
 		$run->announcedOn = (new DateTimeImmutable())->format('Y-m-d');
@@ -105,7 +105,7 @@ class DecisionObjectionTerm {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function start(DecisionDocumentSendRun $run): void {
 		$this->bezwaarScheduler->createBezwaarTrigger(
