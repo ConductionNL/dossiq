@@ -110,7 +110,6 @@ final class ZrcWritePathTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$mappings = $this->createMock(ZgwMappingService::class);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
@@ -163,7 +162,7 @@ final class ZrcWritePathTest extends TestCase {
 			statusEffects: $this->effects,
 			joinHoming: $homing,
 			mappings: $mappings,
-			logger: $zgw->getLogger(),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}
 

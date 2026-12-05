@@ -148,7 +148,7 @@ final class ZrcUpdateTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			relatedCases: $this->related,
 			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->zgw->getLogger()
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end update()
 }//end class

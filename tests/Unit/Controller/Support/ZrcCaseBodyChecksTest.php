@@ -58,7 +58,6 @@ class ZrcCaseBodyChecksTest extends TestCase {
 			$this->partsOf($zgw)->method('body')->willReturn($body);
 		}
 
-		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(originalClassName: LoggerInterface::class));
 		$zgw->method('getObjectService')->willReturn(null);
 
 		return new ZrcCaseBodyChecks(
@@ -66,7 +65,7 @@ class ZrcCaseBodyChecksTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $zgw->getLogger()
+			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end checks()
 

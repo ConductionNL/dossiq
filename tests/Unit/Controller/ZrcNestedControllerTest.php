@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcNestedController
@@ -146,9 +147,9 @@ class ZrcNestedControllerTest extends TestCase {
 				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
 				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
 				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-				logger: $zgw->getLogger(),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
 			),
-			logger: $zgw->getLogger(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));

@@ -144,7 +144,6 @@ class AcControllerCharacterisationTest extends TestCase {
 		);
 		$this->partsOf($this->zgwService)->method('body')->willReturnCallback(fn () => $this->body);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://host/autorisaties/v1/applicaties');
-		$this->zgwService->method('getLogger')->willReturn($this->logger);
 	}//end setUp()
 
 	/**

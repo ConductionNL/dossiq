@@ -97,7 +97,6 @@ class DrcDocumentUpdateTest extends TestCase {
 
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
-		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn(value: $this->rules);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());

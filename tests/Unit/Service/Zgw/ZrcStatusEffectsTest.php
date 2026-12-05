@@ -162,7 +162,6 @@ class ZrcStatusEffectsTest extends TestCase {
 	protected function zgw(): ZgwService {
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->logger);
 		return $zgw;
 	}
 

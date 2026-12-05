@@ -127,7 +127,6 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 
 		$this->zgw = $this->createMock(ZgwService::class);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->method('getLogger')->willReturn($this->logger);
 		$this->zgw->method('getObjectService')->willReturn($this->objects);
 		$this->zgw->method('loadMappingConfig')->willReturn(self::MAPPING);
 	}//end setUp()

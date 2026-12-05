@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The create store maps the body in through the resource's mapping, saves it where the mapping says, and maps it out.
@@ -61,7 +62,7 @@ class ZrcCreateStoreTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getObjectService')->willReturn($store);
-		$create = new ZrcCreateStore(zgwService: $zgw, logger: $zgw->getLogger());
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$mapping = ['sourceRegister' => '12', 'sourceSchema' => '34'];
 
 		$this->assertSame(
@@ -101,7 +102,7 @@ class ZrcCreateStoreTest extends TestCase {
 				)
 			)
 			->willReturn(['omschrijving' => 'x', 'url' => 'https://h/zaken/u-1']);
-		$create = new ZrcCreateStore(zgwService: $zgw, logger: $zgw->getLogger());
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->assertSame(expected: ['description' => 'x'], actual: $create->inboundCreateData(body: ['omschrijving' => 'x'], mappingConfig: $mapping));
 		$this->assertSame(

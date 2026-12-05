@@ -155,7 +155,6 @@ final class ZrcCaseRemovalTest extends TestCase {
 			fn (IRequest $request, string $component, string $scope): bool => $this->forced && $scope === 'zaken.geforceerd-verwijderen'
 		);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
-		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
 		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url): void {
 				$this->published[] = $url;
@@ -170,7 +169,7 @@ final class ZrcCaseRemovalTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
 			caseRelationService: ($relations ?? $this->createMock(originalClassName: CaseRelationServiceInterface::class)),
-			logger: $zgw->getLogger()
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end removal()
 

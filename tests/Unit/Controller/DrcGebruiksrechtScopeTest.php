@@ -250,7 +250,6 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		$this->authOf($zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
 		$zgwService->method('getObjectService')->willReturn($this->store);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): ?array => ($mappings[$resource] ?? null)
 		);

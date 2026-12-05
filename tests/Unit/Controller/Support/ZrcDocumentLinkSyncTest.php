@@ -175,14 +175,13 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgw->method('getObjectService')->willReturn($store);
-		$this->zgw->method('getLogger')->willReturn($logger);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken/api/v1/zaken');
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $this->zgw->getLogger());
+		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $logger);
 	}//end sync()
 
 	/**

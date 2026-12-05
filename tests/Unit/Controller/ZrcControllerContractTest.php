@@ -51,6 +51,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * Wire-contract tests for ZrcController.
@@ -140,13 +141,13 @@ class ZrcControllerContractTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $this->zgwService->getLogger(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 		$this->nested = new ZrcNestedController(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
-			logger: $this->zgwService->getLogger(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

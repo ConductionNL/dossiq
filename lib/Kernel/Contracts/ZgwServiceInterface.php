@@ -29,7 +29,6 @@ use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
-use Psr\Log\LoggerInterface;
 
 /**
  * Contract of ZgwService.
@@ -91,15 +90,6 @@ interface ZgwServiceInterface {
 	 * See {@see self::RATE_LIMIT_READ} for the measurement behind both numbers.
 	 */
 	public const RATE_LIMIT_WRITE = 600;
-
-	/**
-	 * Get the logger.
-	 *
-	 * @return LoggerInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getLogger(): LoggerInterface;
 
 	/**
 	 * Get the OpenRegister ObjectService.

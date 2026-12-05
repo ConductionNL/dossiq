@@ -79,7 +79,6 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null
 		);
@@ -105,7 +104,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
-			logger: $zgw->getLogger(),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}
 

@@ -191,7 +191,6 @@ class DrcDownloadLockContractTest extends TestCase {
 		$this->mappings   = $this->createMock(ZgwMappingService::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$this->controller = new DrcController(
 			appName: 'dossiq',

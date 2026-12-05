@@ -29,6 +29,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * A delete whose read the store answers with no object, rather than an exception.
@@ -62,7 +63,7 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 
-		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $zgw->getLogger()))
+		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class)))
 			->destroy(request: $this->createMock(originalClassName: IRequest::class), uuid: self::BIO);
 
 		$this->assertSame(expected: $notFound, actual: $response);
