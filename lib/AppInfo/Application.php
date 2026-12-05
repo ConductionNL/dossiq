@@ -36,6 +36,7 @@ use OCA\Dossiq\AppInfo\Registrar\BootRegistrar;
 use OCA\Dossiq\AppInfo\Registrar\WiringRegistrar;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Mcp\DossiqScannableServices;
+use OCA\Dossiq\Service\ContractBindings;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -131,6 +132,10 @@ class Application extends App implements IBootstrap {
 
 		// App config keys read with a default, such as the top bar's search words.
 		$context->registerConfigLexicon(ConfigLexicon::class);
+
+		// The Kernel contracts are aliased when the first one is loaded, not here:
+		// this method runs on every request of every app (see ContractBindings).
+		(new ContractBindings())->bindOnFirstUse(container: $this->getContainer());
 
 		// The lifecycle, service, component contract and listener registrars, in that order.
 		(new WiringRegistrar())->register(context: $context);

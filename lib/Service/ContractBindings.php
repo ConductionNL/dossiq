@@ -813,13 +813,27 @@ use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\IAppContainer;
 
 /**
  * Nextcloud autowires concrete classes but not interfaces, so every contract
  * in OCA\Dossiq\Kernel\Contracts that a caller type-hints needs an alias to
  * the class that implements it. An alias resolves to the same shared instance
  * as the implementation itself.
+ *
+ * The aliases are written into dossiq's container when the first contract is
+ * loaded, not in register(): register() runs on every Nextcloud request of
+ * every app, and writing ~460 aliases there cost about 1 ms on each of them,
+ * while most requests never touch a dossiq service. A contract is loaded
+ * when dossiq's container reflects on it to resolve it, so the aliases are
+ * there before that lookup falls back to them (DIContainer::query asks the
+ * server container, which asks dossiq's container again by name).
+ *
+ * The one way past this is asking for a contract by name through another
+ * container (\OCP\Server::get(SomeContractInterface::class)) before any
+ * contract was loaded: that lookup does not fall back. Resolve contracts by
+ * autowiring or through dossiq's own container (`$c->get()` in a registered
+ * factory); ContractBindingsTest keeps lib/ free of the other way.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -1304,17 +1318,48 @@ final class ContractBindings {
 	];
 
 	/**
-	 * Alias every contract to its implementation.
+	 * The namespace every contract lives in.
+	 */
+	public const CONTRACT_NAMESPACE = 'OCA\\Dossiq\\Kernel\\Contracts\\';
+
+	/**
+	 * Alias every contract to its implementation once the first contract is loaded.
 	 *
-	 * @param IRegistrationContext $context Registration context
+	 * Registers an autoloader ahead of the others that only watches; on the
+	 * first contract it unregisters itself, writes the aliases and lets the
+	 * regular autoloader load the file.
+	 *
+	 * @param IAppContainer $container Dossiq's own container
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
-	public function register(IRegistrationContext $context): void {
+	public function bindOnFirstUse(IAppContainer $container): void {
+		$watcher = null;
+		$watcher = function (string $class) use ($container, &$watcher): void {
+			if (str_starts_with($class, self::CONTRACT_NAMESPACE) === false) {
+				return;
+			}
+
+			spl_autoload_unregister($watcher);
+			$this->bind(container: $container);
+		};
+		spl_autoload_register($watcher, true, true);
+	}//end bindOnFirstUse()
+
+	/**
+	 * Alias every contract to its implementation now.
+	 *
+	 * @param IAppContainer $container Dossiq's own container
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function bind(IAppContainer $container): void {
 		foreach (self::ALIASES as $contract => $implementation) {
-			$context->registerServiceAlias($contract, $implementation);
+			$container->registerAlias($contract, $implementation);
 		}
-	}//end register()
+	}//end bind()
 }//end class
