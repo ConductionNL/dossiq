@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each BRC helper the factory builds is the real implementation, wired to the collaborators it was given.
@@ -47,7 +47,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class BrcHelperFactoryTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	/**
 	 * The sync reads the store from the given ZGW service and the schema from the given settings.
 	 *

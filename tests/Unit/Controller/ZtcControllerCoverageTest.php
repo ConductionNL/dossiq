@@ -36,7 +36,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The catalogue endpoints' list, create, parent-draft and audit-trail answers.
@@ -55,7 +55,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class ZtcControllerCoverageTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	/**
 	 * A besluittype uuid the object store holds as a concept.
 	 *

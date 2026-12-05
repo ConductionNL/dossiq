@@ -39,7 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
@@ -51,7 +51,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class AcControllerCharacterisationTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The shared ZGW service.

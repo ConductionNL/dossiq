@@ -29,7 +29,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
@@ -37,7 +37,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class ZrcRelatedCasesTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID_A = 'aaaaaaaa-1111-2222-3333-444444444444';
 	private const UUID_B = 'bbbbbbbb-1111-2222-3333-444444444444';

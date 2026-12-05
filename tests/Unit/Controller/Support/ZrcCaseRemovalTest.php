@@ -31,7 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each part of a zaak delete on its own.
@@ -42,7 +42,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZrcCaseRemovalTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The zaken mapping the refusals read.

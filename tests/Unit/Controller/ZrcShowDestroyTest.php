@@ -32,7 +32,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * A store that answers every find with one ZIO row.
@@ -68,7 +68,7 @@ class ZrcShowDestroyStore {
  */
 class ZrcShowDestroyTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const CASE_UUID = 'aaaaaaaa-1111-2222-3333-444444444444';
 

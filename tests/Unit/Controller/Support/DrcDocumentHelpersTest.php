@@ -40,7 +40,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each document helper on its own.
@@ -54,7 +54,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class DrcDocumentHelpersTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * A 25 MB upload is three parts of at most 10 MB, listed with their size and address.
@@ -90,7 +90,7 @@ class DrcDocumentHelpersTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'x']);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturn(['code' => 'invalid']);
+		$this->answersOf($zgw)->method('validationError')->willReturn(['code' => 'invalid']);
 		$zgw->expects($this->never())->method('publishNotification');
 
 		$create = new DrcDocumentCreate(

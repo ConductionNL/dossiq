@@ -30,7 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * decidiq first, the mapped schema second, and the ZGW service's answers when nothing is found.
@@ -41,7 +41,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZgwResourceShowTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ids the local store was asked for.
@@ -85,7 +85,7 @@ final class ZgwResourceShowTest extends TestCase {
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData): array => ['url' => $objectData['id']]
 		);
-		$zgw->method('notFoundResponse')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404));
+		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404));
 
 		return new ZgwResourceShow(zgw: $zgw, objectService: $store, logger: new NullLogger());
 	}//end reader()

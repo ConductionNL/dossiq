@@ -47,7 +47,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The OpenRegister ObjectService surface DrcController calls, without a lock system.
@@ -239,7 +239,7 @@ final class DrcCoverageInputStream {
  */
 class DrcControllerCoverageTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -797,12 +797,12 @@ class DrcControllerCoverageTest extends TestCase {
 	public function testEioCreateWithoutObjectServiceOrMapping(): void {
 		$unavailable = new JSONResponse(data: ['detail' => 'unavailable'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$zgw = $this->zgw(objects: null);
-		$zgw->method('unavailableResponse')->willReturn($unavailable);
+		$this->answersOf($zgw)->method('unavailable')->willReturn($unavailable);
 		$this->assertSame(expected: $unavailable, actual: $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten'));
 
 		$notMapped = new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND);
 		$zgw = $this->zgw(objects: $this->objects(), mapping: null);
-		$zgw->expects($this->once())->method('mappingNotFoundResponse')
+		$this->answersOf($zgw)->expects($this->once())->method('mappingNotFound')
 			->with('documenten', 'enkelvoudiginformatieobjecten')
 			->willReturn($notMapped);
 		$this->assertSame(expected: $notMapped, actual: $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten'));
@@ -822,7 +822,7 @@ class DrcControllerCoverageTest extends TestCase {
 		$this->rules->expects($this->once())->method('validate')
 			->with(ZgwWriteCheckArguments::startsWith('documenten', 'enkelvoudiginformatieobjecten', 'create', ['titel' => ''], null, $objects, self::MAPPING))
 			->willReturn($ruleResult);
-		$zgw->expects($this->once())->method('buildValidationError')->with($ruleResult)
+		$this->answersOf($zgw)->expects($this->once())->method('validationError')->with($ruleResult)
 			->willReturn(['invalidParams' => [['name' => 'titel']]]);
 
 		$response = $this->controller(zgw: $zgw)->create(resource: 'enkelvoudiginformatieobjecten');

@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
+use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http\JSONResponse;
@@ -127,17 +128,6 @@ interface ZgwServiceInterface {
 		array $mappingConfig,
 		string $baseUrl,
 	): array;
-
-	/**
-	 * Build the error response data from a validation result.
-	 *
-	 * @param array $ruleResult The validation result from ZgwBusinessRulesService
-	 *
-	 * @return array The error response data with detail and optional invalidParams
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function buildValidationError(array $ruleResult): array;
 
 	/**
 	 * Check if the current JWT consumer has a specific scope.
@@ -417,27 +407,6 @@ interface ZgwServiceInterface {
 	public function loadMappingConfig(string $zgwApi, string $resource): ?array;
 
 	/**
-	 * Return a "mapping not found" error response.
-	 *
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse;
-
-	/**
-	 * The answer for an object the store does not hold.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function notFoundResponse(): JSONResponse;
-
-	/**
 	 * Publish the notification of a delete that happened, logging a failure instead of answering it.
 	 *
 	 * @param IRequest $request The request.
@@ -471,22 +440,6 @@ interface ZgwServiceInterface {
 	): void;
 
 	/**
-	 * The answer for a store call that failed: 404 not found, 403 not allowed, or 503 not reached.
-	 *
-	 * Every ZGW read, update and delete of a stored object answers its failures through here,
-	 * so a store that was down never reads as an object that is not there (REQ-ZBR-023).
-	 *
-	 * @param \Throwable $error The failure.
-	 * @param string $operation What was asked of the store (`ZGW delete`).
-	 * @param string $object Which object (`besluiten <uuid>`).
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
-	 */
-	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse;
-
-	/**
 	 * Translate ZGW query parameters to OpenRegister filter parameters.
 	 *
 	 * @param array $params The request query parameters
@@ -497,15 +450,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function translateQueryParams(array $params, array $mappingConfig): array;
-
-	/**
-	 * Return an "OpenRegister unavailable" error response.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function unavailableResponse(): JSONResponse;
 
 	/**
 	 * Validate JWT-ZGW authentication from the Authorization header.
@@ -526,4 +470,13 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function requestParts(): ZgwRequestParts;
+
+	/**
+	 * The error answers of the ZGW API: validation, unavailable store, missing mapping, store failures.
+	 *
+	 * @return ZgwErrorAnswers
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function errorAnswers(): ZgwErrorAnswers;
 }//end interface

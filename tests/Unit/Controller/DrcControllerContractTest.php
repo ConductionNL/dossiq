@@ -54,7 +54,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Minimal OpenRegister ObjectService stub for the DRC contract tests.
@@ -117,7 +117,7 @@ interface DrcContractObjectServiceStub {
  */
 class DrcControllerContractTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -422,7 +422,7 @@ class DrcControllerContractTest extends TestCase {
 	public function testUnlockAnswers503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
 		$this->zgwService->method('getObjectService')->willReturn(null);
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
@@ -452,7 +452,7 @@ class DrcControllerContractTest extends TestCase {
 			->method('loadMappingConfig')
 			->with('documenten', 'enkelvoudiginformatieobjecten')
 			->willReturn(null);
-		$this->zgwService->method('mappingNotFoundResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('mappingNotFound')->willReturn(
 			new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND)
 		);
 		$this->zgwService->expects($this->never())->method('getDocumentService');

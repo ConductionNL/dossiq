@@ -49,6 +49,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Wire-contract tests for ZrcController.
@@ -68,6 +69,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
 class ZrcControllerContractTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	use MakesCaseDateNormaliser;
 
 
@@ -339,7 +342,7 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakbesluitenIndexReturns503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
 		$this->zgwService->method('getObjectService')->willReturn(null);
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE

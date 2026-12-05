@@ -91,7 +91,7 @@ class ZtcPublishController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -122,7 +122,7 @@ class ZtcPublishController extends ZgwController {
 		}
 
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return null;
@@ -157,7 +157,7 @@ class ZtcPublishController extends ZgwController {
 		);
 		if ($refusal !== null) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError(ruleResult: $refusal),
+				data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
 				statusCode: $refusal['status']
 			);
 		}

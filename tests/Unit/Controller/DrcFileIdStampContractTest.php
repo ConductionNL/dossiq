@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * ObjectService stub for the DRC create path.
@@ -93,7 +93,7 @@ interface DrcStampObjectServiceStub {
  */
 class DrcFileIdStampContractTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/** @var IRequest&MockObject The request. */
 	private IRequest $request;

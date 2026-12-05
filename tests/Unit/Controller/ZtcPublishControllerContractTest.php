@@ -51,6 +51,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Minimal OpenRegister ObjectService stub for the ZTC publish tests.
@@ -97,6 +98,8 @@ interface ZtcContractObjectServiceStub {
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class ZtcPublishControllerContractTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The IRequest mock handed to the controller.
@@ -192,7 +195,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'zaaktype']
 		);
-		$this->zgwService->method('buildValidationError')->willReturnCallback(
+		$this->answersOf($this->zgwService)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['detail' => $ruleResult['detail'], 'code' => $ruleResult['code']]
 		);
 		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
@@ -314,7 +317,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 				return null;
 			}
 		);
-		$this->zgwService->method('mappingNotFoundResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('mappingNotFound')->willReturn(
 			new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND)
 		);
 
@@ -345,7 +348,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$this->zgwService->method('getObjectService')->willReturn(null);
 		$this->zgwService->expects($this->never())->method('loadMappingConfig');
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE

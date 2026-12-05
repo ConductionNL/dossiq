@@ -30,14 +30,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  */
 class ZrcCreateGuardsTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * Scopes the consumer holds.
@@ -105,7 +105,7 @@ class ZrcCreateGuardsTest extends TestCase {
 		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
 		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
-		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
+		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('getZgwMappingService')->willThrowException(new \RuntimeException('products check reached'));
 		$this->partsOf($zgw)->method('body')->willReturnCallback(

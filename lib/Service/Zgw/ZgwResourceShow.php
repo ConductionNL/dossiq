@@ -108,11 +108,11 @@ class ZgwResourceShow {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: 'ZGW show', object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW show', object: $route->objectLabel());
 		}
 
 		if ($object === null) {
-			return $this->zgw->notFoundResponse();
+			return $this->zgw->errorAnswers()->notFound();
 		}
 
 		return $object;

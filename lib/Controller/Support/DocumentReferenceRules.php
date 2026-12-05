@@ -237,7 +237,7 @@ final class DocumentReferenceRules {
 		$refusal = $this->references->relationCheckRefusal(uuid: $uuid, cause: $cause);
 
 		return new JSONResponse(
-			data: $this->zgwService->buildValidationError(ruleResult: $refusal),
+			data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
 			statusCode: $refusal['status']
 		);
 	}//end relationCheckNotCompleted()
