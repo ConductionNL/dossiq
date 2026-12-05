@@ -40,8 +40,14 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       Done: the interface never declared it; with it went its private helpers, the then-unused `SettingsService` and
       notification manager constructor arguments, and `DeadlineWarningNotice` (its only sender). The Notifier keeps
       rendering the two subjects for notifications already sent.
-- [ ] 2.6 Live (NC 34 + PostgreSQL 16, OpenRegister main): a DSO intake creates a case whose term card shows 8 weeks
+- [x] 2.6 Live (NC 34 + PostgreSQL 16, OpenRegister main): a DSO intake creates a case whose term card shows 8 weeks
       (regular) and 6 months (extended); an existing open DSO case is re-bound by the repair step with one timer left.
+      Done 5 Dec on NC 34 + PG 16, OpenRegister main 20cf70f8: DsoCaseService intake submitted 2 March 2027 10:00 ->
+      regular case, no `deadlineDate`, statutory term to 28 April (56 days from the day after receipt), `chosenBy`
+      procedureType reguliere; extended -> 31 August (182 days), chosenBy uitgebreide; GET /api/cases/{id}/terms answers
+      it; one `Beslistermijn` timer per case. An old-style case (term removed, `deadlineDate` 30 April) was re-bound by
+      the repair: one term, one armed timer, a `rebound` event (-2 days), the second run binds nothing. A `<case>:dso`
+      timer cannot exist on OpenRegister main: its `subject_uuid` column is varchar(36) and the subject is 40 long.
 
 ## 3. Refuse after a term ran out (D4)
 
@@ -77,9 +83,13 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       Done: `Repair/MoveObjectionTriggersOntoRemedyTerms` + `Repair/Support/ObjectionTriggerRebind`, after
       ArmObjectionPeriodArchiveTimers in info.xml. A handed-over trigger is also switched off
       (`archiveTriggerActive` false), so no later upgrade re-arms it; an unbound one keeps its timer and is listed.
+      Live 5 Dec: an active trigger (announced 1 Dec) became a remedy term ending 12 Jan 2027 with an armed
+      `Rechtsmiddeltermijn` timer; the trigger was switched off and its `Bezwaartermijn` timer cancelled; a second run
+      found nothing.
 - [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
       `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
       interfaces, bindings, slug map entries and tests (drain; its own PR).
+      Waits: the sandbox instance reports zero; the demo hosts have not run the 4.3 step yet (needs a release there).
 - [x] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
       Done 5 Dec on NC 34 + PG 16 (OpenRegister main 20cf70f8). Found first: a remedy term bound through
       `bindLeadTime` got no engine timer, so it never ran out; `CaseRemedy::bindTerm` now arms one

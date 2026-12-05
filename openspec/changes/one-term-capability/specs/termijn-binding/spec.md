@@ -12,7 +12,7 @@ NOT be a candidate.
 
 - **GIVEN** the `vth` package with an 8-week definition and a 6-month definition with `whenCase.procedureType` `uitgebreide`
 - **WHEN** a DSO intake creates a case with `procedureType` `reguliere`, submitted 2 March 2027
-- **THEN** the case SHALL have one statutory term instance ending 27 April 2027
+- **THEN** the case SHALL have one statutory term instance ending 28 April 2027 (the term counts from the day after receipt)
 - **AND** no timer with subject `<case>:dso` SHALL exist
 
 #### Scenario: An extended DSO application runs the six-month term
