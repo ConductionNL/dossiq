@@ -58,10 +58,12 @@ class HouseholdCases implements HouseholdCasesInterface {
 	 *
 	 * @param SociaalDomeinStore   $store     The one reader of the social domain register.
 	 * @param CrossDomainExistence $existence The logged cross-domain lookup.
+	 * @param TrustedRevealRead    $trusted   Runs the read that shows the BSN.
 	 */
 	public function __construct(
 		private readonly SociaalDomeinStore $store,
 		private readonly CrossDomainExistence $existence,
+		private readonly TrustedRevealRead $trusted = new TrustedRevealRead(),
 	) {
 	}//end __construct()
 
@@ -184,7 +186,7 @@ class HouseholdCases implements HouseholdCasesInterface {
 		$rows = [];
 		foreach ($bsns as $bsn) {
 			// The BSN is shown only on request in OpenRegister; finding people by it is trusted server work.
-			$people = (new TrustedRevealRead())->run(fn () => $this->store->rows(schema: 'brpPerson', filters: ['citizenServiceNumber' => $bsn]));
+			$people = $this->trusted->run(fn () => $this->store->rows(schema: 'brpPerson', filters: ['citizenServiceNumber' => $bsn]));
 			foreach ($people as $person) {
 				foreach ($this->casesOf(personId: (string)($person['id'] ?? '')) as $other) {
 					$otherId = (string)($other['id'] ?? '');
