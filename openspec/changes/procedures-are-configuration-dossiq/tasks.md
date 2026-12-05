@@ -3,7 +3,15 @@
 Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-configuration/tasks.md`.
 
 - [x] **T01** Inventory (`inventory.md`)
-- [ ] **T02** R1 package installer reads `lib/Settings/packages/`; bezwaar, VTH, besluitvorming, subsidie and DSO seeds become packages; 24 seeder classes deleted
+- [x] **T02** R1 package installer reads `lib/Settings/packages/`; bezwaar, VTH, besluitvorming, subsidie and DSO seeds become packages; 24 seeder classes deleted
+  - Measured 5 Dec 2026 against `development` at c2ce7dc4: `Repair/InstallShippedPackages` installs every package under
+    `lib/Settings/packages/` (`Service/CaseDefinition/PackageDirectory`, `occ dossiq:package:install` for one), and the
+    packages `bezwaar-beroep`, `vth`, `besluitvorming`, `subsidie` and `dso-intake` are there with 18 others. 22 of the
+    24 classes inventory.md lists under `seed` are gone.
+  - The two left are not seeders: `Repair/MigrateGrantSchemeToCaseType` moves existing `subsidieRegeling` rows onto case
+    types and `Repair/RealignLhsActorTypeVocabulary` repairs rows an earlier rename broke. Both act on data an older
+    instance already holds, which no package can carry. DECISION (dossiq-2, 5 Dec 2026): they stay as upgrade
+    migrations and retire with the next release that stops supporting upgrades from before them.
 - [ ] **T03** Package install CI job: install every package on a clean instance, read rows back through the API
 - [ ] **T04** R2 StUF, DigiD, eHerkenning and external ZGW and ZTC clients out to integriq
 - [ ] **T05** R2 BRP, KvK and BAG through integriq property sources; LibreSign to filinq
