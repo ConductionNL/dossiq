@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Flow;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,7 +63,7 @@ class DossiqPrincipalResolverListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/my-team/spec.md#requirement-a-flow-step-can-name-an-organisation-role
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterPrincipalResolversEvent) === false) {
 			return;
