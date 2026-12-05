@@ -73,6 +73,11 @@
       `BrcController` takes the bridge from the container and hands it through `BrcHelperFactory` to
       `BrcCrossRegisterSync` and `BrcDocumentLinkHandler`; `ZtcPublishController` takes it too (5 Dec, dossiq-1).
       Left: 21 calls in 9 files, all ZRC (`ZrcController` and the helpers `ZrcCaseParts`/`ZrcWriteParts` build).
+      `ZrcController` takes the bridge from the container; `ZrcCaseParts` holds it and hands it to
+      `ZrcCaseBodyChecks`, `ZrcCaseReadAccess` and `ZrcDocumentLinkSync`, and `ZrcWriteParts` to `ZrcDestroy`,
+      `ZrcCreateChecks`, `ZrcCreate` (to `ZrcCreateStore`) and `ZrcUpdate` (both to `ZrcClosedCaseState`);
+      `ZrcNestedController` takes it for `ZrcCaseDecisions` (5 Dec, dossiq-1). No call through the ZGW service is
+      left in `lib/`; `getObjectService` itself is still on `ZgwService` and its interface.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
