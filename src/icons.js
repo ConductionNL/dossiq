@@ -142,6 +142,7 @@ import FileSign from 'vue-material-design-icons/FileSign.vue'
 import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
 import FlagCheckered from 'vue-material-design-icons/FlagCheckered.vue'
 import FlagOutline from 'vue-material-design-icons/FlagOutline.vue'
+import Folder from 'vue-material-design-icons/Folder.vue'
 import FolderAccountOutline from 'vue-material-design-icons/FolderAccountOutline.vue'
 import FolderCogOutline from 'vue-material-design-icons/FolderCogOutline.vue'
 import FolderMultipleOutline from 'vue-material-design-icons/FolderMultipleOutline.vue'
@@ -161,6 +162,7 @@ import HandBackRightOutline from 'vue-material-design-icons/HandBackRightOutline
 import HandHeartOutline from 'vue-material-design-icons/HandHeartOutline.vue'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
 import Headset from 'vue-material-design-icons/Headset.vue'
+import HelpCircle from 'vue-material-design-icons/HelpCircle.vue'
 import HelpCircleOutline from 'vue-material-design-icons/HelpCircleOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
 import HumanMaleChild from 'vue-material-design-icons/HumanMaleChild.vue'
@@ -390,6 +392,7 @@ export default {
 	FolderAccountOutline,
 	FolderMultipleOutline,
 	FolderCogOutline,
+	Folder,
 	FolderOutline,
 	FolderPlusOutline,
 	FolderTextOutline,
@@ -406,6 +409,7 @@ export default {
 	HandHeartOutline,
 	HandshakeOutline,
 	Headset,
+	HelpCircle,
 	HelpCircleOutline,
 	History,
 	HumanMaleChild,
