@@ -333,6 +333,7 @@
 					"verzoekerEmail": "{{cast:esther.email}}"
 				},
 				"extensionCount": 1,
+				"organisationPublicName": "Ministerie van Voorbeeldzaken",
 				"portalSubject": "{{cast:esther.uid}}",
 				"portalParty": "subject:{{cast:esther.uid}}"
 			}

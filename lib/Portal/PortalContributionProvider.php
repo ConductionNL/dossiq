@@ -214,6 +214,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// THE TEAM, in words a resident can place. The internal name stays
 		// internal; a team without a public name shows no team at all.
 		'assignedGroupPublicName',
+		// THE ORGANISATION, in words a resident can place, for a portal that
+		// shows cases of more than one organisation (board
+		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").
+		// Written by a person, never an OIN; empty leaves the part out.
+		'organisationPublicName',
 		// WHETHER THE CASE HAS ENDED, as "Mijn zaken" reads it (`closedField`).
 		// A yes or no, calculated from the status type; nothing internal.
 		'isFinalStatus',
