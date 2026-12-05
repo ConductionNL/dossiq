@@ -46,6 +46,7 @@ class ObjectTaskRecord {
 	 * @param DateTimeImmutable|null $createdAt      When it was created.
 	 * @param string|null            $kind           The kind of work.
 	 * @param DateTimeImmutable|null $dueAt          When it is due.
+	 * @param array<string,mixed>    $metadata       What the creator stored on the task (openregister#12459).
 	 */
 	public function __construct(
 		public readonly string $uuid,
@@ -62,6 +63,7 @@ class ObjectTaskRecord {
 		public readonly ?DateTimeImmutable $createdAt=null,
 		public readonly ?string $kind=null,
 		public readonly ?DateTimeImmutable $dueAt=null,
+		public readonly array $metadata=[],
 	) {
 	}//end __construct()
 }//end class

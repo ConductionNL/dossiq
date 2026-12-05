@@ -62,7 +62,7 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 	}//end gateway()
 
 	/**
-	 * Each task comes back as a plain row with its kind and due date.
+	 * Each task comes back as a plain row with its kind, due date, assignee, moments and the metadata its creator stored.
 	 *
 	 * @return void
 	 */
@@ -76,8 +76,11 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 					workflowStepId: null,
 					state: 'available',
 					isTerminal: false,
+					assignee: 'lars',
+					createdAt: new DateTimeImmutable(datetime: '2026-11-01T09:00:00+00:00'),
 					kind: 'advice',
-					dueAt: new DateTimeImmutable(datetime: '2026-11-20T00:00:00+00:00')
+					dueAt: new DateTimeImmutable(datetime: '2026-11-20T00:00:00+00:00'),
+					metadata: ['legacyRef' => 'adviesAanvraag/row-1']
 				),
 				new ObjectTaskRecord(
 					uuid: 't-2',
@@ -85,7 +88,8 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 					workflowStepId: null,
 					state: 'completed',
 					isTerminal: true,
-					outcome: 'done'
+					outcome: 'done',
+					decidedAt: new DateTimeImmutable(datetime: '2026-11-10T12:00:00+00:00')
 				),
 			]
 		);
@@ -93,8 +97,10 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['uuid' => 't-1', 'title' => 'Welstand', 'kind' => 'advice', 'state' => 'available', 'isTerminal' => false, 'outcome' => null,
-					'dueAt' => '2026-11-20'],
-				['uuid' => 't-2', 'title' => 'Check', 'kind' => null, 'state' => 'completed', 'isTerminal' => true, 'outcome' => 'done', 'dueAt' => ''],
+					'dueAt' => '2026-11-20', 'assignee' => 'lars', 'createdAt' => '2026-11-01T09:00:00+00:00', 'decidedAt' => '',
+					'metadata' => ['legacyRef' => 'adviesAanvraag/row-1']],
+				['uuid' => 't-2', 'title' => 'Check', 'kind' => null, 'state' => 'completed', 'isTerminal' => true, 'outcome' => 'done', 'dueAt' => '',
+					'assignee' => null, 'createdAt' => '', 'decidedAt' => '2026-11-10T12:00:00+00:00', 'metadata' => []],
 			],
 			actual: $this->gateway(reader: $reader)->tasksOnObject(objectUuid: ' case-1 ')
 		);

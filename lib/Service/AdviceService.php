@@ -357,7 +357,7 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function getAdviceForCase(string $caseId): array {
-		// advice-onto-task 4.3: the task store answers when advice_store says so.
+		// Advice-onto-task 4.3: the task store answers when advice_store says so.
 		return $this->filing->requestsOnCase(caseId: $caseId) ?? $this->repository->findForCase(caseId: $caseId);
 	}//end getAdviceForCase()
 

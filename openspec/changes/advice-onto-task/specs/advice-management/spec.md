@@ -42,3 +42,19 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 - **GIVEN** a case with an advice request whose deadline has passed and which has not been received
 - **WHEN** the case's attention markers are evaluated
 - **THEN** the `advice-request-overdue` marker SHALL be on
+
+### Requirement: The case advice card reads the store the setting names (REQ-ADV-TASK-04)
+
+`GET /api/cases/{id}/advice-requests` SHALL answer the case's advice requests from the task store when `advice_store` is `task`, and from the `adviesAanvraag` rows otherwise or when the task engine cannot be asked. A task read this way SHALL carry the id of the row it stands for (so a reminder or transition posted on it reaches that row while both stores are written), its own task uuid, the advisor (the external party of an external advice, else the assignee), when it was asked, its deadline, when the answer came and its status. A consultation's or an objection referral's task on the same case SHALL NOT be read as advice on the case. The closing guard SHALL keep reading the rows until external advice is answered through the portal task.
+
+#### Scenario: The card reads the tasks under the task store
+
+- **GIVEN** `advice_store` is `task` and a case with an advice request to Lars received on 10 November and an external advice to the Welstandscommissie still open
+- **WHEN** the case's advice requests are asked for
+- **THEN** two rows SHALL be answered, carrying the request rows' ids, Lars and the Welstandscommissie as advisors, the first received on 10 November and the second requested
+
+#### Scenario: The rows answer when the engine cannot be asked
+
+- **GIVEN** `advice_store` is `task` and the task engine cannot be reached
+- **WHEN** the case's advice requests are asked for
+- **THEN** the `adviesAanvraag` rows SHALL be answered

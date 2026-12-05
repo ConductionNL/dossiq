@@ -478,8 +478,43 @@ class AdviceTaskStoreTest extends TestCase {
 
 		$this->assertSame(expected: ['1', '2', '3', '4'], actual: array_column($requests, 'id'));
 		$this->assertSame(expected: ['requested', 'received', 'expired', 'withdrawn'], actual: array_column($requests, 'status'));
-		$this->assertSame(expected: ['id' => '1', 'subject' => 'T1', 'deadline' => '2026-11-20', 'status' => 'requested'], actual: $requests[0]);
+		$this->assertSame(
+			expected: ['id' => '1', 'task' => '1', 'subject' => 'T1', 'advisor' => '', 'requestedAt' => null, 'deadline' => '2026-11-20', 'receivedAt' => null, 'status' => 'requested'],
+			actual: $requests[0]
+		);
 	}//end testAdviceTasksReadAsAdviceRequests()
+
+	/**
+	 * An advice task reads as the row it stands for: that row's id, its advisor, when it was asked and when the answer came.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function testAnAdviceTaskReadsAsTheRowItStandsFor(): void {
+		$task  = static fn (string $id, string $state, bool $done, array $metadata, ?string $assignee): array => [
+			'uuid' => $id, 'title' => 'Welstand', 'kind' => 'advice', 'state' => $state, 'isTerminal' => $done, 'outcome' => ($done === true ? 'received' : null),
+			'dueAt' => '2026-11-20', 'assignee' => $assignee, 'createdAt' => '2026-11-01T09:00:00+00:00', 'decidedAt' => ($done === true ? '2026-11-10T12:00:00+00:00' : ''),
+			'metadata' => $metadata,
+		];
+		$store = $this->storeListing(
+			setting: 'task',
+			tasks: [
+				$task('task-1', 'completed', true, ['legacyRef' => 'adviesAanvraag/row-1', 'route' => 'case'], 'lars'),
+				$task('task-2', 'available', false, ['legacyRef' => 'adviesAanvraag/row-2', 'externalParty' => 'Welstandscommissie'], null),
+				$task('task-3', 'available', false, ['legacyRef' => 'consultation/row-3'], 'karin'),
+			]
+		);
+
+		$requests = $store->adviceRequestsOn(caseId: 'case-1');
+
+		$this->assertSame(expected: ['row-1', 'row-2', 'task-3'], actual: array_column($requests, 'id'));
+		$this->assertSame(expected: ['task-1', 'task-2', 'task-3'], actual: array_column($requests, 'task'));
+		$this->assertSame(expected: ['lars', 'Welstandscommissie', 'karin'], actual: array_column($requests, 'advisor'));
+		$this->assertSame(expected: '2026-11-01T09:00:00+00:00', actual: $requests[0]['requestedAt']);
+		$this->assertSame(expected: '2026-11-10T12:00:00+00:00', actual: $requests[0]['receivedAt']);
+		$this->assertNull(actual: $requests[1]['receivedAt']);
+	}//end testAnAdviceTaskReadsAsTheRowItStandsFor()
 
 	/**
 	 * Under the schema store, or when the engine cannot be asked, the answer is null: not asked.

@@ -97,9 +97,25 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       records carry no `kind`, answers "not asked", so a standing marker is
       kept. Unit: `EngineTaskKeyedGatewayTasksOnObjectTest` 2,
       `AdviceTaskStoreTest` +2, `CaseAttentionConditionServiceTest` +1
-      (mutation-checked). Open: the case advice card, the consultations
-      page, the department inbox and the personal queue (manifest/front-end
-      reads).
+      (mutation-checked).
+      5 Dec (or-10, second read): the case advice read.
+      `GET /api/cases/{id}/advice-requests` (`AdviceService::getAdviceForCase`)
+      answers from the task store under `task` through
+      `AdviceRequestFiling::requestsOnCase`: only tasks standing for an
+      `adviesAanvraag` row, each as that row's id (from
+      `metadata.legacyRef`, which openregister#12459 now hands back on
+      `ObjectTaskRecord`), the task uuid, advisor (external party, else
+      assignee), requestedAt, deadline, receivedAt and status
+      (`AdviceTaskRow`). The engine away answers the rows. DECISION (or-10):
+      the closing guard (`applyWorkflowGuard`) keeps reading the rows, since
+      an external advice's task stays open after its row is received until
+      4.5. Unit: `AdviceServiceCaseReadTest` 2, `AdviceRequestFilingTest` +2,
+      `AdviceTaskStoreTest` +1, `EngineTaskKeyedGatewayTasksOnObjectTest`
+      updated; each mutation-checked; 547 advice/task tests OK.
+      Open: the card itself still queries `adviesAanvraag` in the manifest
+      (`case-advice-requests` record-list); moving it onto this endpoint
+      (`endpointSource`) is the next step, then the consultations page, the
+      department inbox and the personal queue.
 - [x] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
       5 Dec (or-10): `bacAdviceRequest` 1.0.4 has `task` (register.d/72).

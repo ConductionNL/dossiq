@@ -198,77 +198,17 @@ class AdviceTaskStore {
 		}
 
 		$requests = [];
+		$rows     = new AdviceTaskRow();
 		foreach ($tasks as $task) {
 			if (($task['kind'] ?? null) !== self::KIND) {
 				continue;
 			}
 
-			$requests[] = self::requestRow(task: $task);
+			$requests[] = $rows->fromTask(task: $task);
 		}
 
 		return $requests;
 	}//end adviceRequestsOn()
-
-	/**
-	 * One advice task as the advice request a reader of `adviesAanvraag` knows.
-	 *
-	 * The id is the row the task stands for (its `legacyRef`), so a reminder or
-	 * transition posted on it still reaches the row while both stores are
-	 * written; a task without one keeps its own uuid. The advisor is the
-	 * external party of an external advice, else the assignee.
-	 *
-	 * @param array<string, mixed> $task The task row.
-	 *
-	 * @return array<string, mixed> The request row.
-	 */
-	private static function requestRow(array $task): array {
-		$metadata = (array)($task['metadata'] ?? []);
-		$legacy   = (string)($metadata['legacyRef'] ?? '');
-		$status   = self::requestStatus(task: $task);
-		$rowId    = (string)$task['uuid'];
-		if (str_starts_with($legacy, 'adviesAanvraag/') === true) {
-			$rowId = substr($legacy, strlen('adviesAanvraag/'));
-		}
-
-		$received = null;
-		if ($status === 'received') {
-			$received = ($task['decidedAt'] ?? '') ?: null;
-		}
-
-		return [
-			'id'          => $rowId,
-			'task'        => (string)$task['uuid'],
-			'subject'     => $task['title'],
-			'advisor'     => (string)($metadata['externalParty'] ?? $task['assignee'] ?? ''),
-			'requestedAt' => ($task['createdAt'] ?? '') ?: null,
-			'deadline'    => $task['dueAt'],
-			'receivedAt'  => $received,
-			'status'      => $status,
-		];
-	}//end requestRow()
-
-	/**
-	 * The `adviesAanvraag` status an advice task stands for.
-	 *
-	 * @param array<string, mixed> $task The task row.
-	 *
-	 * @return string `requested`, `received`, `expired` or `withdrawn`.
-	 */
-	private static function requestStatus(array $task): string {
-		if (($task['isTerminal'] ?? false) !== true) {
-			return 'requested';
-		}
-
-		if (($task['outcome'] ?? null) === 'expired') {
-			return 'expired';
-		}
-
-		if (($task['state'] ?? '') === 'cancelled') {
-			return 'withdrawn';
-		}
-
-		return 'received';
-	}//end requestStatus()
 
 	/**
 	 * Write the task for an advice request on the case (`adviesAanvraag`, design D2 stack A).
