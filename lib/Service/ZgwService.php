@@ -274,17 +274,6 @@ class ZgwService implements ZgwServiceInterface {
 	}//end getZgwMappingService()
 
 	/**
-	 * Get the business rules service.
-	 *
-	 * @return ZgwBusinessRulesService
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getBusinessRulesService(): ZgwBusinessRulesService {
-		return $this->businessRulesService;
-	}//end getBusinessRulesService()
-
-	/**
 	 * Get the logger.
 	 *
 	 * @return LoggerInterface

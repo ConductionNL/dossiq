@@ -120,7 +120,7 @@ final class DrcDocumentCreate {
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
 		$check->objectService = $this->zgwService->getObjectService();
 		$check->mappingConfig = $mappingConfig;
-		$ruleResult           = $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		$ruleResult           = $this->zgwService->resources()->rules()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
 				data: $this->zgwService->errorAnswers()->validationError($ruleResult),

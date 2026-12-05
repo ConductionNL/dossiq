@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Zgw;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -53,6 +54,17 @@ class ZgwResourceOperations {
 		private readonly ?DecidiqBesluitRecords $besluitRecords = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The business rules every ZGW write is checked against, for callers that check a write themselves.
+	 *
+	 * @return ZgwBusinessRulesServiceInterface
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function rules(): ZgwBusinessRulesServiceInterface {
+		return $this->parts->rules();
+	}//end rules()
 
 	/**
 	 * List one page of a ZGW resource.

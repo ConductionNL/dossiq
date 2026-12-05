@@ -195,7 +195,7 @@ final class DrcDocumentUpdate {
 		$check->objectService = $this->zgwService->getObjectService();
 		$check->mappingConfig = $run->mappingConfig;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end validateUpdate()
 
 	/**

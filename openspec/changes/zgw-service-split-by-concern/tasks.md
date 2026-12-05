@@ -34,8 +34,12 @@
       document helpers; `ZgwService` no longer holds the document service. `getConsumerMapper` went 5 Dec:
       the consumer store belongs to the caller check, so callers read `callerAuth()->consumers()` (tests stub
       it through `authOf()`). `decidiqBesluiten` went 5 Dec: it moved onto `ZgwResourceOperations`, which
-      already chose between the two besluit stores; callers read `resources()->decidiqBesluiten()`. Still
-      called from `lib/`: `getObjectService`, `getLogger`, `getZgwMappingService`, `getBusinessRulesService`.
+      already chose between the two besluit stores; callers read `resources()->decidiqBesluiten()`.
+      `getBusinessRulesService` went 5 Dec: the rules are what every resource write is checked against, and
+      `ZgwResourceParts` already held them for the writer and the deleter, so callers that check a write
+      themselves read `resources()->rules()` (tests stub it through `resourcesOf()`). Still called from
+      `lib/`: `getObjectService` (about 575 calls), `getLogger`, `getZgwMappingService`. These three are raw
+      dependencies, not concerns: they go when their callers take them through the container.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
@@ -69,6 +73,8 @@
       Measured 5 Dec after `getDocumentService` left: coupling 20; `CouplingBetweenObjects` still reported.
       Measured 5 Dec after `getConsumerMapper` and `decidiqBesluiten` left: coupling 20 (both services are
       still handed to the concern objects `ZgwService` builds); `CouplingBetweenObjects` still reported.
+      Measured 5 Dec after `getBusinessRulesService` left: coupling 20; still reported. Below 13 needs the
+      concern objects built by the container and injected, not built inside `ZgwService`.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the

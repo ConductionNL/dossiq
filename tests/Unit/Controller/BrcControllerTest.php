@@ -338,7 +338,7 @@ final class BrcControllerTest extends TestCase {
 		);
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
-		$zgw->method('getBusinessRulesService')->willReturn($this->rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		$zgw->method('getLogger')->willReturn($logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $zgwApi, string $resource): ?array => ($this->mappings[$zgwApi . '/' . $resource] ?? null)

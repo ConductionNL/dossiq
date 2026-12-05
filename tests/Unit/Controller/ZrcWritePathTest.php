@@ -115,7 +115,7 @@ final class ZrcWritePathTest extends TestCase {
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$this->answersOf($zgw)->method('validationError')->willReturn(['detail' => 'rule refused']);
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());

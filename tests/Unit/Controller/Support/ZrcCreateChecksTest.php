@@ -32,6 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The rules run on an open and a closed zaak, the status and join refusals, and the join's case.
@@ -41,6 +42,8 @@ use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcCreateChecksTest extends TestCase {
+	use StubsZgwServiceParts;
+
 
 	/**
 	 * The ZGW service.
@@ -110,7 +113,7 @@ final class ZrcCreateChecksTest extends TestCase {
 				return ['valid' => true];
 			}
 		));
-		$this->zgw->method('getBusinessRulesService')->willReturn($rules);
+		$this->resourcesOf($this->zgw)->method('rules')->willReturn($rules);
 		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 		$parentState->method('resolveZaakClosedFromBody')->willReturnOnConsecutiveCalls(false, true);
 		$this->scopes['zaken.geforceerd-bijwerken'] = false;
