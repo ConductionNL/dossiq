@@ -3763,6 +3763,23 @@ characterisation test with a mapped ObjectService is a sufficient safety net; th
         `TermDefinitionReadingsTest` (3: the counting mode of every spelling, a planned definition's own mode, and
         no public static method left on `TermDefinitions` nor a `TermDefinitions::` call in `lib/`);
         `StatelessReadersTest` holds the reader to no static method.
+  - [x] 8cx Four small findings development reported without a suppression (TASK-VERIFY-006), each on code that
+        landed after 8cr. `SettingsService::reapplyDocumentClearances()` (MissingImport): `#[\Override]` is
+        `#[Override]` with `use Override;`, the repo's form. `Transitions/CaseTypeReader::findRow()`
+        (BooleanArgumentFlag, `$render`): a rendered and a stored read are two views, so the view is named
+        (`VIEW_RENDERED`, `VIEW_STORED`) as 8cv did for `StatusTypeLookup`; the find options are unchanged.
+        `Portal/OverviewWords::collectionsSpoken()` (CyclomaticComplexity 13, NPath 253): one collection is
+        `collectionSpoken()` and its columns or detail fields `fieldsSpoken()`; an absent `columns` or
+        `fieldConfigs` stays absent. `Inspection/SupervisionPlannedMap::clustersOf()` (CyclomaticComplexity 11,
+        NPath 208, CountInLoopExpression): the seeding is `seedCentres()` (a counted loop, not `count()` in the
+        `while`), the nearest centre `nearestCentre()` over `distancesTo()`, and the move to the members' mean
+        `recentred()`; same seeds, same 20 rounds, same order. No behaviour change. phpmd (both rulesets): no
+        finding on the four files. Characterisation: `OverviewWordsCollectionsTest`, `PortalContributionManifestGoldenTest`
+        and the rest of `tests/Unit/Portal` (274), `SupervisionPlannedMapTest` and `tests/Unit/Service/Inspection`
+        (101), `CaseTypeReaderTest`, green before and after; the first draft of `collectionSpoken()` wrote an empty
+        `columns` where none was declared and four of them went red. Own test: `CaseTypeReaderViewTest` (the public
+        labels and descriptions read the stored row, the final-status check the rendered one; green on development
+        first).
   - [x] 8pr1 `Portal/PortalReportReveal`'s constructor loses a stale ExcessiveParameterList suppression. It takes six
         parameters; PHPMD's threshold is ten, and with the annotation removed PHPMD reports nothing for the file under
         both rulesets. No code change. `PortalReportRevealRecorderTest` 5/5 green.
