@@ -39,11 +39,30 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 
 ## 4. Move
 
-- [ ] 4.1 `advice_store` setting (`schema` default, `task`), read by one
+- [x] 4.1 `advice_store` setting (`schema` default, `task`), read by one
       gateway that both `AdviceService` and `ConsultationService` call.
-- [ ] 4.2 With `advice_store = task`, asking for advice and opening a
+      5 Dec (helper-dossiq-2): `lib/Service/Advice/AdviceTaskStore.php`; only
+      `task` (any case, trimmed) selects the task store, anything else keeps
+      the schemas. Reached through the collaborators the two services already
+      had (`AdviceRequestFiling`, `ConsultationRecords`), so neither service
+      grows a dependency (PHPMD coupling stays at 13).
+- [x] 4.2 With `advice_store = task`, asking for advice and opening a
       consultation create a task of `kind: advice` per design.md D2, and write
       the schema row too (dual-run).
+      5 Dec (helper-dossiq-2): the row is written first, the task second
+      through `EngineTaskGateway::mirrorImport` (a failed task write is logged,
+      never fails the request), keyed `dossiq:<slug>/<uuid>` with
+      `metadata.legacyRef` = `<slug>/<uuid>` and `metadata.route` (`case`,
+      `consultation`). `EngineTaskPayload` now carries `kind`,
+      `performerType` and `requester`. An external advisor is
+      `performerType: external` with `metadata.externalParty`, no assignee.
+      Live on NC 34.0.6 + PostgreSQL 16 (OpenRegister main fc48c180, decidiq
+      development): with `task`, an internal request, an external request and
+      a spoed mandatory consultation each wrote one `oc_openregister_tasks`
+      row (assignee admin / external, none / priority high, metadata
+      mandatory); with `schema`, a request wrote its row and no task.
+      Not yet: `candidateGroups` from `advisoryBody.defaultGroup` for a
+      consultation (no reader yet; with 4.3), the objection route (4.4).
 - [ ] 4.3 Reads (case advice card, consultations page, department inbox,
       personal queue, attention marker) come from the task store when the
       setting says so.

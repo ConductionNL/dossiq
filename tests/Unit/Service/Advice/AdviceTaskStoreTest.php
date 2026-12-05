@@ -52,14 +52,14 @@ class AdviceTaskStoreTest extends TestCase {
 	 * @return AdviceTaskStore
 	 */
 	private function store(string $setting): AdviceTaskStore {
-		/** @var SettingsService&MockObject $settings */
-		$settings = $this->createMock(SettingsService::class);
+		// SettingsService&MockObject $settings
+		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			fn (string $key, string $default = ''): string => ($key === AdviceTaskStore::SETTING) ? $setting : $default
 		);
 
-		/** @var EngineTaskGateway&MockObject $tasks */
-		$tasks = $this->createMock(EngineTaskGateway::class);
+		// EngineTaskGateway&MockObject $tasks
+		$tasks = $this->createMock(originalClassName: EngineTaskGateway::class);
 		$tasks->method('mirrorImport')->willReturnCallback(
 			function (array $task, string $caseId, ?string $actor): string {
 				$this->written[] = ['task' => $task, 'caseId' => $caseId, 'actor' => $actor];
@@ -97,10 +97,10 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	public function testOnlyTaskSelectsTheTaskStore(): void {
 		$this->assertSame(expected: 'task', actual: $this->store(setting: ' Task ')->store());
-		$this->assertTrue($this->store(setting: 'task')->writesTasks());
+		$this->assertTrue(condition: $this->store(setting: 'task')->writesTasks());
 		foreach (['', 'schema', 'tasks'] as $value) {
 			$this->assertSame(expected: 'schema', actual: $this->store(setting: $value)->store(), message: $value);
-			$this->assertFalse($this->store(setting: $value)->writesTasks(), $value);
+			$this->assertFalse(condition: $this->store(setting: $value)->writesTasks(), message: $value);
 		}
 	}//end testOnlyTaskSelectsTheTaskStore()
 
@@ -210,9 +210,9 @@ class AdviceTaskStoreTest extends TestCase {
 	public function testANormalConsultationWithoutApplicantIsWrittenBySystem(): void {
 		$this->store(setting: 'task')->fileConsultation(consultation: ['parentCase' => 'case-9', 'priority' => 'normaal'], rowId: 'row-7');
 
-		$this->assertNull($this->written[0]['actor']);
+		$this->assertNull(actual: $this->written[0]['actor']);
 		$this->assertSame(expected: 'normal', actual: $this->written[0]['task']['priority']);
-		$this->assertFalse($this->written[0]['task']['metadata']['mandatory']);
+		$this->assertFalse(condition: $this->written[0]['task']['metadata']['mandatory']);
 	}//end testANormalConsultationWithoutApplicantIsWrittenBySystem()
 
 	/**

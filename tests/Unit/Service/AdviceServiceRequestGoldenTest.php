@@ -184,17 +184,17 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 				delegation: $delegation,
 				settingsService: $settings,
 				logger: $logger,
+				taskStore: $taskStore,
 			),
 			repository: $this->createMock(originalClassName: AdviceRepository::class),
 			guard: $this->createMock(originalClassName: AdviceAuthorizationGuard::class),
 			notifier: $notifier,
 			dates: $this->caseDates(),
-			taskStore: $taskStore,
 		);
 	}//end service()
 
 	/**
-	 * The saved row reaches the advice_store gateway with its id, after the decision and the notice.
+	 * The saved row reaches the advice_store gateway with its id, after the decision and before the notice.
 	 *
 	 * @return void
 	 *
@@ -213,7 +213,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 			->requestAdvice(caseId: 'case-1', data: ['advisor' => 'alice', 'question' => 'Vraag'], requestedBy: 'bob');
 
 		$calls = array_values(array_filter($this->log, fn (array $call): bool => isset($call['fileAdviceRequest']) || isset($call['notifyAdviseur'])));
-		$this->assertSame(expected: ['case' => 'case-1', 'advisor' => 'alice', 'rowId' => 'advice-2'], actual: $calls[1]['fileAdviceRequest']);
-		$this->assertArrayHasKey(key: 'notifyAdviseur', array: $calls[0]);
+		$this->assertSame(expected: ['case' => 'case-1', 'advisor' => 'alice', 'rowId' => 'advice-2'], actual: $calls[0]['fileAdviceRequest']);
+		$this->assertArrayHasKey(key: 'notifyAdviseur', array: $calls[1]);
 	}//end testTheSavedRowReachesTheTaskStore()
 }//end class

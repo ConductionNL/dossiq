@@ -154,13 +154,13 @@ class AdviceTaskStore {
 			'dueDate'       => (string)($request['deadline'] ?? ''),
 			'requester'     => (string)($request['requestedBy'] ?? ''),
 			'performerType' => 'user',
+			'assignee'      => $advisor,
 		];
 		if ($external === true) {
 			// An organisation is never anybody's assignee: nobody is notified.
-			$task['performerType']        = 'external';
+			unset($task['assignee']);
+			$task['performerType']     = 'external';
 			$metadata['externalParty'] = $advisor;
-		} else {
-			$task['assignee'] = $advisor;
 		}
 
 		return $this->write(task: $task, metadata: $metadata, caseId: (string)($request['case'] ?? ''), rowId: $rowId);

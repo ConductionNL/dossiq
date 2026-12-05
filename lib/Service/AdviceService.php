@@ -40,7 +40,6 @@ use OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard;
 use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
-use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCP\IUserSession;
@@ -93,7 +92,6 @@ class AdviceService implements AdviceServiceInterface {
 	 * @param AdviceAuthorizationGuard $guard Per-object transition IDOR guard (Wilco #6)
 	 * @param AdviceNotifier $notifier Advice notification fan-out
 	 * @param CaseDateNormaliser $dates The one date write path.
-	 * @param AdviceTaskStore|null $taskStore The advice_store gateway (advice-onto-task 4.1).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -106,7 +104,6 @@ class AdviceService implements AdviceServiceInterface {
 		private readonly AdviceAuthorizationGuard $guard,
 		private readonly AdviceNotifier $notifier,
 		private readonly CaseDateNormaliser $dates,
-		private readonly ?AdviceTaskStore $taskStore = null,
 	) {
 	}//end __construct()
 
@@ -428,7 +425,6 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function requestAdvice(string $caseId, array $data, string $requestedBy): array {
 		$objectService = $this->requireObjectService();
@@ -447,9 +443,6 @@ class AdviceService implements AdviceServiceInterface {
 		);
 
 		$this->notifyAdviseurUnlessExternal(payload: $payload, savedRecord: $savedRecord);
-
-		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
-		$this->taskStore?->fileAdviceRequest(request: $payload, rowId: (string)($savedRecord['id'] ?? $savedRecord['uuid'] ?? ''));
 
 		$this->logger->info('Advice request created for case ' . $caseId . ' by ' . $requestedBy, ['app' => AppIdentity::APP_ID]);
 

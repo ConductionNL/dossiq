@@ -152,10 +152,10 @@ class ConsultationSettingsReadersTest extends TestCase {
 					dates: $this->caseDates(),
 					logger: $logger
 				),
+				taskStore: $taskStore,
 			),
 			dates: $this->caseDates(),
 			terms: new ConsultationTerms(settingsService: $settings, today: new DateTimeImmutable('2026-10-24')),
-			taskStore: $taskStore,
 		);
 	}//end service()
 

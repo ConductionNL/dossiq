@@ -28,7 +28,6 @@ namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
-use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Consultation\ConsultationRecords;
 use OCA\Dossiq\Service\Consultation\ConsultationStatusRules;
 use OCA\Dossiq\Service\Consultation\ConsultationTerms;
@@ -78,7 +77,6 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @param ConsultationRecords $records The consultation repository, the dependency graph and the obligations.
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 * @param ConsultationTerms|null $terms The Adviseringsbeheer settings; read from the settings when not given.
-	 * @param AdviceTaskStore|null $taskStore The advice_store gateway (advice-onto-task 4.1).
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -87,7 +85,6 @@ class ConsultationService implements ConsultationServiceInterface {
 		private readonly ConsultationRecords $records,
 		private readonly CaseDateNormaliser $dates,
 		?ConsultationTerms $terms = null,
-		private readonly ?AdviceTaskStore $taskStore = null,
 	) {
 		$this->terms = ($terms ?? new ConsultationTerms(settingsService: $settingsService));
 		$this->rules = new ConsultationStatusRules();
@@ -170,7 +167,7 @@ class ConsultationService implements ConsultationServiceInterface {
 		$this->placeAdviceObligation(consultationId: (string)$consultationId, data: $data);
 
 		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
-		$this->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
+		$this->records->taskStore?->fileConsultation(consultation: $data, rowId: (string)$consultationId);
 
 		return $this->createdSummary(consultationId: $consultationId, data: $data, decisionRef: $decisionRef);
 	}//end createConsultation()
