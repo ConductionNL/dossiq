@@ -31,7 +31,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
 
 /**
@@ -48,7 +48,7 @@ class DecisionDocumentArchive {
 	/**
 	 * Constructor.
 	 *
-	 * @param StateMachineService      $stateMachine    The state-machine guard.
+	 * @param DecisionMoves      $stateMachine    The state-machine guard.
 	 * @param DecisionDocumentRepository    $repository      Beschikking persistence.
 	 * @param ArchivalAdapterInterface $archivalAdapter The OpenRegister archival adapter.
 	 * @param AuditPacketBuilder       $auditPacket     Verifiable audit-pakket assembly.
@@ -56,7 +56,7 @@ class DecisionDocumentArchive {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly ArchivalAdapterInterface $archivalAdapter,
 		private readonly AuditPacketBuilder $auditPacket,
