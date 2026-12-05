@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Contract\ObjectValidationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DossierRecords;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;

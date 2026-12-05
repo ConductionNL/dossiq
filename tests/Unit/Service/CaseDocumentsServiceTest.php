@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
 use OCP\Files\File;
 
 /**
@@ -104,6 +105,18 @@ interface DossierObjectServiceStub {
 	 * @return void
 	 */
 	public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): void;
+
+	/**
+	 * Whether a sample would be accepted, without saving it.
+	 *
+	 * @param array      $object   The sample.
+	 * @param string|int $register The register.
+	 * @param string|int $schema   The schema.
+	 * @param ?string    $id       The object updated, or null.
+	 *
+	 * @return ObjectValidationVerdict
+	 */
+	public function validateObject(array $object, string|int $register, string|int $schema, ?string $id = null): ObjectValidationVerdict;
 }//end interface
 
 /**
@@ -310,6 +323,7 @@ class CaseDocumentsServiceTest extends TestCase {
 		$os = $this->createMock(DossierObjectServiceStub::class);
 		$content = 'PDF-CONTENT';
 		$this->settings->method('getObjectService')->willReturn($os);
+		$os->method('validateObject')->willReturn(new ObjectValidationVerdict());
 
 		$captured = [];
 		$os->method('saveObject')->willReturnCallback(
@@ -359,10 +373,15 @@ class CaseDocumentsServiceTest extends TestCase {
 	public function testUploadRejectsLessRestrictiveClassification(): void {
 		$os = $this->createMock(DossierObjectServiceStub::class);
 		$this->settings->method('getObjectService')->willReturn($os);
-		// Type default is 'geheim'; user requests 'openbaar' (less restrictive).
+		// Type default is 'geheim'; user requests 'openbaar' (less restrictive): OpenRegister's floor refuses it.
 		$os->method('find')->willReturn(['id' => 'iot-1', 'vertrouwelijkheidaanduiding' => 'geheim']);
+		$os->expects($this->once())->method('validateObject')->willReturn(
+			new ObjectValidationVerdict(errors: [['property' => 'vertrouwelijkheidaanduiding', 'message' => 'below the floor', 'rule' => 'classification-floor']])
+		);
+		$os->expects($this->never())->method('saveObject');
 
 		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Classification may not be less restrictive than the document type default');
 
 		$this->service->uploadDocument(
 			caseId: 'case-1',
