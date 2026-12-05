@@ -282,7 +282,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 		$decision = $this->repository->requireBeschikking(decisionId: $decisionId);
 		$current = (string)($decision['currentStatus'] ?? '');
 
-		$this->requireTransition(current: $current, target: 'approved-mandate');
+		$this->requireTransition(decisionId: $decisionId, target: 'approved-mandate');
 
 		$decision['mandateGranted'] = $this->grantedMandate(decision: $decision, approvedBy: $approvedBy);
 		$decision['currentStatus'] = 'approved-mandate';
@@ -299,10 +299,10 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	}//end akkoord()
 
 	/**
-	 * Refuse a transition the state machine does not allow.
+	 * Refuse a move the beschikking's declared lifecycle does not allow.
 	 *
-	 * @param string $current The current status.
-	 * @param string $target  The status to move to.
+	 * @param string $decisionId The beschikking UUID.
+	 * @param string $target     The status to move to.
 	 *
 	 * @return void
 	 *
@@ -310,8 +310,8 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T07
 	 */
-	private function requireTransition(string $current, string $target): void {
-		if ($this->stateMachine->validateTransition($current, $target) === false) {
+	private function requireTransition(string $decisionId, string $target): void {
+		if ($this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: $target) === false) {
 			throw new RuntimeException('invalid_transition');
 		}
 	}//end requireTransition()

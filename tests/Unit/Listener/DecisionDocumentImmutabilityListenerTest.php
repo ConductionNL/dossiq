@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -76,7 +77,7 @@ class DecisionDocumentImmutabilityListenerTest extends TestCase {
 
 		$this->listener = new DecisionDocumentImmutabilityListener(
 			settingsService: $settingsService,
-			stateMachine: new StateMachineService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: $logger),
+			stateMachine: new StateMachineService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: $logger, moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class)),
 			logger: $logger,
 		);
 	}//end setUp()

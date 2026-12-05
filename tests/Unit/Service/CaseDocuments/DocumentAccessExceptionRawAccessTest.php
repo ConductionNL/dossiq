@@ -222,7 +222,7 @@ class DocumentAccessExceptionRawAccessTest extends TestCase {
 			]
 		);
 		$stateMachine = $this->createMock(StateMachineService::class);
-		$stateMachine->method('validateTransition')->willReturn(true);
+		$stateMachine->method('allowsMove')->willReturn(true);
 		$recorder = new SigningConclusionRecorder(repository: $repository, stateMachine: $stateMachine, readers: $this->readers());
 
 		$conclusion = new SigningConclusion(decisionId: 'dec-1', requestId: 'req-1', status: 'signed', signedDocumentRef: '88', signedAt: null);
