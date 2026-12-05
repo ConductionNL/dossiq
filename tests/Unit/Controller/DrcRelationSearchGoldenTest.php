@@ -125,7 +125,7 @@ class DrcRelationSearchGoldenTest extends TestCase {
 				return isset($mappings[$resource]) === true ? ['sourceRegister' => 'r-' . $api, 'sourceSchema' => $mappings[$resource]] : null;
 			}
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function (): JSONResponse {
 				$this->calls[] = ['destroy'];
 				return new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);

@@ -47,4 +47,10 @@
       Measured 5 Dec after `publishNotification` and `notifyDeleted` moved into the new
       `Service/Zgw/ZgwNotifications` (with `ZgwNotificationsTest`; callers use `notifications()`):
       30 methods, 16 public, complexity 64, coupling 34; the four still reported.
+      Measured 5 Dec after the five `handle*` operations and their fourteen helpers moved into the new
+      `Service/Zgw/ZgwResourceOperations` (parts built once by `Service/Zgw/ZgwResourceParts`; callers use
+      `resources()`, test mocks stub it through `resourcesOf()`): 524 lines, 12 public methods, coupling 23.
+      `TooManyMethods` and `ExcessiveClassComplexity` are no longer reported and their suppressions went;
+      `.debt-baseline.json` `phpmd.suppressWarnings` 37 to 35. Both new classes pass `phpmd.xml` with no
+      suppression. Two remain: coupling (23/13) and public method count (12/10).
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

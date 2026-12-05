@@ -212,7 +212,7 @@ class NrcControllerContractTest extends TestCase {
 	public function testPatchReturnsTheJwtRefusalBeforeCheckingAnyScope(): void {
 		$this->refuseJwt();
 		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$response = $this->controller->patch(resource: 'abonnement', uuid: 'ab-1');
 
@@ -237,7 +237,7 @@ class NrcControllerContractTest extends TestCase {
 			->method('hasScope')
 			->with($this->request, 'nrc', 'notificaties.publiceren')
 			->willReturn(false);
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$response = $this->controller->patch(resource: 'abonnement', uuid: 'ab-1');
 
@@ -262,8 +262,8 @@ class NrcControllerContractTest extends TestCase {
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/abonnementen/ab-1']);
-		$this->zgwService->expects($this->once())
-			->method('handleUpdate')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('update')
 			->with($this->request, 'notificaties', 'abonnement', 'ab-1', true)
 			->willReturn($expected);
 
@@ -283,8 +283,8 @@ class NrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 
-		$this->zgwService->expects($this->once())
-			->method('handleUpdate')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('update')
 			->with($this->request, 'notificaties', 'kanaal', 'kan-9', true)
 			->willReturn(new JSONResponse(data: ['naam' => 'zaken']));
 

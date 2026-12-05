@@ -83,10 +83,10 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	 */
 	public static function writes(): array {
 		return [
-			'create' => ['create', 'handleCreate'],
-			'update' => ['update', 'handleUpdate'],
-			'patch' => ['patch', 'handleUpdate'],
-			'destroy' => ['destroy', 'handleDestroy'],
+			'create' => ['create', 'create'],
+			'update' => ['update', 'update'],
+			'patch' => ['patch', 'update'],
+			'destroy' => ['destroy', 'destroy'],
 		];
 	}//end writes()
 
@@ -104,7 +104,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
 		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
 		$this->authOf($this->zgw)->expects(self::never())->method('hasScope');
-		$this->zgw->expects(self::never())->method($store);
+		$this->resourcesOf($this->zgw)->expects(self::never())->method($store);
 
 		self::assertSame(expected: $refusal, actual: $this->call(endpoint: $endpoint));
 	}//end testAJwtRefusalIsAnsweredFirst()
@@ -122,7 +122,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAConsumerWithoutTheWriteScopeIsRefused(string $endpoint, string $store): void {
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, 'ztc', 'catalogi.schrijven')->willReturn(false);
-		$this->zgw->expects(self::never())->method($store);
+		$this->resourcesOf($this->zgw)->expects(self::never())->method($store);
 
 		$response = $this->call(endpoint: $endpoint);
 
@@ -147,7 +147,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedUpdateIsAFullWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->zgw->expects(self::once())->method('handleUpdate')->with($this->request, 'catalogi', 'statustypen', 'u-1', false, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', false, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->update(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedUpdateIsAFullWrite()
@@ -160,7 +160,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedPatchIsAPartialWrite(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->zgw->expects(self::once())->method('handleUpdate')->with($this->request, 'catalogi', 'statustypen', 'u-1', true, null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')->with($this->request, 'catalogi', 'statustypen', 'u-1', true, null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedPatchIsAPartialWrite()
@@ -173,7 +173,7 @@ class ZtcWriteGateGoldenTest extends TestCase {
 	public function testAnAllowedDestroyReachesTheStore(): void {
 		$this->allow();
 		$answer = new JSONResponse(data: [], statusCode: 204);
-		$this->zgw->expects(self::once())->method('handleDestroy')->with($this->request, 'catalogi', 'statustypen', 'u-1', null)->willReturn($answer);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')->with($this->request, 'catalogi', 'statustypen', 'u-1', null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'u-1'));
 	}//end testAnAllowedDestroyReachesTheStore()
@@ -188,8 +188,8 @@ class ZtcWriteGateGoldenTest extends TestCase {
 		$typeOk = new JSONResponse(data: ['url' => 'zt', 'omschrijving' => 'A'], statusCode: 200);
 		$typeMissing = new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404);
 		$otherOk = new JSONResponse(data: ['url' => 'st'], statusCode: 200);
-		$this->zgw->method('handleShow')->willReturnOnConsecutiveCalls($typeOk, $typeMissing, $otherOk);
-		$this->zgw->method('handleUpdate')->willReturnOnConsecutiveCalls($typeOk, $typeOk, $typeMissing);
+		$this->resourcesOf($this->zgw)->method('show')->willReturnOnConsecutiveCalls($typeOk, $typeMissing, $otherOk);
+		$this->resourcesOf($this->zgw)->method('update')->willReturnOnConsecutiveCalls($typeOk, $typeOk, $typeMissing);
 
 		$controller = $this->controller();
 		$shaped = [

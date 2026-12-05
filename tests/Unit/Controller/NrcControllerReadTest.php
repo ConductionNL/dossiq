@@ -81,8 +81,8 @@ class NrcControllerReadTest extends TestCase {
 	public function testAJwtRefusalShortCircuitsEveryRead(): void {
 		$refusal = new JSONResponse(['detail' => 'Invalid token'], 403);
 		$this->authOf($this->zgw)->expects($this->exactly(4))->method('refusal')->with($this->request)->willReturn($refusal);
-		$this->zgw->expects($this->never())->method('handleIndex');
-		$this->zgw->expects($this->never())->method('handleShow');
+		$this->resourcesOf($this->zgw)->expects($this->never())->method('index');
+		$this->resourcesOf($this->zgw)->expects($this->never())->method('show');
 		$this->auditOf($this->zgw)->expects($this->never())->method('listAnswer');
 		$this->auditOf($this->zgw)->expects($this->never())->method('entryAnswer');
 
@@ -100,7 +100,7 @@ class NrcControllerReadTest extends TestCase {
 	public function testIndexDelegatesToTheNotificatiesApi(): void {
 		$answer = new JSONResponse(['count' => 0, 'results' => []]);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->expects($this->once())->method('handleIndex')
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('index')
 			->with($this->request, 'notificaties', 'kanaal')
 			->willReturn($answer);
 
@@ -115,7 +115,7 @@ class NrcControllerReadTest extends TestCase {
 	public function testShowDelegatesToTheNotificatiesApi(): void {
 		$answer = new JSONResponse(['uuid' => 'u-1']);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->expects($this->once())->method('handleShow')
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('show')
 			->with($this->request, 'notificaties', 'kanaal', 'u-1')
 			->willReturn($answer);
 
