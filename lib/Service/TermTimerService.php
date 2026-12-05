@@ -242,6 +242,32 @@ class TermTimerService implements TermTimerServiceInterface {
 	}//end armBeslistermijn()
 
 	/**
+	 * Arm the timer of a remedy term (bezwaar, beroep), counted from the day the decision went out.
+	 *
+	 * Its one rung is the term running out; the term core then runs what the
+	 * case type declares on its remedy (`onExpiry`).
+	 *
+	 * @param array<string, mixed> $instance The remedy TermijnInstance row.
+	 * @param int                  $days     How many calendar days the term runs.
+	 *
+	 * @return string|null The armed timer uuid, or null when the engine is unavailable.
+	 *
+	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	public function armRemedy(array $instance, int $days): ?string {
+		$instanceId = (string)($instance['id'] ?? '');
+		$start = $this->dates->tryParse($instance['startDate'] ?? null);
+		if ($instanceId === '' || $start === null || $days <= 0) {
+			return null;
+		}
+
+		return $this->calls->arm(
+			config: $this->configs->remedy(instance: $instance, days: $days, start: $start),
+			term: ['kind' => TermTimerServiceInterface::KIND_REMEDY, 'instance' => $instanceId]
+		);
+	}//end armRemedy()
+
+	/**
 	 * Arm the advisory hersteltermijn helper timer for a paused instance.
 	 *
 	 * `legalEffect: none` with a single explicit `slaBreached` rule (message

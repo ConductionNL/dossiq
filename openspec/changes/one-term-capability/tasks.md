@@ -80,7 +80,13 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 - [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
       `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
       interfaces, bindings, slug map entries and tests (drain; its own PR).
-- [ ] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
+- [x] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
+      Done 5 Dec on NC 34 + PG 16 (OpenRegister main 20cf70f8). Found first: a remedy term bound through
+      `bindLeadTime` got no engine timer, so it never ran out; `CaseRemedy::bindTerm` now arms one
+      (`RemedyTermTimer`, `TermTimerService::armRemedy`, a silent one-rung `Rechtsmiddeltermijn` timer) and the breach
+      rung of a `remedy` timer marks the term exceeded (Awb 6:7) without the Awb 4:13 escalation. Then, on a woo-verzoek
+      case: the breach of a decision's remedy timer archived the decision (term exceeded); a decision with a timely
+      objection had its remedy term completed and its timer cancelled, and stayed `sent`.
 
 ## 5. Term notices as templates (D5)
 
