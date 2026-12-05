@@ -2,7 +2,7 @@
   "id": "burgerzaken",
   "title": "Burgerzaken",
   "summary": "Case types a resident files in a citizen portal for their own registration: reporting a move, a passport and an extract from the population register.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "requires": [],
   "parts": [
     "case-type"
