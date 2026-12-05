@@ -1359,6 +1359,10 @@
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/67-term-notices.json::noticeTemplate": {
+        "version": "1.0.0",
+        "digest": "b871588e4081d52085cfd3a89576f2cba9996d08d3c03e920db56775c79fb1dc"
+    },
     "lib/Settings/register.d/68-case-type-variants.json::caseType": {
         "version": "1.29.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
