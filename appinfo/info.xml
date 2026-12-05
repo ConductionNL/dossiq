@@ -193,10 +193,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
             instance is what stops the two triggers from both sending.
         -->
         <job>OCA\Dossiq\BackgroundJob\PauseChaseJob</job>
-        <!-- DsoDeadlineJob is RETIRED: an open DSO case carries an armed
-             FlowTimer (Service/Dso/DsoDeadlineTimer.php) whose band and breach
-             rungs DsoDeadlineTimerFiredListener acts on
-             (termijnbewaking-op-engine-timers 2.3). -->
+        <!-- DsoDeadlineJob is RETIRED, and so is the DSO timer that replaced
+             it: a DSO case runs its case type's statutory term like every
+             case (one-term-capability D2). -->
         <job>OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob</job>
         <job>OCA\Dossiq\BackgroundJob\RaiseDuePayments</job>
         <!-- Re-verifies stored document checksums once a day and records the check (document-integrity-check). -->
@@ -702,10 +701,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  BezwaarTermijnJob retired, handling the ones already due.
                  Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmObjectionPeriodArchiveTimers</step>
-            <!-- Arms the DSO term timer of every open DSO case and the milestone
-                 stall timer of every case, now that their daily jobs are
-                 retired. Both supersede, so a second run arms nothing twice. -->
-            <step>OCA\Dossiq\Repair\ArmDsoDeadlineTimers</step>
+            <!-- Arms the milestone stall timer of every case, now that its
+                 daily job is retired. Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmMilestoneStallTimers</step>
             <!-- one-term-engine (REQ-OTE-08): every case's deadline is written
                  from its statutory term, through the same mirror the term
@@ -1002,7 +999,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
               ArmAdviceTimers                   arms existing open advice requests; none exist yet
               MoveAdviceRequestsOntoTasks       moves existing advice rows onto tasks; only with advice_store=task
               ArmObjectionPeriodArchiveTimers   arms existing bezwaar triggers; none exist yet
-              ArmDsoDeadlineTimers              arms existing open DSO cases; none exist yet
               ArmMilestoneStallTimers           arms existing cases waiting on a milestone; none exist yet
               ReconcileCaseDeadlinesWithTerms   writes existing case deadlines from their terms; none exist yet
               RearmBeslistermijnTimers          re-arms existing running term timers; none exist yet

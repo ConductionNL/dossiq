@@ -238,8 +238,6 @@ use OCA\Dossiq\Kernel\Contracts\DoorverbindingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DsoDeadlineActsInterface;
-use OCA\Dossiq\Kernel\Contracts\DsoDeadlineTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\DuplicatePolicyInterface;
@@ -557,8 +555,6 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
-use OCA\Dossiq\Service\Dso\DsoDeadlineActs;
-use OCA\Dossiq\Service\Dso\DsoDeadlineTimer;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\Email\BounceAction;
@@ -1077,8 +1073,6 @@ final class ContractBindings {
 		DossierUploadHandlerInterface::class => DossierUploadHandler::class,
 		DossierZipExporterInterface::class => DossierZipExporter::class,
 		DsoCaseServiceInterface::class => DsoCaseService::class,
-		DsoDeadlineActsInterface::class => DsoDeadlineActs::class,
-		DsoDeadlineTimerInterface::class => DsoDeadlineTimer::class,
 		DsoDoorsturenNotifierInterface::class => DsoDoorsturenNotifier::class,
 		DsoObjectRepositoryInterface::class => DsoObjectRepository::class,
 		DuplicatePolicyInterface::class => DuplicatePolicy::class,
