@@ -76,6 +76,10 @@ class LifecycleRegistrarTest extends TestCase {
 		self::assertSame($expected, $names);
 	}//end testTheCaseActionProviderAndOneTermGuardPerKindAreRegistered()
 
+	public function testTheRegistrarNamesTheGuardsOwnTag(): void {
+		self::assertSame(TermNotExceededGuard::TAG, LifecycleRegistrar::TERM_GUARD_TAG);
+	}//end testTheRegistrarNamesTheGuardsOwnTag()
+
 	public function testATermGuardTagBuildsAGuardForItsKind(): void {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

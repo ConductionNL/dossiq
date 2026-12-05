@@ -44,6 +44,11 @@ use Psr\Log\LoggerInterface;
  */
 class LifecycleRegistrar {
 	/**
+	 * The guard tag of the term guard; equal to TermNotExceededGuard::TAG, which a test holds.
+	 */
+	public const TERM_GUARD_TAG = 'dossiq.termNotExceeded';
+
+	/**
 	 * Register the case lifecycle action provider.
 	 *
 	 * The `case` schema's `x-openregister-lifecycle.provider` names this FQCN,
@@ -103,9 +108,12 @@ class LifecycleRegistrar {
 	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
 	 */
 	private function registerTermGuards(IRegistrationContext $context): void {
-		$tags = [TermNotExceededGuard::TAG => TermKind::STATUTORY];
+		// The tag is written out rather than read off the guard: reading a
+		// constant loads the class, and the guard implements an OpenRegister
+		// interface that is not autoloadable yet while apps register.
+		$tags = [self::TERM_GUARD_TAG => TermKind::STATUTORY];
 		foreach (TermKind::ALL as $kind) {
-			$tags[TermNotExceededGuard::TAG.'.'.$kind] = $kind;
+			$tags[self::TERM_GUARD_TAG.'.'.$kind] = $kind;
 		}
 
 		foreach ($tags as $tag => $kind) {
