@@ -268,7 +268,8 @@ final class AdviceRequestFilingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTaskStoreAnswerMeansTheRowsAreRead(): void {
-		$this->assertNull(actual: $this->filing(delegation: $this->createMock(originalClassName: AdviceDelegationService::class))->requestsOnCase(caseId: 'case-1'));
+		$filing = $this->filing(delegation: $this->createMock(originalClassName: AdviceDelegationService::class));
+		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
 
 		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
 		$store->method('adviceRequestsOn')->willReturn(null);

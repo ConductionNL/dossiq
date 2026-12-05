@@ -257,12 +257,12 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateConsultationFailsWhenTheQuestionIsMissing(): void {
-		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
+		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('vraagstelling is required');
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'vraagstelling is required');
 
 		$this->service->createConsultation(data: [
 			'adviceAuthority' => 'Brandweer',
@@ -277,7 +277,7 @@ class ConsultationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOverdueReadKeepsOnlyWhatTheReaderMayRead(): void {
-		$repository = $this->createMock(ConsultationRepository::class);
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
 		$repository->method('getOverdueConsultations')->willReturn([['id' => 'c-1'], ['id' => 'c-2']]);
 		$service = new ConsultationService(
 			settingsService: $this->settings,
@@ -286,12 +286,13 @@ class ConsultationServiceTest extends TestCase {
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $this->createMock(ObligationService::class),
+				obligations: $this->createMock(originalClassName: ObligationService::class),
 			),
 			dates: $this->caseDates(),
 		);
 
-		$this->assertSame(expected: [['id' => 'c-2']], actual: $service->getOverdueConsultations(mayRead: static fn (array $row): bool => $row['id'] === 'c-2'));
+		$mayRead = static fn (array $row): bool => $row['id'] === 'c-2';
+		$this->assertSame(expected: [['id' => 'c-2']], actual: $service->getOverdueConsultations(mayRead: $mayRead));
 		$this->assertSame(expected: ['c-1', 'c-2'], actual: array_column($service->getOverdueConsultations(), 'id'));
 	}//end testTheOverdueReadKeepsOnlyWhatTheReaderMayRead()
 
@@ -327,8 +328,8 @@ class ConsultationServiceTest extends TestCase {
 		};
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
-		$repository  = new ConsultationRepository($this->settings, $this->logger);
-		$obligations = $this->createMock(ObligationService::class);
+		$repository  = new ConsultationRepository(settingsService: $this->settings, logger: $this->logger);
+		$obligations = $this->createMock(originalClassName: ObligationService::class);
 		$obligations->method('idForSource')->willReturnMap([['con-none', ''], ['con-held', 'obl-1']]);
 		$obligations->expects($this->once())->method('meet')->with('obl-1', $this->anything());
 		$service = new ConsultationService(
@@ -379,7 +380,7 @@ class ConsultationServiceTest extends TestCase {
 		};
 		$this->settings->method('getObjectService')->willReturn($objectService);
 		$this->settings->method('getConfigValue')->willReturn('some-id');
-		$repository = $this->createMock(ConsultationRepository::class);
+		$repository = $this->createMock(originalClassName: ConsultationRepository::class);
 		$repository->method('nextConsultationNumber')->willReturn('CON-2026-001');
 		$this->adviceDelegation->expects($this->once())->method('raiseAdviceDecision')
 			->with('consultation', 'con-9', $this->anything())->willReturn('dec-1');
@@ -390,13 +391,18 @@ class ConsultationServiceTest extends TestCase {
 			records: new ConsultationRecords(
 				repository: $repository,
 				dependencyGraph: new ConsultationDependencyGraph(repository: $repository),
-				obligations: $this->createMock(ObligationService::class),
+				obligations: $this->createMock(originalClassName: ObligationService::class),
 			),
 			dates: $this->caseDates(),
 		);
 
 		$created = $service->createConsultation(
-			data: ['parentCase' => 'case-1', 'adviceAuthority' => 'Brandweer', 'questionFormulation' => 'Is het brandveilig?', 'latestResponseDate' => '2026-07-01']
+			data: [
+				'parentCase' => 'case-1',
+				'adviceAuthority' => 'Brandweer',
+				'questionFormulation' => 'Is het brandveilig?',
+				'latestResponseDate' => '2026-07-01',
+			]
 		);
 
 		$this->assertSame(expected: 'con-9', actual: $created['id']);

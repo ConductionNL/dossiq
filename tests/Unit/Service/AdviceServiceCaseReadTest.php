@@ -51,7 +51,8 @@ final class AdviceServiceCaseReadTest extends TestCase {
 		$store->method('adviceRequestsOn')->with('case-1')->willReturn($tasks);
 		$settings   = $this->createMock(originalClassName: SettingsService::class);
 		$repository = $this->createMock(originalClassName: AdviceRepository::class);
-		$repository->method('findForCase')->with('case-1')->willReturn([['id' => 'row-1', 'status' => 'requested'], ['id' => 'row-2', 'status' => 'received']]);
+		$rows = [['id' => 'row-1', 'status' => 'requested'], ['id' => 'row-2', 'status' => 'received']];
+		$repository->method('findForCase')->with('case-1')->willReturn($rows);
 
 		return new AdviceService(
 			settingsService: $settings,

@@ -479,7 +479,10 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: ['1', '2', '3', '4'], actual: array_column($requests, 'id'));
 		$this->assertSame(expected: ['requested', 'received', 'expired', 'withdrawn'], actual: array_column($requests, 'status'));
 		$this->assertSame(
-			expected: ['id' => '1', 'task' => '1', 'subject' => 'T1', 'advisor' => '', 'requestedAt' => null, 'deadline' => '2026-11-20', 'receivedAt' => null, 'status' => 'requested'],
+			expected: [
+				'id' => '1', 'task' => '1', 'subject' => 'T1', 'advisor' => '', 'requestedAt' => null,
+				'deadline' => '2026-11-20', 'receivedAt' => null, 'status' => 'requested',
+			],
 			actual: $requests[0]
 		);
 	}//end testAdviceTasksReadAsAdviceRequests()
@@ -493,8 +496,10 @@ class AdviceTaskStoreTest extends TestCase {
 	 */
 	public function testAnAdviceTaskReadsAsTheRowItStandsFor(): void {
 		$task  = static fn (string $id, string $state, bool $done, array $metadata, ?string $assignee): array => [
-			'uuid' => $id, 'title' => 'Welstand', 'kind' => 'advice', 'state' => $state, 'isTerminal' => $done, 'outcome' => ($done === true ? 'received' : null),
-			'dueAt' => '2026-11-20', 'assignee' => $assignee, 'createdAt' => '2026-11-01T09:00:00+00:00', 'decidedAt' => ($done === true ? '2026-11-10T12:00:00+00:00' : ''),
+			'uuid' => $id, 'title' => 'Welstand', 'kind' => 'advice', 'state' => $state, 'isTerminal' => $done,
+			'outcome' => [true => 'received', false => null][$done],
+			'dueAt' => '2026-11-20', 'assignee' => $assignee, 'createdAt' => '2026-11-01T09:00:00+00:00',
+			'decidedAt' => [true => '2026-11-10T12:00:00+00:00', false => ''][$done],
 			'metadata' => $metadata,
 		];
 		$store = $this->storeListing(
