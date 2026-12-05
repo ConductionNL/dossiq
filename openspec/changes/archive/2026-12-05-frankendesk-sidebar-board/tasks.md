@@ -4,4 +4,4 @@
 - [x] Default views onboardings-this-month and awaiting-organisation
 - [x] l10n source keys (en, nl) and generated catalogues
 - [x] Vitest in `tests/vitest/frankendeskCaseList.spec.js`
-- [ ] Demo seed: Ines's `cn_saved_view_menu` preference (ConductionNL/workspace-demo, demos/frankendesk)
+- [x] Ines's `cn_saved_view_menu` preference: written by the frankendesk example set itself (`userPreferences`, as kvk and voorbeeldzaken do), not by the workspace-demo seed
