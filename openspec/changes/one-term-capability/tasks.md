@@ -24,9 +24,13 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       on the submission date. `DsoCaseService::computeDeadline()` and `isWorkingDay()` go.
       Done: the payload already carries `receivedAt` from the submission moment, which the intake term start reads;
       `DsoCaseService` no longer writes `deadlineDate` and drops its `WorkingDayCalculator` argument.
-- [ ] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
+- [x] 2.3 Repair step: bind a term instance to every open DSO case that has none, cancel its `<case>:dso` timer,
       convert non-default lead settings into definition overrides, delete the two settings, report moved dates as
       `rebound` events.
+      Done: `Repair/MoveOwnDeadlineClocksOntoTerms` + `Repair/Support/CaseClockRebind` (info.xml); `rebound` added to
+      `termijnGebeurtenis.type` (1.3.0). Deviation, conservative: an administrator's non-default lead is converted
+      (working days x 7 / 5, rounded up) and REPORTED as the rungs to set, not written into definition rows; the keys
+      are deleted either way. DECISION in COORDINATOR-QUEUE.
 - [x] 2.4 Remove `DsoDeadlineTimer`, `DsoTermSpan`, `DsoDeadlineTimerListener`, `DsoDeadlineTimerFiredListener`,
       `DsoDeadlineActs`, `ArmDsoDeadlineTimers`, their interfaces, bindings and tests; shrink
       `.procedure-code-baseline.json`.
@@ -52,10 +56,17 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 4. The bezwaartermijn on the remedy term (D3)
 
-- [ ] 4.1 A remedy declaration may carry `onExpiry` (closed list, first act `archiveDecision`); the breach rung of a
+- [x] 4.1 A remedy declaration may carry `onExpiry` (closed list, first act `archiveDecision`); the breach rung of a
       remedy instance runs the declared acts through OpenRegister's lifecycle; `RemedyLodging` completes the remedy
       instance when an objection is lodged in time.
-- [ ] 4.2 The case types that ship a remedy declare `onExpiry: ["archiveDecision"]` where `bezwaarTrigger` was used.
+      Done: `remedy.onExpiry` + `deadlineInstance.decision` (fragment 67-remedy-on-expiry.json), closed list in
+      `Service/Term/RemedyExpiryActs` (archive via BeschikkingService::archive, its lifecycle path), run on the breach rung
+      by a new `TermExpiryActsListener` beside the term listener; a timely objection completes the remedy term through
+      `CaseRemedy::completeTerm()` / `RunningTermCompletion`.
+- [x] 4.2 The case types that ship a remedy declare `onExpiry: ["archiveDecision"]` where `bezwaarTrigger` was used.
+      Done: every decision sent created a trigger, so all 21 shipped remedies declare it (woo-verzoek v1/v2, woo-bezwaar,
+      the three handelsregister packages, bumped to 1.2.0). Until 4.4 the old trigger may also fire: the second
+      archive is refused as an invalid transition and logged, so the decision is archived once.
 - [ ] 4.3 Repair step: every active `bezwaarTrigger` without a remedy instance gets one; its old timer is cancelled in
       the same step; rows that cannot be bound are reported.
 - [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,

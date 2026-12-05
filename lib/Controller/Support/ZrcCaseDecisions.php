@@ -119,7 +119,7 @@ class ZrcCaseDecisions {
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
 		$local = fn (array $params): array => $this->localDecisionRows(params: $params, mappingConfig: $mappingConfig);
-		$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+		$records = $this->zgwService->resources()->decidiqBesluiten(mappingConfig: $mappingConfig);
 		if ($records === null) {
 			return ($local(['case' => $zaakUuid])['results'] ?? []);
 		}

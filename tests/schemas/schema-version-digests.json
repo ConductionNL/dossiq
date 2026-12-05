@@ -364,8 +364,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_mock_register.json::objectionProceeding": {
-        "version": "1.0.0",
-        "digest": "992fc28f78a34e4146a3185fa1507b1e104e28b8cf92267d25b6da4a8cd5fbcc"
+        "version": "1.0.1",
+        "digest": "e667add371e6dc69dbc5534dfbddeb1f32e370a1b7836da9e8cf3e8bf8cf02b3"
     },
     "lib/Settings/dossiq_mock_register.json::organisatieRol": {
         "version": "1.1.0",
@@ -792,8 +792,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_register.json::objectionProceeding": {
-        "version": "1.0.1",
-        "digest": "8ed219dd41bbb7124129e1866a7ad3e851225c971b90f2299f61254109ceecd3"
+        "version": "1.0.2",
+        "digest": "16913be70c71e0f9a7640c1bd846513324cd03aab179f1d52c5860b63de87792"
     },
     "lib/Settings/dossiq_register.json::obligation": {
         "version": "1.1.0",
@@ -1232,11 +1232,11 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::deadlineDefinition": {
-        "version": "1.4.0",
+        "version": "1.5.0",
         "digest": "c1d14c4fca22a09246ac620e4f8e01c478d93728d92f9c8399fd1bf15cb92332"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::deadlineInstance": {
-        "version": "1.5.1",
+        "version": "1.6.1",
         "digest": "425910e0859b4adc65eab5ad4c8975e09c15a806b9992831b8d4d5671e2ae24a"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::dwangsomUitbetaling": {
@@ -1252,7 +1252,7 @@
         "digest": "78185a62cb4923b125468417acd03408527faea2ed31fa0c1949a21521e8e15b"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::termijnGebeurtenis": {
-        "version": "1.2.1",
+        "version": "1.3.0",
         "digest": "7370efb571dc048e8dd3ce8bffccd95c1e44e3dfe6973424385309d38f9c5a02"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::caseTypeGroup": {
@@ -1350,6 +1350,14 @@
     "lib/Settings/register.d/67-major-case-body.json::case": {
         "version": "",
         "digest": "8c91211e934f66f4087f1aca36e6412768ba40d7ed201ab149ccb8cf3009956a"
+    },
+    "lib/Settings/register.d/67-remedy-on-expiry.json::caseType": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/67-remedy-on-expiry.json::deadlineInstance": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/68-case-type-variants.json::caseType": {
         "version": "1.29.0",

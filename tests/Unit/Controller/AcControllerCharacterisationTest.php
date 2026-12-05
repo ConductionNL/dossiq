@@ -139,7 +139,7 @@ class AcControllerCharacterisationTest extends TestCase {
 		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			fn ($request, string $component, string $scope) => in_array($scope, $this->heldScopes, true)
 		);
-		$this->zgwService->method('getConsumerMapper')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('consumers')->willReturnCallback(
 			fn () => ($this->mapperAvailable === true ? $this->mapper : null)
 		);
 		$this->partsOf($this->zgwService)->method('body')->willReturnCallback(fn () => $this->body);

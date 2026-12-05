@@ -155,7 +155,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		);
 
 		$zgw = $this->zgw(store: $store);
-		$zgw->method('decidiqBesluiten')->willReturn($records);
+		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturn($records);
 		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
 			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['uuid']]
 		);

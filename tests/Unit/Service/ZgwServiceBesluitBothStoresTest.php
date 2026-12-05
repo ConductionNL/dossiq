@@ -374,8 +374,8 @@ final class ZgwServiceBesluitBothStoresTest extends TestCase {
 		$own = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
 		$own->method('readsBeside')->willReturn(false);
 
-		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));
-		self::assertNull(actual: $this->service(records: $own)->decidiqBesluiten(mappingConfig: ['sourceSchema' => '77']));
+		self::assertSame(expected: $beside, actual: $this->service(records: $beside)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '50']));
+		self::assertNull(actual: $this->service(records: $own)->resources()->decidiqBesluiten(mappingConfig: ['sourceSchema' => '77']));
 	}//end testDecidiqBesluitenAreOfferedForALocalMappingOnly()
 }//end class
 
