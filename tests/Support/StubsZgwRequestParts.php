@@ -52,8 +52,8 @@ trait StubsZgwRequestParts {
 	protected function partsOf(MockObject $zgw): ZgwRequestParts&MockObject {
 		$this->requestPartsMocks ??= new \WeakMap();
 		if (isset($this->requestPartsMocks[$zgw]) === false) {
-			$parts = $this->createMock(ZgwRequestParts::class);
-			$zgw->method('requestParts')->willReturn($parts);
+			$parts = $this->createMock(originalClassName: ZgwRequestParts::class);
+			$zgw->method(constraint: 'requestParts')->willReturn(value: $parts);
 			$this->requestPartsMocks[$zgw] = $parts;
 		}
 
