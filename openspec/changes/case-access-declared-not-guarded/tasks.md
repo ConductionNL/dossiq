@@ -63,7 +63,7 @@
       > onto `CaseAccessQuestionTest` (absent, missing case) and the parity matrix (assignee, admin). The
       > catch-return-null allowlist loses the guard's `loadCase` entry (ceiling 228 to 227).
       > `grep -rn "CaseAccessGuard\|CaseAccessPolicy" lib` answers nothing (checked).
-- [ ] 4.2 Live: the case-access e2e specs (handler, team, assignedGroup, stranger, deelzaak through its parent) green
+- [x] 4.2 Live: the case-access e2e specs (handler, team, assignedGroup, stranger, deelzaak through its parent) green
       on NC 34 + PostgreSQL 16 with OpenRegister main.
       > 5 Dec 2026, NC 34 + PostgreSQL 16, OpenRegister main plus openregister branch
       > `app-lane/dossiq-2/case-access-declared-not-guarded-openregister`, by curl on one seeded case (assignee
@@ -75,5 +75,14 @@
       > nobody votes on. Fixed by `Listener/CaseHandleVerbListener` declaring `handle` with OpenRegister's new
       > `rulesDecide` flag (openregister change an-app-declares-object-access-rather-than-guarding-it 1.3).
       > Still open: the Playwright specs, the handling-team row and a deelzaak through its parent, live.
+      > Done 5 Dec 2026 (run 3), fresh NC 34.0.6 + PostgreSQL 16.14, OpenRegister main cd338a28, dossiq development
+      > eab5f0f9 plus `tests/e2e/case-access-is-declared.spec.ts`: 6 of 6 green (admin reads and handles; the assignee
+      > reads and handles; a `behandelaars` member, the Woo type's handling team, reads but is refused handle; an
+      > assignedGroup member the same; a stranger is refused both; a read share on the parent reaches its deelzaak, which
+      > the sharee then reads but may not handle, while a stranger still gets nothing). The deelzaak row is a share,
+      > not the parent's assignee: OpenRegister carries GRANTS down `x-openregister-hierarchy`
+      > (`HierarchyGrantExpander`), never the parent's rule matches. `deelzaken-inherit-the-parent-grants.spec.ts` and
+      > `case-access-card.spec.ts` on the same stack: 8 passed, 1 skipped (the failed-read case, which needs a read
+      > that fails).
 - [x] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
       > Ticked there in openregister#11967 (merged 5 Dec 2026).

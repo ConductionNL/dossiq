@@ -49,6 +49,7 @@ const USERS = {
 	team: `${slug}-team`,
 	group: `${slug}-group`,
 	stranger: `${slug}-stranger`,
+	sharee: `${slug}-sharee`,
 }
 
 let admin: APIRequestContext
@@ -170,10 +171,21 @@ test.describe('OpenRegister answers who may read and handle a case', () => {
 
 	// @e2e deelzaak-support::access-to-a-case-reaches-its-deelzaak
 	// @e2e deelzaak-support::read-does-not-become-write
-	test('the parent handler reads the deelzaak through its parent, and handling does not travel down', async () => {
-		const handler = contexts[USERS.handler]
-		expect(PASSED(await readStatus(handler, childId)), 'parent handler reads the deelzaak').toBe(true)
-		expect(REFUSED(await handleStatus(handler, childId)), 'parent handler handles the deelzaak').toBe(true)
+	test('a read share on the parent reaches its deelzaak, and handling does not travel down', async () => {
+		// OpenRegister carries GRANTS down `x-openregister-hierarchy`, not the
+		// parent's rule matches: the parent's assignee is not the deelzaak's.
+		const sharee = contexts[USERS.sharee]
+		expect(REFUSED(await readStatus(sharee, childId)), 'deelzaak read before the share').toBe(true)
+
+		const shared = await admin.post(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${parentId}/shares`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			data: { type: 'user', shareWith: USERS.sharee, permissions: 1 },
+		})
+		expect(shared.ok(), `share the parent -> ${shared.status()} ${await shared.text()}`).toBeTruthy()
+
+		expect(PASSED(await readStatus(sharee, parentId)), 'parent read after the share').toBe(true)
+		expect(PASSED(await readStatus(sharee, childId)), 'deelzaak read through the parent').toBe(true)
+		expect(REFUSED(await handleStatus(sharee, childId)), 'deelzaak handle through the parent').toBe(true)
 		expect(REFUSED(await readStatus(contexts[USERS.stranger], childId)), 'stranger reads the deelzaak').toBe(true)
 	})
 })
