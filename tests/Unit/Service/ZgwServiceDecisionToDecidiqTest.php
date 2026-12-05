@@ -30,6 +30,8 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * The create of a besluit goes to decidiq, fails closed, or stays local without decidiq.
@@ -202,20 +204,20 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
  */
 class ZgwServiceWithBareMappings extends ZgwService {
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
+	 * The field mapping with plain entities.
 	 *
-	 * @return object The outbound mapping.
+	 * @var ZgwFieldMapping|null
 	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'out', 'mapping' => []];
-	}
+	private ?ZgwFieldMapping $plainMapping = null;
 
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
-	 *
-	 * @return object The inbound mapping.
+	 * @return ZgwFieldMapping The field mapping whose entities are plain objects.
 	 */
-	public function createInboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'in', 'mapping' => []];
+	public function fieldMapping(): ZgwFieldMapping {
+		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
+			inner: parent::fieldMapping(),
+			outbound: fn (array $mappingConfig): object => (object)['name' => 'out', 'mapping' => []],
+			inbound: fn (array $mappingConfig): object => (object)['name' => 'in', 'mapping' => []],
+		);
 	}
 }//end class

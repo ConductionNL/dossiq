@@ -107,7 +107,7 @@ class ZgwResourceList {
 	 */
 	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
 		$params  = $route->request->getParams();
-		$filters = $this->zgw->translateQueryParams(params: $params, mappingConfig: $mappingConfig);
+		$filters = $this->zgw->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 
 		[$page, $pageSize] = $this->pageWindow(params: $params);
 
@@ -225,7 +225,7 @@ class ZgwResourceList {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgw->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 		$mapped = [];
 		foreach ($objects as $object) {
 			$objectData = $object;

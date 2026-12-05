@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each BRC helper the factory builds is the real implementation, wired to the collaborators it was given.
@@ -47,7 +47,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class BrcHelperFactoryTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	/**
 	 * The sync reads the store from the given ZGW service and the schema from the given settings.
 	 *
@@ -90,9 +90,9 @@ final class BrcHelperFactoryTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
 		$this->partsOf($zgw)->method('body')->willReturn($body);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturnArgument(0);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnArgument(0);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
 

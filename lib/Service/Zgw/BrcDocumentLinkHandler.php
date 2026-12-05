@@ -165,13 +165,13 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 
 		$ruleResult = $this->validateCreate(body: $body, bio: $bio);
 		if ($ruleResult['valid'] === false) {
-			return new JSONResponse(data: $this->zgwService->buildValidationError($ruleResult), statusCode: $ruleResult['status']);
+			return new JSONResponse(data: $this->zgwService->errorAnswers()->validationError($ruleResult), statusCode: $ruleResult['status']);
 		}
 
 		$enrichedBody = $ruleResult['enrichedBody'];
 
 		// Create the BIO via standard mapping flow.
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig);
+		$inboundMapping = $this->zgwService->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig);
 		$englishData = $this->zgwService->applyInboundMapping(body: $enrichedBody, mapping: $inboundMapping, mappingConfig: $mappingConfig);
 
 		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
@@ -237,7 +237,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
 
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($bio->request, self::ZGW_API, $resource);
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 		$mapped = $this->zgwService->applyOutboundMapping(
 			objectData: $objectData,
 			mapping: $outboundMapping,
@@ -288,7 +288,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		try {
 			[$decisionUrl, $ioUrl] = $this->deleteBio(bio: $bio, bioObj: $bioObj, uuid: $uuid);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete BIO', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete BIO', object: $object);
 		}
 
 		$this->deleteMatchingOio(decisionUrl: $decisionUrl, ioUrl: $ioUrl);
@@ -320,11 +320,11 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete BIO', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete BIO', object: $object);
 		}
 
 		if ($bioObj === null) {
-			return $this->zgwService->notFoundResponse();
+			return $this->zgwService->errorAnswers()->notFound();
 		}
 
 		return $bioObj;
@@ -373,13 +373,13 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	private function bioRequest(IRequest $request): BioRequest|JSONResponse {
 		$objectService = $this->zgwService->getObjectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$resource = 'besluitinformatieobjecten';
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		return new BioRequest(request: $request, objectService: $objectService, mappingConfig: $mappingConfig);

@@ -39,7 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Allowed and refused outcomes of every applicatie endpoint.
@@ -51,7 +51,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class AcControllerCharacterisationTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The shared ZGW service.
@@ -135,8 +135,8 @@ class AcControllerCharacterisationTest extends TestCase {
 		);
 
 		$this->zgwService = $this->createMock(ZgwService::class);
-		$this->zgwService->method('validateJwtAuth')->willReturnCallback(fn () => $this->authError);
-		$this->zgwService->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturnCallback(fn () => $this->authError);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturnCallback(
 			fn ($request, string $component, string $scope) => in_array($scope, $this->heldScopes, true)
 		);
 		$this->zgwService->method('getConsumerMapper')->willReturnCallback(

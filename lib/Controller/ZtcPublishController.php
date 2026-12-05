@@ -91,7 +91,7 @@ class ZtcPublishController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -112,17 +112,17 @@ class ZtcPublishController extends ZgwController {
 	 * @return JSONResponse|null The refusal, or null when the publish may go ahead.
 	 */
 	private function publishRefusal(): ?JSONResponse {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->zgwService->callerAuth()->refusal($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}
 
-		if ($this->zgwService->consumerHasScope($this->request, 'ztc', 'catalogi.schrijven') === false) {
+		if ($this->zgwService->callerAuth()->hasScope($this->request, 'ztc', 'catalogi.schrijven') === false) {
 			return $this->scopeDeniedResponse(scope: 'catalogi.schrijven');
 		}
 
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return null;
@@ -157,7 +157,7 @@ class ZtcPublishController extends ZgwController {
 		);
 		if ($refusal !== null) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError(ruleResult: $refusal),
+				data: $this->zgwService->errorAnswers()->validationError(ruleResult: $refusal),
 				statusCode: $refusal['status']
 			);
 		}
@@ -188,7 +188,7 @@ class ZtcPublishController extends ZgwController {
 	 */
 	private function mapPublished(string $resource, array $mappingConfig, array $objectData): array {
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 		return $this->zgwService->applyOutboundMapping(
 			objectData: $objectData,
 			mapping: $outboundMapping,

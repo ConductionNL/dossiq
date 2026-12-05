@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An object store that records what the Besluiten API reads, writes and deletes.
@@ -162,7 +162,7 @@ final class BrcStore {
  */
 final class BrcControllerTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The besluiten decidiq holds, or null when the mapping reads its own schema alone.
@@ -328,8 +328,8 @@ final class BrcControllerTest extends TestCase {
 		}
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->authError);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->authError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			function (IRequest $request, string $component, string $scope): bool {
 				$this->scopesAsked[] = $component . ':' . $scope;
 				return in_array($scope, $this->scopes, true);
@@ -342,18 +342,18 @@ final class BrcControllerTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $zgwApi, string $resource): ?array => ($this->mappings[$zgwApi . '/' . $resource] ?? null)
 		);
-		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(data: ['detail' => 'unavailable'], statusCode: 503));
-		$zgw->method('mappingNotFoundResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: ['detail' => 'unavailable'], statusCode: 503));
+		$this->answersOf($zgw)->method('mappingNotFound')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): JSONResponse => new JSONResponse(data: ['detail' => 'no mapping ' . $zgwApi . '/' . $resource], statusCode: 404)
 		);
-		$zgw->method('translateQueryParams')->willReturnCallback(
+		$this->mappingOf($zgw)->method('queryFilters')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['decision' => $params['besluit']]
 		);
 		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['out' => $objectData, 'base' => $baseUrl]
 		);
@@ -361,17 +361,17 @@ final class BrcControllerTest extends TestCase {
 			static fn (array $body, object $mapping, array $mappingConfig): array => ['in' => $body]
 		);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
 		$zgw->method('publishNotification')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action): void {
 				$this->notifications[] = [$zgwApi, $resource, $resourceUrl, $action];
 			}
 		);
 		$answers = new StoreFailureAnswer(logger: $logger);
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => $answers->respond(error: $error, operation: $operation, object: $object)
 		);
-		$zgw->method('notFoundResponse')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
+		$this->answersOf($zgw)->method('notFound')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
 		$zgw->method('notifyDeleted')->willReturnCallback(
 			function (IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 				$this->notifications[] = [$zgwApi, $resource, self::BASE . $resource . '/' . $uuid, 'destroy'];

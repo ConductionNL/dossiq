@@ -35,6 +35,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The object service methods a delete reads through.
@@ -81,6 +82,8 @@ interface DrcRelationSearchObjectServiceStub {
  */
 class DrcRelationSearchGoldenTest extends TestCase {
 
+	use StubsZgwServiceParts;
+
 	private const UUID = 'eio-1';
 
 	/**
@@ -113,8 +116,8 @@ class DrcRelationSearchGoldenTest extends TestCase {
 
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			function (string $api, string $resource) use ($mappings): ?array {

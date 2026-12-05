@@ -32,7 +32,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * A store that answers every find with one ZIO row.
@@ -68,7 +68,7 @@ class ZrcShowDestroyStore {
  */
 class ZrcShowDestroyTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	private const CASE_UUID = 'aaaaaaaa-1111-2222-3333-444444444444';
 
@@ -129,9 +129,9 @@ class ZrcShowDestroyTest extends TestCase {
 	 */
 	private function controller(): ZrcController {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('getObjectService')->willReturn($this->store);
 		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(

@@ -36,7 +36,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
@@ -45,7 +45,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class ZrcDocumentLinkSyncTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * What the store was asked, in order.
@@ -193,7 +193,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	 */
 	public function testACreatedLinkIsSavedWhereItsMappingSays(): void {
 		$sync = $this->sync(mappings: ['objectinformatieobject' => ['sourceRegister' => '21', 'sourceSchema' => '22']]);
-		$this->zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->zgw->method('applyInboundMapping')->willReturnCallback(
 			static fn (array $body): array => [
 				'object' => $body['object'],

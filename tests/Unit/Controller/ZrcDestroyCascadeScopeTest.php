@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The object store, deleting for real and losing a slug exactly as the real
@@ -114,7 +114,7 @@ final class ZrcCascadeStore {
  */
 final class ZrcDestroyCascadeScopeTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 	/**
 	 * The zaak under test.
 	 *
@@ -145,8 +145,8 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 		);
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
 		$zgwService->method('getObjectService')->willReturn($this->store);
 		$zgwService->method('getZgwMappingService')->willReturn($mappingService);
 		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));

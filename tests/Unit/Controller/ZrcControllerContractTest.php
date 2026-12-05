@@ -49,6 +49,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Wire-contract tests for ZrcController.
@@ -68,6 +69,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  */
 class ZrcControllerContractTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	use MakesCaseDateNormaliser;
 
 
@@ -151,7 +154,7 @@ class ZrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function refuseJwt(int $status = Http::STATUS_UNAUTHORIZED): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(
 			new JSONResponse(data: ['detail' => 'JWT missing'], statusCode: $status)
 		);
 	}//end refuseJwt()
@@ -162,7 +165,7 @@ class ZrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -259,8 +262,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenCreateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -278,8 +281,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenUpdateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -297,8 +300,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenPatchDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -318,8 +321,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenDestroyDemandsTheVerwijderenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.verwijderen')
 			->willReturn(false);
 
@@ -339,7 +342,7 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakbesluitenIndexReturns503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
 		$this->zgwService->method('getObjectService')->willReturn(null);
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE

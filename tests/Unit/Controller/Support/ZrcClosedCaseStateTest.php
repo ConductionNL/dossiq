@@ -28,6 +28,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Open, closed, unmapped and unreadable resources.
@@ -37,6 +38,8 @@ use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcClosedCaseStateTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * Without a mapping the state is unknown and nothing is denied.
@@ -64,7 +67,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
 		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
 		$parentState->method('resolveZaakClosed')->willReturn(false);
-		$zgw->expects($this->never())->method('consumerHasScope');
+		$this->authOf($zgw)->expects($this->never())->method('hasScope');
 
 		$this->assertSame(
 			expected: [false, true],

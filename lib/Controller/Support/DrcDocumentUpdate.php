@@ -102,12 +102,12 @@ final class DrcDocumentUpdate {
 	 */
 	private function handleEioUpdate(EioUpdateRun $run): JSONResponse {
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $run->resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $run->resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $run->resource);
 		}
 
 		$run->mappingConfig = $mappingConfig;
@@ -165,7 +165,7 @@ final class DrcDocumentUpdate {
 		$ruleResult = $this->validateUpdate(run: $run);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}

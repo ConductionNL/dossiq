@@ -30,7 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The window, the store searched, the mapping asked of the ZGW service and the envelope.
@@ -41,7 +41,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZgwResourceListTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The queries the store searched.
@@ -103,9 +103,9 @@ final class ZgwResourceListTest extends TestCase {
 		};
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('translateQueryParams')->willReturn(['status' => 'open']);
+		$this->mappingOf($zgw)->method('queryFilters')->willReturn(['status' => 'open']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/zaken');
-		$zgw->method('createOutboundMapping')->willReturn((object)['name' => 'out']);
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping): array => ['url' => $objectData['id'], 'via' => $mapping->name]
 		);

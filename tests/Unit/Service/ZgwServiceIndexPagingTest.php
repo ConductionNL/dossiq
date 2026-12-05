@@ -25,10 +25,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * Characterisation of `handleIndex()` through its public entry, written on the single class first.
@@ -227,12 +229,20 @@ final class ZgwServiceIndexPagingTest extends TestCase {
  */
 class IndexPagingZgwService extends ZgwService {
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
+	 * The field mapping whose outbound entity is the marker.
 	 *
-	 * @return object The outbound mapping.
+	 * @var ZgwFieldMapping|null
 	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'out'];
+	private ?ZgwFieldMapping $plainMapping = null;
+
+	/**
+	 * @return ZgwFieldMapping The field mapping with a marker outbound entity.
+	 */
+	public function fieldMapping(): ZgwFieldMapping {
+		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
+			inner: parent::fieldMapping(),
+			outbound: fn (array $mappingConfig): object => (object)['name' => 'out'],
+		);
 	}
 
 	/**

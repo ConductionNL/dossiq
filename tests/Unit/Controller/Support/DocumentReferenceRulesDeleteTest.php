@@ -28,6 +28,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests for DocumentReferenceRules: the delete refusal (drc-008a).
@@ -42,6 +43,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  */
 class DocumentReferenceRulesDeleteTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The fake store.
@@ -126,7 +129,7 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	 */
 	public function testAFailedSearchRefusesTheDelete(): void {
 		$this->store->pages = [new RuntimeException(message: 'Register unreachable')];
-		$this->zgwService->expects($this->once())->method('buildValidationError')
+		$this->answersOf($this->zgwService)->expects($this->once())->method('validationError')
 			->willReturnCallback(callback: static fn (array $ruleResult): array => ['detail' => 'not verified', 'rule' => $ruleResult['status']]);
 
 		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');

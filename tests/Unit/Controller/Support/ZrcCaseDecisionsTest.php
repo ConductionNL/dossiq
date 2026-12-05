@@ -30,7 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The besluiten of one zaak, read by its `case` and mapped with the besluiten URL.
@@ -41,7 +41,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 final class ZrcCaseDecisionsTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The besluiten mapping.
@@ -207,7 +207,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 
 		$noStore = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$noStore->method('getObjectService')->willReturn(null);
-		$noStore->method('unavailableResponse')->willReturn(new JSONResponse(data: ['detail' => 'down'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
+		$this->answersOf($noStore)->method('unavailable')->willReturn(new JSONResponse(data: ['detail' => 'down'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
 		$noStore->expects($this->never())->method('loadMappingConfig');
 		$down = (new ZrcCaseDecisions(zgwService: $noStore, request: $request))->decisionsOfCase(zaakUuid: 'zaak-1');
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $down->getStatus());
@@ -267,7 +267,7 @@ final class ZrcCaseDecisionsTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgw->method('getObjectService')->willReturn($store);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
 
 		return $zgw;

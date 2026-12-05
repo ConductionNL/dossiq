@@ -31,7 +31,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests for DrcDocumentUpdate.
@@ -47,7 +47,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwRequestParts;
  */
 class DrcDocumentUpdateTest extends TestCase {
 
-	use StubsZgwRequestParts;
+	use StubsZgwServiceParts;
 
 	/**
 	 * The fake store.
@@ -98,8 +98,8 @@ class DrcDocumentUpdateTest extends TestCase {
 		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->zgwService->method('getBusinessRulesService')->willReturn(value: $this->rules);
-		$this->zgwService->method('createInboundMapping')->willReturn(value: new \stdClass());
-		$this->zgwService->method('createOutboundMapping')->willReturn(value: new \stdClass());
+		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(value: new \stdClass());
 		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
 			callback: static fn (array $body): array => ['title' => $body['titel'] ?? null]
 		);
@@ -142,7 +142,7 @@ class DrcDocumentUpdateTest extends TestCase {
 	 */
 	public function testTheRulesRefusalIsAnswered(): void {
 		$this->partsOf($this->zgwService)->method('body')->willReturn(value: ['titel' => 'new', 'lock' => 'abc']);
-		$this->zgwService->method('buildValidationError')->willReturn(value: ['detail' => 'refused']);
+		$this->answersOf($this->zgwService)->method('validationError')->willReturn(value: ['detail' => 'refused']);
 		$this->rules->method('validate')->willReturn(value: ['valid' => false, 'status' => 400]);
 
 		$response = $this->update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);
@@ -202,7 +202,7 @@ class DrcDocumentUpdateTest extends TestCase {
 	public function testWithoutAnObjectServiceTheUpdateIsUnavailable(): void {
 		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgwService->method('getObjectService')->willReturn(value: null);
-		$zgwService->method('unavailableResponse')->willReturn(value: new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
+		$this->answersOf($zgwService)->method('unavailable')->willReturn(value: new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE));
 
 		$update = new DrcDocumentUpdate(
 			zgwService: $zgwService,

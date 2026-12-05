@@ -40,8 +40,9 @@ interface StateMachineServiceInterface {
 	/**
 	 * Fields that may NOT be edited once a beschikking is frozen.
 	 *
-	 * Lives beside IMMUTABLE_STATUSES because the two halves of the same rule
-	 * drift when they live apart, and the drift is silent.
+	 * OpenRegister enforces them: the beschikking schema declares them
+	 * `readOnly` in every frozen state. This list is the pin that
+	 * DecisionLifecycleDeclarationTest holds the declaration to.
 	 *
 	 * @var array<int, string>
 	 */
@@ -101,30 +102,6 @@ interface StateMachineServiceInterface {
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function assertDeletable(array $stored): void;
-
-	/**
-	 * Refuse a content edit on a beschikking that has been signed.
-	 *
-	 * The STORED status decides. A payload that claims `draft` over a row that
-	 * is `sent` must be refused, and it is, because `$changed` is only ever
-	 * consulted for which fields the caller means to touch.
-	 *
-	 * Process events stay allowed at every status: `dispatch`, the bezwaar
-	 * link and `archive` are not content, and a beschikking that could not
-	 * record its own delivery would be unusable.
-	 *
-	 * @param array<string, mixed> $stored The beschikking as it is in the store.
-	 * @param array<string, mixed> $changed The fields the caller intends to change, keyed by name.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException 'immutable' when the stored status is frozen and a content field is touched,
-	 *                          or a write-once field already holds a different value.
-	 *
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 */
-	public function assertMutable(array $stored, array $changed): void;
 
 	/**
 	 * Whether the given status locks the beschikking content.

@@ -63,6 +63,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
+use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -157,10 +160,48 @@ class FakeObjectService {
 			$object['id'] = $schema . '-' . $this->seq;
 		}
 
+		if (isset($this->store[$schema][$object['id']]) === true) {
+			$this->refuseWhatTheDeclarationFreezes(schema: $schema, stored: $this->store[$schema][$object['id']], incoming: $object);
+		}
+
 		$this->store[$schema][$object['id']] = $object;
 
 		return $object;
 	}//end saveObject()
+
+	/**
+	 * Refuse an update the shipped schema declares frozen, as OpenRegister does.
+	 *
+	 * A field the stored state lists `readOnly` stops the save with the
+	 * `state-field-read-only` hook; an `immutable` field that holds a value
+	 * refuses a different one with a write-rule refusal.
+	 *
+	 * @param string               $schema   The schema slug.
+	 * @param array<string, mixed> $stored   The row as stored.
+	 * @param array<string, mixed> $incoming The row as it would be saved.
+	 *
+	 * @return void
+	 */
+	private function refuseWhatTheDeclarationFreezes(string $schema, array $stored, array $incoming): void {
+		$declared = ShippedRegisterSchema::schema($schema);
+		$lifecycle = ($declared['configuration']['x-openregister-lifecycle'] ?? ($declared['x-openregister-lifecycle'] ?? []));
+		$state = (string)($stored[(string)($lifecycle['field'] ?? '')] ?? '');
+		foreach (($lifecycle['states'][$state]['fields']['readOnly'] ?? []) as $rule) {
+			foreach ($rule['fields'] as $field) {
+				if (array_key_exists($field, $incoming) === true && ($stored[$field] ?? null) !== $incoming[$field]) {
+					throw new HookStoppedException((string)$rule['message'], ['code' => 'state-field-read-only', 'field' => $field, 'state' => $state]);
+				}
+			}
+		}
+
+		foreach (($declared['properties'] ?? []) as $field => $property) {
+			if (($property['immutable'] ?? false) === true && in_array(($stored[$field] ?? null), [null, ''], true) === false
+				&& array_key_exists($field, $incoming) === true && $incoming[$field] !== $stored[$field]
+			) {
+				throw new WriteRuleRefusedException('Cannot change immutable property: ' . $field, [['property' => $field, 'rule' => 'immutable', 'message' => 'immutable']]);
+			}
+		}
+	}//end refuseWhatTheDeclarationFreezes()
 }//end class
 
 /**
