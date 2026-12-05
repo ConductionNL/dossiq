@@ -94,6 +94,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'MigrateCommitteesToDecidiq' => 'raises existing committees; a fresh install seeds none',
 		'ArmTermijnEngineTimers' => 'arms existing TermijnInstances; none exist yet',
 		'ArmAdviceTimers' => 'arms existing open advice requests; none exist yet',
+		'MoveAdviceRequestsOntoTasks' => 'moves existing advice rows onto tasks; only with advice_store=task, which a fresh install does not have',
 		'ArmObjectionPeriodArchiveTimers' => 'arms existing bezwaar triggers; none exist yet',
 		'ArmDsoDeadlineTimers' => 'arms existing open DSO cases; none exist yet',
 		'ArmMilestoneStallTimers' => 'arms existing cases waiting on a milestone; none exist yet',

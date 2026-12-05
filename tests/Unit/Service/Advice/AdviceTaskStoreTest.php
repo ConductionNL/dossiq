@@ -348,4 +348,90 @@ class AdviceTaskStoreTest extends TestCase {
 		$this->assertSame(expected: [], actual: $verbs->getArrayCopy());
 		$this->assertSame(expected: [], actual: $schemaVerbs->getArrayCopy());
 	}//end testNothingFollowsWithoutATaskOrAFollowingStatus()
+	/**
+	 * A store whose engine knows the given keys and records every import.
+	 *
+	 * @param array<string, string> $keys Key => task uuid.
+	 *
+	 * @return AdviceTaskStore
+	 */
+	private function moving(array $keys): AdviceTaskStore {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$tasks    = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$tasks->method('keyedTaskId')->willReturnCallback(fn (string $key): string => ($keys[$key] ?? ''));
+		$tasks->method('mirrorImport')->willReturnCallback(
+			function (array $task, string $caseId, ?string $actor): string {
+				$this->written[] = ['task' => $task, 'caseId' => $caseId, 'actor' => $actor];
+				if ($caseId === 'case-refused') {
+					return '';
+				}
+
+				return 'task-' . count($this->written);
+			}
+		);
+
+		return new AdviceTaskStore(settings: $settings, tasks: $tasks);
+	}//end moving()
+
+	/**
+	 * A row is moved in the state it is in, keyed on the row.
+	 *
+	 * @return void
+	 */
+	public function testARowIsMovedInItsState(): void {
+		$store = $this->moving(keys: []);
+
+		$received = ['id' => 'row-1', 'status' => 'received'] + self::request();
+		$expired  = ['uuid' => 'row-2', 'status' => 'expired'] + self::request();
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $received));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $expired));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-3'] + self::request()));
+		$this->assertSame(
+			expected: 'moved',
+			actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-1', 'status' => 'closed', 'closedAt' => '2026-11-30'])
+		);
+		foreach (['row-5' => 'in_handling', 'row-6' => 'withdrawn'] as $id => $status) {
+			$row = ['id' => $id, 'parentCase' => 'case-1', 'status' => $status];
+			$this->assertSame(expected: 'moved', actual: $store->move(slug: 'consultation', row: $row));
+		}
+
+		$states = array_map(
+			static fn (array $written): array => [
+				$written['task']['onceKey'],
+				$written['task']['status'],
+				($written['task']['outcome'] ?? null),
+			],
+			$this->written
+		);
+		$this->assertSame(
+			expected: [
+				['dossiq:adviesAanvraag/row-1', 'done', 'received'],
+				['dossiq:adviesAanvraag/row-2', 'done', 'expired'],
+				['dossiq:adviesAanvraag/row-3', 'available', null],
+				['dossiq:consultation/row-4', 'done', 'received'],
+				['dossiq:consultation/row-5', 'active', null],
+				['dossiq:consultation/row-6', 'cancelled', null],
+			],
+			actual: $states
+		);
+		$this->assertSame(expected: '2026-11-30', actual: $this->written[3]['task']['metadata']['processedAt']);
+		$this->assertArrayNotHasKey(key: 'processedAt', array: $this->written[4]['task']['metadata']);
+	}//end testARowIsMovedInItsState()
+
+	/**
+	 * A row with a task, without an id, without a case, of another schema, or refused.
+	 *
+	 * @return void
+	 */
+	public function testARowIsMovedOnce(): void {
+		$store = $this->moving(keys: ['dossiq:adviesAanvraag/row-1' => 'task-9']);
+
+		$this->assertSame(expected: 'present', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-1'] + self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviesAanvraag', row: self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-2', 'case' => ''] + self::request()));
+		$this->assertSame(expected: 'skipped', actual: $store->move(slug: 'adviceRequest', row: ['id' => 'row-3'] + self::request()));
+		$this->assertSame(expected: [], actual: $this->written);
+
+		$this->assertSame(expected: 'failed', actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-refused']));
+	}//end testARowIsMovedOnce()
 }//end class

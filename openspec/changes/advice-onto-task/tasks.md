@@ -89,8 +89,22 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       the task and writes its uuid there.
 - [ ] 4.5 External advisors answer through the portal task (D7); the old
       secure link answers for one release.
-- [ ] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
+- [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
+      5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`
+      (post-migration; exempt from install: it does nothing unless
+      `advice_store` is `task`, since a task written under `schema` would not
+      follow the row). `AdviceTaskStore::move` writes the task in the row's
+      state through the trusted import, keyed `dossiq:<slug>/<uuid>` (the
+      lookup is the idempotence; `metadata.legacyRef` carries the same
+      reference): requested/open available, received/advice_uitgebracht/closed
+      completed with outcome `received` (closed adds `metadata.processedAt`),
+      expired completed with outcome `expired` (as 4.2b leaves one),
+      received/in_handling active, withdrawn cancelled. Live on NC 34.0.6 +
+      PostgreSQL 16: 3 then 3 more rows moved (requested, received, expired,
+      withdrawn consultation, each in its state), a second run 0 moved, 18
+      already there. Not carried: the row's own creation moment (the task is
+      stamped at the move), the received advice text.
 - [ ] 4.7 Live: on Nextcloud 34 + PostgreSQL 16, ask for advice, answer it,
       let one expire, open and answer a consultation, with each setting value;
       the e2e `advice-on-the-case.spec.ts` green on both.

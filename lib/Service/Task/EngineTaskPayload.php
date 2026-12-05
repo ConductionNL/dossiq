@@ -48,8 +48,10 @@ final class EngineTaskPayload {
         // loses the date it was completed on, and reconciliation has
         // to read that from the register row while both stores exist.
         'priority'       => 'priority',
-        // An advice task's kind, performer type and requester (advice-onto-task D2).
+        // An advice task's kind, performer type and requester (advice-onto-task D2),
+        // and the outcome a moved row was closed with (4.6).
         'kind'           => 'kind',
+        'outcome'        => 'outcome',
         'performerType'  => 'performerType',
         'requester'      => 'requester',
         'workflowStepId' => 'workflowStepId',
