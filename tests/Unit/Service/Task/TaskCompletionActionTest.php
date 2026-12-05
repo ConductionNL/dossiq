@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Task;
 use OCA\Dossiq\Service\Task\TaskCompletionAction;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitionsInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
@@ -52,6 +53,13 @@ class TaskCompletionActionTest extends TestCase {
 	private ?ObjectEntity $case = null;
 
 	/**
+	 * The case schema's declared actions.
+	 *
+	 * @var ObjectActionDefinitionsInterface&MockObject
+	 */
+	private ObjectActionDefinitionsInterface $definitions;
+
+	/**
 	 * Set up the mocks.
 	 *
 	 * @return void
@@ -59,6 +67,7 @@ class TaskCompletionActionTest extends TestCase {
 	protected function setUp(): void {
 		$this->runner = $this->createMock(ObjectActionRunnerInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->definitions = $this->createMock(ObjectActionDefinitionsInterface::class);
 		$this->case = $this->createMock(ObjectEntity::class);
 		$this->case->method('getRegister')->willReturn('5');
 		$this->case->method('getSchema')->willReturn('12');
@@ -111,6 +120,7 @@ class TaskCompletionActionTest extends TestCase {
 			ObjectActionRunnerInterface::class => $this->runner,
 			'OCA\\OpenRegister\\Service\\ObjectService' => $objects,
 			'OCA\\OpenRegister\\Db\\SchemaMapper' => $schemas,
+			ObjectActionDefinitionsInterface::class => $this->definitions,
 		});
 
 		return new TaskCompletionAction(container: $container, logger: $this->logger);
@@ -190,4 +200,18 @@ class TaskCompletionActionTest extends TestCase {
 		$this->case = null;
 		self::assertFalse($this->action()->run(key: 'x', caseId: 'gone'));
 	}//end testAnUnreadableCaseIsLoggedNotThrown()
+	/**
+	 * Whether the case schema declares the key; null when it cannot be asked.
+	 *
+	 * @return void
+	 */
+	public function testIsDeclaredAsksTheCaseSchema(): void {
+		$this->definitions->method('forSchema')->willReturn(['send-decision' => 'definition']);
+
+		self::assertTrue($this->action()->isDeclared(key: 'send-decision', caseId: 'case-1'));
+		self::assertFalse($this->action()->isDeclared(key: 'gone', caseId: 'case-1'));
+		self::assertNull($this->action()->isDeclared(key: 'send-decision', caseId: 'boom'));
+		$this->case = null;
+		self::assertNull($this->action()->isDeclared(key: 'send-decision', caseId: 'case-1'));
+	}//end testIsDeclaredAsksTheCaseSchema()
 }//end class
