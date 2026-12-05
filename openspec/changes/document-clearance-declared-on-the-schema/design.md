@@ -8,8 +8,11 @@ the app config into the block, so the two cannot disagree after an upgrade. A se
 
 ## D-2. Declare first, delete later
 
-Declaring the block while the guard still runs is safe: the two rules give the same answer (same levels, same map,
-same default, administrators at the top). The block adds enforcement on OpenRegister's own API, where there is none
+Declaring the block while the guard still runs is safe only together with the repair step (2.1): with the tenant's
+map in the block, the two rules give the same answer (same levels, same map, same default, administrators at the top).
+Without it, OpenRegister would apply the shipped `default` to everyone on dossiq's own caller reads (the dossier list
+and the single read are already caller reads), and a mapped group would lose its documents. So 1.1 and 2.1 land in
+one PR. The block adds enforcement on OpenRegister's own API, where there is none
 today. The guard is deleted path by path once each path reads as the caller, and each deletion is checked against the
 same fixture.
 
