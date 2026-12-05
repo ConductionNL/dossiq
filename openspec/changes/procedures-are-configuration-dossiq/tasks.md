@@ -36,7 +36,10 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
 - [ ] **T09** R6 one term capability and notice templates
-  - Open (5 Dec 2026): hydra R6 'after'; the classes inventory.md lists under `termijn` are all still present. Its own change.
+  - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
+    `TermTimerRegistrar`, `WOODeadlineCheckJob` and `DisclosureDecisionNotice` are gone; left are the DSO clock (6 classes),
+    the bezwaartermijn clock (6), `BezwaarDeadlineGuard`, an uncalled `DisclosureDeadlineService::checkAndWarn()` and the
+    notice wording in `TermLetters`. Ticks when that change archives.
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
   - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23

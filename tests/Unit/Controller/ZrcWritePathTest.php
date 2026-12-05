@@ -127,7 +127,7 @@ final class ZrcWritePathTest extends TestCase {
 				$this->calls[] = $action . ' ' . $url;
 			}
 		);
-		$zgw->method('handleUpdate')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('update')->willReturnCallback(
 			function (...$args): JSONResponse {
 				$this->updates[] = $args;
 				return $this->updateResponse;

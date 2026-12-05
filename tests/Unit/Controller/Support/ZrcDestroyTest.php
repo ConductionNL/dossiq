@@ -88,7 +88,7 @@ final class ZrcDestroyTest extends TestCase {
 		$this->zgw->method('loadMappingConfig')->willReturn(null);
 		$this->links->method('getZioDataForOioSync')->with('zio-1')->willReturn(['zaakUrl' => 'z-url', 'ioUrl' => 'io-url']);
 		$gone = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
-		$this->zgw->expects($this->once())->method('handleDestroy')
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('destroy')
 			->with($this->anything(), 'zaken', 'zaakinformatieobjecten', 'zio-1', null, null, true)
 			->willReturn($gone);
 		$this->links->expects($this->once())->method('syncDeleteObjectInformatieObject')->with('z-url', 'io-url');
@@ -103,7 +103,7 @@ final class ZrcDestroyTest extends TestCase {
 	 */
 	public function testAFailedOrOtherDeleteSyncsNothing(): void {
 		$this->zgw->method('loadMappingConfig')->willReturn(null);
-		$this->zgw->method('handleDestroy')->willReturnOnConsecutiveCalls(
+		$this->resourcesOf($this->zgw)->method('destroy')->willReturnOnConsecutiveCalls(
 			new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND),
 			new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT)
 		);
