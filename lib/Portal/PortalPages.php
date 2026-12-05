@@ -183,7 +183,9 @@ class PortalPages {
 		// A start page's icon is for its tile on the overview, not a page key.
 		$startPages = array_map(static fn (array $page): array => array_diff_key($page, array_flip(self::TILE_ICON_KEYS)), $startPages);
 
-		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal));
+		$documentsPage = (new ResidentDocumentsPage(words: $this->words))->page(group: $group, labels: $labels);
+
+		return array_merge($pages, $listPages, $startPages, $this->permitPages(portal: $portal), [$documentsPage]);
 	}//end residentPages()
 
 	/**

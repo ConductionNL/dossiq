@@ -85,6 +85,7 @@ class OverviewWords {
 		'caseDocuments'     => ['Documents of your case', 'Stukken'],
 		'caseWrite'         => ['Write a message', 'Bericht sturen'],
 		'myCases'           => ['My cases', 'Mijn zaken'],
+		'documentsPage'     => ['Documents', 'Documenten'],
 		// The turn words on a resident's case tag (CitizenCaseCollection::TURN_WORDS).
 		'caseWaitsForYou'   => ['Waiting for you', 'Wacht op u'],
 		'caseInProgress'    => ['In progress', 'In behandeling'],

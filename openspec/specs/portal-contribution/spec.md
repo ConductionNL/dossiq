@@ -1648,3 +1648,14 @@ A public timeline entry MAY carry its message in other languages in its field `p
 - **THEN** the entries read "Request received. …", "Case assigned to Femke de Wit, Team Woo. …", "Documents gathered at directie Beleid: 14 documents found." and "The ministry extends the decision period by two weeks: …"
 - **AND** in Dutch they read as written, and no entry's fields carry `portalTranslations`
 - @e2e exclude a provider answer read by another app; covered by PHPUnit `CaseTimelineLanguageTest` and `DeclareTimelineKindsTest::testEveryKindKeepsItsTranslations`
+
+### Requirement: The resident may read the documents of all their cases on one page
+
+Dossiq's resident contribution MUST offer a page `mijnDocumenten` ("Documenten") with one `documents` block over `mijnZaken` that declares `eachRecord: true`, titled by each case's `title` and numbered by its `identifier`, so the documents the case page lists (REQ: the documents a resident may see on their own case) stand case by case on one page. The page MUST declare `menu: false`: it keeps its route, and only a portal that names `dossiq:mijnDocumenten` in its own menu groups shows it. A deployment MAY name the page its own way through the page labels.
+
+#### Scenario: Noor reads her documents on Mijn Lindenmark
+- GIVEN Noor Lindqvist's four cases in the frankendesk example set, and Mijn Lindenmark's menu naming `dossiq:mijnDocumenten` as "Documenten"
+- WHEN she opens Documenten
+- THEN the page lists, per case with its title and number, the documents the ministry sent her, as board frankendesk/PtDocuments draws its "Van het ministerie" list
+- AND on a portal whose menu does not name the page, the menu has no "Documenten"
+- @e2e exclude PHPUnit `ResidentDocumentsPageTest` and the manifest golden; checked live on Nextcloud 34 + PostgreSQL 16
