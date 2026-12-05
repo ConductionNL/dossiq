@@ -2549,6 +2549,15 @@
 					"request-information": {
 						"group": "Case"
 					},
+					"route-sign": {
+						"group": "Case"
+					},
+					"route-sign-with-remark": {
+						"group": "Case"
+					},
+					"route-return": {
+						"group": "Case"
+					},
 					"link-object": {
 						"group": "Case"
 					},
@@ -8806,6 +8815,9 @@
 					"dso-forward",
 					"dso-collaborate",
 					"request-information",
+					"route-sign",
+					"route-sign-with-remark",
+					"route-return",
 					"remedy-lodge",
 					"start-enforcement",
 					"advice-from-decision-table",

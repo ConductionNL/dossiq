@@ -6603,6 +6603,7 @@
 				"_versionMoveNote": "case-version-move (case-type-version-chain): move this case to another version of its OWN case type, which nothing could do. A case filed the day before a correction was published had to be closed and refiled under a new number. It is a modal and not a confirm-gated api-call because the PREVIEW is the act's substance: the person moving the case is shown the status it lands in, the statuses and fields the other version adds and drops, and which of the dropped fields this case has already answered. Every one of those, and the refusal when the other version has no status by the name this case is sitting in, comes from the server, so the dialog cannot disagree with the write. Moving a case to a DIFFERENT case type is a rebind and is not this act: `case-type-rebind` owns that and declares this change as its dependency. Hidden on a closed case, like the other acts that rewrite what governs it.",
 				"_sendDigitalPostNote": "digital-post-consumes-integriq, the `send-digital-post` header action. It opens BerichtenboxComposeDialog, which was referenced NOWHERE in dossiq until 2026-09-18: not by src/registry.js, not by this file, not by another component, and the only occurrence of its name in the repository was its own `name:` line. So the compose surface worked, the routing service worked, the message was stored on the case, and nobody could press anything to reach any of it. `open: true` because CnAppRoot mounts a registry modal with the action's props verbatim and the dialog renders on `open`; `caseId` is passed for the same reason GenerateDocumentDialog's is and is IGNORED while it holds the unresolved `@objectId` token, because open-modal resolves no tokens and the route answers instead. `visibleWhen` tests `initiatorType`, a materialised field on the CASE and therefore readable by a local predicate, exactly as `case-reopen` tests `isFinalStatus`: only a person has a digital post box, and a company case would otherwise offer a gesture whose recipient field can only be filled with a KvK number. It is NOT gated on integriq being installed, and that is deliberate: an instance without integriq refuses the send and names the missing app, which is a sentence a handler can act on, while a button that is simply absent is a capability nobody can ask about.",
 				"_wooPublishNote": "woo-publish-decision-from-the-case D-4 and D-11. The Woo header actions replace the removed assessment view's publish and withdraw controls (#867), which no page reached; nothing else on the case page publishes. Publish is offered on a ready case only, so a withdrawn decision is published again through the same route, not from the header. Publish and withdraw show only to the case's assignee (`assignee` eq `@me`): the API (CaseAccessGuard::hasCaseMutationAccess) also lets an admin through, but every gate here is LOCAL on purpose. CnActionButtons evaluates header predicates one after another and renders an action whose predicate has not answered yet, so an `endpoint` condition (the admin probe) leaves Publish on screen for as long as that request is pending, and so does every action listed after an endpoint-gated one. That is why these three sit before case-rebind, the first endpoint-gated action. An admin who does not handle the case claims it first. A hidden button is not an authorization; the endpoint still checks. Publishing asks first, because it makes documents public; the dialog carries the action's label and the library's question, since the manifest schema (2.41.0) has no confirmTitle or confirmMessage though CnActionButtons reads both. Once published, the header carries a link to the publication (`woo-publication-open`), an external `navigate` the action bar renders as an anchor. A refusal shows the server's `message`, which the controller translates.",
+				"_routeActsNote": "Sign-off route acts (nota-paraaf-route-actions, board rijkshuisstijl/DqNota header): while the reader is the person on an open step of the route decidiq holds for the case (GET .../approval-route answers yourTurn), Initial, Initial with a remark and Back to the writer record the reader's act on that step through POST .../approval-route/actions; dossiq picks decidiq's completing verb for the stage type. The case does not move status: the route walks on to the next signer. A case type places them with headerActions / primaryAction.",
 				"_exportDossierNote": "document-acts-reach-a-surface REQ-ZAK-022, the `export-dossier` header action. The whole case file as one download, over CaseDocumentsDownloadController::downloadZip, which answers a DataDownloadResponse of a zip carrying manifest.csv at its root and one sub-folder per informatieobjecttype (ZipManifestBuilder). `download: true` is the shape that asks for the response as a blob and hands it to the browser; without it an api-call shows a success toast over a zip nobody receives. NOT `/api/dossier/{caseId}/export`, which the change's own tasks named: that route is DossierExportController and it answers a JSON export PLAN for a beroep dossier, not bytes, so an action declared on it would have downloaded a file called dossier.zip holding JSON. Both routes guard on CaseAccessGuard::hasCaseReadAccess and refuse with 403 and no bytes; the plan route had no test for that until this change and has one now. No `visibleWhen`: the export is offered on an open case and on a closed one, because the archive export of a CLOSED case is half of what this action is for. FolderZipOutline was not in src/icons.js and is registered now, because an unregistered name renders no icon at all rather than a fallback glyph (hydra gate-60).",
 				"headerActions": [
 					{
@@ -7747,6 +7748,102 @@
 						"label": "Known in another domain",
 						"icon": "AccountSearchOutline",
 						"target": "CrossDomainLookupDialog"
+					},
+					{
+						"id": "route-return",
+						"type": "open-modal",
+						"label": "Back to the writer",
+						"icon": "ArrowULeftTop",
+						"target": "CnActionDialog",
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Back to the writer",
+								"subtitle": "The route goes back to the writer; your reason goes with it.",
+								"reason": {
+									"label": "What should the writer change?",
+									"hint": "The writer reads this with the note.",
+									"required": true,
+									"field": "comment"
+								},
+								"confirm": {
+									"label": "Send back",
+									"icon": "ArrowULeftTop",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/approval-route/actions",
+										"body": {
+											"act": "return"
+										}
+									}
+								},
+								"doneText": "The note went back to the writer.",
+								"closeOnDone": true
+							}
+						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/approval-route",
+							"field": "yourTurn",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
+						"id": "route-sign-with-remark",
+						"type": "open-modal",
+						"label": "Initial with a remark",
+						"icon": "CommentCheckOutline",
+						"target": "CnActionDialog",
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Initial with a remark",
+								"subtitle": "Your initials go on your step of the route, with your remark under them.",
+								"reason": {
+									"label": "Your remark with the initials",
+									"hint": "Shown under your step in the sign-off route.",
+									"required": true,
+									"field": "comment"
+								},
+								"confirm": {
+									"label": "Initial",
+									"icon": "Check",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/approval-route/actions",
+										"body": {
+											"act": "sign"
+										}
+									}
+								},
+								"doneText": "Your initials are on the note.",
+								"closeOnDone": true
+							}
+						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/approval-route",
+							"field": "yourTurn",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
+						"id": "route-sign",
+						"type": "api-call",
+						"label": "Initial",
+						"icon": "Check",
+						"url": "/apps/dossiq/api/cases/@objectId/approval-route/actions",
+						"method": "POST",
+						"payload": {
+							"act": "sign"
+						},
+						"successMessage": "Your initials are on the note.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/approval-route",
+							"field": "yourTurn",
+							"op": "eq",
+							"value": true
+						}
 					},
 					{
 						"id": "request-information",

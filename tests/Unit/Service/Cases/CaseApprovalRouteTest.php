@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
+use InvalidArgumentException;
 use OCA\Dossiq\Service\Cases\CaseApprovalRoute;
 use OCA\Dossiq\Service\SettingsService;
 use OCP\IUser;
@@ -109,6 +110,38 @@ class CaseApprovalRouteTest extends TestCase {
 
 				return $subject === 'note' ? $this->stages : [];
 			}
+
+			/**
+			 * The actions recorded, and the subjects announced.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $recorded = [];
+
+			/**
+			 * @var array<int, string>
+			 */
+			public array $announced = [];
+
+			/**
+			 * @param array<string, mixed> $action The action.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function record(array $action): array {
+				$this->recorded[] = $action;
+
+				return $action + ['id' => 'a1'];
+			}
+
+			/**
+			 * @param string $subject The subject.
+			 *
+			 * @return void
+			 */
+			public function announceIfConcluded(string $subject): void {
+				$this->announced[] = $subject;
+			}
 		};
 	}//end engine()
 
@@ -201,4 +234,86 @@ class CaseApprovalRouteTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->service(engine: $this->engine(null))->forCase(caseId: 'note');
 	}//end testAFailingDecidiqThrows()
+	/**
+	 * The board's route with the director on turn at an endorsement step whose stage names nobody.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function onTurn(): array {
+		return [
+			['sequence' => 1, 'route' => 'r1', 'label' => 'medeparaaf', 'stageType' => 'endorsement', 'status' => 'decided', 'assignedPerson' => 'daan'],
+			['sequence' => 2, 'route' => 'r1', 'label' => 'directeur Beleid', 'stageType' => 'endorsement', 'status' => 'active'],
+			['sequence' => 3, 'route' => 'r1', 'label' => 'De minister', 'stageType' => 'decisive', 'status' => 'pending'],
+		];
+	}//end onTurn()
+
+	/**
+	 * yourTurn says whether the reader is the person on an open step.
+	 *
+	 * @return void
+	 */
+	public function testYourTurn(): void {
+		$this->assertTrue($this->service(engine: $this->engine($this->onTurn()))->forCase(caseId: 'note')['yourTurn']);
+		$this->assertFalse($this->service(engine: $this->engine($this->onTurn()), reader: 'wouter')->forCase(caseId: 'note')['yourTurn']);
+		$this->assertFalse(CaseApprovalRoute::NOT_ROUTED['yourTurn']);
+	}//end testYourTurn()
+
+	/**
+	 * Initialling an endorsement step records endorsed by the reader at that step, and asks decidiq to announce.
+	 *
+	 * @return void
+	 */
+	public function testSignRecordsTheStagesVerb(): void {
+		$engine = $this->engine($this->onTurn());
+
+		$this->service(engine: $engine)->record(caseId: ' note ', act: 'sign', comment: ' Akkoord. ');
+
+		$this->assertSame(
+			[['subject' => 'note', 'subjectSchema' => 'case', 'step' => 2, 'actor' => 'annemiek', 'actorType' => 'user', 'action' => 'endorsed', 'comment' => 'Akkoord.', 'advice' => '']],
+			$engine->recorded
+		);
+		$this->assertSame(['note'], $engine->announced);
+	}//end testSignRecordsTheStagesVerb()
+
+	/**
+	 * A decisive step approves, an advisory one advises with the remark as advice, a return returns.
+	 *
+	 * @return void
+	 */
+	public function testTheVerbPerStageTypeAndReturn(): void {
+		$cases = [['decisive', 'sign', 'approved', ''], ['advisory', 'sign', 'advised', 'Positief.'], ['endorsement', 'return', 'returned', '']];
+		foreach ($cases as [$type, $act, $verb, $advice]) {
+			$engine = $this->engine([['sequence' => 4, 'stageType' => $type, 'status' => 'active', 'assignedPerson' => 'annemiek']]);
+			$this->service(engine: $engine)->record(caseId: 'note', act: $act, comment: 'Positief.');
+			$this->assertSame([$verb, 4, $advice], [$engine->recorded[0]['action'], $engine->recorded[0]['step'], $engine->recorded[0]['advice']], $type . ' ' . $act);
+		}
+	}//end testTheVerbPerStageTypeAndReturn()
+
+	/**
+	 * Somebody who is not on turn, an unknown act and a return without a reason are refused; nothing is recorded.
+	 *
+	 * @return void
+	 */
+	public function testRefusals(): void {
+		$refusals = [['wouter', 'sign', ''], ['annemiek', 'skip', ''], ['annemiek', 'return', '  ']];
+		foreach ($refusals as [$reader, $act, $comment]) {
+			$engine = $this->engine($this->onTurn());
+			try {
+				$this->service(engine: $engine, reader: $reader)->record(caseId: 'note', act: $act, comment: $comment);
+				$this->fail('Recorded ' . $act . ' by ' . $reader);
+			} catch (InvalidArgumentException) {
+				$this->assertSame([], $engine->recorded);
+			}
+		}
+	}//end testRefusals()
+
+	/**
+	 * Without decidiq there is nothing to act on.
+	 *
+	 * @return void
+	 */
+	public function testNoDecidiqRefuses(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->service(engine: null)->record(caseId: 'note', act: 'sign', comment: '');
+	}//end testNoDecidiqRefuses()
 }//end class
