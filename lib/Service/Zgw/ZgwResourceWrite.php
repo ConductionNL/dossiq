@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * patch). A failing create is logged as `ZGW create error` and a failing update
  * as `ZGW update error (…)`; both are answered 400 with the failure message.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceWrite {
 
@@ -70,7 +70,7 @@ class ZgwResourceWrite {
 	 *
 	 * @return JSONResponse The created object, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(ResourceWrite $draft, RuleFlags $flags, \Closure $decidiq): JSONResponse {
 		try {
@@ -96,7 +96,7 @@ class ZgwResourceWrite {
 	 *
 	 * @return JSONResponse The updated object, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function update(ResourceWrite $draft, RuleFlags $flags, \Closure $records): JSONResponse {
 		try {
@@ -126,7 +126,7 @@ class ZgwResourceWrite {
 	 * @return array{write: ResourceWrite, ruleResult: array}|JSONResponse The write with its body and the passed
 	 *                                                                     rule result, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function accepted(ResourceWrite $draft, RuleFlags $flags): array|JSONResponse {
 		$write      = $draft->withBody(body: $this->zgw->getRequestBody(request: $draft->route->request));

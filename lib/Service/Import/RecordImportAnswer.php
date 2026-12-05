@@ -21,7 +21,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\Import;
  * Opens an import's answer and counts outcomes on it.
  *
  * @spec openspec/specs/case-record-import/spec.md#requirement-every-declared-source-record-is-imported-exactly-once-req-cri-002
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class RecordImportAnswer {
 
@@ -69,7 +69,7 @@ final class RecordImportAnswer {
 	 *
 	 * @return array<string, mixed> Its key and source app, and nothing counted yet.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function opened(array $import): array {
 		return [
@@ -86,7 +86,7 @@ final class RecordImportAnswer {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function counted(array $answer, array $outcome): array {
 		$row = $outcome['row'];

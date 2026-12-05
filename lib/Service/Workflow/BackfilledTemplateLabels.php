@@ -289,7 +289,7 @@ class BackfilledTemplateLabels {
 	 * @return bool True when the template is to be healed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function castMarked(string $id, array $template): bool {
 		return $id !== '' && str_contains((string)json_encode($template), self::CAST_OF_A_MAP) === true;

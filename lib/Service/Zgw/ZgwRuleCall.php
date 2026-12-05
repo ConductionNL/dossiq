@@ -56,7 +56,7 @@ final class ZgwRuleCall {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function matches(string $resource, string $action): bool {
 		return $this->resource === $resource && $this->action === $action;

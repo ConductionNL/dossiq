@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcCrossRegisterSyncTest extends TestCase {
 	private const ZAAK = '22222222-2222-4222-8222-222222222222';

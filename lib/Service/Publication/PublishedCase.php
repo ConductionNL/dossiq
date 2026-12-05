@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-06-13-besluitvorming-workflow/tasks.md#task-7
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * Reads the case to publish from OpenRegister and saves it back.
  *
  * @spec openspec/changes/archive/2026-06-13-besluitvorming-workflow/tasks.md#task-7
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PublishedCase {
 
@@ -50,7 +50,7 @@ final class PublishedCase {
 	 *
 	 * @param LoggerInterface $logger Logs a case read that failed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -67,7 +67,7 @@ final class PublishedCase {
 	 *
 	 * @throws \RuntimeException When the case cannot be loaded or does not exist.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function load(object $objectService, array $entry): array {
 		$caseId = $entry['caseId'];
@@ -103,7 +103,7 @@ final class PublishedCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(object $objectService, array $case, array $entry): void {
 		$objectService->saveObject(

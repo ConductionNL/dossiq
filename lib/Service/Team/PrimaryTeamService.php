@@ -123,7 +123,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md#requirement-the-team-queue-is-the-unassigned-open-cases-of-the-readers-teams
 	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function teams(array $roles, array $userGroupIds): array {
 		$tree = new RoleTree();
@@ -187,7 +187,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 * @return array<int, string> The group ids, the team's own first.
 	 *
 	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private static function queueGroupIds(array $role, array $roles, array $byId): array {
 		$groups = [trim((string)$role['ncGroupId'])];
@@ -258,7 +258,7 @@ class PrimaryTeamService implements PrimaryTeamServiceInterface {
 	 * @return array{groupId: string, name: string}|null The deepest bound role's group, or null.
 	 *
 	 * @spec openspec/specs/my-team/spec.md#requirement-the-current-users-primary-team-is-read-from-the-organisation-roles
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function primaryTeam(array $roles, array $userGroupIds): ?array {
 		$tree = new RoleTree();

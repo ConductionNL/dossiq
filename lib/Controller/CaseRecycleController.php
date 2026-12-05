@@ -60,8 +60,8 @@ use Throwable;
  * Lists deleted cases, restores one, and destroys one as a second act.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseRecycleController extends Controller {
 
@@ -89,7 +89,7 @@ class CaseRecycleController extends Controller {
 	 * @param LoggerInterface $logger The logger
 	 * @param IL10N $l10n The translator, for the sentence a refusal is said in
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,

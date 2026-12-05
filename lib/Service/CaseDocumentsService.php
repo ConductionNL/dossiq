@@ -125,7 +125,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @param DocumentRecordStore $recordStore Records and joins, and the file on the case.
 	 * @param CorrespondentWriter $correspondents Who a document came from and went to.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		SettingsService $settingsService,
@@ -159,7 +159,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable or required fields/config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function uploadDocument(string $caseId, string $fileName, string $content, array $metadata): array {
 		$written = $this->uploads->write(caseId: $caseId, fileName: $fileName, content: $content, metadata: $metadata);
@@ -206,7 +206,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function linkExistingInformatieobject(string $caseId, string $infoObjectId): array {
 		return $this->records->link(caseId: $caseId, infoObjectId: $infoObjectId);
@@ -226,7 +226,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unlinkInformatieobject(string $caseId, string $infoObjectId): bool {
 		return $this->records->unlink(caseId: $caseId, infoObjectId: $infoObjectId);
@@ -278,7 +278,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getDossierForCase(string $caseId, string $correspondent = ''): array {
 		$documents = $this->records->documentsOf(caseId: $caseId);
@@ -375,8 +375,8 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \DomainException When the document is definitief and therefore immutable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updateMetadata(string $infoObjectId, array $metadata): array {
 		$current = $this->records->find(infoObjectId: $infoObjectId);
@@ -432,7 +432,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister/config unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getInformatieobject(string $infoObjectId): ?array {
 		return $this->records->find(infoObjectId: $infoObjectId);
@@ -446,7 +446,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @return string The default vertrouwelijkheidaanduiding ('intern' fallback).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolveDefaultClassification(string $type): string {
 		return $this->records->defaultClassification(type: $type);

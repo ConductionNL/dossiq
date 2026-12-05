@@ -56,7 +56,7 @@ use RuntimeException;
  * the CSV of one case type's tally are PerTypeRows'.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	use SearchesObjects;
@@ -440,7 +440,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 *
 	 * @return array<string, mixed> The reported aggregate.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reducedType(array $b): array {
 		// $byType entries are only created when a row is counted, so
@@ -468,7 +468,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function generateDwangsomAuditReport(int $year): array {
 		$statement = $this->statements->forYear(year: $year);
@@ -510,7 +510,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 * @return array<string, mixed> The figures.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function kpiFigures(array $totals): array {
 		$dwTotal = 0;
@@ -575,7 +575,7 @@ class DeadlineReportingService implements DeadlineReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-09-reporting-dashboard/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function quarterlyReportAsCsv(array $report): string {
 		return $this->perTypeRows->csv(perType: (array)($report['perType'] ?? []));

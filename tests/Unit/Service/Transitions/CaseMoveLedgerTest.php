@@ -37,7 +37,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Transitions\CaseMoveLedger
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseMoveLedgerTest extends TestCase {
 	private const MOVE = [

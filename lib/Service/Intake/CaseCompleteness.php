@@ -100,7 +100,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 * @return array<int, array<string, string>> The items, malformed ones left out.
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-answers-how-complete-its-application-is
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function itemsOf(array $caseType): array {
 		return (new CompletenessItems())->declaredBy(caseType: $caseType);
@@ -401,7 +401,7 @@ class CaseCompleteness implements CaseCompletenessInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isAnswered(mixed $value): bool {
 		if ($value === null) {

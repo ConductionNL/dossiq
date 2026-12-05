@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/woo-review-reports/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\Dossiq\Kernel\Contracts\DisclosureThroughputReportInterface;
  * One read of the report, recorded before it is answered.
  *
  * @spec openspec/specs/woo-review-reports/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class RecordedReportRead {
 
@@ -55,7 +55,7 @@ class RecordedReportRead {
 	 * @param DisclosureReportReadLogInterface        $readLog The read log on the audit trail.
 	 * @param CaseDateNormaliserInterface|null $dates   Reads a moment as the tenant's calendar date.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly DisclosureThroughputReportInterface $report,
@@ -74,7 +74,7 @@ class RecordedReportRead {
 	 * @return array<string, string> `{case}` or `{from, to}`.
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scope(string $caseId, string $from, string $to): array {
 		if ($caseId !== '') {
@@ -99,7 +99,7 @@ class RecordedReportRead {
 	 * @return array{report: array<string, mixed>|null, refusal: array{rule: string, status: int}|null}
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-throughput-per-reviewer-per-day-read-by-the-named-group-only-req-wrr-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function read(string $readerId, array $scope): array {
 		try {
@@ -159,7 +159,7 @@ class RecordedReportRead {
 	 *
 	 * @return string The bound as `Y-m-d`, or the value unchanged.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function calendarDate(string $value): string {
 		if ($this->dates === null || preg_match('/^\d{4}-\d{2}-\d{2}T/', $value) !== 1) {
@@ -179,7 +179,7 @@ class RecordedReportRead {
 	 *
 	 * @throws RefusedException When the report cannot be made.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reportFor(array $scope, array $without): array {
 		if (isset($scope['case']) === true) {

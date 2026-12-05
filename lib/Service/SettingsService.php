@@ -467,7 +467,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return bool True when the schema was rewritten; false when nothing changed or the projector is absent.
 	 *
 	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
 	public function reapplyDocumentClearances(): bool {

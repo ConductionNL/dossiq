@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
 /**
  * The read gate of one zaak and the read filter of a zaken list.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseReadAccess {
 	use NormalisesObjectRows;
@@ -71,7 +71,7 @@ class ZrcCaseReadAccess {
 	 *
 	 * @return JSONResponse|null Permission denied response, or null if access is allowed
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(string $uuid): ?JSONResponse {
 		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');
@@ -96,7 +96,7 @@ class ZrcCaseReadAccess {
 	 *
 	 * @return JSONResponse The filtered response
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function filtered(JSONResponse $response): JSONResponse {
 		$autorisaties = $this->zgwService->getConsumerAuthorisaties($this->request, 'zrc');

@@ -64,7 +64,7 @@ final class ObjectionEntryCommand {
 	 *
 	 * @return ObjectDeletion
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordDeletion(): ObjectDeletion {
 		return new ObjectDeletion(

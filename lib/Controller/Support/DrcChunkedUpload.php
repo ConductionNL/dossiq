@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IRequest;
 /**
  * Receives a document's content in parts and lists the parts it waits for.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcChunkedUpload {
 	use MapsAndStoresDocumentContent;
@@ -75,7 +75,7 @@ final class DrcChunkedUpload {
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -92,7 +92,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @return string The JSON-encoded marker.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function pendingFileParts(int $fileSize): string {
 		return (string)json_encode(
@@ -114,7 +114,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @return array The bestandsdelen.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function pendingBestandsdelen(array $objectData, string $uuid, int $fileSize): array {
 		$chunkInfo = $this->parseFileParts(objectData: $objectData);
@@ -137,7 +137,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enrichWithBestandsdelen(JSONResponse $response, string $uuid): void {
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
@@ -210,7 +210,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @throws \Throwable When finding, storing or merging fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function receive(string $uuid, object $objectService, array $mappingConfig): JSONResponse {
 		// Find the EIO object.

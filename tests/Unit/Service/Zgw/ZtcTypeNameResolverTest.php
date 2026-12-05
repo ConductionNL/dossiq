@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZtcTypeNameResolverTest extends TestCase {
 	/**

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\CommunicationChannel;
  * removed. A zaak's communicatiekanaal is a URL on the ZGW side and a slug
  * in the store (decision 171).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwFieldMapping {
 
@@ -78,7 +78,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array The mapped Dutch-language data
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function outbound(array $objectData, ZgwOutboundMapping $outbound): array {
 		$input = $this->outboundInput(objectData: $objectData, outbound: $outbound);
@@ -158,7 +158,7 @@ class ZgwFieldMapping {
 	 *
 	 * @return array The mapped English-language data
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inbound(array $body, ZgwInboundMapping $inbound): array {
 		$body['_valueMappings'] = $inbound->mappingConfig['valueMapping'] ?? [];

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * for `ZGW delete`. Once the object is gone the delete is announced through
  * the ZGW service, and a notification that fails does not fail the delete.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceDestroy {
 
@@ -65,7 +65,7 @@ class ZgwResourceDestroy {
 	 *
 	 * @return JSONResponse The 204, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroy(ResourceWrite $write, RuleFlags $flags): JSONResponse {
 		$route = $write->route;

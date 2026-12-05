@@ -183,7 +183,7 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function reimportChangedFiles(array $defaults, IOutput $output): void {
 		$written = $this->defaults->reimportChanged(store: $this->zgwMappingService, defaults: $defaults);
@@ -369,7 +369,7 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 * @return array<string, array> Mapping configurations keyed by resource key
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function getDefaultMappings(string $registerId): array {
 		return $this->defaults->forRegister(registerId: $registerId);

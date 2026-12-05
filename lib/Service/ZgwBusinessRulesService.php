@@ -102,8 +102,8 @@ class ZgwBusinessRulesService implements ZgwBusinessRulesServiceInterface {
 	 * @return array{valid: bool, status: int, detail: string, enrichedBody: array}
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function validate(ZgwWriteCheck $write): array {
 		return $this->checkWrite(write: $write);

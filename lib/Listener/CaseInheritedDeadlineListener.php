@@ -89,7 +89,7 @@ class CaseInheritedDeadlineListener implements IEventListener {
 	 * @param TermTimerServiceInterface|null $timerService The engine calendar bridge; a
 	 *        statutory term end lands on a day the administered calendar works.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -121,7 +121,7 @@ class CaseInheritedDeadlineListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
 		$payload = $this->payload(entity: $entity);
@@ -154,7 +154,7 @@ class CaseInheritedDeadlineListener implements IEventListener {
 	 *
 	 * @return string The id, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function referenceId(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

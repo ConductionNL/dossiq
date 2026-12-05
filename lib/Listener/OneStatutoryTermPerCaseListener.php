@@ -84,7 +84,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		$entity = $this->createdTermInstance(event: $event);
@@ -159,7 +159,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function takenOver(array $other, string $id, string $writtenId): bool {
 		return $id !== ''
@@ -175,7 +175,7 @@ class OneStatutoryTermPerCaseListener implements IEventListener {
 	 *
 	 * @return string The uuid, empty when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function referenced(mixed $value): string {
 		return (new ReferencedUuid())->inReference(value: $value);

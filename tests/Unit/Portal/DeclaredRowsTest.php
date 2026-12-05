@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ use ReflectionClass;
 /**
  * @covers \OCA\Dossiq\Portal\DeclaredRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DeclaredRowsTest extends TestCase {
 
@@ -30,7 +30,7 @@ final class DeclaredRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testARowIsDeclaredByItsId(): void {
 		$rows = new DeclaredRows();
@@ -47,7 +47,7 @@ final class DeclaredRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testACollectionsSchemaIsTheFirstMatchs(): void {
 		$rows = new DeclaredRows();
@@ -63,7 +63,7 @@ final class DeclaredRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheLookupsLeftThePages(): void {
 		foreach ((new ReflectionClass(objectOrClass: DeclaredRows::class))->getMethods() as $method) {

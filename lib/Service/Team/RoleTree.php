@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Service\Team;
  * the user's teams.
  *
  * @spec openspec/specs/my-team/spec.md#requirement-the-current-users-primary-team-is-read-from-the-organisation-roles
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class RoleTree {
 	/**
@@ -46,7 +46,7 @@ final class RoleTree {
 	 *
 	 * @return string The id, or ''.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function roleId(array $role): string {
 		$id = ($role['id'] ?? ($role['uuid'] ?? ''));
@@ -65,7 +65,7 @@ final class RoleTree {
 	 *
 	 * @return array<string, array<string, mixed>> The roles keyed by id.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rolesById(array $roles): array {
 		$byId = [];
@@ -87,7 +87,7 @@ final class RoleTree {
 	 *
 	 * @return array<int, array<string, mixed>> The bound roles.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function boundRoles(array $roles, array $userGroupIds): array {
 		return array_values(
@@ -109,7 +109,7 @@ final class RoleTree {
 	 *
 	 * @return array<string, true> The ancestor ids.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ancestorSet(array $bound, array $byId): array {
 		$ancestors = [];
@@ -130,7 +130,7 @@ final class RoleTree {
 	 *
 	 * @return int The depth, 0 for a root.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function depth(array $role, array $byId): int {
 		$depth = 0;
@@ -153,7 +153,7 @@ final class RoleTree {
 	 *
 	 * @return array<int, string> The parent role ids.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ancestorIds(array $role, array $byId): array {
 		$ids = [];

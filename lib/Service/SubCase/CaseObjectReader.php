@@ -190,7 +190,7 @@ class CaseObjectReader implements CaseObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/deelzaak-support/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $obj): ?array {
 		return (new SerialisedResult())->rowOf(value: $obj);

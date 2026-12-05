@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Builds and keeps the paths that change a zaak or one of its sub-resources.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcWriteParts {
 
@@ -87,7 +87,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcUpdate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updatePath(): ZrcUpdate {
 		return $this->updatePath ??= new ZrcUpdate(
@@ -102,7 +102,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcDestroy
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroyPath(): ZrcDestroy {
 		return $this->destroyPath ??= new ZrcDestroy(
@@ -118,7 +118,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCreateChecks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createChecks(): ZrcCreateChecks {
 		return $this->createChecks ??= new ZrcCreateChecks(
@@ -134,7 +134,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCreate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createPath(): ZrcCreate {
 		return $this->createPath ??= new ZrcCreate(
@@ -157,7 +157,7 @@ class ZrcWriteParts {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scopeDenial(string $scope): ?JSONResponse {
 		if ($this->caseParts->zgwService->consumerHasScope($this->caseParts->request, 'zrc', $scope) === false) {

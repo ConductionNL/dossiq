@@ -128,7 +128,7 @@ class TermStatusClock implements TermStatusClockInterface {
 	 * @param bool                 $inside   Whether the case's status is one the clock runs in.
 	 *
 	 * @return string What changed.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function stopOrStart(array $instance, bool $inside): string {
 		$stopped = (($instance['clockStoppedByStatus'] ?? false) === true);

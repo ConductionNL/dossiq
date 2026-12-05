@@ -168,7 +168,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 * @return array|null The endpoint as plain array, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-stuf-writes-through-integriq/specs/stuf-integration/spec.md#requirement-a-write-over-stuf-arrives-through-integriq-only
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
 	public function endpointOfSource(string $sourceId): ?array {
@@ -213,7 +213,7 @@ class StufRegisterAccess implements StufRegisterAccessInterface {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rows(string $schema, callable $read): array {
 		try {

@@ -81,7 +81,7 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 	 *        ceiling and its roll. Required for {@see extendDeadline()}.
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -276,7 +276,7 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 	 * @return array<string, mixed> Warning status with daysRemaining and isOverdue flags
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function checkAndWarn(string $caseId, string $handler): array {
 		$resolved = $this->resolveWarningDeadline(caseId: $caseId);

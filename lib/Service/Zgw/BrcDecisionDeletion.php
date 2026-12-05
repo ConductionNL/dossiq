@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IRequest;
 /**
  * Deletes a besluit after its destroy rules, with its OIOs in DRC.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcDecisionDeletion {
 	use NormalisesObjectRows;
@@ -66,7 +66,7 @@ final class BrcDecisionDeletion {
 	 * @param ZgwServiceInterface           $zgwService The shared ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync       Sync-deletes the besluit's OIOs in DRC.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -84,7 +84,7 @@ final class BrcDecisionDeletion {
 	 *
 	 * @return JSONResponse|null The failure, not-found or validation response, or null once deleted.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function delete(object $objectService, array $mappingConfig, string $uuid, IRequest $request): ?JSONResponse {
 		$object = self::DECISION_RESOURCE . ' ' . $uuid;
@@ -126,7 +126,7 @@ final class BrcDecisionDeletion {
 	 *
 	 * @throws \Throwable When the sync or the delete fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function validateAndDeleteDecision(object $objectService, mixed $existingObj, array $decision): ?JSONResponse {
 		['uuid' => $uuid, 'request' => $request] = $decision;
@@ -182,7 +182,7 @@ final class BrcDecisionDeletion {
 	 * @throws \Throwable When the search or a delete fails.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteDocumentLinks(object $objectService, string $uuid): void {
 		$scope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->zgwService->loadMappingConfig(self::ZGW_API, 'besluitinformatieobjecten'));

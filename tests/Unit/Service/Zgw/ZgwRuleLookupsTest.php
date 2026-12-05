@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses   \OCA\Dossiq\Service\Zgw\LookupNotCompleted
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwRuleLookupsTest extends TestCase {
 	/**

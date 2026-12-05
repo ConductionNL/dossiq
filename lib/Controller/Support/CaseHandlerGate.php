@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
  * Admits the caller to an act on one case: signed in, and allowed to change it.
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseHandlerGate {
 
@@ -46,7 +46,7 @@ class CaseHandlerGate {
 	 * @param IUserSession             $userSession     The caller.
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
@@ -62,7 +62,7 @@ class CaseHandlerGate {
 	 * @return IUser|JSONResponse
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function handlerOf(string $caseId): IUser|JSONResponse {
 		$user = $this->userSession->getUser();

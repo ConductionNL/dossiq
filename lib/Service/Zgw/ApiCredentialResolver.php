@@ -326,7 +326,7 @@ class ApiCredentialResolver {
 	 *
 	 * @return string The connecting address, '' when unknown.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function remoteAddress(IRequest $request): string {
 		return (string)($request->server['REMOTE_ADDR'] ?? '');

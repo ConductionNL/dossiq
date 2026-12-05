@@ -227,7 +227,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return string|null The new id ('' when the store answers none), or null when the save failed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveTemplate(BackfillTarget $target, array $template): ?string {
 		try {
@@ -259,7 +259,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-translatable-titles-read-as-text/specs/case-types/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function healBackfilled(BackfillTarget $target, BackfillCaseType $caseType): void {
 		$statuses = null;
@@ -310,7 +310,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return array<string, array<string, mixed>> The statuses.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function statusesById(BackfillTarget $target, string $caseTypeId): array {
 		try {
@@ -339,7 +339,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pinCaseType(BackfillTarget $target, BackfillCaseType $caseType): void {
 		try {
@@ -402,7 +402,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return array<int, array<string, mixed>> The statuses.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function orderedStatuses(BackfillTarget $target, string $caseTypeId): array {
 		try {
@@ -464,7 +464,7 @@ class MigrateWorkflowDefinitions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pinOpenCases(BackfillTarget $target, BackfillCaseType $caseType): void {
 		foreach ($this->unpinnedCases(target: $target, caseTypeId: $caseType->id) as $case) {

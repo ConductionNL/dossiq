@@ -819,7 +819,7 @@ class CaseDocumentsServiceTest extends TestCase {
 	public function testTheDirectionVocabularyMatchesTheRegisterFragment(): void {
 		$fragment = json_decode(
 			(string)file_get_contents(
-				__DIR__ . '/../../../lib/Settings/register.d/70-document-zaakdossier.json'
+				__DIR__ . '/../../../lib/Settings/register.d/70-documents-of-the-case.json'
 			),
 			true
 		);

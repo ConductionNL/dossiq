@@ -16,7 +16,7 @@
  * @version   GIT: <git-id>
  * @link      https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
  * Verifies the AC caller, validates its scope and the body, and creates applicaties.
  *
  * @spec openspec/specs/zgw-autorisaties-api/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AutorisatieHandler {
 	/**
@@ -58,7 +58,7 @@ final class AutorisatieHandler {
 	 * @return JSONResponse|null The refusal, or null when the token verifies
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function verifyClient(): ?JSONResponse {
 		return $this->zgwService->validateJwtAuth($this->request);
@@ -79,7 +79,7 @@ final class AutorisatieHandler {
 	 * @return JSONResponse|null The refusal, or null when the caller may proceed
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireScope(string $scope, string $title): ?JSONResponse {
 		$presentedToken = str_replace('Bearer ', '', $this->request->getHeader('Authorization'));
@@ -123,7 +123,7 @@ final class AutorisatieHandler {
 	 * @return JSONResponse|null The refusal, or null when the body may be applied
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refuseBody(array $body, ?string $excludeUuid = null): ?JSONResponse {
 		return ($this->refuseSuperuserEscalation(body: $body) ?? $this->rules()->validateApplicatieBody(body: $body, excludeUuid: $excludeUuid));
@@ -137,7 +137,7 @@ final class AutorisatieHandler {
 	 * @return object The created consumer entity
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createAutorisatie(array $body): object {
 		$consumerData = (new ApplicatieRepresentation())->toConsumer(body: $body);

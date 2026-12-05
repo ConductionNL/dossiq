@@ -111,7 +111,7 @@ class CaseRelationService implements CaseRelationServiceInterface {
 	 * @param CaseHierarchyOverlapGuard $hierarchyGuard Hoofdzaak/deelzaak overlap detection.
 	 * @param CaseRelationLabels $labels What each link is called from each side.
 	 * @param SubjectLinkRule $subjectRule A case hangs as the subject under one case only, without a loop.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly CaseRelationStore $store,
@@ -530,7 +530,7 @@ class CaseRelationService implements CaseRelationServiceInterface {
 	 * @return int Number of counterpart cases updated.
 	 *
 	 * @spec openspec/specs/related-case-linking/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function cleanupForDeletedCase(string $caseId): int {
 		return $this->deletedCaseLinks->strip(caseId: $caseId);

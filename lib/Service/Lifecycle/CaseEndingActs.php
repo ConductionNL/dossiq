@@ -101,7 +101,7 @@ class CaseEndingActs {
 	 * @param CaseArchiveState $archiveState The platform's archive marker, which
 	 *                                       is the state the lists read.
 	 * @param LanguageMapText $text A translatable title or name as one string.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,

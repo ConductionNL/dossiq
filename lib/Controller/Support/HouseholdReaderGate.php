@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IUser;
 /**
  * Who may see a case's household, for the household cases endpoints.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class HouseholdReaderGate {
 
@@ -61,7 +61,7 @@ final class HouseholdReaderGate {
 	 *
 	 * @return JSONResponse|null 401 when nobody is signed in, 403 without sensitive access or case access, null otherwise.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(?IUser $user, string $caseId): ?JSONResponse {
 		if ($user === null) {
@@ -90,7 +90,7 @@ final class HouseholdReaderGate {
 	 *
 	 * @return Closure(string): bool Whether the reader may read the case with that uuid.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseFilterFor(IUser $user): Closure {
 		return fn (string $caseId): bool => $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
@@ -101,7 +101,7 @@ final class HouseholdReaderGate {
 	 *
 	 * @return JSONResponse 401.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unauthenticated(): JSONResponse {
 		return new JSONResponse(['message' => 'Sign in first.', 'error' => 'not-signed-in'], Http::STATUS_UNAUTHORIZED);

@@ -63,7 +63,7 @@ use OCP\IRequest;
  * Finish, abort, hold, draft, promote and record incompleteness, and the menu read.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseActsController extends Controller {
 	/**
@@ -74,7 +74,7 @@ class CaseActsController extends Controller {
 	 * @param CaseActCalls $calls Every act on a case, behind the session check and the per-case guard.
 	 * @param CaseActsOverviewInterface $overview The read the menu is drawn from.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,

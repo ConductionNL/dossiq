@@ -87,7 +87,7 @@ class PublicationService implements PublicationServiceInterface {
 	 * @param IEventDispatcher $eventDispatcher Dispatches the integriq delivery request (ADR-041).
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -120,7 +120,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-besluitvorming-workflow/tasks.md#task-7
 	 * @spec openspec/specs/contract-decision-delegation/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function publish(string $caseId, array $payload): array {
 		$channel = (string)($payload['channel'] ?? 'website');

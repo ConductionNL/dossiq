@@ -211,7 +211,7 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function testTheFirstRunOnlyRemembersTheFileVersions(): void {
 		$this->mappings = ['decision' => ['sourceSchema' => 'edited', 'propertyMapping' => ['by' => 'operator']]];
@@ -232,7 +232,7 @@ class LoadDefaultZgwMappingsRunTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function testAChangedFileVersionReimportsItsResources(): void {
 		$this->config = ['zgw_default_mapping_versions' => '{"zaak":1,"documents":1,"besluit":0,"catalogi":1}'];

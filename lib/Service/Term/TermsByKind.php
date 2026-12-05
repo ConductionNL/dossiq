@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\TermKind;
  * Reads a case's shaped terms by kind.
  *
  * @spec openspec/specs/termijn-reporting/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermsByKind {
 
@@ -47,7 +47,7 @@ final class TermsByKind {
 	 *
 	 * @return array<string, mixed>|null The term.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function first(array $terms, string $kind): ?array {
 		foreach ($terms as $term) {
@@ -68,7 +68,7 @@ final class TermsByKind {
 	 * @return array{phaseOverdue: bool, plannedOverdue: bool, statutoryOverdue: bool}
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function overdueFlags(array $terms): array {
 		return [

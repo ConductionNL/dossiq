@@ -48,7 +48,7 @@ final class PortalTaskOfRequest {
 	 * @param LoggerInterface                    $logger     Structured logger.
 	 * @param string                             $source     Who raised the task, on the task and on its close.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ?ResidentQuestionTaskInterface $portalTask,
@@ -70,7 +70,7 @@ final class PortalTaskOfRequest {
 	 *
 	 * @return array<string, mixed> The request, with `portalTask` when one was raised and remembered.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function raise(array $written, string $actor, Closure $remember): array {
 		if ($this->portalTask === null) {
@@ -104,7 +104,7 @@ final class PortalTaskOfRequest {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function closeIfLeftOpen(array $changes, array $patched): void {
 		if (array_key_exists('state', $changes) === false || $changes['state'] === 'open') {

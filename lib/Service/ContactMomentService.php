@@ -560,7 +560,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalize($result): array {
 		return (new CastArray())->toArray(value: $result);

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Writes an uploaded document and its record onto the case.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class UploadedDocumentWriter {
 
@@ -48,7 +48,7 @@ final class UploadedDocumentWriter {
 	 * @param DocumentRecordStore                $recordStore    Records and joins, and the file on the case.
 	 * @param DossierRecords                     $records        Where the record goes, its classification and its saved uuid.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly InformatieobjectMetadataNormaliser $normaliser,
@@ -76,7 +76,7 @@ final class UploadedDocumentWriter {
 	 * @throws \InvalidArgumentException When the submitted level is less restrictive than the default.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function write(string $caseId, string $fileName, string $content, array $metadata): array {
 		$store = $this->records->informatieobjects();
