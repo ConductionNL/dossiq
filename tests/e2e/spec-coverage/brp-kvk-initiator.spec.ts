@@ -386,7 +386,7 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md#person-search-hits-the-brp-register-set
-	test('person search lists a seeded personen-mock persona with BSN', async ({
+	test('person search lists a seeded personen-mock persona with birth date, never the BSN', async ({
 		page,
 	}) => {
 		const dialog = await openInitiatorStep(page)
@@ -396,11 +396,14 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		const result = page
 			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
 			.first()
-		// "listed with name, birthdate, and BSN": the name matched above, the
-		// other two out of the result's detail line.
+		// "listed with name and birthdate": the name matched above, the date
+		// out of the result's detail line. The BSN is not listed: since
+		// bsn-exact-lookup a number is revealed only on request, so neither
+		// the full number nor its masked form is part of the row.
 		await expect(result).toBeVisible({ timeout: 15_000 })
-		await expect(result).toContainText(`BSN ${PERSON.bsn}`)
 		await expect(result).toContainText(PERSON.birthDate)
+		await expect(result).not.toContainText(PERSON.bsn)
+		await expect(result).not.toContainText(PERSON.bsn.slice(-4))
 	})
 
 	// @e2e openspec/specs/initiator-selection/spec.md#company-search-hits-the-kvk-register-set
@@ -520,10 +523,16 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 			refId(saved.caseType),
 			'the case is of the type that was picked',
 		).toBe(caseTypeId)
+		// The row is found through dossiq's BSN lookup, as findParty does: a
+		// read answers the number masked (bsn-exact-lookup), so comparing the
+		// row's citizenServiceNumber would compare masks.
 		expect(String(saved.requester ?? ''), 'the requester uuid').not.toBe('')
-		const person = await showObject(api, 'brpPerson', String(saved.requester))
-		expect(person.citizenServiceNumber).toBe(PERSON.bsn)
+		expect(String(saved.requester)).toBe(
+			await findParty('brpPerson', 'citizenServiceNumber', PERSON.bsn),
+		)
 		expect(saved.initiatorType).toBe('person')
+		// The case's own projection does carry the full number, although the
+		// picker showed the row without it (measured live, 5 Dec 2026).
 		expect(saved.initiatorSourceId).toBe(PERSON.bsn)
 		expect(saved.initiatorDisplayName).toBe(PERSON.name)
 

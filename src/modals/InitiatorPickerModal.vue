@@ -79,7 +79,8 @@ import { initiatorChoice } from '../services/initiatorSearch.js'
 /**
  * Where a case's initiator is searched: the brpPerson, kvkCompany and
  * unregisteredOrganisation register sets and the reader's Nextcloud contacts.
- * A person shows birth date and BSN, a company its KvK number and an
+ * A person shows its birth date (a BSN is revealed only on request), a
+ * company its KvK number and an
  * organisation without a registry entry its country, so two parties of one
  * name are told apart. Such an organisation is recorded as a `company`.
  * The `id` of each is the kind a choice is recorded as (`initiatorType`).
