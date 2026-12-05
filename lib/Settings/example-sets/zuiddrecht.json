@@ -11858,13 +11858,17 @@
 					},
 					{
 						"id": "vraag",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Zienswijze derde belanghebbende vragen",
 						"config": {
-							"question": "Zienswijze derde belanghebbende vragen",
-							"details": "Stuur de derde de stukken die hem raken en vraag binnen twee weken om een zienswijze.",
-							"assignee": "{{cast:woo-en-informatie.gid}}",
-							"dueInDays": "10"
+							"title": "Zienswijze derde belanghebbende vragen",
+							"description": "Stuur de derde de stukken die hem raken en vraag binnen twee weken om een zienswijze.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:woo-en-informatie.gid}}"
+							},
+							"dueAt": "+10 days",
+							"outcomeKey": "answer"
 						},
 						"position": {
 							"x": 40,
@@ -11910,13 +11914,17 @@
 					},
 					{
 						"id": "vraag",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Documenten aanleveren voor het Woo-verzoek",
 						"config": {
-							"question": "Documenten aanleveren voor het Woo-verzoek",
-							"details": "Zoek de documenten over het onderwerp van het verzoek en lever ze aan in het dossier van de zaak.",
-							"assignee": "{{cast:woo-en-informatie.gid}}",
-							"dueInDays": "10"
+							"title": "Documenten aanleveren voor het Woo-verzoek",
+							"description": "Zoek de documenten over het onderwerp van het verzoek en lever ze aan in het dossier van de zaak.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:woo-en-informatie.gid}}"
+							},
+							"dueAt": "+10 days",
+							"outcomeKey": "answer"
 						},
 						"position": {
 							"x": 40,
@@ -11962,13 +11970,17 @@
 					},
 					{
 						"id": "vraag",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Verdagingsbrief versturen",
 						"config": {
-							"question": "Verdagingsbrief versturen",
-							"details": "Stuur de verzoeker de verdagingsbrief met de reden en de nieuwe uiterste datum.",
-							"assignee": "{{cast:woo-en-informatie.gid}}",
-							"dueInDays": "10"
+							"title": "Verdagingsbrief versturen",
+							"description": "Stuur de verzoeker de verdagingsbrief met de reden en de nieuwe uiterste datum.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:woo-en-informatie.gid}}"
+							},
+							"dueAt": "+10 days",
+							"outcomeKey": "answer"
 						},
 						"position": {
 							"x": 40,
