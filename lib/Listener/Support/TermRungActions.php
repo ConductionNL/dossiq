@@ -113,6 +113,11 @@ final class TermRungActions {
 			return;
 		}
 
+		if ($kind === TermTimerServiceInterface::KIND_REMEDY) {
+			$this->handleRemedyRung(fire: $fire);
+			return;
+		}
+
 		$this->handleBeslistermijnRung(fire: $fire);
 	}//end route()
 
@@ -138,6 +143,33 @@ final class TermRungActions {
 
 		$this->handlePauseExpiry(instance: $fire->instance, instanceId: $fire->instanceId);
 	}//end handleHersteltermijnRung()
+
+	/**
+	 * A remedy term running out: marked exceeded, nobody told. What the case type
+	 * declares to happen then runs from TermExpiryActsListener.
+	 *
+	 * @param TermRungFire $fire The rung's key, the TermijnInstance row and its id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	private function handleRemedyRung(TermRungFire $fire): void {
+		$status = (string)($fire->instance['status'] ?? '');
+		$ended = ($status === 'exceeded' || in_array($status, self::TERMINAL_STATUSES, true) === true);
+		if ($this->bucketFromRungKey(rungKey: $fire->rungKey) !== 0 || $ended === true) {
+			return;
+		}
+
+		$this->termService->updateTermijnInstance($fire->instanceId, ['status' => 'exceeded']);
+		$this->termService->recordEvent(
+			termInstanceId: $fire->instanceId,
+			type: 'exceeded',
+			basis: 'Awb 6:7',
+			rationale: 'Rechtsmiddeltermijn verstreken',
+			daysImpact: 0,
+		);
+	}//end handleRemedyRung()
 
 	/**
 	 * A beslistermijn rung: threshold bookkeeping, breach flip, accrual sync.

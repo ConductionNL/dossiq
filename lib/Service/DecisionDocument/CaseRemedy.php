@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseReadAndPatch;
+use OCA\Dossiq\Service\Term\RemedyTermTimer;
 use OCA\Dossiq\Service\Term\RunningTermCompletion;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -70,6 +71,7 @@ class CaseRemedy {
 	 * @param LoggerInterface         $logger      Says why a decision carries no clause.
 	 * @param SettingsService|null    $settings    Writes the day the decision was sent onto the case.
 	 * @param RunningTermCompletion|null $completion Completes the remedy term an objection in time ends.
+	 * @param RemedyTermTimer|null    $timer       Arms the remedy term's timer, so it runs out.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
@@ -79,6 +81,7 @@ class CaseRemedy {
 		private readonly LoggerInterface $logger,
 		private readonly ?SettingsService $settings = null,
 		private readonly ?RunningTermCompletion $completion = null,
+		private readonly ?RemedyTermTimer $timer = null,
 	) {
 	}//end __construct()
 
@@ -163,7 +166,7 @@ class CaseRemedy {
 			return null;
 		}
 
-		return $this->terms->bindLeadTime(
+		$bound = $this->terms->bindLeadTime(
 			caseId: $caseId,
 			kind: TermKind::REMEDY,
 			days: $days,
@@ -173,6 +176,12 @@ class CaseRemedy {
 			// saying open against what.
 			extra: ['decision' => $decisionId],
 		);
+		if ($bound === null || $this->timer === null) {
+			return $bound;
+		}
+
+		// A remedy term runs out on its engine timer, which is what runs the case type's onExpiry.
+		return $this->timer->arm(instance: $bound, days: $days);
 	}//end bindTerm()
 
 	/**
