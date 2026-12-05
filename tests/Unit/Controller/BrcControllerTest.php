@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -162,6 +163,8 @@ final class BrcStore {
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcControllerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -343,7 +346,7 @@ final class BrcControllerTest extends TestCase {
 				return in_array($scope, $this->scopes, true);
 			}
 		);
-		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
 		$this->logger = $logger;
@@ -421,7 +424,7 @@ final class BrcControllerTest extends TestCase {
 			fn (string $key): string => (['case_decision_schema' => $this->caseDecisionSchema][$key] ?? '')
 		);
 
-		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings, logger: $this->logger ?? $this->createMock(LoggerInterface::class));
+		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings, logger: $this->logger ?? $this->createMock(LoggerInterface::class), openRegister: $this->bridgeOf($this->zgw));
 	}//end controller()
 
 	/**

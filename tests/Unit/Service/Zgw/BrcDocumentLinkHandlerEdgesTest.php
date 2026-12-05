@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
 
@@ -40,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
  */
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 	private const BIO = '33333333-3333-4333-8333-333333333333';
@@ -55,7 +58,7 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$notFound = new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404);
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getObjectService')->willReturn($store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
 		$this->answersOf($zgw)->expects($this->once())->method('notFound')->willReturn($notFound);
 		$this->answersOf($zgw)->expects($this->never())->method('storeFailure');
@@ -63,7 +66,7 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 
-		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class)))
+		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 			->destroy(request: $this->createMock(originalClassName: IRequest::class), uuid: self::BIO);
 
 		$this->assertSame(expected: $notFound, actual: $response);
