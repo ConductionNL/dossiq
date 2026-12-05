@@ -205,4 +205,43 @@ class FrankendeskCaseListRowsTest extends TestCase {
 			$this->assertContains(needle: $assignee, haystack: ($members['dossiq-medewerkers'] ?? []), message: "$number: handler $assignee");
 		}
 	}//end testEveryHandlerMayReadTheCaseTypes()
+
+	/**
+	 * Ines's My views pins the two default views board Sidebar draws there, in the board's order.
+	 *
+	 * @return void
+	 */
+	public function testInesPinsTheBoardsTwoViews(): void {
+		$set   = $this->json(path: 'example-sets/frankendesk.json');
+		$menu  = null;
+		$slugs = [];
+		foreach ($set['userPreferences'] ?? [] as $preference) {
+			if ($preference['key'] === 'pref_cn_saved_view_menu') {
+				$this->assertSame(expected: '{{cast:ines.uid}}', actual: $preference['user']);
+				$menu = json_decode($preference['value'], true);
+			}
+		}
+
+		$overlay = [];
+		foreach ($set['appConfig'] as $config) {
+			if ($config['key'] === 'menu_overlay') {
+				$overlay = json_decode($config['value'], true);
+			}
+		}
+
+		foreach ($overlay['pages'][0]['configAppend']['defaultSavedViews'] ?? [] as $view) {
+			$slugs[] = 'default:'.$view['slug'];
+		}
+
+		$this->assertSame(
+			expected: [
+				['id' => 'default:onboardings-this-month', 'page' => 'Cases', 'name' => 'Onboardings deze maand'],
+				['id' => 'default:awaiting-organisation', 'page' => 'Cases', 'name' => 'Wacht op de organisatie'],
+			],
+			actual: $menu
+		);
+		foreach ($menu as $entry) {
+			$this->assertContains(needle: $entry['id'], haystack: $slugs);
+		}
+	}//end testInesPinsTheBoardsTwoViews()
 }//end class
