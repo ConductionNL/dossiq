@@ -22,6 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Registrar;
 
 use OCA\Dossiq\Service\CommunicationChannel;
 use OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
@@ -63,24 +64,26 @@ class ZgwPartsRegistrarTest extends TestCase {
 	}//end factories()
 
 	/**
-	 * A container holding dossiq's services, and OpenRegister's when given.
+	 * A container holding dossiq's services, with OpenRegister's behind the bridge when given.
 	 *
 	 * @param array<string, object> $openRegister OpenRegister's services by class name.
-	 * @param LoggerInterface       $logger       The logger.
 	 *
 	 * @return ContainerInterface
 	 */
-	private function container(array $openRegister, LoggerInterface $logger): ContainerInterface {
+	private function container(array $openRegister): ContainerInterface {
+		$bridge = $this->createMock(OpenRegisterBridge::class);
+		$bridge->method('classNamed')->willReturnCallback(
+			static fn (string $class): ?object => ($openRegister[$class] ?? null)
+		);
 		$own = [
-			LoggerInterface::class => $logger,
+			LoggerInterface::class => $this->createMock(LoggerInterface::class),
 			ApiCredentialResolver::class => $this->createMock(ApiCredentialResolver::class),
 			CommunicationChannel::class => new CommunicationChannel(),
+			OpenRegisterBridge::class => $bridge,
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($own, $openRegister): object {
-				return ($own[$id] ?? $openRegister[$id] ?? throw new RuntimeException('no '.$id));
-			}
+			static fn (string $id): object => ($own[$id] ?? throw new RuntimeException('no '.$id))
 		);
 
 		return $container;
@@ -102,23 +105,19 @@ class ZgwPartsRegistrarTest extends TestCase {
 	 */
 	public function testTheCallerCheckTakesOpenRegistersConsumers(): void {
 		$consumers = new \stdClass();
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->never())->method('warning');
 
-		$auth = $this->factories()[ZgwCallerAuth::class]($this->container(openRegister: ['OCA\\OpenRegister\\Db\\ConsumerMapper' => $consumers], logger: $logger));
+		$auth = $this->factories()[ZgwCallerAuth::class]($this->container(openRegister: ['OCA\\OpenRegister\\Db\\ConsumerMapper' => $consumers]));
 
 		$this->assertSame($consumers, $auth->consumers());
 	}//end testTheCallerCheckTakesOpenRegistersConsumers()
 
 	/**
-	 * Without OpenRegister both parts are still built, and the missing service is logged.
+	 * Without OpenRegister both parts are still built.
 	 *
 	 * @return void
 	 */
-	public function testWithoutOpenRegisterBothPartsAreBuiltAndLogged(): void {
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->exactly(2))->method('warning');
-		$container = $this->container(openRegister: [], logger: $logger);
+	public function testWithoutOpenRegisterBothPartsAreBuilt(): void {
+		$container = $this->container(openRegister: []);
 		$factories = $this->factories();
 
 		$auth = $factories[ZgwCallerAuth::class]($container);
@@ -126,5 +125,5 @@ class ZgwPartsRegistrarTest extends TestCase {
 
 		$this->assertNull($auth->consumers());
 		$this->assertInstanceOf(ZgwFieldMapping::class, $mapping);
-	}//end testWithoutOpenRegisterBothPartsAreBuiltAndLogged()
+	}//end testWithoutOpenRegisterBothPartsAreBuilt()
 }//end class
