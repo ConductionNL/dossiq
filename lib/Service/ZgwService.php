@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
+use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
