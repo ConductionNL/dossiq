@@ -96,10 +96,14 @@ final class NoticeTemplates {
 	 */
 	private function rows(): array {
 		if ($this->rows === null) {
-			$this->rows = array_replace_recursive(
-				self::index(rows: self::shipped()),
-				self::index(rows: $this->stored())
-			);
+			$rows = self::index(rows: self::shipped());
+			foreach (self::index(rows: $this->stored()) as $key => $byLanguage) {
+				foreach ($byLanguage as $language => $row) {
+					$rows[$key][$language] = $row;
+				}
+			}
+
+			$this->rows = $rows;
 		}
 
 		return $this->rows;

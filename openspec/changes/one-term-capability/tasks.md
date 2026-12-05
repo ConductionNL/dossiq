@@ -128,5 +128,10 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
 
 ## 6. Close
 
-- [ ] 6.1 `composer check:strict` on changed files, unit tests of touched classes, `npm run test:l10n`.
+- [x] 6.1 `composer check:strict` on changed files, unit tests of touched classes, `npm run test:l10n`.
+      Done 5 Dec on the 34 lib files and 33 test files the change's PRs touched (#8344 to #8388): php -l, phpcs,
+      phpstan, phpmd clean; psalm clean on them apart from the sandbox's MissingOverrideAttribute and two InvalidOperand
+      lines in CaseTermsService from #8224 (not this change); the NoticeTemplates finding fixed here. 33/33 test files
+      green. `npm run test:l10n` green after #8389 sorted the catalogues (other PRs' keys, no key changed).
 - [ ] 6.2 Sync the delta into `openspec/specs/termijn-binding/spec.md`; tick T09 in the parent change; archive.
+      Waits on 4.4 (the drain after the demo hosts run the 4.3 repair step).
