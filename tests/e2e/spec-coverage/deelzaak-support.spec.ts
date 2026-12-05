@@ -443,7 +443,7 @@ test.describe('Sub-case count badge (deelzaak-support REQ — case list)', () =>
 		// 🔴 THE OLD LOCATOR WAS DUTCH AND THE INSTANCE IS ENGLISH.
 		// It matched `/\d+ deelzaken/i`. `subCaseCountBadge()` in
 		// src/utils/subCaseHelpers.js returns `t('dossiq', '{count}
-		// sub-cases')`, and "N deelzaken" is only what l10n/nl.json renders
+		// sub-cases')`, and "N deelzaken" is only what l10n/source/nl.json renders
 		// that into. So on the English CI instance the badge is on the page and
 		// the assertion could not see it, which is why the old body could only
 		// ever take its own "no badge present" branch. Both spellings now.

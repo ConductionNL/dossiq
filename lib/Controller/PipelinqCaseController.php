@@ -19,7 +19,7 @@
  * reader may not see. A browser calling pipelinq directly would have to
  * reimplement each of them, and the consumers would stay without a caller.
  *
- * Every case route checks the caller against the case first (CaseAccessGuard,
+ * Every case route checks the caller against the case first (CaseAccessQuestion,
  * fail closed). Filing onto another case needs mutation access on BOTH cases:
  * putting a call on a case is a change to that case.
  *
@@ -44,7 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CorrespondenceLanguageConsumerInterface;
 use OCA\Dossiq\Kernel\Contracts\MilestoneRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\PartyKindConsumerInterface;
@@ -77,7 +77,7 @@ class PipelinqCaseController extends Controller {
 	 * @param PartyKindConsumerInterface              $kinds       The kinds and the per-case-type acceptance.
 	 * @param CorrespondenceLanguageConsumerInterface $languages   The language to write in, with its reason.
 	 * @param MilestoneRepositoryInterface            $cases       Reads a case's type without the client supplying it.
-	 * @param CaseAccessGuardInterface                $access      Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface                $access      Per-case authorization (fails closed).
 	 * @param IUserSession                   $userSession The current session.
 	 * @param IL10N                          $l10n        The translations.
 	 */
@@ -88,7 +88,7 @@ class PipelinqCaseController extends Controller {
 		private readonly PartyKindConsumerInterface $kinds,
 		private readonly CorrespondenceLanguageConsumerInterface $languages,
 		private readonly MilestoneRepositoryInterface $cases,
-		private readonly CaseAccessGuardInterface $access,
+		private readonly CaseAccessQuestionInterface $access,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -137,7 +137,7 @@ class PipelinqCaseController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 

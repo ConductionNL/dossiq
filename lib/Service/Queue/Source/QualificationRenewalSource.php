@@ -24,7 +24,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Override;
 /**
  * The qualifications ending within 90 days of suppliers whose contracts the reader manages.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 class QualificationRenewalSource extends RegisterBackedSource {
 
@@ -121,7 +121,7 @@ class QualificationRenewalSource extends RegisterBackedSource {
 	 *
 	 * @return array<int, QueueItem> The items.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
 	 */
 	#[Override]
 	public function itemsFor(string $userId): array {

@@ -89,7 +89,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 * @return array<string, mixed> The result.
 	 */
 	private function copyOne(DocumentCopy $copy): array {
-		if ($this->reader->guardReadable(user: $copy->user, infoObjectId: $copy->id) !== null) {
+		if ($this->reader->guardReadable(infoObjectId: $copy->id) !== null) {
 			return self::failed(id: $copy->id, error: 'Insufficient clearance');
 		}
 

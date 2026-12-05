@@ -34,8 +34,11 @@ for (const dir of fs.readdirSync(PACKAGES)) {
 	}
 }
 
+// `{{date:-26@fri}}` (the closed cases of #7746) is the first such weekday at or
+// after the offset; those cases are closed and filtered out below, so the
+// plain offset is enough here.
 function offset(value) {
-	return Number(/\{\{date:(-?\d+)\}\}/.exec(value)[1])
+	return Number(/\{\{date:(-?\d+)(?:@[a-z]{3})?\}\}/.exec(value)[1])
 }
 
 function deadlineOf(o) {

@@ -44,7 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  */
 class CaseTypeRightsByRoleTest extends TestCase {
 

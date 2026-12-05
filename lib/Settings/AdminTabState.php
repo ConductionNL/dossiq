@@ -62,7 +62,7 @@ class AdminTabState {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	public function provide(IInitialState $initialState): void {
 		// The publication card on VTH: the template and the publication date rule.

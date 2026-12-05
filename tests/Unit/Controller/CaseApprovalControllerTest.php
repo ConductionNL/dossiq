@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseApprovalController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Cases\ApprovalRequest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -57,9 +57,9 @@ class CaseApprovalControllerTest extends TestCase {
 	/**
 	 * The case access guard double.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	/**
 	 * The logger double.
@@ -75,7 +75,7 @@ class CaseApprovalControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->approvals = $this->createMock(ApprovalRequest::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
@@ -112,7 +112,7 @@ class CaseApprovalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRaiseRequiresAUser(): void {
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$this->approvals->expects($this->never())->method('raise');
 
 		$response = $this->controller(user: null)->raise('case-1', 'besluit');
@@ -128,7 +128,7 @@ class CaseApprovalControllerTest extends TestCase {
 	 */
 	public function testRaiseRequiresCaseMutationAccess(): void {
 		$user = $this->user('bob');
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('case-1', $user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('case-1', $user)->willReturn(false);
 		$this->approvals->expects($this->never())->method('raise');
 
 		$response = $this->controller(user: $user)->raise('case-1', 'besluit');
@@ -143,7 +143,7 @@ class CaseApprovalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRaiseAsksForTheApprovalAsTheUser(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->approvals->expects($this->once())->method('raise')->with('case-1', 'besluit', 'alice')->willReturn(['id' => 'appr-1']);
 
 		$response = $this->controller(user: $this->user('alice'))->raise('case-1', 'besluit');
@@ -158,7 +158,7 @@ class CaseApprovalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalCarriesItsRuleAndStatus(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->approvals->method('raise')->willThrowException(new RefusedException('already-pending', '', RefusedException::STATUS_REFUSED));
 		$this->logger->expects($this->once())->method('info')->with(
 			'CaseApprovalController: raise approval refused',
@@ -177,7 +177,7 @@ class CaseApprovalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureIs500(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->approvals->method('raise')->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects($this->once())->method('error')->with(
 			'CaseApprovalController: the approval could not be asked for',

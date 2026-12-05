@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseFlowActionsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationDetailsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -82,7 +82,7 @@ class CaseRelationController extends Controller {
 	 * @param IRequest $request Inbound request.
 	 * @param CaseRelationServiceInterface $caseRelationService Backend service.
 	 * @param IUserSession $userSession Current user session.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param CaseRelationDetailsInterface $caseRelationDetails Number, case type, status and handler per related case.
 	 * @param CaseFlowActionsInterface $flowActions The case's planned follow-ups, listed with `?planned=1`.
 	 * @param RelatedCaseStarterInterface $starter Starts a related case (an escalation).
@@ -91,7 +91,7 @@ class CaseRelationController extends Controller {
 		IRequest $request,
 		private readonly CaseRelationServiceInterface $caseRelationService,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly CaseRelationDetailsInterface $caseRelationDetails,
 		private readonly CaseFlowActionsInterface $flowActions,
 		private readonly RelatedCaseStarterInterface $starter,
@@ -102,7 +102,7 @@ class CaseRelationController extends Controller {
 	/**
 	 * List the typed peer relations of a case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`.
 	 *
 	 * This docblock used to read *"the service resolves the case through OR
 	 * RBAC; an unreadable case yields an empty list"*. That was false. The
@@ -128,13 +128,13 @@ class CaseRelationController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->accessDenied();
 		}
 
 		$rows = $this->caseRelationDetails->describe(
 			rows: $this->caseRelationService->listRelations(caseId: $caseId),
-			canRead: fn (string $relatedId): bool => $this->caseAccessGuard->hasCaseReadAccess(caseId: $relatedId, user: $user),
+			canRead: fn (string $relatedId): bool => $this->caseAccessGuard->allowsRead(caseId: $relatedId, user: $user),
 		);
 
 		if ((string)$this->request->getParam('planned', '') === '1') {
@@ -166,7 +166,7 @@ class CaseRelationController extends Controller {
 	 *
 	 * Expects JSON body `{ targetId, aardRelatie, toelichting? }`.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()` on BOTH the
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()` on BOTH the
 	 * origin case (`$caseId`) and the target case, which is what this docblock
 	 * always claimed the service did. It did not — see `list()` above for why
 	 * the service-level refusal was inert.
@@ -205,7 +205,7 @@ class CaseRelationController extends Controller {
 	 *
 	 * @return JSONResponse The new case with `linked` (201), or the refusal.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function start(string $caseId): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -213,7 +213,7 @@ class CaseRelationController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->accessDenied();
 		}
 
@@ -297,7 +297,7 @@ class CaseRelationController extends Controller {
 	/**
 	 * Remove a typed peer relation between two cases (two-sided).
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()` on both cases.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()` on both cases.
 	 *
 	 * @param string $caseId Origin case UUID.
 	 * @param string $targetId Target case UUID.
@@ -366,11 +366,11 @@ class CaseRelationController extends Controller {
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
 	private function bothCasesReadable(string $caseId, string $targetId, IUser $user): bool {
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return false;
 		}
 
-		return $this->caseAccessGuard->hasCaseReadAccess(caseId: $targetId, user: $user);
+		return $this->caseAccessGuard->allowsRead(caseId: $targetId, user: $user);
 	}//end bothCasesReadable()
 
 	/**

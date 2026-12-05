@@ -115,7 +115,7 @@ class PersonRelationReader {
 	 *
 	 * @return array{available:bool,reason:string,relations:array<int,array{relation:string,burgerservicenummer:string}>}
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalised(mixed $answer, IntegriqLeaf $leaf): array {
 		if (is_array($answer) === false || is_bool($answer['available'] ?? null) === false) {

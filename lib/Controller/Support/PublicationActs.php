@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\IUser;
  * The publication acts of a case's decision.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class PublicationActs {
 
@@ -50,7 +50,7 @@ class PublicationActs {
 	 * @param DisclosurePublicationServiceInterface $publicationService Publishes and withdraws through OpenCatalogi.
 	 * @param IL10N                          $l10n               Translations for the refusal a header action shows.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly HandlerActsAsSystemInterface $handlerActs,
@@ -72,7 +72,7 @@ class PublicationActs {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function requireHandlerToPublish(string $caseId, IUser $user, string $decisionId): JSONResponse {
 		return $this->requireHandlerAndRun(
@@ -96,7 +96,7 @@ class PublicationActs {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function requireHandlerToWithdraw(string $caseId, IUser $user, string $decisionId): JSONResponse {
 		return $this->requireHandlerAndRun(
@@ -123,7 +123,7 @@ class PublicationActs {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function requireHandlerAndRun(string $caseId, IUser $user, string $decisionId, array $act): JSONResponse {
 		try {

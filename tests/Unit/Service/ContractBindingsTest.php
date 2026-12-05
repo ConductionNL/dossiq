@@ -22,6 +22,8 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\ContractBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,18 +38,11 @@ class ContractBindingsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testEveryContractIsAliasedOnceToItsImplementation(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
-		$context->method('registerServiceAlias')->willReturnCallback(
-			callback: function (string $alias, string $target) use (&$aliases): void {
-				$aliases[] = [$alias, $target];
-			}
-		);
-
-		(new ContractBindings())->register(context: $context);
+		(new ContractBindings())->bind(container: $this->recordingContainer(aliases: $aliases));
 
 		$this->assertNotEmpty(actual: $aliases, message: 'the contracts are bound');
 
@@ -69,4 +64,111 @@ class ContractBindingsTest extends TestCase {
 			);
 		}
 	}//end testEveryContractIsAliasedOnceToItsImplementation()
+
+	/**
+	 * Nothing is bound until a contract is loaded; then everything, once.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function testTheContractsAreBoundWhenTheFirstOneIsLoaded(): void {
+		$aliases = [];
+		(new ContractBindings())->bindOnFirstUse(container: $this->recordingContainer(aliases: $aliases));
+
+		// A class outside the contracts leaves the binding alone.
+		class_exists(class: 'OCA\\Dossiq\\Service\\NoSuchServiceForContractBindingsTest');
+		$this->assertSame(expected: [], actual: $aliases, message: 'nothing is bound before a contract is loaded');
+
+		// Names that do not exist still pass through every autoloader, so the watcher sees them.
+		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'NoSuchContractForContractBindingsTest');
+		$bound = count(value: $aliases);
+		$this->assertGreaterThan(expected: 400, actual: $bound, message: 'the first contract binds every contract');
+
+		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'AnotherMissingContractForContractBindingsTest');
+		$this->assertSame(expected: $bound, actual: count(value: $aliases), message: 'the watcher binds once and steps aside');
+	}//end testTheContractsAreBoundWhenTheFirstOneIsLoaded()
+
+	/**
+	 * No code asks the server container for a contract by name.
+	 *
+	 * That is the one lookup that does not fall back into dossiq's container,
+	 * so on a request where no contract was loaded yet it would find no alias.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function testNoCodeAsksTheServerContainerForAContract(): void {
+		$offenders = [];
+		$files     = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__ . '/../../../lib'));
+		foreach ($files as $file) {
+			if ($file->isFile() === false || $file->getExtension() !== 'php') {
+				continue;
+			}
+
+			$source = (string) file_get_contents(filename: $file->getPathname());
+			preg_match_all(
+				pattern: '/^use OCA\\\\Dossiq\\\\Kernel\\\\Contracts\\\\(\\w+)(?: as (\\w+))?;/m',
+				subject: $source,
+				matches: $uses,
+				flags: PREG_SET_ORDER
+			);
+			$names = ['(?:\\\\?OCA\\\\Dossiq\\\\Kernel\\\\Contracts\\\\\\w+)'];
+			foreach ($uses as $use) {
+				$name = $use[1];
+				if (($use[2] ?? '') !== '') {
+					$name = $use[2];
+				}
+
+				$names[] = preg_quote(str: $name, delimiter: '/');
+			}
+
+			$pattern = '/Server::get\\(\\s*(?:' . implode(separator: '|', array: $names) . ')::class'
+				. '|Server::get\\(\\s*[\'"]OCA\\\\{1,2}Dossiq\\\\{1,2}Kernel\\\\{1,2}Contracts/';
+			if (preg_match(pattern: $pattern, subject: $source) === 1) {
+				$offenders[] = $file->getPathname();
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $offenders, message: 'resolve a Kernel contract by autowiring or dossiq\'s own container');
+	}//end testNoCodeAsksTheServerContainerForAContract()
+
+	/**
+	 * A container that takes no aliases gets them through the context, at once.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function testAContainerWithoutAliasesGetsThemThroughTheContext(): void {
+		$aliases = [];
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->method('registerServiceAlias')->willReturnCallback(
+			callback: function (string $alias, string $target) use (&$aliases): void {
+				$aliases[] = [$alias, $target];
+			}
+		);
+
+		(new ContractBindings())->register(context: $context, container: $this->createMock(originalClassName: ContainerInterface::class));
+
+		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'every contract is bound through the context');
+	}//end testAContainerWithoutAliasesGetsThemThroughTheContext()
+
+	/**
+	 * A container that records every alias written into it.
+	 *
+	 * @param array<int, array{0: string, 1: string}> $aliases The recorded aliases.
+	 *
+	 * @return IContainer
+	 */
+	private function recordingContainer(array &$aliases): IContainer {
+		$container = $this->createMock(originalClassName: IContainer::class);
+		$container->method('registerAlias')->willReturnCallback(
+			callback: function (string $alias, string $target) use (&$aliases): void {
+				$aliases[] = [$alias, $target];
+			}
+		);
+		return $container;
+	}//end recordingContainer()
 }//end class

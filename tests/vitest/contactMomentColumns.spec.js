@@ -16,7 +16,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
 const card = simple.configAppend.widgets.find((widget) => widget.id === 'case-contact-moments-card')
 const schema = read('lib/Settings/register.d/40-kcc-werkplek.json').components.schemas.contactmoment.properties
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const column = (key) => card.content.columns.find((entry) => entry.key === key)
 
 describe('the contact moments on the Contact tab', () => {

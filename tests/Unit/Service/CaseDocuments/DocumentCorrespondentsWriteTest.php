@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\People\PersonLinkReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -37,7 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Dossiq\Service\CaseDocumentsService
  * @uses \OCA\Dossiq\Service\DocumentUpload
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
  * @uses \OCA\Dossiq\Service\CaseDocuments\CorrespondentWriter
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentListingLabels
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentCorrespondents
@@ -199,12 +197,6 @@ class DocumentCorrespondentsWriteTest extends TestCase {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->service = new CaseDocumentsService(
 			settingsService: $settings,
-			accessGuard: new InformatieobjectAccessGuard(
-				settingsService: $settings,
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				logger: $logger,
-				exceptions: $this->createConfiguredMock(DocumentAccessExceptionRule::class, ['admits' => true]),
-			),
 			statusLifecycle: new InformatieobjectStatusLifecycle(settingsService: $settings, logger: $logger),
 			normaliser: new InformatieobjectMetadataNormaliser(),
 			logger: $logger,

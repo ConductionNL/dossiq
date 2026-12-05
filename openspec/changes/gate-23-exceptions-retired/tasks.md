@@ -1,0 +1,27 @@
+# Tasks: gate-23-exceptions-retired
+
+Decided on 5 December 2026 (proposal.md, Decision): option C, the exceptions stay sunsetting, the definition-driven lifecycle comes first.
+
+## 1. Decision
+
+- [x] 1.1 Record the decision per cluster in proposal.md, and as `DECISION (dossiq-3)` in the coordinator queue.
+- [x] 1.2 The audit cluster (rule 2) needs no ADR: gate 23 clears a class that writes through OpenRegister's `AuditTrailMapper`, and ADR-004 leaves rule 2 uncovered on purpose. Recorded in proposal.md.
+
+## 2. Retire what has a target (option A)
+
+- [ ] 2.1 `StateMachineService`: declare the decision lifecycle on the register (`x-openregister-lifecycle`: six states, one back edge), move "immutable from signed" into a guard OpenRegister enforces, repoint its callers (`BeschikkingService`, `ContractBindings`, `DecisionDocument/*`, `SigningConclusionRecorder`, `DecisionDocumentImmutabilityListener`) and delete the class, its interface and its tests. Drop its path from ADR-005.
+  - Open: a change of its own, reviewed, because it carries the rule that a signed decision cannot change. Started 5 Dec 2026 as `decision-lifecycle-on-the-register`: phase 1 (the declaration, enforced beside the PHP guard) built; phase 2 repoints the callers and deletes the class.
+- [ ] 2.2 `CopyEmbeddedObjectionAuditTrail`: delete it once its dry run reports zero embedded arrays on every instance.
+  - Open: needs that measurement on the live instances.
+- [ ] 2.3 `TenantMigrationService`: deleted by `tenancy-onto-openregister-organisation` task 6.4.
+  - Open: waits on that task (a person records `unmigrated = 0`).
+
+## 3. Keep the sunsets honest
+
+- [ ] 3.1 Before 2027-01-31, re-argue ADR-005 at its sunset: renew it with a new date that names only what still has no OpenRegister target (`StatusTransitionService`, `BulkStatusTransitionService`), and drop the paths that retired.
+  - Open: due in January 2027.
+
+## 4. One OpenRegister change per missing capability (option B, in order)
+
+- [ ] 4.1 An openregister change for a definition-driven lifecycle: an edge list read from a related definition object, with per-edge guards, authorisation and actions. dossiq retires `StatusTransitionService` when it lands.
+  - Open: not started in openregister.

@@ -1,0 +1,128 @@
+<?php
+
+/**
+ * The beschikking schema declares on the register the edges of REQ-BES-005
+ * and of the decision-document lifecycle, the frozen content fields per state,
+ * their refusal text and the write-once successor pointer. The edges are read
+ * from nowhere else (StateMachineService asks OpenRegister); the freeze is
+ * still guarded in PHP too until decision-lifecycle-on-the-register phase 3,
+ * and this test keeps the two copies of it identical meanwhile.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/beschikking-generatie/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Service;
+
+use OCA\Dossiq\Kernel\Contracts\StateMachineServiceInterface;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\StateMachineService;
+use PHPUnit\Framework\TestCase;
+
+class DecisionLifecycleDeclarationTest extends TestCase {
+
+	/**
+	 * REQ-BES-005: five forward edges and the one back edge (approved-mandate -> draft).
+	 *
+	 * The register is the only copy the app reads; this pin is what a change
+	 * to it has to argue with.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const BESCHIKKING_EDGES = [
+		'draft' => ['approved-mandate'],
+		'approved-mandate' => ['signed', 'draft'],
+		'signed' => ['sent'],
+		'sent' => ['received-confirmation', 'archived'],
+		'received-confirmation' => ['archived'],
+	];
+
+	/**
+	 * The beschikking schema as the fragment ships it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function schema(): array {
+		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/register.d/30-beschikking.json'), true);
+		return $fragment['components']['schemas']['beschikking'];
+	}//end schema()
+
+	/**
+	 * Edges as sorted "from>to" strings.
+	 *
+	 * @param array<string, array<int, string>> $table From-state to its permitted targets.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function edgesOf(array $table): array {
+		$edges = [];
+		foreach ($table as $from => $targets) {
+			foreach ($targets as $to) {
+				$edges[] = $from . '>' . $to;
+			}
+		}
+
+		sort($edges);
+		return array_values(array_unique($edges));
+	}//end edgesOf()
+
+	public function testTheDeclaredEdgesAreExactlyTheBeschikkingAndDecisionDocumentGraphs(): void {
+		$expected = self::edgesOf(array_merge_recursive(self::BESCHIKKING_EDGES, DecisionDocumentLifecycle::TRANSITIONS));
+
+		$declared = [];
+		foreach ($this->schema()['x-openregister-lifecycle']['transitions'] as $transition) {
+			foreach ($transition['from'] as $from) {
+				$declared[$from][] = $transition['to'];
+			}
+		}
+
+		$this->assertSame($expected, self::edgesOf($declared));
+	}//end testTheDeclaredEdgesAreExactlyTheBeschikkingAndDecisionDocumentGraphs()
+
+	public function testEveryStateIsInTheEnumAndTheLifecycleStartsInDraft(): void {
+		$schema = $this->schema();
+		$lifecycle = $schema['x-openregister-lifecycle'];
+		$this->assertSame('currentStatus', $lifecycle['field']);
+		$this->assertSame('draft', $lifecycle['initial']);
+
+		$enum = $schema['properties']['currentStatus']['enum'];
+		foreach ($lifecycle['transitions'] as $name => $transition) {
+			$this->assertContains($transition['to'], $enum, $name);
+			foreach ($transition['from'] as $from) {
+				$this->assertContains($from, $enum, $name);
+			}
+		}
+	}//end testEveryStateIsInTheEnumAndTheLifecycleStartsInDraft()
+
+	public function testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone(): void {
+		$states = $this->schema()['x-openregister-lifecycle']['states'];
+		$this->assertEqualsCanonicalizing(StateMachineService::IMMUTABLE_STATUSES, array_keys($states));
+
+		foreach ($states as $state => $block) {
+			$rules = $block['fields']['readOnly'];
+			$this->assertCount(1, $rules, $state);
+			$this->assertSame(StateMachineServiceInterface::CONTENT_FIELDS, $rules[0]['fields'], $state);
+			$this->assertSame(StateMachineServiceInterface::IMMUTABLE_MESSAGE, $rules[0]['message'], $state);
+			// No groups: the freeze binds administrators too, as the PHP guard does.
+			$this->assertArrayNotHasKey('groups', $rules[0], $state);
+		}
+	}//end testTheFrozenStatesFreezeExactlyTheContentFieldsForEveryone()
+
+	public function testEveryFrozenFieldIsAPropertyOfTheSchema(): void {
+		$properties = $this->schema()['properties'];
+		foreach (StateMachineServiceInterface::CONTENT_FIELDS as $field) {
+			$this->assertArrayHasKey($field, $properties, $field);
+		}
+	}//end testEveryFrozenFieldIsAPropertyOfTheSchema()
+
+	public function testTheWriteOnceFieldsAreImmutable(): void {
+		$properties = $this->schema()['properties'];
+		foreach (StateMachineServiceInterface::WRITE_ONCE_FIELDS as $field) {
+			$this->assertTrue($properties[$field]['immutable'] ?? false, $field);
+		}
+	}//end testTheWriteOnceFieldsAreImmutable()
+}//end class

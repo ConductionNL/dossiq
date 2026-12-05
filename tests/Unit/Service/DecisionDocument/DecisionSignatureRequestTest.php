@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -102,7 +102,7 @@ class DecisionSignatureRequestTest extends TestCase {
 	 */
 	private function stored(array $decision, bool $mayBeSigned=true): void {
 		$this->repository->method('requireBeschikking')->willReturn($decision);
-		$this->stateMachine->method('validateTransition')->willReturn($mayBeSigned);
+		$this->stateMachine->method('allowsMove')->willReturn($mayBeSigned);
 	}//end stored()
 
 	/**

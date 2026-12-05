@@ -166,7 +166,7 @@ class CollectionCaseLinks {
 	public function publicationPath(string $publicationId): string {
 		$catalogSlug = $this->settingsService->getConfigValue('woo_publication_catalog_slug', 'publication');
 
-		return '/index.php/apps/opencatalogi/' . $catalogSlug . '/' . $publicationId;
+		return '/index.php/apps/opencatalogi/publications/' . $catalogSlug . '/' . $publicationId;
 	}//end publicationPath()
 
 	/**

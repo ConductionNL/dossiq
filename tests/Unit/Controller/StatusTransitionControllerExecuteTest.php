@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use LogicException;
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\StatusTransitionService;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCP\AppFramework\Http;
@@ -114,7 +114,7 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 			transitionEngine: $this->engine,
 			userSession: $this->session,
 			logger: $this->logger,
-			caseAccessGuard: $this->createMock(CaseAccessGuard::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestion::class),
 		);
 	}//end controller()
 

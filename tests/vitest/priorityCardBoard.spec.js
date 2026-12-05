@@ -31,7 +31,7 @@ const simple = buildProfiledManifest(
 ).pages.find((page) => page.id === 'CaseDetail').config
 
 const card = simple.widgets.find((widget) => widget.id === 'case-priority-card')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqCase Prioriteit card', () => {
 	it('is a facts card with the priority as its header pill', () => {

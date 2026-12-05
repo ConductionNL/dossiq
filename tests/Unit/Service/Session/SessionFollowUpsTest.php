@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-a-planned-session-opens-as-a-meeting-in-the-decision-app-req-css-6
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class SessionFollowUpsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function testASessionWithoutALabelIsRecordedUnderItsKey(): void {
 		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
@@ -84,7 +84,7 @@ class SessionFollowUpsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function testPlanningAndMinutesMarkTheCase(): void {
 		$marks = $this->createMock(originalClassName: CaseSessionMarks::class);
@@ -104,7 +104,7 @@ class SessionFollowUpsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
+	 * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/specs/case-session-with-parties-and-minutes/spec.md#requirement-planning-a-session-keeps-the-inspection-floor-and-the-invitee-roles-req-css-2
 	 */
 	public function testARefusedSessionIsLoggedWithItsCause(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

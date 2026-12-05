@@ -50,10 +50,13 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDownloadResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for the main Dossiq dashboard page plus the PWA assets.
@@ -123,14 +126,16 @@ class DashboardController extends Controller {
 	 * @param IInitialState $initialState Page initial state, for the roadmap feature list.
 	 * @param IAppConfig    $appConfig    App configuration.
 	 * @param SurfaceLoadEvents $surfaces The Files and Viewer load events a page dispatches.
+	 * @param ContainerInterface|null $container Looks up OpenRegister's public-page resolver by name.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IInitialState $initialState,
 		private readonly IAppConfig $appConfig,
 		private readonly SurfaceLoadEvents $surfaces,
+		private readonly ?ContainerInterface $container = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->assets = new PublicAssetDownloads();
@@ -167,6 +172,66 @@ class DashboardController extends Controller {
 	}//end catchAll()
 
 	/**
+	 * Serve a page the manifest declares public, to a visitor with or without a session.
+	 *
+	 * `dashboard#publicPage` on `/public/{path}` (OpenRegister AppHost
+	 * `Routes::standardWithPublicPages()`). OpenRegister's PublicPageResolver
+	 * reads dossiq's bundled manifest: a page with `config.mode: "public"`
+	 * under a `/public/` route (the citizen status page) gets the public
+	 * shell; any other path gets the login, or the app for a signed-in user.
+	 * The resolver is looked up by name for the reason this class does not
+	 * extend the AppHost generic: an OpenRegister class must not be loaded
+	 * here when OpenRegister is absent, and then nothing is public.
+	 *
+	 * @param string $path The path under `/public/`, without the prefix.
+	 *
+	 * @return Response The public shell, the ordinary shell, the login redirect, or a 404.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-public-status-page-opens-without-a-session-req-cm-84
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function publicPage(string $path = ''): Response {
+		$resolver = $this->publicPageResolver();
+		if ($resolver === null) {
+			return new TemplateResponse('core', '404', [], TemplateResponse::RENDER_AS_GUEST);
+		}
+
+		$wanted = '/public/' . ltrim($path, '/');
+		if ($resolver->isDeclared($this->appName, $wanted) === true) {
+			$this->initialState->provideInitialState('public_page', true);
+
+			return $resolver->publicShell($this->appName);
+		}
+
+		$answer = $resolver->respond($this->appName, $wanted);
+		if ($answer instanceof Response) {
+			return $answer;
+		}
+
+		return $this->page();
+	}//end publicPage()
+
+	/**
+	 * OpenRegister's public-page resolver, or null when OpenRegister cannot provide one.
+	 *
+	 * @return object|null The resolver.
+	 */
+	private function publicPageResolver(): ?object {
+		$class = 'OCA\OpenRegister\AppHost\Service\PublicPageResolver';
+		if ($this->container === null || class_exists($class) === false) {
+			return null;
+		}
+
+		try {
+			return $this->container->get($class);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end publicPageResolver()
+
+	/**
 	 * Build the `index` TemplateResponse.
 	 *
 	 * Hands the Features & roadmap page its feature list on the way. The
@@ -179,7 +244,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function renderIndex(): TemplateResponse {
 		$this->surfaces->forPage();
@@ -252,7 +317,7 @@ class DashboardController extends Controller {
 	 * @return TemplateResponse The base-layout page carrying the Files app's additional scripts.
 	 *
 	 * @spec openspec/specs/document-zaakdossier/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -320,7 +385,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -336,7 +401,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/specs/mobiel-inspectie-offline/spec.md#requirement-offline-daily-planning-synchronization
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]

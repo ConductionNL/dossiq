@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Pause\PauseStep
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class PauseStepTest extends TestCase {
 
@@ -37,7 +37,7 @@ class PauseStepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAReminderReadsItsNumberBudgetAndReason(): void {
 		$step = $this->step(reason: ['name' => ' Aanvulling gevraagd ', 'key' => 'aanvulling', 'chaseBudget' => '3']);
@@ -56,7 +56,7 @@ class PauseStepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnEscalationNamesItsTargetOnlyWhenDeclared(): void {
 		$this->assertSame(
@@ -74,7 +74,7 @@ class PauseStepTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheBasisFallsBackToAwbFourFive(): void {
 		$this->assertSame(expected: 'Wabo 3.9', actual: $this->step(reason: ['legalBasis' => ' Wabo 3.9 '])->basis());

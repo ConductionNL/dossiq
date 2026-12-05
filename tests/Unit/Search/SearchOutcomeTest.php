@@ -24,7 +24,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\Search\SearchOutcome
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class SearchOutcomeTest extends TestCase {
 

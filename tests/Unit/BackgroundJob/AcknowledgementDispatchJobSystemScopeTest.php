@@ -80,6 +80,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\TermNotificationService
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\TermLetters
  * @uses \OCA\Dossiq\Service\Term\TermLetter

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -67,7 +67,6 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 
 		$zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$zgwService->method('getObjectService')->willReturn(value: $this->store);
-		$zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => match ($resource) {
 				'gebruiksrechten' => $grMapping,
@@ -78,7 +77,8 @@ class DocumentReferenceRulesUsageRightsTest extends TestCase {
 		return new DocumentReferenceRules(
 			zgwService: $zgwService,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end usageRights()
 

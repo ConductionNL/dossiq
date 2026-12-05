@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * for `ZGW delete`. Once the object is gone the delete is announced through
  * the ZGW service, and a notification that fails does not fail the delete.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceDestroy {
 
@@ -65,7 +65,7 @@ class ZgwResourceDestroy {
 	 *
 	 * @return JSONResponse The 204, or the refusal
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroy(ResourceWrite $write, RuleFlags $flags): JSONResponse {
 		$route = $write->route;
@@ -77,11 +77,11 @@ class ZgwResourceDestroy {
 
 			$this->objectService->deleteObject(new ObjectDeletion(uuid: $route->uuid));
 		} catch (\Throwable $e) {
-			return $this->zgw->storeFailureResponse(error: $e, operation: 'ZGW delete', object: $route->objectLabel());
+			return $this->zgw->errorAnswers()->storeFailure(error: $e, operation: 'ZGW delete', object: $route->objectLabel());
 		}//end try
 
 		// The object is gone. A notification that fails does not make the delete fail.
-		$this->zgw->notifyDeleted(request: $route->request, zgwApi: $route->api, resource: $route->resource, uuid: $route->uuid);
+		$this->zgw->notifications()->deleted(request: $route->request, zgwApi: $route->api, resource: $route->resource, uuid: $route->uuid);
 
 		return new JSONResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 	}//end destroy()

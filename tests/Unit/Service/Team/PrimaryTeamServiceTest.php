@@ -33,6 +33,7 @@ use Psr\Log\NullLogger;
  * The Zuiddrecht tree: the municipality, a domain under it, a team under that.
  *
  * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
+ * @uses \OCA\Dossiq\Service\Team\RoleTree
  */
 class PrimaryTeamServiceTest extends TestCase {
 

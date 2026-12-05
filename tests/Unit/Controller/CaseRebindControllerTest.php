@@ -23,7 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseRebindController;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -61,9 +61,9 @@ final class CaseRebindControllerTest extends TestCase {
 	/**
 	 * The case access guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $access;
+	private CaseAccessQuestion&MockObject $access;
 
 	/**
 	 * The session.
@@ -97,7 +97,7 @@ final class CaseRebindControllerTest extends TestCase {
 			fn (string $name, mixed $default = null): mixed => ($this->params[$name] ?? $default)
 		);
 		$this->rebind = $this->createMock(CaseRebindService::class);
-		$this->access = $this->createMock(CaseAccessGuard::class);
+		$this->access = $this->createMock(CaseAccessQuestion::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -127,7 +127,7 @@ final class CaseRebindControllerTest extends TestCase {
 		}
 
 		$this->session->method('getUser')->willReturn($user);
-		$this->access->method('hasCaseMutationAccess')->willReturn($mayWrite);
+		$this->access->method('allowsHandle')->willReturn($mayWrite);
 	}//end signIn()
 
 	/**

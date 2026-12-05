@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -40,7 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * The rules run of a create and its refusals before the save.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateChecks {
 
@@ -59,12 +60,14 @@ class ZrcCreateChecks {
 	 * @param DocumentJoinHomingInterface $joinHoming    Refuses a join to a case without a folder.
 	 * @param \Closure                    $scopeDenial   Given a ZRC scope, the controller's permission denied
 	 *                                                   response when the consumer lacks it, else null.
+	 * @param ZgwParentStateResolver      $parentState   Answers whether the parent zaak is closed.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
 		private readonly \Closure $scopeDenial,
+		private readonly ZgwParentStateResolver $parentState,
 	) {
 	}//end __construct()
 
@@ -77,11 +80,15 @@ class ZrcCreateChecks {
 	 *
 	 * @return array The rules result: valid, status, enrichedBody, errors.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rulesResult(string $resource, array $body, array $mappingConfig): array {
 		// ZRC-specific: resolve zaak closed from body before validation.
-		$caseClosed = $this->zgwService->resolveZaakClosedFromBody($resource, $body);
+		$caseClosed = $this->parentState->resolveZaakClosedFromBody(
+			objectService: $this->zgwService->getObjectService(),
+			resource: $resource,
+			body: $body
+		);
 		$hasGeforceerd = true;
 		if ($caseClosed === true) {
 			$denial = ($this->scopeDenial)('zaken.geforceerd-bijwerken');
@@ -94,7 +101,7 @@ class ZrcCreateChecks {
 		$check->caseClosed    = $caseClosed;
 		$check->hasGeforceerd = $hasGeforceerd;
 
-		return $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		return $this->zgwService->resources()->rules()->validate(write: $check);
 	}//end rulesResult()
 
 	/**
@@ -106,7 +113,7 @@ class ZrcCreateChecks {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function saveRefusal(string $resource, array $originalBody, array $body): ?JSONResponse {
 		if ($resource === 'statussen') {
@@ -128,7 +135,7 @@ class ZrcCreateChecks {
 	 *
 	 * @return string The zaak URL or uuid, '' when absent.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function joinCaseUrl(array $originalBody, array $body): string {
 		return (string)($originalBody['zaak'] ?? ($originalBody['case'] ?? ($body['zaak'] ?? ($body['case'] ?? ''))));

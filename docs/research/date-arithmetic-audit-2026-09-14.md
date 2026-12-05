@@ -106,6 +106,7 @@ consults for the day a date lands on, after this change.
 | `lib/Listener/AcknowledgementOnCreateListener.php` | 113 | neither | | queues the acknowledgement with attempt 1 through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/BackgroundJob/ReportGroupingJob.php` | 93 | neither | | requeues the report grouping of a case through `IJobList::add()` when no service account is set, the same unanchored match. No date is computed here |
 | `lib/Listener/ReportGroupingOnCreateListener.php` | 88 | neither | | queues the report grouping of a created case through `IJobList::add()`, the same unanchored match. No date is computed here |
+| `lib/Listener/MessageTemplateMomentListener.php` | 120 | neither | | queues the message templates of a reached moment through `IJobList::add()`, the same unanchored match. No date is computed here |
 | `lib/Listener/Support/InheritedCaseDeadline.php` | 118 | statutory | engine calendar | a deelzaak inherits the parent case type's term, so it inherits the term's end date |
 | `lib/Service/Actions/ScheduleReminderHandler.php` | 162, 167 | neither | | when a reminder background job runs |
 | `lib/Service/Archival/ArchivalNominationDeriver.php` | 259 | neither | | a retention period counted in years, where a weekend cannot move the answer |
@@ -165,6 +166,11 @@ consults for the day a date lands on, after this change.
 | `lib/Disclosure/DisclosureThroughputReport.php` | 164 | neither | | the throughput report adds one verdict to a per-reviewer, per-day tally through its own `add()` method. It counts work done on a day; no term is computed and nobody is held to a date |
 | `lib/Service/Term/ApplicantTermNote.php` | 256 | neither | | not date arithmetic: it parses the case type's `extensionPeriod` (ISO 8601) into a `DateInterval` only to say the period in words ("twee weken") in the sentence the applicant reads. No date is computed; the day the decision is due is copied from the case deadline the term engine keeps |
 | `lib/Service/Term/AnchoredDeadline.php` | 164 | statutory | `rollTermEndFor` | a case type's `deadlineRule` counts the deadline from dates on the case (a start of business, an adoption date) plus an ISO period, and takes the earliest term. Those are statutory terms (Hrw 20, BW2 394), counted in calendar days by default; a rule that sets `rollToWorkingDay` sends each term end through `TermTimerService::rollTermEndFor()` (`deadlines-anchored-on-case-dates`), the window start never moves |
+| `lib/Listener/IntakeObligationListener.php` | 92 | neither | | not date arithmetic: an `->add(` on `IJobList`, queueing the intake-obligation job for a case whose obligations could not be placed at once |
+| `lib/Service/Money/SettlementOverview.php` | 215 | neither | | not date arithmetic: an `->add(` on the granted-amounts sum of a grant's settlement; it adds money, not days |
+| `lib/Service/DoorlooptijdService.php` | 160 | neither | | the "closed within" filter of the lead-time report turns `30d` or `6m` into the first day of the window it reads. It selects closed cases to count; no term is computed and nobody is held to the date |
+| `lib/Service/Inspection/SupervisionNextVisits.php` | 110 | neither | | the supervision plan spreads its objects over the coming months to say how many visits fall in each month. A planning forecast by calendar month, not a term anyone is owed |
+| `lib/Service/Queue/Source/QualificationRenewalSource.php` | 132 | neither | | the personal queue's horizon: a supplier qualification ending within 90 days shows as a renewal item. The 90 days is a reminder window the board draws, not a statutory term, and the qualification's own end date is read, never computed |
 
 ## Rows added after the reading
 

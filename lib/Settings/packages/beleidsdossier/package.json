@@ -1,0 +1,12 @@
+{
+  "id": "beleidsdossier",
+  "title": "Beleidsdossier",
+  "summary": "Case type for a policy or legislative dossier: exploration, main lines, consultation, advice, both chambers, with step progress.",
+  "version": "1.1.0",
+  "requires": [],
+  "parts": [
+    "case-type"
+  ],
+  "install": "on-request",
+  "description": "One generic case type for the dossier of a policy or legislative trajectory: Verkenning, Hoofdlijnen, Internetconsultatie, Advies Raad van State, Tweede Kamer, Eerste Kamer, with step progress; In werking getreden and Ingetrokken close it off the main path. The dossier holds the trajectory's notes and parliamentary questions as related cases, its documents and its notes. Roles for the owner, the commissioner, the legal adviser and parties involved. Installed on request: occ dossiq:package:install beleidsdossier. The case type, statuses, roles and results carry Dutch and English, so each reader gets their own language. Its Overview shows Kerngegevens and the dossier's documents; the side column shows the related notes and questions, who is involved and the course of the dossier."
+}

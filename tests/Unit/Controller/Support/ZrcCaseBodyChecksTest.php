@@ -18,13 +18,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
@@ -32,11 +33,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks
  */
 class ZrcCaseBodyChecksTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The checks over a body, or over a body read that fails.
@@ -49,18 +53,19 @@ class ZrcCaseBodyChecksTest extends TestCase {
 	private function checks(?array $body, ?LoggerInterface $logger = null): ZrcCaseBodyChecks {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		if ($body === null) {
-			$zgw->method('getRequestBody')->willThrowException(new \RuntimeException('no body'));
+			$this->partsOf($zgw)->method('body')->willThrowException(new \RuntimeException('no body'));
 		} else {
-			$zgw->method('getRequestBody')->willReturn($body);
+			$this->partsOf($zgw)->method('body')->willReturn($body);
 		}
 
-		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(originalClassName: LoggerInterface::class));
 		$zgw->method('getObjectService')->willReturn(null);
 
 		return new ZrcCaseBodyChecks(
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end checks()
 

@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -92,8 +92,7 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 	private function writer(): DocumentAccessExceptionWriter {
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $this->createMock(originalClassName: DocumentCaseIds::class),
-			cases: $this->createMock(originalClassName: CaseAccessGuard::class),
-			groupManager: $this->groups,
+			cases: $this->createMock(originalClassName: CaseAccessQuestion::class),
 		);
 
 		return new DocumentAccessExceptionWriter(

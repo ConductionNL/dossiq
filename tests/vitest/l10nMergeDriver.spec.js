@@ -35,7 +35,7 @@ const {
 } = require('../../tools/merge-l10n.js')
 
 /**
- * Build a catalogue document the way l10n/<locale>.json is written on disk.
+ * Build a catalogue document the way l10n/source/<locale>.json is written on disk.
  *
  * @param {object} translations - key -> translation
  * @return {string} the file body

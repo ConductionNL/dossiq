@@ -12,7 +12,7 @@
             "brpPerson": {
                 "slug": "brpPerson",
                 "icon": "AccountOutline",
-                "version": "1.8.2",
+                "version": "1.8.3",
                 "x-schema-org": "schema:Person",
                 "x-zgw-equivalent": "Rol betrokkene natuurlijk_persoon",
                 "x-openregister-registry": { "registry": "brp", "identity": "citizenServiceNumber", "owned": ["name", "birth", "residence", "indicatieGeheim"] },
@@ -24,6 +24,7 @@
                 ],
                 "properties": {
                     "citizenServiceNumber": {
+                        "x-openregister-identifier": "bsn",
                         "authorization": {
                             "read": [
                                 {
@@ -193,6 +194,7 @@
                 ],
                 "properties": {
                     "kvkNumber": {
+                        "x-openregister-identifier": "kvk",
                         "type": "string",
                         "pattern": "^[0-9]{8}$",
                         "title": "KvK-nummer",

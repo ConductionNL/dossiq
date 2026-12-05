@@ -88,8 +88,8 @@ function advanced(menu) {
 }
 
 const manifest = readJson('src', 'manifest.json')
-const nl = readJson('l10n', 'nl.json').translations
-const en = readJson('l10n', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
 
 describe.each(['menu-layout.json', 'menu-layout.simple.json'])('%s', (file) => {
 	it('🔴 an administrator finds the four folders first under Advanced, and no Catalogue', () => {

@@ -41,7 +41,7 @@ use OCP\IUser;
  * Marks a document in or out of scope, reports the case by relevance beside the verdicts,
  * and assigns batches of documents to reviewers.
  *
- * Every route checks the case through CaseAccessGuard in its body: reading
+ * Every route checks the case through CaseAccessQuestion in its body: reading
  * the summary needs read access to the case, marking needs mutation access.
  *
  * @spec openspec/specs/document-review/spec.md
@@ -60,7 +60,7 @@ class DocumentReviewController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -82,7 +82,7 @@ class DocumentReviewController extends Controller {
 	 * @return JSONResponse The summary, or the refusal.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function summary(string $id): JSONResponse {
@@ -103,7 +103,7 @@ class DocumentReviewController extends Controller {
 	 * @return JSONResponse The saved review, or the refusal.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function relevance(string $id, string $documentRef): JSONResponse {
@@ -134,7 +134,7 @@ class DocumentReviewController extends Controller {
 	 * @return JSONResponse `{results: [...]}`, or the refusal.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function batches(string $id): JSONResponse {
@@ -154,7 +154,7 @@ class DocumentReviewController extends Controller {
 	 * @return JSONResponse The batch (201), or the refusal; a taken document answers 409 with `taken`.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function createBatch(string $id): JSONResponse {
@@ -242,7 +242,7 @@ class DocumentReviewController extends Controller {
 	 * @return JSONResponse The saved review with its unseen required pages, or the refusal.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function pagesSeen(string $id, string $documentRef): JSONResponse {

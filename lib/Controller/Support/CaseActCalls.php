@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Every act on a case, behind the session check and the per-case guard.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseActCalls {
 	use AnswersNotOnTheCase;
@@ -53,13 +53,13 @@ class CaseActCalls {
 	 * Constructor.
 	 *
 	 * @param CaseActsInterface $acts Every act on a case, behind one collaborator.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization, failing closed.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private readonly CaseActsInterface $acts,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -70,7 +70,7 @@ class CaseActCalls {
 	 *
 	 * @return CaseActsInterface
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function acts(): CaseActsInterface {
 		return $this->acts;
@@ -83,7 +83,7 @@ class CaseActCalls {
 	 *
 	 * @return IUser|JSONResponse The caller, or 401 for nobody signed in and 403 for a caller who may not read the case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function reader(string $caseId): IUser|JSONResponse {
 		$user = $this->userSession->getUser();
@@ -91,7 +91,7 @@ class CaseActCalls {
 			return $this->signInFirst();
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->notOnTheCase();
 		}
 
@@ -106,10 +106,10 @@ class CaseActCalls {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function mayAct(string $caseId, IUser $user): bool {
-		return $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+		return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 	}//end mayAct()
 
 	/**
@@ -175,7 +175,7 @@ class CaseActCalls {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function translated(string $sentence): string {
 		return ($this->refusalTranslator()?->t($sentence) ?? $sentence);

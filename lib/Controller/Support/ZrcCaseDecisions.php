@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,11 +35,12 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reads and maps the besluiten of one zaak.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseDecisions {
 	use MapsZgwRows;
@@ -57,10 +58,12 @@ class ZrcCaseDecisions {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IRequest            $request    The request, for the besluit URL.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -74,11 +77,11 @@ class ZrcCaseDecisions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function decisionsOfCase(string $zaakUuid): JSONResponse {
 		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig('besluiten', 'besluiten');
@@ -97,7 +100,7 @@ class ZrcCaseDecisions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function decisionsOfCaseResponse(string $zaakUuid, array $mappingConfig): JSONResponse {
 		try {
@@ -119,7 +122,7 @@ class ZrcCaseDecisions {
 	 */
 	private function decisionRowsOfCase(string $zaakUuid, array $mappingConfig): array {
 		$local = fn (array $params): array => $this->localDecisionRows(params: $params, mappingConfig: $mappingConfig);
-		$records = $this->zgwService->decidiqBesluiten(mappingConfig: $mappingConfig);
+		$records = $this->zgwService->resources()->decidiqBesluiten(mappingConfig: $mappingConfig);
 		if ($records === null) {
 			return ($local(['case' => $zaakUuid])['results'] ?? []);
 		}
@@ -162,7 +165,7 @@ class ZrcCaseDecisions {
 	 * @return array The mapped besluiten
 	 */
 	private function mapDecisionRows(array $rows, array $mappingConfig): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, 'besluiten', 'besluiten');
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'besluiten', 'besluiten');
 
 		return $this->outboundRows(rows: $rows, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 	}//end mapDecisionRows()

@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\OrganisationQuotaLimits;
 use OCA\Dossiq\Service\QuotaGate;
 use OCA\Dossiq\Service\CaseDocumentsService;
@@ -64,14 +64,14 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * Constructor.
 	 *
 	 * @param CaseDocumentsService $fileService The dossier orchestrator.
-	 * @param CaseAccessGuard $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 * @param QuotaGate $quotaGate Refuses an upload past the tenant's storage quota and counts the stored ones.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly CaseDocumentsService $fileService,
-		private readonly CaseAccessGuard $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly QuotaGate $quotaGate,
 	) {
 	}//end __construct()
@@ -96,7 +96,7 @@ class DossierUploadHandler implements DossierUploadHandlerInterface {
 	 * @spec openspec/specs/authz-bypass-fixes/spec.md
 	 */
 	public function hasCaseUploadAccess(IUser $user, string $caseId): bool {
-		return $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+		return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 	}//end hasCaseUploadAccess()
 
 	/**

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests for AutorisatieHandler.
@@ -42,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ApplicatieRules::class)]
 #[UsesClass(AutorisatieScopeFields::class)]
 final class AutorisatieHandlerTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * The scopes the caller holds.
 	 *
@@ -113,11 +116,11 @@ final class AutorisatieHandlerTest extends TestCase {
 		$request->method('getHeader')->willReturn('Bearer aaa.' . $payload . '.ccc');
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn () => $this->authError);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn () => $this->authError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn ($req, string $component, string $scope): bool => in_array($scope, $this->heldScopes, true)
 		);
-		$zgw->method('getConsumerMapper')->willReturn($this->mapper);
+		$this->authOf($zgw)->method('consumers')->willReturn($this->mapper);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);

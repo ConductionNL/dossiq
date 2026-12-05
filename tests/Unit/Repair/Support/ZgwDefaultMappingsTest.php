@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  * @uses \OCA\Dossiq\Repair\Support\DefaultMappingTables
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class ZgwDefaultMappingsTest extends TestCase {
 

@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\DecisionDocumentImmutabilityListener;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -76,7 +77,7 @@ class DecisionDocumentImmutabilityListenerTest extends TestCase {
 
 		$this->listener = new DecisionDocumentImmutabilityListener(
 			settingsService: $settingsService,
-			stateMachine: new StateMachineService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: $logger),
+			stateMachine: new StateMachineService(settingsService: $this->createMock(originalClassName: SettingsService::class), logger: $logger, moves: $this->createMock(originalClassName: DeclaredLifecycleMoves::class)),
 			logger: $logger,
 		);
 	}//end setUp()
@@ -165,52 +166,27 @@ class DecisionDocumentImmutabilityListenerTest extends TestCase {
 	}//end testContentEditOnADraftIsAllowed()
 
 	/**
-	 * A content edit on a signed beschikking is rejected BEFORE the row is
-	 * written (stopPropagation on the pre-persist event).
+	 * A content edit after signing is the register's to refuse, not this listener's.
+	 *
+	 * The beschikking schema declares its content fields readOnly from
+	 * `signed` and `supersededBy` immutable; OpenRegister refuses the edit on
+	 * every route (DecisionLifecycleDeclarationTest pins the declaration). A
+	 * second refusal here would be a second answer to the same question.
 	 *
 	 * @return void
 	 */
-	public function testContentEditAfterSigningIsRejected(): void {
-		$event = new ObjectUpdatingEvent(
-			$this->entity(['currentStatus' => 'signed', 'rationale' => 'herzien']),
-			$this->entity(['currentStatus' => 'signed', 'rationale' => 'origineel'])
-		);
+	public function testAContentEditAfterSigningIsLeftToTheRegister(): void {
+		foreach ([['rationale', 'herzien', 'origineel'], ['reference', 'B-2', 'B-1'], ['supersededBy', 'd8', 'd9']] as [$field, $new, $old]) {
+			$event = new ObjectUpdatingEvent(
+				$this->entity(['currentStatus' => 'signed', $field => $new]),
+				$this->entity(['currentStatus' => 'signed', $field => $old])
+			);
 
-		$this->listener->handle($event);
+			$this->listener->handle($event);
 
-		$this->assertTrue(
-			$event->isPropagationStopped(),
-			'A signed beschikking must refuse a content edit pre-persist'
-		);
-		$this->assertSame('beschikking.immutable', $event->getErrors()['code'] ?? null);
-		$this->assertStringContainsString(
-			'wijzigingsbeschikking',
-			(string)($event->getErrors()['message'] ?? ''),
-			'REQ-BES-008 requires the refusal to name the way forward'
-		);
-	}//end testContentEditAfterSigningIsRejected()
-
-	/**
-	 * The STORED state decides, not the incoming payload: claiming `draft`
-	 * in the same request that rewrites the motivation must not unlock a
-	 * beschikking that is `sent`. Without this the guard is bypassable by
-	 * anyone who can write the status field.
-	 *
-	 * @return void
-	 */
-	public function testPayloadCannotClaimDraftToBypassTheGuard(): void {
-		$event = new ObjectUpdatingEvent(
-			$this->entity(['currentStatus' => 'draft', 'rationale' => 'herzien']),
-			$this->entity(['currentStatus' => 'sent', 'rationale' => 'origineel'])
-		);
-
-		$this->listener->handle($event);
-
-		$this->assertTrue(
-			$event->isPropagationStopped(),
-			'The guard must read the stored status, not the incoming payload'
-		);
-	}//end testPayloadCannotClaimDraftToBypassTheGuard()
+			$this->assertFalse($event->isPropagationStopped(), $field);
+		}
+	}//end testAContentEditAfterSigningIsLeftToTheRegister()
 
 	/**
 	 * Process events stay allowed after signing. A beschikking that could
@@ -255,44 +231,6 @@ class DecisionDocumentImmutabilityListenerTest extends TestCase {
 
 		$this->assertFalse($event->isPropagationStopped(), 'Naming the successor must be allowed on a sent beschikking');
 	}//end testTheSuccessorPointerMayBeWrittenOnceAfterSigning()
-
-	/**
-	 * A replaced beschikking cannot be re-pointed or cleared: the chain is linear.
-	 *
-	 * @return void
-	 */
-	public function testTheSuccessorPointerCannotBeRewritten(): void {
-		$repoint = new ObjectUpdatingEvent(
-			$this->entity(['currentStatus' => 'sent', 'supersededBy' => 'besch-3']),
-			$this->entity(['currentStatus' => 'sent', 'supersededBy' => 'besch-2'])
-		);
-		$clear = new ObjectUpdatingEvent(
-			$this->entity(['currentStatus' => 'sent', 'supersededBy' => null]),
-			$this->entity(['currentStatus' => 'sent', 'supersededBy' => 'besch-2'])
-		);
-
-		$this->listener->handle($repoint);
-		$this->listener->handle($clear);
-
-		$this->assertTrue($repoint->isPropagationStopped(), 'A second successor must be refused');
-		$this->assertTrue($clear->isPropagationStopped(), 'Clearing the successor must be refused');
-	}//end testTheSuccessorPointerCannotBeRewritten()
-
-	/**
-	 * The number a bezwaar cites cannot change after signing.
-	 *
-	 * @return void
-	 */
-	public function testTheNumberIsFrozenAfterSigning(): void {
-		$event = new ObjectUpdatingEvent(
-			$this->entity(['currentStatus' => 'signed', 'reference' => 'B-2026-000999']),
-			$this->entity(['currentStatus' => 'signed', 'reference' => 'B-2026-000123'])
-		);
-
-		$this->listener->handle($event);
-
-		$this->assertTrue($event->isPropagationStopped(), 'A signed beschikking keeps its number');
-	}//end testTheNumberIsFrozenAfterSigning()
 
 	/**
 	 * Repeating a stored value changes nothing. The generic object API sends

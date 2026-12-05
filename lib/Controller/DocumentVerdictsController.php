@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentVerdictsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -47,7 +47,7 @@ class DocumentVerdictsController extends Controller {
 	 *
 	 * @param IRequest         $request         The request.
 	 * @param DocumentVerdictsInterface $verdicts        The verdicts and the grounds of a case.
-	 * @param CaseAccessGuardInterface  $caseAccessGuard The per-case access check.
+	 * @param CaseAccessQuestionInterface  $caseAccessGuard The per-case access check.
 	 * @param IUserSession     $userSession     The session.
 	 * @param IL10N            $l10n            The translations.
 	 *
@@ -56,7 +56,7 @@ class DocumentVerdictsController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly DocumentVerdictsInterface $verdicts,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -79,7 +79,7 @@ class DocumentVerdictsController extends Controller {
 			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return new JSONResponse(
 				['error' => 'no-case-access', 'message' => $this->l10n->t('You do not have access to this case')],
 				Http::STATUS_FORBIDDEN

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Creates, patches and lists the objects of one schema, answering each failure.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SchemaObjectCalls {
 
@@ -49,7 +49,7 @@ final class SchemaObjectCalls {
 	 * @param string $createFailure The error a genuine fault on a create answers with, as a 500.
 	 * @param string $patchFailure The error any failure on a patch answers with, as a 500.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly string $createFailure,

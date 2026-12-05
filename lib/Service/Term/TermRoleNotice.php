@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
  * type without the declaration, or a case nobody holds that role on, is left alone.
  * A case already escalated is not escalated again.
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class TermRoleNotice {
 	use SearchesObjects;
@@ -88,7 +88,7 @@ class TermRoleNotice {
 	 *
 	 * @return bool Whether anybody was told.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function tell(array $instance, int $threshold): bool {
 		if ($threshold !== 0) {
@@ -151,7 +151,7 @@ class TermRoleNotice {
 	 *
 	 * @return string The generic role.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public static function declaredRole(array $caseType): string {
 		$declared = ($caseType['overdueEscalation'] ?? null);

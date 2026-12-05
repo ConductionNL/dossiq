@@ -9,8 +9,8 @@
  * `zaakinformatieobject` join, enforces the `concept -> definitief ->
  * gearchiveerd` status lifecycle, computes a SHA-256 integrity hash, lists a
  * dossier grouped by informatieobjecttype, and performs bulk status
- * transitions. Confidentiality is enforced by {@see InformatieobjectAccessGuard}
- * at the controller boundary.
+ * transitions. Every read is the caller's own: confidentiality is declared on
+ * the informatieobject schema and OpenRegister enforces it on that read.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -115,7 +115,6 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service (config + ObjectService).
-	 * @param InformatieobjectAccessGuard $accessGuard Classification access guard.
 	 * @param InformatieobjectStatusLifecycle $statusLifecycle Per-document status state machine.
 	 * @param InformatieobjectMetadataNormaliser $normaliser Coerces the freely
 	 *                                                       typed keywords and
@@ -125,18 +124,17 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @param DocumentRecordStore $recordStore Records and joins, and the file on the case.
 	 * @param CorrespondentWriter $correspondents Who a document came from and went to.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		SettingsService $settingsService,
-		InformatieobjectAccessGuard $accessGuard,
 		private readonly InformatieobjectStatusLifecycle $statusLifecycle,
 		private readonly InformatieobjectMetadataNormaliser $normaliser,
 		private readonly LoggerInterface $logger,
 		DocumentRecordStore $recordStore,
 		private readonly CorrespondentWriter $correspondents,
 	) {
-		$this->records = new DossierRecords(settingsService: $settingsService, accessGuard: $accessGuard);
+		$this->records = new DossierRecords(settingsService: $settingsService);
 		$this->uploads = new UploadedDocumentWriter(
 			normaliser: $normaliser,
 			correspondents: $correspondents,
@@ -159,7 +157,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable or required fields/config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function uploadDocument(string $caseId, string $fileName, string $content, array $metadata): array {
 		$written = $this->uploads->write(caseId: $caseId, fileName: $fileName, content: $content, metadata: $metadata);
@@ -206,7 +204,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function linkExistingInformatieobject(string $caseId, string $infoObjectId): array {
 		return $this->records->link(caseId: $caseId, infoObjectId: $infoObjectId);
@@ -226,7 +224,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unlinkInformatieobject(string $caseId, string $infoObjectId): bool {
 		return $this->records->unlink(caseId: $caseId, infoObjectId: $infoObjectId);
@@ -266,9 +264,8 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	/**
 	 * List the dossier for a case, grouped by informatieobjecttype with counts.
 	 *
-	 * The returned `informatieobjecten` list is NOT clearance-filtered here;
-	 * the controller applies {@see InformatieobjectAccessGuard::filterDossierForUser()}
-	 * so the service stays testable without a user context.
+	 * The `informatieobjecten` are read as the caller, so OpenRegister has already
+	 * left out what their clearance or a document's access exception hides.
 	 *
 	 * @param string $caseId The case (zaak) UUID.
 	 * @param string $correspondent Narrow to the documents naming this party, or '' for all.
@@ -279,7 +276,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-015-the-correspondents-are-on-screen-and-can-be-filtered
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getDossierForCase(string $caseId, string $correspondent = ''): array {
 		$documents = $this->records->documentsOf(caseId: $caseId);
@@ -292,6 +289,25 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 
 		return $this->groupByType(documents: $described);
 	}//end getDossierForCase()
+
+	/**
+	 * Every document of a case, read as the system, to count without showing.
+	 *
+	 * For an answer such as completeness, given to a caller already allowed to
+	 * read the case: a document they may not read still counts as present, and
+	 * only {@see getDossierForCase()} says which of them they may see.
+	 *
+	 * @param string $caseId The case (zaak) UUID.
+	 *
+	 * @return list<array<string, mixed>> The documents.
+	 *
+	 * @throws \RuntimeException When OpenRegister is unavailable or config missing.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
+	 */
+	public function presentDocumentsOfCase(string $caseId): array {
+		return $this->records->documentsOf(caseId: $caseId, scope: ['_rbac' => false, '_multitenancy' => false]);
+	}//end presentDocumentsOfCase()
 
 	/**
 	 * Group a list of informatieobjecten by informatieobjecttype with counts.
@@ -357,8 +373,8 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \DomainException When the document is definitief and therefore immutable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updateMetadata(string $infoObjectId, array $metadata): array {
 		$current = $this->records->find(infoObjectId: $infoObjectId);
@@ -414,7 +430,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @throws \RuntimeException When OpenRegister/config unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getInformatieobject(string $infoObjectId): ?array {
 		return $this->records->find(infoObjectId: $infoObjectId);
@@ -428,7 +444,7 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * @return string The default vertrouwelijkheidaanduiding ('intern' fallback).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resolveDefaultClassification(string $type): string {
 		return $this->records->defaultClassification(type: $type);

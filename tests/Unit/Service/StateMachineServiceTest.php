@@ -28,6 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -52,6 +53,13 @@ class StateMachineServiceTest extends TestCase {
 	private StateMachineService $service;
 
 	/**
+	 * The status the beschikking under test stands in.
+	 *
+	 * @var string
+	 */
+	private string $status = 'draft';
+
+	/**
 	 * Set up fixtures.
 	 *
 	 * @return void
@@ -59,21 +67,39 @@ class StateMachineServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->service = new StateMachineService($this->settingsService, $logger);
+		$this->status = 'draft';
+		$this->service = new StateMachineService(
+			$this->settingsService,
+			$logger,
+			new RegisterDeclaredMoves(slug: 'beschikking', statusOf: fn (string $id): ?string => ($id === 'b-1' ? $this->status : null)),
+		);
 	}//end setUp()
 
 	/**
-	 * The happy-path forward transitions are all permitted.
+	 * Whether the beschikking may move, asked with it standing in a status.
+	 *
+	 * @param string $from The stored status.
+	 * @param string $to   The target status.
+	 *
+	 * @return bool
+	 */
+	private function moves(string $from, string $to): bool {
+		$this->status = $from;
+		return $this->service->allowsMove('b-1', $to);
+	}//end moves()
+
+	/**
+	 * The happy-path forward transitions the register declares are all permitted.
 	 *
 	 * @return void
 	 */
 	public function testForwardTransitionsAllowed(): void {
-		$this->assertTrue($this->service->validateTransition('draft', 'approved-mandate'));
-		$this->assertTrue($this->service->validateTransition('approved-mandate', 'signed'));
-		$this->assertTrue($this->service->validateTransition('signed', 'sent'));
-		$this->assertTrue($this->service->validateTransition('sent', 'received-confirmation'));
-		$this->assertTrue($this->service->validateTransition('sent', 'archived'));
-		$this->assertTrue($this->service->validateTransition('received-confirmation', 'archived'));
+		$this->assertTrue($this->moves('draft', 'approved-mandate'));
+		$this->assertTrue($this->moves('approved-mandate', 'signed'));
+		$this->assertTrue($this->moves('signed', 'sent'));
+		$this->assertTrue($this->moves('sent', 'received-confirmation'));
+		$this->assertTrue($this->moves('sent', 'archived'));
+		$this->assertTrue($this->moves('received-confirmation', 'archived'));
 	}//end testForwardTransitionsAllowed()
 
 	/**
@@ -82,7 +108,7 @@ class StateMachineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBackEdgeAllowed(): void {
-		$this->assertTrue($this->service->validateTransition('approved-mandate', 'draft'));
+		$this->assertTrue($this->moves('approved-mandate', 'draft'));
 	}//end testBackEdgeAllowed()
 
 	/**
@@ -91,12 +117,21 @@ class StateMachineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidTransitionsRejected(): void {
-		$this->assertFalse($this->service->validateTransition('draft', 'signed'));
-		$this->assertFalse($this->service->validateTransition('sent', 'draft'));
-		$this->assertFalse($this->service->validateTransition('archived', 'sent'));
-		$this->assertFalse($this->service->validateTransition('signed', 'draft'));
-		$this->assertFalse($this->service->validateTransition('unknown', 'draft'));
+		$this->assertFalse($this->moves('draft', 'signed'));
+		$this->assertFalse($this->moves('sent', 'draft'));
+		$this->assertFalse($this->moves('archived', 'sent'));
+		$this->assertFalse($this->moves('signed', 'draft'));
+		$this->assertFalse($this->moves('unknown', 'draft'));
 	}//end testInvalidTransitionsRejected()
+
+	/**
+	 * The answer is the register's: an unknown beschikking may not move at all.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownBeschikkingMayNotMove(): void {
+		$this->assertFalse($this->service->allowsMove('b-unknown', 'approved-mandate'));
+	}//end testAnUnknownBeschikkingMayNotMove()
 
 	/**
 	 * Immutability begins at ondertekend.

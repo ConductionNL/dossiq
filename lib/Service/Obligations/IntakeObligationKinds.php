@@ -54,7 +54,7 @@ class IntakeObligationKinds {
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-obligations-placed-at-intake/specs/obligations-placed-at-intake/spec.md#requirement-a-refused-or-lapsed-intake-obligation-follows-its-kinds-rule
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function kindsOf(array $case): array {
 		$caseTypeId = trim((string)($case['caseType'] ?? ''));

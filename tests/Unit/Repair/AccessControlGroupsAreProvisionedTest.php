@@ -67,7 +67,7 @@ final class AccessControlGroupsAreProvisionedTest extends TestCase {
 
 		foreach ($this->phpFiles() as $path) {
 			// 🔴 COMMENTS ARE NOT CODE. Scanning the raw source reported
-			// CaseAccessGuard as gating on `procest-gebruikers` — a group named
+			// CaseAccessQuestion as gating on `procest-gebruikers` — a group named
 			// only in a docblock that documents the check as HISTORICAL. A
 			// sweep that cannot tell a gate from a description of one produces
 			// findings nobody can act on, so the tokenizer removes them first.

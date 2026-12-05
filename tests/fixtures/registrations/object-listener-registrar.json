@@ -511,6 +511,12 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\PermissionsDeclaringEvent",
+        "OCA\\Dossiq\\Listener\\CaseHandleVerbListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeRightsSourcesListener",
         0

@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -59,6 +59,29 @@ class SystemOperationTest extends TestCase {
 		self::assertSame(expected: [true], actual: $inside);
 		self::assertSame(expected: 1, actual: $context::$runs);
 	}//end testInsideOpenRegisterTheWriteRunsAsTheSystem()
+
+	/**
+	 * isActive() answers whether a system operation is running, and false without OpenRegister's context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	#[RunInSeparateProcess]
+	public function testIsActiveOnlyInsideASystemOperation(): void {
+		self::assertFalse(condition: (new SystemOperation())->isActive(), message: 'Without OpenRegister there is no system operation.');
+		self::defineSystemOperationContext();
+		$inside = [];
+
+		(new SystemOperation())->run(
+			static function () use (&$inside): void {
+				$inside[] = (new SystemOperation())->isActive();
+			}
+		);
+
+		self::assertSame(expected: [true], actual: $inside);
+		self::assertFalse(condition: (new SystemOperation())->isActive());
+	}//end testIsActiveOnlyInsideASystemOperation()
 
 	/**
 	 * Without OpenRegister's context class the write runs once, plainly.
@@ -116,6 +139,7 @@ class SystemOperationTest extends TestCase {
 			. 'final class SystemOperationContext {'
 			. 'public static int $runs = 0;'
 			. 'public static bool $active = false;'
+			. 'public static function isActive(): bool { return self::$active; }'
 			. 'public static function run(callable $write): mixed {'
 			. 'self::$runs++; self::$active = true;'
 			. 'try { return $write(); } finally { self::$active = false; } } }'

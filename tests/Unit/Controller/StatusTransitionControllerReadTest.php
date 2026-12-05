@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -67,9 +67,9 @@ class StatusTransitionControllerReadTest extends TestCase {
 	/**
 	 * The guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * Fresh doubles.
@@ -80,7 +80,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 		$this->engine = $this->createMock(StatusTransitionServiceInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 	}//end setUp()
 
 	/**
@@ -110,7 +110,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sofie');
 		$this->session->method('getUser')->willReturn($user);
-		$this->guard->method('hasCaseReadAccess')->with('case-1', $user)->willReturn($mayRead);
+		$this->guard->method('allowsRead')->with('case-1', $user)->willReturn($mayRead);
 	}//end signIn()
 
 	/**
@@ -120,7 +120,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 	 */
 	public function testWithoutASessionBothReadsAreUnauthorised(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->guard->expects($this->never())->method('hasCaseReadAccess');
+		$this->guard->expects($this->never())->method('allowsRead');
 		$this->engine->expects($this->never())->method('getAvailableTransitions');
 		$this->engine->expects($this->never())->method('replay');
 

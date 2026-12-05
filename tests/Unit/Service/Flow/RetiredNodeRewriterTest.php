@@ -197,7 +197,7 @@ class RetiredNodeRewriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testACleanGraphIsLeftAlone(): void {
-		$nodes = [['id' => 'a', 'type' => 'dossiq.askPerson'], ['id' => 'b', 'type' => 'openregister.end']];
+		$nodes = [['id' => 'a', 'type' => 'dossiq.setStatus'], ['id' => 'b', 'type' => 'openregister.end']];
 		$edges = [['id' => 'e', 'from' => 'a', 'to' => 'b']];
 
 		$result = (new RetiredNodeRewriter(new RetiredNodeMap()))->rewrite(nodes: $nodes, edges: $edges);

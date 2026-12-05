@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use RuntimeException;
  * Composes and saves the decision record of a case.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class LocalDecisionRecord {
 
@@ -77,7 +77,7 @@ final class LocalDecisionRecord {
 	 * @param SettingsService $settingsService Where OpenRegister, the register and the decision schema are configured.
 	 * @param LoggerInterface $logger          Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -97,7 +97,7 @@ final class LocalDecisionRecord {
 	 * @throws RuntimeException If OpenRegister is unavailable or the decision schema is not configured.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function compose(string $caseId): array {
 		$objectService = $this->requireObjectService();
@@ -122,7 +122,7 @@ final class LocalDecisionRecord {
 	 * @throws RuntimeException If OpenRegister is unavailable or the decision schema is not configured.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function record(DisclosureDecisionSubject $subject, string $userId, array $decisionData, string $decisionRef): string {
 		$objectService = $this->requireObjectService();
@@ -187,7 +187,7 @@ final class LocalDecisionRecord {
 	 * @return array<string, mixed> The besluit data
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function besluitData(DisclosureDecisionSubject $subject, string $userId, array $decisionData): array {
 		$record = $subject->record;

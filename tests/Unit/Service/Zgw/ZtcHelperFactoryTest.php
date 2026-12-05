@@ -30,6 +30,7 @@ use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each helper the factory builds is the real implementation, wired to the collaborator it was given.
@@ -48,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @spec exclude Structural factory, no functional requirement.
  */
 final class ZtcHelperFactoryTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * A ZGW service without OpenRegister, which must be asked exactly once.
 	 *
@@ -68,9 +71,9 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 */
 	public function testTheTypeNameResolverAsksTheGivenService(): void {
 		$zgw = $this->zgwAskedOnce();
-		$zgw->expects($this->never())->method('updateCachedBodyField');
+		$this->partsOf($zgw)->expects($this->never())->method('replaceField');
 
-		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw);
+		$resolver = (new ZtcHelperFactory())->ztcTypeNameResolver(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->assertInstanceOf(expected: ZtcTypeNameResolver::class, actual: $resolver);
 		$resolver->resolveInformatieobjecttype(body: ['informatieobjecttype' => 'Brief']);
@@ -82,7 +85,10 @@ final class ZtcHelperFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEnricherAsksTheGivenService(): void {
-		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(zgwService: $this->zgwAskedOnce());
+		$enricher = (new ZtcHelperFactory())->ztcCrossReferenceEnricher(
+			zgwService: $this->zgwAskedOnce(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$this->assertInstanceOf(expected: ZtcCrossReferenceEnricher::class, actual: $enricher);
 		$this->assertSame(

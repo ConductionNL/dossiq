@@ -43,6 +43,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 class CaseTypeReader implements CaseTypeReaderInterface {
 
 	/**
+	 * A row as the request reads it: each translatable field in the request's language.
+	 */
+	private const VIEW_RENDERED = 'rendered';
+
+	/**
+	 * A row as stored: every language of a translatable field kept.
+	 */
+	private const VIEW_STORED = 'stored';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister + config.
@@ -156,6 +166,72 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	}//end isFinalStatus()
 
 	/**
+	 * What a status says to the applicant, per language the statusType carries.
+	 *
+	 * `publicLabel` and `name` are `translatable`, so the stored row holds
+	 * them as language maps (`{"nl": "In behandeling", "en": "In progress"}`).
+	 * When the status declares a public label, only its languages count: the
+	 * name is written for a handler, and a public label in Dutch alone must
+	 * not let the English page show the internal name. Without a public label
+	 * the name's languages count, the fallback `statusPublicLabel` applies.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => label; empty when the status keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicLabels(string $statusTypeId): array {
+		// Unrendered: a rendered read resolves each translatable field to the
+		// request's language, and this needs every language the row holds.
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, view: self::VIEW_STORED);
+		$public = $this->textsByLanguage(value: ($row['publicLabel'] ?? null));
+		if ($public !== [] || (is_string(($row['publicLabel'] ?? null)) === true && trim($row['publicLabel']) !== '')) {
+			return $public;
+		}
+
+		return $this->textsByLanguage(value: ($row['name'] ?? null));
+	}//end statusPublicLabels()
+
+	/**
+	 * What a status is told to mean to the applicant, per language its public
+	 * description carries; never the handler's `description`.
+	 *
+	 * @param string $statusTypeId StatusType UUID.
+	 *
+	 * @return array<string, string> Language code => description; empty when it keeps one language only.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function statusPublicDescriptions(string $statusTypeId): array {
+		$row = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId, view: self::VIEW_STORED);
+
+		return $this->textsByLanguage(value: ($row['publicDescription'] ?? null));
+	}//end statusPublicDescriptions()
+
+	/**
+	 * The non-empty texts of a language map, by language.
+	 *
+	 * @param mixed $value A language map, or anything else.
+	 *
+	 * @return array<string, string> Language code => text.
+	 */
+	private function textsByLanguage(mixed $value): array {
+		$texts = [];
+		if (is_array($value) === false) {
+			return $texts;
+		}
+
+		foreach ($value as $language => $text) {
+			if (is_string($language) === true && is_string($text) === true && trim($text) !== '') {
+				$texts[$language] = trim($text);
+			}
+		}
+
+		return $texts;
+	}//end textsByLanguage()
+
+	/**
 	 * Whether a statusType belongs to a case type.
 	 *
 	 * Asked of the CHILD, because `statusType.caseType` is where the relation
@@ -198,14 +274,19 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	/**
 	 * Read one row of a configured schema by id.
 	 *
+	 * A rendered and a stored read are two views, not a flag: the view is named
+	 * (`VIEW_RENDERED`, `VIEW_STORED`).
+	 *
 	 * @param string $schemaKey The app-config key naming the schema.
-	 * @param string $id The row's UUID.
+	 * @param string $id        The row's UUID.
+	 * @param string $view      `VIEW_STORED` reads the row as stored, every language of a translatable field kept.
 	 *
 	 * @return array<string, mixed> The row, empty when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function findRow(string $schemaKey, string $id): array {
+	private function findRow(string $schemaKey, string $id, string $view=self::VIEW_RENDERED): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null || $id === '') {
 			return [];
@@ -218,7 +299,9 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 		}
 
 		try {
-			return $this->toArray(value: $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema)));
+			$options = new ObjectFindOptions(register: $register, schema: $schema, render: $view === self::VIEW_RENDERED);
+
+			return $this->toArray(value: $objectService->find($id, $options));
 		} catch (\Throwable $e) {
 			return [];
 		}
@@ -233,7 +316,7 @@ class CaseTypeReader implements CaseTypeReaderInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

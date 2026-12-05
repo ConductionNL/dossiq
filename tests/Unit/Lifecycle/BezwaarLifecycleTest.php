@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
-use OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard;
 use OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard;
 use PHPUnit\Framework\TestCase;
 
@@ -148,7 +147,7 @@ final class BezwaarLifecycleTest extends TestCase {
 			($transitions['hoorzitting_overslaan']['requires'] ?? null)
 		);
 		$this->assertSame(
-			'OCA\\Dossiq\\Lifecycle\\BezwaarDeadlineGuard',
+			'OCA\\Dossiq\\Lifecycle\\TermNotExceededGuard',
 			($transitions['beslissen']['requires'] ?? null)
 		);
 	}//end testGuardedTransitionsDeclareRequires()
@@ -170,21 +169,4 @@ final class BezwaarLifecycleTest extends TestCase {
 		$allowed = $guard->check(['hearingWaived' => true], 'hoorzitting_overslaan', 'alice');
 		$this->assertTrue($allowed->isAllowed());
 	}//end testHearingSkipGuardBlocksWhenNotWaived()
-
-	/**
-	 * Deadline guard denies when the statutory deadline has passed.
-	 *
-	 * @return void
-	 */
-	public function testDeadlineGuardBlocksAfterDeadline(): void {
-		$guard = new BezwaarDeadlineGuard();
-
-		$past = (new \DateTimeImmutable('today'))->modify('-1 day')->format('Y-m-d');
-		$future = (new \DateTimeImmutable('today'))->modify('+30 days')->format('Y-m-d');
-
-		$this->assertFalse($guard->check(['decisionDeadline' => $past], 'beslissen', 'bob')->isAllowed());
-		$this->assertTrue($guard->check(['decisionDeadline' => $future], 'beslissen', 'bob')->isAllowed());
-		// No deadline recorded — fail open.
-		$this->assertTrue($guard->check([], 'beslissen', 'bob')->isAllowed());
-	}//end testDeadlineGuardBlocksAfterDeadline()
 }//end class

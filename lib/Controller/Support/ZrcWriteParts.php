@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Builds and keeps the paths that change a zaak or one of its sub-resources.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcWriteParts {
 
@@ -87,13 +87,15 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcUpdate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updatePath(): ZrcUpdate {
 		return $this->updatePath ??= new ZrcUpdate(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
-			relatedCases: $this->caseParts->relatedCases()
+			relatedCases: $this->caseParts->relatedCases(),
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end updatePath()
 
@@ -102,14 +104,16 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcDestroy
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroyPath(): ZrcDestroy {
 		return $this->destroyPath ??= new ZrcDestroy(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
 			documentLinks: $this->caseParts->documentLinks(),
-			caseRemoval: $this->caseParts->caseRemoval()
+			caseRemoval: $this->caseParts->caseRemoval(),
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end destroyPath()
 
@@ -118,14 +122,15 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCreateChecks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createChecks(): ZrcCreateChecks {
 		return $this->createChecks ??= new ZrcCreateChecks(
 			zgwService: $this->caseParts->zgwService,
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
-			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope),
+			parentState: $this->caseParts->parentState()
 		);
 	}//end createChecks()
 
@@ -134,7 +139,7 @@ class ZrcWriteParts {
 	 *
 	 * @return ZrcCreate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createPath(): ZrcCreate {
 		return $this->createPath ??= new ZrcCreate(
@@ -146,7 +151,8 @@ class ZrcWriteParts {
 				documentLinks: $this->caseParts->documentLinks(),
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
-			)
+			),
+			logger: $this->caseParts->logger
 		);
 	}//end createPath()
 
@@ -157,10 +163,10 @@ class ZrcWriteParts {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scopeDenial(string $scope): ?JSONResponse {
-		if ($this->caseParts->zgwService->consumerHasScope($this->caseParts->request, 'zrc', $scope) === false) {
+		if ($this->caseParts->zgwService->callerAuth()->hasScope($this->caseParts->request, 'zrc', $scope) === false) {
 			return $this->caseParts->deniedResponse();
 		}
 

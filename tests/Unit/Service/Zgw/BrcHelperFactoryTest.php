@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each BRC helper the factory builds is the real implementation, wired to the collaborators it was given.
@@ -45,10 +46,12 @@ use Psr\Log\LoggerInterface;
  * @spec exclude Structural factory, no functional requirement.
  */
 final class BrcHelperFactoryTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * The sync reads the store from the given ZGW service and the schema from the given settings.
 	 *
-	 * Without a zaakbesluit schema it logs the skip on the ZGW service's logger and writes nothing.
+	 * Without a zaakbesluit schema it logs the skip on the logger it is given and writes nothing.
 	 *
 	 * @return void
 	 */
@@ -59,11 +62,10 @@ final class BrcHelperFactoryTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->expects($this->once())->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($logger);
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->expects($this->once())->method('getConfigValue')->with('case_decision_schema')->willReturn('');
 
-		$sync = (new BrcHelperFactory())->brcCrossRegisterSync(zgwService: $zgw, settingsService: $settings);
+		$sync = (new BrcHelperFactory())->brcCrossRegisterSync(zgwService: $zgw, settingsService: $settings, logger: $logger);
 
 		$this->assertInstanceOf(expected: BrcCrossRegisterSync::class, actual: $sync);
 		$sync->syncCaseDecisionToZrc(caseUrl: 'https://nc/zaken/v1/zaken/z', decisionUrl: 'https://nc/besluiten/v1/besluiten/b');
@@ -85,18 +87,18 @@ final class BrcHelperFactoryTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('getObjectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
-		$zgw->method('getRequestBody')->willReturn($body);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturnArgument(0);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnArgument(0);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
+		$this->partsOf($zgw)->method('body')->willReturn($body);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inbound')->willReturnArgument(0);
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outbound')->willReturnArgument(0);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten/v1/besluitinformatieobjecten');
 
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->once())->method('createOioInDrc')->with($body['besluit'], $body['informatieobject']);
 
-		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync);
+		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$response = $handler->create(request: $this->createMock(originalClassName: IRequest::class));
 
 		$this->assertInstanceOf(expected: BrcDocumentLinkHandler::class, actual: $handler);

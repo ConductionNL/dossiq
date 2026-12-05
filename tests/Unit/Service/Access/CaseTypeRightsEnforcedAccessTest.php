@@ -538,6 +538,22 @@ class CaseTypeRightsEnforcedAccessTest extends TestCase {
 	}//end testTheAssigneeKeepsTheirOwnRights()
 
 	/**
+	 * The declared `handle` verb is the assignee's only: a rights row's update does not reach it.
+	 *
+	 * Asked of OpenRegister's own PermissionHandler, so this is the live half of
+	 * tests/Unit/Access/CaseAccessParityTest's mutation rows (case-access-declared-not-guarded,
+	 * Ruben 5 December 2026, option b).
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheAssigneeHandles(): void {
+		self::assertSame(expected: ['c-5'], actual: $this->admitted(uid: 'dirk', action: 'handle'));
+		self::assertSame(expected: [], actual: $this->admitted(uid: 'bram', action: 'handle'), message: 'bram updates c-1 to c-4 through his rights row');
+		self::assertSame(expected: [], actual: $this->admitted(uid: 'anna', action: 'handle'), message: 'anna updates c-1 through her own team row');
+		self::assertSame(expected: [], actual: $this->admitted(uid: 'femke', action: 'handle'), message: 'femke reads through the assigned group');
+	}//end testOnlyTheAssigneeHandles()
+
+	/**
 	 * A rights row that names delete does not grant it: deleting a case stays with administrators.
 	 *
 	 * @return void

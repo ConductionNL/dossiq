@@ -92,7 +92,7 @@ final class CaseFlowSeedRun {
 	 *
 	 * @return mixed What the store hands back.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function save(string $schemaKey, array $object): mixed {
 		return $this->objectService->saveObject(

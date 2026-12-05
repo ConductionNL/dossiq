@@ -778,6 +778,8 @@ class CitizenManifest implements CitizenManifestInterface {
 			'register' => PortalContributionProvider::REGISTER,
 			'schema' => 'case',
 			'scopeField' => 'portalSubject',
+			// The party the session files for, written by portaliq (as residentCaseFiling()).
+			'partyField' => self::PARTY_FIELD,
 			// The current version of the Woo case type when the provider found
 			// one, else the seeded first version (woo-request-intake: a request
 			// is filed on the version nothing has superseded).
@@ -1031,6 +1033,12 @@ class CitizenManifest implements CitizenManifestInterface {
 			'register' => PortalContributionProvider::REGISTER,
 			'schema' => 'case',
 			'scopeField' => 'portalSubject',
+			// Portaliq writes the party the session files for here:
+			// `kvk:<n>` for a company signed in with eHerkenning, else
+			// `subject:<ref>`, so a company's cases list for the company and a
+			// mandate reaches them (site-business-and-authorisation D2;
+			// portaliq session-party-reaches-the-case-app).
+			'partyField' => self::PARTY_FIELD,
 			'minTrust' => 'low',
 			'fields' => [
 				'title',

@@ -557,7 +557,20 @@
       "description": "Het voorstel-/adviesdocument",
       "isRequired": true,
       "caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd",
-      "startingFile": "packages/besluitvorming/documents/Collegeadvies.docx"
+      "startingFile": "packages/besluitvorming/documents/Collegeadvies.docx",
+      "startingFileStyle": {
+        "organisation": "Gemeente Zuiddrecht",
+        "texts": {
+          "Gemeente Zuiddrecht is fictief; alle personen, zaken en stukken zijn verzonnen.": "Alle personen, zaken en stukken in dit stuk zijn verzonnen."
+        },
+        "colours": {
+          "3669A5": "primary",
+          "234A78": "primary-hover",
+          "EAF0F7": "primary-light",
+          "CC0000": "primary"
+        },
+        "logo": "word/media/image1.png"
+      }
     },
     {
       "id": "f6c2bf69-cdf5-5b19-83c1-1471f4520b75",

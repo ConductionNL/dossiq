@@ -43,26 +43,28 @@ final class ZtcHelperFactory {
 	 * The ZTC type-name resolver.
 	 *
 	 * @param ZgwServiceInterface $zgwService The ZGW service.
+	 * @param LoggerInterface     $logger     Where a failure is written.
 	 *
 	 * @return ZtcTypeNameResolverInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcTypeNameResolver(ZgwServiceInterface $zgwService): ZtcTypeNameResolverInterface {
-		return new ZtcTypeNameResolver(zgwService: $zgwService);
+	public function ztcTypeNameResolver(ZgwServiceInterface $zgwService, LoggerInterface $logger): ZtcTypeNameResolverInterface {
+		return new ZtcTypeNameResolver(zgwService: $zgwService, logger: $logger);
 	}//end ztcTypeNameResolver()
 
 	/**
 	 * The ZTC cross-reference enricher.
 	 *
 	 * @param ZgwServiceInterface $zgwService The ZGW service.
+	 * @param LoggerInterface     $logger     Where a failure is written.
 	 *
 	 * @return ZtcCrossReferenceEnricherInterface
 	 *
 	 * @spec exclude Structural factory, no functional requirement.
 	 */
-	public function ztcCrossReferenceEnricher(ZgwServiceInterface $zgwService): ZtcCrossReferenceEnricherInterface {
-		return new ZtcCrossReferenceEnricher(zgwService: $zgwService);
+	public function ztcCrossReferenceEnricher(ZgwServiceInterface $zgwService, LoggerInterface $logger): ZtcCrossReferenceEnricherInterface {
+		return new ZtcCrossReferenceEnricher(zgwService: $zgwService, logger: $logger);
 	}//end ztcCrossReferenceEnricher()
 
 	/**

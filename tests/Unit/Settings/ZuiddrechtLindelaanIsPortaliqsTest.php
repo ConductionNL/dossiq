@@ -60,9 +60,10 @@ class ZuiddrechtLindelaanIsPortaliqsTest extends TestCase {
 	public function testTheWooDocumentTypeIsFindable(): void {
 		$set   = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/zuiddrecht.json'), true);
 		$types = array_values(array_filter($set['objects'], static fn (array $object): bool => $object['schema'] === 'informatieobjecttype'));
+		$woo   = array_filter($types, static fn (array $type): bool => ($type['data']['description'] ?? '') === 'Document bij een Woo-verzoek');
 
-		$this->assertCount(expectedCount: 1, haystack: $types);
-		$this->assertSame(expected: 'Document bij een Woo-verzoek', actual: $types[0]['data']['description']);
+		$this->assertCount(expectedCount: 1, haystack: $woo);
+		$this->assertSame(expected: 'iot-woo-document', actual: array_values($woo)[0]['key']);
 		$demo = (string)file_get_contents(__DIR__.'/../../../lib/Settings/demo.d/10-work-pages.json');
 		$this->assertStringNotContainsString(needle: 'Document bij een Woo-verzoek', haystack: $demo);
 	}//end testTheWooDocumentTypeIsFindable()

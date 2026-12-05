@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
  * Saves a new advice request and raises the decidesk Decision it is made in.
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AdviceRequestFiling {
 
@@ -51,16 +51,18 @@ final class AdviceRequestFiling {
 	 * @param AdviceDelegationService $delegation      Advice delegation to decidesk (ADR-019).
 	 * @param SettingsService         $settingsService Names the adviceRequest schema.
 	 * @param LoggerInterface         $logger          The logger.
+	 * @param AdviceTaskStore|null    $taskStore       The advice_store gateway (advice-onto-task 4.1).
 	 */
 	public function __construct(
 		private readonly AdviceDelegationService $delegation,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?AdviceTaskStore $taskStore = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * Save the advice request, raise its decidesk Decision and store the reference on it.
+	 * Save the advice request, raise its decidesk Decision, store the reference on it and file its task.
 	 *
 	 * @param array{objectService: object, register: string, data: array, payload: array} $advice The OpenRegister ObjectService,
 	 *        the register id, the request data and the adviceRequest payload.
@@ -70,13 +72,20 @@ final class AdviceRequestFiling {
 	 * @throws RuntimeException If decidesk fails closed
 	 *
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function file(array $advice): array {
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
 		$this->delegateAdviceDecision(advice: $advice);
+
+		// Dual-run (advice-onto-task 4.2): the task beside the row, when advice_store says so.
+		$this->taskStore?->fileAdviceRequest(
+			request: $advice['payload'],
+			rowId: (string)($savedRecord['id'] ?? ($savedRecord['uuid'] ?? ''))
+		);
 
 		return $savedRecord;
 	}//end file()

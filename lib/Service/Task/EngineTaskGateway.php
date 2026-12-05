@@ -684,8 +684,10 @@ class EngineTaskGateway implements EngineTaskGatewayInterface {
      * @param array{exception: string, task: string} $context  The engine's message and the task.
      *
      * @return boolean Always false.
+     *
+     * @spec openspec/changes/advice-onto-task/tasks.md
      */
-    private function engineRefused(string $sentence, array $context): bool {
+    protected function engineRefused(string $sentence, array $context): bool {
         $this->lastError = $context['exception'];
 
         $this->logger->warning($sentence, $context);

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Tests for DocumentReferenceRules: the delete refusal (drc-008a).
@@ -42,6 +43,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  */
 class DocumentReferenceRulesDeleteTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The fake store.
@@ -78,12 +81,11 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 		$this->store = new DrcFakeObjectService();
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
-		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			callback: static fn (string $api, string $resource): array => ['sourceRegister' => $api, 'sourceSchema' => $resource]
 		);
 
-		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls());
+		$this->guard = new DocumentReferenceRules(zgwService: $this->zgwService, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end setUp()
 
 	/**
@@ -126,7 +128,7 @@ class DocumentReferenceRulesDeleteTest extends TestCase {
 	 */
 	public function testAFailedSearchRefusesTheDelete(): void {
 		$this->store->pages = [new RuntimeException(message: 'Register unreachable')];
-		$this->zgwService->expects($this->once())->method('buildValidationError')
+		$this->answersOf($this->zgwService)->expects($this->once())->method('validationError')
 			->willReturnCallback(callback: static fn (array $ruleResult): array => ['detail' => 'not verified', 'rule' => $ruleResult['status']]);
 
 		$refusal = $this->guard->deleteRefusal(uuid: 'doc-1');

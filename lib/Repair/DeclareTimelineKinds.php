@@ -127,6 +127,26 @@ class DeclareTimelineKinds implements IRepairStep {
 	}//end run()
 
 	/**
+	 * The kinds as they reach an instance: every declaration, each also
+	 * declaring the field that carries its message in other languages, which
+	 * the portal reads in its reader's language. OpenRegister drops a field a
+	 * kind does not declare, so each kind declares it.
+	 *
+	 * @return array<int, array<string, mixed>> The declarations.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-timeline-reads-in-the-portals-language
+	 */
+	public static function declarations(): array {
+		$declarations = [];
+		foreach (TimelineKindsInterface::DECLARATIONS as $declaration) {
+			$declaration['properties'][TimelineKindsInterface::TRANSLATIONS_FIELD] = ['type' => 'object'];
+			$declarations[] = $declaration;
+		}
+
+		return $declarations;
+	}//end declarations()
+
+	/**
 	 * Declare the kinds.
 	 *
 	 * @return integer|null How many were declared, or null when the service is absent.
@@ -138,7 +158,7 @@ class DeclareTimelineKinds implements IRepairStep {
 		}
 
 		$declared = 0;
-		foreach (TimelineKindsInterface::DECLARATIONS as $declaration) {
+		foreach (self::declarations() as $declaration) {
 			try {
 				$service->declareKind($declaration);
 				$declared++;

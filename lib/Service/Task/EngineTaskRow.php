@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Task;
  * before calling its getter, so an older engine without the column reads as
  * empty instead of failing.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class EngineTaskRow {
 
@@ -38,7 +38,7 @@ final class EngineTaskRow {
      *
      * @return array<string, mixed>|null The task, or null.
      *
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function toArray(?object $task): ?array {
         if ($task === null) {

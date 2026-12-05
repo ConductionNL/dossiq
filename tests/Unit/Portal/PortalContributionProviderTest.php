@@ -39,6 +39,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestForm
@@ -169,7 +170,7 @@ class PortalContributionProviderTest extends TestCase {
 		);
 
 		// The card reads one field; the two facts behind it travel with it.
-		foreach (['portalTurn', 'waitingOnApplicant', 'waitingOn', 'assignedGroupPublicName'] as $field) {
+		foreach (['portalTurn', 'waitingOnApplicant', 'waitingOn', 'assignedGroupPublicName', 'organisationPublicName'] as $field) {
 			$this->assertContains($field, $cases['fields'], $field);
 			$this->assertArrayHasKey($field, $this->schemas['case']['properties'], $field . ' must exist on case');
 		}
@@ -825,11 +826,11 @@ class PortalContributionProviderTest extends TestCase {
 		$contribution = $this->provider->getContribution(['audience' => $audience]);
 
 		$this->assertSame(
-			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning', 'mijnDocumenten'],
 			actual: array_column($contribution['pages'], 'id')
 		);
 		$this->assertSame(
-			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)', 'Uw vergunning'],
+			expected: ['Overzicht', 'Uw zaak', 'Berichten', 'Mijn verzoeken', 'Gedeelde zaken', 'Informatie opvragen (Woo-verzoek)', 'Uw vergunning', 'Documenten'],
 			actual: array_column($contribution['pages'], 'label')
 		);
 		foreach ($contribution['pages'] as $page) {

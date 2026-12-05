@@ -81,7 +81,7 @@ final class BackfillTarget {
 	 *
 	 * @return mixed What the object service answers.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(string $schema, array $object, ?string $uuid = null): mixed {
 		return $this->objectService->saveObject(

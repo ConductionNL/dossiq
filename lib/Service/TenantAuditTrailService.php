@@ -154,7 +154,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	 *
 	 * @return bool True when a durable audit row was written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeRow(array $entry, string $tenantId): bool {
 		$mapper = $this->getAuditTrailMapper();

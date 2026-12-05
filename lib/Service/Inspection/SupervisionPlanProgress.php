@@ -41,36 +41,62 @@ use DateTimeImmutable;
 final class SupervisionPlanProgress {
 
 	/**
+	 * The figures count the whole year.
+	 */
+	public const YEAR = 'year';
+
+	/**
+	 * The figures count the reader's quarter.
+	 */
+	public const QUARTER = 'quarter';
+
+	/**
 	 * The figures of one plan.
 	 *
 	 * @param array<string, mixed>             $plan        The supervisionPlan record.
 	 * @param list<array<string, mixed>>       $categories  Its supervisionPlanCategory rows.
 	 * @param list<array<string, mixed>>       $inspections The field inspections naming one of those categories.
 	 * @param DateTimeImmutable|null           $today       The day the figures are read on; now when null.
+	 * @param string                           $period      `year` (the default) or `quarter`: the board's Jaar | Kwartaal
+	 *                                                      choice. `quarter` counts the four figures and the category rows
+	 *                                                      over the reader's quarter (the one the quarter tiles show); the
+	 *                                                      tiles, forecast, capacity and risk stay on the year.
 	 *
 	 * @return array<string, mixed> Totals, the completion share, capacity and demand, per category and per quarter.
 	 *
 	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-4
 	 */
-	public function measure(array $plan, array $categories, array $inspections, ?DateTimeImmutable $today=null): array {
+	public function measure(array $plan, array $categories, array $inspections, ?DateTimeImmutable $today=null, string $period=self::YEAR): array {
+		$year       = (int)($plan['year'] ?? 0);
 		$byCategory = $this->groupByCategory(inspections: $inspections);
-		$rows       = [];
-		foreach ($this->ordered(categories: $categories) as $category) {
-			$rows[] = $this->categoryRow(category: $category, inspections: ($byCategory[$this->idOf(record: $category)] ?? []));
-		}
-
-		$scheduled = array_sum(array_column($rows, 'planned'));
-		$completed = array_sum(array_column($rows, 'completed'));
-		$cancelled = array_sum(array_column($rows, 'cancelled'));
+		$rows       = $this->rowsOf(categories: $categories, byCategory: $byCategory);
 
 		$quarters = $this->quarters(inspections: $this->planned(byCategory: $byCategory, rows: $rows));
+		$quarter  = self::currentQuarter(quarters: $quarters, year: $year, today: $today);
 		$capacity = (float)($plan['capacityHours'] ?? 0);
 		$demand   = (float)array_sum(array_column($rows, 'demandHours'));
+		$target   = (int)array_sum(array_column($rows, 'planned'));
+		$yearDone = (int)array_sum(array_column($rows, 'completed'));
+
+		$narrowed = (new SupervisionPlanQuarter())->narrow(
+			categories: $categories,
+			inspections: $inspections,
+			period: $period,
+			quarter: (int)$quarter['quarter']
+		);
+		$period   = $narrowed['period'];
+		$shown    = $this->rowsOf(categories: $narrowed['categories'], byCategory: $this->groupByCategory(inspections: $narrowed['inspections']));
+
+		$scheduled = array_sum(array_column($shown, 'planned'));
+		$completed = array_sum(array_column($shown, 'completed'));
+		$cancelled = array_sum(array_column($shown, 'cancelled'));
 
 		return [
-			'year'          => (int)($plan['year'] ?? 0),
+			'year'          => $year,
+			'period'        => $period,
 			'scheduled'     => $scheduled,
-			'breakdown'     => self::breakdown(rows: $rows),
+			'breakdown'     => self::breakdown(rows: $shown),
 			'completed'     => $completed,
 			'cancelled'     => $cancelled,
 			'remaining'     => max(0, $scheduled - $completed - $cancelled),
@@ -78,17 +104,26 @@ final class SupervisionPlanProgress {
 			'capacityHours' => $capacity,
 			'demandHours'   => $demand,
 			'shortHours'    => max(0.0, $demand - $capacity),
-			'categories'    => $rows,
+			'categories'    => $shown,
 			'quarters'      => $quarters,
-			'quarter'       => self::currentQuarter(quarters: $quarters, year: (int)($plan['year'] ?? 0), today: $today),
+			'quarter'       => $quarter,
 			'forecast'      => self::forecast(
-				target: $scheduled,
-				completed: $completed,
+				target: $target,
+				completed: $yearDone,
 				year: (int)($plan['year'] ?? 0),
 				today: $today
 			),
 			'risk'          => $this->riskRows(categories: $this->ordered(categories: $categories)),
-			'riskProfiles'  => $this->riskProfiles(categories: $categories),
+			'riskProfiles'  => (new SupervisionNextVisits())->addTo(
+				rows: $this->riskProfiles(categories: $categories),
+				today: ($today ?? new DateTimeImmutable())
+			),
+			'capacitySuggestion' => (new SupervisionCapacitySuggestion())->suggest(
+				categories: $categories,
+				capacity: $capacity,
+				demand: $demand,
+				year: (int)($plan['year'] ?? 0)
+			),
 		];
 	}//end measure()
 
@@ -371,6 +406,23 @@ final class SupervisionPlanProgress {
 			'demandHours' => $demand * max(0.0, (float)($category['hoursPerInspection'] ?? 0)),
 		];
 	}//end categoryRow()
+
+	/**
+	 * One row per category, in their order, over the inspections given per category.
+	 *
+	 * @param list<array<string, mixed>>                $categories The categories.
+	 * @param array<string, list<array<string, mixed>>> $byCategory The inspections per category.
+	 *
+	 * @return list<array<string, mixed>> The rows, as categoryRow() writes them.
+	 */
+	private function rowsOf(array $categories, array $byCategory): array {
+		$rows = [];
+		foreach ($this->ordered(categories: $categories) as $category) {
+			$rows[] = $this->categoryRow(category: $category, inspections: ($byCategory[$this->idOf(record: $category)] ?? []));
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * How many people inspect a category: the distinct `inspectorRef` of its inspections.

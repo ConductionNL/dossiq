@@ -464,13 +464,19 @@ export default {
 			type: Object,
 			default: null,
 		},
+
+		/** A title the form starts with, such as 'Consensusoverleg' when the matrix plans one. Empty: the handler types it. */
+		defaultTitle: {
+			type: String,
+			default: '',
+		},
 	},
 
 	emits: ['created', 'close'],
 	data() {
 		return {
 			form: {
-				title: '',
+				title: this.defaultTitle,
 				description: '',
 				caseType: null,
 			},
@@ -547,6 +553,22 @@ export default {
 					|| allowedSet.has(String(ct.slug))
 					|| allowedSet.has(String(ct.uuid)),
 			)
+		},
+	},
+
+	watch: {
+		/**
+		 * When the parent allows exactly one sub-case type, it is chosen already.
+		 *
+		 * @param {Array<object>} types The allowed case types.
+		 *
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+		 */
+		availableCaseTypes(types) {
+			if (types.length === 1 && !this.selectedCaseType) {
+				this.selectedCaseType = types[0]
+				this.onCaseTypeSelected(types[0])
+			}
 		},
 	},
 

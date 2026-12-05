@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -126,7 +126,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStatusThatMayNotBeSentIsRefusedBeforeAnyTransport(): void {
-		$this->stateMachine->method('validateTransition')->willReturn(false);
+		$this->stateMachine->method('allowsMove')->willReturn(false);
 		$this->delivery->expects($this->never())->method('deliver');
 		$this->remedy->expects($this->never())->method('termDaysFor');
 
@@ -141,7 +141,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testABeschikkingNoTransportTookIsNotSavedAndStartsNoClock(): void {
-		$this->stateMachine->method('validateTransition')->willReturn(true);
+		$this->stateMachine->method('allowsMove')->willReturn(true);
 		$this->delivery->method('deliver')->willReturn(['status' => 'not-sent', 'reason' => 'no address']);
 		$this->repository->expects($this->never())->method('save');
 		$this->scheduler->expects($this->never())->method('createBezwaarTrigger');
@@ -160,7 +160,7 @@ class DecisionDocumentSendingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASentBeschikkingIsStoredWithItsTermAndStartsTheClock(): void {
-		$this->stateMachine->method('validateTransition')->with('signed', 'sent')->willReturn(true);
+		$this->stateMachine->method('allowsMove')->with('b-1', 'sent')->willReturn(true);
 		$this->remedy->method('termDaysFor')->with('case-9')->willReturn(42);
 		$this->delivery->method('deliver')->willReturn(
 			['status' => RequesterNoticeSender::STATUS_SENT, 'channel' => 'email', 'messageId' => 'm-1', 'sentAt' => '2026-11-29T09:00:00+00:00']

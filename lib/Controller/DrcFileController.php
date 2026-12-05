@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -38,13 +40,14 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Serves the file of a ZGW enkelvoudiginformatieobject: download, lock, unlock and the upload in parts.
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DrcFileController extends ZgwController {
 	use MapsZgwRows;
@@ -73,21 +76,34 @@ class DrcFileController extends ZgwController {
 	/**
 	 * Constructor.
 	 *
-	 * @param string              $appName    The app name.
-	 * @param IRequest            $request    The incoming request.
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
-	 * @param IL10N               $l10n       The localization service.
+	 * @param string                      $appName    The app name.
+	 * @param IRequest                    $request    The incoming request.
+	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
+	 * @param IL10N                       $l10n       The localization service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
+	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		IL10N $l10n,
+		ZgwDocumentServiceInterface $documents,
+		ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->acts = new DrcDocumentActs(zgwService: $zgwService, request: $request, l10n: $l10n);
+		$this->acts = new DrcDocumentActs(
+			zgwService: $zgwService,
+			request: $request,
+			l10n: $l10n,
+			documents: $documents,
+			mappings: $mappings,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
@@ -105,7 +121,7 @@ class DrcFileController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function download(string $uuid): DataDownloadResponse|JSONResponse {
@@ -131,7 +147,7 @@ class DrcFileController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function lock(string $uuid): JSONResponse {
@@ -157,7 +173,7 @@ class DrcFileController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function unlock(string $uuid): JSONResponse {
@@ -187,7 +203,7 @@ class DrcFileController extends ZgwController {
 	 * @CORS
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function uploadChunk(string $uuid): JSONResponse {
@@ -198,7 +214,7 @@ class DrcFileController extends ZgwController {
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, self::EIO_RESOURCE);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, self::EIO_RESOURCE);
 		}
 
 		try {
@@ -213,17 +229,17 @@ class DrcFileController extends ZgwController {
 	 *
 	 * @return object The object service, or the JSONResponse that refuses the request.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function authorisedObjectService(): object {
-		$authError = $this->zgwService->validateJwtAuth($this->request);
+		$authError = $this->zgwService->callerAuth()->refusal($this->request);
 		if ($authError !== null) {
 			return $authError;
 		}
 
 		$objectService = $this->zgwService->getObjectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		return $objectService;

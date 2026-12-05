@@ -18,6 +18,11 @@
 # concatenates both hunks, which on JSON drops a comma or duplicates a closing
 # brace, and a catalogue that will not parse takes every string in the app down
 # to its raw key.
+l10n/source/en.json merge=l10n
+l10n/source/nl.json merge=l10n
+
+# The server catalogues are generated from l10n/source/ (backend keys only,
+# scripts/build-l10n-js.js); merged key-wise too, then `npm run l10n:build`.
 l10n/en.json merge=l10n
 l10n/nl.json merge=l10n
 

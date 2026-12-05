@@ -194,7 +194,7 @@ class CaseReviewerAccess implements CaseReviewerAccessInterface {
 	 */
 	public function reconcile(string $caseId): array {
 		$answer = ['status' => 'not-declared', 'granted' => 0, 'revoked' => 0, 'refused' => 0];
-		$case = $this->lookup->caseRow(caseId: $caseId);
+		$case = $this->lookup->caseRowRegardless(caseId: $caseId);
 		$declaration = $this->declarationFor(caseType: $this->lookup->caseTypeOf(case: $case));
 		if ($case === [] || $declaration['records'] === []) {
 			return $answer;

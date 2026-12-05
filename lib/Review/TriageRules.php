@@ -106,7 +106,7 @@ class TriageRules implements TriageRulesInterface {
 	 * @return list<array<string, mixed>> The rules with `decided` and `overturned`.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function forCase(string $caseId): array {
 		return (new RuleMarkings(reviews: $this->reviews->forCase(caseId: $caseId)))->onRules(rules: $this->rows(caseId: $caseId));
@@ -191,7 +191,7 @@ class TriageRules implements TriageRulesInterface {
 	 * @throws RefusedException When the rules, the reviews or a document's facts cannot be read or written.
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function apply(string $caseId): array {
 		$rules = $this->activeRules(caseId: $caseId);

@@ -52,7 +52,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * bound in (method-decomposition 8gi).
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ObjectListenerRegistrar {
 	/**
@@ -63,7 +63,7 @@ class ObjectListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		(new CacheInvalidationListenerRegistrar())->register(context: $context);

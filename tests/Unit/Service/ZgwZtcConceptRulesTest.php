@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\ZtcChange
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwZtcConceptRulesTest extends TestCase {
 	/**

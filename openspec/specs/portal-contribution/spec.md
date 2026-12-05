@@ -613,7 +613,7 @@ The steps MUST come from the case type and never from the page. This is a new re
 #### Scenario: A Woo request in assessment
 - **GIVEN** a case of the seeded Woo type in status "Zoeken documenten"
 - **WHEN** portaliq asks `caseSteps` for it
-- **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgehandeld (todo)
+- **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgerond (todo), Afgerond being the closing status's public label as boards rijkshuisstijl/PtOverview, kvk/PtOverview and zuiddrecht/PtCaseTypeDisplay draw it (its status name stays Afgehandeld)
 
 #### Scenario: Another resident's case
 - **GIVEN** a case id that is not in the resident's `mijnZaken`
@@ -629,6 +629,24 @@ internal team name MUST never reach the portal. This is a new requirement.
 - **GIVEN** a case handled by a team that declares no public name
 - **WHEN** the resident opens the case
 - **THEN** "Behandeld door" MUST NOT be shown
+
+### Requirement: A case names the organisation that handles it in public words
+The case schema MUST carry `organisationPublicName`, a plain string naming the organisation
+that handles the case as a resident reads it (Gemeente Zuiddrecht, Dienst Voorbeeldregelingen).
+It MUST be on the citizen case fields, so a portal that shows cases of more than one
+organisation can put it in front of a case row and over the open case (board
+rijkshuisstijl/PtOverview). It MUST NOT hold an OIN or RSIN; those are `competentAuthority`
+and `sourceOrganisation`. Empty means the portal names the organisation itself.
+
+#### Scenario: Cases at three organisations
+- **GIVEN** Esther van Dam's cases MVZ-2026-1187, DVR-2026-33019 and Z-2026-04412 in the voorbeeldzaken example set
+- **WHEN** portaliq projects them to the citizen case fields
+- **THEN** each MUST carry its organisation: Ministerie van Voorbeeldzaken, Dienst Voorbeeldregelingen and Gemeente Zuiddrecht
+
+#### Scenario: A case without one
+- **GIVEN** a case whose `organisationPublicName` is empty
+- **WHEN** a portal line reads `{organisationPublicName} · {identifier}`
+- **THEN** the organisation part MUST be left out, not drawn empty
 
 ### Requirement: The resident pages are declared, and none of them is a menu entry (REQ-SRPD-005)
 The citizen contribution MUST declare the pages `overzicht`, `mijnZaken`, `berichten` and
@@ -1416,13 +1434,39 @@ MUST declare a create action `start<Identifier>` that opens a case of that type
 and carries the type's portal theme as `theme` when it has one. A superseded
 version MUST NOT be offered. The shipped `parkeervergunning-bewoners` and
 `bezoekersuren-kopen` declare "Parkeervergunning aanvragen" and
-"Bezoekersuren kopen".
+"Bezoekersuren kopen"; the shipped `melding-openbare-ruimte` declares
+"Melding doen" with the board's pin.
 
 #### Scenario: The filings are offered on the parking page
 - GIVEN an instance with the shipped parking case types
 - WHEN portaliq reads the citizen manifest
 - THEN "Parkeervergunning aanvragen" and "Bezoekersuren kopen" are actions tagged `theme: parkeren`
 - @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest` and `IntakeCaseTypesStartableTest`
+
+#### Scenario: "Melding doen" under "Wat kan ik regelen"
+- GIVEN an instance with the shipped case type `melding-openbare-ruimte`
+- WHEN Sanne opens Mijn overzicht
+- THEN "Melding doen" stands among the start tiles with the pin before its label, as board MyOverview draws it, and opens a form that files a melding openbare ruimte as her case
+- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testTheShippedReportTypeOffersMeldingDoen`
+
+### Requirement: A case type may start with a form of its own (REQ-PPT-004)
+
+A case type's `portalStart` MAY declare a `form` with its own `fields` and,
+optionally, `requiredFields`, `fieldConfigs`, `optionsProviders`, `fieldMap`,
+`steps`, `draft`, `confirmation`, `defaults`, `submitLabel` and
+`successMessage`. Its start action MUST then ask those questions instead of the
+title, description and attachments, in those steps, keep a draft as `draft`
+says, and stamp `form.defaults` under the case type and channel, which always
+win. A `form` without fields MUST change nothing. So a procedure asks its own
+questions as configuration (decision 182). The shipped burgerzaken package's
+`uittreksel-bevolkingsregister` asks for whom, which extract, what for and how
+it is received, in four parts and a review, and keeps a draft 30 days.
+
+#### Scenario: Noor saves her Uittreksel halfway
+- GIVEN the burgerzaken package installed and Noor Lindqvist signed in on Mijn Lindenmark
+- WHEN she answers for whom and which extract, and saves
+- THEN her answers are a draft of an Uittreksel bevolkingsregister case she owns, two of its four parts answered, and her overview lists it under Vraagt uw actie (board frankendesk/PtOverview)
+- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testACaseTypeStartsWithAFormOfItsOwn` and `LindenmarkResidentCasesTest::testTheUnsentUittrekselIsNoorsDraft`
 
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 
@@ -1518,3 +1562,119 @@ it has no word for as written. Without translations (a unit test) the labels SHA
 - **WHEN** Fenna reads her overview in English
 - **THEN** the cases block is headed "Open cases of your company" and the company's pages sit in the group "Your company"
 - **AND** in Dutch they read "Lopende zaken van uw bedrijf" and "Uw bedrijf"
+
+### Requirement: Dossiq serves a business audience (REQ-SBA-001)
+The provider MUST list `business` among its audiences and MUST answer it with the resident
+manifest: the case, message, question and request collections, the create and endpoint
+actions, and the pages of `site-resident-portal-design` with the case heading "Lopende zaken
+van uw bedrijf". The Woo request route MUST accept the `business` audience. The `supplier`
+audience MUST keep its procurement collections. This is a new requirement.
+
+#### Scenario: A company signs in with eHerkenning on a municipal portal
+- **GIVEN** a portal whose eHerkenning provider maps the audience to `business`
+- **WHEN** Jan-Willem van der Berg signs in for KVK 12345678
+- **THEN** the site MUST show dossiq's case and message pages and no procurement page
+
+#### Scenario: The procurement portal is unchanged
+- **GIVEN** a portal that keeps the eHerkenning preset audience `supplier`
+- **WHEN** a supplier signs in
+- **THEN** the tenders, contracts, invoices, performance and messages collections MUST still be served
+
+### Requirement: A case names the party it belongs to (REQ-SBA-002)
+A case opened from a portal write MUST carry `portalParty` in portaliq's typed form: the
+mandate's `onBehalfOf` when the write ran under a mandate, `kvk:<8 digits>` from the session's
+`kvk` when a `business` or `supplier` session carries one, and `subject:<subjectRef>`
+otherwise. It MUST NOT be derived from `identityRef` and MUST NOT hold a BSN. `mijnZaken` MUST project
+it and MUST declare `mandateField: 'portalParty'`. This is a new requirement.
+
+#### Scenario: A company's case is found through a company mandate
+- **GIVEN** a case filed by an employee of KVK 12345678 with `portalParty` `kvk:12345678`
+- **AND** Administratiekantoor Kramer, KVK 87654321, holding an active mandate with `holder` `kvk:87654321` and `onBehalfOf` `kvk:12345678`
+- **WHEN** an employee of Kramer signs in with eHerkenning, acts for the slagerij and opens "Zaken"
+- **THEN** the case MUST be listed with the mandate's label
+
+#### Scenario: A business session without a KVK number
+- **GIVEN** an eHerkenning session that carries no `kvk` (before portaliq task T0)
+- **WHEN** it files a case
+- **THEN** the case MUST carry `portalParty` `subject:<that session's subjectRef>`
+- **AND** no company mandate MUST reach the case
+
+#### Scenario: A mandate limited to case types
+- **GIVEN** Administratiekantoor Kramer holding a mandate for KVK 12345678 with `caseTypes` the bezwaar types
+- **WHEN** they list the company's cases
+- **THEN** only the company's bezwaar cases MUST be listed
+
+#### Scenario: Acting for a parent
+- **GIVEN** H. Bakker's case with `portalParty` `subject:<his subjectRef>` and Linda Bakker holding a mandate with that `onBehalfOf`
+- **WHEN** Linda acts for her father
+- **THEN** his case MUST be listed and hers MUST NOT
+
+### Requirement: A company case carries its branch (REQ-SBA-003)
+The branch requirement of `portal-case-list-declarations` (REQ-PORTAL-011) MUST hold for the
+`business` audience as well as `supplier`: a case opened from a branch-restricted session
+carries `portalBranch`, and `mijnZaken` declares `branchField: 'portalBranch'`.
+
+#### Scenario: A branch session sees its branch only
+- **GIVEN** two cases of KVK 12345678, one filed for branch 000012345678 and one for another branch
+- **WHEN** a session restricted to branch 000012345678 lists its cases
+- **THEN** only the first case MUST be listed
+
+### Requirement: The case history says who acted for whom (REQ-SBA-004)
+An entry of `caseTimeline` for a portal write that ran under a mandate MUST name the acting
+person and the party, as "{name}, namens {party}", reading the write record portaliq keeps on
+the case. The represented party MUST see the same entry. This is a new requirement.
+
+#### Scenario: The father sees what his daughter did
+- **GIVEN** Linda Bakker added a document to her father's bezwaar while acting for him
+- **WHEN** H. Bakker opens the case
+- **THEN** "Wat er is gebeurd" MUST hold an entry naming Linda Bakker, namens H. Bakker
+
+### Requirement: The applicant reads the case in the portal's language
+
+The case keeps the words the applicant reads, `statusPublicLabel` and `termNote`, in Dutch. Dossiq SHALL write the same words in the other languages it has them in, on every save of the case, into the case field `portalTranslations` (`{"<language>": {"<field>": "<text>"}}`), and SHALL name that field among the citizen case fields so the portal receives it. The status label in a language SHALL come from the statusType's `publicLabel` in that language; only when the status declares no public label SHALL its `name` count, so a Dutch-only public label never lets the handler's name reach an English page. The status description in a language SHALL come from the statusType's `publicDescription` in that language only, never from its `description`. The term note SHALL be written in English with the same period and day; a reason the handler typed SHALL stay as typed. Language that has nothing to say SHALL be left out; a case with none carries no translations. The public steps dossiq hands the portal (`caseSteps`) SHALL read each status's public label and description in the language of the contribution call, folded on the Dutch label so a step is the same step in every language; a language the public label lacks SHALL read its Dutch, never the name. The column and detail labels of the resident's case collections (Zaaknummer, Onderwerp, Toelichting op de status, …) SHALL read in the language of the contribution call, as the page labels do; a label a deployment wrote itself SHALL stay as written. So SHALL the case page's own block labels (Uw taken bij deze zaak, Gegevens, Stukken, Bericht sturen) and the case list's name (Mijn zaken). So SHALL the turn words on a case tag (Wacht op u, In behandeling), on the collection's `valueLabels` and on `fieldConfigs.<field>.valueLabels`. So SHALL the resident's message forms dossiq declares as actions: the action's label and its field labels (Antwoorden, Stel een vraag over deze zaak, Onderwerp, Uw bericht, Wat wilt u weten?, Bijlagen, Over welke zaak gaat uw bericht?, Beantwoorden, Uw antwoord); the ids, schema, defaults and guards SHALL stay as declared.
+
+#### Scenario: A Woo requester reads her case in English
+- **GIVEN** MVZ-2026-1187 sits in the status whose public label is `{"nl": "In behandeling", "en": "In progress"}` and its term was extended by four weeks
+- **WHEN** the case is saved
+- **THEN** `statusPublicLabel` reads "In behandeling" and `termNote` "Wij hebben de termijn met vier weken verlengd."
+- **AND** `portalTranslations.en` reads `{"statusPublicLabel": "In progress", "termNote": "We extended the term by four weeks."}`
+- **AND** portaliq's English case page shows the badge "In progress", the steps Received, In progress, Decision, Decision taken, Completed, and the English term note
+- @e2e exclude a save-time field read by another app; covered by PHPUnit `ApplicantTermNoteListenerTest::testTheWordsAreWrittenInEnglishBesideTheDutch`, `testOnlyThePublicLabelsLanguagesCount`, `ApplicantTermNoteTest::testTheNoteReadsInEnglish` and `CaseStepsTest::testTheStepsReadInTheReadersLanguage`
+
+#### Scenario: The case's labels read in English
+- **GIVEN** MijnOverheid (voorbeeld) read in English
+- **WHEN** Esther opens MVZ-2026-1187
+- **THEN** the details read Case number, Subject, Status, About the status, Started on, Decision expected on, Ready by, Received on, Term runs from
+- **AND** the page reads Your tasks for this case, Write a message and Back to My cases
+- **AND** in Dutch they read Zaaknummer, Onderwerp, Status, Toelichting op de status, …
+- @e2e exclude labels read by another app; covered by PHPUnit `OverviewWordsCollectionsTest`
+
+#### Scenario: The message form reads in English
+- **GIVEN** MijnOverheid (voorbeeld) read in English
+- **WHEN** Esther opens the message form on MVZ-2026-1187
+- **THEN** its heading reads Ask a question about this case and its fields Subject, What would you like to know?, Attachments
+- **AND** the reply form from her inbox reads Send a reply, Subject, Your message, Attachments, Which case is your message about?
+- **AND** in Dutch they read Stel een vraag over deze zaak, Onderwerp, Wat wilt u weten?, Bijlagen
+- @e2e exclude labels read by another app; covered by PHPUnit `OverviewWordsCollectionsTest::testTheMessageFormsReadInTheCallsLanguage`
+
+### Requirement: The case timeline reads in the portal's language
+
+A public timeline entry MAY carry its message in other languages in its field `portalTranslations` (`{"<language>": {"message": "<text>"}}`). Dossiq SHALL declare that field on every timeline kind it puts on an instance, so OpenRegister keeps it. The case timeline dossiq hands the portal (`caseTimeline`) SHALL read each entry's message in the language of the contribution call, by the full language code first and then its primary subtag; an entry without a message in that language SHALL keep the message as written. The translations map SHALL NOT be handed to the portal.
+
+#### Scenario: Esther reads what happened on her case in English
+- **GIVEN** MVZ-2026-1187's four public entries carry an English message in `portalTranslations.en`
+- **WHEN** MijnOverheid (voorbeeld) asks for the case's timeline in English
+- **THEN** the entries read "Request received. …", "Case assigned to Femke de Wit, Team Woo. …", "Documents gathered at directie Beleid: 14 documents found." and "The ministry extends the decision period by two weeks: …"
+- **AND** in Dutch they read as written, and no entry's fields carry `portalTranslations`
+- @e2e exclude a provider answer read by another app; covered by PHPUnit `CaseTimelineLanguageTest` and `DeclareTimelineKindsTest::testEveryKindKeepsItsTranslations`
+
+### Requirement: The resident may read the documents of all their cases on one page
+
+Dossiq's resident contribution MUST offer a page `mijnDocumenten` ("Documenten") with one `documents` block over `mijnZaken` that declares `eachRecord: true`, titled by each case's `title` and numbered by its `identifier`, so the documents the case page lists (REQ: the documents a resident may see on their own case) stand case by case on one page. The page MUST declare `menu: false`: it keeps its route, and only a portal that names `dossiq:mijnDocumenten` in its own menu groups shows it. A deployment MAY name the page its own way through the page labels.
+
+#### Scenario: Noor reads her documents on Mijn Lindenmark
+- GIVEN Noor Lindqvist's four cases in the frankendesk example set, and Mijn Lindenmark's menu naming `dossiq:mijnDocumenten` as "Documenten"
+- WHEN she opens Documenten
+- THEN the page lists, per case with its title and number, the documents the ministry sent her, as board frankendesk/PtDocuments draws its "Van het ministerie" list
+- AND on a portal whose menu does not name the page, the menu has no "Documenten"
+- @e2e exclude PHPUnit `ResidentDocumentsPageTest` and the manifest golden; checked live on Nextcloud 34 + PostgreSQL 16

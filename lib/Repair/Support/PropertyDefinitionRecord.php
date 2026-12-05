@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Repair\Support;
 /**
  * Builds a propertyDefinition record.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PropertyDefinitionRecord {
 
@@ -42,7 +42,7 @@ final class PropertyDefinitionRecord {
 	 *
 	 * @param array<int, string> $enumValues The values an `enum` property allows.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly array $enumValues,
@@ -59,7 +59,7 @@ final class PropertyDefinitionRecord {
 	 *
 	 * @return array<string, mixed> The record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function record(string $property, string $type, string $caseTypeId, mixed $value): array {
 		$definition = [

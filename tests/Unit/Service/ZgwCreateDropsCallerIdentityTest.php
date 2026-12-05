@@ -15,7 +15,6 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
@@ -64,7 +63,6 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		$service = new ZgwService(
 			zgwMappingService: $mappings,
 			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
 			notificationService: $this->createMock(originalClassName: NotificatieService::class),
 			businessRulesService: $rules,
 			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
@@ -107,7 +105,7 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(value: ['omschrijving' => 'Nieuw zaaktype']);
 
-		$service->handleCreate(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen', caseClosed: null, hasForceer: true);
+		$service->resources()->create(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen', caseClosed: null, hasForceer: true);
 
 		$this->assertCount(expectedCount: 1, haystack: $objects->saved);
 		$this->assertSame(expected: ['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], actual: $objects->saved[0]['object']);

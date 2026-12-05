@@ -44,7 +44,7 @@ use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -72,7 +72,7 @@ class BeschikkingController extends Controller {
 	 * @param BeschikkingServiceInterface $decisionService The beschikking service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case mutation access, for issuing a successor.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case mutation access, for issuing a successor.
 	 */
 	public function __construct(
 		string $appName,
@@ -80,7 +80,7 @@ class BeschikkingController extends Controller {
 		private readonly BeschikkingServiceInterface $decisionService,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -93,7 +93,7 @@ class BeschikkingController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(): JSONResponse {
 		$uid = $this->requireUser();
@@ -351,7 +351,7 @@ class BeschikkingController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function successor(string $id): JSONResponse {
 		try {
@@ -396,7 +396,7 @@ class BeschikkingController extends Controller {
 	 *
 	 * @throws Throwable When the original or its case access cannot be read; successor() answers it as a 500.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function successorRefusal(string $id): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -410,7 +410,7 @@ class BeschikkingController extends Controller {
 		}
 
 		$caseId = (string)($original['caseId'] ?? '');
-		if ($caseId === '' || $this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId === '' || $this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'You may not change this case'], Http::STATUS_FORBIDDEN);
 		}
 

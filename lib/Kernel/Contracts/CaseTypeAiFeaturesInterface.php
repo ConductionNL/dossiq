@@ -51,7 +51,7 @@ interface CaseTypeAiFeaturesInterface {
 	 * @return array<int, string> The feature slugs, in declaration order.
 	 *
 	 * @psalm-return list<string>
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
 	 */
 	public function onSurface(array $caseType, string $surface): array;
 }//end interface

@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.121"
+        "version": "0.20.123"
     },
     "x-openregister": {
         "type": "application",
@@ -1455,7 +1455,7 @@
             "propertyDefinition": {
                 "slug": "propertyDefinition",
                 "icon": "FormatListBulletedType",
-                "version": "1.6.0",
+                "version": "1.6.1",
                 "searchable": false,
                 "x-schema-org": "schema:PropertyValueSpecification",
                 "x-zgw-equivalent": "Eigenschap",
@@ -1580,7 +1580,7 @@
                     "conceptScheme": {
                         "type": "string",
                         "title": "Concept scheme",
-                        "description": "The SKOS concept scheme in OpenRegister whose concepts are this field's options, such as a municipality-wide list of wijken or afhandelkanalen. Set it and the scheme rules: the case form offers the scheme's concepts and stores the chosen concept's URI, and the inline list under Limit answers to a list is ignored. Leave it empty and enumValues rules. OpenRegister owns the scheme and the picker; dossiq stores which scheme a field is bound to. The case form does not read it yet: the key x-openregister-concept-scheme is not in OpenRegister's published vocabulary, and a form may only forward a key the vocabulary holds."
+                        "description": "The SKOS concept scheme in OpenRegister whose concepts are this field's options, such as a municipality-wide list of wijken or afhandelkanalen. Set it and the scheme rules: the case form offers the scheme's concepts and stores the chosen concept's URI, and the inline list under Limit answers to a list is ignored. Leave it empty and enumValues rules. OpenRegister owns the scheme and the picker; dossiq stores which scheme a field is bound to. The case type's form forwards it to the case as OpenRegister's conceptScheme key, so OpenRegister refuses a value outside the scheme and the case form offers the scheme's concepts."
                     },
                     "propertySource": {
                         "type": "string",
@@ -1944,7 +1944,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.4",
+                "version": "1.54.5",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2316,6 +2316,19 @@
                                 "prop": "@ref.result.publicExplanation"
                             }
                         },
+                        "waitingOn": {
+                            "type": "string",
+                            "materialise": true,
+                            "description": "Who the case waits on, taken from the status it sits in (statusType.waitingOn). Materialised for the reason statusHiddenInLists is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and a team count has to narrow on it server-side. A status that declares nothing coalesces to `us`, so a case type nobody has annotated counts as ours to move rather than as an empty fourth bucket. After editing a statusType's waitingOn, run occ openregister:rematerialise-calculations.",
+                            "expression": {
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.waitingOn"
+                                    },
+                                    "us"
+                                ]
+                            }
+                        },
                         "portalTurn": {
                             "type": "string",
                             "materialise": true,
@@ -2413,19 +2426,6 @@
                                             ""
                                         ]
                                     }
-                                ]
-                            }
-                        },
-                        "waitingOn": {
-                            "type": "string",
-                            "materialise": true,
-                            "description": "Who the case waits on, taken from the status it sits in (statusType.waitingOn). Materialised for the reason statusHiddenInLists is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and a team count has to narrow on it server-side. A status that declares nothing coalesces to `us`, so a case type nobody has annotated counts as ours to move rather than as an empty fourth bucket. After editing a statusType's waitingOn, run occ openregister:rematerialise-calculations.",
-                            "expression": {
-                                "coalesce": [
-                                    {
-                                        "prop": "@ref.statusType.waitingOn"
-                                    },
-                                    "us"
                                 ]
                             }
                         },
@@ -2649,15 +2649,22 @@
                                 },
                                 {
                                     "id": "ask-aanvulling",
-                                    "type": "dossiq.askPerson",
-                                    "_note": "THIS STEP ADDRESSES THE BEHANDELAAR, NOT THE INDIENER, AND IT USED TO BE NAMED AND WORDED AS THOUGH IT DID THE OPPOSITE. An indiener has no Nextcloud identity in this app at all: the case carries them as `initiatorSourceId` (a BSN, a KvK number or a contact URI) or as the pseudonymous `portalSubject`, while a task's `assignee` is a Nextcloud uid or group id and the completion gate resolves it as one. So the ask cannot go to the applicant. It goes to the handler, who asks the applicant and records the supplement on the case, which is also the only way `description` gets filled and the loop back to `check-complete` ever takes the `compleet` exit.\n\nAND IT MUST NAME SOMEBODY WHEN THE CASE NAMES NOBODY. `assignee` is not in the case schema's `required`, so a case filed from the New case dialog with only a title and a case type has none, `{{ case.assignee }}` resolved to nothing, and the run DIED here: reproduced twice on clean installs. `assigneeFallback` is the declared second choice, the same `behandelaars` group `task-behandelaar` already uses and ProvisionAssignedGroups already creates. Unassigned work goes to the group's queue rather than killing the case.",
+                                    "type": "openregister.user-task",
+                                    "_note": "THIS STEP ADDRESSES THE BEHANDELAAR, NOT THE INDIENER, AND IT USED TO BE NAMED AND WORDED AS THOUGH IT DID THE OPPOSITE. An indiener has no Nextcloud identity in this app at all: the case carries them as `initiatorSourceId` (a BSN, a KvK number or a contact URI) or as the pseudonymous `portalSubject`, while a task's `assignee` is a Nextcloud uid or group id and the completion gate resolves it as one. So the ask cannot go to the applicant. It goes to the handler, who asks the applicant and records the supplement on the case, which is also the only way `description` gets filled and the loop back to `check-complete` ever takes the `compleet` exit.\n\nAND IT MUST NAME SOMEBODY WHEN THE CASE NAMES NOBODY. `assignee` is not in the case schema's `required`, so a case filed from the New case dialog with only a title and a case type has none, `{{ case.assignee }}` resolved to nothing, and the run DIED here: reproduced twice on clean installs. `routingFallback` is the declared second choice (the user-task node takes it as the assignee when `{{ assignee }}` names nobody), the same `behandelaars` group `task-behandelaar` already uses and ProvisionAssignedGroups already creates. Unassigned work goes to the group's queue rather than killing the case.",
                                     "config": {
-                                        "question": "Vraag de indiener om aanvulling",
-                                        "details": "Deze aanvraag is niet compleet. Vraag de indiener om de ontbrekende gegevens en vul ze aan in de zaak.",
-                                        "assignee": "{{ case.assignee }}",
-                                        "assigneeFallback": "behandelaars",
-                                        "dueInDays": "14",
-                                        "signalKey": "aanvulling"
+                                        "title": "Vraag de indiener om aanvulling",
+                                        "description": "Deze aanvraag is niet compleet. Vraag de indiener om de ontbrekende gegevens en vul ze aan in de zaak.",
+                                        "assignee": {
+                                            "type": "user",
+                                            "id": "{{ assignee }}"
+                                        },
+                                        "routingFallback": {
+                                            "type": "group",
+                                            "id": "behandelaars"
+                                        },
+                                        "dueAt": "+14 days",
+                                        "outcomeKey": "aanvulling",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -2702,13 +2709,17 @@
                                 },
                                 {
                                     "id": "task-behandelaar",
-                                    "type": "dossiq.askPerson",
+                                    "type": "openregister.user-task",
                                     "config": {
-                                        "question": "Rond de inhoudelijke voorbereiding af",
-                                        "details": "Controleer het dossier en maak het gereed voor de planningscommissie.",
-                                        "assignee": "behandelaars",
-                                        "dueInDays": "7",
-                                        "signalKey": "voorbereiding"
+                                        "title": "Rond de inhoudelijke voorbereiding af",
+                                        "description": "Controleer het dossier en maak het gereed voor de planningscommissie.",
+                                        "assignee": {
+                                            "type": "group",
+                                            "id": "behandelaars"
+                                        },
+                                        "dueAt": "+7 days",
+                                        "outcomeKey": "voorbereiding",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -2947,15 +2958,22 @@
                                 },
                                 {
                                     "id": "ask-message",
-                                    "type": "dossiq.askPerson",
+                                    "type": "openregister.user-task",
                                     "label": "bericht Aanvullende gegevens klaargezet",
                                     "config": {
-                                        "question": "Verstuur het bericht Aanvullende gegevens",
-                                        "details": "De termijn is opgeschort voor aanvulling. Vraag de indiener via Mijn Zuiddrecht om de ontbrekende gegevens.",
-                                        "assignee": "{{ case.assignee }}",
-                                        "assigneeFallback": "behandelaars",
-                                        "dueInDays": "2",
-                                        "signalKey": "aanvullingBericht"
+                                        "title": "Verstuur het bericht Aanvullende gegevens",
+                                        "description": "De termijn is opgeschort voor aanvulling. Vraag de indiener via Mijn Zuiddrecht om de ontbrekende gegevens.",
+                                        "assignee": {
+                                            "type": "user",
+                                            "id": "{{ assignee }}"
+                                        },
+                                        "routingFallback": {
+                                            "type": "group",
+                                            "id": "behandelaars"
+                                        },
+                                        "dueAt": "+2 days",
+                                        "outcomeKey": "aanvullingBericht",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -6171,7 +6189,7 @@
             "objectionProceeding": {
                 "slug": "objectionProceeding",
                 "icon": "Gavel",
-                "version": "1.0.1",
+                "version": "1.0.3",
                 "x-schema-org": "schema:LegalCase",
                 "x-zgw-equivalent": "Bezwaarzaak",
                 "title": "Objection",
@@ -6538,7 +6556,7 @@
                                     "In handling"
                                 ],
                                 "to": "Decision on objection",
-                                "requires": "OCA\\Dossiq\\Lifecycle\\BezwaarDeadlineGuard",
+                                "requires": "OCA\\Dossiq\\Lifecycle\\TermNotExceededGuard",
                                 "description": "Neem de beslissing op bezwaar (AWB 7:11). Geweigerd wanneer de beslistermijn is verstreken zonder verdaging/opschorting."
                             },
                             "afronden": {
@@ -10527,7 +10545,7 @@
             "bacAdviceRequest": {
                 "slug": "bacAdviceRequest",
                 "icon": "CommentTextOutline",
-                "version": "1.0.1",
+                "version": "1.0.2",
                 "x-schema-org": "schema:AskAction",
                 "x-zgw-equivalent": "Adviesdocument",
                 "title": "BAC Advice Request",
@@ -13546,7 +13564,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.1.1",
+                    "version": "1.2.0",
                     "slug": "melding-openbare-ruimte"
                 },
                 "title": "Melding openbare ruimte",
@@ -13565,7 +13583,14 @@
                 "internalOrExternal": "intern",
                 "publicationRequired": false,
                 "isDraft": false,
-                "confidentiality": "openbaar"
+                "confidentiality": "openbaar",
+                "portalStart": {
+                    "label": "Melding doen",
+                    "summary": "Een kapotte lantaarnpaal, zwerfafval of een losse stoeptegel? Meld het, dan pakken wij het op.",
+                    "titleLabel": "Wat wilt u melden?",
+                    "descriptionLabel": "Waar is het, en wat ziet u?",
+                    "iconPath": "M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"
+                }
             },
             {
                 "@self": {
@@ -13632,7 +13657,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw aanvraag is afgehandeld."
             },
             {
@@ -13700,7 +13725,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw aanvraag is afgehandeld."
             },
             {
@@ -13814,7 +13839,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw klacht is afgehandeld. U heeft ons antwoord ontvangen."
             },
             {
@@ -13865,7 +13890,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": "Afgehandeld",
+                "publicLabel": "Afgerond",
                 "publicDescription": "Uw melding is afgehandeld."
             },
             {

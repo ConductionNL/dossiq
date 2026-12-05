@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
 use OCA\Dossiq\Support\NormalisesObjectRows;
+use Psr\Log\LoggerInterface;
 
 /**
  * Turns an informatieobjecttype named by its omschrijving into its uuid, in the request body.
@@ -44,9 +45,11 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -80,10 +83,10 @@ class ZtcTypeNameResolver implements ZtcTypeNameResolverInterface {
 		try {
 			$iotUuid = $this->findIotUuidByOmschrijving(lookup: $lookup, omschrijving: $iotValue);
 			if ($iotUuid !== '') {
-				$this->zgwService->updateCachedBodyField('informatieobjecttype', $iotUuid);
+				$this->zgwService->requestParts()->replaceField('informatieobjecttype', $iotUuid);
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'ztc-010m: Failed to resolve IOT by omschrijving: ' . $e->getMessage()
 			);
 		}//end try

@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseFileVersionsController;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\CaseFileChecks;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentWriteGateInterface;
 use OCA\Dossiq\Kernel\Contracts\FileDocumentLookupInterface;
 use OCA\Dossiq\Service\Documents\FileVersionReader;
@@ -52,9 +52,9 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	/**
 	 * The case access guard.
 	 *
-	 * @var CaseAccessGuardInterface
+	 * @var CaseAccessQuestionInterface
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * The write rule of a document on several cases.
@@ -100,7 +100,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 		$user          = $this->createMock(originalClassName: IUser::class);
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
 		$this->session->method('getUser')->willReturn($user);
-		$this->guard     = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->guard     = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$this->writeGate = $this->createMock(originalClassName: DocumentWriteGateInterface::class);
 		$this->path      = '/openregister/files/Open Registers/Dossiq Register/' . self::CASE_ID . '/besluit.pdf';
 		$this->manager   = new class {
@@ -265,7 +265,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testListsTheVersionsForAReaderOfTheCase(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 
 		$response = $this->controller()->index(caseId: self::CASE_ID, fileId: 42);
 
@@ -280,7 +280,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesSomeoneWhoMayNotReadTheCase(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
 		$this->assertSame(
@@ -295,7 +295,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesAFileOfAnotherCase(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->path = '/openregister/files/Open Registers/Dossiq Register/other-case/besluit.pdf';
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
@@ -307,7 +307,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesARestrictedFile(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->readable = false;
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->index(caseId: self::CASE_ID, fileId: 42)->getStatus());
@@ -319,7 +319,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDownloadsOneVersion(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 
 		$response = $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
@@ -337,7 +337,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRestoresForSomeoneWhoMayChangeTheCase(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 
 		$response = $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
@@ -351,8 +351,8 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesARestoreWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(false);
 
 		$response = $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000');
 
@@ -366,7 +366,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesARestoreTheWriteGateRefuses(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->writeGate->method('refusedWrite')->willReturn(new JSONResponse(['error' => 'no'], Http::STATUS_FORBIDDEN));
 
 		$response = $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000');
@@ -381,7 +381,7 @@ final class CaseFileVersionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersAFailedRestoreAndASignedOutCaller(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->manager->rollbackWorks = false;
 
 		$this->assertSame(

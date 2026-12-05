@@ -364,4 +364,70 @@ class SupervisionPlanProgressTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $other['forecast']);
 	}//end testTheForecastSaysWhereThePaceEnds()
+	/**
+	 * Kwartaal (the board's Jaar | Kwartaal): the four figures and the category rows count the reader's
+	 * quarter; a category's plan for the quarter is its inspections scheduled in it. The tiles, the forecast
+	 * and the demand stay on the year.
+	 *
+	 * @return void
+	 */
+	public function testTheQuarterCountsTheReadersQuarter(): void {
+		$inspections = array_merge(
+			$this->inspections(category: 'hos', completed: 2, cancelled: 1, open: 1),
+			$this->inspections(category: 'hos', completed: 1, cancelled: 0, open: 2, scheduled: '2026-11-03'),
+			$this->inspections(category: 'con', completed: 0, cancelled: 1, open: 3, scheduled: '2026-12-01'),
+			[['planCategory' => 'env', 'status' => 'planned']]
+		);
+		$progress = new SupervisionPlanProgress();
+		$today    = new \DateTimeImmutable('2026-11-20');
+		$plan     = ['year' => 2026, 'capacityHours' => 1600];
+
+		$year    = $progress->measure(plan: $plan, categories: $this->categories(), inspections: $inspections, today: $today);
+		$quarter = $progress->measure(
+			plan: $plan,
+			categories: $this->categories(),
+			inspections: $inspections,
+			today: $today,
+			period: SupervisionPlanProgress::QUARTER
+		);
+
+		$this->assertSame(expected: 'year', actual: $year['period']);
+		$this->assertSame(expected: 150, actual: $year['scheduled']);
+
+		$this->assertSame(expected: 'quarter', actual: $quarter['period']);
+		$this->assertSame(expected: 7, actual: $quarter['scheduled']);
+		$this->assertSame(expected: 1, actual: $quarter['completed']);
+		$this->assertSame(expected: 1, actual: $quarter['cancelled']);
+		$this->assertSame(expected: 5, actual: $quarter['remaining']);
+		$this->assertSame(expected: 14, actual: $quarter['completion']);
+		$this->assertSame(expected: '3 hospitality · 4 construction · 0 environment', actual: $quarter['breakdown']);
+
+		$hospitality = $quarter['categories'][0];
+		$this->assertSame(expected: 'Hospitality', actual: $hospitality['name']);
+		$this->assertSame(expected: 3, actual: $hospitality['planned']);
+		$this->assertSame(expected: 1, actual: $hospitality['completed']);
+		$this->assertSame(expected: '1 of 3', actual: $hospitality['label']);
+
+		$this->assertSame(expected: $year['quarters'], actual: $quarter['quarters']);
+		$this->assertSame(expected: 4, actual: $quarter['quarter']['quarter']);
+		$this->assertSame(expected: $year['forecast'], actual: $quarter['forecast']);
+		$this->assertSame(expected: $year['demandHours'], actual: $quarter['demandHours']);
+	}//end testTheQuarterCountsTheReadersQuarter()
+
+	/**
+	 * Any other period value reads as the year.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPeriodIsTheYear(): void {
+		$figures = (new SupervisionPlanProgress())->measure(
+			plan: ['year' => 2026],
+			categories: $this->categories(),
+			inspections: [],
+			period: 'month'
+		);
+
+		$this->assertSame(expected: 'year', actual: $figures['period']);
+		$this->assertSame(expected: 150, actual: $figures['scheduled']);
+	}//end testAnUnknownPeriodIsTheYear()
 }//end class

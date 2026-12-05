@@ -32,10 +32,10 @@ const simple = fs.readFileSync(
 	'utf8',
 )
 const en = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n/en.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n/source/en.json'), 'utf8'),
 ).translations
 const nl = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
 ).translations
 
 const steps = Object.fromEntries(

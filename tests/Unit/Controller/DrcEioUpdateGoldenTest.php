@@ -27,10 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -40,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An object service that also answers the lock system.
@@ -89,6 +92,8 @@ interface DrcEioUpdateObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\EioUpdateRun
  */
 class DrcEioUpdateGoldenTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	private const EIO = 'enkelvoudiginformatieobjecten';
 
@@ -148,21 +153,19 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
-		$this->zgwService->method('getBusinessRulesService')->willReturn($this->rules);
-		$this->zgwService->method('getLogger')->willReturn($this->logger);
-		$this->zgwService->method('getDocumentService')->willReturn($this->documents);
-		$this->zgwService->method('buildBaseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
-		$this->zgwService->method('createInboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
+		$this->resourcesOf($this->zgwService)->method('rules')->willReturn($this->rules);
+		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
+		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('inbound')->willReturnCallback(
 			static fn (array $body): array => ['title' => ($body['titel'] ?? ''), 'content' => 'raw', 'locked' => 'from-body']
 		);
-		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['id'], 'titel' => $objectData['title'] ?? '']
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['id'], 'titel' => $objectData['title'] ?? '']
 		);
-		$this->zgwService->method('publishNotification')->willReturnCallback(
+		$this->notificationsOf($this->zgwService)->method('publish')->willReturnCallback(
 			function (...$args): void {
 				$this->calls[] = ['notify', ...$args];
 			}
@@ -175,7 +178,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n);
+		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->logger);
 	}//end setUp()
 
 	/**
@@ -190,7 +193,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'documenten' && $resource === self::EIO ? self::MAPPING : null)
 		);
-		$this->zgwService->method('getRequestBody')->willReturn($body);
+		$this->partsOf($this->zgwService)->method('body')->willReturn($body);
 	}//end wired()
 
 	/**
@@ -243,12 +246,12 @@ class DrcEioUpdateGoldenTest extends TestCase {
 	 */
 	public function testTheStoreAndMappingGates(): void {
 		$unavailable = new JSONResponse(['detail' => 'unavailable'], 503);
-		$this->zgwService->method('unavailableResponse')->willReturn($unavailable);
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn($unavailable);
 		$this->zgwService->method('getObjectService')->willReturnOnConsecutiveCalls(null, $this->objectService);
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 		$missing = new JSONResponse(['detail' => 'no mapping'], 404);
-		$this->zgwService->expects($this->once())->method('mappingNotFoundResponse')->with('documenten', self::EIO)->willReturn($missing);
-		$this->zgwService->expects($this->never())->method('getRequestBody');
+		$this->answersOf($this->zgwService)->expects($this->once())->method('mappingNotFound')->with('documenten', self::EIO)->willReturn($missing);
+		$this->partsOf($this->zgwService)->expects($this->never())->method('body');
 
 		$this->assertSame($unavailable, $this->controller->update(self::EIO, 'doc-1'));
 		$this->assertSame($missing, $this->controller->patch(self::EIO, 'doc-1'));
@@ -333,7 +336,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->stored(['lockId' => 'L-1']);
 		$ruleResult = ['valid' => false, 'status' => 409, 'detail' => 'conflict'];
 		$this->rules->method('validate')->willReturn($ruleResult);
-		$this->zgwService->method('buildValidationError')->with($ruleResult)->willReturn(['detail' => 'conflict built']);
+		$this->answersOf($this->zgwService)->method('validationError')->with($ruleResult)->willReturn(['detail' => 'conflict built']);
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$response = $this->controller->patch(self::EIO, 'doc-1');

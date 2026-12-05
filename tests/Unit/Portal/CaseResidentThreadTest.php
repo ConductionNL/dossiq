@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Portal;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Portal\CaseResidentThread;
 use OCP\IUser;
@@ -127,8 +127,8 @@ class CaseResidentThreadTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
 		$settings->expects($this->never())->method(constraint: 'getObjectService');
 
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$guard->expects($this->any())->method(constraint: 'hasCaseReadAccess')->willReturn(value: false);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard->expects($this->any())->method(constraint: 'allowsRead')->willReturn(value: false);
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$reader = $this->createMock(originalClassName: IUser::class);

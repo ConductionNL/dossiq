@@ -44,7 +44,7 @@ use RuntimeException;
  * editor — and looks identical to one that works, right up until somebody tries
  * to build a flow with it.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 class DossiqFlowNodeListenerTest extends TestCase {
 
@@ -133,7 +133,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testEveryActionIsRegistered(): void {
         $registry = $this->registry();
@@ -154,7 +154,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testUnrelatedEventIsIgnored(): void {
         $other = new class extends Event {
@@ -176,7 +176,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testOneUnbuildableNodeDoesNotCostTheRest(): void {
         $registry = $this->registry();

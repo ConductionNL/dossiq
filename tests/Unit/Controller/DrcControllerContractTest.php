@@ -43,8 +43,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -54,6 +56,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * Minimal OpenRegister ObjectService stub for the DRC contract tests.
@@ -116,6 +120,8 @@ interface DrcContractObjectServiceStub {
  */
 class DrcControllerContractTest extends TestCase {
 
+	use StubsZgwServiceParts;
+
 	/**
 	 * The IRequest mock handed to the controller.
 	 *
@@ -152,6 +158,13 @@ class DrcControllerContractTest extends TestCase {
 	private DrcFileController $files;
 
 	/**
+	 * The document file store the controllers are built with.
+	 *
+	 * @var ZgwDocumentService&MockObject
+	 */
+	private ZgwDocumentService&MockObject $documents;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -161,6 +174,7 @@ class DrcControllerContractTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->documents  = $this->createMock(ZgwDocumentService::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 
@@ -169,12 +183,18 @@ class DrcControllerContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 		$this->files = new DrcFileController(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -188,7 +208,7 @@ class DrcControllerContractTest extends TestCase {
 			data: ['code' => 'not_authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
-		$this->zgwService->method('validateJwtAuth')->willReturn($refusal);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn($refusal);
 
 		return $refusal;
 	}//end refuseJwt()
@@ -199,7 +219,7 @@ class DrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -226,8 +246,8 @@ class DrcControllerContractTest extends TestCase {
 	public function testAllThreeEndpointsRefuseAnUnauthenticatedCaller(): void {
 		$refusal = $this->refuseJwt();
 		$this->zgwService->expects($this->never())->method('getObjectService');
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$responses = [
 			'patch' => $this->controller->patch(resource: 'gebruiksrechten', uuid: 'doc-1'),
@@ -251,11 +271,11 @@ class DrcControllerContractTest extends TestCase {
 	public function testPatchDemandsTheDocumentenBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'drc', 'documenten.bijwerken')
 			->willReturn(false);
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$response = $this->controller->patch(resource: 'gebruiksrechten', uuid: 'doc-1');
 
@@ -277,12 +297,12 @@ class DrcControllerContractTest extends TestCase {
 	 */
 	public function testPatchDelegatesToTheDocumentenApiAsAPartialUpdate(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/gebruiksrechten/doc-1']);
 
 		$seen = [];
-		$this->zgwService->expects($this->once())
-			->method('handleUpdate')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('update')
 			->willReturnCallback(
 				static function (
 					IRequest $request,
@@ -353,10 +373,10 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->method('getRequestBody')->willReturn(['lock' => 'a-guessed-lock']);
+		$this->partsOf($this->zgwService)->method('body')->willReturn(['lock' => 'a-guessed-lock']);
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'documenten', 'geforceerd-bijwerken')
 			->willReturn(false);
 
@@ -401,8 +421,8 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->method('getRequestBody')->willReturn(['lock' => 'the-real-lock']);
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->partsOf($this->zgwService)->method('body')->willReturn(['lock' => 'the-real-lock']);
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 
 		$response = $this->files->unlock(uuid: 'doc-1');
 
@@ -419,7 +439,7 @@ class DrcControllerContractTest extends TestCase {
 	public function testUnlockAnswers503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
 		$this->zgwService->method('getObjectService')->willReturn(null);
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
@@ -449,10 +469,10 @@ class DrcControllerContractTest extends TestCase {
 			->method('loadMappingConfig')
 			->with('documenten', 'enkelvoudiginformatieobjecten')
 			->willReturn(null);
-		$this->zgwService->method('mappingNotFoundResponse')->willReturn(
+		$this->answersOf($this->zgwService)->method('mappingNotFound')->willReturn(
 			new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND)
 		);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
@@ -474,7 +494,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
@@ -500,7 +520,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
@@ -528,7 +548,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		// The PHPUnit CLI has an empty php://input, which is exactly the
 		// "caller sent no bytes" case this branch exists for.
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 		$objectService->expects($this->never())->method('saveObject');
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');

@@ -1,0 +1,115 @@
+# Tasks
+
+- [x] 1. Callers of `getRequestBody`, `resolvePathUuid`, `updateCachedBodyField`, `buildBaseUrl` take
+      `Service/Zgw/ZgwRequestParts` directly; the four delegates leave `ZgwService` and its interface.
+      (`resolvePathUuid` via `ZrcCaseParts::pathUuid()`. The other three, 5 Dec, dossiq-1: callers read
+      `ZgwServiceInterface::requestParts()` and call `body`, `replaceField`, `baseUrl` on it. The body is
+      cached per request and `ZtcTypeNameResolver` rewrites it before `handleCreate` reads it, so all callers
+      share the one instance `ZgwService` keeps for the request. Tests stub it through
+      `tests/Support/StubsZgwRequestParts`.)
+- [x] 2. Callers of the four parent-state answers take `Service/Zgw/ZgwParentStateResolver` directly.
+      (`ZrcClosedCaseState`, `ZrcCreateChecks`, `ZtcController`; the four delegates left `ZgwService` and its interface.)
+- [x] 3. `validateJwtAuth`, `consumerHasScope`, `getConsumerAuthorisaties` move behind one consumer-access
+      class with its own test; characterisation `ZgwServiceAuthenticationTest` and
+      `ZgwServiceConsumerScopeTest` unchanged and green.
+      (`Service/Zgw/ZgwCallerAuth` with `ZgwCallerAuthTest`; both characterisation suites green 5 Dec, dossiq-1.
+      Its three delegates left `ZgwService` and its interface 5 Dec: callers use `callerAuth()`; the two
+      characterisation suites call through it, assertions unchanged and green.)
+- [x] 4. The mapping methods move behind one mapping runner; `ZgwMappingStepsGoldenTest` unchanged and green.
+      (`Service/Zgw/ZgwFieldMapping` now also builds both mapping entities and the query filters; the
+      mapping config lookup stays on `ZgwService` with its `RESOURCE_MAP`. Golden test green 5 Dec, dossiq-1.
+      `translateQueryParams`, `createOutboundMapping` and `createInboundMapping` left `ZgwService` and its
+      interface 5 Dec: callers use `fieldMapping()`; test subclasses answer plain entities through
+      `tests/Support/PlainEntitiesFieldMapping`. The golden test is unchanged and green.
+      `applyOutboundMapping` and `applyInboundMapping` left `ZgwService` and its interface 5 Dec: callers run
+      `fieldMapping()->outbound()`/`inbound()` with a `ZgwOutboundMapping`/`ZgwInboundMapping`, or
+      `outboundFor()`/`inboundFor()` when the entity comes from the same configuration. The golden test's
+      calls go through `fieldMapping()`; its expected values are unchanged and green.)
+- [x] 5. The response builders become one builder class with its own test.
+      (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
+      Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
+- [ ] 6. Each getter on `ZgwService` goes once no caller uses it.
+      `getPaginationHelper` went 5 Dec (no caller). `getDocumentService` went 5 Dec: `DrcController` and
+      `DrcFileController` take `ZgwDocumentServiceInterface` and hand it through `DrcDocumentActs` to the five
+      document helpers; `ZgwService` no longer holds the document service. `getConsumerMapper` went 5 Dec:
+      the consumer store belongs to the caller check, so callers read `callerAuth()->consumers()` (tests stub
+      it through `authOf()`). `decidiqBesluiten` went 5 Dec: it moved onto `ZgwResourceOperations`, which
+      already chose between the two besluit stores; callers read `resources()->decidiqBesluiten()`.
+      `getBusinessRulesService` went 5 Dec: the rules are what every resource write is checked against, and
+      `ZgwResourceParts` already held them for the writer and the deleter, so callers that check a write
+      themselves read `resources()->rules()` (tests stub it through `resourcesOf()`). Still called from
+      `lib/`: `getObjectService`, 64 calls in 31 files through the ZGW service (the earlier "about 575"
+      counted every `getObjectService()` in `lib/`, most of them other services' own). It is a raw dependency,
+      not a concern: it goes when its callers take OpenRegister's ObjectService, which is optional (null
+      without OpenRegister), through the container or from the part that builds them. `getLogger` has no reader in `lib/`
+      since 5 Dec (dossiq-1, #8378 #8379 #8380 #8381 #8384 #8386 and this change): every ZGW controller and
+      helper takes `LoggerInterface` from the container or from the part that builds it, and `MapsZgwRows`
+      reads its user's `$logger`. `getLogger` went 5 Dec too: the tests pass their logger to the
+      constructors, and it left `ZgwService` and `ZgwServiceInterface`.
+      `ZrcUsageRights`, `ZrcEindstatus` and `ZrcStatusEffects` take `ZgwMappingService` through the
+      container since 5 Dec; `getZgwMappingService` is left in the controller helpers (`ZrcCreateChecks`,
+      `ZrcClosedCaseState`, `ZtcController`, `DrcDocumentDownload`, `ZrcCaseBodyChecks`, `ZrcDocumentLinkSync`).
+      `ZtcController` takes `ZgwParentStateResolver` through the container, and `DrcController` and
+      `DrcFileController` take `ZgwMappingServiceInterface` and hand it through `DrcDocumentActs` to
+      `DrcDocumentDownload` (5 Dec); left in `ZrcCreateChecks`, `ZrcClosedCaseState`, `ZrcCaseBodyChecks`,
+      `ZrcDocumentLinkSync`.
+      `getZgwMappingService` went 5 Dec: `ZtcController` takes `ZgwParentStateResolver` from the container;
+      `DrcController` and `DrcFileController` take `ZgwMappingServiceInterface` through `DrcDocumentActs` to
+      `DrcDocumentDownload`; `ZrcController` takes it too, and `ZrcCaseParts` hands it to `ZrcCaseBodyChecks` and
+      `ZrcDocumentLinkSync` and builds the one `ZgwParentStateResolver` that `ZrcCreateChecks`, `ZrcUpdate` and
+      `ZrcDestroy` (through `ZrcClosedCaseState`) require. Tests pass the store to the constructors.
+- [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
+      reports; lower `.debt-baseline.json` in the same commit.
+      Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
+      Measured 5 Dec after task 1: 1,137 lines, 46 methods, 25 public, complexity 82, coupling 34; all five
+      still reported, so none can go until the getters (task 6) and more delegates leave.
+      Measured 5 Dec after the error-answer delegates left: 1,070 lines, 41 methods, 21 public, complexity 77,
+      coupling 34; all five still reported.
+      Measured 5 Dec after the caller-auth delegates left: 1,020 lines, 39 methods, 20 public, complexity 74,
+      coupling 34; all five still reported.
+      Measured 5 Dec after the three mapping-entity and query delegates left (callers use `fieldMapping()`):
+      under 1,000 lines, 36 methods, 18 public, complexity 71, coupling 34. `ExcessiveClassLength` is no
+      longer reported and its suppression went; `.debt-baseline.json` `phpmd.suppressWarnings` 39 to 37
+      (38 on development before, one other suppression had gone). Four remain: coupling, complexity,
+      method count, public method count.
+      Measured 5 Dec after the audit-trail answers moved into `ZgwAuditTrail` (callers use `auditTrail()`):
+      31 methods, 17 public, complexity 66, coupling 33; the four still reported.
+      Measured 5 Dec after `publishNotification` and `notifyDeleted` moved into the new
+      `Service/Zgw/ZgwNotifications` (with `ZgwNotificationsTest`; callers use `notifications()`):
+      30 methods, 16 public, complexity 64, coupling 34; the four still reported.
+      Measured 5 Dec after the five `handle*` operations and their fourteen helpers moved into the new
+      `Service/Zgw/ZgwResourceOperations` (parts built once by `Service/Zgw/ZgwResourceParts`; callers use
+      `resources()`, test mocks stub it through `resourcesOf()`): 524 lines, 12 public methods, coupling 23.
+      `TooManyMethods` and `ExcessiveClassComplexity` are no longer reported and their suppressions went;
+      `.debt-baseline.json` `phpmd.suppressWarnings` 37 to 35. Both new classes pass `phpmd.xml` with no
+      suppression. Two remain: coupling (23/13) and public method count (12/10).
+      Measured 5 Dec after `applyOutboundMapping` and `applyInboundMapping` left (callers use `fieldMapping()`):
+      10 public methods, coupling 21. `TooManyPublicMethods` is no longer reported and its suppression went;
+      `.debt-baseline.json` `phpmd.suppressWarnings` 35 to 34. The two `@phpstan-ignore` guards on the old
+      inbound result (`is_array`, unreachable now the run is typed `array`) went with them:
+      `phpstan.inlineIgnores` 4 to 3. One remains: coupling (21/13), which needs the getters of task 6 gone.
+      Measured 5 Dec after `getDocumentService` left: coupling 20; `CouplingBetweenObjects` still reported.
+      Measured 5 Dec after `getConsumerMapper` and `decidiqBesluiten` left: coupling 20 (both services are
+      still handed to the concern objects `ZgwService` builds); `CouplingBetweenObjects` still reported.
+      Measured 5 Dec after `getBusinessRulesService` left: coupling 20; still reported. Below 13 needs the
+      concern objects built by the container and injected, not built inside `ZgwService`.
+      Measured 5 Dec after `getZgwMappingService` left: coupling 20; `CouplingBetweenObjects` still reported
+      (the mapping store is still used by `loadMappingConfig`).
+      Measured 5 Dec after `getLogger` left: coupling 20; `CouplingBetweenObjects` still reported. Only
+      `getObjectService` is left of the getters.
+- [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
+      5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
+      dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
+      resource operations moved; business rules 98 of 354 red. No request answered 5xx; every DRC route
+      answers 200, 201, 204 or 400, so the controllers build with the document service through the container.
+      The reds are business-rule gaps outside this change. Unit suite: 17 failures, all outside ZGW
+      (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`).
+      5 Dec, dossiq-1, after parts 13-15 (development 11bf9275): `composer check:strict` once. lint,
+      refusal-grounds snapshot, phpcs and phpstan green. phpmd red only outside ZGW (Portal, SupervisionPlan,
+      StartingDocumentStyler, Flow resolvers, four long contract names, CaseTypeListenerRegistrar,
+      DashboardController). psalm 1,833, of which 1,706 `MissingOverrideAttribute` (environment); none in a
+      file this change touched. PHPUnit 20,872 tests, 20 failures, none in ZGW: the 17 known
+      (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`)
+      plus 3 from other work landed today (`ServiceCatchReturnsNullTest` on `Term/RemedyExpiryActs`,
+      `SchemaVersionFloorTest` on `register.d/99-case-claim-release-actions.json`).
+      Open until both are green on development.

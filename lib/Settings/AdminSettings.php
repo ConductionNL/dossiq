@@ -49,7 +49,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @var string[]
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
 	private const MAIL_TAB_KEYS = [
 		'email_mail_account_id',
@@ -100,7 +100,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/admin-settings/spec.md
-	 * @spec openspec/changes/vth-cases-run-end-to-end
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 	 */
 	public function getForm(): TemplateResponse {
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
@@ -122,7 +122,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	private function provideSettingsReads(): void {
 		if ($this->reads === null) {
@@ -217,7 +217,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @return array<string,string[]> Map of appId to allowed config keys.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-delegated-settings-panel
 	 */
 	public function getAuthorizedAppConfig(): array {
 		return [AppIdentity::APP_ID => self::MAIL_TAB_KEYS];

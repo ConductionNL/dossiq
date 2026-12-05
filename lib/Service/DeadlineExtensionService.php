@@ -89,7 +89,7 @@ class DeadlineExtensionService implements DeadlineExtensionServiceInterface {
 	 * @param ExtensionNotice|null $notice Tells the requester that a statutory term was
 	 *        extended, with the reason and the new end (Awb 4:14 lid 3, decision 166).
 	 *        The one notice method for every route that extends a statutory term.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly TermService $termService,

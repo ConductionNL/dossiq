@@ -38,7 +38,7 @@ describe('DqSearchResults', () => {
 	})
 
 	it('words the line under a case as the board does, "Zaak 2026-0082" (nextcloud-vue search-subtitle-template)', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		const cases = page.config.sourceConfig.kinds.find((kind) => kind.id === 'cases')
 		expect(cases.subtitleTemplate.startsWith('Case {identifier}')).toBe(true)
 		expect(nl[cases.subtitleTemplate].startsWith('Zaak {identifier}')).toBe(true)
@@ -62,7 +62,7 @@ describe('DqSearchResults', () => {
 	})
 
 	it('names the case type under a found case and wraps long titles (r29, nextcloud-vue search-subtitle-resolve-and-wrap)', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		const cases = page.config.sourceConfig.kinds.find((kind) => kind.id === 'cases')
 		expect(cases.subtitleTemplate).toBe('Case {identifier} · {caseTypeTitle}')
 		expect(nl[cases.subtitleTemplate]).toBe('Zaak {identifier} · {caseTypeTitle}')

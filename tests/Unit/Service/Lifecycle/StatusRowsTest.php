@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Lifecycle\StatusRows
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class StatusRowsTest extends TestCase {
 
@@ -48,7 +48,7 @@ class StatusRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheNamedTerminalStatusWinsElseTheFirstInOrder(): void {
 		$terminal = [
@@ -67,7 +67,7 @@ class StatusRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheSkippedPhasesAreNamedInProcessOrder(): void {
 		$rows = [

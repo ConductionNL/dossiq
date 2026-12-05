@@ -44,7 +44,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\CaseVersionController;
 use OCA\Dossiq\Controller\Support\CaseVersionMoves;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionChain;
 use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
@@ -92,9 +92,9 @@ class CaseVersionControllerTest extends TestCase {
 	/**
 	 * The per-case guard, which fails closed.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -126,12 +126,12 @@ class CaseVersionControllerTest extends TestCase {
 		$this->chain = $this->createMock(originalClassName: CaseTypeVersionChain::class);
 		$this->move = $this->createMock(originalClassName: CaseVersionMove::class);
 		$this->window = $this->createMock(originalClassName: CaseTypeVersionWindow::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->signedInAs(uid: 'jan');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->body[$key] ?? $default)
 		);
@@ -208,8 +208,8 @@ class CaseVersionControllerTest extends TestCase {
 	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testACallerWithoutCaseAccessCannotMoveTheCase(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->move->expects(self::never())->method('move');
 		$this->body = ['target' => 'ct-2', 'reason' => 'Nieuwe regels'];
 
@@ -230,8 +230,8 @@ class CaseVersionControllerTest extends TestCase {
 	 * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 */
 	public function testACallerWithoutCaseAccessCannotReadTheOptions(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->move->expects(self::never())->method('options');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->options(caseId: 'case-1')->getStatus());

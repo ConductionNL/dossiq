@@ -7,7 +7,7 @@
  * case type lists those three cards, and the Who and Related cards show on any
  * case whose type lists them, not only on social-domain cases.
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md
  */
 
 import fs from 'fs'

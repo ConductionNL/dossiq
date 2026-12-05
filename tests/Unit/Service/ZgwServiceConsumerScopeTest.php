@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -54,10 +55,12 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 	 */
 	private function service(?object $consumerMapper): ZgwService {
 		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
-		$logger  = $this->createMock(LoggerInterface::class);
+		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$credentials = $this->createMock(originalClassName: ApiCredentialResolver::class);
 		\Closure::bind(
-			static function () use ($service, $consumerMapper, $logger): void {
+			static function () use ($service, $consumerMapper, $logger, $credentials): void {
 				$service->logger = $logger;
+				$service->credentials = $credentials;
 				$service->consumerMapper = $consumerMapper;
 			},
 			null,
@@ -151,8 +154,8 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 		];
 
 		foreach ($cases as $label => [$service, $request]) {
-			$this->assertFalse($service->consumerHasScope($request, 'zrc', 'zaken.lezen'), $label);
-			$this->assertSame([], $service->getConsumerAuthorisaties($request, 'zrc'), $label);
+			$this->assertFalse($service->callerAuth()->hasScope($request, 'zrc', 'zaken.lezen'), $label);
+			$this->assertSame([], $service->callerAuth()->authorisaties($request, 'zrc'), $label);
 		}
 
 	}//end testEveryUnknownConsumerIsDenied()
@@ -166,8 +169,8 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 		$service = $this->service(consumerMapper: $this->mapper(authConfig: ['superuser' => true]));
 		$request = $this->request(claims: ['iss' => 'client-a']);
 
-		$this->assertTrue($service->consumerHasScope($request, 'drc', 'anything'));
-		$this->assertNull($service->getConsumerAuthorisaties($request, 'drc'));
+		$this->assertTrue($service->callerAuth()->hasScope($request, 'drc', 'anything'));
+		$this->assertNull($service->callerAuth()->authorisaties($request, 'drc'));
 
 	}//end testSuperuserIsUnrestricted()
 
@@ -182,11 +185,11 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 		$service = $this->service(consumerMapper: $this->mapper(authConfig: ['scopes' => [$zrc, $drc, ['scopes' => ['x']]]]));
 		$request = $this->request(claims: ['client_id' => 'client-a']);
 
-		$this->assertTrue($service->consumerHasScope($request, 'zrc', 'zaken.lezen'));
-		$this->assertFalse($service->consumerHasScope($request, 'zrc', 'zaken.aanmaken'));
-		$this->assertFalse($service->consumerHasScope($request, 'brc', 'zaken.lezen'));
-		$this->assertSame([$zrc], $service->getConsumerAuthorisaties($request, 'zrc'));
-		$this->assertSame([], $service->getConsumerAuthorisaties($request, 'ztc'));
+		$this->assertTrue($service->callerAuth()->hasScope($request, 'zrc', 'zaken.lezen'));
+		$this->assertFalse($service->callerAuth()->hasScope($request, 'zrc', 'zaken.aanmaken'));
+		$this->assertFalse($service->callerAuth()->hasScope($request, 'brc', 'zaken.lezen'));
+		$this->assertSame([$zrc], $service->callerAuth()->authorisaties($request, 'zrc'));
+		$this->assertSame([], $service->callerAuth()->authorisaties($request, 'ztc'));
 
 	}//end testScopedConsumerHasItsComponentScopes()
 
@@ -199,8 +202,8 @@ class ZgwServiceConsumerScopeTest extends TestCase {
 		$service = $this->service(consumerMapper: $this->mapper(authConfig: []));
 		$request = $this->request(claims: ['client_id' => 'client-a']);
 
-		$this->assertFalse($service->consumerHasScope($request, 'zrc', 'zaken.lezen'));
-		$this->assertSame([], $service->getConsumerAuthorisaties($request, 'zrc'));
+		$this->assertFalse($service->callerAuth()->hasScope($request, 'zrc', 'zaken.lezen'));
+		$this->assertSame([], $service->callerAuth()->authorisaties($request, 'zrc'));
 
 	}//end testConsumerWithoutConfigurationHasNothing()
 }//end class

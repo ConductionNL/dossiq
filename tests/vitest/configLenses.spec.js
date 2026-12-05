@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 import { withConfiguredLenses } from '../../src/utils/configLenses.js'
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 /**
  * A page's lenses after the config is applied.

@@ -15,7 +15,7 @@
  * 🔴 THE MOVE CHECKS THE CASE, NOT A ROLE. `#[NoAdminRequired]` with no
  * per-object guard is an IDOR, and moving somebody else's case onto another
  * version of its type rewrites the statuses and the fields it is governed by.
- * {@see CaseAccessGuard} answers per case and fails closed (ADR-005 Rule 3).
+ * {@see CaseAccessQuestion} answers per case and fails closed (ADR-005 Rule 3).
  * The chain read is open to any authenticated user for the reason the blueprint
  * read is: it is the catalogue a new-case form already shows.
  *
@@ -80,7 +80,7 @@ class CaseVersionController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -169,7 +169,7 @@ class CaseVersionController extends Controller {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function options(string $caseId): JSONResponse {
@@ -197,7 +197,7 @@ class CaseVersionController extends Controller {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md#requirement-a-running-case-moves-to-another-version-only-as-a-named-act-req-zv-09
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function moveToVersion(string $caseId): JSONResponse {
@@ -235,7 +235,7 @@ class CaseVersionController extends Controller {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writerOf(string $caseId): ?IUser {
 		return $this->moves->writer(caseId: $caseId);

@@ -96,14 +96,17 @@ abstract class DashboardPageWidget implements IConditionalWidget {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function load(): void {
 		// Only the registrar: Nextcloud runs load() for every enabled widget on every
 		// Dashboard, shown or not. The widgets, the shared nextcloud-vue chunk and its
 		// stylesheet load on the first dossiq widget the Dashboard draws
-		// (src/dashboardWidgets.js).
+		// (src/dashboardWidgets.js). The "l10n" in its file name keeps core from adding
+		// dossiq's whole catalogue (Util::addScript skips a file named so); the
+		// registrar loads it with the widgets.
 		$assets = new PageAssets();
-		$assets->addScript(application: AppIdentity::APP_ID, file: AppIdentity::APP_ID . '-dashboardWidgets');
+		$assets->addScript(application: AppIdentity::APP_ID, file: AppIdentity::APP_ID . '-dashboardWidgets-l10nOnDemand');
 		$assets->addStyle(application: AppIdentity::APP_ID, file: 'dashboardWidgets');
 	}//end load()
 }//end class

@@ -11,7 +11,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

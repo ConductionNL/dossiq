@@ -41,7 +41,7 @@ import { useAppStatus } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'
-import { pageWidgetsById, servedWidgetsTab } from './servedWidgetKinds.js'
+import { kindName, pageWidgetsById, servedComponentKind, servedWidget, servedWidgetsTab } from './servedWidgetKinds.js'
 
 /** The leaf id, equal on both halves so the leaf gate can pair them. */
 export const PAGE_LAYOUT_LEAF = 'buildiq-page-layout'
@@ -165,8 +165,8 @@ export function applyTaskPanel(config, panel, target) {
  * that names none of them changes nothing: with no layout the config comes
  * back as it was given. A served `widgets` tab the page does not have
  * becomes a tab of its own, its widgets read as the case page widget kinds
- * (`servedWidgetKinds.js`, REQ-CRS-46); the page-level `widgets` outside any
- * tab are not placed.
+ * (`servedWidgetKinds.js`, REQ-CRS-46); the page-level `widgets[]` go into
+ * the tabs they name (`applyServedWidgets`).
  *
  * @param {object} config The page config (never changed).
  * @param {object|null} layout The served layout (`items[0]`).
@@ -183,7 +183,71 @@ export function applyServedLayout(config, layout, declared) {
 	// The task panel first: its tab ids are matched on the manifest's labels,
 	// which the served tabs may rename.
 	const next = applyTaskPanel(config, taskPanelOf(layout), declared?.taskList)
-	return applyServedHeader(applyServedTabs(next, layout, tabsWidget), layout)
+	// The served widgets before the tabs, for the same reason.
+	const placed = applyServedWidgets(next, layout, tabsWidget)
+	return applyServedHeader(applyServedTabs(placed, layout, tabsWidget), layout)
+}
+
+/**
+ * The page config with the layout's page-level `widgets[]` placed in the tabs
+ * they name (competitor-parity 15.1b).
+ *
+ * A served widget is `{id, component, tab, config?}`. `component` names a
+ * library widget component, read as a case page widget kind (REQ-CRS-46):
+ * `Cn<Kind>Widget` is kind `<kind>`, so `CnMapWidget` is a map of the case's
+ * locations (`servedComponentKind`). Without a known component the `id` is
+ * read as a kind or a case page widget id. The widget is added as the last
+ * section of the tab `tab` names (matched as the task panel's tabs are),
+ * in the served order. Left out: a widget that resolves to nothing dossiq
+ * renders, a tab the page does not have, and a tab whose body is not a
+ * `sections` widget (it has no place for a second widget).
+ *
+ * @param {object} config The page config (never changed).
+ * @param {object|null} layout The served layout.
+ * @param {string} tabsWidget The id of the page's `tabs` widget.
+ * @return {object} The page config, the same object when nothing is placed.
+ *
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ */
+export function applyServedWidgets(config, layout, tabsWidget) {
+	const served = Array.isArray(layout?.widgets) ? layout.widgets : []
+	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
+	const host = widgets.find((widget) => widget && widget.id === tabsWidget)
+	const tabs = host?.content?.tabs
+	if (served.length === 0 || !Array.isArray(tabs)) {
+		return config
+	}
+	const known = pageWidgetsById(config)
+	const added = new Map()
+	served.forEach((entry, index) => {
+		if (!entry || typeof entry !== 'object' || typeof entry.tab !== 'string' || entry.tab === '') {
+			return
+		}
+		const tabId = dossiqTabId(tabs, entry.tab)
+		const tab = tabId === null ? null : tabs.find((candidate) => tabIdOf(candidate) === tabId)
+		const body = tab ? widgets.find((widget) => widget && widget.id === tab.widgetId) : null
+		if (!body || body.type !== 'sections' || !Array.isArray(body.content?.sections)) {
+			return
+		}
+		const kind = servedComponentKind(entry.component)
+		const id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : `${index}`
+		const widget = servedWidget({ id: kind || id, config: entry.config }, known, `served-widget-${kindName(id)}`)
+		if (widget === null) {
+			return
+		}
+		const list = added.get(body) || []
+		list.push({ label: widget.title || '', widget })
+		added.set(body, list)
+	})
+	if (added.size === 0) {
+		return config
+	}
+	return {
+		...config,
+		widgets: widgets.map((widget) => (added.has(widget)
+			? { ...widget, content: { ...widget.content, sections: [...widget.content.sections, ...added.get(widget)] } }
+			: widget)),
+	}
 }
 
 /**

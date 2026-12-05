@@ -63,7 +63,7 @@ final class CreatedCaseRecord {
 	 *
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function payloadOf(Event $event): ?array {
 		if (($event instanceof ObjectCreatedEvent) === false) {

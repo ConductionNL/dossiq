@@ -25,43 +25,11 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlineExtensionService;
-use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\DisclosureDeadlineService;
-use OCP\Notification\IManager as INotificationManager;
-use OCP\Notification\INotification;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-
-/**
- * Typed stub for the OpenRegister ObjectService.
- *
- * DisclosureDeadlineService resolves a single case via ObjectService::find(), which
- * is called with named arguments (id:/register:/schema:). A bare addMethods()
- * magic mock rejects named arguments with "Unknown named parameter"; this typed
- * interface lets PHPUnit generate a mock whose signature accepts them.
- */
-interface WOODeadlineObjectServiceStub {
-	/**
-	 * Find a single object by ID (real ObjectService::find()).
-	 *
-	 * @param int|string $id Object UUID
-	 * @param mixed ...$args Remaining find() args (extend/files/register/schema).
-	 *
-	 * @return mixed
-	 */
-	public function find(int|string $id, ...$args): mixed;
-
-	/**
-	 * Save or update an object.
-	 *
-	 * @param mixed ...$args saveObject() arguments.
-	 *
-	 * @return mixed
-	 */
-	public function saveObject(...$args): mixed;
-}//end interface
 
 /**
  * Unit tests for DisclosureDeadlineService.
@@ -69,21 +37,10 @@ interface WOODeadlineObjectServiceStub {
  * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  */
 class DisclosureDeadlineServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
-
-	/**
-	 * @var SettingsService|\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private SettingsService $settingsService;
-
-	/**
-	 * @var INotificationManager|\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private INotificationManager $notificationManager;
 
 	/**
 	 * @var LoggerInterface|\PHPUnit\Framework\MockObject\MockObject
@@ -111,8 +68,6 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->notificationManager = $this->createMock(INotificationManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->definitions = $this->createMock(TermDefinitions::class);
@@ -130,8 +85,6 @@ class DisclosureDeadlineServiceTest extends TestCase {
 		$this->extensions = $this->createMock(DeadlineExtensionService::class);
 
 		$this->service = new DisclosureDeadlineService(
-			settingsService: $this->settingsService,
-			notificationManager: $this->notificationManager,
 			logger: $this->logger,
 			dates: $this->caseDates(),
 			definitions: $this->definitions,
@@ -188,8 +141,6 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 */
 	public function testCalculateRefusesWithoutADefinition(): void {
 		$service = new DisclosureDeadlineService(
-			settingsService: $this->settingsService,
-			notificationManager: $this->notificationManager,
 			logger: $this->logger,
 			dates: $this->caseDates(),
 		);
@@ -296,8 +247,6 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 */
 	public function testExtendDeadlineWithoutATermEngineIsUnavailable(): void {
 		$service = new DisclosureDeadlineService(
-			settingsService: $this->settingsService,
-			notificationManager: $this->notificationManager,
 			logger: $this->logger,
 			dates: $this->caseDates(),
 			definitions: $this->definitions,
@@ -311,137 +260,4 @@ class DisclosureDeadlineServiceTest extends TestCase {
 			self::assertSame(422, $e->getStatus());
 		}
 	}//end testExtendDeadlineWithoutATermEngineIsUnavailable()
-
-	/**
-	 * CheckAndWarn returns warned=false when OpenRegister is unavailable.
-	 *
-	 * @return void
-	 */
-	public function testCheckAndWarnReturnsFalseWhenORUnavailable(): void {
-		$this->settingsService->method('getObjectService')->willReturn(null);
-
-		$result = $this->service->checkAndWarn('case-uuid-001', 'j.dejong');
-
-		$this->assertFalse($result['warned']);
-		$this->assertStringContainsString('OpenRegister', $result['reason']);
-	}//end testCheckAndWarnReturnsFalseWhenORUnavailable()
-
-	/**
-	 * CheckAndWarn returns isOverdue=false and warned=false for a distant deadline.
-	 *
-	 * @return void
-	 */
-	public function testCheckAndWarnReturnsFalseForDistantDeadline(): void {
-		$objectServiceMock = $this->createMock(WOODeadlineObjectServiceStub::class);
-		$objectServiceMock->method('find')->willReturn([
-			'id' => 'case-uuid-001',
-			'deadline' => '2099-12-31',
-		]);
-
-		$this->settingsService->method('getObjectService')->willReturn($objectServiceMock);
-		$this->settingsService->method('getConfigValue')->willReturnMap([
-			['register', '', 'dossiq'],
-			['case_schema', '', 'case'],
-		]);
-
-		$result = $this->service->checkAndWarn('case-uuid-001', 'j.dejong');
-
-		$this->assertFalse($result['isOverdue']);
-		$this->assertFalse($result['warned']);
-	}//end testCheckAndWarnReturnsFalseForDistantDeadline()
-
-	/**
-	 * CheckAndWarn counts a passed deadline as negative days and warns.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
-	 */
-	public function testCheckAndWarnCountsAPassedDeadlineAsOverdue(): void {
-		$objectServiceMock = $this->createMock(originalClassName: WOODeadlineObjectServiceStub::class);
-		$objectServiceMock->method('find')->willReturn([
-			'id' => 'case-uuid-001',
-			'deadline' => '2000-01-01',
-		]);
-
-		$this->settingsService->method('getObjectService')->willReturn($objectServiceMock);
-		$this->settingsService->method('getConfigValue')->willReturnMap([
-			['register', '', 'dossiq'],
-			['case_schema', '', 'case'],
-		]);
-
-		$result = $this->service->checkAndWarn('case-uuid-001', 'j.dejong');
-
-		$this->assertTrue(condition: $result['isOverdue']);
-		$this->assertLessThan(expected: 0, actual: $result['daysRemaining']);
-		$this->assertTrue(condition: $result['warned']);
-	}//end testCheckAndWarnCountsAPassedDeadlineAsOverdue()
-
-	/**
-	 * The overdue notice goes to the handler, about the case, with the days and the overdue subject.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function testTheOverdueNoticeNamesTheHandlerTheCaseAndTheDays(): void {
-		$this->overdueCase();
-		$set = [];
-		$notification = $this->createMock(originalClassName: INotification::class);
-		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
-			$notification->method($setter)->willReturnCallback(
-				static function (mixed ...$args) use (&$set, $setter, $notification): INotification {
-					$set[$setter] = $args;
-					return $notification;
-				}
-			);
-		}
-
-		$this->notificationManager->method('createNotification')->willReturn($notification);
-		$this->notificationManager->expects($this->once())->method('notify')->with($notification);
-
-		$result = $this->service->checkAndWarn('case-uuid-001', 'j.dejong');
-
-		$this->assertSame(expected: ['dossiq'], actual: $set['setApp']);
-		$this->assertSame(expected: ['j.dejong'], actual: $set['setUser']);
-		$this->assertSame(expected: ['woo_deadline', 'case-uuid-001'], actual: $set['setObject']);
-		$this->assertSame(
-			expected: ['woo_deadline_overdue', ['caseId' => 'case-uuid-001', 'daysRemaining' => $result['daysRemaining']]],
-			actual: $set['setSubject']
-		);
-		$this->assertInstanceOf(expected: \DateTime::class, actual: $set['setDateTime'][0]);
-	}//end testTheOverdueNoticeNamesTheHandlerTheCaseAndTheDays()
-
-	/**
-	 * A notice the manager will not send is logged, and the warning still stands.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function testANoticeThatCannotBeSentIsLogged(): void {
-		$this->overdueCase();
-		$this->notificationManager->method('notify')->willThrowException(new \RuntimeException('no notifier'));
-		$this->logger->expects($this->once())->method('error')->with(
-			'Failed to send WOO deadline notification: no notifier',
-			['app' => 'dossiq', 'caseId' => 'case-uuid-001']
-		);
-
-		$result = $this->service->checkAndWarn('case-uuid-001', 'j.dejong');
-
-		$this->assertTrue(condition: $result['warned']);
-	}//end testANoticeThatCannotBeSentIsLogged()
-
-	/**
-	 * A case whose deadline passed long ago.
-	 *
-	 * @return void
-	 */
-	private function overdueCase(): void {
-		$objectServiceMock = $this->createMock(originalClassName: WOODeadlineObjectServiceStub::class);
-		$objectServiceMock->method('find')->willReturn(['id' => 'case-uuid-001', 'deadline' => '2000-01-01']);
-		$this->settingsService->method('getObjectService')->willReturn($objectServiceMock);
-		$this->settingsService->method('getConfigValue')->willReturnMap([['register', '', 'dossiq'], ['case_schema', '', 'case']]);
-	}//end overdueCase()
-
 }//end class

@@ -23,22 +23,24 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Deletes a zaak or a zaak sub-resource for a consumer whose token and delete scope are already checked.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcDestroy {
 
@@ -63,14 +65,18 @@ class ZrcDestroy {
 	 * @param IRequest            $request       The request, for the delete and the consumer's scopes.
 	 * @param ZrcDocumentLinkSync $documentLinks The DRC document links of the zaak.
 	 * @param ZrcCaseRemoval      $caseRemoval   The zaak delete's refusals, the delete and its announcement.
+	 * @param ZgwParentStateResolver $parentState Answers whether the parent zaak is closed.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZrcDocumentLinkSync $documentLinks,
 		private readonly ZrcCaseRemoval $caseRemoval,
+		ZgwParentStateResolver $parentState,
+		LoggerInterface $logger,
 	) {
-		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request);
+		$this->closedState = new ZrcClosedCaseState(zgwService: $zgwService, request: $request, parentState: $parentState, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -81,7 +87,7 @@ class ZrcDestroy {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function destroy(string $resource, string $uuid): JSONResponse {
 		// Zrc-023: Cascade delete for zaken.
@@ -101,7 +107,7 @@ class ZrcDestroy {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function destroySubResource(string $resource, string $uuid): JSONResponse {
 		// Zrc-005b: Before deleting, capture ZIO data for OIO cleanup.
@@ -109,7 +115,7 @@ class ZrcDestroy {
 
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleDestroy(
+		$response = $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,
@@ -133,7 +139,7 @@ class ZrcDestroy {
 	 *
 	 * @return array|null The zaakUrl and ioUrl, or null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function zioDataBeforeDestroy(string $resource, string $uuid): ?array {
 		if ($resource !== 'zaakinformatieobjecten') {
@@ -151,7 +157,7 @@ class ZrcDestroy {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function syncOioAfterDestroy(JSONResponse $response, ?array $zioData): void {
 		if ($response->getStatus() === Http::STATUS_NO_CONTENT && $zioData !== null) {
@@ -172,7 +178,7 @@ class ZrcDestroy {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function destroyCase(string $uuid): JSONResponse {
 		$refusal = $this->caseDeleteRefusal(uuid: $uuid);
@@ -198,7 +204,7 @@ class ZrcDestroy {
 	 *
 	 * @return JSONResponse|null The refusal or error, or null when the zaak is deleted
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function removeCase(object $objectService, string $uuid): ?JSONResponse {
 		// Zrc-005b: Before deleting the zaak, sync-delete OIOs in DRC
@@ -226,17 +232,17 @@ class ZrcDestroy {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseDeleteRefusal(string $uuid): ?JSONResponse {
 		$objectService = $this->zgwService->getObjectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, 'zaken');
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, 'zaken');
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, 'zaken');
 		}
 
 		return $this->caseRemoval->storedCaseDeleteRefusal(objectService: $objectService, mappingConfig: $mappingConfig, uuid: $uuid);

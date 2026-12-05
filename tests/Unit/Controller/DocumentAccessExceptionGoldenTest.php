@@ -115,7 +115,7 @@ class DocumentAccessExceptionGoldenTest extends TestCase {
 
 		$reader = $this->createMock(InformatieobjectReader::class);
 		$reader->method('loadReadable')->willReturnCallback(
-			function (IUser $user, string $infoObjectId) use ($world): array|JSONResponse {
+			function (string $infoObjectId) use ($world): array|JSONResponse {
 				$this->calls[] = 'loadReadable ' . $infoObjectId;
 				if ($world['readable'] === false) {
 					return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);

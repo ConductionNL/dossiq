@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * The engine timer calls of a term.
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class EngineTimerCalls {
 
@@ -52,7 +52,7 @@ final class EngineTimerCalls {
 	 * @param SettingsService $settingsService Lazy OpenRegister access.
 	 * @param LoggerInterface $logger          Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -69,7 +69,7 @@ final class EngineTimerCalls {
 	 * @return string|null The timer uuid, or null on an unavailable or refusing engine.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function arm(array $config, array $term): ?string {
 		$engine = $this->engine();
@@ -105,7 +105,7 @@ final class EngineTimerCalls {
 	 * @return bool True when the engine suspended the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function suspend(string $timerId, string $reason, ?DateTimeImmutable $until): bool {
 		$engine = $this->engineFor(timerId: $timerId);
@@ -131,7 +131,7 @@ final class EngineTimerCalls {
 	 * @return bool True when the engine resumed the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function resume(string $timerId, string $reason): bool {
 		$engine = $this->engineFor(timerId: $timerId);
@@ -165,7 +165,7 @@ final class EngineTimerCalls {
 	 * @return bool True when the engine extended the timer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function extendBy(string $timerId, int $days, string $rationale, bool $supervisor): bool {
 		$engine = null;
@@ -225,7 +225,7 @@ final class EngineTimerCalls {
 	 * @return int How many timers were cancelled.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function cancel(string $instanceId, string $reason): int {
 		$engine = $this->engineFor(timerId: $instanceId);
@@ -255,7 +255,7 @@ final class EngineTimerCalls {
 	 *  instant from the engine's own `FlowTimerValues`, which a plain `new` would bypass. One place makes the act, so
 	 *  every call on a timer is stamped the same way the engine stamps it.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function act(?string $actor): FlowTimerAct {
 		return FlowTimerAct::of(actor: $actor);

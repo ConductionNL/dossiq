@@ -55,8 +55,9 @@ class DsoIntakeCasePayload {
 	/**
 	 * The case an intake record becomes, in the shape the case schema accepts.
 	 *
-	 * Everything but the statutory deadline, which DsoCaseService computes
-	 * from `startDate` and `procedureType` on the working-day calendar.
+	 * It carries no deadline: the case binds its case type's statutory term
+	 * on create, counted from `startDate`, and `procedureType` chooses the
+	 * regular or the extended definition.
 	 *
 	 * @param string               $permitApplicationId The record's UUID
 	 * @param array<string, mixed> $permitApplication   The record

@@ -214,6 +214,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// THE TEAM, in words a resident can place. The internal name stays
 		// internal; a team without a public name shows no team at all.
 		'assignedGroupPublicName',
+		// THE ORGANISATION, in words a resident can place, for a portal that
+		// shows cases of more than one organisation (board
+		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").
+		// Written by a person, never an OIN; empty leaves the part out.
+		'organisationPublicName',
 		// WHETHER THE CASE HAS ENDED, as "Mijn zaken" reads it (`closedField`).
 		// A yes or no, calculated from the status type; nothing internal.
 		'isFinalStatus',
@@ -247,6 +252,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// ("Verwacht besluit"; portal-case-page-next-step REQ-PCN-002). The
 		// date part of `plannedEndDate`, written by dossiq on every save.
 		'plannedDecisionDate',
+		// The words above in the other languages; the portal reads, never shows it.
+		'portalTranslations',
 	];
 
 	/**
@@ -669,7 +676,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		}
 
 		try {
-			return $this->timeline->publicEntries(caseId: $caseId);
+			$entries = $this->timeline->publicEntries(caseId: $caseId);
 		} catch (Throwable $e) {
 			// THE BOUNDARY OWNS THIS DECISION, AND IT IS MADE ONCE. The reader
 			// logs at warning and rethrows rather than reporting an empty
@@ -680,7 +687,11 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			// reason, so the two absences a portal can meet are handled in one
 			// place instead of two.
 			return [];
-		}
+		}//end try
+
+		// An entry written with its message in other languages reads in the
+		// portal's language, as the case's labels and steps do.
+		return $this->pages->words->entriesSpoken(entries: $entries);
 	}//end caseTimeline()
 
 	/**
@@ -964,7 +975,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-09-09-move-portals-to-portaliq/tasks.md#T1
 	 * @spec openspec/specs/friendly-case-create-form/spec.md
-	 * @spec openspec/changes/site-business-and-authorisation/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private function citizenContribution(string $group=self::CITIZEN_GROUP, array $labels=self::CITIZEN_PAGE_LABELS): array {
 		$manifest = new CitizenManifest(
@@ -973,8 +984,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 			startCaseTypes: ($this->caseTypes?->startable() ?? []),
 			jointFilings: ($this->caseTypes?->jointFilings() ?? []),
 		);
-		$collections = $manifest->collections();
-		$actions = $manifest->actions();
+		$collections = $this->pages->words->collectionsSpoken(collections: $manifest->collections());
+		$actions = $this->pages->words->actionsSpoken(actions: $manifest->actions());
 
 		return [
 			// The menu group in the portal's language (it is written in Dutch).
