@@ -56,7 +56,8 @@ out of scope here: this picker queries the register tier.
 
 - **GIVEN** the seeded BRP register set
 - **WHEN** the user searches a seeded persona's name with type Person
-- **THEN** the matching `brpPerson` rows MUST be listed with name, birthdate, and BSN
+- **THEN** the matching `brpPerson` rows MUST be listed with name and birthdate
+- **AND** the BSN MUST NOT be listed, in full or masked: a number is revealed only on request (bsn-exact-lookup)
 
 #### Scenario: Company search hits the KvK register set
 

@@ -141,3 +141,50 @@ describe('public status load golden', () => {
 		expect(vm.error).toBe('')
 	})
 })
+
+describe('public status read through an access link', () => {
+	/**
+	 * A stand-in whose token is an access-link anchor.
+	 *
+	 * @return {object} The instance.
+	 */
+	function anchored() {
+		return { ...instance(), token: 'Ab12cd' }
+	}
+
+	it('reads the access link first and shows its subject', async () => {
+		const fetchStub = vi.fn().mockResolvedValue(answer(true, {
+			link: { label: 'Uw aanvraag' },
+			subject: { identifier: 'Z-9', statusPublicLabel: 'Ontvangen', mergedInto: 'u2' },
+			timeline: [{ id: 7 }],
+		}))
+		vi.stubGlobal('fetch', fetchStub)
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(fetchStub).toHaveBeenCalledTimes(1)
+		expect(fetchStub).toHaveBeenCalledWith('/apps/openregister/api/public/links/Ab12cd')
+		expect(vm.statusData.title).toBe('Uw aanvraag')
+		expect(vm.statusData.identifier).toBe('Z-9')
+		expect(vm.statusData.currentStatus).toBe('Ontvangen')
+		expect(vm.timeline).toEqual([{ id: 7 }])
+	})
+
+	it('falls back to the case token when the access link misses', async () => {
+		const fetchStub = vi.fn()
+			.mockResolvedValueOnce(answer(false))
+			.mockResolvedValueOnce(answer(true, { object: { identifier: 'Z-3' }, timeline: [] }))
+		vi.stubGlobal('fetch', fetchStub)
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(fetchStub.mock.calls[1][0]).toBe('/apps/openregister/api/public/case-tokens/Ab12cd')
+		expect(vm.statusData.identifier).toBe('Z-3')
+		expect(vm.error).toBe('')
+	})
+
+	it('says the status is unavailable when neither resolves', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(false)))
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(vm.error).toBe('Status unavailable')
+	})
+})

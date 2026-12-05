@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
  */
 
 declare(strict_types=1);

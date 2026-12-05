@@ -306,28 +306,28 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	 * app (pipelinq's agent panel) finds a dossiq company by a caller's KvK
 	 * number through OpenRegister's identifier match and opens dossiq's own page.
 	 *
-	 * The BSN does NOT, on purpose for now: it is shown only on request
-	 * (`authorization.reveal: explicit`), and OpenRegister refuses a filter on
-	 * such a property, so the match would fail on every call. Whether the match
-	 * may look a person up by BSN without a logged reveal is an open decision.
+	 * The BSN carries it too (Ruben, 5 Dec 2026: yes, but logged). It stays
+	 * shown only on request (`authorization.reveal: explicit`, audited);
+	 * OpenRegister matches on it as trusted server code, never returns it, and
+	 * writes every such match to the audit trail as a reveal (who asked, the
+	 * calling app, the schema, whether it matched).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/contacts-domain/specs/kcc-klantcontact-integratie/spec.md
 	 */
-	public function testTheKvkNumberIsFindableByIdentifier(): void {
+	public function testTheKvkNumberAndTheBsnAreFindableByIdentifier(): void {
 		$schemas = $this->fragment['components']['schemas'];
 
 		$this->assertSame(
 			expected: 'kvk',
 			actual: ($schemas['kvkCompany']['properties']['kvkNumber']['x-openregister-identifier'] ?? null)
 		);
-		$this->assertArrayNotHasKey(
-			key: 'x-openregister-identifier',
-			array: $schemas['brpPerson']['properties']['citizenServiceNumber'],
-			message: 'A reveal-only BSN cannot be filtered on; see the open decision before annotating it'
-		);
-	}//end testTheKvkNumberIsFindableByIdentifier()
+		$bsn = $schemas['brpPerson']['properties']['citizenServiceNumber'];
+		$this->assertSame(expected: 'bsn', actual: ($bsn['x-openregister-identifier'] ?? null));
+		$this->assertSame(expected: 'explicit', actual: ($bsn['authorization']['reveal'] ?? null), message: 'The BSN stays shown only on request');
+		$this->assertTrue(condition: ($bsn['authorization']['audit'] ?? false), message: 'Every BSN reveal, a match included, is logged');
+	}//end testTheKvkNumberAndTheBsnAreFindableByIdentifier()
 
 	/**
 	 * brpPerson carries the optional secrecy indication defaulting to
