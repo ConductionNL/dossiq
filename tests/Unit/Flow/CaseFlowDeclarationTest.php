@@ -523,9 +523,9 @@ class CaseFlowDeclarationTest extends TestCase {
 
 				$writesSeen++;
 				$this->assertNotContains(
-					($node['config']['fields']['status'] ?? null),
-					['advice-issued', 'inadmissible'],
-					sprintf(
+					needle: ($node['config']['fields']['status'] ?? null),
+					haystack: ['advice-issued', 'inadmissible'],
+					message: sprintf(
 						'%s, flow "%s", node "%s" writes an outcome status that only the advice transition may write.',
 						$file,
 						(string)($flow['name'] ?? '?'),
@@ -535,7 +535,7 @@ class CaseFlowDeclarationTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(0, $writesSeen, 'The sweep found no advice request writes at all: the query, not the data, is broken.');
+		$this->assertGreaterThan(expected: 0, actual: $writesSeen, message: 'The sweep found no advice request writes at all: the query, not the data, is broken.');
 	}//end testNoShippedFlowWritesAnAdviceOutcomeStatus()
 
 	/**
