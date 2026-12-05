@@ -33,14 +33,13 @@ use OCA\Dossiq\Service\Zgw\DecidiqDecisionStore;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
 use OCA\Dossiq\Service\Zgw\ResourceWrite;
 use OCA\Dossiq\Service\Zgw\RuleFlags;
-use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwAuditedResource;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
-use OCA\Dossiq\Service\Zgw\ZgwQueryFilters;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCA\Dossiq\Service\Zgw\ZgwResourceDestroy;
@@ -50,8 +49,6 @@ use OCA\Dossiq\Service\Zgw\ZgwStoredObject;
 use OCA\Dossiq\Service\Zgw\ZgwWriteMapping;
 use OCA\Dossiq\Service\Zgw\ZgwWriteRules;
 use OCA\Dossiq\Service\Zgw\ZgwWriteStore;
-use OCA\OpenRegister\Db\Mapping;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -183,11 +180,11 @@ class ZgwService implements ZgwServiceInterface {
 	private ?ZgwRequestParts $requestParts = null;
 
 	/**
-	 * Sorts a failed store call into its answer (built on first use).
+	 * The error answers of the ZGW API (built on first use).
 	 *
-	 * @var StoreFailureAnswer|null
+	 * @var ZgwErrorAnswers|null
 	 */
-	private ?StoreFailureAnswer $storeFailures = null;
+	private ?ZgwErrorAnswers $errorAnswers = null;
 
 	/**
 	 * The OpenRegister ConsumerMapper (loaded dynamically).
@@ -392,7 +389,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function storeFailureResponse(\Throwable $error, string $operation, string $object): JSONResponse {
-		return $this->storeFailures()->respond(error: $error, operation: $operation, object: $object);
+		return $this->errorAnswers()->storeFailure(error: $error, operation: $operation, object: $object);
 	}//end storeFailureResponse()
 
 	/**
@@ -403,21 +400,21 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-guards-refuse-when-unsure/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function notFoundResponse(): JSONResponse {
-		return $this->storeFailures()->notFound();
+		return $this->errorAnswers()->notFound();
 	}//end notFoundResponse()
 
 	/**
-	 * The store failure sorter, built on first use.
+	 * The error answers of the ZGW API, built on first use.
 	 *
-	 * @return StoreFailureAnswer
+	 * @return ZgwErrorAnswers
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	private function storeFailures(): StoreFailureAnswer {
-		if ($this->storeFailures === null) {
-			$this->storeFailures = new StoreFailureAnswer(logger: $this->logger);
-		}
+	private function errorAnswers(): ZgwErrorAnswers {
+		$this->errorAnswers ??= new ZgwErrorAnswers(logger: $this->logger);
 
-		return $this->storeFailures;
-	}//end storeFailures()
+		return $this->errorAnswers;
+	}//end errorAnswers()
 
 	/**
 	 * Load ZGW mapping configuration.
@@ -450,7 +447,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function translateQueryParams(array $params, array $mappingConfig): array {
-		return (new ZgwQueryFilters())->fromQuery(params: $params, mappingConfig: $mappingConfig);
+		return $this->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 	}//end translateQueryParams()
 
 	/**
@@ -463,17 +460,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function createOutboundMapping(array $mappingConfig): object {
-		$mapping = new Mapping();
-		$mappingData = [
-			'name' => 'zgw-outbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
-			'mapping' => $mappingConfig['propertyMapping'] ?? [],
-			'unset' => $mappingConfig['unset'] ?? [],
-			'cast' => $mappingConfig['cast'] ?? [],
-			'passThrough' => false,
-		];
-		$mapping->hydrate(object: $mappingData);
-
-		return $mapping;
+		return $this->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 	}//end createOutboundMapping()
 
 	/**
@@ -486,17 +473,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function createInboundMapping(array $mappingConfig): object {
-		$mapping = new Mapping();
-		$mappingData = [
-			'name' => 'zgw-inbound-' . ($mappingConfig['zgwResource'] ?? 'unknown'),
-			'mapping' => $mappingConfig['reverseMapping'] ?? [],
-			'unset' => $mappingConfig['reverseUnset'] ?? [],
-			'cast' => $mappingConfig['reverseCast'] ?? [],
-			'passThrough' => false,
-		];
-		$mapping->hydrate(object: $mappingData);
-
-		return $mapping;
+		return $this->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig);
 	}//end createInboundMapping()
 
 	/**
@@ -726,16 +703,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function buildValidationError(array $ruleResult): array {
-		$data = ['detail' => $ruleResult['detail']];
-		if (isset($ruleResult['code']) === true) {
-			$data['code'] = $ruleResult['code'];
-		}
-
-		if (empty($ruleResult['invalidParams']) === false) {
-			$data['invalidParams'] = $ruleResult['invalidParams'];
-		}
-
-		return $data;
+		return $this->errorAnswers()->validationError(ruleResult: $ruleResult);
 	}//end buildValidationError()
 
 	/**
@@ -746,10 +714,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function unavailableResponse(): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => 'OpenRegister is not available'],
-			statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-		);
+		return $this->errorAnswers()->unavailable();
 	}//end unavailableResponse()
 
 	/**
@@ -763,10 +728,7 @@ class ZgwService implements ZgwServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function mappingNotFoundResponse(string $zgwApi, string $resource): JSONResponse {
-		return new JSONResponse(
-			data: ['detail' => "No ZGW mapping configured for {$zgwApi}/{$resource}"],
-			statusCode: Http::STATUS_NOT_FOUND
-		);
+		return $this->errorAnswers()->mappingNotFound(zgwApi: $zgwApi, resource: $resource);
 	}//end mappingNotFoundResponse()
 
 	/**
