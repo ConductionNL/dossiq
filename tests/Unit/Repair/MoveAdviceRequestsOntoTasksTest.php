@@ -82,8 +82,9 @@ class MoveAdviceRequestsOntoTasksTest extends TestCase {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn($orUp);
 		$settings->method('getObjectService')->willReturn($objects);
+		$config   = ['register' => '5', 'advies_aanvraag_schema' => '7', 'consultation_schema' => '8'];
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => (['register' => '5', 'advies_aanvraag_schema' => '7', 'consultation_schema' => '8'][$key] ?? $default)
+			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		$store = $this->createMock(originalClassName: AdviceTaskStore::class);

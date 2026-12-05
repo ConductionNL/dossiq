@@ -381,18 +381,25 @@ class AdviceTaskStoreTest extends TestCase {
 	public function testARowIsMovedInItsState(): void {
 		$store = $this->moving(keys: []);
 
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-1', 'status' => 'received'] + self::request()));
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: ['uuid' => 'row-2', 'status' => 'expired'] + self::request()));
+		$received = ['id' => 'row-1', 'status' => 'received'] + self::request();
+		$expired  = ['uuid' => 'row-2', 'status' => 'expired'] + self::request();
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $received));
+		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: $expired));
 		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'adviesAanvraag', row: ['id' => 'row-3'] + self::request()));
 		$this->assertSame(
 			expected: 'moved',
 			actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-1', 'status' => 'closed', 'closedAt' => '2026-11-30'])
 		);
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'consultation', row: ['id' => 'row-5', 'parentCase' => 'case-1', 'status' => 'in_handling']));
-		$this->assertSame(expected: 'moved', actual: $store->move(slug: 'consultation', row: ['id' => 'row-6', 'parentCase' => 'case-1', 'status' => 'withdrawn']));
+		foreach (['row-5' => 'in_handling', 'row-6' => 'withdrawn'] as $id => $status) {
+			$this->assertSame(expected: 'moved', actual: $store->move(slug: 'consultation', row: ['id' => $id, 'parentCase' => 'case-1', 'status' => $status]));
+		}
 
 		$states = array_map(
-			static fn (array $written): array => [$written['task']['onceKey'], $written['task']['status'], ($written['task']['outcome'] ?? null)],
+			static fn (array $written): array => [
+				$written['task']['onceKey'],
+				$written['task']['status'],
+				($written['task']['outcome'] ?? null),
+			],
 			$this->written
 		);
 		$this->assertSame(
