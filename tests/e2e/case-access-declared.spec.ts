@@ -12,7 +12,7 @@
  * whose gate answers 403 before the body is looked at, so a caller that passes
  * the gate is told the empty body is wrong (400) instead.
  *
- * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-case-access-declared-not-guarded/tasks.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
