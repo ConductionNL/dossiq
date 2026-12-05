@@ -92,9 +92,10 @@ describe('the frankendesk example set\'s overlay', () => {
 		expect(overrides.sidebar).toEqual({ enabled: false })
 	})
 
-	it('draws Export and New case beside the title, as the board', () => {
+	it('draws Columns, Export and New case beside the title, as the board', () => {
 		expect(view().overrides.headerButtons).toEqual([
-			{ action: 'export', label: 'Export', icon: 'Upload' },
+			{ action: 'columns', variant: 'tertiary', icon: 'FilterVariant' },
+			{ action: 'export', label: 'Export', icon: 'Upload', variant: 'tertiary' },
 			{ action: 'add', variant: 'primary' },
 		])
 	})
