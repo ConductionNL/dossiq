@@ -115,10 +115,11 @@ named change is archived.
   > main 246a8e23, integriq development: the reader returns the entry as
   > declared by dossiq, /api/v2/objecttypes lists it, the version read serves
   > the permit schema's jsonSchema. Test: tests/vitest/objecttypesDeclared.spec.js.
-- [ ] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
+- [x] 15 Consumer halves of what buildiq serves (handed over 25 Nov 2026 by the
   buildiq lane; leaf ids and example answers in `buildiq-consumer-halves.md`).
   Each stays optional: with buildiq absent or answering nothing, dossiq keeps
   its manifest shape.
+  - Done 5 Dec 2026: 15.1 to 15.7 are ticked, 15.4 the last of them (#8312).
   - [x] 15.1 Case page: ask `buildiq-page-layout` for the case being opened,
     as the signed-in handler with no audience filter (the desk channel); merge
     the one answered layout over the manifest config, render the manifest
