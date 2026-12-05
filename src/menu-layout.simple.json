@@ -2825,6 +2825,7 @@
 										"case-tender-material-change",
 										"case-tender-notices",
 										"case-overview-sections",
+										"case-approval-route",
 										"case-documents-list",
 										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
@@ -3749,6 +3750,60 @@
 						"type": "case-overview-sections",
 						"visibleWhen": { "field": "@context.caseType.overviewSections", "op": "notEmpty" },
 						"_note": "The cards a case type declares itself: a complaint, a tender and a grant are configuration, so their cards live on the case type and this one widget draws them."
+					},
+					{
+						"id": "case-approval-route",
+						"type": "record-list",
+						"title": "Sign-offs",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-approval-route"
+						},
+						"_note": "DqNota Parafen: the route the case travels for sign-off, one row per step in order: the signer's initials, name and role, when they signed or since when the step waits, the state as a toned word, and the signer's remark under it. dossiq reads, decidiq decides: the rows come from decidiq's route for the case (GET /api/cases/{id}/approval-route), nothing is stored on the case. Without decidiq, or for a case nobody routed, the card says so. Generic: shown on a case whose type lists it in its overviewCards (the policy note does).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/approval-route",
+								"responsePath": "steps"
+							},
+							"presentation": "rows",
+							"limit": 20,
+							"avatar": "{name}",
+							"title": ["{name}"],
+							"meta": {
+								"parts": [
+									"{role}",
+									"{at|relative}",
+									"{waitingSince|relative}"
+								]
+							},
+							"text": "{comment}",
+							"pill": {
+								"field": "state",
+								"labels": {
+									"submitted": "Submitted",
+									"approved": "Agreed",
+									"approvedWithRemark": "Agreed with a remark",
+									"returned": "Sent back",
+									"skipped": "Skipped",
+									"yours": "Your turn",
+									"active": "Waiting for sign-off",
+									"pending": "Not yet"
+								},
+								"colorMap": {
+									"submitted": "success",
+									"approved": "success",
+									"approvedWithRemark": "success",
+									"returned": "warning",
+									"yours": "primary",
+									"active": "primary"
+								},
+								"variant": "default"
+							},
+							"headerNote": "{count:signed=yes} of {total} signed",
+							"emptyText": "This case is not on a sign-off route",
+							"errorText": "The sign-off route of this case could not be read"
+						}
 					},
 					{
 						"id": "case-documents-list",
@@ -5299,7 +5354,7 @@
 									"expected": "Expected",
 									"submitted": "Received",
 									"in_assessment": "Being assessed",
-									"approved": "Approved",
+									"approved": "Agreed",
 									"rejected": "Rejected",
 									"gedeeltelijk_approved": "Partly approved"
 								}

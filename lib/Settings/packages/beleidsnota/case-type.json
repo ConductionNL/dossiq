@@ -107,6 +107,7 @@
       "initialStatus": "268adeac-b0a8-5bb7-a66a-f78ee3511fe6",
       "overviewCards": [
         "case-overview-sections",
+        "case-approval-route",
         "case-documents-list"
       ],
       "sideCards": [

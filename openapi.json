@@ -208,6 +208,10 @@
             "description": "Merge one case into another."
         },
         {
+            "name": "case-approval-route",
+            "description": "`GET /api/cases/{caseId}/approval-route`: `{routed, steps}`, the sign-off route decidiq holds for the case (board DqNota Parafen), 404 for a case the user may not read, 503 when the route cannot be read."
+        },
+        {
             "name": "case-next-status",
             "description": "`GET /api/cases/{caseId}/next-status`: `{name, number}`, `{}` at the last status, 404 for a case the user may not read."
         },
@@ -10083,6 +10087,51 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/approval-route": {
+            "get": {
+                "operationId": "case-approval-route-show",
+                "summary": "The case's sign-off route",
+                "description": "The case's sign-off route, one row per step: name, role, state, signed, at, waitingSince, comment. `routed` is false without decidiq or a route. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-approval-route"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }
