@@ -300,7 +300,7 @@ export function servedDraft(answer) {
 /**
  * Whether a served draft belongs to the form and carries a values object.
  *
- * @param {*} draft One entry of the leaf's `drafts`.
+ * @param {object|null|undefined} draft One entry of the leaf's `drafts`.
  * @param {string} formId The served form's id.
  * @return {boolean} True when the draft can be offered.
  *
@@ -316,7 +316,7 @@ function isDraftOfForm(draft, formId) {
 /**
  * The newest draft of the form among the served drafts, by `updatedAt`.
  *
- * @param {*} drafts The leaf's `drafts`, when an array.
+ * @param {Array<object>|undefined} drafts The leaf's `drafts`, when an array.
  * @param {string} formId The served form's id.
  * @return {{values: object, updated: string}|null} The newest draft, or null.
  *
