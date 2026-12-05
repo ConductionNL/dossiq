@@ -122,14 +122,13 @@ final class ZgwResourceWriteTest extends TestCase {
 			}
 		);
 
-		$zgw->method('getLogger')->willReturn($logger);
-
 		$mapping = new ZgwWriteMapping(zgw: $zgw);
 		return new ZgwResourceWrite(
 			zgw: $zgw,
 			rules: new ZgwWriteRules(zgw: $zgw, rules: $rules, objectService: $store),
 			mapping: $mapping,
-			store: new ZgwWriteStore(zgw: $zgw, mapping: $mapping, objectService: $store)
+			store: new ZgwWriteStore(zgw: $zgw, mapping: $mapping, objectService: $store, logger: $logger),
+			logger: $logger
 		);
 	}//end writer()
 
