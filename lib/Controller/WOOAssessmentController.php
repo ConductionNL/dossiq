@@ -199,11 +199,16 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->publications->requireHandlerToPublish(
+		$response = $this->publications->requireHandlerToPublish(
 			caseId: $id,
 			user: $user,
 			decisionId: (string)$this->request->getParam('decisionId', ''),
 		);
+		// One release with the declared case action as its successor (object-actions-declared-and-run 5.3).
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.publish');
+
+		return $response;
 	}//end publishDecision()
 
 	/**
@@ -225,11 +230,16 @@ class WOOAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->publications->requireHandlerToWithdraw(
+		$response = $this->publications->requireHandlerToWithdraw(
 			caseId: $id,
 			user: $user,
 			decisionId: (string)$this->request->getParam('decisionId', ''),
 		);
+		// One release with the declared case action as its successor (object-actions-declared-and-run 5.3).
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.withdraw-publication');
+
+		return $response;
 	}//end withdrawPublication()
 
 	/**
