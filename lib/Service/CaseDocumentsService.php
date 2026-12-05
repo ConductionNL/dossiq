@@ -115,7 +115,6 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service (config + ObjectService).
-	 * @param InformatieobjectAccessGuard $accessGuard Classification access guard.
 	 * @param InformatieobjectStatusLifecycle $statusLifecycle Per-document status state machine.
 	 * @param InformatieobjectMetadataNormaliser $normaliser Coerces the freely
 	 *                                                       typed keywords and
@@ -129,14 +128,13 @@ class CaseDocumentsService implements CaseDocumentsServiceInterface {
 	 */
 	public function __construct(
 		SettingsService $settingsService,
-		InformatieobjectAccessGuard $accessGuard,
 		private readonly InformatieobjectStatusLifecycle $statusLifecycle,
 		private readonly InformatieobjectMetadataNormaliser $normaliser,
 		private readonly LoggerInterface $logger,
 		DocumentRecordStore $recordStore,
 		private readonly CorrespondentWriter $correspondents,
 	) {
-		$this->records = new DossierRecords(settingsService: $settingsService, accessGuard: $accessGuard);
+		$this->records = new DossierRecords(settingsService: $settingsService);
 		$this->uploads = new UploadedDocumentWriter(
 			normaliser: $normaliser,
 			correspondents: $correspondents,
