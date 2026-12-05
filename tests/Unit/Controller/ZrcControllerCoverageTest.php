@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -562,8 +563,11 @@ class ZrcControllerCoverageTest extends TestCase {
 		$this->oioMapping(oioMapping: $config);
 		$mapping = new \stdClass();
 		$this->mappingOf($this->zgw)->expects($this->once())->method('inboundEntity')->with($config)->willReturn($mapping);
-		$this->zgw->expects($this->once())->method('applyInboundMapping')
-			->with(['object' => 'https://z/1', 'objectType' => 'case', 'informatieobject' => 'https://io/1'], $mapping, $config)
+		$this->mappingOf($this->zgw)->expects($this->once())->method('inbound')
+			->with(
+				['object' => 'https://z/1', 'objectType' => 'case', 'informatieobject' => 'https://io/1'],
+				$this->callback(callback: static fn (ZgwInboundMapping $run): bool => $run->mapping === $mapping && $run->mappingConfig === $config)
+			)
 			->willReturn(['object' => 'https://z/1', 'document' => 'https://io/1']);
 		$this->logger->expects($this->once())->method('info')->with('zrc-005a: Created ObjectInformatieObject for zaak/io sync');
 

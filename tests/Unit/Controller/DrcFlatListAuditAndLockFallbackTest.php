@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -183,8 +184,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
 		$this->mappingOf($this->zgw)->method('outboundEntity')->willReturn(new \stdClass());
-		$this->zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
+		$this->mappingOf($this->zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
 		);
 
 		$response = $this->controller(params: ['informatieobject' => 'eio-1'])->index(resource: 'gebruiksrechten');

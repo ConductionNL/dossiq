@@ -34,9 +34,7 @@ use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
-use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
-use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 use OCA\Dossiq\Service\Zgw\ZgwResourceParts;
@@ -51,7 +49,6 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
  */
@@ -373,50 +370,6 @@ class ZgwService implements ZgwServiceInterface {
 
 		return $this->zgwMappingService->getMapping(resourceKey: $resourceKey);
 	}//end loadMappingConfig()
-
-	/**
-	 * Apply outbound mapping (English to Dutch) to an object.
-	 *
-	 * @param array $objectData The English-language object data
-	 * @param object $mapping The outbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 * @param string $baseUrl The base URL for ZGW URL references
-	 *
-	 * @return array The mapped Dutch-language object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function applyOutboundMapping(
-		array $objectData,
-		object $mapping,
-		array $mappingConfig,
-		string $baseUrl,
-	): array {
-		$outbound = new ZgwOutboundMapping(mapping: $mapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
-
-		return $this->fieldMapping()->outbound(objectData: $objectData, outbound: $outbound);
-	}//end applyOutboundMapping()
-
-	/**
-	 * Apply inbound mapping (Dutch to English) to request data.
-	 *
-	 * @param array $body The Dutch-language request body
-	 * @param object $mapping The inbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array The mapped English-language data
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function applyInboundMapping(
-		array $body,
-		object $mapping,
-		array $mappingConfig,
-	): array {
-		return $this->fieldMapping()->inbound(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
-	}//end applyInboundMapping()
 
 	/**
 	 * The mapper between stored objects and their ZGW shape, built on first use.

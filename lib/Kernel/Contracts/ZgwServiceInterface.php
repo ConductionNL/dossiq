@@ -96,42 +96,6 @@ interface ZgwServiceInterface {
 	public const RATE_LIMIT_WRITE = 600;
 
 	/**
-	 * Apply inbound mapping (Dutch to English) to request data.
-	 *
-	 * @param array $body The Dutch-language request body
-	 * @param object $mapping The inbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array The mapped English-language data
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function applyInboundMapping(
-		array $body,
-		object $mapping,
-		array $mappingConfig,
-	): array;
-
-	/**
-	 * Apply outbound mapping (English to Dutch) to an object.
-	 *
-	 * @param array $objectData The English-language object data
-	 * @param object $mapping The outbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 * @param string $baseUrl The base URL for ZGW URL references
-	 *
-	 * @return array The mapped Dutch-language object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function applyOutboundMapping(
-		array $objectData,
-		object $mapping,
-		array $mappingConfig,
-		string $baseUrl,
-	): array;
-
-	/**
 	 * Get the business rules service.
 	 *
 	 * @return ZgwBusinessRulesServiceInterface

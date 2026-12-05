@@ -41,11 +41,13 @@ class PlainEntitiesFieldMapping extends ZgwFieldMapping {
 	 * @param ZgwFieldMapping $inner    The field mapping the runs go to
 	 * @param callable        $outbound Builds the outbound entity from a mapping configuration
 	 * @param callable|null   $inbound  Builds the inbound entity; null passes it to the inner mapping
+	 * @param callable|null   $run      Answers an outbound run (object data, run); null passes it to the inner mapping
 	 */
 	public function __construct(
 		private readonly ZgwFieldMapping $inner,
 		private $outbound,
 		private $inbound = null,
+		private $run = null,
 	) {
 		parent::__construct(mappingService: null);
 	}//end __construct()
@@ -89,7 +91,7 @@ class PlainEntitiesFieldMapping extends ZgwFieldMapping {
 	}//end queryFilters()
 
 	/**
-	 * The outbound run of the inner mapping.
+	 * The outbound run the test answers, else the inner one.
 	 *
 	 * @param array              $objectData The stored object
 	 * @param ZgwOutboundMapping $outbound   The mapping run
@@ -97,6 +99,10 @@ class PlainEntitiesFieldMapping extends ZgwFieldMapping {
 	 * @return array
 	 */
 	public function outbound(array $objectData, ZgwOutboundMapping $outbound): array {
+		if ($this->run !== null) {
+			return ($this->run)($objectData, $outbound);
+		}
+
 		return $this->inner->outbound(objectData: $objectData, outbound: $outbound);
 	}//end outbound()
 

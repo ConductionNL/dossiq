@@ -15,6 +15,8 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -85,11 +87,19 @@ class ZrcCreateStoreTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->mappingOf($zgw)->method('inboundEntity')->with($mapping)->willReturn($inbound);
 		$this->mappingOf($zgw)->method('outboundEntity')->with($mapping)->willReturn($outbound);
-		$zgw->expects($this->once())->method('applyInboundMapping')
-			->with(['omschrijving' => 'x'], $this->identicalTo(value: $inbound), $mapping)
+		$this->mappingOf($zgw)->expects($this->once())->method('inbound')
+			->with(
+				['omschrijving' => 'x'],
+				$this->callback(callback: static fn (ZgwInboundMapping $run): bool => $run->mapping === $inbound && $run->mappingConfig === $mapping)
+			)
 			->willReturn(['description' => 'x']);
-		$zgw->expects($this->once())->method('applyOutboundMapping')
-			->with(['description' => 'x'], $this->identicalTo(value: $outbound), $mapping, 'https://h/zaken')
+		$this->mappingOf($zgw)->expects($this->once())->method('outbound')
+			->with(
+				['description' => 'x'],
+				$this->callback(
+					callback: static fn (ZgwOutboundMapping $run): bool => $run->mapping === $outbound && $run->mappingConfig === $mapping && $run->baseUrl === 'https://h/zaken'
+				)
+			)
 			->willReturn(['omschrijving' => 'x', 'url' => 'https://h/zaken/u-1']);
 		$create = new ZrcCreateStore(zgwService: $zgw);
 

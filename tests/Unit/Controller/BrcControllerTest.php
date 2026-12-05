@@ -33,6 +33,7 @@ use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -354,11 +355,11 @@ final class BrcControllerTest extends TestCase {
 		);
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['out' => $objectData, 'base' => $baseUrl]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['out' => $objectData, 'base' => $outbound->baseUrl]
 		);
-		$zgw->method('applyInboundMapping')->willReturnCallback(
-			static fn (array $body, object $mapping, array $mappingConfig): array => ['in' => $body]
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(
+			static fn (array $body): array => ['in' => $body]
 		);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);

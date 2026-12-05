@@ -21,7 +21,10 @@
       `translateQueryParams`, `createOutboundMapping` and `createInboundMapping` left `ZgwService` and its
       interface 5 Dec: callers use `fieldMapping()`; test subclasses answer plain entities through
       `tests/Support/PlainEntitiesFieldMapping`. The golden test is unchanged and green.
-      `applyOutboundMapping` and `applyInboundMapping` stay until their callers build the run objects.)
+      `applyOutboundMapping` and `applyInboundMapping` left `ZgwService` and its interface 5 Dec: callers run
+      `fieldMapping()->outbound()`/`inbound()` with a `ZgwOutboundMapping`/`ZgwInboundMapping`, or
+      `outboundFor()`/`inboundFor()` when the entity comes from the same configuration. The golden test's
+      calls go through `fieldMapping()`; its expected values are unchanged and green.)
 - [x] 5. The response builders become one builder class with its own test.
       (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
       Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
@@ -53,4 +56,9 @@
       `TooManyMethods` and `ExcessiveClassComplexity` are no longer reported and their suppressions went;
       `.debt-baseline.json` `phpmd.suppressWarnings` 37 to 35. Both new classes pass `phpmd.xml` with no
       suppression. Two remain: coupling (23/13) and public method count (12/10).
+      Measured 5 Dec after `applyOutboundMapping` and `applyInboundMapping` left (callers use `fieldMapping()`):
+      10 public methods, coupling 21. `TooManyPublicMethods` is no longer reported and its suppression went;
+      `.debt-baseline.json` `phpmd.suppressWarnings` 35 to 34. The two `@phpstan-ignore` guards on the old
+      inbound result (`is_array`, unreachable now the run is typed `array`) went with them:
+      `phpstan.inlineIgnores` 4 to 3. One remains: coupling (21/13), which needs the getters of task 6 gone.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

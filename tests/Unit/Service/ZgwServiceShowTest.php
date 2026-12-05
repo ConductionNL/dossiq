@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -237,22 +238,13 @@ class ShowZgwService extends ZgwService {
 		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
 			inner: parent::fieldMapping(),
 			outbound: fn (array $mappingConfig): object => (object)['name' => 'out'],
+			run: static function (array $objectData, ZgwOutboundMapping $outbound): array {
+				if (($outbound->mappingConfig['mappingFails'] ?? false) === true) {
+					throw new \RuntimeException('mapping broke');
+				}
+
+				return ['mapped' => $objectData['id'], 'baseUrl' => $outbound->baseUrl];
+			},
 		);
-	}
-
-	/**
-	 * @param array  $objectData    The object data.
-	 * @param object $mapping       The mapping.
-	 * @param array  $mappingConfig The configuration.
-	 * @param string $baseUrl       The base URL.
-	 *
-	 * @return array The marker.
-	 */
-	public function applyOutboundMapping(array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array {
-		if (($mappingConfig['mappingFails'] ?? false) === true) {
-			throw new \RuntimeException('mapping broke');
-		}
-
-		return ['mapped' => $objectData['id'], 'baseUrl' => $baseUrl];
 	}
 }//end class

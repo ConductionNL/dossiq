@@ -862,9 +862,9 @@ class DrcControllerCoverageTest extends TestCase {
 		$zgw = $this->zgw(objects: $objects);
 		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'Brief', 'inhoud' => 'aGVsbG8=']);
 		$this->rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => ['titel' => 'Brief', 'inhoud' => 'aGVsbG8=']]);
-		$zgw->method('applyInboundMapping')->willReturn(['title' => 'Brief', 'content' => 'aGVsbG8=']);
+		$this->mappingOf($zgw)->method('inbound')->willReturn(['title' => 'Brief', 'content' => 'aGVsbG8=']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://drc.example/eio');
-		$zgw->method('applyOutboundMapping')->willReturn(['titel' => 'Brief']);
+		$this->mappingOf($zgw)->method('outbound')->willReturn(['titel' => 'Brief']);
 		$this->docs->expects($this->once())->method('storeBase64')->with(self::UUID, 'document', 'aGVsbG8=')->willReturn(5);
 		$this->docs->expects($this->once())->method('getFileId')->with(self::UUID, 'document')->willReturn(7);
 		$this->notificationsOf($zgw)->expects($this->once())->method('publish')

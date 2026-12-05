@@ -23,6 +23,7 @@ use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -100,12 +101,12 @@ class DrcDocumentUpdateTest extends TestCase {
 		$this->zgwService->method('getBusinessRulesService')->willReturn(value: $this->rules);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());
 		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(value: new \stdClass());
-		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
+		$this->mappingOf($this->zgwService)->method('inbound')->willReturnCallback(
 			callback: static fn (array $body): array => ['title' => $body['titel'] ?? null]
 		);
-		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
-			callback: static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => [
-				'url' => $baseUrl . '/' . $objectData['id'],
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturnCallback(
+			callback: static fn (array $objectData, ZgwOutboundMapping $outbound): array => [
+				'url' => $outbound->baseUrl . '/' . $objectData['id'],
 				'titel' => $objectData['title'],
 			]
 		);

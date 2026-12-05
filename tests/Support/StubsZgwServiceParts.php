@@ -96,6 +96,26 @@ trait StubsZgwServiceParts {
 	}//end mappingOf()
 
 	/**
+	 * A ZgwFieldMapping mock whose `inboundFor` and `outboundFor` run for real, so a test stubs
+	 * the entity and the run they combine (`inboundEntity` and `inbound`, `outboundEntity` and `outbound`).
+	 *
+	 * @return ZgwFieldMapping&MockObject
+	 */
+	private function fieldMappingMock(): ZgwFieldMapping&MockObject {
+		$stubbed = array_values(
+			array_diff(
+				array_map(
+					static fn (\ReflectionMethod $method): string => $method->getName(),
+					(new \ReflectionClass(objectOrClass: ZgwFieldMapping::class))->getMethods(filter: \ReflectionMethod::IS_PUBLIC)
+				),
+				['__construct', 'inboundFor', 'outboundFor']
+			)
+		);
+
+		return $this->getMockBuilder(className: ZgwFieldMapping::class)->disableOriginalConstructor()->onlyMethods(methods: $stubbed)->getMock();
+	}//end fieldMappingMock()
+
+	/**
 	 * The ZgwAuditTrail mock the given ZgwService mock answers from auditTrail().
 	 *
 	 * @param MockObject $zgw The ZgwService (or interface) mock
@@ -141,7 +161,10 @@ trait StubsZgwServiceParts {
 		$this->zgwPartMocks ??= new \WeakMap();
 		$mocks = $this->zgwPartMocks[$zgw] ?? [];
 		if (isset($mocks[$accessor]) === false) {
-			$mocks[$accessor] = $this->createMock(originalClassName: $class);
+			$mocks[$accessor] = match ($class) {
+				ZgwFieldMapping::class => $this->fieldMappingMock(),
+				default => $this->createMock(originalClassName: $class),
+			};
 			$zgw->method($accessor)->willReturn($mocks[$accessor]);
 			$this->zgwPartMocks[$zgw] = $mocks;
 		}

@@ -227,6 +227,41 @@ class ZgwFieldMapping {
 	}//end nullEmptyFields()
 
 	/**
+	 * Map a stored object to its ZGW shape with the outbound entity of its own configuration.
+	 *
+	 * @param array  $objectData    The English-language object data
+	 * @param array  $mappingConfig The ZGW mapping configuration
+	 * @param string $baseUrl       The collection URL the object's url is built on
+	 *
+	 * @return array The mapped Dutch-language data
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function outboundFor(array $objectData, array $mappingConfig, string $baseUrl): array {
+		$mapping = $this->outboundEntity(mappingConfig: $mappingConfig);
+
+		$run     = new ZgwOutboundMapping(mapping: $mapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
+
+		return $this->outbound(objectData: $objectData, outbound: $run);
+	}//end outboundFor()
+
+	/**
+	 * Map a Dutch request body to English with the inbound entity of its own configuration.
+	 *
+	 * @param array $body          The Dutch-language request body
+	 * @param array $mappingConfig The ZGW mapping configuration
+	 *
+	 * @return array The mapped English-language data
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function inboundFor(array $body, array $mappingConfig): array {
+		$mapping = $this->inboundEntity(mappingConfig: $mappingConfig);
+
+		return $this->inbound(body: $body, inbound: new ZgwInboundMapping(mapping: $mapping, mappingConfig: $mappingConfig));
+	}//end inboundFor()
+
+	/**
 	 * Map a Dutch request body to English.
 	 *
 	 * @param array             $body    The Dutch-language request body

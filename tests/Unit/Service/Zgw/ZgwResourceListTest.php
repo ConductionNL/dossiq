@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ResourceRoute;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwResourceList;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -106,8 +107,8 @@ final class ZgwResourceListTest extends TestCase {
 		$this->mappingOf($zgw)->method('queryFilters')->willReturn(['status' => 'open']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://host.example/zaken');
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn((object)['name' => 'out']);
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping): array => ['url' => $objectData['id'], 'via' => $mapping->name]
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $objectData['id'], 'via' => $outbound->mapping->name]
 		);
 
 		$errors = &$this->errors;
