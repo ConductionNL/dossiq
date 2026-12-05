@@ -5,7 +5,7 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 
 ## 1. Pin
 
-- [ ] 1.1 Every reader and writer of the seven schemas has a test that fails
+- [x] 1.1 Every reader and writer of the seven schemas has a test that fails
       when its behaviour changes, mutation-checked: `AdviceService`,
       `AdviceRepository`, `AdviceRequestFiling`, `AdviceTransitionWriter`,
       `AdviceTimer`, `AdviceNotifier`, `ConsultationService`,
@@ -35,6 +35,14 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       saved array names the consultation: `ConsultationServiceTest` +4).
       No PHP survivor left. Open: tests for the case advice card and the
       personal queue's advice group (front-end).
+      5 Dec (or-x8): the front-end half, done. The case advice card
+      (`case-advice-requests` record-list): 15 mutations of its config
+      against `adviceRequestsRows`, `adviceStatusPillTones` and
+      `adviceRequestedNotice`; five survived (sort, title, meta, limit,
+      emptyText) and are now killed by `adviceRequestsCardPin.spec.js`
+      (dossiq#8432). The personal queue's advice group (`ConsultationSource`,
+      "Advice asked of you"): 10 of 10 mutations killed by
+      `ConsultationSourceTest`. Classes that had no test: none.
 - [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
       writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.
