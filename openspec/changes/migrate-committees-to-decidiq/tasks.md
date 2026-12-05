@@ -37,6 +37,7 @@
   - GIVEN a re-run THEN no duplicates
 - [x] Implement — the roster is built by `CommitteeDelegationService::rosterOf()`; the fan-out to Person + Membership happens in decidiq's `GovernanceBodyCommandService`
 - [x] Test — including the chair-repeated-in-members case, which would otherwise silently demote the chair
+  - **Fixed 5 Dec 2026 (helper-dossiq-2), found live:** a `members[]` entry's own `role` was dropped, so every member was sent as `member`. A committee whose chair is recorded only as `members[].role: chair` (schema-valid) reached decidiq without a chair. `GovernanceBodyReader` then read the chair back as empty, and nobody could sign the committee's advice ("Only the chair of the committee can sign the advice"). Now a declared `chair` travels when the `chair` field names nobody, and the field still wins. Every other role is sent as `member`, because decidiq's memberships know no `deputy`. `CommitteeDelegationServiceTest::testMemberRolesTravelWhenNoChairFieldIsSet` fails on the old code. Live (NC 34 + PG 16, decidiq development 75479b8): decidiq's roster reads marleen.postma as `chair`, the referral's flow ran to `end`, and marleen signed the advice through `/api/bezwaar/advice-requests/{id}/transition`, so the request is `advice-issued`.
 
 > **Re-verified 2026-09-10.** Tasks 1, 2 and 5 hold up against the code.
 > Task 3 is genuinely absent and, unlike most of what is left in this app's
