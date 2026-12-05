@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Service\Term\TermRearm
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser
