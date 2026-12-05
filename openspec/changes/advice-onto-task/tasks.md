@@ -18,6 +18,23 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       `AdviceServiceAuthorizationTest`, `AdviceKindAndOutcomeTest`; the others
       through `<Class>Test.php`). Open: a mutation check per class, and tests
       for the case advice card and the personal queue's advice group.
+      5 Dec (or-10): mutation check per class, done. Up to six `===`/`!==`
+      comparisons per class flipped one at a time against that class's
+      tests: AdviceRepository 4/4, AdviceRequestFiling 6/6,
+      AdviceTransitionWriter 1/1, AdviceTimer 4/4, AdviceNotifier 5/5,
+      ConsultationRepository 6/6, ConsultationStatusRules 6/6,
+      ExternalConsultationLinkService 6/6, AdvisoryCommitteeService 6/6
+      killed. Survivors pinned with new tests, each then killed:
+      AdviceService 3 (received advice stores its document only when it has
+      one, the received notification carries the advice text, a reminder
+      reaches the advisor only: `AdviceServiceOutcomePinTest`),
+      AdvisoryBodyService 3 (create without id, update with it, answer
+      array or saved id: `AdvisoryBodyServiceTest` +2), ConsultationService
+      1 of 4 (the question is required: `ConsultationServiceTest` +1).
+      Still surviving in ConsultationService: the saved-id read (`idOf`),
+      the overdue read with a reader filter, and the obligation lookup's
+      empty id. Open: those three, and tests for the case advice card and
+      the personal queue's advice group (front-end).
 - [x] 1.2 `CaseAttentionConditionService::adviceRequestsOf` reads the store the
       writers write (`adviesAanvraag`), not the ghost `adviceRequest`
       slug, with a test that fails on the old slug.

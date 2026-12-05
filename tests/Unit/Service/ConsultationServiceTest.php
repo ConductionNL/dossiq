@@ -252,6 +252,26 @@ class ConsultationServiceTest extends TestCase {
 	}//end testCreateConsultationFailsWhenParentZaakMissing()
 
 	/**
+	 * A consultation without its question is refused on the question (advice-onto-task 1.1 pin).
+	 *
+	 * @return void
+	 */
+	public function testCreateConsultationFailsWhenTheQuestionIsMissing(): void {
+		$objectService = $this->createMock(ConsultationObjectServiceStub::class);
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('vraagstelling is required');
+
+		$this->service->createConsultation(data: [
+			'adviceAuthority' => 'Brandweer',
+			'parentCase' => 'case-1',
+			'latestResponseDate' => '2026-07-01',
+		]);
+	}//end testCreateConsultationFailsWhenTheQuestionIsMissing()
+
+	/**
 	 * updateStatus throws RuntimeException for an unrecognized status.
 	 *
 	 * @return void
