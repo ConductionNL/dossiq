@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
@@ -155,7 +156,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N}
+	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N, documents: ZgwDocumentService}
 	 */
 	private function controllerArgs(array $params): array {
 		$request = $this->createMock(IRequest::class);
@@ -163,7 +164,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class)];
 	}//end controllerArgs()
 
 	/**

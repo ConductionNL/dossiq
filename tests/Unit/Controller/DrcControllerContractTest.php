@@ -45,6 +45,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -155,6 +156,13 @@ class DrcControllerContractTest extends TestCase {
 	private DrcFileController $files;
 
 	/**
+	 * The document file store the controllers are built with.
+	 *
+	 * @var ZgwDocumentService&MockObject
+	 */
+	private ZgwDocumentService&MockObject $documents;
+
+	/**
 	 * Build the controller with all collaborators mocked.
 	 *
 	 * @return void
@@ -164,6 +172,7 @@ class DrcControllerContractTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->documents  = $this->createMock(ZgwDocumentService::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 
@@ -172,12 +181,14 @@ class DrcControllerContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
 		);
 		$this->files = new DrcFileController(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
+			documents: $this->documents,
 		);
 	}//end setUp()
 
@@ -455,7 +466,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->answersOf($this->zgwService)->method('mappingNotFound')->willReturn(
 			new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND)
 		);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
@@ -477,7 +488,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
@@ -503,7 +514,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'drc-register', 'sourceSchema' => 'eio']
 		);
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');
 
@@ -531,7 +542,7 @@ class DrcControllerContractTest extends TestCase {
 		);
 		// The PHPUnit CLI has an empty php://input, which is exactly the
 		// "caller sent no bytes" case this branch exists for.
-		$this->zgwService->expects($this->never())->method('getDocumentService');
+		$this->documents->expects($this->never())->method($this->anything());
 		$objectService->expects($this->never())->method('saveObject');
 
 		$response = $this->files->uploadChunk(uuid: 'doc-1');

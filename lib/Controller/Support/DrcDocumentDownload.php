@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -50,6 +51,7 @@ final class DrcDocumentDownload {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
 	 *
@@ -57,6 +59,7 @@ final class DrcDocumentDownload {
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
 	) {
@@ -121,14 +124,14 @@ final class DrcDocumentDownload {
 
 		$format = $objectData['format'] ?? 'application/octet-stream';
 
-		if ($this->zgwService->getDocumentService()->fileExists(uuid: $uuid, fileName: $fileName) === false) {
+		if ($this->documents->fileExists(uuid: $uuid, fileName: $fileName) === false) {
 			return new JSONResponse(
 				data: ['detail' => $this->l10n->t('File not found.')],
 				statusCode: Http::STATUS_NOT_FOUND
 			);
 		}
 
-		$content = $this->zgwService->getDocumentService()->getContent(uuid: $uuid, fileName: $fileName);
+		$content = $this->documents->getContent(uuid: $uuid, fileName: $fileName);
 
 		return new DataDownloadResponse(data: $content, filename: $fileName, contentType: $format);
 	}//end downloadStoredFile()

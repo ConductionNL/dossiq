@@ -29,8 +29,11 @@
       (`Service/Zgw/ZgwErrorAnswers` with `ZgwErrorAnswersTest`: validation body, 503, mapping 404, store failures.
       Its five delegates left `ZgwService` and its interface 5 Dec, dossiq-1: callers use `errorAnswers()`.)
 - [ ] 6. Each getter on `ZgwService` goes once no caller uses it.
-      `getPaginationHelper` went 5 Dec (no caller). Still called from `lib/`: `getObjectService`, `getLogger`,
-      `getZgwMappingService`, `getConsumerMapper`, `getDocumentService`, `getBusinessRulesService`, `decidiqBesluiten`.
+      `getPaginationHelper` went 5 Dec (no caller). `getDocumentService` went 5 Dec: `DrcController` and
+      `DrcFileController` take `ZgwDocumentServiceInterface` and hand it through `DrcDocumentActs` to the five
+      document helpers; `ZgwService` no longer holds the document service. Still called from `lib/`:
+      `getObjectService`, `getLogger`, `getZgwMappingService`, `getConsumerMapper`, `getBusinessRulesService`,
+      `decidiqBesluiten`.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
@@ -61,4 +64,5 @@
       `.debt-baseline.json` `phpmd.suppressWarnings` 35 to 34. The two `@phpstan-ignore` guards on the old
       inbound result (`is_array`, unreachable now the run is typed `array`) went with them:
       `phpstan.inlineIgnores` 4 to 3. One remains: coupling (21/13), which needs the getters of task 6 gone.
+      Measured 5 Dec after `getDocumentService` left: coupling 20; `CouplingBetweenObjects` still reported.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.

@@ -156,7 +156,6 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->zgwService->method('getBusinessRulesService')->willReturn($this->rules);
 		$this->zgwService->method('getLogger')->willReturn($this->logger);
-		$this->zgwService->method('getDocumentService')->willReturn($this->documents);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
@@ -179,7 +178,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n);
+		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents);
 	}//end setUp()
 
 	/**

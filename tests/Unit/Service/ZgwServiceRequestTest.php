@@ -27,7 +27,6 @@ use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
@@ -154,7 +153,6 @@ final class ZgwServiceRequestTest extends TestCase {
 		return new ZgwService(
 			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
 			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
 			notificationService: $this->createMock(originalClassName: NotificatieService::class),
 			businessRulesService: $this->createMock(originalClassName: ZgwBusinessRulesService::class),
 			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),

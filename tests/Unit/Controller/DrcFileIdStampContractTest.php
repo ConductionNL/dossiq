@@ -108,6 +108,13 @@ class DrcFileIdStampContractTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * The document file store the controllers are built with.
+	 *
+	 * @var ZgwDocumentService&MockObject
+	 */
+	private ZgwDocumentService&MockObject $documents;
+
+	/**
 	 * Build the controller over a fully stubbed ZGW facade.
 	 *
 	 * @return void
@@ -117,6 +124,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
+		$this->documents  = $this->createMock(ZgwDocumentService::class);
 		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$l10n = $this->createMock(IL10N::class);
@@ -127,6 +135,7 @@ class DrcFileIdStampContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $l10n,
+			documents: $this->documents,
 		);
 	}//end setUp()
 
@@ -196,7 +205,7 @@ class DrcFileIdStampContractTest extends TestCase {
 		);
 		$this->zgwService->method('getObjectService')->willReturn($objectService);
 
-		$documentService = $this->createMock(ZgwDocumentService::class);
+		$documentService = $this->documents;
 		$documentService->method('storeBase64')->willReturn(9);
 		if ($fileId > 0) {
 			$documentService->method('getFileId')->willReturn($fileId);
@@ -205,8 +214,6 @@ class DrcFileIdStampContractTest extends TestCase {
 				new RuntimeException('no folder for this document')
 			);
 		}
-
-		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('http://localhost/drc');
 		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());

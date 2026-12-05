@@ -15,7 +15,6 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
@@ -64,7 +63,6 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 		$service = new ZgwService(
 			zgwMappingService: $mappings,
 			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
 			notificationService: $this->createMock(originalClassName: NotificatieService::class),
 			businessRulesService: $rules,
 			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),

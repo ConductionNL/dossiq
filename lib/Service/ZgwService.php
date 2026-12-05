@@ -188,7 +188,6 @@ class ZgwService implements ZgwServiceInterface {
 	 *
 	 * @param ZgwMappingService $zgwMappingService The ZGW mapping service
 	 * @param ZgwPaginationHelper $paginationHelper The pagination helper
-	 * @param ZgwDocumentService $documentService The document storage service
 	 * @param NotificatieService $notificationService The notification service
 	 * @param ZgwBusinessRulesService $businessRulesService The business rules service
 	 * @param ApiCredentialResolver $credentials Resolves a JWT, API key or certificate to a consumer
@@ -200,7 +199,6 @@ class ZgwService implements ZgwServiceInterface {
 	public function __construct(
 		private readonly ZgwMappingService $zgwMappingService,
 		private readonly ZgwPaginationHelper $paginationHelper,
-		private readonly ZgwDocumentService $documentService,
 		private readonly NotificatieService $notificationService,
 		private readonly ZgwBusinessRulesService $businessRulesService,
 		private readonly ApiCredentialResolver $credentials,
@@ -305,17 +303,6 @@ class ZgwService implements ZgwServiceInterface {
 	public function getZgwMappingService(): ZgwMappingService {
 		return $this->zgwMappingService;
 	}//end getZgwMappingService()
-
-	/**
-	 * Get the document service.
-	 *
-	 * @return ZgwDocumentService
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getDocumentService(): ZgwDocumentService {
-		return $this->documentService;
-	}//end getDocumentService()
 
 	/**
 	 * Get the business rules service.

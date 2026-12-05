@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
@@ -57,6 +58,7 @@ final class DrcDocumentCreate {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService    The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents     Stores and reads the document files.
 	 * @param IRequest            $request       The incoming request: its body and its base URL.
 	 * @param MappedObjectCalls   $objects       The calls on the object service for an object of a mapped schema.
 	 * @param DrcChunkedUpload    $chunkedUpload The marker and the parts of an upload in parts.
@@ -65,6 +67,7 @@ final class DrcDocumentCreate {
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		private readonly MappedObjectCalls $objects,
 		private readonly DrcChunkedUpload $chunkedUpload,

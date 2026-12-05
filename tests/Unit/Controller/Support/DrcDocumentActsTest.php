@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
 use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
 use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -97,7 +98,8 @@ final class DrcDocumentActsTest extends TestCase {
 		return new DrcDocumentActs(
 			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
 			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class)
 		);
 	}//end acts()
 
