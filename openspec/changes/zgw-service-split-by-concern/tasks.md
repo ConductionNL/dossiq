@@ -43,6 +43,10 @@
       `ZrcUsageRights`, `ZrcEindstatus` and `ZrcStatusEffects` take `ZgwMappingService` through the
       container since 5 Dec; `getZgwMappingService` is left in the controller helpers (`ZrcCreateChecks`,
       `ZrcClosedCaseState`, `ZtcController`, `DrcDocumentDownload`, `ZrcCaseBodyChecks`, `ZrcDocumentLinkSync`).
+      `ZtcController` takes `ZgwParentStateResolver` through the container, and `DrcController` and
+      `DrcFileController` take `ZgwMappingServiceInterface` and hand it through `DrcDocumentActs` to
+      `DrcDocumentDownload` (5 Dec); left in `ZrcCreateChecks`, `ZrcClosedCaseState`, `ZrcCaseBodyChecks`,
+      `ZrcDocumentLinkSync`.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
