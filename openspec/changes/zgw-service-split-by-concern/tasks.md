@@ -181,3 +181,10 @@
       requests without an answer go to collection variables an earlier create did not set, as before. So
       `ZgwService` builds from the container with the injected parts. The reds are business-rule gaps outside
       this change.
+      5 Dec, dossiq-1, development 9a4bfe5d: the 17 PHPUnit failures recorded above (`CaseTypeRightsEnforcedAccessTest`
+      13, `CaseTypeRuleProjectorTest` 3, `StatusEntryRequirementsGuardTest` 1) are the sandbox, not the code: they
+      read OpenRegister's vendor from a checkout beside the app (`tests/Support/SiblingOpenRegister`), and with one
+      there all 24 tests of the three classes pass. phpmd 23 findings; the ZGW ones are the seven coupling findings
+      already listed (`DrcDocumentActs`, `ZrcCaseParts`, `ZrcCaseRemoval`, `ZrcDocumentLinkSync`, `ZrcController`,
+      `BrcDocumentLinkHandler`, `ZgwWriteStore`), none on `ZgwService`. psalm not run: it needs PHP 8.3.16 or later,
+      the sandbox has 8.3.6. Open: phpmd and psalm red outside this change's classes, so `check:strict` is not green.
