@@ -17,6 +17,7 @@ use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The create store maps the body in through the resource's mapping, saves it where the mapping says, and maps it out.
@@ -24,6 +25,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateStoreTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The saved object's uuid comes from its id, else from its @self id, else is empty.
@@ -80,8 +83,8 @@ class ZrcCreateStoreTest extends TestCase {
 		$inbound = new \stdClass();
 		$outbound = new \stdClass();
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('createInboundMapping')->with($mapping)->willReturn($inbound);
-		$zgw->method('createOutboundMapping')->with($mapping)->willReturn($outbound);
+		$this->mappingOf($zgw)->method('inboundEntity')->with($mapping)->willReturn($inbound);
+		$this->mappingOf($zgw)->method('outboundEntity')->with($mapping)->willReturn($outbound);
 		$zgw->expects($this->once())->method('applyInboundMapping')
 			->with(['omschrijving' => 'x'], $this->identicalTo(value: $inbound), $mapping)
 			->willReturn(['description' => 'x']);

@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\OpenRegister\Db\Mapping;
 use OCP\AppFramework\Http\JSONResponse;
@@ -129,28 +130,6 @@ interface ZgwServiceInterface {
 		array $mappingConfig,
 		string $baseUrl,
 	): array;
-
-	/**
-	 * Create a Mapping object for inbound (Dutch to English) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The inbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createInboundMapping(array $mappingConfig): object;
-
-	/**
-	 * Create a Mapping object for outbound (English to Dutch) transformation.
-	 *
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return Mapping The outbound mapping entity
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function createOutboundMapping(array $mappingConfig): object;
 
 	/**
 	 * Get the business rules service.
@@ -413,18 +392,6 @@ interface ZgwServiceInterface {
 	): void;
 
 	/**
-	 * Translate ZGW query parameters to OpenRegister filter parameters.
-	 *
-	 * @param array $params The request query parameters
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array Translated filter parameters
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function translateQueryParams(array $params, array $mappingConfig): array;
-
-	/**
 	 * The body, path uuid and base url of the current request, one instance shared for the request.
 	 *
 	 * @return ZgwRequestParts
@@ -450,4 +417,13 @@ interface ZgwServiceInterface {
 	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
 	public function callerAuth(): ZgwCallerAuth;
+
+	/**
+	 * The field mapping between ZGW and the register: mapping entities, query filters, inbound and outbound runs.
+	 *
+	 * @return ZgwFieldMapping
+	 *
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 */
+	public function fieldMapping(): ZgwFieldMapping;
 }//end interface

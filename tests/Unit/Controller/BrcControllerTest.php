@@ -346,14 +346,14 @@ final class BrcControllerTest extends TestCase {
 		$this->answersOf($zgw)->method('mappingNotFound')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): JSONResponse => new JSONResponse(data: ['detail' => 'no mapping ' . $zgwApi . '/' . $resource], statusCode: 404)
 		);
-		$zgw->method('translateQueryParams')->willReturnCallback(
+		$this->mappingOf($zgw)->method('queryFilters')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['decision' => $params['besluit']]
 		);
 		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['out' => $objectData, 'base' => $baseUrl]
 		);

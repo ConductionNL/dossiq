@@ -48,7 +48,7 @@ trait MapsZgwRows {
 	 * @return array<mixed> The matching rows.
 	 */
 	private function filteredRows(object $objectService, array $mappingConfig, array $params): array {
-		$filters = $this->zgwService->translateQueryParams(
+		$filters = $this->zgwService->fieldMapping()->queryFilters(
 			params: $params,
 			mappingConfig: $mappingConfig
 		);
@@ -75,7 +75,7 @@ trait MapsZgwRows {
 	 * @return array<int, array<string, mixed>> The mapped rows.
 	 */
 	private function outboundRows(array $rows, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 		$mapped = [];
 		foreach ($rows as $object) {
 			$mapped[] = $this->zgwService->applyOutboundMapping(

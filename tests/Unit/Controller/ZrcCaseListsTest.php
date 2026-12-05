@@ -155,7 +155,7 @@ class ZrcCaseListsTest extends TestCase {
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			fn (array $objectData, $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . ($objectData['id'] ?? '?')]
 		);

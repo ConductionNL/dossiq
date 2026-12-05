@@ -170,10 +170,10 @@ class DrcEioLifecycleTest extends TestCase {
 		$rules = $this->createMock(ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyInboundMapping')->willReturn(['title' => 'Brief', 'content' => 'raw']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('http://localhost/drc/enkelvoudiginformatieobjecten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(
 			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['titel' => $objectData['title'] ?? '']
 		);

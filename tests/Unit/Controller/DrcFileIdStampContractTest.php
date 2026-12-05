@@ -160,7 +160,7 @@ class DrcFileIdStampContractTest extends TestCase {
 
 		// Both mapping factories return an OBJECT, not an array: the stub has to
 		// agree with the CALLEE's signature, or it cannot stand in for it.
-		$this->zgwService->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyInboundMapping')->willReturn(
 			[
 				'title' => 'Brief',
@@ -209,7 +209,7 @@ class DrcFileIdStampContractTest extends TestCase {
 		$this->zgwService->method('getDocumentService')->willReturn($documentService);
 
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('http://localhost/drc');
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyOutboundMapping')->willReturn(['url' => 'http://localhost/drc/eio-1']);
 	}//end wireCreate()
 

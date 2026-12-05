@@ -142,12 +142,12 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(fn (): ?array => $this->mapping);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: [], statusCode: 503));
 		$this->answersOf($zgw)->method('mappingNotFound')->willReturn(new JSONResponse(data: [], statusCode: 404));
-		$zgw->method('translateQueryParams')->willReturnCallback(static fn (array $params): array => ['decision' => $params['besluit']]);
+		$this->mappingOf($zgw)->method('queryFilters')->willReturnCallback(static fn (array $params): array => ['decision' => $params['besluit']]);
 		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
 		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['out' => $objectData]);
 		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
 		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);

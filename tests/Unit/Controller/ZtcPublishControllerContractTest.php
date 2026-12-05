@@ -198,7 +198,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->answersOf($this->zgwService)->method('validationError')->willReturnCallback(
 			static fn (array $ruleResult): array => ['detail' => $ruleResult['detail'], 'code' => $ruleResult['code']]
 		);
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyOutboundMapping')->willReturn(['concept' => false]);
 
 		return $guard;
@@ -397,7 +397,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'besluittype']
 		);
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyOutboundMapping')->willReturn(
 			['url' => 'https://example.test/besluittypen/bt-1', 'concept' => false]
 		);
@@ -447,7 +447,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 		$this->zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'informatieobjecttype']
 		);
-		$this->zgwService->method('createOutboundMapping')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
 		$this->zgwService->method('applyOutboundMapping')->willReturn(['concept' => false]);
 
 		$response = $this->controller->publishInformatieobjecttype(uuid: 'iot-1');

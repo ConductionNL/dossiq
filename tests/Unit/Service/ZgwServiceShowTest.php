@@ -29,6 +29,8 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * Characterisation of `handleShow()` through its public entry, written on the single class first.
@@ -218,12 +220,20 @@ final class ZgwServiceShowTest extends TestCase {
  */
 class ShowZgwService extends ZgwService {
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
+	 * The field mapping with plain entities.
 	 *
-	 * @return object The outbound mapping.
+	 * @var ZgwFieldMapping|null
 	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'out'];
+	private ?ZgwFieldMapping $plainMapping = null;
+
+	/**
+	 * @return ZgwFieldMapping The field mapping whose entities are plain objects.
+	 */
+	public function fieldMapping(): ZgwFieldMapping {
+		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
+			inner: parent::fieldMapping(),
+			outbound: fn (array $mappingConfig): object => (object)['name' => 'out'],
+		);
 	}
 
 	/**

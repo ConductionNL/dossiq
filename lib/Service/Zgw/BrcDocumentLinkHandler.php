@@ -171,7 +171,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$enrichedBody = $ruleResult['enrichedBody'];
 
 		// Create the BIO via standard mapping flow.
-		$inboundMapping = $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig);
+		$inboundMapping = $this->zgwService->fieldMapping()->inboundEntity(mappingConfig: $mappingConfig);
 		$englishData = $this->zgwService->applyInboundMapping(body: $enrichedBody, mapping: $inboundMapping, mappingConfig: $mappingConfig);
 
 		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
@@ -237,7 +237,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');
 
 		$baseUrl = $this->zgwService->requestParts()->baseUrl($bio->request, self::ZGW_API, $resource);
-		$outboundMapping = $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgwService->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
 		$mapped = $this->zgwService->applyOutboundMapping(
 			objectData: $objectData,
 			mapping: $outboundMapping,
