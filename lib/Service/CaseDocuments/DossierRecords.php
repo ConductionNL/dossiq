@@ -28,7 +28,6 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Custody\DossierRegister;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\InformatieobjectStore;
 use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\SettingsService;
@@ -48,6 +47,13 @@ final class DossierRecords {
 	use SearchesObjects;
 
 	/**
+	 * The rule OpenRegister names a below-floor refusal with.
+	 *
+	 * @var string
+	 */
+	private const FLOOR_RULE = 'classification-floor';
+
+	/**
 	 * The register, read and refused the one shared way.
 	 *
 	 * @var DossierRegister
@@ -57,14 +63,12 @@ final class DossierRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService             $settingsService Settings service (config + ObjectService).
-	 * @param InformatieobjectAccessGuard $accessGuard     Whether a submitted classification may override the type default.
+	 * @param SettingsService $settingsService Settings service (config + ObjectService).
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly InformatieobjectAccessGuard $accessGuard,
 	) {
 		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
 	}//end __construct()
@@ -355,7 +359,7 @@ final class DossierRecords {
 		);
 
 		$level = (string)($record['vertrouwelijkheidaanduiding'] ?? '');
-		if (in_array($level, InformatieobjectAccessGuard::HIERARCHY, true) === true) {
+		if (DeclaredClassificationLevels::has(level: $level) === true) {
 			return $level;
 		}
 
@@ -364,6 +368,10 @@ final class DossierRecords {
 
 	/**
 	 * The confidentiality an upload gets: the submitted one, or the type default.
+	 *
+	 * A submitted level is put to OpenRegister's classification floor before
+	 * anything is stored, so a refused upload leaves no file behind: the floor
+	 * is the document type's own level, behind the record's type reference.
 	 *
 	 * @param string $type The document type uuid.
 	 * @param array<string, mixed> $metadata The submitted metadata.
@@ -374,13 +382,15 @@ final class DossierRecords {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.3
 	 */
 	public function uploadClassification(string $type, array $metadata): string {
-		$defaultClass = $this->defaultClassification(type: $type);
 		$classification = (string)($metadata['vertrouwelijkheidaanduiding'] ?? '');
 		if ($classification === '') {
-			$classification = $defaultClass;
-		} elseif ($this->accessGuard->isClassificationAllowed($defaultClass, $classification) === false) {
+			return $this->defaultClassification(type: $type);
+		}
+
+		if ($this->isBelowFloor(type: $type, classification: $classification) === true) {
 			// REQ-ZAK-003d: a user may only override to a MORE restrictive level.
 			throw new InvalidArgumentException(
 				'Classification may not be less restrictive than the document type default'
@@ -389,6 +399,41 @@ final class DossierRecords {
 
 		return $classification;
 	}//end uploadClassification()
+
+	/**
+	 * Whether OpenRegister's floor refuses a level for a document of this type.
+	 *
+	 * Asked through `validateObject()`, which writes nothing; only its
+	 * floor refusal counts here, the rest of the record is checked at save.
+	 *
+	 * @param string $type           The document type uuid.
+	 * @param string $classification The submitted level.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/tasks.md#3.3
+	 */
+	private function isBelowFloor(string $type, string $classification): bool {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('dossier_informatieobject_schema');
+		if ($objectService === null || $register === '' || $schema === '' || method_exists($objectService, 'validateObject') === false) {
+			return false;
+		}
+
+		$verdict = $objectService->validateObject(
+			object: ['vertrouwelijkheidaanduiding' => $classification, 'informatieobjecttype' => $type],
+			register: $register,
+			schema: $schema,
+		);
+		foreach ($verdict->errors as $error) {
+			if (($error['rule'] ?? '') === self::FLOOR_RULE) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isBelowFloor()
 
 	/**
 	 * Create a zaakinformatieobject join object.

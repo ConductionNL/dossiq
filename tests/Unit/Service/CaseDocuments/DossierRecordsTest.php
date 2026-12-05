@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
+use OCA\OpenRegister\Contract\ObjectValidationVerdict;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\DossierRecords;
 use OCA\Dossiq\Tests\Support\LifecycleRegister;
@@ -65,12 +65,11 @@ class DossierRecordsTest extends TestCase {
 	 * Records over the register.
 	 *
 	 * @param array<string, string>            $config The configuration values.
-	 * @param InformatieobjectAccessGuard|null $guard  The access guard; a mock when left out.
 	 * @param bool                             $withOr Whether OpenRegister is available.
 	 *
 	 * @return DossierRecords The records.
 	 */
-	private function records(array $config = self::CONFIG, ?InformatieobjectAccessGuard $guard = null, bool $withOr = true): DossierRecords {
+	private function records(array $config = self::CONFIG, bool $withOr = true): DossierRecords {
 		$objectService = null;
 		if ($withOr === true) {
 			$objectService = $this->register;
@@ -82,10 +81,7 @@ class DossierRecordsTest extends TestCase {
 			static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		return new DossierRecords(
-			settingsService: $settings,
-			accessGuard: ($guard ?? $this->createMock(originalClassName: InformatieobjectAccessGuard::class))
-		);
+		return new DossierRecords(settingsService: $settings);
 	}//end records()
 
 	/**
@@ -186,22 +182,51 @@ class DossierRecordsTest extends TestCase {
 	}//end testTheDefaultClassificationIsTheTypesLevel()
 
 	/**
-	 * An upload takes the type default, may tighten it, and may not loosen it.
+	 * An upload takes the type default, may tighten it, and may not loosen it: OpenRegister's floor decides.
 	 *
 	 * @return void
 	 */
 	public function testAnUploadMayOnlyTightenTheClassification(): void {
+		$this->register = new class extends LifecycleRegister {
+			/**
+			 * Every sample put to the floor.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $asked = [];
+
+			/**
+			 * Refuses `openbaar` the way OpenRegister's floor does, and one unrelated rule that must not count.
+			 *
+			 * @param array<string, mixed> $object   The sample.
+			 * @param string|int           $register The register.
+			 * @param string|int           $schema   The schema.
+			 * @param string|null          $id       The object updated, or null.
+			 *
+			 * @return ObjectValidationVerdict
+			 */
+			public function validateObject(array $object, string|int $register, string|int $schema, ?string $id = null): ObjectValidationVerdict {
+				$this->asked[] = $object + ['@schema' => $schema];
+				$errors = [['property' => 'title', 'message' => 'required', 'rule' => 'schema']];
+				if (($object['vertrouwelijkheidaanduiding'] ?? '') === 'openbaar') {
+					$errors[] = ['property' => 'vertrouwelijkheidaanduiding', 'message' => 'below the floor', 'rule' => 'classification-floor'];
+				}
+
+				return new ObjectValidationVerdict(errors: $errors);
+			}
+		};
 		$this->register->seed(schema: 'iot', uuid: 'type-1', row: ['vertrouwelijkheidaanduiding' => 'vertrouwelijk']);
-		$guard = $this->createMock(originalClassName: InformatieobjectAccessGuard::class);
-		$guard->method('isClassificationAllowed')->willReturnCallback(
-			static fn (string $default, string $requested): bool => $requested !== 'openbaar'
-		);
-		$records = $this->records(guard: $guard);
+		$records = $this->records();
 
 		$this->assertSame(expected: 'vertrouwelijk', actual: $records->uploadClassification(type: 'type-1', metadata: []));
 		$this->assertSame(
 			expected: 'geheim',
 			actual: $records->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'geheim'])
+		);
+		$this->assertSame(
+			expected: [['vertrouwelijkheidaanduiding' => 'geheim', 'informatieobjecttype' => 'type-1', '@schema' => 'io']],
+			actual: $this->register->asked,
+			message: 'only a submitted level is put to the floor, on the informatieobject schema with its type'
 		);
 		$this->expectException(exception: InvalidArgumentException::class);
 		$records->uploadClassification(type: 'type-1', metadata: ['vertrouwelijkheidaanduiding' => 'openbaar']);

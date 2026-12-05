@@ -10,8 +10,7 @@
  * app-config values dossiq's settings page sets, `dossier_clearance_group_map`
  * and `dossier_default_clearance`. This class copies them into the block on the
  * live schema, after every register import and on every save of either value,
- * so OpenRegister's comparison and dossiq's InformatieobjectAccessGuard give the
- * same answer (design D-2).
+ * so OpenRegister enforces the tenant's map (design D-2).
  *
  * 🔴 BUILT FROM THE SHIPPED BLOCK, NOT THE LIVE ONE. The import does not
  * reliably round-trip schema-level annotation blocks, so the live schema may
