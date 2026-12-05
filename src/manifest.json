@@ -16723,7 +16723,14 @@
 							"pill": {
 								"field": "status.name",
 								"variant": "purple",
-								"colorField": "status.colour"
+								"colorField": "status.colour",
+								"_variantWhenNote": "Boards DqContact and DqOrganisatie draw a finished case's pill green (Afgehandeld). A status name is data per case type, so the colour follows isFinalStatus, not a colorMap by name (nc-vue pill.variantWhen, wins over colorField).",
+								"variantWhen": [
+									{
+										"when": { "field": "isFinalStatus", "op": "eq", "value": true },
+										"variant": "success"
+									}
+								]
 							},
 							"trailing": [
 								"Done {endDate|date}",
@@ -17615,7 +17622,14 @@
 							"pill": {
 								"field": "status.name",
 								"variant": "purple",
-								"colorField": "status.colour"
+								"colorField": "status.colour",
+								"_variantWhenNote": "Boards DqContact and DqOrganisatie draw a finished case's pill green (Afgehandeld). A status name is data per case type, so the colour follows isFinalStatus, not a colorMap by name (nc-vue pill.variantWhen, wins over colorField).",
+								"variantWhen": [
+									{
+										"when": { "field": "isFinalStatus", "op": "eq", "value": true },
+										"variant": "success"
+									}
+								]
 							},
 							"trailing": [
 								"Done {endDate|date}",
