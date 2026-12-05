@@ -804,7 +804,7 @@
         "digest": "e37a0adaca52e32c69047e28defe2aeb8d55ebf266fe474288108a54ffee29cb"
     },
     "lib/Settings/dossiq_register.json::propertyDefinition": {
-        "version": "1.6.0",
+        "version": "1.6.1",
         "digest": "b4478fc7ca310f7ce4b0f0020f649f4ae8a3f9bb33b452893fcb3f0e14ee80ab"
     },
     "lib/Settings/dossiq_register.json::result": {
@@ -2178,6 +2178,14 @@
     "lib/Settings/register.d/99-role-type-scores-submissions.json::roleType": {
         "version": "1.4.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-search-result.json::case": {
+        "version": "1.83.0",
+        "digest": "13febc163806dbbbf6633c10b80881acf4b1f831f651548d06283399e7bb2a6e"
+    },
+    "lib/Settings/register.d/99-search-result.json::caseType": {
+        "version": "1.69.0",
+        "digest": "755ad654ea865630c56b5e32d82ad0eaa41579357b5d434b779db81499bc3537"
     },
     "lib/Settings/register.d/99-status-stage.json::case": {
         "version": "1.68.0",
