@@ -66,3 +66,10 @@
       `phpstan.inlineIgnores` 4 to 3. One remains: coupling (21/13), which needs the getters of task 6 gone.
       Measured 5 Dec after `getDocumentService` left: coupling 20; `CouplingBetweenObjects` still reported.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
+      5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
+      dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
+      resource operations moved; business rules 98 of 354 red. No request answered 5xx; every DRC route
+      answers 200, 201, 204 or 400, so the controllers build with the document service through the container.
+      The reds are business-rule gaps outside this change. Unit suite: 17 failures, all outside ZGW
+      (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`).
+      Open until both are green on development.
