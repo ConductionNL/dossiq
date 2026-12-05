@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -159,11 +160,11 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
-		$this->zgwService->method('applyInboundMapping')->willReturnCallback(
+		$this->mappingOf($this->zgwService)->method('inbound')->willReturnCallback(
 			static fn (array $body): array => ['title' => ($body['titel'] ?? ''), 'content' => 'raw', 'locked' => 'from-body']
 		);
-		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['id'], 'titel' => $objectData['title'] ?? '']
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['id'], 'titel' => $objectData['title'] ?? '']
 		);
 		$this->notificationsOf($this->zgwService)->method('publish')->willReturnCallback(
 			function (...$args): void {

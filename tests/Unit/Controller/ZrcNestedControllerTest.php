@@ -132,7 +132,7 @@ class ZrcNestedControllerTest extends TestCase {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
-		$zgw->expects($this->once())->method('handleIndex')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
+		$this->resourcesOf($zgw)->expects($this->once())->method('index')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
 
 		$nested = new ZrcNestedController(
 			request: $request,

@@ -113,7 +113,7 @@ class DrcDocumentHelpersTest extends TestCase {
 	public function testADeleteThatDidNotHappenCleansNothingUp(): void {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->method('getObjectService')->willReturn(null);
-		$zgw->method('handleDestroy')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND));
+		$this->resourcesOf($zgw)->method('destroy')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND));
 		$zgw->expects($this->never())->method('getDocumentService');
 		$objects = new MappedObjectCalls();
 		$l10n = $this->createMock(originalClassName: IL10N::class);

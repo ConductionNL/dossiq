@@ -142,7 +142,7 @@ class ZrcControllerAuthTest extends TestCase {
 			->willReturn($this->unauthResponse);
 
 		// HandleIndex must NOT be called — auth should short-circuit first.
-		$this->zgwService->expects($this->never())->method('handleIndex');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('index');
 
 		$response = $this->controller->index(resource: 'zaken');
 
@@ -161,7 +161,7 @@ class ZrcControllerAuthTest extends TestCase {
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
-		$this->zgwService->expects($this->never())->method('handleShow');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('show');
 
 		$response = $this->controller->show(resource: 'zaken', uuid: 'some-uuid');
 
@@ -183,7 +183,7 @@ class ZrcControllerAuthTest extends TestCase {
 			->with($this->request)
 			->willReturn($this->unauthResponse);
 
-		$this->zgwService->expects($this->never())->method('handleShow');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('show');
 
 		$response = $this->controller->show(resource: 'statussen', uuid: 'some-uuid');
 
@@ -248,9 +248,9 @@ class ZrcControllerAuthTest extends TestCase {
 			statusCode: Http::STATUS_OK
 		);
 
-		$this->zgwService
+		$this->resourcesOf($this->zgwService)
 			->expects($this->once())
-			->method('handleIndex')
+			->method('index')
 			->willReturn($expectedResponse);
 
 		// GetConsumerAuthorisaties is called by filterZakenByAuthorisation (returns null = superuser).

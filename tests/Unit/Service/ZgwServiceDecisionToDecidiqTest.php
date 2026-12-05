@@ -122,12 +122,14 @@ final class ZgwServiceDecisionToDecidiqTest extends TestCase {
 				$service->notificationService  = $notifications;
 				$service->mappingService       = $mapper;
 				$service->besluitStore         = $besluitStore;
+				// The parts behind resources() are built together; a list is not asked here.
+				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();
 			},
 			null,
 			ZgwService::class
 		)();
 
-		$response = $service->handleCreate($request, 'besluiten', $resource, caseClosed: null, hasForceer: true);
+		$response = $service->resources()->create($request, 'besluiten', $resource, caseClosed: null, hasForceer: true);
 
 		return [$response->getStatus(), $response->getData()];
 	}//end create()

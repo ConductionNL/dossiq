@@ -109,7 +109,7 @@ class ZrcDestroy {
 
 		[$caseClosed, $hasGeforceerd] = $this->closedState->resolveCaseClosedForExisting(resource: $resource, uuid: $uuid);
 
-		$response = $this->zgwService->handleDestroy(
+		$response = $this->zgwService->resources()->destroy(
 			$this->request,
 			self::ZGW_API,
 			$resource,

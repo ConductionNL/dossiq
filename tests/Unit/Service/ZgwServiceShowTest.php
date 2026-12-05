@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -124,6 +125,10 @@ final class ZgwServiceShowTest extends TestCase {
 				$service->logger            = $logger;
 				$service->objectService     = $store;
 				$service->zgwMappingService = $mappings;
+				// The parts behind resources() are built together; a list is not asked here.
+				$service->paginationHelper = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor();
+				// The parts behind resources() are built together; no write is asked here.
+				$service->businessRulesService = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwBusinessRulesService::class))->newInstanceWithoutConstructor();
 			},
 			null,
 			ZgwService::class
@@ -162,7 +167,7 @@ final class ZgwServiceShowTest extends TestCase {
 		};
 		$service = $this->service(answer: $row);
 
-		$response = $service->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$response = $service->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(
@@ -181,12 +186,12 @@ final class ZgwServiceShowTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingStoredIsA404AndAFailingReadTheStoreFailureAnswer(): void {
-		$missing = $this->service(answer: null)->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$missing = $this->service(answer: null)->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 		self::assertSame(expected: 404, actual: $missing->getStatus());
 		self::assertSame(expected: ['detail' => 'Not found'], actual: $missing->getData());
 
 		$error = new \RuntimeException('database gone');
-		$failed = $this->service(answer: $error)->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$failed = $this->service(answer: $error)->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 		$expected = (new StoreFailureAnswer(logger: new NullLogger()))->respond(error: $error, operation: 'ZGW show', object: 'zaken '.self::UUID);
 		self::assertSame(expected: $expected->getStatus(), actual: $failed->getStatus());
 		self::assertSame(expected: $expected->getData(), actual: $failed->getData());
@@ -198,7 +203,7 @@ final class ZgwServiceShowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMappingIsA404(): void {
-		$response = $this->service(answer: ['id' => self::UUID], mappingFails: true)->handleShow($this->request(), 'zaken', 'zaken', self::UUID);
+		$response = $this->service(answer: ['id' => self::UUID], mappingFails: true)->resources()->show($this->request(), 'zaken', 'zaken', self::UUID);
 
 		self::assertSame(expected: 404, actual: $response->getStatus());
 		self::assertSame(expected: ['detail' => 'Not found'], actual: $response->getData());
@@ -233,22 +238,13 @@ class ShowZgwService extends ZgwService {
 		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
 			inner: parent::fieldMapping(),
 			outbound: fn (array $mappingConfig): object => (object)['name' => 'out'],
+			run: static function (array $objectData, ZgwOutboundMapping $outbound): array {
+				if (($outbound->mappingConfig['mappingFails'] ?? false) === true) {
+					throw new \RuntimeException('mapping broke');
+				}
+
+				return ['mapped' => $objectData['id'], 'baseUrl' => $outbound->baseUrl];
+			},
 		);
-	}
-
-	/**
-	 * @param array  $objectData    The object data.
-	 * @param object $mapping       The mapping.
-	 * @param array  $mappingConfig The configuration.
-	 * @param string $baseUrl       The base URL.
-	 *
-	 * @return array The marker.
-	 */
-	public function applyOutboundMapping(array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array {
-		if (($mappingConfig['mappingFails'] ?? false) === true) {
-			throw new \RuntimeException('mapping broke');
-		}
-
-		return ['mapped' => $objectData['id'], 'baseUrl' => $baseUrl];
 	}
 }//end class

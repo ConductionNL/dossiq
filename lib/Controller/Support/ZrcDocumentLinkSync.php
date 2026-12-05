@@ -144,19 +144,10 @@ class ZrcDocumentLinkSync {
 			'informatieobject' => $ioUrl,
 		];
 
-		$inboundMapping = $this->zgwService->fieldMapping()->inboundEntity(mappingConfig: $oioConfig);
-		$englishData = $this->zgwService->applyInboundMapping(
+		return $this->zgwService->fieldMapping()->inboundFor(
 			body: $oioData,
-			mapping: $inboundMapping,
 			mappingConfig: $oioConfig
 		);
-
-		// @phpstan-ignore-next-line — defensive guard: applyInboundMapping may change
-		if (is_array($englishData) === false) {
-			$englishData = $oioData;
-		}
-
-		return $englishData;
 	}//end oioEnglishData()
 
 	/**

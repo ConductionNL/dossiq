@@ -125,8 +125,8 @@ final class ZrcCreateTest extends TestCase {
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->partsOf($this->zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
 		$this->zgw->method('getObjectService')->willReturn($store);
-		$this->zgw->method('applyInboundMapping')->willReturnArgument(0);
-		$this->zgw->method('applyOutboundMapping')->willReturnArgument(0);
+		$this->mappingOf($this->zgw)->method('inbound')->willReturnArgument(0);
+		$this->mappingOf($this->zgw)->method('outbound')->willReturnArgument(0);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken');
 		$this->checks  = $this->createMock(originalClassName: ZrcCreateChecks::class);
 		$this->effects = $this->createMock(originalClassName: ZrcCreateEffects::class);

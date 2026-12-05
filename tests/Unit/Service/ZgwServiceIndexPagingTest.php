@@ -130,6 +130,8 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 				$service->objectService     = $store;
 				$service->zgwMappingService = $mappings;
 				$service->paginationHelper  = $pagination;
+				// The parts behind resources() are built together; no write is asked here.
+				$service->businessRulesService = (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwBusinessRulesService::class))->newInstanceWithoutConstructor();
 			},
 			null,
 			ZgwService::class
@@ -171,7 +173,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 		};
 		$service = $this->service(answer: ['results' => [['id' => 'a', 'identifier' => 'Z-1'], $row]]);
 
-		$response = $service->handleIndex($this->request(params: ['page' => '0', 'pageSize' => '500', 'identificatie' => 'Z-1']), 'zaken', 'zaken');
+		$response = $service->resources()->index($this->request(params: ['page' => '0', 'pageSize' => '500', 'identificatie' => 'Z-1']), 'zaken', 'zaken');
 
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(
@@ -196,7 +198,7 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 	public function testALaterPageOffsetsTheSearch(): void {
 		$service = $this->service(answer: ['results' => [], 'total' => 31]);
 
-		$response = $service->handleIndex($this->request(params: ['page' => '3', 'pageSize' => '10']), 'zaken', 'zaken');
+		$response = $service->resources()->index($this->request(params: ['page' => '3', 'pageSize' => '10']), 'zaken', 'zaken');
 
 		self::assertSame(expected: 20, actual: $this->searches[0]['params']['_offset']);
 		self::assertSame(expected: 10, actual: $this->searches[0]['params']['_limit']);
@@ -211,13 +213,13 @@ final class ZgwServiceIndexPagingTest extends TestCase {
 	 */
 	public function testAFailingSearchIsA500AndADisabledMappingA404(): void {
 		$failing = $this->service(answer: new \RuntimeException('database gone'));
-		$response = $failing->handleIndex($this->request(params: []), 'zaken', 'zaken');
+		$response = $failing->resources()->index($this->request(params: []), 'zaken', 'zaken');
 		self::assertSame(expected: 500, actual: $response->getStatus());
 		self::assertSame(expected: ['detail' => 'Internal server error'], actual: $response->getData());
 
 		$this->searches = [];
 		$disabled = $this->service(answer: ['results' => []], mapping: ['enabled' => false]);
-		$response = $disabled->handleIndex($this->request(params: []), 'zaken', 'zaken');
+		$response = $disabled->resources()->index($this->request(params: []), 'zaken', 'zaken');
 		self::assertSame(expected: 404, actual: $response->getStatus());
 		self::assertSame(expected: ['detail' => 'ZGW mapping for zaken/zaken is disabled'], actual: $response->getData());
 		self::assertSame(expected: [], actual: $this->searches);
@@ -242,18 +244,7 @@ class IndexPagingZgwService extends ZgwService {
 		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
 			inner: parent::fieldMapping(),
 			outbound: fn (array $mappingConfig): object => (object)['name' => 'out'],
+			run: static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['mapped' => $objectData['id'], 'via' => $outbound->mapping->name],
 		);
-	}
-
-	/**
-	 * @param array              $objectData    The object data.
-	 * @param object|ZgwOutboundMapping $mapping The mapping.
-	 * @param array              $mappingConfig The configuration.
-	 * @param string             $baseUrl       The base URL.
-	 *
-	 * @return array The marker.
-	 */
-	public function applyOutboundMapping(array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array {
-		return ['mapped' => $objectData['id'], 'via' => $mapping->name];
 	}
 }//end class

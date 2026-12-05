@@ -30,13 +30,15 @@ use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Callers read the request through `ZgwServiceInterface::requestParts()` and answer errors through
  * `errorAnswers()` check the caller through `callerAuth()`, build mappings
  * through `fieldMapping()`, read audit trails through `auditTrail()` and
- * publish through `notifications()`; a test stubs the methods on the mocks this trait hands out.
+ * publish through `notifications()` and run the five resource operations through
+ * `resources()`; a test stubs the methods on the mocks this trait hands out.
  *
  * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
  */
@@ -94,6 +96,26 @@ trait StubsZgwServiceParts {
 	}//end mappingOf()
 
 	/**
+	 * A ZgwFieldMapping mock whose `inboundFor` and `outboundFor` run for real, so a test stubs
+	 * the entity and the run they combine (`inboundEntity` and `inbound`, `outboundEntity` and `outbound`).
+	 *
+	 * @return ZgwFieldMapping&MockObject
+	 */
+	private function fieldMappingMock(): ZgwFieldMapping&MockObject {
+		$stubbed = array_values(
+			array_diff(
+				array_map(
+					static fn (\ReflectionMethod $method): string => $method->getName(),
+					(new \ReflectionClass(objectOrClass: ZgwFieldMapping::class))->getMethods(filter: \ReflectionMethod::IS_PUBLIC)
+				),
+				['__construct', 'inboundFor', 'outboundFor']
+			)
+		);
+
+		return $this->getMockBuilder(className: ZgwFieldMapping::class)->disableOriginalConstructor()->onlyMethods(methods: $stubbed)->getMock();
+	}//end fieldMappingMock()
+
+	/**
 	 * The ZgwAuditTrail mock the given ZgwService mock answers from auditTrail().
 	 *
 	 * @param MockObject $zgw The ZgwService (or interface) mock
@@ -116,6 +138,17 @@ trait StubsZgwServiceParts {
 	}//end notificationsOf()
 
 	/**
+	 * The ZgwResourceOperations mock the given ZgwService mock answers from resources().
+	 *
+	 * @param MockObject $zgw The ZgwService (or interface) mock
+	 *
+	 * @return ZgwResourceOperations&MockObject
+	 */
+	protected function resourcesOf(MockObject $zgw): ZgwResourceOperations&MockObject {
+		return $this->zgwPart(zgw: $zgw, accessor: 'resources', class: ZgwResourceOperations::class);
+	}//end resourcesOf()
+
+	/**
 	 * The mock of a class the service mock answers from an accessor, created and wired on first use.
 	 *
 	 * @param MockObject $zgw      The ZgwService (or interface) mock
@@ -128,7 +161,10 @@ trait StubsZgwServiceParts {
 		$this->zgwPartMocks ??= new \WeakMap();
 		$mocks = $this->zgwPartMocks[$zgw] ?? [];
 		if (isset($mocks[$accessor]) === false) {
-			$mocks[$accessor] = $this->createMock(originalClassName: $class);
+			$mocks[$accessor] = match ($class) {
+				ZgwFieldMapping::class => $this->fieldMappingMock(),
+				default => $this->createMock(originalClassName: $class),
+			};
 			$zgw->method($accessor)->willReturn($mocks[$accessor]);
 			$this->zgwPartMocks[$zgw] = $mocks;
 		}

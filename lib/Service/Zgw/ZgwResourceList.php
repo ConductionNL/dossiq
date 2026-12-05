@@ -226,6 +226,7 @@ class ZgwResourceList {
 	 */
 	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
 		$outboundMapping = $this->zgw->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
+		$outbound = new ZgwOutboundMapping(mapping: $outboundMapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 		$mapped = [];
 		foreach ($objects as $object) {
 			$objectData = $object;
@@ -233,11 +234,9 @@ class ZgwResourceList {
 				$objectData = $object->jsonSerialize();
 			}
 
-			$mapped[] = $this->zgw->applyOutboundMapping(
+			$mapped[] = $this->zgw->fieldMapping()->outbound(
 				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
+				outbound: $outbound
 			);
 		}
 

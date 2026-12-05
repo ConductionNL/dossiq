@@ -31,9 +31,7 @@ use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
-use OCA\OpenRegister\Db\Mapping;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -96,42 +94,6 @@ interface ZgwServiceInterface {
 	 * See {@see self::RATE_LIMIT_READ} for the measurement behind both numbers.
 	 */
 	public const RATE_LIMIT_WRITE = 600;
-
-	/**
-	 * Apply inbound mapping (Dutch to English) to request data.
-	 *
-	 * @param array $body The Dutch-language request body
-	 * @param object $mapping The inbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 *
-	 * @return array The mapped English-language data
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function applyInboundMapping(
-		array $body,
-		object $mapping,
-		array $mappingConfig,
-	): array;
-
-	/**
-	 * Apply outbound mapping (English to Dutch) to an object.
-	 *
-	 * @param array $objectData The English-language object data
-	 * @param object $mapping The outbound mapping entity
-	 * @param array $mappingConfig The ZGW mapping configuration
-	 * @param string $baseUrl The base URL for ZGW URL references
-	 *
-	 * @return array The mapped Dutch-language object
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function applyOutboundMapping(
-		array $objectData,
-		object $mapping,
-		array $mappingConfig,
-		string $baseUrl,
-	): array;
 
 	/**
 	 * Get the business rules service.
@@ -199,114 +161,13 @@ interface ZgwServiceInterface {
 	public function getZgwMappingService(): ZgwMappingServiceInterface;
 
 	/**
-	 * Generic create operation for a ZGW resource.
+	 * The list, show, create, update and delete of a ZGW resource.
 	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether the consumer has geforceerd-bijwerken scope
-	 * @param bool $parentCaseTypeDraft Whether parent zaaktype is draft (ztc-010)
+	 * @return ZgwResourceOperations
 	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
 	 */
-	public function handleCreate(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		?bool $caseClosed,
-		bool $hasForceer,
-		?bool $parentCaseTypeDraft = null,
-	): JSONResponse;
-
-	/**
-	 * Generic destroy (delete) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether consumer has geforceerd-bijwerken
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function handleDestroy(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse;
-
-	/**
-	 * Generic index (list) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleIndex(IRequest $request, string $zgwApi, string $resource): JSONResponse;
-
-	/**
-	 * Generic show (get single) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 */
-	public function handleShow(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-	): JSONResponse;
-
-	/**
-	 * Generic update (PUT/PATCH) operation for a ZGW resource.
-	 *
-	 * @param IRequest $request The request object
-	 * @param string $zgwApi The ZGW API group
-	 * @param string $resource The ZGW resource name
-	 * @param string $uuid The resource UUID
-	 * @param bool $partial Whether this is a partial update (PATCH)
-	 * @param bool $parentZtDraft Whether parent zaaktype is draft (ztc-010)
-	 * @param bool $caseClosed Whether the parent zaak is closed (zrc-007)
-	 * @param bool $hasForceer Whether consumer has geforceerd-bijwerken
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	public function handleUpdate(
-		IRequest $request,
-		string $zgwApi,
-		string $resource,
-		string $uuid,
-		bool $partial,
-		?bool $parentZtDraft,
-		?bool $caseClosed,
-		bool $hasForceer,
-	): JSONResponse;
+	public function resources(): ZgwResourceOperations;
 
 	/**
 	 * Load ZGW mapping configuration.

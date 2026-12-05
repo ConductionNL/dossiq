@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -171,7 +172,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testGebruiksrechtenListAsAPlainMappedArray(): void {
-		$this->zgw->expects($this->never())->method('handleIndex');
+		$this->resourcesOf($this->zgw)->expects($this->never())->method('index');
 		$this->mappingOf($this->zgw)->method('queryFilters')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['informatieobject' => $params['informatieobject']]
 		);
@@ -183,8 +184,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
 		$this->mappingOf($this->zgw)->method('outboundEntity')->willReturn(new \stdClass());
-		$this->zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
+		$this->mappingOf($this->zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
 		);
 
 		$response = $this->controller(params: ['informatieobject' => 'eio-1'])->index(resource: 'gebruiksrechten');
@@ -214,7 +215,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->assertSame(['detail' => 'Internal server error'], $failed->getData());
 
 		$generic = new JSONResponse(data: ['count' => 0, 'results' => []]);
-		$this->zgw->expects($this->once())->method('handleIndex')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten')->willReturn($generic);
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('index')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten')->willReturn($generic);
 		$this->assertSame($generic, $this->controller()->index(resource: 'enkelvoudiginformatieobjecten'));
 	}//end testAFailingFlatListIs500AndOtherResourcesUseTheGenericList()
 
@@ -293,7 +294,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 */
 	public function testShowOfAnotherResourcePassesThrough(): void {
 		$shown = new JSONResponse(data: ['url' => 'x']);
-		$this->zgw->expects($this->once())->method('handleShow')->with($this->anything(), 'documenten', 'gebruiksrechten', self::UUID)->willReturn($shown);
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('show')->with($this->anything(), 'documenten', 'gebruiksrechten', self::UUID)->willReturn($shown);
 		$this->objects->expects($this->never())->method('find');
 
 		$this->assertSame($shown, $this->controller()->show(resource: 'gebruiksrechten', uuid: self::UUID));

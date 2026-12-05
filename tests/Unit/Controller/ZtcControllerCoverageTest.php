@@ -105,7 +105,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	public function testIndexAnswersTheJwtRefusal(): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 403);
 		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
-		$this->zgw->expects(self::never())->method('handleIndex');
+		$this->resourcesOf($this->zgw)->expects(self::never())->method('index');
 
 		self::assertSame(expected: $refusal, actual: $this->controller()->index(resource: 'zaaktypen'));
 	}//end testIndexAnswersTheJwtRefusal()
@@ -120,7 +120,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$noResults = new JSONResponse(data: ['count' => 0], statusCode: 200);
 		$scalarResults = new JSONResponse(data: ['results' => 'x'], statusCode: 200);
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->expects(self::exactly(count: 3))->method('handleIndex')
+		$this->resourcesOf($this->zgw)->expects(self::exactly(count: 3))->method('index')
 			->with($this->request, 'catalogi', 'statustypen')
 			->willReturnOnConsecutiveCalls($failed, $noResults, $scalarResults);
 
@@ -146,7 +146,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$notYet = ['url' => 'b', 'startValidity' => '2024-07-01'];
 		$ended = ['url' => 'c', 'startValidity' => '2023-01-01', 'endValidity' => '2024-05-31'];
 		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
-		$this->zgw->method('handleIndex')->willReturn(
+		$this->resourcesOf($this->zgw)->method('index')->willReturn(
 			new JSONResponse(data: ['count' => 3, 'next' => null, 'results' => [$valid, $notYet, $ended]], statusCode: 200)
 		);
 
@@ -168,7 +168,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->zgw->method('getObjectService')->willReturn($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-bt']);
 		$item = ['url' => 'zt', 'besluittypen' => ['https://nc.example/besluittypen/' . self::DRAFT_BT, 'not-a-url']];
-		$this->zgw->method('handleIndex')->willReturn(
+		$this->resourcesOf($this->zgw)->method('index')->willReturn(
 			new JSONResponse(data: ['count' => 2, 'results' => [$item, ['url' => 'zt-2']]], statusCode: 200)
 		);
 
@@ -200,7 +200,7 @@ class ZtcControllerCoverageTest extends TestCase {
 			->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-iot']);
 		$this->partsOf($this->zgw)->expects(self::once())->method('replaceField')->with('informatieobjecttype', 'iot-uuid');
 		$answer = new JSONResponse(data: ['url' => 'ziot'], statusCode: 201);
-		$this->zgw->expects(self::once())->method('handleCreate')
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('create')
 			->with($this->request, 'catalogi', 'zaaktype-informatieobjecttypen', null, true, true)
 			->willReturn($answer);
 
@@ -220,7 +220,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->partsOf($this->zgw)->expects(self::never())->method('replaceField');
 		$created = new JSONResponse(data: ['url' => 'zt', 'omschrijving' => 'A'], statusCode: 201);
 		$refused = new JSONResponse(data: ['detail' => 'invalid'], statusCode: 400);
-		$this->zgw->method('handleCreate')->willReturnOnConsecutiveCalls($created, $refused);
+		$this->resourcesOf($this->zgw)->method('create')->willReturnOnConsecutiveCalls($created, $refused);
 
 		$controller = $this->controller();
 		$response = $controller->create(resource: 'zaaktypen');
@@ -244,7 +244,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->parentState->expects(self::once())->method('resolveParentZaaktypeDraft')
 			->with($store, 'statustypen', ['caseType' => 'zt-1'])->willReturn(false);
 		$answer = new JSONResponse(data: ['url' => 'st'], statusCode: 200);
-		$this->zgw->expects(self::once())->method('handleUpdate')
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('update')
 			->with($this->request, 'catalogi', 'statustypen', 'st-1', true, false)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->patch(resource: 'statustypen', uuid: 'st-1'));
@@ -262,7 +262,7 @@ class ZtcControllerCoverageTest extends TestCase {
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => 'r-1', 'sourceSchema' => 's-st']);
 		$this->parentState->expects(self::never())->method('resolveParentZaaktypeDraft');
 		$answer = new JSONResponse(data: [], statusCode: 204);
-		$this->zgw->expects(self::once())->method('handleDestroy')
+		$this->resourcesOf($this->zgw)->expects(self::once())->method('destroy')
 			->with($this->request, 'catalogi', 'statustypen', 'gone', null)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->controller()->destroy(resource: 'statustypen', uuid: 'gone'));

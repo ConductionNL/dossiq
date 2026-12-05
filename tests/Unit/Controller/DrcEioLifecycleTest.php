@@ -30,6 +30,7 @@ use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -157,7 +158,7 @@ class DrcEioLifecycleTest extends TestCase {
 				? ['sourceRegister' => '1', 'sourceSchema' => self::SCHEMAS[$resource]]
 				: null
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid) use ($destroyStatus): JSONResponse {
 				$this->seen['destroyed'][] = $resource.':'.$uuid;
 				return new JSONResponse(data: [], statusCode: $destroyStatus);
@@ -171,11 +172,11 @@ class DrcEioLifecycleTest extends TestCase {
 		$rules->method('validate')->willReturn(['valid' => true, 'enrichedBody' => $body]);
 		$zgw->method('getBusinessRulesService')->willReturn($rules);
 		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyInboundMapping')->willReturn(['title' => 'Brief', 'content' => 'raw']);
+		$this->mappingOf($zgw)->method('inbound')->willReturn(['title' => 'Brief', 'content' => 'raw']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('http://localhost/drc/enkelvoudiginformatieobjecten');
 		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['titel' => $objectData['title'] ?? '']
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['titel' => $objectData['title'] ?? '']
 		);
 		$documents = $this->createMock(ZgwDocumentService::class);
 		$documents->method('deleteFiles')->willReturnCallback(function (string $uuid): void {

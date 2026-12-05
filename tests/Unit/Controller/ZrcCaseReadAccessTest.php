@@ -82,13 +82,13 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null
 		);
-		$zgw->method('handleShow')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('show')->willReturnCallback(
 			function (): JSONResponse {
 				$this->showReached = true;
 				return new JSONResponse(['uuid' => ''], Http::STATUS_OK);
 			}
 		);
-		$zgw->method('handleIndex')->willReturnCallback(fn (): JSONResponse => new JSONResponse($this->indexData, Http::STATUS_OK));
+		$this->resourcesOf($zgw)->method('index')->willReturnCallback(fn (): JSONResponse => new JSONResponse($this->indexData, Http::STATUS_OK));
 
 		$relations = $this->createMock(CaseRelationService::class);
 		$relations->method('listRelations')->willReturn([]);
