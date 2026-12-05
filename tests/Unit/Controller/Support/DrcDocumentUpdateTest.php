@@ -97,7 +97,6 @@ class DrcDocumentUpdateTest extends TestCase {
 
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgwService->method('getObjectService')->willReturn(value: $this->store);
-		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn(value: $this->rules);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(value: new \stdClass());
@@ -118,7 +117,8 @@ class DrcDocumentUpdateTest extends TestCase {
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -212,7 +212,8 @@ class DrcDocumentUpdateTest extends TestCase {
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		$response = $update->update(resource: 'enkelvoudiginformatieobjecten', uuid: 'doc-1', partial: false);

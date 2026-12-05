@@ -1,5 +1,5 @@
 {
-	"$comment": "The ministry's teams act on the cases of their own team. Since dossiq #8266 every dossiq gesture on a case (lifecycle, starting documents, findings, sessions) asks OpenRegister for the case verb `handle`, which the case schema grants to the assignee only; handling teams (fragment 30) carry read and update but never handle. So on MVZ-2026-4021, assigned to director Annemiek Vos at the paraaf step, Wouter Dijkstra of Directie Beleid got 403 on GET /api/case/<id>/lifecycle and on making the nota from its starting document, and the ministry movie stopped at document-open. Each change appends one rights matrix row to the case type: the organisation role of the team that handles it (the set's organisatieRol rows, bound to the cast groups), department $ownTeam (the case's assignedGroup is one of the caller's own groups), up to zaakvertrouwelijk, read, update and handle, documents read and add. The same pattern as zuiddrecht.json's Vergunningverlener row. The packages stay as shipped; removing the set takes the rows off again.",
+	"$comment": "The ministry's teams act on the cases of their own team. Since dossiq #8266 every dossiq gesture on a case (lifecycle, starting documents, findings, sessions) asks OpenRegister for the case verb `handle`, which the case schema grants to the assignee only; handling teams (fragment 30) carry read and update but never handle. So on MVZ-2026-4021, assigned to director Annemiek Vos at the paraaf step, Wouter Dijkstra of Directie Beleid got 403 on GET /api/case/<id>/lifecycle and on making the nota from its starting document, and the ministry movie stopped at document-open. Each change appends one rights matrix row to the case type: the organisation role of the team that handles it (the set's organisatieRol rows, bound to the cast groups), department $ownTeam (the case's assignedGroup is one of the caller's own groups), up to zaakvertrouwelijk, read, update and handle, documents read and add. The same pattern as zuiddrecht.json's Vergunningverlener row. The packages stay as shipped; removing the set takes the rows off again. The keys of each row are written in the order the database keeps a JSON object (shortest key first, then alphabetical, as PostgreSQL jsonb and MySQL JSON both do): the install reads the case type back and looks for the appended row as it was written, key order included, so a row in another order was reported as 'Written but not kept' and the set counted as incomplete.",
 	"changes": [
 		{
 			"key": "mvz-beleidsnota-team-handles",
@@ -11,13 +11,13 @@
 			"append": {
 				"rightsMatrix": {
 					"role": "Directie Beleid",
-					"department": "$ownTeam",
-					"confidentiality": "zaakvertrouwelijk",
 					"actions": [
 						"read",
 						"update",
 						"handle"
 					],
+					"department": "$ownTeam",
+					"confidentiality": "zaakvertrouwelijk",
 					"documentActions": [
 						"read",
 						"add"
@@ -35,13 +35,13 @@
 			"append": {
 				"rightsMatrix": {
 					"role": "Directie Beleid",
-					"department": "$ownTeam",
-					"confidentiality": "zaakvertrouwelijk",
 					"actions": [
 						"read",
 						"update",
 						"handle"
 					],
+					"department": "$ownTeam",
+					"confidentiality": "zaakvertrouwelijk",
 					"documentActions": [
 						"read",
 						"add"
@@ -59,13 +59,13 @@
 			"append": {
 				"rightsMatrix": {
 					"role": "Parlementaire zaken",
-					"department": "$ownTeam",
-					"confidentiality": "zaakvertrouwelijk",
 					"actions": [
 						"read",
 						"update",
 						"handle"
 					],
+					"department": "$ownTeam",
+					"confidentiality": "zaakvertrouwelijk",
 					"documentActions": [
 						"read",
 						"add"
@@ -83,13 +83,13 @@
 			"append": {
 				"rightsMatrix": {
 					"role": "Uitvoering Subsidies",
-					"department": "$ownTeam",
-					"confidentiality": "zaakvertrouwelijk",
 					"actions": [
 						"read",
 						"update",
 						"handle"
 					],
+					"department": "$ownTeam",
+					"confidentiality": "zaakvertrouwelijk",
 					"documentActions": [
 						"read",
 						"add"
@@ -108,13 +108,13 @@
 			"append": {
 				"rightsMatrix": {
 					"role": "Team Woo",
-					"department": "$ownTeam",
-					"confidentiality": "zaakvertrouwelijk",
 					"actions": [
 						"read",
 						"update",
 						"handle"
 					],
+					"department": "$ownTeam",
+					"confidentiality": "zaakvertrouwelijk",
 					"documentActions": [
 						"read",
 						"add"

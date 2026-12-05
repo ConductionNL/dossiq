@@ -33,6 +33,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
 /**
  * Settles and checks indicatieGebruiksrecht on a zaak's documents.
  *
@@ -54,10 +55,12 @@ class ZrcUsageRights {
 	 *
 	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
 	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where the effects' failures are written.
 	 */
 	public function __construct(
 		private readonly ZgwService $zgwService,
 		private readonly ZgwMappingService $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -178,7 +181,7 @@ class ZrcUsageRights {
 				}
 			}
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-007b: Failed to set indicatieGebruiksrecht: ' . $e->getMessage()
 			);
 		}
@@ -206,7 +209,7 @@ class ZrcUsageRights {
 		try {
 			$this->settleUsageRightsOf(docUuid: $docUuid, docConfig: $docConfig);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-007b: Could not update indicatieGebruiksrecht for doc ' . $docUuid . ': ' . $e->getMessage()
 			);
 		}//end try
@@ -248,7 +251,7 @@ class ZrcUsageRights {
 	private function usageRightsFound(string $docUuid): ?bool {
 		$grScope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->mappings->getMapping('gebruiksrechten'));
 		if ($grScope === null) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-007b: gebruiksrechten mapping has no searchable register/schema, '
 				. 'leaving indicatieGebruiksrecht unset for doc ' . $docUuid
 			);
@@ -305,7 +308,7 @@ class ZrcUsageRights {
 			$grResult = $objects->searchObjectsPaginated(query: $grQuery);
 			$hasGr = empty($grResult['results'] ?? []) === false;
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-007b: gebruiksrechten lookup failed, leaving indicatieGebruiksrecht '
 				. 'unset for doc ' . $docUuid . ': ' . $e->getMessage()
 			);

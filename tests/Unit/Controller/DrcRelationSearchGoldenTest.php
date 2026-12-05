@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
@@ -115,7 +116,6 @@ class DrcRelationSearchGoldenTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturn(true);
 		$zgw->method('getObjectService')->willReturn($objects);
@@ -140,7 +140,9 @@ class DrcRelationSearchGoldenTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,
-			documents: $this->createMock(ZgwDocumentService::class)
+			documents: $this->createMock(ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end controller()
 

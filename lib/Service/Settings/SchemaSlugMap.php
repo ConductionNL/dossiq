@@ -210,6 +210,8 @@ class SchemaSlugMap {
 		'overdrachtAuditLog' => 'overdracht_audit_log_schema',
 		// Case-email integration (case-email-integration spec).
 		'emailTemplate' => 'email_template_schema',
+		// The wording of the notices to a resident (one-term-capability D5).
+		'noticeTemplate' => 'notice_template_schema',
 		// Consultation management (consultation-management spec).
 		'consultation' => 'consultation_schema',
 		// One declared mechanism for everything a case waits on somebody else

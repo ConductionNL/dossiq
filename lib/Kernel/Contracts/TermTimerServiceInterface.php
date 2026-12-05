@@ -54,6 +54,11 @@ interface TermTimerServiceInterface {
 	public const KIND_HERSTELTERMIJN = 'hersteltermijn';
 
 	/**
+	 * The metadata kind of a remedy (bezwaar, beroep) term timer.
+	 */
+	public const KIND_REMEDY = 'remedy';
+
+	/**
 	 * Arm the beslistermijn timer for a TermijnInstance.
 	 *
 	 * Maps the instance onto a `due`/`wettelijk` FlowTimer: SLA in

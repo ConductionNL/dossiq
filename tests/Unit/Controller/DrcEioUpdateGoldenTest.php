@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
@@ -155,7 +156,6 @@ class DrcEioUpdateGoldenTest extends TestCase {
 		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 		$this->resourcesOf($this->zgwService)->method('rules')->willReturn($this->rules);
-		$this->zgwService->method('getLogger')->willReturn($this->logger);
 		$this->partsOf($this->zgwService)->method('baseUrl')->willReturn('https://zgw.test/documenten/api/v1/' . self::EIO);
 		$this->mappingOf($this->zgwService)->method('inboundEntity')->willReturn(new \stdClass());
 		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
@@ -178,7 +178,7 @@ class DrcEioUpdateGoldenTest extends TestCase {
 			}
 		);
 
-		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents);
+		$this->controller = new DrcController(appName: 'dossiq', request: $request, zgwService: $this->zgwService, l10n: $l10n, documents: $this->documents, mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->logger);
 	}//end setUp()
 
 	/**

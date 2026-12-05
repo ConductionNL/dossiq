@@ -52,6 +52,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * Minimal OpenRegister ObjectService stub for the ZTC publish tests.
@@ -137,6 +138,7 @@ class ZtcPublishControllerContractTest extends TestCase {
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

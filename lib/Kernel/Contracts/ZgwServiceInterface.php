@@ -29,7 +29,6 @@ use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
 use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\Zgw\ZgwResourceOperations;
-use Psr\Log\LoggerInterface;
 
 /**
  * Contract of ZgwService.
@@ -93,15 +92,6 @@ interface ZgwServiceInterface {
 	public const RATE_LIMIT_WRITE = 600;
 
 	/**
-	 * Get the logger.
-	 *
-	 * @return LoggerInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getLogger(): LoggerInterface;
-
-	/**
 	 * Get the OpenRegister ObjectService.
 	 *
 	 * @return object|null
@@ -109,15 +99,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function getObjectService(): ?object;
-
-	/**
-	 * Get the ZGW mapping service.
-	 *
-	 * @return ZgwMappingServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getZgwMappingService(): ZgwMappingServiceInterface;
 
 	/**
 	 * The list, show, create, update and delete of a ZGW resource.

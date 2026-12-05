@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
@@ -249,7 +250,6 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		$this->authOf($zgwService)->method('refusal')->willReturn(null);
 		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
 		$zgwService->method('getObjectService')->willReturn($this->store);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): ?array => ($mappings[$resource] ?? null)
 		);
@@ -273,6 +273,8 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 			zgwService: $zgwService,
 			l10n: $l10n,
 			documents: $this->createMock(ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controllerWith()
 

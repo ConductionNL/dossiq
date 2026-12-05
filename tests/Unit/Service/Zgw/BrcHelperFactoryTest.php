@@ -51,7 +51,7 @@ final class BrcHelperFactoryTest extends TestCase {
 	/**
 	 * The sync reads the store from the given ZGW service and the schema from the given settings.
 	 *
-	 * Without a zaakbesluit schema it logs the skip on the ZGW service's logger and writes nothing.
+	 * Without a zaakbesluit schema it logs the skip on the logger it is given and writes nothing.
 	 *
 	 * @return void
 	 */
@@ -62,11 +62,10 @@ final class BrcHelperFactoryTest extends TestCase {
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
 		$zgw->expects($this->once())->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($logger);
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->expects($this->once())->method('getConfigValue')->with('case_decision_schema')->willReturn('');
 
-		$sync = (new BrcHelperFactory())->brcCrossRegisterSync(zgwService: $zgw, settingsService: $settings);
+		$sync = (new BrcHelperFactory())->brcCrossRegisterSync(zgwService: $zgw, settingsService: $settings, logger: $logger);
 
 		$this->assertInstanceOf(expected: BrcCrossRegisterSync::class, actual: $sync);
 		$sync->syncCaseDecisionToZrc(caseUrl: 'https://nc/zaken/v1/zaken/z', decisionUrl: 'https://nc/besluiten/v1/besluiten/b');
@@ -99,7 +98,7 @@ final class BrcHelperFactoryTest extends TestCase {
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->once())->method('createOioInDrc')->with($body['besluit'], $body['informatieobject']);
 
-		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync);
+		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$response = $handler->create(request: $this->createMock(originalClassName: IRequest::class));
 
 		$this->assertInstanceOf(expected: BrcDocumentLinkHandler::class, actual: $handler);

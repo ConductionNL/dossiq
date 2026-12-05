@@ -40,19 +40,30 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       Done: the interface never declared it; with it went its private helpers, the then-unused `SettingsService` and
       notification manager constructor arguments, and `DeadlineWarningNotice` (its only sender). The Notifier keeps
       rendering the two subjects for notifications already sent.
-- [ ] 2.6 Live (NC 34 + PostgreSQL 16, OpenRegister main): a DSO intake creates a case whose term card shows 8 weeks
+- [x] 2.6 Live (NC 34 + PostgreSQL 16, OpenRegister main): a DSO intake creates a case whose term card shows 8 weeks
       (regular) and 6 months (extended); an existing open DSO case is re-bound by the repair step with one timer left.
+      Done 5 Dec on NC 34 + PG 16, OpenRegister main 20cf70f8: DsoCaseService intake submitted 2 March 2027 10:00 ->
+      regular case, no `deadlineDate`, statutory term to 28 April (56 days from the day after receipt), `chosenBy`
+      procedureType reguliere; extended -> 31 August (182 days), chosenBy uitgebreide; GET /api/cases/{id}/terms answers
+      it; one `Beslistermijn` timer per case. An old-style case (term removed, `deadlineDate` 30 April) was re-bound by
+      the repair: one term, one armed timer, a `rebound` event (-2 days), the second run binds nothing. A `<case>:dso`
+      timer cannot exist on OpenRegister main: its `subject_uuid` column is varchar(36) and the subject is 40 long.
 
 ## 3. Refuse after a term ran out (D4)
 
 - [x] 3.1 `TermNotExceededGuard` in `Lifecycle/`, registered as `dossiq.termNotExceeded` with a `kind` argument;
       unit: running, exceeded, exceeded-then-extended.
-      Done: OpenRegister's `requires` is one tag without arguments, so the kind travels in the tag:
-      `dossiq.termNotExceeded` (statutory) and `dossiq.termNotExceeded.<kind>`, registered in `LifecycleRegistrar`.
+      Done: OpenRegister resolves another app's guard by class name only (its registry asks the server container;
+      a tag registered in dossiq's app container is "not registered", seen live 5 Dec), so `requires` names
+      `OCA\Dossiq\Lifecycle\TermNotExceededGuard`, autowired with the statutory kind. Another kind gets a subclass
+      when a transition needs one.
 - [x] 3.2 `bezwaar-beroep` package declares it on `beslissen`; `BezwaarDeadlineGuard` and its registration go.
       Done: the `beslissen` transition lives on the base register's `objectionProceeding` schema (1.0.2), not in the
       package's case flow, so the tag is declared there; baseline 61 -> 60.
-- [ ] 3.3 Live: a bezwaar past its term cannot be decided; after a recorded verdaging it can.
+- [x] 3.3 Live: a bezwaar past its term cannot be decided; after a recorded verdaging it can.
+      Done 5 Dec on NC 34 + PG 16, OpenRegister main 20cf70f8: the guard resolved through OpenRegister's
+      LifecycleGuardRegistry by class name on a real statutory instance: exceeded -> denied with the guard's sentence;
+      status verlengd with a later end (a recorded verdaging) -> allowed; running -> allowed.
 
 ## 4. The bezwaartermijn on the remedy term (D3)
 
@@ -72,22 +83,55 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       Done: `Repair/MoveObjectionTriggersOntoRemedyTerms` + `Repair/Support/ObjectionTriggerRebind`, after
       ArmObjectionPeriodArchiveTimers in info.xml. A handed-over trigger is also switched off
       (`archiveTriggerActive` false), so no later upgrade re-arms it; an unbound one keeps its timer and is listed.
+      Live 5 Dec: an active trigger (announced 1 Dec) became a remedy term ending 12 Jan 2027 with an armed
+      `Rechtsmiddeltermijn` timer; the trigger was switched off and its `Bezwaartermijn` timer cancelled; a second run
+      found nothing.
 - [ ] 4.4 When 4.3 reports zero unbound rows on the live instances: remove `bezwaarTrigger`, `ObjectionPeriodArchiveTimer`,
       `ObjectionPeriodArchiveTrigger`, `ObjectionTermScheduler`, both listeners, `ArmObjectionPeriodArchiveTimers`, their
       interfaces, bindings, slug map entries and tests (drain; its own PR).
-- [ ] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
+      Waits: the sandbox instance reports zero; the demo hosts have not run the 4.3 step yet (needs a release there).
+- [x] 4.5 Live: a decision sent without objection is archived the day after its remedy term; one lodged in time is not.
+      Done 5 Dec on NC 34 + PG 16 (OpenRegister main 20cf70f8). Found first: a remedy term bound through
+      `bindLeadTime` got no engine timer, so it never ran out; `CaseRemedy::bindTerm` now arms one
+      (`RemedyTermTimer`, `TermTimerService::armRemedy`, a silent one-rung `Rechtsmiddeltermijn` timer) and the breach
+      rung of a `remedy` timer marks the term exceeded (Awb 6:7) without the Awb 4:13 escalation. Then, on a woo-verzoek
+      case: the breach of a decision's remedy timer archived the decision (term exceeded); a decision with a timely
+      objection had its remedy term completed and its timer cancelled, and stayed `sent`.
 
 ## 5. Term notices as templates (D5)
 
 - [x] 5.1 Golden test first: render all eight `TermLetters` messages in every shipped language into fixtures.
       Done: `tests/Unit/Service/Term/TermLettersGoldenTest.php` -> `tests/fixtures/golden/term-letters.json`, 8 types x nl/en x
       5 context variants (80 letters), stable across time zones; `GOLDEN_RECORD=1` rewrites it.
-- [ ] 5.2 `noticeTemplate` schema in the register; rows for the eight messages in the base register and the packages
+- [x] 5.2 `noticeTemplate` schema in the register; rows for the eight messages in the base register and the packages
       that send them.
-- [ ] 5.3 `TermLetters` renders from the rows; the golden test is byte-identical; the PHP wording goes.
-- [ ] 5.4 An administrator's edited template row survives a package re-install (adopt, do not overwrite).
+      Done: `lib/Settings/register.d/67-term-notices.json`, schema `noticeTemplate` (key, language, subject, body,
+      placeholders; slug-map key `notice_template_schema`) and 31 rows. Every letter is case-type independent (the term
+      core sends it), so all rows are in the base register and no package ships one. A dotted key is a part a letter
+      includes when it applies (`ontvangstbevestiging.term`, `extension.reason`), so no row needs conditional syntax.
+      Dutch-only wording (extension, ingebrekestelling receipt, dwangsom payment, the default doorzending
+      destination) ships as an nl row only, and every language falls back to it, as before.
+- [x] 5.3 `TermLetters` renders from the rows; the golden test is byte-identical; the PHP wording goes.
+      Done: `Service/Term/NoticeTemplates` reads the shipped rows with the register's rows on top (unscoped: notices
+      are written by background jobs; an unreadable register leaves the shipped wording), by language with an nl
+      fallback. `TermLetters` keeps only which rows a letter is made of and the computed values, filled in one pass.
+      `TermLettersGoldenTest` byte-identical (80 letters); `NoticeTemplatesTest` covers fallback, a register row
+      winning, an unreadable register and a value never filled twice.
+- [x] 5.4 An administrator's edited template row survives a package re-install (adopt, do not overwrite).
+      Done 5 Dec on NC 34 + PG 16 (OpenRegister main 6c1faff9). The rows ship in the base register, not a package
+      (see 5.2). Found first: the schema's `body` carried `format: textarea`, which OpenRegister refuses, so the fresh
+      import rejected the schema and skipped all 31 rows; the format is dropped. Then: 31 rows imported; the `doorzending`
+      nl subject edited as admin in the register; the container-built `TermLetters` wrote the edited subject; a forced
+      re-import (schema description changed, so the import ran and updated the schema) left the edited row as edited.
+      OpenRegister keeps a stored seed's values while its shipped content is unchanged (`ShippedSeedContent`); a
+      release that changes a row's wording writes that row.
 
 ## 6. Close
 
-- [ ] 6.1 `composer check:strict` on changed files, unit tests of touched classes, `npm run test:l10n`.
+- [x] 6.1 `composer check:strict` on changed files, unit tests of touched classes, `npm run test:l10n`.
+      Done 5 Dec on the 34 lib files and 33 test files the change's PRs touched (#8344 to #8388): php -l, phpcs,
+      phpstan, phpmd clean; psalm clean on them apart from the sandbox's MissingOverrideAttribute and two InvalidOperand
+      lines in CaseTermsService from #8224 (not this change); the NoticeTemplates finding fixed here. 33/33 test files
+      green. `npm run test:l10n` green after #8389 sorted the catalogues (other PRs' keys, no key changed).
 - [ ] 6.2 Sync the delta into `openspec/specs/termijn-binding/spec.md`; tick T09 in the parent change; archive.
+      Waits on 4.4 (the drain after the demo hosts run the 4.3 repair step).

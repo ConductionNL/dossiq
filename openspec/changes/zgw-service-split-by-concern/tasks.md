@@ -38,11 +38,26 @@
       `getBusinessRulesService` went 5 Dec: the rules are what every resource write is checked against, and
       `ZgwResourceParts` already held them for the writer and the deleter, so callers that check a write
       themselves read `resources()->rules()` (tests stub it through `resourcesOf()`). Still called from
-      `lib/`: `getObjectService` (about 575 calls), `getLogger`, `getZgwMappingService`. These three are raw
-      dependencies, not concerns: they go when their callers take them through the container.
+      `lib/`: `getObjectService`, 64 calls in 31 files through the ZGW service (the earlier "about 575"
+      counted every `getObjectService()` in `lib/`, most of them other services' own). It is a raw dependency,
+      not a concern: it goes when its callers take OpenRegister's ObjectService, which is optional (null
+      without OpenRegister), through the container or from the part that builds them. `getLogger` has no reader in `lib/`
+      since 5 Dec (dossiq-1, #8378 #8379 #8380 #8381 #8384 #8386 and this change): every ZGW controller and
+      helper takes `LoggerInterface` from the container or from the part that builds it, and `MapsZgwRows`
+      reads its user's `$logger`. `getLogger` went 5 Dec too: the tests pass their logger to the
+      constructors, and it left `ZgwService` and `ZgwServiceInterface`.
       `ZrcUsageRights`, `ZrcEindstatus` and `ZrcStatusEffects` take `ZgwMappingService` through the
       container since 5 Dec; `getZgwMappingService` is left in the controller helpers (`ZrcCreateChecks`,
       `ZrcClosedCaseState`, `ZtcController`, `DrcDocumentDownload`, `ZrcCaseBodyChecks`, `ZrcDocumentLinkSync`).
+      `ZtcController` takes `ZgwParentStateResolver` through the container, and `DrcController` and
+      `DrcFileController` take `ZgwMappingServiceInterface` and hand it through `DrcDocumentActs` to
+      `DrcDocumentDownload` (5 Dec); left in `ZrcCreateChecks`, `ZrcClosedCaseState`, `ZrcCaseBodyChecks`,
+      `ZrcDocumentLinkSync`.
+      `getZgwMappingService` went 5 Dec: `ZtcController` takes `ZgwParentStateResolver` from the container;
+      `DrcController` and `DrcFileController` take `ZgwMappingServiceInterface` through `DrcDocumentActs` to
+      `DrcDocumentDownload`; `ZrcController` takes it too, and `ZrcCaseParts` hands it to `ZrcCaseBodyChecks` and
+      `ZrcDocumentLinkSync` and builds the one `ZgwParentStateResolver` that `ZrcCreateChecks`, `ZrcUpdate` and
+      `ZrcDestroy` (through `ZrcClosedCaseState`) require. Tests pass the store to the constructors.
 - [ ] 7. Measure `ZgwService` under `phpmd.xml`; remove each class-level suppression PHPMD no longer
       reports; lower `.debt-baseline.json` in the same commit.
       Measured 5 Dec after task 5: 1,192 lines, 48 methods, 26 public, complexity 86, coupling 35.
@@ -78,6 +93,10 @@
       still handed to the concern objects `ZgwService` builds); `CouplingBetweenObjects` still reported.
       Measured 5 Dec after `getBusinessRulesService` left: coupling 20; still reported. Below 13 needs the
       concern objects built by the container and injected, not built inside `ZgwService`.
+      Measured 5 Dec after `getZgwMappingService` left: coupling 20; `CouplingBetweenObjects` still reported
+      (the mapping store is still used by `loadMappingConfig`).
+      Measured 5 Dec after `getLogger` left: coupling 20; `CouplingBetweenObjects` still reported. Only
+      `getObjectService` is left of the getters.
 - [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
@@ -85,4 +104,12 @@
       answers 200, 201, 204 or 400, so the controllers build with the document service through the container.
       The reds are business-rule gaps outside this change. Unit suite: 17 failures, all outside ZGW
       (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`).
+      5 Dec, dossiq-1, after parts 13-15 (development 11bf9275): `composer check:strict` once. lint,
+      refusal-grounds snapshot, phpcs and phpstan green. phpmd red only outside ZGW (Portal, SupervisionPlan,
+      StartingDocumentStyler, Flow resolvers, four long contract names, CaseTypeListenerRegistrar,
+      DashboardController). psalm 1,833, of which 1,706 `MissingOverrideAttribute` (environment); none in a
+      file this change touched. PHPUnit 20,872 tests, 20 failures, none in ZGW: the 17 known
+      (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`)
+      plus 3 from other work landed today (`ServiceCatchReturnsNullTest` on `Term/RemedyExpiryActs`,
+      `SchemaVersionFloorTest` on `register.d/99-case-claim-release-actions.json`).
       Open until both are green on development.

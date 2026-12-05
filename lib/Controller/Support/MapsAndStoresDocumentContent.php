@@ -189,7 +189,7 @@ trait MapsAndStoresDocumentContent {
 				fileName: $fileName
 			);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'DRC could not resolve the file id for ' . $uuid . ': ' . $e->getMessage(),
 				['exception' => $e]
 			);

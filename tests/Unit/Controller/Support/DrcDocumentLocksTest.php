@@ -85,14 +85,13 @@ class DrcDocumentLocksTest extends TestCase {
 
 		$this->zgwService = $this->createMock(originalClassName: ZgwServiceInterface::class);
 		$this->zgwService->method('loadMappingConfig')->willReturn(value: ['sourceRegister' => '5', 'sourceSchema' => '7']);
-		$this->zgwService->method('getLogger')->willReturn(value: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
 		$this->store = new DrcFakeObjectService();
 		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'title' => 'Besluit', 'locked' => false, 'lockId' => ''];
 
-		$this->locks = new DrcDocumentLocks(zgwService: $this->zgwService, request: $this->request, l10n: $l10n, objects: new MappedObjectCalls());
+		$this->locks = new DrcDocumentLocks(zgwService: $this->zgwService, request: $this->request, l10n: $l10n, objects: new MappedObjectCalls(), logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end setUp()
 
 	/**

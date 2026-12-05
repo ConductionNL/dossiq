@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -37,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use Psr\Log\LoggerInterface;
 
 /**
  * Answers a document's stored file.
@@ -54,6 +56,8 @@ final class DrcDocumentDownload {
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -62,6 +66,8 @@ final class DrcDocumentDownload {
 		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -75,7 +81,7 @@ final class DrcDocumentDownload {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function download(string $uuid): DataDownloadResponse|JSONResponse {
-		$mappingConfig = $this->zgwService->getZgwMappingService()->getMapping('enkelvoudiginformatieobject');
+		$mappingConfig = $this->mappings->getMapping('enkelvoudiginformatieobject');
 		if ($mappingConfig === null) {
 			return new JSONResponse(data: ['detail' => 'Document mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
 		}
@@ -95,7 +101,7 @@ final class DrcDocumentDownload {
 	 * @return JSONResponse
 	 */
 	private function downloadFailure(\Throwable $e): JSONResponse {
-		$this->zgwService->getLogger()->error(
+		$this->logger->error(
 			'DRC download error: ' . $e->getMessage(),
 			['exception' => $e]
 		);

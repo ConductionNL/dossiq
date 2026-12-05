@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
@@ -131,6 +132,7 @@ class ZrcCaseListsTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
 			zaken: $this->controllerOver(zgw: $zgw),
+			logger: $this->logger(),
 		);
 	}//end nested()
 
@@ -142,17 +144,9 @@ class ZrcCaseListsTest extends TestCase {
 	 * @return ZgwService
 	 */
 	private function zgw(ZrcCaseListsStore $store): ZgwService {
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->method('error')->willReturnCallback(
-			function (string $message): void {
-				$this->errors[] = $message;
-			}
-		);
-
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($logger);
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
@@ -163,6 +157,22 @@ class ZrcCaseListsTest extends TestCase {
 
 		return $zgw;
 	}//end zgw()
+
+	/**
+	 * A logger that records each error message.
+	 *
+	 * @return LoggerInterface
+	 */
+	private function logger(): LoggerInterface {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			function (string $message): void {
+				$this->errors[] = $message;
+			}
+		);
+
+		return $logger;
+	}//end logger()
 
 	/**
 	 * The controller over a ZGW service.
@@ -179,6 +189,8 @@ class ZrcCaseListsTest extends TestCase {
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->logger(),
 		);
 	}//end controllerOver()
 

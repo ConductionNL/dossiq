@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Lists, creates and deletes besluitinformatieobjecten.
@@ -64,10 +65,12 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync Keeps the Documenten register in step.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly BrcCrossRegisterSyncInterface $sync,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 

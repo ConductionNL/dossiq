@@ -93,7 +93,9 @@ class ZrcWriteParts {
 		return $this->updatePath ??= new ZrcUpdate(
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
-			relatedCases: $this->caseParts->relatedCases()
+			relatedCases: $this->caseParts->relatedCases(),
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end updatePath()
 
@@ -109,7 +111,9 @@ class ZrcWriteParts {
 			zgwService: $this->caseParts->zgwService,
 			request: $this->caseParts->request,
 			documentLinks: $this->caseParts->documentLinks(),
-			caseRemoval: $this->caseParts->caseRemoval()
+			caseRemoval: $this->caseParts->caseRemoval(),
+			parentState: $this->caseParts->parentState(),
+			logger: $this->caseParts->logger
 		);
 	}//end destroyPath()
 
@@ -125,7 +129,8 @@ class ZrcWriteParts {
 			zgwService: $this->caseParts->zgwService,
 			statusEffects: $this->statusEffects,
 			joinHoming: $this->joinHoming,
-			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope)
+			scopeDenial: fn (string $scope): ?JSONResponse => $this->scopeDenial(scope: $scope),
+			parentState: $this->caseParts->parentState()
 		);
 	}//end createChecks()
 
@@ -146,7 +151,8 @@ class ZrcWriteParts {
 				documentLinks: $this->caseParts->documentLinks(),
 				statusEffects: $this->statusEffects,
 				joinHoming: $this->joinHoming
-			)
+			),
+			logger: $this->caseParts->logger
 		);
 	}//end createPath()
 

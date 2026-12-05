@@ -116,8 +116,6 @@ final class ZrcDestroyCaseTest extends TestCase {
 			fn (mixed $request, string $component, string $scope): bool => ($this->scopes[$scope] ?? false)
 		);
 		$zgwService->method('getObjectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);
-		$zgwService->method('getZgwMappingService')->willReturn($mappingService);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '12', 'sourceSchema' => '34'] : null
 		);
@@ -145,6 +143,8 @@ final class ZrcDestroyCaseTest extends TestCase {
 			caseRelationService: $relations,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $mappingService,
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return $controller->destroy(resource: 'zaken', uuid: self::CASE_UUID);

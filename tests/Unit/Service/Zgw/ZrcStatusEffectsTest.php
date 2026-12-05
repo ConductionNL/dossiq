@@ -162,7 +162,6 @@ class ZrcStatusEffectsTest extends TestCase {
 	protected function zgw(): ZgwService {
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->logger);
 		return $zgw;
 	}
 
@@ -194,9 +193,10 @@ class ZrcStatusEffectsTest extends TestCase {
 		return new ZrcStatusEffects(
 			zgwService: $zgw,
 			mappings: $mappings,
+			logger: $this->logger,
 			dates: $this->dates(),
 			archivalDeriver: $this->deriver(),
-			usageRights: new ZrcUsageRights(zgwService: $zgw, mappings: $mappings),
+			usageRights: new ZrcUsageRights(zgwService: $zgw, mappings: $mappings, logger: $this->logger),
 			eindstatus: new ZrcEindstatus(zgwService: $zgw, mappings: $mappings),
 		);
 	}

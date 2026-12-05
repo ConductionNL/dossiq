@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
@@ -78,7 +79,6 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null
 		);
@@ -103,6 +103,8 @@ final class ZrcCaseReadAccessTest extends TestCase {
 			caseRelationService: $relations,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}
 

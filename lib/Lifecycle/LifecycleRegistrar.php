@@ -28,9 +28,6 @@ namespace OCA\Dossiq\Lifecycle;
 
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
-use OCA\Dossiq\Service\TermKind;
-use OCP\IL10N;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,13 +40,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 class LifecycleRegistrar {
-
-	/**
-	 * The term guard's tag, equal to TermNotExceededGuard::TAG.
-	 *
-	 * @var string
-	 */
-	public const TERM_GUARD_TAG = 'dossiq.termNotExceeded';
 
 	/**
 	 * Register the case lifecycle action provider.
@@ -65,8 +55,9 @@ class LifecycleRegistrar {
 	 *
 	 * {@see \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard} is named the same
 	 * way, from a transition's `requires`, and is left to autowiring: it takes
-	 * no constructor dependency. The term guard does take one, and a kind, so
-	 * it is registered under its tags below.
+	 * no constructor dependency. So is the term guard: OpenRegister resolves a
+	 * guard of another app by its class name only, through the server
+	 * container, which autowires it here with the statutory kind.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -93,43 +84,5 @@ class LifecycleRegistrar {
 				logger: $container->get(LoggerInterface::class),
 			)
 		);
-
-		$this->registerTermGuards(context: $context);
 	}//end register()
-
-	/**
-	 * Register the term guard once per term kind, under the tag a transition's `requires` names.
-	 *
-	 * OpenRegister's `requires` is one tag without arguments, so the kind is
-	 * part of the tag: `dossiq.termNotExceeded` reads the statutory term,
-	 * `dossiq.termNotExceeded.<kind>` the term of that kind.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/one-term-capability/specs/termijn-binding/spec.md#requirement-a-transition-can-refuse-once-a-term-ran-out-req-term-one-03
-	 */
-	private function registerTermGuards(IRegistrationContext $context): void {
-		// The tag is spelled here, not read as TermNotExceededGuard::TAG: reading
-		// the constant autoloads the guard, which implements an OpenRegister
-		// interface, and dossiq registers before OpenRegister's autoloader exists.
-		// That aborted dossiq's whole register() (5 Dec 2026, Nextcloud 34: no
-		// listeners, no flow nodes, no service aliases). Kept equal by a test.
-		$tags = [self::TERM_GUARD_TAG => TermKind::STATUTORY];
-		foreach (TermKind::ALL as $kind) {
-			$tags[self::TERM_GUARD_TAG.'.'.$kind] = $kind;
-		}
-
-		foreach ($tags as $tag => $kind) {
-			$context->registerService(
-				$tag,
-				static fn (ContainerInterface $container): TermNotExceededGuard => new TermNotExceededGuard(
-					terms: $container->get(TermServiceInterface::class),
-					l10n: $container->get(IL10N::class),
-					kind: $kind,
-				)
-			);
-		}
-	}//end registerTermGuards()
 }//end class

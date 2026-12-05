@@ -37,6 +37,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates a document from a validated ZGW body.
@@ -62,6 +63,7 @@ final class DrcDocumentCreate {
 	 * @param IRequest            $request       The incoming request: its body and its base URL.
 	 * @param MappedObjectCalls   $objects       The calls on the object service for an object of a mapped schema.
 	 * @param DrcChunkedUpload    $chunkedUpload The marker and the parts of an upload in parts.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -71,6 +73,7 @@ final class DrcDocumentCreate {
 		private readonly IRequest $request,
 		private readonly MappedObjectCalls $objects,
 		private readonly DrcChunkedUpload $chunkedUpload,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 

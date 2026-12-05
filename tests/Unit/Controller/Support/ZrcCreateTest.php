@@ -33,6 +33,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The rules, the save, the side effects and the answer of a create.
@@ -224,7 +225,8 @@ final class ZrcCreateTest extends TestCase {
 			zgwService: $this->zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			checks: $this->checks,
-			effects: $this->effects
+			effects: $this->effects,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end create()
 }//end class

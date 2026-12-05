@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
@@ -106,8 +107,8 @@ class ZrcCreateGuardsTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
-		$zgw->method('getLogger')->willReturn($logger);
-		$zgw->method('getZgwMappingService')->willThrowException(new \RuntimeException('products check reached'));
+		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
+		$mappings->method('getMapping')->willThrowException(new \RuntimeException('products check reached'));
 		$this->partsOf($zgw)->method('body')->willReturnCallback(
 			function (): array {
 				if ($this->body instanceof \Throwable) {
@@ -135,6 +136,8 @@ class ZrcCreateGuardsTest extends TestCase {
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $effects,
 			joinHoming: $homing,
+			mappings: $mappings,
+			logger: $logger,
 		);
 	}//end controller()
 

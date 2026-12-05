@@ -38,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Publishes a ZGW Catalogi type.
@@ -62,11 +63,13 @@ class ZtcPublishController extends ZgwController {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()

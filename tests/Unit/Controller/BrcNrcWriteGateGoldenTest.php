@@ -37,6 +37,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The decision and notification endpoints' refusals and answers.
@@ -208,7 +209,8 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 				appName: 'dossiq',
 				request: $this->request,
 				zgwService: $this->zgw,
-				settingsService: $this->createMock(originalClassName: SettingsService::class)
+				settingsService: $this->createMock(originalClassName: SettingsService::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class)
 			);
 		}
 

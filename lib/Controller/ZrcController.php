@@ -38,6 +38,7 @@ use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
@@ -46,6 +47,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * ZRC (Zaken Register) Controller
@@ -91,6 +93,8 @@ class ZrcController extends ZgwController {
 	 * @param CaseRelationServiceInterface $caseRelationService Typed peer-relation service
 	 * @param ZrcStatusEffectsInterface $statusEffects What a new status or resultaat does to its zaak
 	 * @param DocumentJoinHomingInterface $joinHoming Refuses a join to a case without a folder, and moves the file into it
+	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure of a zaak part is written.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -99,6 +103,8 @@ class ZrcController extends ZgwController {
 		private readonly CaseRelationServiceInterface $caseRelationService,
 		private readonly ZrcStatusEffectsInterface $statusEffects,
 		private readonly DocumentJoinHomingInterface $joinHoming,
+		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -495,7 +501,9 @@ class ZrcController extends ZgwController {
 			zgwService: $this->zgwService,
 			request: $this->request,
 			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService
+			caseRelationService: $this->caseRelationService,
+			mappings: $this->mappings,
+			logger: $this->logger
 		);
 	}//end caseParts()
 

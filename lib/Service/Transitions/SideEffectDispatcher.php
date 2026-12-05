@@ -137,7 +137,7 @@ class SideEffectDispatcher {
 	 *
 	 * @return FlowNodeRegistry|null The catalogue, or null.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+	 * @spec openspec/specs/automatic-actions-surface/spec.md
 	 */
 	private function nodes(): ?FlowNodeRegistry {
 		if (class_exists('OCA\\OpenRegister\\Service\\Flow\\FlowNodeRegistry') === false) {
@@ -176,7 +176,7 @@ class SideEffectDispatcher {
 	 *
 	 * @return array<string, mixed> The result row.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+	 * @spec openspec/specs/automatic-actions-surface/spec.md
 	 */
 	private function viaNode(array $action, array $route): array {
 		['nodes' => $nodes, 'transitioned' => $transitioned] = $route;
@@ -221,7 +221,7 @@ class SideEffectDispatcher {
 	 *
 	 * @return array<string, mixed> The result row.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+	 * @spec openspec/specs/automatic-actions-surface/spec.md
 	 */
 	private function viaHandler(array $action, TransitionedCase $transitioned): array {
 		$type = (string)($action['type'] ?? '');

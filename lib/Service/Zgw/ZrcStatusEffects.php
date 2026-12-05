@@ -41,6 +41,7 @@ use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
 /**
  * The zaak-level effects of creating a status or a resultaat.
  *
@@ -69,6 +70,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	 *
 	 * @param ZgwService $zgwService The shared ZGW service (object store, mappings, logger).
 	 * @param ZgwMappingService $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where the effects' failures are written.
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 * @param ArchivalNominationDeriver $archivalDeriver The one zrc-021 derivation.
 	 * @param ZrcUsageRights $usageRights Settles and checks indicatieGebruiksrecht on the zaak's documents.
@@ -77,6 +79,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 	public function __construct(
 		private readonly ZgwService $zgwService,
 		private readonly ZgwMappingService $mappings,
+		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ArchivalNominationDeriver $archivalDeriver,
 		private readonly ZrcUsageRights $usageRights,
@@ -110,7 +113,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 
 			return $this->usageRights->firstUnsetRefusal(caseUuid: $caseUuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-007q: Could not check indicatieGebruiksrecht: ' . $e->getMessage()
 			);
 		}
@@ -140,7 +143,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 
 			return $this->eindstatus->explicitlyFinal(body: $body) === false;
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-008c: Unexpected error in checkReopenScope — denying request (fail-closed)',
 				['exception' => $e->getMessage()]
 			);
@@ -162,7 +165,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 		try {
 			$this->applyFinalState(body: $body, objectData: $objectData);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'handleEindstatusEffect failed: ' . $e->getMessage(),
 				['exception' => $e]
 			);
@@ -279,7 +282,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 			$caseData = $this->withStringFields(caseData: $caseData);
 			$this->saveCase(loaded: [$caseUuid, $caseConfig, $caseData]);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-021: handleResultaatCreated failed: ' . $e->getMessage(),
 				['exception' => $e]
 			);
@@ -352,7 +355,7 @@ class ZrcStatusEffects implements ZrcStatusEffectsInterface {
 		$caseData['archiveNomination'] = null;
 		$this->saveCase(loaded: [$caseUuid, $caseConfig, $caseData]);
 
-		$this->zgwService->getLogger()->info(
+		$this->logger->info(
 			'zrc-008: Heropened zaak ' . $caseUuid . ' — cleared endDate, archiveActionDate, archiveNomination'
 		);
 	}//end reopenCase()

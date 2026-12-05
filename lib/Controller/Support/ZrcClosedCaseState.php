@@ -32,6 +32,7 @@ use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * The zaak-closed state and the forced-update scope of an existing resource.
@@ -60,31 +61,17 @@ class ZrcClosedCaseState {
 	 *
 	 * @param ZgwServiceInterface         $zgwService  The shared ZGW service.
 	 * @param IRequest                    $request     The request, for the consumer's scopes.
-	 * @param ZgwParentStateResolver|null $parentState Answers whether the parent zaak is closed; built on first use when null.
+	 * @param ZgwParentStateResolver      $parentState Answers whether the parent zaak is closed.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
-		private ?ZgwParentStateResolver $parentState=null,
+		private readonly ZgwParentStateResolver $parentState,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->objects = new MappedObjectCalls();
 	}//end __construct()
-
-	/**
-	 * The resolver for the parent zaak's state, built on first use.
-	 *
-	 * @return ZgwParentStateResolver
-	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
-	 */
-	private function parentState(): ZgwParentStateResolver {
-		$this->parentState ??= new ZgwParentStateResolver(
-			zgwMappingService: $this->zgwService->getZgwMappingService(),
-			logger: $this->zgwService->getLogger()
-		);
-
-		return $this->parentState;
-	}//end parentState()
 
 	/**
 	 * Resolve zaak-closed state and geforceerd scope for an existing resource.
@@ -125,7 +112,7 @@ class ZrcClosedCaseState {
 			// [true, false] (zaak=closed, no geforceerd scope) causes the
 			// upstream caller to emit a 403 rather than silently allowing
 			// modification of a legally-finalised zaak (zrc-007, Awb 4:5).
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'Could not resolve zaakClosed for ' . $resource . '/' . $uuid . ' — denying (fail-closed)',
 				['exception' => $e->getMessage()]
 			);
@@ -149,7 +136,7 @@ class ZrcClosedCaseState {
 			row: $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig)
 		);
 
-		$caseClosed = $this->parentState()->resolveZaakClosed(
+		$caseClosed = $this->parentState->resolveZaakClosed(
 			objectService: $this->zgwService->getObjectService(),
 			resource: $resource,
 			existingData: $existingData

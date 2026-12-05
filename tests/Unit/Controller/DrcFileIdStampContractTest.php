@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwDocumentService;
@@ -125,7 +126,6 @@ class DrcFileIdStampContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->zgwService = $this->createMock(ZgwService::class);
 		$this->documents  = $this->createMock(ZgwDocumentService::class);
-		$this->zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -136,6 +136,8 @@ class DrcFileIdStampContractTest extends TestCase {
 			zgwService: $this->zgwService,
 			l10n: $l10n,
 			documents: $this->documents,
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcJoinAnswer;
 use OCA\Dossiq\Controller\Support\ZrcRelatedCases;
 use OCA\Dossiq\Controller\Support\ZrcUpdate;
@@ -143,7 +146,9 @@ final class ZrcUpdateTest extends TestCase {
 		return new ZrcUpdate(
 			zgwService: $this->zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			relatedCases: $this->related
+			relatedCases: $this->related,
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end update()
 }//end class

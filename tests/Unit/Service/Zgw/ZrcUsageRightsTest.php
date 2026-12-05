@@ -96,8 +96,7 @@ class ZrcUsageRightsTest extends TestCase {
 		);
 		$zgw = $this->createMock(ZgwService::class);
 		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($this->logger ?? $this->createMock(LoggerInterface::class));
-		return new ZrcUsageRights(zgwService: $zgw, mappings: $mappings);
+		return new ZrcUsageRights(zgwService: $zgw, mappings: $mappings, logger: $this->logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	public function rowsOf(string $schema): array {

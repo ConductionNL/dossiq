@@ -96,4 +96,35 @@ class VoorbeeldzakenTeamsHandleTheirCasesTest extends TestCase {
 			self::assertContains($roles[$group], ($handlers[$type] ?? []), $type.': its team may not handle its cases');
 		}
 	}//end testEveryHandlingTeamMayHandleItsOwnCases()
+
+	/**
+	 * An appended row is written in the key order the database keeps a JSON object.
+	 *
+	 * PostgreSQL jsonb and MySQL JSON both keep an object's keys shortest first,
+	 * then in byte order. The install reads the object back and looks for the
+	 * appended value as written, key order included, so a row in another order
+	 * reads as "Written but not kept" and the set as incomplete.
+	 *
+	 * @return void
+	 */
+	public function testEveryAppendedRowIsInStoredKeyOrder(): void {
+		$checked = 0;
+		foreach ($this->parts() as $part) {
+			foreach (($part['changes'] ?? []) as $change) {
+				foreach (($change['append'] ?? []) as $value) {
+					if (is_array($value) === false || array_is_list($value) === true) {
+						continue;
+					}
+
+					$keys   = array_keys($value);
+					$sorted = $keys;
+					usort($sorted, static fn (string $a, string $b): int => [strlen($a), $a] <=> [strlen($b), $b]);
+					self::assertSame($sorted, $keys, (string)$change['key'].': keys not in stored order');
+					$checked++;
+				}
+			}
+		}
+
+		self::assertGreaterThan(0, $checked);
+	}//end testEveryAppendedRowIsInStoredKeyOrder()
 }//end class

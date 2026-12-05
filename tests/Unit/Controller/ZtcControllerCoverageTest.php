@@ -37,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The catalogue endpoints' list, create, parent-draft and audit-trail answers.
@@ -319,7 +320,7 @@ class ZtcControllerCoverageTest extends TestCase {
 	 * @return ZtcController The controller.
 	 */
 	private function controller(): ZtcController {
-		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, parentState: $this->parentState);
+		return new ZtcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, parentState: $this->parentState, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}//end controller()
 }//end class
 

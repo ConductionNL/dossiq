@@ -42,6 +42,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * Each document helper on its own.
@@ -99,7 +100,8 @@ class DrcDocumentHelpersTest extends TestCase {
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			objects: new MappedObjectCalls(),
-			chunkedUpload: $this->upload(zgw: $zgw)
+			chunkedUpload: $this->upload(zgw: $zgw),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 		$response = $create->create(resource: 'enkelvoudiginformatieobjecten', mappingConfig: []);
 
@@ -124,8 +126,9 @@ class DrcDocumentHelpersTest extends TestCase {
 			zgwService: $zgw,
 			documents: $documents,
 			request: $this->createMock(originalClassName: IRequest::class),
-			referenceRules: new DocumentReferenceRules(zgwService: $zgw, l10n: $l10n, objects: $objects),
-			objects: $objects
+			referenceRules: new DocumentReferenceRules(zgwService: $zgw, l10n: $l10n, objects: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			objects: $objects,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $removal->destroyGebruiksrecht(uuid: 'gr-1')->getStatus());
@@ -141,14 +144,15 @@ class DrcDocumentHelpersTest extends TestCase {
 		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(null);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
 		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
 		$documents->expects($this->never())->method($this->anything());
 		$download = new DrcDocumentDownload(
 			zgwService: $zgw,
 			documents: $documents,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			mappings: $mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
 		$response = $download->download(uuid: 'doc-1');
@@ -170,7 +174,8 @@ class DrcDocumentHelpersTest extends TestCase {
 			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end upload()
 }//end class

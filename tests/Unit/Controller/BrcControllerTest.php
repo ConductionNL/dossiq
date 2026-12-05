@@ -171,6 +171,13 @@ final class BrcControllerTest extends TestCase {
 	 * @var DecidiqBesluitRecords|null
 	 */
 	private ?DecidiqBesluitRecords $decidiq = null;
+
+	/**
+	 * The logger the controller writes to, recording each message.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
 	private const BESLUIT = '11111111-1111-4111-8111-111111111111';
 
 	private const ZAAK = '22222222-2222-4222-8222-222222222222';
@@ -339,7 +346,7 @@ final class BrcControllerTest extends TestCase {
 		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->resourcesOf($zgw)->method('decidiqBesluiten')->willReturnCallback(fn (): ?DecidiqBesluitRecords => $this->decidiq);
 		$this->resourcesOf($zgw)->method('rules')->willReturn($this->rules);
-		$zgw->method('getLogger')->willReturn($logger);
+		$this->logger = $logger;
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $zgwApi, string $resource): ?array => ($this->mappings[$zgwApi . '/' . $resource] ?? null)
 		);
@@ -414,7 +421,7 @@ final class BrcControllerTest extends TestCase {
 			fn (string $key): string => (['case_decision_schema' => $this->caseDecisionSchema][$key] ?? '')
 		);
 
-		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings);
+		return new BrcController(appName: 'dossiq', request: $this->request, zgwService: $this->zgw, settingsService: $settings, logger: $this->logger ?? $this->createMock(LoggerInterface::class));
 	}//end controller()
 
 	/**

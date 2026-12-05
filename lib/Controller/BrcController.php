@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * BRC (Besluiten) API Controller
@@ -100,6 +101,7 @@ class BrcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param LoggerInterface $logger Where a failed sync or delete is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -108,12 +110,13 @@ class BrcController extends ZgwController {
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		SettingsServiceInterface $settingsService,
+		LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
-		$this->sync = $helpers->brcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService);
-		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync);
-		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync);
+		$this->sync = $helpers->brcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService, logger: $logger);
+		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync, logger: $logger);
+		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync, logger: $logger);
 	}//end __construct()
 
 	/**

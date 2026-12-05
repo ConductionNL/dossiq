@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -39,6 +40,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Serves the file of a ZGW enkelvoudiginformatieobject: download, lock, unlock and the upload in parts.
@@ -79,6 +81,8 @@ class DrcFileController extends ZgwController {
 	 * @param ZgwServiceInterface         $zgwService The shared ZGW service.
 	 * @param IL10N                       $l10n       The localization service.
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
+	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -88,9 +92,18 @@ class DrcFileController extends ZgwController {
 		private readonly ZgwServiceInterface $zgwService,
 		IL10N $l10n,
 		ZgwDocumentServiceInterface $documents,
+		ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->acts = new DrcDocumentActs(zgwService: $zgwService, request: $request, l10n: $l10n, documents: $documents);
+		$this->acts = new DrcDocumentActs(
+			zgwService: $zgwService,
+			request: $request,
+			l10n: $l10n,
+			documents: $documents,
+			mappings: $mappings,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**

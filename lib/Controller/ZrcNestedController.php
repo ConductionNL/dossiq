@@ -37,6 +37,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Serves the Zaken API routes nested under a zaak.
@@ -59,6 +60,7 @@ class ZrcNestedController extends ZgwController {
 	 * @param IRequest            $request    The incoming request
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service
 	 * @param ZrcController       $zaken      The Zaken controller whose path a zaakeigenschap runs
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -66,6 +68,7 @@ class ZrcNestedController extends ZgwController {
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly ZrcController $zaken,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -214,6 +217,6 @@ class ZrcNestedController extends ZgwController {
 			return $authError;
 		}
 
-		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request))->decisionsOfCase(zaakUuid: $zaakUuid);
+		return (new ZrcCaseDecisions(zgwService: $this->zgwService, request: $this->request, logger: $this->logger))->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
 }//end class

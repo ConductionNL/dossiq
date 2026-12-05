@@ -50,10 +50,12 @@ final class MapsZgwRowsTest extends TestCase {
 	/**
 	 * A host composing the trait, exposing its private methods.
 	 *
+	 * @param LoggerInterface|null $logger The logger the host writes to; a silent mock when null.
+	 *
 	 * @return object The host.
 	 */
-	private function host(): object {
-		return new class($this->zgwService) {
+	private function host(?LoggerInterface $logger = null): object {
+		return new class($this->zgwService, $logger ?? $this->createMock(LoggerInterface::class)) {
 			use MapsZgwRows;
 			use NormalisesObjectRows;
 
@@ -61,9 +63,11 @@ final class MapsZgwRowsTest extends TestCase {
 			 * Constructor.
 			 *
 			 * @param ZgwServiceInterface $zgwService The ZGW service.
+			 * @param LoggerInterface     $logger     The logger the trait writes failures to.
 			 */
 			public function __construct(
 				private readonly ZgwServiceInterface $zgwService,
+				private readonly LoggerInterface $logger,
 			) {
 			}//end __construct()
 
@@ -156,8 +160,7 @@ final class MapsZgwRowsTest extends TestCase {
 	public function testFailuresAreLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('error')->with('X: boom');
-		$this->zgwService->method('getLogger')->willReturn($logger);
-		$host = $this->host();
+		$host = $this->host(logger: $logger);
 		$e = new \RuntimeException('boom');
 
 		$server = $host->call('loggedServerError', ['logPrefix' => 'X: ', 'e' => $e]);
