@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Kernel\Contracts;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
-use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
@@ -104,15 +103,6 @@ interface ZgwServiceInterface {
 	public function getBusinessRulesService(): ZgwBusinessRulesServiceInterface;
 
 	/**
-	 * Get the OpenRegister ConsumerMapper.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getConsumerMapper(): ?object;
-
-	/**
 	 * Get the logger.
 	 *
 	 * @return LoggerInterface
@@ -129,17 +119,6 @@ interface ZgwServiceInterface {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function getObjectService(): ?object;
-
-	/**
-	 * The besluiten decidiq holds, when a besluiten mapping reads decidiq beside its own schema.
-	 *
-	 * @param array<string, mixed> $mappingConfig The besluiten mapping.
-	 *
-	 * @return DecidiqBesluitRecords|null The records, or null to read the mapped schema alone
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 */
-	public function decidiqBesluiten(array $mappingConfig): ?DecidiqBesluitRecords;
 
 	/**
 	 * Get the ZGW mapping service.

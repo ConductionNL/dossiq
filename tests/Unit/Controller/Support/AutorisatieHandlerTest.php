@@ -120,7 +120,7 @@ final class AutorisatieHandlerTest extends TestCase {
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn ($req, string $component, string $scope): bool => in_array($scope, $this->heldScopes, true)
 		);
-		$zgw->method('getConsumerMapper')->willReturn($this->mapper);
+		$this->authOf($zgw)->method('consumers')->willReturn($this->mapper);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
