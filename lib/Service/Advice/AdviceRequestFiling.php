@@ -91,6 +91,29 @@ final class AdviceRequestFiling {
 	}//end file()
 
 	/**
+	 * The case's advice requests from the task store, or null when the schema store answers.
+	 *
+	 * Only tasks that stand for an `adviesAanvraag` row (their id is that row,
+	 * not the task) are advice on the case; a consultation's or an objection
+	 * referral's task on the same object is not. Null under `schema`, and when
+	 * the engine cannot be asked, so the caller reads the rows (dual-run).
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<int, array<string, mixed>>|null The request rows, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function requestsOnCase(string $caseId): ?array {
+		$rows = $this->taskStore?->adviceRequestsOn(caseId: $caseId);
+		if ($rows === null) {
+			return null;
+		}
+
+		return array_values(array_filter($rows, static fn (array $row): bool => $row['id'] !== $row['task']));
+	}//end requestsOnCase()
+
+	/**
 	 * Save the adviceRequest payload and answer the stored record.
 	 *
 	 * @param array{objectService: object, register: string, data: array, payload: array} $advice The OpenRegister ObjectService,

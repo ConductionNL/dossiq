@@ -330,7 +330,9 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function applyWorkflowGuard(string $caseId): array {
-		$all = $this->getAdviceForCase(caseId: $caseId);
+		// The rows, not the task store: an external advice's task stays open after
+		// its row is received until the portal answer lands (advice-onto-task 4.5).
+		$all = $this->repository->findForCase(caseId: $caseId);
 		$pending = [];
 
 		foreach ($all as $advice) {
@@ -355,7 +357,8 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function getAdviceForCase(string $caseId): array {
-		return $this->repository->findForCase(caseId: $caseId);
+		// advice-onto-task 4.3: the task store answers when advice_store says so.
+		return $this->filing->requestsOnCase(caseId: $caseId) ?? $this->repository->findForCase(caseId: $caseId);
 	}//end getAdviceForCase()
 
 	/**

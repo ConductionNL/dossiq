@@ -203,16 +203,49 @@ class AdviceTaskStore {
 				continue;
 			}
 
-			$requests[] = [
-				'id'       => $task['uuid'],
-				'subject'  => $task['title'],
-				'deadline' => $task['dueAt'],
-				'status'   => self::requestStatus(task: $task),
-			];
+			$requests[] = self::requestRow(task: $task);
 		}
 
 		return $requests;
 	}//end adviceRequestsOn()
+
+	/**
+	 * One advice task as the advice request a reader of `adviesAanvraag` knows.
+	 *
+	 * The id is the row the task stands for (its `legacyRef`), so a reminder or
+	 * transition posted on it still reaches the row while both stores are
+	 * written; a task without one keeps its own uuid. The advisor is the
+	 * external party of an external advice, else the assignee.
+	 *
+	 * @param array<string, mixed> $task The task row.
+	 *
+	 * @return array<string, mixed> The request row.
+	 */
+	private static function requestRow(array $task): array {
+		$metadata = (array)($task['metadata'] ?? []);
+		$legacy   = (string)($metadata['legacyRef'] ?? '');
+		$status   = self::requestStatus(task: $task);
+		$rowId    = (string)$task['uuid'];
+		if (str_starts_with($legacy, 'adviesAanvraag/') === true) {
+			$rowId = substr($legacy, strlen('adviesAanvraag/'));
+		}
+
+		$received = null;
+		if ($status === 'received') {
+			$received = ($task['decidedAt'] ?? '') ?: null;
+		}
+
+		return [
+			'id'          => $rowId,
+			'task'        => (string)$task['uuid'],
+			'subject'     => $task['title'],
+			'advisor'     => (string)($metadata['externalParty'] ?? $task['assignee'] ?? ''),
+			'requestedAt' => ($task['createdAt'] ?? '') ?: null,
+			'deadline'    => $task['dueAt'],
+			'receivedAt'  => $received,
+			'status'      => $status,
+		];
+	}//end requestRow()
 
 	/**
 	 * The `adviesAanvraag` status an advice task stands for.

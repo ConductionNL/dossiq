@@ -99,6 +99,10 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
                     'isTerminal' => ($record->isTerminal === true),
                     'outcome'    => $record->outcome,
                     'dueAt'      => (string)$record->dueAt?->format('Y-m-d'),
+                    'assignee'   => $record->assignee,
+                    'createdAt'  => (string)$record->createdAt?->format('c'),
+                    'decidedAt'  => (string)$record->decidedAt?->format('c'),
+                    'metadata'   => (array)($record->metadata ?? []),
                 ];
             }
 
