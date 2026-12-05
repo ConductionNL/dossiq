@@ -4420,11 +4420,15 @@
 						"integrationId": "notes",
 						"title": "Notes",
 						"subtitle": "Internal notes, also visible in the history",
-						"_note": "The Notes tab of the case panels: the library notes tab with @mentions posted to dossiq's notification endpoint. A note is stored by OpenRegister as a comment on the case and stays in dossiq; there is no sync to an external case register. The sidebar Notes tab stays.",
+						"_note": "The Notes tab of the case panels: the library notes tab with @mentions posted to dossiq's notification endpoint. A note is stored by OpenRegister as a comment on the case and stays in dossiq; there is no sync to an external case register. The sidebar Notes tab stays. `templateSource` offers the note templates of the case's case type above the note box (starter-content-and-templates 7.2): a picked template fills an empty note.",
 						"props": {
 							"composer": "button",
 							"noteRows": "authored",
-							"mentionUrl": "/apps/dossiq/api/notes/mention"
+							"mentionUrl": "/apps/dossiq/api/notes/mention",
+							"templateSource": {
+								"url": "/apps/dossiq/api/content-templates/note",
+								"params": {"case": "@objectId"}
+							}
 						}
 					},
 					{
