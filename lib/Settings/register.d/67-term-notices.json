@@ -59,7 +59,6 @@
           "body": {
             "type": "string",
             "title": "Body",
-            "format": "textarea",
             "description": "The wording, with placeholders in braces such as {reference}."
           },
           "placeholders": {

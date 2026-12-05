@@ -117,10 +117,14 @@ otherwise; `--base development`, `[skip ci]`, merge development in, never rebase
       fallback. `TermLetters` keeps only which rows a letter is made of and the computed values, filled in one pass.
       `TermLettersGoldenTest` byte-identical (80 letters); `NoticeTemplatesTest` covers fallback, a register row
       winning, an unreadable register and a value never filled twice.
-- [ ] 5.4 An administrator's edited template row survives a package re-install (adopt, do not overwrite).
-      Open: the rows ship in the base register, not a package (see 5.2). OpenRegister's import keeps every value of
-      a stored seed when its shipped content did not change (`ShippedSeedContent`), so an edit survives a re-import;
-      a release that changes a row's wording writes it (OpenRegister's seed rule). Live check on NC 34 + PG 16 pending.
+- [x] 5.4 An administrator's edited template row survives a package re-install (adopt, do not overwrite).
+      Done 5 Dec on NC 34 + PG 16 (OpenRegister main 6c1faff9). The rows ship in the base register, not a package
+      (see 5.2). Found first: the schema's `body` carried `format: textarea`, which OpenRegister refuses, so the fresh
+      import rejected the schema and skipped all 31 rows; the format is dropped. Then: 31 rows imported; the `doorzending`
+      nl subject edited as admin in the register; the container-built `TermLetters` wrote the edited subject; a forced
+      re-import (schema description changed, so the import ran and updated the schema) left the edited row as edited.
+      OpenRegister keeps a stored seed's values while its shipped content is unchanged (`ShippedSeedContent`); a
+      release that changes a row's wording writes that row.
 
 ## 6. Close
 
