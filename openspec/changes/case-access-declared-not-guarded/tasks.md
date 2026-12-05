@@ -65,4 +65,14 @@
       > `grep -rn "CaseAccessGuard\|CaseAccessPolicy" lib` answers nothing (checked).
 - [ ] 4.2 Live: the case-access e2e specs (handler, team, assignedGroup, stranger, deelzaak through its parent) green
       on NC 34 + PostgreSQL 16 with OpenRegister main.
+      > 5 Dec 2026, NC 34 + PostgreSQL 16, OpenRegister main plus openregister branch
+      > `app-lane/dossiq-2/case-access-declared-not-guarded-openregister`, by curl on one seeded case (assignee
+      > alice, assignedGroup dossiq-sociaal-domein, intern): GET `/api/cases/{id}/links` (read) and POST
+      > `/api/cases/{id}/links/{role}` (handle). admin read 200, change passes the gate (400 on the body);
+      > assignee the same; assignedGroup member read passes the gate, change 403; stranger 403 on both.
+      > The live run found two defects the unit suite could not: OpenRegister refused to save a block naming an
+      > undeclared verb (so the projector could not write the team rules either), and refused a declared verb
+      > nobody votes on. Fixed by `Listener/CaseHandleVerbListener` declaring `handle` with OpenRegister's new
+      > `rulesDecide` flag (openregister change an-app-declares-object-access-rather-than-guarding-it 1.3).
+      > Still open: the Playwright specs, the handling-team row and a deelzaak through its parent, live.
 - [ ] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
