@@ -287,7 +287,12 @@ class CaseAttentionConditionService {
 			return $this->l10n->n($singular, $plural, $overdue);
 		}
 
-		return str_replace('%n', (string)$overdue, ($overdue === 1 ? $singular : $plural));
+		$text = $plural;
+		if ($overdue === 1) {
+			$text = $singular;
+		}
+
+		return str_replace('%n', (string)$overdue, $text);
 	}//end adviceOverdue()
 
 	/**

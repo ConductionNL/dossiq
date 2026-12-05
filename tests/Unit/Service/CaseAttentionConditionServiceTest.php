@@ -123,7 +123,10 @@ class CaseAttentionConditionServiceTest extends TestCase {
 			],
 		];
 
-		$this->assertSame('2 advice requests are past the date they were asked for.', $service->reasonFor('advice-request-overdue', [], self::now(), $context));
+		$this->assertSame(
+			expected: '2 advice requests are past the date they were asked for.',
+			actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context)
+		);
 		$this->assertSame('', $service->reasonFor('advice-request-overdue', [], self::now(), ['adviceRequests' => 'broken']));
 		$this->assertSame('', $service->reasonFor('advice-request-overdue', [], self::now()));
 	}//end testOverdueAdviceRequestsAreCounted()
@@ -164,7 +167,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReasonsAreTranslated(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text): string => [
 				'The date this case had to be decided by has passed.' => 'De datum waarop over deze zaak besloten moest zijn, is voorbij.',
@@ -173,14 +176,21 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		$l10n->expects($this->once())->method('n')
 			->with('%n advice request is past the date it was asked for.', '%n advice requests are past the date they were asked for.', 1)
 			->willReturn('1 adviesaanvraag is over de gevraagde datum heen.');
-		$service = new CaseAttentionConditionService($this->createMock(LoggerInterface::class), null, $l10n);
+		$service = new CaseAttentionConditionService(
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsService: null,
+			l10n: $l10n
+		);
 
 		$this->assertSame(
-			'De datum waarop over deze zaak besloten moest zijn, is voorbij.',
-			$service->reasonFor('term-exceeded', ['deadline' => '2026-11-13'], self::now())
+			expected: 'De datum waarop over deze zaak besloten moest zijn, is voorbij.',
+			actual: $service->reasonFor('term-exceeded', ['deadline' => '2026-11-13'], self::now())
 		);
 		$context = ['adviceRequests' => [['status' => 'open', 'deadline' => '2026-11-01']]];
-		$this->assertSame('1 adviesaanvraag is over de gevraagde datum heen.', $service->reasonFor('advice-request-overdue', [], self::now(), $context));
+		$this->assertSame(
+			expected: '1 adviesaanvraag is over de gevraagde datum heen.',
+			actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context)
+		);
 	}//end testTheReasonsAreTranslated()
 
 	/**
