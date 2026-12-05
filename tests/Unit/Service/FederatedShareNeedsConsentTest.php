@@ -30,7 +30,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTransferServiceInterface;
 use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
@@ -75,7 +75,7 @@ class FederatedShareNeedsConsentTest extends TestCase {
 		return new CaseSharingService(
 			settingsService: $this->createMock(SettingsService::class),
 			gateway: $this->createMock(OpenRegisterSharingGateway::class),
-			accessPolicy: $this->createMock(CaseAccessPolicy::class),
+			caseAccess: $this->createMock(CaseAccessQuestionInterface::class),
 			accessLinks: $this->createMock(CaseAccessLinkService::class),
 			linkShares: $this->createMock(CaseLinkShares::class),
 			federatedShares: $this->federated,

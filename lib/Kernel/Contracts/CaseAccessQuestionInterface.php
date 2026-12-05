@@ -73,6 +73,18 @@ interface CaseAccessQuestionInterface {
 	public function allowsHandle(string $caseId, IUser $user): bool;
 
 	/**
+	 * Whether the user with this uid may act on the case; for callers that hold a uid, not a user.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param string $userId The uid asked about.
+	 *
+	 * @return bool False also when OpenRegister cannot answer (fail closed).
+	 *
+	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 */
+	public function allowsUserToHandle(string $caseId, string $userId): bool;
+
+	/**
 	 * Refuse unless the user may act on the case.
 	 *
 	 * @param string $caseId The case UUID.

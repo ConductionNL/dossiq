@@ -42,11 +42,27 @@
       > that took the guard now take `CaseAccessQuestionInterface`; phpstan on lib/ adds no finding.
 - [x] 3.2 MCP tools (`lib/Service/Mcp/*Tools.php`); parity green.
       > `CaseTools`, `TaskTools`, `TermTools`, `AppointmentTools`, `DecisionDocumentTools`; with 3.1.
-- [ ] 3.3 `CaseSharingService` and `FederatedCaseShareService` stop calling `CaseAccessPolicy`; the share-minter
+- [x] 3.3 `CaseSharingService` and `FederatedCaseShareService` stop calling `CaseAccessPolicy`; the share-minter
       rule is OpenRegister's issuer rule.
-- [ ] 4.1 Delete `Service/CaseAccessGuard`, `Kernel/Contracts/CaseAccessGuardInterface`,
+      > `CaseSharingService::canUserAccessCase()` asks `CaseAccessQuestionInterface::allowsUserToHandle()`
+      > (the declared `handle`: assignee, administrators). `CaseAccessPolicy` granted admin, assignee and anyone
+      > who once created a dossiq caseShare record, and failed OPEN on three branches. D-2 drops the fail-open
+      > branches; the "created a share" branch is not carried over as a dossiq rule: a sharer who is still the
+      > assignee keeps it through `handle`, and OpenRegister's issuer rule (its change's section 3) keeps the
+      > issuer's READ on the grants it issued. The conservative reading (never wider than before) is recorded as
+      > DECISION (dossiq-2) in COORDINATOR-QUEUE.md. `CaseAccessPolicy`, its value object
+      > `Sharing\CaseAccessQuestion` and their two tests are deleted.
+- [x] 4.1 Delete `Service/CaseAccessGuard`, `Kernel/Contracts/CaseAccessGuardInterface`,
       `Service/Sharing/CaseAccessPolicy` and their aliases; `grep -rn "CaseAccessGuard\|CaseAccessPolicy" lib`
       answers nothing; their tests are retired or rewritten onto the parity matrix.
+      > Deleted, with `CaseAccessGuardReadAccessTest`, `CaseAccessGuardCallerGoldenTest` and
+      > `CaseAccessGuardInheritanceTest`. The parity harness now holds the guard's answers as recorded on
+      > 5 Dec 2026 and still fails when the declaration drifts (checked by removing the fragment). The WOO
+      > assessment controller tests that built a real guard use `tests/Support/DeclaredCaseAccess` (admin or
+      > assignee, closed when unanswerable); four of their methods unit-tested the guard itself and are retired
+      > onto `CaseAccessQuestionTest` (absent, missing case) and the parity matrix (assignee, admin). The
+      > catch-return-null allowlist loses the guard's `loadCase` entry (ceiling 228 to 227).
+      > `grep -rn "CaseAccessGuard\|CaseAccessPolicy" lib` answers nothing (checked).
 - [ ] 4.2 Live: the case-access e2e specs (handler, team, assignedGroup, stranger, deelzaak through its parent) green
       on NC 34 + PostgreSQL 16 with OpenRegister main.
 - [ ] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.

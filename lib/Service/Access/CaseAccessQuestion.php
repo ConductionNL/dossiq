@@ -77,7 +77,7 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsRead(string $caseId, IUser $user): bool {
-		return $this->asks(caseId: $caseId, user: $user, action: 'read');
+		return $this->asks(caseId: $caseId, uid: $user->getUID(), action: 'read');
 	}//end allowsRead()
 
 	/**
@@ -91,8 +91,22 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
 	 */
 	public function allowsHandle(string $caseId, IUser $user): bool {
-		return $this->asks(caseId: $caseId, user: $user, action: self::HANDLE);
+		return $this->asks(caseId: $caseId, uid: $user->getUID(), action: self::HANDLE);
 	}//end allowsHandle()
+
+	/**
+	 * Whether the user with this uid may act on the case.
+	 *
+	 * @param string $caseId The case UUID.
+	 * @param string $userId The uid asked about.
+	 *
+	 * @return bool False also when OpenRegister cannot answer.
+	 *
+	 * @spec openspec/changes/case-access-declared-not-guarded/tasks.md
+	 */
+	public function allowsUserToHandle(string $caseId, string $userId): bool {
+		return $this->asks(caseId: $caseId, uid: $userId, action: self::HANDLE);
+	}//end allowsUserToHandle()
 
 	/**
 	 * Refuse unless the user may act on the case.
@@ -122,13 +136,12 @@ class CaseAccessQuestion implements CaseAccessQuestionInterface {
 	 * only access decision. Tenancy still applies to the find.
 	 *
 	 * @param string $caseId The case UUID.
-	 * @param IUser  $user   The user asked about.
+	 * @param string $uid    The uid asked about.
 	 * @param string $action The verb.
 	 *
 	 * @return bool The answer, false when there is none.
 	 */
-	private function asks(string $caseId, IUser $user, string $action): bool {
-		$uid = $user->getUID();
+	private function asks(string $caseId, string $uid, string $action): bool {
 		if ($uid === '' || $caseId === '') {
 			return false;
 		}

@@ -1,11 +1,12 @@
 <?php
 
 /**
- * Parity harness: CaseAccessGuard against the declared case authorization block.
+ * Parity harness: what CaseAccessGuard answered against the declared case authorization block.
  *
- * Runs the old guard and the OpenRegister question over the fixture matrix of
- * design D-1 of case-access-declared-not-guarded, and reports every row where
- * they differ. The OpenRegister side is the case schema's `authorization` block
+ * Holds the old guard's answers over the fixture matrix of design D-1 of
+ * case-access-declared-not-guarded (recorded from the guard on 5 December
+ * 2026, before task 4.1 deleted it), runs the OpenRegister question over the
+ * same matrix, and reports every row where they differ. The OpenRegister side is the case schema's `authorization` block
  * as dossiq ships and projects it: the register fragments merged onto the
  * monolith, CaseTeamAccessRules' handling-team entries appended, and the
  * AssignedGroupReadRows matrix rows of the user. It is evaluated by a small
@@ -14,8 +15,8 @@
  * OpenRegister itself is not loaded in dossiq's unit suite. The live check of
  * the same matrix against OpenRegister main is task 4.2.
  *
- * Read compares `hasCaseReadAccess` with `read`; mutation compares
- * `hasCaseMutationAccess` with the declared `handle` verb (Ruben, 5 December
+ * Read compares the guard's `hasCaseReadAccess` with `read`; mutation compares
+ * its `hasCaseMutationAccess` with the declared `handle` verb (Ruben, 5 December
  * 2026, option b). `update` is printed beside it to show the row the decision
  * keeps out: a handling team edits through the object API, it does not handle.
  *
@@ -42,17 +43,11 @@ use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Access\AssignedGroupReadRows;
 use OCA\Dossiq\Service\Access\CaseTeamAccessRules;
 use OCA\Dossiq\Service\Access\CaseTypeRightsMatrixRows;
-use OCA\Dossiq\Service\CaseAccessGuard;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use OCA\Dossiq\Service\SettingsService;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Rbac\GrantLookup;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * The D-1 fixture matrix, guard against declaration.
@@ -104,15 +99,11 @@ class CaseAccessParityTest extends TestCase {
 	 */
 	public function testGuardAndDeclarationAgreeOnEveryRow(): void {
 		$differences = [];
-		foreach ($this->rows() as $label => [$uid, $case, $openRegister]) {
-			$guard = $this->guard(case: $case, openRegister: $openRegister);
-			$user = $this->user(uid: $uid);
+		foreach ($this->rows() as $label => [$uid, $case, $openRegister, $guardRead, $guardHandle]) {
+			$asked = (($openRegister === true) ? $case : null);
 			$pairs = [
-				'read' => [$guard->hasCaseReadAccess('case-1', $user), $this->declared(action: 'read', uid: $uid, case: $openRegister ? $case : null)],
-				CaseAccessQuestionInterface::HANDLE => [
-					$guard->hasCaseMutationAccess('case-1', $user),
-					$this->declared(action: CaseAccessQuestionInterface::HANDLE, uid: $uid, case: $openRegister ? $case : null),
-				],
+				'read' => [$guardRead, $this->declared(action: 'read', uid: $uid, case: $asked)],
+				CaseAccessQuestionInterface::HANDLE => [$guardHandle, $this->declared(action: CaseAccessQuestionInterface::HANDLE, uid: $uid, case: $asked)],
 			];
 			foreach ($pairs as $verb => [$old, $new]) {
 				$row = $label . ' / ' . $verb;
@@ -135,7 +126,6 @@ class CaseAccessParityTest extends TestCase {
 
 		$this->assertTrue($this->declared(action: 'update', uid: 'tom', case: $case));
 		$this->assertFalse($this->declared(action: CaseAccessQuestionInterface::HANDLE, uid: 'tom', case: $case));
-		$this->assertFalse($this->guard(case: $case, openRegister: true)->hasCaseMutationAccess('case-1', $this->user(uid: 'tom')));
 	}//end testHandlingTeamUpdatesButDoesNotHandle()
 
 	/**
@@ -152,22 +142,25 @@ class CaseAccessParityTest extends TestCase {
 	}//end testBlockDeclaresClosedPostureAndAssigneeOnlyHandle()
 
 	/**
-	 * The matrix of design D-1.
+	 * The matrix of design D-1, with what CaseAccessGuard answered on each row.
 	 *
-	 * @return array<string, array{0: string, 1: array<string, mixed>, 2: bool}> Label to uid, case and whether OpenRegister answers.
+	 * @return array<string, array{0: string, 1: array<string, mixed>, 2: bool, 3: bool, 4: bool}>
+	 *         Label to uid, case, whether OpenRegister answers, the guard's read and the guard's mutation.
 	 */
 	private function rows(): array {
+		$intern = $this->case(confidentiality: 'intern');
 		$rows = [
-			'administrator' => ['admin', $this->case(confidentiality: 'intern'), true],
-			'assignee' => ['alice', $this->case(confidentiality: 'intern'), true],
-			'grant holder' => ['gina', $this->case(confidentiality: 'intern'), true],
-			'handling team member' => ['tom', $this->case(confidentiality: 'intern'), true],
-			'stranger' => ['mallory', $this->case(confidentiality: 'intern'), true],
-			'assignee, OpenRegister absent' => ['alice', $this->case(confidentiality: 'intern'), false],
-			'administrator, OpenRegister absent' => ['admin', $this->case(confidentiality: 'intern'), false],
+			'administrator' => ['admin', $intern, true, true, true],
+			'assignee' => ['alice', $intern, true, true, true],
+			'grant holder' => ['gina', $intern, true, true, false],
+			'handling team member' => ['tom', $intern, true, true, false],
+			'stranger' => ['mallory', $intern, true, false, false],
+			'assignee, OpenRegister absent' => ['alice', $intern, false, false, false],
+			'administrator, OpenRegister absent' => ['admin', $intern, false, true, true],
 		];
-		foreach (CaseTypeRightsMatrixRows::LEVELS as $level) {
-			$rows['assignedGroup member at ' . $level] = ['gerda', $this->case(confidentiality: $level), true];
+		// The guard let a member of the case's assignedGroup read up to and including vertrouwelijk, and change nothing.
+		foreach (CaseTypeRightsMatrixRows::LEVELS as $index => $level) {
+			$rows['assignedGroup member at ' . $level] = ['gerda', $this->case(confidentiality: $level), true, ($index <= 4), false];
 		}
 
 		return $rows;
@@ -321,89 +314,6 @@ class CaseAccessParityTest extends TestCase {
 
 		return (new AssignedGroupReadRows(session: $session, groups: $groups))->rows();
 	}//end matrixRows()
-
-	/**
-	 * The guard, over one case, with or without OpenRegister.
-	 *
-	 * @param array<string, mixed> $case         The case.
-	 * @param bool                 $openRegister Whether OpenRegister answers.
-	 *
-	 * @return CaseAccessGuard The guard.
-	 */
-	private function guard(array $case, bool $openRegister): CaseAccessGuard {
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnMap(
-			[
-				['register', '', '14'],
-				['case_schema', '', '24'],
-				['case_type_schema', '', '25'],
-			]
-		);
-		$settings->method('getObjectService')->willReturn($openRegister ? $this->objectService(case: $case) : null);
-		$settings->method('getObjectGrantResolver')->willReturn($openRegister ? $this->grants() : null);
-
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => in_array('admin', (self::GROUPS[$uid] ?? []), true));
-		$groups->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => in_array($group, (self::GROUPS[$uid] ?? []), true));
-
-		return new CaseAccessGuard(settingsService: $settings, groupManager: $groups, logger: $this->createMock(LoggerInterface::class));
-	}//end guard()
-
-	/**
-	 * An object service that finds the case and its case type.
-	 *
-	 * @param array<string, mixed> $case The case.
-	 *
-	 * @return object The double.
-	 */
-	private function objectService(array $case): object {
-		return new class($case, self::CASE_TYPE) {
-
-			/**
-			 * Constructor.
-			 *
-			 * @param array<string, mixed> $case     The case.
-			 * @param array<string, mixed> $caseType Its case type.
-			 */
-			public function __construct(
-				private readonly array $case,
-				private readonly array $caseType,
-			) {
-			}
-
-			/**
-			 * Find by id.
-			 *
-			 * @param string                 $id            The id.
-			 * @param ObjectFindOptions|null $options       Ignored.
-			 * @param bool                   $_rbac         Ignored.
-			 * @param bool                   $_multitenancy Ignored.
-			 *
-			 * @return array<string, mixed>|null The object.
-			 */
-			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
-				return match ($id) {
-					'case-1' => $this->case,
-					'ct-1' => $this->caseType,
-					default => null,
-				};
-			}
-		};
-	}//end objectService()
-
-	/**
-	 * A grant resolver that knows the grant holders.
-	 *
-	 * @return ObjectGrantResolverInterface The double.
-	 */
-	private function grants(): ObjectGrantResolverInterface {
-		$grants = $this->createMock(ObjectGrantResolverInterface::class);
-		$grants->method('isGranted')->willReturnCallback(
-			static fn (GrantLookup $lookup, string $action = 'read'): bool => ($action === 'read' && in_array($lookup->userId, self::GRANTED, true) === true)
-		);
-
-		return $grants;
-	}//end grants()
 
 	/**
 	 * A user double.

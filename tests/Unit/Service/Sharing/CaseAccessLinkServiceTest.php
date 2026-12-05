@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Sharing\AccessLinkProjection;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
@@ -230,7 +230,7 @@ final class CalFakeObjectService {
  *
  * @uses \OCA\Dossiq\Service\CaseSharingService
  * @uses \OCA\Dossiq\Service\Sharing\AccessLinkProjection
- * @uses \OCA\Dossiq\Service\Sharing\CaseAccessPolicy
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
  * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
@@ -287,7 +287,7 @@ class CaseAccessLinkServiceTest extends TestCase {
 		$this->service = new CaseSharingService(
 			settingsService: $settings,
 			gateway: $gateway,
-			accessPolicy: new CaseAccessPolicy($settings, $gateway, $this->createMock(IGroupManager::class), $logger),
+			caseAccess: $this->createStub(CaseAccessQuestionInterface::class),
 			accessLinks: $this->accessLinks,
 			linkShares: $this->linkShares,
 			federatedShares: new FederatedCaseShareService(

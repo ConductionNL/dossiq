@@ -70,7 +70,6 @@ use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BulkJobHandoffInterface;
 use OCA\Dossiq\Kernel\Contracts\BurgerIdentificationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessLinkServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessPurposeServiceInterface;
@@ -907,7 +906,6 @@ final class ContractBindings {
 		BulkJobHandoffInterface::class => BulkJobHandoff::class,
 		BurgerIdentificationServiceInterface::class => BurgerIdentificationService::class,
 		CallbackServiceInterface::class => CallbackService::class,
-		CaseAccessGuardInterface::class => CaseAccessGuard::class,
 		CaseAccessQuestionInterface::class => CaseAccessQuestion::class,
 		CaseAccessLinkServiceInterface::class => CaseAccessLinkService::class,
 		CaseAccessPurposeServiceInterface::class => CaseAccessPurposeService::class,
