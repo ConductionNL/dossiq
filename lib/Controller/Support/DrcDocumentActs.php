@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCP\IL10N;
@@ -95,12 +96,19 @@ final class DrcDocumentActs {
 	 * @param IRequest                    $request    The incoming request.
 	 * @param IL10N                       $l10n       The localization service.
 	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
+	 * @param ZgwMappingServiceInterface  $mappings   The ZGW mapping configurations, by resource key.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function __construct(ZgwServiceInterface $zgwService, IRequest $request, IL10N $l10n, ZgwDocumentServiceInterface $documents) {
+	public function __construct(
+		ZgwServiceInterface $zgwService,
+		IRequest $request,
+		IL10N $l10n,
+		ZgwDocumentServiceInterface $documents,
+		ZgwMappingServiceInterface $mappings,
+	) {
 		$objects              = new MappedObjectCalls();
 		$this->referenceRules = new DocumentReferenceRules(zgwService: $zgwService, l10n: $l10n, objects: $objects);
 		$this->locks          = new DrcDocumentLocks(zgwService: $zgwService, request: $request, l10n: $l10n, objects: $objects);
@@ -120,7 +128,13 @@ final class DrcDocumentActs {
 			referenceRules: $this->referenceRules,
 			objects: $objects
 		);
-		$this->download       = new DrcDocumentDownload(zgwService: $zgwService, documents: $documents, l10n: $l10n, objects: $objects);
+		$this->download       = new DrcDocumentDownload(
+			zgwService: $zgwService,
+			documents: $documents,
+			l10n: $l10n,
+			objects: $objects,
+			mappings: $mappings
+		);
 	}//end __construct()
 
 	/**

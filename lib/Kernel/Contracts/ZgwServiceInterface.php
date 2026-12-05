@@ -111,15 +111,6 @@ interface ZgwServiceInterface {
 	public function getObjectService(): ?object;
 
 	/**
-	 * Get the ZGW mapping service.
-	 *
-	 * @return ZgwMappingServiceInterface
-	 *
-	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 */
-	public function getZgwMappingService(): ZgwMappingServiceInterface;
-
-	/**
 	 * The list, show, create, update and delete of a ZGW resource.
 	 *
 	 * @return ZgwResourceOperations

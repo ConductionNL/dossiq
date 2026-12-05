@@ -141,14 +141,14 @@ class DrcDocumentHelpersTest extends TestCase {
 		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(null);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
 		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
 		$documents->expects($this->never())->method($this->anything());
 		$download = new DrcDocumentDownload(
 			zgwService: $zgw,
 			documents: $documents,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			mappings: $mappings
 		);
 
 		$response = $download->download(uuid: 'doc-1');

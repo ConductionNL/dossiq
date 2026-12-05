@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
 use OCA\Dossiq\Controller\Support\DrcChunkedUpload;
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
@@ -99,7 +100,8 @@ final class DrcDocumentActsTest extends TestCase {
 			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			documents: $this->createMock(originalClassName: ZgwDocumentService::class)
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
 		);
 	}//end acts()
 
