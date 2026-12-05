@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -62,6 +63,7 @@ class ZrcDocumentLinkSync {
 	 * @param IL10N               $l10n       The translations, for the refused zaak delete.
 	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -69,6 +71,7 @@ class ZrcDocumentLinkSync {
 		private readonly IL10N $l10n,
 		private readonly ZgwMappingServiceInterface $mappings,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -119,7 +122,7 @@ class ZrcDocumentLinkSync {
 
 		$englishData = $this->oioEnglishData(oioConfig: $oioConfig, caseUrl: $caseUrl, ioUrl: $ioUrl);
 
-		$this->zgwService->getObjectService()->saveObject(
+		$this->openRegister->objectService()->saveObject(
 			object: $englishData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(
 					register: $oioConfig['sourceRegister'],
@@ -193,7 +196,7 @@ class ZrcDocumentLinkSync {
 			return null;
 		}
 
-		$zioObj = $this->zgwService->getObjectService()->find(
+		$zioObj = $this->openRegister->objectService()->find(
 			$uuid,
 			new ObjectFindOptions(register: $zioConfig['sourceRegister'], schema: $zioConfig['sourceSchema'])
 		);
@@ -336,19 +339,19 @@ class ZrcDocumentLinkSync {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteMatchingOios(ZgwSearchScope $oioScope, string $caseUrl, string $ioUrl): void {
-		$query = $this->zgwService->getObjectService()->buildSearchQuery(
+		$query = $this->openRegister->objectService()->buildSearchQuery(
 			requestParams: ['object' => $caseUrl, 'document' => $ioUrl],
 			register: $oioScope->register,
 			schema: $oioScope->schema
 		);
-		$result = $this->zgwService->getObjectService()->searchObjectsPaginated(query: $query);
+		$result = $this->openRegister->objectService()->searchObjectsPaginated(query: $query);
 
 		foreach (($result['results'] ?? []) as $oioObj) {
 			$oioData = $this->objectToArray(row: $oioObj);
 
 			$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
 			if ($oioUuid !== '') {
-				$this->zgwService->getObjectService()->deleteObject(new ObjectDeletion(uuid: $oioUuid));
+				$this->openRegister->objectService()->deleteObject(new ObjectDeletion(uuid: $oioUuid));
 				$this->logger->info(
 					'zrc-005b: Deleted ObjectInformatieObject ' . $oioUuid
 				);
@@ -431,7 +434,7 @@ class ZrcDocumentLinkSync {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncDeleteOiosOfCase(string $uuid, ZgwSearchScope $zioScope): void {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		try {
 			$page = 1;
 			do {

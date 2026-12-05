@@ -34,6 +34,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 final class ZrcReadAccessStore {
@@ -51,6 +52,8 @@ final class ZrcReadAccessStore {
 }//end class
 
 final class ZrcCaseReadAccessTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
@@ -78,7 +81,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
-		$zgw->method('getObjectService')->willReturn($this->store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null
 		);
@@ -105,6 +108,7 @@ final class ZrcCaseReadAccessTest extends TestCase {
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}
 

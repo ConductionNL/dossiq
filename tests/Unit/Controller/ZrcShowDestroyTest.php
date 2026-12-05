@@ -31,6 +31,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
@@ -67,6 +68,8 @@ class ZrcShowDestroyStore {
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
  */
 class ZrcShowDestroyTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -132,7 +135,7 @@ class ZrcShowDestroyTest extends TestCase {
 		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
-		$zgw->method('getObjectService')->willReturn($this->store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $api, string $resource): ?array => ($resource === 'zaken') ? null : ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
@@ -173,6 +176,7 @@ class ZrcShowDestroyTest extends TestCase {
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $mapping,
 			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()
 

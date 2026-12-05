@@ -33,6 +33,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
@@ -91,6 +92,8 @@ class ZrcCaseListsStore {
  */
 class ZrcCaseListsTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 
 	/**
@@ -133,6 +136,7 @@ class ZrcCaseListsTest extends TestCase {
 			zgwService: $zgw,
 			zaken: $this->controllerOver(zgw: $zgw),
 			logger: $this->logger(),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end nested()
 
@@ -146,7 +150,7 @@ class ZrcCaseListsTest extends TestCase {
 	private function zgw(ZrcCaseListsStore $store): ZgwService {
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
-		$zgw->method('getObjectService')->willReturn($store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
 		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
@@ -191,6 +195,7 @@ class ZrcCaseListsTest extends TestCase {
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->logger(),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controllerOver()
 

@@ -36,6 +36,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
@@ -44,6 +45,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 class ZrcDocumentLinkSyncTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -174,14 +177,14 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 		$mappingService->method('getMapping')->willReturnCallback(static fn (string $key): ?array => $mappings[$key] ?? null);
 
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken/api/v1/zaken');
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $logger);
+		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $logger, openRegister: $this->bridgeOf($this->zgw));
 	}//end sync()
 
 	/**

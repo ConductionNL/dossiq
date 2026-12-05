@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Support\NormalisesObjectRows;
@@ -63,12 +64,14 @@ class ZrcClosedCaseState {
 	 * @param IRequest                    $request     The request, for the consumer's scopes.
 	 * @param ZgwParentStateResolver      $parentState Answers whether the parent zaak is closed.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZgwParentStateResolver $parentState,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		$this->objects = new MappedObjectCalls();
 	}//end __construct()
@@ -88,7 +91,7 @@ class ZrcClosedCaseState {
 		$hasGeforceerd = true;
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
-		if ($mappingConfig !== null && $this->zgwService->getObjectService() !== null) {
+		if ($mappingConfig !== null && $this->openRegister->objectService() !== null) {
 			[$caseClosed, $hasGeforceerd] = $this->closedStateOrDeny(resource: $resource, uuid: $uuid, mappingConfig: $mappingConfig);
 		}
 
@@ -133,11 +136,11 @@ class ZrcClosedCaseState {
 	 */
 	private function closedStateOf(string $resource, string $uuid, array $mappingConfig): array {
 		$existingData = $this->objectToArray(
-			row: $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig)
+			row: $this->objects->find(objectService: $this->openRegister->objectService(), uuid: $uuid, mapping: $mappingConfig)
 		);
 
 		$caseClosed = $this->parentState->resolveZaakClosed(
-			objectService: $this->zgwService->getObjectService(),
+			objectService: $this->openRegister->objectService(),
 			resource: $resource,
 			existingData: $existingData
 		);

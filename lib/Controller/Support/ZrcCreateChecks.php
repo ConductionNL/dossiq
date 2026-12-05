@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCP\AppFramework\Http;
@@ -61,6 +62,7 @@ class ZrcCreateChecks {
 	 * @param \Closure                    $scopeDenial   Given a ZRC scope, the controller's permission denied
 	 *                                                   response when the consumer lacks it, else null.
 	 * @param ZgwParentStateResolver      $parentState   Answers whether the parent zaak is closed.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
@@ -68,6 +70,7 @@ class ZrcCreateChecks {
 		private readonly DocumentJoinHomingInterface $joinHoming,
 		private readonly \Closure $scopeDenial,
 		private readonly ZgwParentStateResolver $parentState,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -85,7 +88,7 @@ class ZrcCreateChecks {
 	public function rulesResult(string $resource, array $body, array $mappingConfig): array {
 		// ZRC-specific: resolve zaak closed from body before validation.
 		$caseClosed = $this->parentState->resolveZaakClosedFromBody(
-			objectService: $this->zgwService->getObjectService(),
+			objectService: $this->openRegister->objectService(),
 			resource: $resource,
 			body: $body
 		);
@@ -96,7 +99,7 @@ class ZrcCreateChecks {
 		}
 
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
-		$check->objectService = $this->zgwService->getObjectService();
+		$check->objectService = $this->openRegister->objectService();
 		$check->mappingConfig = $mappingConfig;
 		$check->caseClosed    = $caseClosed;
 		$check->hasGeforceerd = $hasGeforceerd;

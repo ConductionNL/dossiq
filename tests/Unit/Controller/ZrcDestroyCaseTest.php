@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -79,6 +80,8 @@ final class ZrcDestroyStore {
 
 final class ZrcDestroyCaseTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
 	use StubsZgwServiceParts;
 	private const CASE_UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
@@ -115,7 +118,7 @@ final class ZrcDestroyCaseTest extends TestCase {
 		$this->authOf($zgwService)->method('hasScope')->willReturnCallback(
 			fn (mixed $request, string $component, string $scope): bool => ($this->scopes[$scope] ?? false)
 		);
-		$zgwService->method('getObjectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);
+		$this->bridgeOf($zgwService)->method('objectService')->willReturnCallback(fn (): ?object => $this->storeAvailable === true ? $this->store : null);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			fn (): ?array => $this->mapped === true ? ['sourceRegister' => '12', 'sourceSchema' => '34'] : null
 		);
@@ -145,6 +148,7 @@ final class ZrcDestroyCaseTest extends TestCase {
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $mappingService,
 			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 
 		return $controller->destroy(resource: 'zaken', uuid: self::CASE_UUID);
