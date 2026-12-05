@@ -83,5 +83,9 @@
       > none skipped (its schema read now pages, the first 200 schemas missed `case`); `handling-team-claims-from-the-queue.spec.ts`
       > 1 passed (its row locator also reads the object list the queue now draws); `case-access-card.spec.ts` and
       > `case-sharing-mints-access-links.spec.ts` 7 passed.
+      > Run 3, same day, same stack shape (OpenRegister main cd338a28): `case-access-is-declared.spec.ts` adds the row
+      > the matrix above leaves out, a read share on the parent reaching its deelzaak (sharee reads it, may not handle
+      > it, a stranger still gets nothing): 6 of 6 green. OpenRegister carries grants down the hierarchy, not the
+      > parent's rule matches, so the parent's assignee alone does not read the deelzaak.
 - [x] 4.3 Hand back to OpenRegister: or lane may tick `an-app-declares-object-access-rather-than-guarding-it` 6.1.
       > Ticked there in openregister#11967 (merged 5 Dec 2026).
