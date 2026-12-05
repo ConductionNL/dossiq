@@ -177,7 +177,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 			);
 		}
 
-		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync);
+		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $zgw->getLogger());
 	}//end handler()
 
 	/**

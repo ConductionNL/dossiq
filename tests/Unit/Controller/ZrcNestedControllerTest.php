@@ -148,6 +148,7 @@ class ZrcNestedControllerTest extends TestCase {
 				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 				logger: $zgw->getLogger(),
 			),
+			logger: $zgw->getLogger(),
 		);
 
 		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));

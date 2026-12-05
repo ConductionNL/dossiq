@@ -98,7 +98,7 @@ final class BrcHelperFactoryTest extends TestCase {
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->once())->method('createOioInDrc')->with($body['besluit'], $body['informatieobject']);
 
-		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync);
+		$handler = (new BrcHelperFactory())->brcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$response = $handler->create(request: $this->createMock(originalClassName: IRequest::class));
 
 		$this->assertInstanceOf(expected: BrcDocumentLinkHandler::class, actual: $handler);

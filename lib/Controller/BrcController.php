@@ -115,7 +115,7 @@ class BrcController extends ZgwController {
 		parent::__construct(appName: $appName, request: $request);
 		$helpers = new BrcHelperFactory();
 		$this->sync = $helpers->brcCrossRegisterSync(zgwService: $zgwService, settingsService: $settingsService, logger: $logger);
-		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync);
+		$this->documentLinks = $helpers->brcDocumentLinkHandler(zgwService: $zgwService, sync: $this->sync, logger: $logger);
 		$this->decisions = new BrcDecisionDeletion(zgwService: $zgwService, sync: $this->sync, logger: $logger);
 	}//end __construct()
 

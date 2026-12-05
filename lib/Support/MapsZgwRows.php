@@ -5,8 +5,8 @@
  *
  * The list, outbound-mapping and logged-failure steps the ZGW controllers and
  * their handlers share. The using class provides a `$zgwService` property
- * ({@see \OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface}) and composes
- * {@see NormalisesObjectRows}.
+ * ({@see \OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface}), a `$logger` property
+ * ({@see \Psr\Log\LoggerInterface}) and composes {@see NormalisesObjectRows}.
  *
  * @category Support
  * @package  OCA\Dossiq\Support
@@ -98,7 +98,7 @@ trait MapsZgwRows {
 	 * @return JSONResponse
 	 */
 	private function loggedServerError(string $logPrefix, \Throwable $e): JSONResponse {
-		$this->zgwService->getLogger()->error(
+		$this->logger->error(
 			$logPrefix . $e->getMessage(),
 			['exception' => $e]
 		);
@@ -117,7 +117,7 @@ trait MapsZgwRows {
 	 * @return JSONResponse
 	 */
 	private function loggedFailure(string $logPrefix, \Throwable $e): JSONResponse {
-		$this->zgwService->getLogger()->error(
+		$this->logger->error(
 			$logPrefix . $e->getMessage(),
 			['exception' => $e]
 		);

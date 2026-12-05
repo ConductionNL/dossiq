@@ -146,6 +146,7 @@ class ZrcControllerContractTest extends TestCase {
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
+			logger: $this->zgwService->getLogger(),
 		);
 	}//end setUp()
 

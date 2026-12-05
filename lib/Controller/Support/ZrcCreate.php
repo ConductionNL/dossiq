@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates a ZRC resource whose refusals the controller already checked, and answers it.
@@ -71,6 +72,7 @@ class ZrcCreate {
 	 * @param IRequest            $request    The request, for its body, base URL and consumer.
 	 * @param ZrcCreateChecks     $checks     The business rules and the before-save checks.
 	 * @param ZrcCreateEffects    $effects    What a saved create does beside its own save.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -79,8 +81,9 @@ class ZrcCreate {
 		private readonly IRequest $request,
 		private readonly ZrcCreateChecks $checks,
 		private readonly ZrcCreateEffects $effects,
+		LoggerInterface $logger,
 	) {
-		$this->store      = new ZrcCreateStore(zgwService: $zgwService);
+		$this->store      = new ZrcCreateStore(zgwService: $zgwService, logger: $logger);
 		$this->joinAnswer = new ZrcJoinAnswer();
 	}//end __construct()
 

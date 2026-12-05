@@ -224,7 +224,8 @@ final class ZrcCreateTest extends TestCase {
 			zgwService: $this->zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			checks: $this->checks,
-			effects: $this->effects
+			effects: $this->effects,
+			logger: $this->zgw->getLogger()
 		);
 	}//end create()
 }//end class
