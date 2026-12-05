@@ -164,7 +164,15 @@ import { caseDialogFromRoute } from '../mixins/caseDialog.js'
 import { loadOnMount } from '../mixins/loadOnMount.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { actForm } from '../utils/caseActInputs.js'
-import { buildActsMenu, endpointFor, iconFor } from '../utils/caseActsMenu.js'
+import {
+	ACTION_NOT_OFFERED_REASON,
+	ACTION_UNREAD_REASON,
+	buildActsMenu,
+	declaredActionBody,
+	endpointFor,
+	iconFor,
+	namesDeclaredActions,
+} from '../utils/caseActsMenu.js'
 import {
 	approvalHeading,
 	approversLine,
@@ -303,11 +311,44 @@ async function readLifecycleMenu(caseId) {
 		axios.get(generateUrl(`/apps/dossiq/api/case/${id}/lifecycle`)),
 		axios.get(generateUrl(`/apps/dossiq/api/case/${id}/acts`)),
 	])
+	const actsBody = settledData(acts)
 	return {
 		transitions: settledData(moves)?.transitions ?? [],
 		state: settledData(state),
-		acts: settledData(acts),
+		acts: actsBody,
+		objectActions: namesDeclaredActions(actsBody) ? await readObjectActions(caseId) : null,
 	}
+}
+
+/**
+ * OpenRegister's action list for the case, null when it could not be read.
+ *
+ * Read only when an always-available act names a declared action, so a case
+ * type that declares none costs no extra request.
+ *
+ * @param {string} caseId The case.
+ * @return {Promise<Array<object>|null>} The actions.
+ */
+async function readObjectActions(caseId) {
+	try {
+		const { data } = await axios.get(objectActionUrl(caseId, ''))
+		return Array.isArray(data?.actions) ? data.actions : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * OpenRegister's action route for the case: the list, or one action's run.
+ *
+ * @param {string} caseId The case.
+ * @param {string} key The action key, '' for the list.
+ * @return {string} The URL.
+ */
+function objectActionUrl(caseId, key) {
+	const id = encodeURIComponent(caseId)
+	const tail = key === '' ? '' : `/${encodeURIComponent(key)}`
+	return generateUrl(`/apps/openregister/api/objects/dossiq/case/${id}/actions${tail}`)
 }
 
 /**
@@ -630,6 +671,13 @@ export default {
 				return ''
 			}
 
+			if (entry.reason === ACTION_NOT_OFFERED_REASON) {
+				return t('dossiq', 'You may not do this on this case.')
+			}
+			if (entry.reason === ACTION_UNREAD_REASON) {
+				return t('dossiq', 'Could not check whether you may do this now.')
+			}
+
 			return entry.kind === 'gesture'
 				? t('dossiq', entry.reason)
 				: String(entry.reason)
@@ -903,7 +951,28 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		postChosen(sent) {
-			return this.chosen.kind === 'transition' ? this.postTransition(sent) : this.postAct(sent)
+			if (this.chosen.kind === 'transition') {
+				return this.postTransition(sent)
+			}
+
+			return String(this.chosen.action ?? '') !== '' ? this.postDeclaredAction(sent) : this.postAct(sent)
+		},
+
+		/**
+		 * Run a declared action through OpenRegister's action route.
+		 *
+		 * OpenRegister checks the right, the `when` and the inputs again on the
+		 * run, and audits it once; a refusal comes back as the error shown.
+		 *
+		 * @param {object} sent The fields the act asks.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/process-step-configuration/spec.md
+		 */
+		async postDeclaredAction(sent) {
+			await axios.post(
+				objectActionUrl(this.targetCaseId, String(this.chosen.action)),
+				declaredActionBody(sent),
+			)
 		},
 
 		/**

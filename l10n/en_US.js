@@ -691,7 +691,9 @@ OC.L10N.register(
         "Mandaat niveau": "Mandate level",
         "Aangezocht bevoegd gezag (OIN or name)": "Requested competent authority (OIN or name)",
         "Doel bevoegd gezag (OIN or name)": "Target competent authority (OIN or name)",
-        "Vóór deadline (pre-breach)": "Before deadline (pre-breach)"
+        "Vóór deadline (pre-breach)": "Before deadline (pre-breach)",
+        "You may not do this on this case.": "You may not do this on this case.",
+        "Could not check whether you may do this now.": "Could not check whether you may do this now."
     },
     "nplurals=2; plural=(n != 1);"
 )

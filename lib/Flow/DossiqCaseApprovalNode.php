@@ -98,6 +98,8 @@ class DossiqCaseApprovalNode implements ICallFlowNode {
 	 * @param array<string, mixed> $config The step config.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $config is fixed by the flow node interface; this node reads none.
 	 */
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
