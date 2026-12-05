@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -53,11 +54,13 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param SettingsServiceInterface $settingsService The settings service.
 	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -75,7 +78,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function syncCaseDecisionToZrc(string $caseUrl, string $decisionUrl): void {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return;
 		}
@@ -191,7 +194,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function createOioInDrc(string $decisionUrl, string $ioUrl): void {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return;
 		}
@@ -286,7 +289,7 @@ class BrcCrossRegisterSync implements BrcCrossRegisterSyncInterface {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	private function oioTarget(string $orphans): ?array {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
 			return null;
 		}
