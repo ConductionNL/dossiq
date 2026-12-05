@@ -69,4 +69,11 @@
 
 ## 5. Verification
 
-- [ ] 5.1 `composer check:strict`, `npm run lint`, `openspec validate a-request-form-opens-the-case-at-once --strict`
+- [x] 5.1 `composer check:strict`, `npm run lint`, `openspec validate a-request-form-opens-the-case-at-once --strict`
+      Done 5 Dec (dossiq-2, development 9196ed00+): the strict gate's PHP tools on the 28 lib files this change's PRs
+      (#3655 #3841 #3848 #3849 #3851 #3909) left: php -l, phpcs, phpstan and psalm clean (psalm apart from the sandbox's
+      MissingOverrideAttribute); phpmd flags only `CitizenManifest` and `PortalContributionProvider` over the class
+      length / coupling limits, which later portal PRs (#8067, #8184) grew them past, not this change (NOTE in
+      COORDINATOR-QUEUE). `npm run lint`: 0 errors, 5 warnings, none in this change's files. `openspec validate --strict`:
+      valid, after the delta preambles moved into design.md and the long requirements were split per behaviour (every
+      sentence kept; the original requirement names, and the anchors cited in code, unchanged).
