@@ -2103,6 +2103,10 @@
         "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-document-clearance.json::informatieobject": {
+        "version": "1.8.0",
+        "digest": "294b78ba0beb9a1ba97278f03e12a4d813222bee3d87036f0d31409d206ed234"
+    },
     "lib/Settings/register.d/99-document-type-starting-file-style.json::documentType": {
         "version": "1.4.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

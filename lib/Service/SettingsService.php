@@ -84,6 +84,18 @@ class SettingsService implements SettingsServiceInterface {
 	public const VALUE_RULES = 'OCA\\Dossiq\\Service\\Settings\\SettingValueRules';
 
 	/**
+	 * Copies the tenant's document clearances into the document schema's classification block.
+	 *
+	 * Named, not imported, to keep this class's coupling at phpmd's limit.
+	 */
+	public const DOCUMENT_CLEARANCES = 'OCA\\Dossiq\\Service\\CaseDocuments\\DocumentClearanceProjector';
+
+	/**
+	 * The settings whose save rewrites the document schema's clearances.
+	 */
+	private const CLEARANCE_KEYS = ['dossier_clearance_group_map', 'dossier_default_clearance'];
+
+	/**
 	 * Current key => the procedure-named key it replaces, read while the current key is missing.
 	 *
 	 * @var array<string, string>
@@ -401,6 +413,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function updateSettings(array $data): array {
 		$data = $this->withCurrentReportKeys(data: $data);
@@ -423,9 +436,45 @@ class SettingsService implements SettingsServiceInterface {
 		}
 
 		$this->logger->info('Dossiq settings updated', ['keys' => array_keys($data)]);
+		$this->projectDocumentClearances(data: $data);
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * Copy a saved clearance map or default into the document schema at once.
+	 *
+	 * Only a save that writes one of the two keys does so; the projector logs
+	 * and swallows its own failure, so the save itself stands.
+	 *
+	 * @param array<string, mixed> $data The settings as saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	private function projectDocumentClearances(array $data): void {
+		$saved = array_filter(self::CLEARANCE_KEYS, static fn (string $key): bool => isset($data[$key]));
+		if ($saved !== []) {
+			$this->reapplyDocumentClearances();
+		}
+	}//end projectDocumentClearances()
+
+	/**
+	 * Copy the tenant's document clearances into the document schema's classification block.
+	 *
+	 * @return bool True when the schema was rewritten; false when nothing changed or the projector is absent.
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
+	 */
+	#[\Override]
+	public function reapplyDocumentClearances(): bool {
+		if ($this->container->has(self::DOCUMENT_CLEARANCES) === false) {
+			return false;
+		}
+
+		return ($this->container->get(self::DOCUMENT_CLEARANCES)->reapply() === true);
+	}//end reapplyDocumentClearances()
 
 	/**
 	 * A save with each report switch posted under its earlier key carried onto its current key.

@@ -120,6 +120,8 @@ class InitializeSettings implements IRepairStep {
 	 * @param IOutput $output The output interface for progress reporting
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/document-clearance-declared-on-the-schema/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function reconcileAfterImport(IOutput $output): void {
 		// Always reconcile EVERY *_schema appconfig key directly from
@@ -163,6 +165,14 @@ class InitializeSettings implements IRepairStep {
 		// case type is saved (case-access-by-handling-team, REQ-ACC-10).
 		if ($this->teamAccess->reapply() === true) {
 			$output->info('Dossiq handling team rules written to the case schema');
+		}
+
+		// THE SAME IMPORT SHIPS THE DOCUMENT SCHEMA'S CLASSIFICATION BLOCK
+		// WITHOUT THE TENANT'S CLEARANCES. Without this a group mapped to
+		// `geheim` stops reading its secret documents through OpenRegister's
+		// object API, and through dossiq's caller reads, after an upgrade.
+		if ($this->settingsService->reapplyDocumentClearances() === true) {
+			$output->info('Dossiq document clearances written to the document schema');
 		}
 	}//end reconcileAfterImport()
 
