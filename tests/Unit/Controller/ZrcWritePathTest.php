@@ -163,6 +163,7 @@ final class ZrcWritePathTest extends TestCase {
 			statusEffects: $this->effects,
 			joinHoming: $homing,
 			mappings: $mappings,
+			logger: $zgw->getLogger(),
 		);
 	}
 

@@ -173,6 +173,7 @@ class ZrcShowDestroyTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $mapping,
+			logger: $zgw->getLogger(),
 		);
 	}//end controller()
 

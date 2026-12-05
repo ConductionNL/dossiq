@@ -145,6 +145,7 @@ final class ZrcDestroyCaseTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $mappingService,
+			logger: $zgwService->getLogger(),
 		);
 
 		return $controller->destroy(resource: 'zaken', uuid: self::CASE_UUID);

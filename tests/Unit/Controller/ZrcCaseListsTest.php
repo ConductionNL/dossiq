@@ -181,6 +181,7 @@ class ZrcCaseListsTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $zgw->getLogger(),
 		);
 	}//end controllerOver()
 

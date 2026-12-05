@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Keeps the DRC's ObjectInformatieObjecten in step with the zaak's ZaakInformatieObjecten.
@@ -60,12 +61,14 @@ class ZrcDocumentLinkSync {
 	 * @param IRequest            $request    The request, for the zaak URL.
 	 * @param IL10N               $l10n       The translations, for the refused zaak delete.
 	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -87,7 +90,7 @@ class ZrcDocumentLinkSync {
 		try {
 			$this->createObjectInformatieObject(caseUrl: $caseUrl, ioUrl: $ioUrl);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-005a: Failed to create ObjectInformatieObject: ' . $e->getMessage()
 			);
 		}//end try
@@ -108,7 +111,7 @@ class ZrcDocumentLinkSync {
 	private function createObjectInformatieObject(string $caseUrl, string $ioUrl): void {
 		$oioConfig = $this->mappings->getMapping('objectinformatieobject');
 		if ($oioConfig === null) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-005a: objectinformatieobject mapping not configured'
 			);
 			return;
@@ -124,7 +127,7 @@ class ZrcDocumentLinkSync {
 				))
 		);
 
-		$this->zgwService->getLogger()->info(
+		$this->logger->info(
 			'zrc-005a: Created ObjectInformatieObject for zaak/io sync'
 		);
 	}//end createObjectInformatieObject()
@@ -166,7 +169,7 @@ class ZrcDocumentLinkSync {
 		try {
 			return $this->readZioDataForOioSync(uuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->debug(
+			$this->logger->debug(
 				'zrc-005b: Could not get ZIO data for OIO sync: ' . $e->getMessage()
 			);
 			return null;
@@ -242,7 +245,7 @@ class ZrcDocumentLinkSync {
 		try {
 			$this->deleteObjectInformatieObjects(caseUrl: $caseUrl, ioUrl: $ioUrl);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-005b: Failed to delete ObjectInformatieObject: ' . $e->getMessage()
 			);
 		}//end try
@@ -296,7 +299,7 @@ class ZrcDocumentLinkSync {
 		// delete" and leaves the DRC link behind. Name it instead.
 		$oioScope = $this->searchScopeOf(mappingConfig: $oioConfig);
 		if ($oioScope === null) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'zrc-005b: objectinformatieobject mapping has no searchable register/schema, '
 				. 'so the OIO for ' . $ioUrl . ' is being left behind as an orphan'
 			);
@@ -346,7 +349,7 @@ class ZrcDocumentLinkSync {
 			$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
 			if ($oioUuid !== '') {
 				$this->zgwService->getObjectService()->deleteObject(new ObjectDeletion(uuid: $oioUuid));
-				$this->zgwService->getLogger()->info(
+				$this->logger->info(
 					'zrc-005b: Deleted ObjectInformatieObject ' . $oioUuid
 				);
 			}
@@ -399,7 +402,7 @@ class ZrcDocumentLinkSync {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function unsearchableZioRefusal(string $uuid): JSONResponse {
-		$this->zgwService->getLogger()->error(
+		$this->logger->error(
 			'zrc-023: refusing to delete zaak ' . $uuid
 			. ': the zaakinformatieobject mapping has no searchable register/schema, '
 			. 'so linked OIOs in DRC cannot be sync-deleted'
@@ -446,7 +449,7 @@ class ZrcDocumentLinkSync {
 				$hasMore = count($objects) === 100;
 			} while ($hasMore === true);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'zrc-023: Failed to sync-delete OIOs for zaak ' . $uuid . ': ' . $e->getMessage()
 			);
 		}//end try

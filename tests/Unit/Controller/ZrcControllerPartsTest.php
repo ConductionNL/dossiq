@@ -39,6 +39,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * The collaborators ZrcController builds on first use, through its two bundles (ZrcCaseParts and
@@ -184,6 +185,7 @@ class ZrcControllerPartsTest extends TestCase {
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controller()
 }//end class

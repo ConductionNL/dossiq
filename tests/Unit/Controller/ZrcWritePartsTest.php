@@ -63,7 +63,8 @@ class ZrcWritePartsTest extends TestCase {
 				request: $request,
 				l10n: $l10n,
 				caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
-				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class)
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $zgw->getLogger()
 			),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class)

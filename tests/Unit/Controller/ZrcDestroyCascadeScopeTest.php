@@ -165,6 +165,7 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
 			mappings: $mappingService,
+			logger: $zgwService->getLogger(),
 		);
 	}//end controllerWith()
 

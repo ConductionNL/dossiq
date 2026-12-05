@@ -152,7 +152,8 @@ final class ZrcCaseReadAccessTest extends TestCase {
 		return new ZrcCaseReadAccess(
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
-			denied: fn (): JSONResponse => $this->denied
+			denied: fn (): JSONResponse => $this->denied,
+			logger: $zgw->getLogger()
 		);
 	}//end gate()
 

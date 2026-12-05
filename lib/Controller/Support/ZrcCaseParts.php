@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds and keeps the parts that read or check one zaak.
@@ -95,6 +96,7 @@ class ZrcCaseParts {
 	 * @param IL10N                        $l10n                The localization service.
 	 * @param CaseRelationServiceInterface $caseRelationService The guarded case relation service.
 	 * @param ZgwMappingServiceInterface   $mappings            The ZGW mapping configurations, by resource key.
+	 * @param LoggerInterface              $logger              Where a failure of a zaak part is written.
 	 */
 	public function __construct(
 		public readonly ZgwServiceInterface $zgwService,
@@ -102,6 +104,7 @@ class ZrcCaseParts {
 		private readonly IL10N $l10n,
 		private readonly CaseRelationServiceInterface $caseRelationService,
 		public readonly ZgwMappingServiceInterface $mappings,
+		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -128,7 +131,7 @@ class ZrcCaseParts {
 	public function parentState(): ZgwParentStateResolver {
 		return $this->parentState ??= new ZgwParentStateResolver(
 			zgwMappingService: $this->mappings,
-			logger: $this->zgwService->getLogger()
+			logger: $this->logger
 		);
 	}//end parentState()
 
@@ -144,7 +147,8 @@ class ZrcCaseParts {
 			zgwService: $this->zgwService,
 			request: $this->request,
 			l10n: $this->l10n,
-			mappings: $this->mappings
+			mappings: $this->mappings,
+			logger: $this->logger
 		);
 	}//end bodyChecks()
 
@@ -174,7 +178,8 @@ class ZrcCaseParts {
 		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
 			zgwService: $this->zgwService,
 			request: $this->request,
-			denied: fn (): JSONResponse => $this->deniedResponse()
+			denied: fn (): JSONResponse => $this->deniedResponse(),
+			logger: $this->logger
 		);
 	}//end caseReadAccess()
 
@@ -190,7 +195,8 @@ class ZrcCaseParts {
 			zgwService: $this->zgwService,
 			request: $this->request,
 			l10n: $this->l10n,
-			mappings: $this->mappings
+			mappings: $this->mappings,
+			logger: $this->logger
 		);
 	}//end documentLinks()
 
@@ -206,7 +212,8 @@ class ZrcCaseParts {
 			zgwService: $this->zgwService,
 			request: $this->request,
 			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService
+			caseRelationService: $this->caseRelationService,
+			logger: $this->logger
 		);
 	}//end caseRemoval()
 

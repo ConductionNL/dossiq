@@ -204,7 +204,8 @@ final class ZrcDestroyTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			documentLinks: $this->links,
 			caseRemoval: $this->removal,
-			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class))
+			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: $this->zgw->getLogger()
 		);
 	}//end destroy()
 }//end class

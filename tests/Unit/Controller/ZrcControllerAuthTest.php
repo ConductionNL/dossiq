@@ -128,6 +128,7 @@ class ZrcControllerAuthTest extends TestCase {
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->zgwService->getLogger(),
 		);
 	}//end setUp()
 

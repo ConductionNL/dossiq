@@ -260,6 +260,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
 			mappings: $this->mappings,
+			logger: $this->zgw->getLogger(),
 		);
 	}//end controller()
 
@@ -276,7 +277,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
 
-		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n, mappings: $this->mappings))->preValidateProductenOfDiensten(...$args);
+		return (new ZrcCaseBodyChecks(zgwService: $this->zgw, request: $this->request, l10n: $l10n, mappings: $this->mappings, logger: $this->zgw->getLogger()))->preValidateProductenOfDiensten(...$args);
 	}//end productsRefusalOf()
 
 	/**
@@ -418,7 +419,7 @@ class ZrcControllerCoverageTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn(true);
 
 		// The closed state moved to ZrcClosedCaseState (method-decomposition 8gm); the same call on the helper.
-		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request, parentState: $parentState);
+		$closedState = new ZrcClosedCaseState(zgwService: $this->zgw, request: $this->request, parentState: $parentState, logger: $this->zgw->getLogger());
 		$result = (new \ReflectionMethod($closedState, 'closedStateOf'))->invokeArgs(
 			$closedState,
 			['resource' => 'statussen', 'uuid' => 'u-1', 'mappingConfig' => ['sourceRegister' => '7', 'sourceSchema' => '8']]
