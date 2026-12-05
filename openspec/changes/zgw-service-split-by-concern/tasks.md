@@ -85,4 +85,12 @@
       answers 200, 201, 204 or 400, so the controllers build with the document service through the container.
       The reds are business-rule gaps outside this change. Unit suite: 17 failures, all outside ZGW
       (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`).
+      5 Dec, dossiq-1, after parts 13-15 (development 11bf9275): `composer check:strict` once. lint,
+      refusal-grounds snapshot, phpcs and phpstan green. phpmd red only outside ZGW (Portal, SupervisionPlan,
+      StartingDocumentStyler, Flow resolvers, four long contract names, CaseTypeListenerRegistrar,
+      DashboardController). psalm 1,833, of which 1,706 `MissingOverrideAttribute` (environment); none in a
+      file this change touched. PHPUnit 20,872 tests, 20 failures, none in ZGW: the 17 known
+      (`CaseTypeRightsEnforcedAccessTest`, `CaseTypeRuleProjectorTest`, `StatusEntryRequirementsGuardTest`)
+      plus 3 from other work landed today (`ServiceCatchReturnsNullTest` on `Term/RemedyExpiryActs`,
+      `SchemaVersionFloorTest` on `register.d/99-case-claim-release-actions.json`).
       Open until both are green on development.
