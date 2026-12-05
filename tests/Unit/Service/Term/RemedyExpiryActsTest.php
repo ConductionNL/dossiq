@@ -66,7 +66,7 @@ final class RemedyExpiryActsTest extends TestCase {
 	}//end testNothingRunsWithoutADeclarationOrOnAnotherTerm()
 
 	/**
-	 * A refused archive and an unreadable remedy are logged and run nothing.
+	 * A refused archive is logged and runs nothing.
 	 *
 	 * @return void
 	 */
@@ -75,14 +75,24 @@ final class RemedyExpiryActsTest extends TestCase {
 		$decisions->method('archive')->willThrowException(new RuntimeException('refused'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
-		$logger->expects($this->once())->method('warning');
 
 		$this->assertSame([], $this->acts(onExpiry: ['archiveDecision'], decisions: $decisions, logger: $logger)->onBreach(instance: $this->remedyTerm()));
+	}//end testFailuresAreLogged()
 
+	/**
+	 * An unreadable remedy throws on to the listener, which logs the failed acts; nothing is archived.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRemedyThrowsOn(): void {
+		$decisions = $this->createMock(BeschikkingService::class);
+		$decisions->expects($this->never())->method('archive');
 		$remedies = $this->createMock(CaseRemedy::class);
 		$remedies->method('declarationOf')->willThrowException(new RuntimeException('no case type'));
-		$this->assertSame([], (new RemedyExpiryActs(remedies: $remedies, decisions: $decisions, logger: $logger))->onBreach(instance: $this->remedyTerm()));
-	}//end testFailuresAreLogged()
+
+		$this->expectException(RuntimeException::class);
+		(new RemedyExpiryActs(remedies: $remedies, decisions: $decisions, logger: $this->createMock(LoggerInterface::class)))->onBreach(instance: $this->remedyTerm());
+	}//end testAnUnreadableRemedyThrowsOn()
 
 	/**
 	 * A remedy term bound for decision dec-1 of case case-1.
