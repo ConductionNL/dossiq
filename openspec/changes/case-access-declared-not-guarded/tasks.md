@@ -1,12 +1,28 @@
 # Tasks: case-access-declared-not-guarded
 
-- [ ] 0.1 Ruben decides the mutation question in the proposal: (a) gestures follow the declared `update` (the matrix
+- [x] 0.1 Ruben decides the mutation question in the proposal: (a) gestures follow the declared `update` (the matrix
       widens who may act) or (b) the assignee-only rule becomes a declared verb the gestures ask for. Queued in
       COORDINATOR-QUEUE.md as QUESTION dossiq/case-access-declared-not-guarded. Nothing below starts before it.
-- [ ] 0.2 The case schema declares its fail posture `closed` once OpenRegister ships the posture key (its task for
+      > Answered 5 Dec 2026 08:58Z (coordinator relaying Ruben): option (b). The verb is `handle`
+      > (`CaseAccessQuestionInterface::HANDLE`): the assignee, administrators through OpenRegister's own rule.
+- [x] 0.2 The case schema declares its fail posture `closed` once OpenRegister ships the posture key (its task for
       REQ on undecidable access); until then the absent-OpenRegister rows of the parity matrix stay on the guard.
-- [ ] 1.1 Parity harness: `tests/Unit/Access/CaseAccessParityTest.php` runs `CaseAccessGuard` and the OpenRegister
+      > OpenRegister main ships `authorization.onUndecidable` (its change's tasks 2.1-2.4). Declared in
+      > `lib/Settings/register.d/99-case-handle-and-posture.json` together with the `handle` verb
+      > (`{group: authenticated, match: {assignee: $userId}}`, no team entry: `CaseTeamAccessRules::TEAM_ACTIONS`
+      > does not name it). The call sites ask through `Service/Access/CaseAccessQuestion` (`mayRead`, `mayHandle`,
+      > `assertMayHandle`), which finds the case and puts the verb to OpenRegister's PermissionHandler about the
+      > named user through `Service/Access/ObjectActionRight` (the generalised `ObjectUpdateRight`).
+- [x] 1.1 Parity harness: `tests/Unit/Access/CaseAccessParityTest.php` runs `CaseAccessGuard` and the OpenRegister
       question over the fixture matrix of design D-1 and reports every row where they differ.
+      > The declared side is the shipped block (fragments merged), the handling-team entries of
+      > `CaseTeamAccessRules` and the `AssignedGroupReadRows` matrix rows, evaluated over admin, assignee, grant
+      > holder, handling team member, assignedGroup member at all eight levels, stranger and OpenRegister absent.
+      > One accepted difference, written in the test with its reason: an administrator with OpenRegister absent
+      > (the guard's admin shortcut answered without the case; D-2 says no). The same `handle` rows are asked of
+      > OpenRegister's real PermissionHandler in `CaseTypeRightsEnforcedAccessTest::testOnlyTheAssigneeHandles`
+      > (sibling checkout): only the assignee handles; a rights-row `update` and an assignedGroup read do not.
+      > It fails when the fragment is removed (checked).
 - [ ] 2.1 `lib/Controller/Support` gates (CaseCaller, CaseChangeGate, CaseHandlerGate, CaseAccessRefusal,
       CaseActCalls, CaseVersionMoves, FindsCaseWriter, HouseholdReaderGate, IntakeEntries, ReviewCaseCaller) ask
       OpenRegister; parity green.

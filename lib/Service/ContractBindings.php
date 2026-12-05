@@ -71,6 +71,7 @@ use OCA\Dossiq\Kernel\Contracts\BulkJobHandoffInterface;
 use OCA\Dossiq\Kernel\Contracts\BurgerIdentificationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessLinkServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessPurposeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActivityStampInterface;
@@ -482,6 +483,7 @@ use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcUrlValidityFilterInterface;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Access\CaseDecisionAccess;
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill;
@@ -906,6 +908,7 @@ final class ContractBindings {
 		BurgerIdentificationServiceInterface::class => BurgerIdentificationService::class,
 		CallbackServiceInterface::class => CallbackService::class,
 		CaseAccessGuardInterface::class => CaseAccessGuard::class,
+		CaseAccessQuestionInterface::class => CaseAccessQuestion::class,
 		CaseAccessLinkServiceInterface::class => CaseAccessLinkService::class,
 		CaseAccessPurposeServiceInterface::class => CaseAccessPurposeService::class,
 		CaseActNoticesInterface::class => CaseActNotices::class,
