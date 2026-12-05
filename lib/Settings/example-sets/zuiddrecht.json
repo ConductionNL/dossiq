@@ -11868,7 +11868,8 @@
 								"id": "{{cast:woo-en-informatie.gid}}"
 							},
 							"dueAt": "+10 days",
-							"outcomeKey": "answer"
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						},
 						"position": {
 							"x": 40,
@@ -11924,7 +11925,8 @@
 								"id": "{{cast:woo-en-informatie.gid}}"
 							},
 							"dueAt": "+10 days",
-							"outcomeKey": "answer"
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						},
 						"position": {
 							"x": 40,
@@ -11980,7 +11982,8 @@
 								"id": "{{cast:woo-en-informatie.gid}}"
 							},
 							"dueAt": "+10 days",
-							"outcomeKey": "answer"
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						},
 						"position": {
 							"x": 40,

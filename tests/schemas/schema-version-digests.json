@@ -613,7 +613,7 @@
     },
     "lib/Settings/dossiq_register.json::case": {
         "version": "1.54.5",
-        "digest": "05a21cfb09ccaf1b85bbc0a3da3a64f0492d8ca2ab3b39316135a20f474f707f"
+        "digest": "788dc01c8ce2da43bf6da1196ac6bcd57be0d25d6aa6f21aaa8bb14733d15110"
     },
     "lib/Settings/dossiq_register.json::case-location": {
         "version": "1.1.0",
@@ -1409,7 +1409,7 @@
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bacAdviceRequest": {
         "version": "",
-        "digest": "4294dd71a31bf0328ec4d929643c48c8a5c9a9355371b3f73e01ead5bd8125d6"
+        "digest": "38e7bc31874a62eda20906edc359d61bcfa475cffe12a048f21395f2ec0f36bb"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
         "version": "1.0.1",

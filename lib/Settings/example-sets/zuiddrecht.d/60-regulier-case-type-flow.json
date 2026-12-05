@@ -111,7 +111,8 @@
 								"id": "{{cast:vergunningen.gid}}"
 							},
 							"dueAt": "+5 days",
-							"outcomeKey": "answer"
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						}
 					},
 					{

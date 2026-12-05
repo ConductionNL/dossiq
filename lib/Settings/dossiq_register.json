@@ -2663,7 +2663,8 @@
                                             "id": "behandelaars"
                                         },
                                         "dueAt": "+14 days",
-                                        "outcomeKey": "aanvulling"
+                                        "outcomeKey": "aanvulling",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -2717,7 +2718,8 @@
                                             "id": "behandelaars"
                                         },
                                         "dueAt": "+7 days",
-                                        "outcomeKey": "voorbereiding"
+                                        "outcomeKey": "voorbereiding",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -2970,7 +2972,8 @@
                                             "id": "behandelaars"
                                         },
                                         "dueAt": "+2 days",
-                                        "outcomeKey": "aanvullingBericht"
+                                        "outcomeKey": "aanvullingBericht",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {

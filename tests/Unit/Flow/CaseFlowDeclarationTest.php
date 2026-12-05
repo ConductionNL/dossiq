@@ -482,6 +482,12 @@ class CaseFlowDeclarationTest extends TestCase {
 					trim((string)($node['config']['title'] ?? $node['config']['question'] ?? '')),
 					sprintf('%s asks nothing.', $where)
 				);
+				if ($node['type'] === 'openregister.user-task') {
+					$this->assertTrue(
+						($node['config']['failOnWithdraw'] ?? false),
+						sprintf('%s continues on a cancelled task as if it were answered; set failOnWithdraw.', $where)
+					);
+				}
 			}
 		}
 

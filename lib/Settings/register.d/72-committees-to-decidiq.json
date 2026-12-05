@@ -56,7 +56,8 @@
                                             "id": "bezwaarcommissie"
                                         },
                                         "dueAt": "+14 days",
-                                        "outcomeKey": "beraadslagingGestart"
+                                        "outcomeKey": "beraadslagingGestart",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -81,7 +82,8 @@
                                             "id": "bezwaarcommissie"
                                         },
                                         "dueAt": "+84 days",
-                                        "outcomeKey": "adviesUitgebracht"
+                                        "outcomeKey": "adviesUitgebracht",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
