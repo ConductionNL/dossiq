@@ -434,4 +434,61 @@ class AdviceTaskStoreTest extends TestCase {
 
 		$this->assertSame(expected: 'failed', actual: $store->move(slug: 'consultation', row: ['id' => 'row-4', 'parentCase' => 'case-refused']));
 	}//end testARowIsMovedOnce()
+
+	/**
+	 * A store on the given setting whose engine lists the given tasks on case-1.
+	 *
+	 * @param string                                $setting The advice_store value.
+	 * @param array<int, array<string, mixed>>|null $tasks   The rows the engine answers; null for not asked.
+	 *
+	 * @return AdviceTaskStore
+	 */
+	private function storeListing(string $setting, ?array $tasks): AdviceTaskStore {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturn($setting);
+		$gateway = $this->createMock(originalClassName: EngineTaskKeyedGateway::class);
+		$gateway->method('tasksOnObject')->with('case-1')->willReturn($tasks);
+
+		return new AdviceTaskStore(settings: $settings, tasks: $gateway);
+	}//end storeListing()
+
+	/**
+	 * The case's advice tasks read as advice requests, in the status a reader of adviesAanvraag knows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-overdue-advice-marker-reads-the-advice-the-case-holds-req-adv-task-03
+	 */
+	public function testAdviceTasksReadAsAdviceRequests(): void {
+		$row = static fn (string $id, ?string $kind, string $state, bool $done, ?string $outcome = null): array => [
+			'uuid' => $id, 'title' => 'T' . $id, 'kind' => $kind, 'state' => $state, 'isTerminal' => $done, 'outcome' => $outcome, 'dueAt' => '2026-11-20',
+		];
+		$store = $this->storeListing(
+			setting: 'task',
+			tasks: [
+				$row('1', 'advice', 'available', false),
+				$row('2', 'advice', 'completed', true, 'received'),
+				$row('3', 'advice', 'completed', true, 'expired'),
+				$row('4', 'advice', 'cancelled', true),
+				$row('5', null, 'available', false),
+			]
+		);
+
+		$requests = $store->adviceRequestsOn(caseId: 'case-1');
+
+		$this->assertSame(expected: ['1', '2', '3', '4'], actual: array_column($requests, 'id'));
+		$this->assertSame(expected: ['requested', 'received', 'expired', 'withdrawn'], actual: array_column($requests, 'status'));
+		$this->assertSame(expected: ['id' => '1', 'subject' => 'T1', 'deadline' => '2026-11-20', 'status' => 'requested'], actual: $requests[0]);
+	}//end testAdviceTasksReadAsAdviceRequests()
+
+	/**
+	 * Under the schema store, or when the engine cannot be asked, the answer is null: not asked.
+	 *
+	 * @return void
+	 */
+	public function testNoAdviceRequestsReadWhenNotAsked(): void {
+		$this->assertNull(actual: $this->storeListing(setting: 'schema', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
+		$this->assertNull(actual: $this->storeListing(setting: 'task', tasks: null)->adviceRequestsOn(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->storeListing(setting: 'task', tasks: [])->adviceRequestsOn(caseId: 'case-1'));
+	}//end testNoAdviceRequestsReadWhenNotAsked()
 }//end class

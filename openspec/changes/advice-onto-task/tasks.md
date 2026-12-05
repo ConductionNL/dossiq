@@ -85,6 +85,21 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
 - [ ] 4.3 Reads (case advice card, consultations page, department inbox,
       personal queue, attention marker) come from the task store when the
       setting says so.
+      5 Dec (or-10): the attention marker done. With `advice_store = task`,
+      `CaseAttentionConditionService::contextFor` reads the case's advice
+      requests from `AdviceTaskStore::adviceRequestsOn`, which lists the
+      case's tasks through OpenRegister's `ObjectTaskReaderInterface`
+      (`EngineTaskKeyedGateway::tasksOnObject`; openregister#12438 added
+      `kind` and `dueAt` to `ObjectTaskRecord`) and keeps those of kind
+      `advice` as rows of `id`, `subject`, `deadline` and `status`
+      (requested while open; expired, withdrawn for cancelled, else
+      received). An engine that cannot be asked, or an OpenRegister whose
+      records carry no `kind`, answers "not asked", so a standing marker is
+      kept. Unit: `EngineTaskKeyedGatewayTasksOnObjectTest` 2,
+      `AdviceTaskStoreTest` +2, `CaseAttentionConditionServiceTest` +1
+      (mutation-checked). Open: the case advice card, the consultations
+      page, the department inbox and the personal queue (manifest/front-end
+      reads).
 - [ ] 4.4 `bacAdviceRequest` gains `task`; the `Bezwaar advies` flow creates
       the task and writes its uuid there.
 - [ ] 4.5 External advisors answer through the portal task (D7); the old

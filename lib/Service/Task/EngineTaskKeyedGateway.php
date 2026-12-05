@@ -60,10 +60,10 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
      */
     public function __construct(
         SettingsService $settings,
-        private readonly ContainerInterface $readers,
+        private readonly ContainerInterface $container,
         LoggerInterface $logger,
     ) {
-        parent::__construct(settings: $settings, container: $readers, logger: $logger);
+        parent::__construct(settings: $settings, container: $container, logger: $logger);
     }//end __construct()
 
     /**
@@ -86,7 +86,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
 
         try {
             $rows = [];
-            foreach ($this->readers->get(self::OBJECT_TASK_READER)->tasksOnObject(trim($objectUuid)) as $record) {
+            foreach ($this->container->get(self::OBJECT_TASK_READER)->tasksOnObject(trim($objectUuid)) as $record) {
                 if (property_exists($record, 'kind') === false) {
                     return null;
                 }
@@ -106,7 +106,7 @@ class EngineTaskKeyedGateway extends EngineTaskGateway {
         } catch (Throwable $e) {
             $this->engineRefused(
                 sentence: 'Dossiq: the engine could not list the tasks on an object',
-                context: ['exception' => $e->getMessage(), 'object' => $objectUuid]
+                context: ['exception' => $e->getMessage(), 'task' => 'on object ' . $objectUuid]
             );
             return null;
         }
