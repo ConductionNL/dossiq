@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
@@ -44,6 +45,8 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZrcDestroyTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -128,7 +131,7 @@ final class ZrcDestroyTest extends TestCase {
 	public function testAZaakDeleteWithoutStoreOrMapping(): void {
 		$unavailable = new JSONResponse(data: [], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$unmapped = new JSONResponse(data: [], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		$this->zgw->method('getObjectService')->willReturnOnConsecutiveCalls(null, new \stdClass());
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturnOnConsecutiveCalls(null, new \stdClass());
 		$this->answersOf($this->zgw)->method('unavailable')->willReturn($unavailable);
 		$this->zgw->method('loadMappingConfig')->with('zaken', 'zaken')->willReturn(null);
 		$this->answersOf($this->zgw)->method('mappingNotFound')->willReturn($unmapped);
@@ -148,7 +151,7 @@ final class ZrcDestroyTest extends TestCase {
 		$done = new JSONResponse(data: null, statusCode: Http::STATUS_NO_CONTENT);
 		$steps = [];
 		$this->authOf($this->zgw)->expects($this->never())->method('hasScope');
-		$this->zgw->method('getObjectService')->willReturn($store);
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
 		$this->removal->method('storedCaseDeleteRefusal')->willReturnCallback(function () use (&$steps) {
 			$steps[] = 'refusal';
@@ -182,7 +185,7 @@ final class ZrcDestroyTest extends TestCase {
 	public function testAZaakDeleteStopsAtARefusedStep(): void {
 		$oioRefused = new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);
 		$objectFailed = new JSONResponse(data: [], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		$this->zgw->method('getObjectService')->willReturn(new \stdClass());
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn(new \stdClass());
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '1', 'sourceSchema' => '2']);
 		$this->links->method('syncDeleteOiosBeforeCaseDelete')->willReturnOnConsecutiveCalls($oioRefused, null);
 		$this->removal->expects($this->once())->method('cleanupRelationsOfDeletedCase');
@@ -205,7 +208,8 @@ final class ZrcDestroyTest extends TestCase {
 			documentLinks: $this->links,
 			caseRemoval: $this->removal,
 			parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end destroy()
 }//end class

@@ -31,12 +31,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  */
 class ZrcCreateGuardsTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -105,7 +108,7 @@ class ZrcCreateGuardsTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
-		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
 		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(['detail' => 'unavailable'], 503));
 		$mappings = $this->createMock(originalClassName: ZgwMappingServiceInterface::class);
 		$mappings->method('getMapping')->willThrowException(new \RuntimeException('products check reached'));
@@ -138,6 +141,7 @@ class ZrcCreateGuardsTest extends TestCase {
 			joinHoming: $homing,
 			mappings: $mappings,
 			logger: $logger,
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()
 

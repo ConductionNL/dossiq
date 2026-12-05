@@ -29,6 +29,7 @@ use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwBusinessRulesServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,6 +46,7 @@ use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
  */
 final class ZrcCreateChecksTest extends TestCase {
 	use StubsZgwServiceParts;
+	use StubsObjectStoreBridge;
 
 
 	/**
@@ -200,7 +202,8 @@ final class ZrcCreateChecksTest extends TestCase {
 
 				return null;
 			},
-			parentState: $parentState ?? new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class))
+			parentState: $parentState ?? new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			openRegister: $this->bridgeOf($this->zgw)
 		);
 	}//end checks()
 }//end class

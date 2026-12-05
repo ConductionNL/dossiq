@@ -17,6 +17,7 @@ use OCA\Dossiq\Controller\Support\ZrcCreateStore;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZgwInboundMapping;
 use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
@@ -28,6 +29,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreateStoreTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 
@@ -61,8 +64,8 @@ class ZrcCreateStoreTest extends TestCase {
 		$store->answers = [['id' => 'u-1', 'name' => 'a'], ['@self' => ['id' => 'u-2']], ['name' => 'c']];
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('getObjectService')->willReturn($store);
-		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
 		$mapping = ['sourceRegister' => '12', 'sourceSchema' => '34'];
 
 		$this->assertSame(
@@ -102,7 +105,7 @@ class ZrcCreateStoreTest extends TestCase {
 				)
 			)
 			->willReturn(['omschrijving' => 'x', 'url' => 'https://h/zaken/u-1']);
-		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$create = new ZrcCreateStore(zgwService: $zgw, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw));
 
 		$this->assertSame(expected: ['description' => 'x'], actual: $create->inboundCreateData(body: ['omschrijving' => 'x'], mappingConfig: $mapping));
 		$this->assertSame(

@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -53,6 +54,8 @@ final class ZrcWriteStore {
 }//end class
 
 final class ZrcWritePathTest extends TestCase {
+
+	use StubsObjectStoreBridge;
 
 	use StubsZgwServiceParts;
 	private const CASE_URL = 'https://nc/zaken/api/v1/zaken/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
@@ -108,7 +111,7 @@ final class ZrcWritePathTest extends TestCase {
 		$zgw = $this->createMock(ZgwService::class);
 		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
-		$zgw->method('getObjectService')->willReturn($this->store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store);
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn ($api, string $resource): ?array => ['sourceRegister' => '1', 'sourceSchema' => $resource]
@@ -163,6 +166,7 @@ final class ZrcWritePathTest extends TestCase {
 			joinHoming: $homing,
 			mappings: $mappings,
 			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}
 

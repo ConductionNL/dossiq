@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcControllerPartsTest extends TestCase {
+
 
 	/**
 	 * Every accessor and the class it builds.
@@ -186,6 +188,7 @@ class ZrcControllerPartsTest extends TestCase {
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
 			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
 		);
 	}//end controller()
 }//end class
