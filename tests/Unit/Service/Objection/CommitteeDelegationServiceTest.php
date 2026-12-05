@@ -333,6 +333,65 @@ class CommitteeDelegationServiceTest extends TestCase {
 	}//end testObjectMembersCarryTheirExternalFlag()
 
 	/**
+	 * A chair recorded only in members[] keeps the chair seat; any other role is a member.
+	 *
+	 * Without it the committee reached the decision app with no chair, the read
+	 * path reported none, and nobody could sign the advice.
+	 *
+	 * @return void
+	 */
+	public function testMemberRolesTravelWhenNoChairFieldIsSet(): void {
+		$committee = $this->committee(overrides: [
+			'chair' => '',
+			'secretary' => '',
+			'members' => [
+				['uid' => 'dave', 'role' => 'chair'],
+				['uid' => 'erin', 'role' => 'deputy'],
+				['uid' => 'frank', 'role' => 'member'],
+				['uid' => 'gina', 'role' => 'chair'],
+				['uid' => 'hank', 'role' => 'secretary'],
+			],
+		]);
+
+		$this->service()->ensureGovernanceBody(committee: $committee);
+
+		$roles = [];
+		foreach ($this->command()->getMembers() as $entry) {
+			$roles[$entry['uid']] = $entry['role'];
+		}
+
+		$this->assertSame(
+			expected: ['dave' => 'chair', 'erin' => 'member', 'frank' => 'member', 'gina' => 'member', 'hank' => 'member'],
+			actual: $roles,
+			message: 'one chair, the first one; the decision app knows no deputy, so every other role is a member'
+		);
+
+	}//end testMemberRolesTravelWhenNoChairFieldIsSet()
+
+	/**
+	 * The chair field wins over a members[] entry that also claims the chair.
+	 *
+	 * @return void
+	 */
+	public function testTheChairFieldWinsOverAMembersChair(): void {
+		$committee = $this->committee(overrides: [
+			'chair' => 'alice',
+			'secretary' => '',
+			'members' => [['uid' => 'dave', 'role' => 'chair']],
+		]);
+
+		$this->service()->ensureGovernanceBody(committee: $committee);
+
+		$roles = [];
+		foreach ($this->command()->getMembers() as $entry) {
+			$roles[$entry['uid']] = $entry['role'];
+		}
+
+		$this->assertSame(expected: ['alice' => 'chair', 'dave' => 'member'], actual: $roles);
+
+	}//end testTheChairFieldWinsOverAMembersChair()
+
+	/**
 	 * A members list that is not a list contributes no seats.
 	 *
 	 * @return void
