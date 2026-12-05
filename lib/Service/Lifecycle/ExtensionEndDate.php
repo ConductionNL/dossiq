@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ final class ExtensionEndDate {
 	 * @throws RuntimeException When the named date is unreadable or not later,
 	 *                          or when no period is configured and none was named
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/case-bulk-status-transition/spec.md
 	 */
 	public function resolve(string $current, array $asked): string {
@@ -90,7 +90,7 @@ final class ExtensionEndDate {
 	 *
 	 * @throws RuntimeException When the date is unreadable or not later
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/case-bulk-status-transition/spec.md
 	 */
 	private function requireLaterDate(string $current, string $candidate): string {
@@ -125,7 +125,7 @@ final class ExtensionEndDate {
 	 *
 	 * @throws RuntimeException When the period is not a duration this can read
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function addPeriod(string $date, string $period): string {

@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Controller;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -55,7 +55,7 @@ class CaseReplyDraftController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest        $request         The request.
-	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case access check.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard The per-case access check.
 	 * @param IUserSession    $userSession     The session.
 	 * @param IConfig         $config          Where the user's draft is kept.
 	 * @param IL10N           $l10n            The translations.
@@ -64,7 +64,7 @@ class CaseReplyDraftController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IConfig $config,
 		private readonly IL10N $l10n,
@@ -153,7 +153,7 @@ class CaseReplyDraftController extends Controller {
 			return new JSONResponse(['error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => 'no-case-access', 'message' => $this->l10n->t('You do not have access to this case')],
 				Http::STATUS_FORBIDDEN

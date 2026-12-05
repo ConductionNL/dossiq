@@ -36,14 +36,58 @@
       > way 0.1 is answered, and on every save of either key (`SettingsService::updateSettings`). Built in the same
       > PR as 1.1 (design D-2). Tests: `DocumentClearanceProjectorTest`, `ClearanceGroupMapTest`,
       > `ShippedAnnotationBaselineTest`, `SettingsServiceClearanceSaveTest`, `InitializeSettingsStepTest`.
-- [ ] 2.2 Live: a tenant with `juristen:geheim` keeps reading a `geheim` document after an upgrade, through both
+- [x] 2.2 Live: a tenant with `juristen:geheim` keeps reading a `geheim` document after an upgrade, through both
       dossiq and OpenRegister's object API.
+      > 5 Dec 2026 (helper-dossiq-4), live (NC 34.0.6 + PostgreSQL 16, OpenRegister main 1204c24a, dossiq development e01495d8 + this branch; tenant map `juristen:geheim` set through dossiq's settings save; users `jur` (dossiq-medewerkers, juristen) and `plain` (dossiq-medewerkers)). After `occ maintenance:repair` (which re-imports the register through
+      > InitializeSettings, as an upgrade does) the block still carries `[{group: juristen, level: geheim}]`, default
+      > `intern`; `jur` reads the `geheim` document through OpenRegister's object API (200) and through dossiq's
+      > `InformatieobjectReader::loadReadable()` (the document); `plain` gets 404 from both.
 
 ## 3. The reads (handover 6.1, second half; after case-access-declared-not-guarded)
 
-- [ ] 3.1 Inventory every path that calls `assertCanRead()`, `canRead()` or `filterDossierForUser()` and whether
+- [x] 3.1 Inventory every path that calls `assertCanRead()`, `canRead()` or `filterDossierForUser()` and whether
       it reads as the caller or as the system.
-- [ ] 3.2 Move each to a caller read and drop the guard call; a page of twenty stays twenty (live).
+      > Every one reads as the caller. `assertCanRead()`: `InformatieobjectReader::loadReadable()` (and `guardReadable()`
+      > on it), after `DossierRecords::find()`, a caller `find`; behind it: the document download, the ZGW
+      > `enkelvoudiginformatieobjecten/{uuid}/download`, the access-exception controller, link/unlink/write/transition
+      > guards and approval markers (`CaseDocumentsController`), linked documents, bulk metadata and bulk transition
+      > (`BulkDocumentActions`), document copy (`DocumentCopier`). `filterDossierForUser()`: the dossier list
+      > (`CaseDocumentsController::visibleDossier()`), completeness (`CaseCompleteness`) and the case ZIP
+      > (`ZipManifestBuilder::filterByClearance()`), all over `CaseDocumentsService::getDossierForCase()`, which is
+      > `DossierRecords::documentsOf()`: a caller search of the joins and one caller `_ids` search of the documents.
+      > `canRead()` had no caller besides `assertCanRead()`. The guard's access-exception half
+      > (`DocumentAccessExceptionRule::admits()`) is declared too: `RestrictedDocumentReaders` keeps `restricted`,
+      > `accessUsers` (the exception's people plus each case's handler) and `accessGroups` on the record, and the
+      > schema's read rule matches them, so on a caller read the guard only ever repeated OpenRegister's answer.
+- [x] 3.2 Move each to a caller read and drop the guard call; a page of twenty stays twenty (live).
+      > The reads were already the caller's (3.1); the guard calls are gone. `loadReadable()`/`guardReadable()` take
+      > no user: a document OpenRegister hides is not found, 404 (was 403 "Insufficient clearance"; a 404 does not tell
+      > the caller the document exists). `filterForUser()` and `ZipManifestBuilder::filterByClearance()` are deleted;
+      > the ZIP result no longer carries `excluded`. The user parameters this left unused are gone from
+      > `BulkDocumentActions`, `DocumentWriteGate::updateAll()`, `DossierZipExporter::buildZipData()`,
+      > `ZipManifestBuilder::buildZip()` and `CaseCompleteness::forCase()`. DECISION (lane): completeness keeps its
+      > rule that a document the reader may not read still counts as present without its name. Since 1.1 the
+      > caller's dossier read already hid such a document, so it counted as missing; presence now comes from
+      > `CaseDocumentsService::presentDocumentsOfCase()` (the joins and documents read with
+      > `['_rbac' => false, '_multitenancy' => false]`, for a caller `CaseCompletenessController` already let read the
+      > case) and the names from the caller's dossier. The guard keeps only `ordinalOf()` and
+      > `isClassificationAllowed()` (3.3); `NoSecondPermissionEvaluatorTest` drops its `canRead` allowance.
+      > Live (NC 34.0.6 + PostgreSQL 16, OpenRegister main 1204c24a, dossiq development e01495d8 + this branch; tenant map `juristen:geheim` set through dossiq's settings save; users `jur` (dossiq-medewerkers, juristen) and `plain` (dossiq-medewerkers)): the dossier read of a case with an `intern` and a `geheim` document answers `plain` [intern] and
+      > `jur` and admin [geheim, intern], the presence read [geheim, intern] for all three; the single read answers
+      > `plain` 404 on `geheim`, `jur` the document. Paging, on OpenRegister's object API over 40 documents of which 12
+      > `geheim`, `_limit=20`: `plain` a full page of 20 with total 28 and no `geheim` row, `jur` 20 of 40 (dossiq's own
+      > dossier endpoint is not paged: one `_ids` search, filtered in the query). Unit suite 20809 tests, 0 failures
+      > (development in the same setup: 6 errors in `CaseTypeRightsRowsListenerTest`, not this change); phpcs, phpmd
+      > and phpstan clean on the changed files, psalm 22 `MissingOverrideAttribute` against development's 23.
 - [ ] 3.3 Replace `isClassificationAllowed()` with OpenRegister's floor, keeping dossiq's 422 wording.
+      > Open (helper-dossiq-4, 5 Dec): OpenRegister's floor does refuse a below-floor label on save (live: `intern` on
+      > a document whose type is `vertrouwelijk` answers "Classification "intern" is below the floor "vertrouwelijk"
+      > for this object"), but only at save, and `UploadedDocumentWriter` stores the file on the case BEFORE it saves
+      > the record, so leaning on that refusal would leave an orphan file behind each refused upload. The check is
+      > `ClassificationFloorGuard`/`ClassificationLimits`, internal to OpenRegister (`Service\Rbac`), with no public
+      > way to ask it first. Needs an OpenRegister contract that answers "would this label pass the floor for this
+      > record?" before the write (queued as a NOTE for the OR lane), or the upload saving the record before the file.
 - [ ] 3.4 Delete `InformatieobjectAccessGuard`, its interface, its binding and its tests;
       `ClassificationSchemes` reads the levels from the schema.
+      > After 3.3. Also delete `DocumentAccessExceptionRule::admits()` and its case-handler walk then: since 3.2
+      > nothing in lib/ calls it (the declared read rule answers it).

@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -105,7 +105,7 @@ class BeschikkingControllerCoverageTest extends TestCase {
 			decisionService: $this->service,
 			userSession: $this->userSession,
 			logger: $this->logger,
-			accessGuard: $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+			accessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
 		);
 	}//end setUp()
 

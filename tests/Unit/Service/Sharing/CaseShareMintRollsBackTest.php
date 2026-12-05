@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Sharing;
 use OCA\Dossiq\Service\CaseSharingService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
@@ -106,7 +106,7 @@ class CaseShareMintRollsBackTest extends TestCase {
 		$this->service = new CaseSharingService(
 			settingsService: $this->createMock(SettingsService::class),
 			gateway: $this->createMock(OpenRegisterSharingGateway::class),
-			accessPolicy: $this->createMock(CaseAccessPolicy::class),
+			caseAccess: $this->createMock(CaseAccessQuestionInterface::class),
 			accessLinks: $this->accessLinks,
 			linkShares: $this->linkShares,
 			federatedShares: $this->createMock(FederatedCaseShareService::class),

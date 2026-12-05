@@ -70,7 +70,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BulkJobHandoffInterface;
 use OCA\Dossiq\Kernel\Contracts\BurgerIdentificationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessLinkServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessPurposeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActivityStampInterface;
@@ -356,6 +356,7 @@ use OCA\Dossiq\Kernel\Contracts\PersonalAgendaItemServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalQueueServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalStageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonLinkReaderInterface;
+use OCA\Dossiq\Kernel\Contracts\CompanyNumberLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonNumberLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonReachabilityInterface;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
@@ -482,6 +483,7 @@ use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcUrlValidityFilterInterface;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Access\CaseDecisionAccess;
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill;
@@ -661,6 +663,7 @@ use OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder;
 use OCA\Dossiq\Service\People\LeaverHandoverService;
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\People\PersonLinkReader;
+use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\People\PersonReachability;
 use OCA\Dossiq\Service\People\RequesterProjection;
@@ -905,7 +908,7 @@ final class ContractBindings {
 		BulkJobHandoffInterface::class => BulkJobHandoff::class,
 		BurgerIdentificationServiceInterface::class => BurgerIdentificationService::class,
 		CallbackServiceInterface::class => CallbackService::class,
-		CaseAccessGuardInterface::class => CaseAccessGuard::class,
+		CaseAccessQuestionInterface::class => CaseAccessQuestion::class,
 		CaseAccessLinkServiceInterface::class => CaseAccessLinkService::class,
 		CaseAccessPurposeServiceInterface::class => CaseAccessPurposeService::class,
 		CaseActNoticesInterface::class => CaseActNotices::class,
@@ -1188,6 +1191,7 @@ final class ContractBindings {
 		PermitChangeRefusedInterface::class => PermitChangeRefused::class,
 		PermitPlateChangeInterface::class => PermitPlateChange::class,
 		PersonLinkReaderInterface::class => PersonLinkReader::class,
+		CompanyNumberLookupInterface::class => CompanyNumberLookup::class,
 		PersonNumberLookupInterface::class => PersonNumberLookup::class,
 		PersonReachabilityInterface::class => PersonReachability::class,
 		PersonalAgendaItemServiceInterface::class => PersonalAgendaItemService::class,

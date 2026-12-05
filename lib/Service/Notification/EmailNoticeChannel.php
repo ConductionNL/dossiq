@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\Term\TermNoticeSender;
  * Delivers one notice by e-mail, or says why it could not.
  *
  * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class EmailNoticeChannel {
 
@@ -48,7 +48,7 @@ final class EmailNoticeChannel {
 	 * @param TermNoticeSender     $email    The e-mail transport (opt-out first, once per notice).
 	 * @param CaseContactDirectory $contacts The addresses registered on a case; the directory reads no store.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermNoticeSender $email,
@@ -65,7 +65,7 @@ final class EmailNoticeChannel {
 	 * @return array<string, mixed>|null Null when no address is known.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deliver(array $case, array $notice): ?array {
 		$address = $this->addressFor(case: $case, given: $notice['recipient']);
@@ -98,7 +98,7 @@ final class EmailNoticeChannel {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function emailAnswer(array $dispatch): array {
 		return [
@@ -117,7 +117,7 @@ final class EmailNoticeChannel {
 	 *
 	 * @return string The address, or ''.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function addressFor(array $case, string $given): string {
 		$candidates = [

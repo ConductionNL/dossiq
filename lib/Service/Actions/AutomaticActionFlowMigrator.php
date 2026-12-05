@@ -75,7 +75,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * @param LoggerInterface $logger Logger.
 	 * @param ActionFlowSteps $flowSteps What each action becomes as flow steps, or why it cannot.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -96,7 +96,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 *
 	 * @spec openspec/changes/page-topology-cleanup/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -170,7 +170,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 *
 	 * @return array<string, mixed> The summary.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function startSummary(int $total): array {
 		$summary = (new FlowMigrationSummary())->empty(note: '');
@@ -187,7 +187,7 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * @param ActionMigrationRun $run The pass this action is part of.
 	 *
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function migrateOne(array $action, ActionMigrationRun $run): array {
 		$marker = $this->marker(action: $action);

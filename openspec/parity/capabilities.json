@@ -14937,7 +14937,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
+				"evidence": "register.d/70-documents-of-the-case.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -15254,7 +15254,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
+				"evidence": "lib/Settings/register.d/70-documents-of-the-case.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
 				"readOn": "2026-10-07",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/document-zaakdossier",
@@ -20892,7 +20892,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/25-brp-kvk.json x-openregister-registry brp and kvk; lib/Service/Registry/RequesterRegistrySubscription.php; integriq lib/PropertySource/Provider/BrpPropertySource.php and KvkPropertySource.php",
+				"evidence": "lib/Settings/register.d/25-brp-kvk.json x-openregister-registry brp and kvk; lib/Service/Registry/RequesterRegistrySubscription.php; live lookup: lib/Service/People/CompanyNumberLookup.php (POST /api/companies/lookup) and lib/Service/People/PersonRegistryLookup.php (behind POST /api/people/lookup) over OpenRegister KvkLookupInterface and BrpPersonProviderInterface, taking a found company or person over into the register, a notice when no registry is connected (nextcloud-vue#2861); integriq lib/PropertySource/Provider/BrpPropertySource.php and KvkPropertySource.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -20908,7 +20908,7 @@
 					"openspec/specs/kvk-register :: KvK company register schema exists in OpenRegister",
 					"openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register :: A person or company is looked up in the live registry when one is connected (REQ-CRS-23)"
 				],
-				"note": "Closing round 12 Nov: the missing part is integriq's (live registry lookups run through the registry providers; lib/Service/People/PersonNumberLookup.php searches the local brpPerson schema only); specified in change capability-rows-say-the-whole-capability.",
+				"note": "Closing round 12 Nov: the missing part was the live lookup; built 5 Dec 2026 (dossiq-3): the party picker's exact BSN and KvK lookups ask the registry OpenRegister connects when the register knows nobody, and say when none is connected; specified in change capability-rows-say-the-whole-capability.",
 				"plan": "openspec/changes/brp-client-retired"
 			},
 			"evidence": {

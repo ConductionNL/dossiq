@@ -17,7 +17,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/dashboard/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use DateTimeImmutable;
  * Pure arithmetic: the end dates of prepared records counted per ISO week.
  *
  * @spec openspec/specs/dashboard/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class WeeklyThroughput {
 
@@ -45,7 +45,7 @@ final class WeeklyThroughput {
 	 * @return array<int, array{weekLabel: string, week: string, count: int}> Oldest week first, or [] without completions.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rows(array $completed, int $weeks = 12): array {
 		$ends = $this->endDatesOf(completed: $completed);

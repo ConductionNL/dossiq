@@ -319,7 +319,7 @@ class DecisionDocumentImmutabilityListener implements IEventListener {
 	 *
 	 * @return bool True when this is a beschikking.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isBeschikkingSchema(array $object): bool {
 		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('beschikking_schema'));

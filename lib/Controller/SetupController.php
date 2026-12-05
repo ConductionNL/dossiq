@@ -112,7 +112,7 @@ class SetupController extends Controller {
 	 * @param FirstRunReadinessInterface $readiness The minimum an instance needs, read live.
 	 * @param ActiveOrganisationProfileInterface $organisationProfile The active organisation's name and logo (Organisation step).
 	 * @param CaseTypePackageChoiceInterface $caseTypes The on-request case type packages (Case types step).
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		string $appName,
@@ -143,7 +143,7 @@ class SetupController extends Controller {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): DataResponse {
@@ -362,7 +362,7 @@ class SetupController extends Controller {
 	 * @return DataResponse|null The failure, or null when there was nothing to do or the load succeeded.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function loadPostedDataset(): ?DataResponse {
 		if ($this->request->getParam(self::DATASET_KEY) === null) {
@@ -388,7 +388,7 @@ class SetupController extends Controller {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function runAction(string $actionId): DataResponse {

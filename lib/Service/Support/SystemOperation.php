@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Support;
 /**
  * Runs one write as a system operation, or plainly without OpenRegister's context.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SystemOperation {
 	/**
@@ -45,7 +45,7 @@ final class SystemOperation {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is OpenRegister's static entry point; this is the one place dossiq calls it.
 	 */

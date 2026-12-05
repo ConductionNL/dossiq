@@ -66,7 +66,7 @@ use RuntimeException;
  * seat a case type may insist on, is checked inside the signature request, so
  * every caller of `onderteken()` still meets it.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class BeschikkingService implements BeschikkingServiceInterface {
 
@@ -116,7 +116,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly StateMachineService $stateMachine,
@@ -366,7 +366,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 *                          signing_unavailable when filinq is absent or did not take the request.
 	 *
 	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function onderteken(string $decisionId, string $tspProvider, string $signatory): array {
 		return $this->signatureRequest->request(decisionId: $decisionId, tspProvider: $tspProvider, signatory: $signatory);
@@ -391,7 +391,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function verzend(string $decisionId, string $actor): array {
 		return $this->sending->send(decisionId: $decisionId, actor: $actor);
@@ -466,7 +466,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RuntimeException On a missing beschikking or when ZIP support is unavailable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T10
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function exportAuditPacket(string $decisionId): string {
 		return $this->archive->auditPacket(decisionId: $decisionId);
@@ -482,7 +482,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T13
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function archive(string $decisionId): array {
 		return $this->archive->archive(decisionId: $decisionId);
@@ -523,7 +523,7 @@ class BeschikkingService implements BeschikkingServiceInterface {
 	 * @throws \RuntimeException 'not_found' when the original does not exist.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function issue(SuccessorRequest $request): array {
 		$request->assertKnownKind();

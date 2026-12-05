@@ -42,7 +42,7 @@ final class RowList {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function from(mixed $value): array {
 		if (is_string($value) === true) {
@@ -63,7 +63,7 @@ final class RowList {
 	 *
 	 * @return array<int, array<mixed>> The rows.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rowsIn(array $list): array {
 		$rows = [];

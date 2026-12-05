@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Intake\MessagePreview;
  * Reads one page of the triage queue for an intake worker.
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class TriageQueueView {
 
@@ -52,7 +52,7 @@ class TriageQueueView {
 	 * @param CaseMatchSuggestionInterface $suggestions The case each queued message probably belongs to.
 	 * @param TriageChannelInterface       $channels    The channel each queued message came in on.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeLogInterface $log,
@@ -71,7 +71,7 @@ class TriageQueueView {
 	 * @return array{results: array<int, array<string, mixed>>, total: int, sleeping: int, channels: mixed}
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function page(string $suggestion, string $channel): array {
 		$items = $this->sleepableItems();

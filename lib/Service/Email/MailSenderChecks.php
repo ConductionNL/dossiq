@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Mail's DKIM verdict and trusted-sender answers, built and read by NextcloudMailGateway only.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MailSenderChecks {
 
@@ -68,7 +68,7 @@ final class MailSenderChecks {
 	 * @return string One of the {@see AuthenticationResult} values.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dkimResult(string $source, Closure $validator): string {
 		if ($source === '') {
@@ -99,7 +99,7 @@ final class MailSenderChecks {
 	 * @return boolean True when one owner trusts the address.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isTrustedSender(string $email, Closure $service): bool {
 		$address = trim(strtolower($email));
@@ -124,7 +124,7 @@ final class MailSenderChecks {
 	 * @return string One of the {@see AuthenticationResult} values.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dkim(object $validator, string $source): string {
 		try {
@@ -149,7 +149,7 @@ final class MailSenderChecks {
 	 *
 	 * @return string One of the {@see AuthenticationResult} values.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public static function dkimVerdictOf(mixed $valid): string {
 		if (is_bool($valid) === false) {
@@ -175,7 +175,7 @@ final class MailSenderChecks {
 	 * @return boolean True when one owner trusts the address.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function trusted(object $service, string $address): bool {
 		foreach ($this->trustAnswers(service: $service, address: $address) as $trusted) {
@@ -197,7 +197,7 @@ final class MailSenderChecks {
 	 *
 	 * @return iterable<int, mixed> The answers, in account order.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function trustAnswers(object $service, string $address): iterable {
 		foreach ($this->accountOwners() as $owner) {
@@ -217,7 +217,7 @@ final class MailSenderChecks {
 	 *
 	 * @return iterable<int, string> The owners, in account order.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function accountOwners(): iterable {
 		foreach ($this->mailTables->allAccounts() as $account) {

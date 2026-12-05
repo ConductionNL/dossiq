@@ -185,7 +185,7 @@ class CaseSteps {
 	 * @return array<int, array{key: string, label: string, description: string, ids: array<int, string>}> The steps.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-its-steps-req-srpd-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fold(array $statusTypes, string $language = ''): array {
 		$labels = new StatusPublicLabels();

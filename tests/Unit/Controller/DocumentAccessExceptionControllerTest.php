@@ -21,7 +21,7 @@ use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -106,7 +106,7 @@ class DocumentAccessExceptionControllerTest extends TestCase {
 
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $this->createMock(DocumentCaseIds::class),
-			cases: $this->createMock(CaseAccessGuard::class),
+			cases: $this->createMock(CaseAccessQuestion::class),
 			groupManager: $groupManager
 		);
 		$caseIds = $this->createMock(DocumentCaseIds::class);

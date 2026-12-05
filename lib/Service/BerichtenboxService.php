@@ -284,7 +284,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 *
 	 * @spec openspec/specs/berichtenbox-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordDeliveryStatus(
 		string $externalMessageId,

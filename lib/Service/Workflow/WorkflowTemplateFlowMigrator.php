@@ -102,7 +102,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 *
 	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -134,7 +134,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 *
 	 * @return array<string, mixed> The summary.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function migrateAll(object $flowService, bool $dryRun): array {
 		$templates = $this->fetchTemplates();

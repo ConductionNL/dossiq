@@ -49,7 +49,6 @@ class InformatieobjectReaderScanVerdictTest extends TestCase {
 
 		$reader = new InformatieobjectReader(
 			fileService: $this->createMock(CaseDocumentsService::class),
-			accessGuard: $this->createMock(InformatieobjectAccessGuard::class),
 			documentService: $this->createMock(ZgwDocumentService::class),
 			verdicts: $verdicts,
 		);
@@ -68,7 +67,6 @@ class InformatieobjectReaderScanVerdictTest extends TestCase {
 	public function testWithoutAReaderTheRowsAreUnchanged(): void {
 		$reader = new InformatieobjectReader(
 			fileService: $this->createMock(CaseDocumentsService::class),
-			accessGuard: $this->createMock(InformatieobjectAccessGuard::class),
 			documentService: $this->createMock(ZgwDocumentService::class),
 		);
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\CaseHandlerGate;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
@@ -46,9 +46,9 @@ final class CaseHandlerGateTest extends TestCase {
 	private function gate(?IUser $user, bool $mayEdit): CaseHandlerGate {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		if ($mayEdit === false) {
-			$guard->method('assertCaseMutationAccess')->willThrowException(new OCSForbiddenException('nope'));
+			$guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('nope'));
 		}
 
 		return new CaseHandlerGate(userSession: $session, caseAccessGuard: $guard);

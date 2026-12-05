@@ -21,7 +21,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/automatic-actions/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\External\RegisterValues;
  * Reads and writes a flow edge's endpoints in their stored shape.
  *
  * @spec openspec/specs/automatic-actions/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class EdgeEndpoints {
 
@@ -46,7 +46,7 @@ final class EdgeEndpoints {
 	 * @return array<int, string> The ids.
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function idsOf(mixed $value): array {
 		// The same reading as any stored string list: a non-blank id is one, a list keeps its non-blank strings.
@@ -62,7 +62,7 @@ final class EdgeEndpoints {
 	 * @return mixed The endpoint.
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function swapped(mixed $value, array $replace): mixed {
 		if (is_array($value) === false) {
@@ -93,7 +93,7 @@ final class EdgeEndpoints {
 	 * @return array<int, array<string, mixed>> The edge or edges.
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withTargets(array $edge, array $targets): array {
 		if (is_array($edge['to'] ?? null) === true) {

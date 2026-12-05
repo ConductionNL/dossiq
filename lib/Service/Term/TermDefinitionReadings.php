@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\TermKind;
  * and the engine come to count down to different dates.
  *
  * @spec openspec/specs/termijnbewaking-schemas/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermDefinitionReadings {
 	/**
@@ -56,7 +56,7 @@ final class TermDefinitionReadings {
 	 * @return string One of the two modes.
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function countingModeOf(array $definitie): string {
 		$declared = trim((string)($definitie['countingMode'] ?? ''));
@@ -80,7 +80,7 @@ final class TermDefinitionReadings {
 	 * @return bool True when it sets the statutory term.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isStatutory(array $definitie): bool {
 		$declared = trim((string)($definitie['kind'] ?? ''));
@@ -109,7 +109,7 @@ final class TermDefinitionReadings {
 	 *         fields to write on its instance. Zero days means no planned clock.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function plannedClock(int $declaredDays, ?array $definition): array {
 		if ($declaredDays > 0 || $definition === null) {

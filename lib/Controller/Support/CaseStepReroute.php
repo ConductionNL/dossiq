@@ -19,7 +19,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-05-11-role-based-step-routing/tasks.md#T05
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads a case and its workflow's steps, and resolves each step's rule.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CaseStepReroute {
 
@@ -46,7 +46,7 @@ final class CaseStepReroute {
 	 * @param SettingsServiceInterface $settingsService The object service and the configured schemas.
 	 * @param RoleResolverServiceInterface $resolver Normalises a step's rule and resolves it against the case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,

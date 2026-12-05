@@ -353,7 +353,7 @@ class InformatieobjectStatusLifecycle {
 	 * @throws DomainException When the document is definitief and therefore immutable.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireEditable(?array $current, string $infoObjectId): array {
 		if ($current === null) {

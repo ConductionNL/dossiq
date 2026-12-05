@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTakeoverController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTakeoverRequestInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -55,9 +55,9 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	/**
 	 * The access guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * The request double.
@@ -87,7 +87,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->takeovers = $this->createMock(CaseTakeoverRequestInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -112,7 +112,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAskWithoutReadAccessIsForbidden(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->takeovers->expects($this->never())->method('request');
 
 		$response = $this->controller->ask(caseId: 'case-1');
@@ -127,7 +127,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAskWithABlankReasonIsABadRequest(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->request->method('getParam')->with('reason', '')->willReturn('   ');
 		$this->takeovers->expects($this->never())->method('request');
 
@@ -146,7 +146,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAskRefusalIsTranslated(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->request->method('getParam')->willReturn('I hold the file now');
 		$this->takeovers->expects($this->once())->method('request')
 			->with('case-1', 'sofie', 'I hold the file now')
@@ -167,7 +167,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcceptRefusalIsTranslated(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->takeovers->method('accept')
 			->willThrowException(new RefusedException(rule: 'takeover-not-open', sentence: '', status: 422));
 		$this->logger->expects($this->once())->method('info')
@@ -185,7 +185,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefuseWithoutAReasonIsABadRequest(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturn('');
 		$this->takeovers->expects($this->never())->method('refuse');
 
@@ -204,7 +204,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefuseRefusalIsTranslated(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturn(' Still working on it ');
 		$this->takeovers->expects($this->once())->method('refuse')
 			->with('tk-1', 'Still working on it', 'sofie', 'case-1')
@@ -223,7 +223,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnCaseWithoutReadAccessIsForbidden(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->takeovers->expects($this->never())->method('onCase');
 
 		$response = $this->controller->onCase(caseId: 'case-1');
@@ -237,7 +237,7 @@ class CaseTakeoverControllerAnswersTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnCaseListsTheRequestsWithTheirTotal(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->takeovers->expects($this->once())->method('onCase')->with('case-1')
 			->willReturn([['id' => 'tk-1'], ['id' => 'tk-2']]);
 

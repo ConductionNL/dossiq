@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\SharedCaseCollection
  * @covers \OCA\Dossiq\Portal\CitizenManifest
  * @covers \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031

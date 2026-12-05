@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
  * Best effort: a check that cannot run lets the write go on, where the ZGW
  * business rules check the body again.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseBodyChecks {
 	use NormalisesObjectRows;
@@ -67,7 +67,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null A 400 response if validation fails, null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bodyRefusal(): ?JSONResponse {
 		try {
@@ -98,7 +98,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function productsRefusal(array $body): ?JSONResponse {
 		if ($this->hasProductsToCheck(body: $body) === false) {
@@ -117,7 +117,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function hasProductsToCheck(array $body): bool {
 		$producten = $body['productenOfDiensten'] ?? null;
@@ -139,7 +139,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function communicationChannelRefusal(mixed $channel): ?JSONResponse {
 		$code = $this->communicationChannelProblem(channel: $channel);
@@ -171,7 +171,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function communicationChannelProblem(mixed $channel): ?string {
 		if ($channel === null || $channel === '') {
@@ -193,7 +193,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return string|null `bad-url` for a garbled UUID, `invalid-resource` for a collection endpoint.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resourceUrlProblem(string $path): ?string {
 		if (preg_match('/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i', $path) === 1) {
@@ -216,7 +216,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null A 400 response if invalid, null if valid
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function preValidateProductenOfDiensten(
 		array $producten,
@@ -242,7 +242,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return array|null The zaaktype data.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseTypeDataFor(string $caseTypeUrl): ?array {
 		$uuidPattern = '/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i';
@@ -278,7 +278,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return array|null The allowed products.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function allowedProductsOf(array $ztData): ?array {
 		$allowed = $ztData['productsOrServices'] ?? ($ztData['productsAndServices'] ?? ($ztData['productenOfDiensten'] ?? []));
@@ -301,7 +301,7 @@ class ZrcCaseBodyChecks {
 	 *
 	 * @return JSONResponse|null A 400 response if a product is not allowed, null if all are.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function refuseUnlistedProduct(array $producten, array $allowed): ?JSONResponse {
 		foreach ($producten as $product) {

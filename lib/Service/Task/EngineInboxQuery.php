@@ -90,7 +90,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      * @param LoggerInterface    $logger    Records a read that could not be made.
      *
      * @return void
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function __construct(
         private readonly SettingsService $settings,
@@ -236,7 +236,7 @@ class EngineInboxQuery implements EngineInboxQueryInterface {
      *   The catch below is what actually handles the class being absent.
      *
      * @spec openspec/specs/add-work-queue/spec.md#requirement-three-surfaces-one-rule
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function envelope(array $read, array $failure): mixed {
         ['criteria' => $criteria, 'limit' => $limit] = $read;

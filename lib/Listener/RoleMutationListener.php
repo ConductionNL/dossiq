@@ -148,7 +148,7 @@ class RoleMutationListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
 		return (new SerialisedObject())->fromEvent(event: $event, methods: ['getObject', 'getNewObject', 'getOldObject']);

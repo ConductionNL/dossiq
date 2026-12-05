@@ -34,7 +34,7 @@ use OCP\L10N\IFactory;
  * Builds dossiq's declared portal pages.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class PortalPages {
 
@@ -68,18 +68,27 @@ class PortalPages {
 	public readonly OverviewWords $words;
 
 	/**
+	 * Looks up a declared collection or action by its id.
+	 *
+	 * @var DeclaredRows
+	 */
+	private readonly DeclaredRows $rows;
+
+	/**
 	 * Constructor: builds the collection pages, which read nothing.
 	 *
 	 * @param IFactory|null $l10n Dossiq's translations, asked on every call so
 	 *                            the overview reads in the language portaliq
 	 *                            forces for the call; null keeps the Dutch.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-reads-in-the-portals-language
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(?IFactory $l10n=null) {
 		$this->collectionPages = new CollectionPages();
 		$this->words           = new OverviewWords(l10n: $l10n);
+		$this->rows            = new DeclaredRows();
 	}//end __construct()
 
 	/**
@@ -93,7 +102,7 @@ class PortalPages {
 	 * @return array<int, array<string, mixed>> The pages.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function forCollections(array $collections, array $actions, string $group, array $labels=[]): array {
 		return $this->collectionPages->forCollections(collections: $collections, actions: $actions, group: $group, labels: $labels);
@@ -143,6 +152,7 @@ class PortalPages {
 	 * @param ResidentPortal $portal The citizen collections and actions, the page group and the label per page id.
 	 *
 	 * @return array<int, array<string, mixed>> The pages.
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function residentPages(ResidentPortal $portal): array {
 		$collections = $portal->collections;
@@ -198,9 +208,10 @@ class PortalPages {
 	 * @return array<int, array<string, mixed>> The page, or none.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function permitPages(ResidentPortal $portal): array {
-		if ($this->declares(rows: $portal->collections, id: CitizenManifest::PERMIT_COLLECTION) === false) {
+		if ($this->rows->declares(rows: $portal->collections, id: CitizenManifest::PERMIT_COLLECTION) === false) {
 			return [];
 		}
 
@@ -232,7 +243,7 @@ class PortalPages {
 		$collections = $portal->collections;
 		$pages = [];
 		foreach (['berichten', 'verzoeken'] as $id) {
-			if ($this->declares(rows: $collections, id: $id) === false) {
+			if ($this->rows->declares(rows: $collections, id: $id) === false) {
 				continue;
 			}
 
@@ -255,7 +266,7 @@ class PortalPages {
 			$pages[] = $page;
 		}//end foreach
 
-		if ($this->declares(rows: $collections, id: SharedCaseCollection::ID) === true) {
+		if ($this->rows->declares(rows: $collections, id: SharedCaseCollection::ID) === true) {
 			$pages[] = $this->sharedCasesPage(portal: $portal);
 		}
 
@@ -360,6 +371,7 @@ class PortalPages {
 	 * @param array<int, array<string, mixed>> $pages The pages.
 	 *
 	 * @return array<string, true> The action ids, as keys.
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function offeredActions(array $pages): array {
 		$offered = [];
@@ -403,7 +415,7 @@ class PortalPages {
 		// shows none.
 		$blocks   = [];
 		$blocks[] = ['type' => 'greeting', 'showDate' => false];
-		if ($this->declares(rows: $collections, id: 'vragenAanU') === true) {
+		if ($this->rows->declares(rows: $collections, id: 'vragenAanU') === true) {
 			$blocks[] = $this->tasksBlock();
 		}
 
@@ -485,6 +497,7 @@ class PortalPages {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-start-point-has-a-page-and-a-tile-on-the-overview-req-rsp-001
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function casesBlock(array $labels): array {
 		return [
@@ -527,7 +540,7 @@ class PortalPages {
 		$blocks[] = ['type' => 'steps', 'collection' => 'mijnZaken'];
 		// "Uw taken bij deze zaak" below the steps, as board Zaak draws it
 		// (portal-case-page-status-button): only the requests on THIS case.
-		if ($this->declares(rows: $collections, id: 'vragenAanU') === true) {
+		if ($this->rows->declares(rows: $collections, id: 'vragenAanU') === true) {
 			$blocks[] = [
 				'type' => 'tasks',
 				'collection' => 'vragenAanU',
@@ -547,7 +560,7 @@ class PortalPages {
 		// A way to write, landing the open case in the reply's recordField.
 		// The bezwaar and the klacht declare `onCase`, so portaliq lists them
 		// in the case screen below with their window.
-		if ($this->declares(rows: $actions, id: 'replyToMessage') === true) {
+		if ($this->rows->declares(rows: $actions, id: 'replyToMessage') === true) {
 			$blocks[] = ['type' => 'cta', 'action' => 'replyToMessage', 'label' => $this->words->say(name: 'caseWrite'), 'withRecord' => true];
 		}
 
@@ -557,42 +570,6 @@ class PortalPages {
 
 		return $blocks;
 	}//end residentCaseBlocks()
-
-	/**
-	 * Whether a declared row with this id is there.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The collections or actions.
-	 * @param string                           $id   The id to look for.
-	 *
-	 * @return bool True when it is declared.
-	 */
-	private function declares(array $rows, string $id): bool {
-		foreach ($rows as $row) {
-			if ((string)($row['id'] ?? '') === $id) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end declares()
-
-	/**
-	 * The schema one collection reads, or '' when it is not there.
-	 *
-	 * @param array<int, array<string, mixed>> $collections The collections.
-	 * @param string $id The collection id.
-	 *
-	 * @return string The schema.
-	 */
-	private function schemaOf(array $collections, string $id): string {
-		foreach ($collections as $collection) {
-			if ((string)($collection['id'] ?? '') === $id) {
-				return (string)($collection['schema'] ?? '');
-			}
-		}
-
-		return '';
-	}//end schemaOf()
 
 	/**
 	 * The case page also mounts portaliq's case screen (development #3247).
@@ -608,6 +585,7 @@ class PortalPages {
 	 * @return array<int, array<string, mixed>> The pages, the case page with the case screen.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-req-portal-021-a-resident-must-open-their-own-case-on-a-page-that-can-withdraw-it
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withCaseScreen(array $pages): array {
 		foreach ($pages as $index => $page) {
@@ -645,6 +623,6 @@ class PortalPages {
 			return true;
 		}
 
-		return ($action['schema'] ?? '') === $this->schemaOf(collections: $collections, id: $page);
+		return ($action['schema'] ?? '') === $this->rows->schemaOf(collections: $collections, id: $page);
 	}//end startsOn()
 }//end class

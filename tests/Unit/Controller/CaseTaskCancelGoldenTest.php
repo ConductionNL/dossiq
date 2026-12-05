@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use LogicException;
 use OCA\Dossiq\Controller\CaseTaskCancelController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Notice\CaseActNotices;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
@@ -109,8 +109,8 @@ class CaseTaskCancelGoldenTest extends TestCase {
 			static fn (string $key, mixed $default = null): mixed => ($key === 'reason') ? 'not needed' : $default
 		);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId, IUser $user) use ($world): bool {
 				$this->calls[] = 'access ' . $caseId . ' ' . $user->getUID();
 				return $world['access'];

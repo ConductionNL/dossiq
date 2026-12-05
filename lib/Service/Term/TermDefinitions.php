@@ -88,7 +88,7 @@ class TermDefinitions {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function activeFor(string $caseType): ?array {
 		if (isset($this->cache[$caseType]) === true) {
@@ -234,7 +234,7 @@ class TermDefinitions {
 	 * @return DateTimeImmutable The counted end date.
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function countedEndDateFor(DateTimeImmutable $start, int $days, array $definitie): DateTimeImmutable {
 		$mode = (new TermDefinitionReadings())->countingModeOf(definitie: $definitie);

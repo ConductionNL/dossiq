@@ -1379,19 +1379,19 @@
         "version": "1.0.1",
         "digest": "4b8c3b0310eaae7f6ffb7fd86ee383eb70130dc0b8a3e2714d54579cd9432dca"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::besluitinformatieobject": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::besluitinformatieobject": {
         "version": "1.0.1",
         "digest": "5502a3050deecc40a475b936eb99a2f761a594dffadfa9dcaefbab14bbaf95c4"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::informatieobject": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::informatieobject": {
         "version": "1.3.0",
         "digest": "b2d86e6d7aacf7df98e996876a73b4042e64235aa96c5b99932e054287c4efc9"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::informatieobjecttype": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::informatieobjecttype": {
         "version": "1.0.1",
         "digest": "a9852adbb04ebe595e558e27fc7e3eb02491daecce2090e220b91cb84b1c3ae5"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::zaakinformatieobject": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::zaakinformatieobject": {
         "version": "1.0.0",
         "digest": "0480da82cb3de89dd12ab6cfc458d6daf43c68f9393a20b28387ca9a22cb0240"
     },
@@ -1863,6 +1863,10 @@
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-handle-and-posture.json::case": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-handoff-case-type.json::case": {
         "version": "1.60.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1925,6 +1929,10 @@
     },
     "lib/Settings/register.d/99-case-share-federatable.json::caseFederatedShare": {
         "version": "1.1.0",
+        "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
+    },
+    "lib/Settings/register.d/99-case-share-federatable.json::casetransfer": {
+        "version": "1.3.0",
         "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
     },
     "lib/Settings/register.d/99-case-statutory-extension.json::case": {

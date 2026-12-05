@@ -72,7 +72,7 @@ use UnexpectedValueException;
  * dependencies are unchanged (method-decomposition 8gg).
  *
  * @spec openspec/specs/case-flow-human-steps/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DossiqAskPersonNode implements ICallFlowNode {
 
@@ -116,7 +116,7 @@ class DossiqAskPersonNode implements ICallFlowNode {
      * @return void
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function __construct(
         AssigneeResolverInterface $assignees,
@@ -221,7 +221,7 @@ class DossiqAskPersonNode implements ICallFlowNode {
      *                                  be rendered by the person it is for.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function validateConfig(array $config): void {
         $this->configCheck->check(config: $config);
@@ -240,7 +240,7 @@ class DossiqAskPersonNode implements ICallFlowNode {
      * @throws UnexpectedValueException When the step cannot be answered.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function execute(FlowNodeCall $call): array {
         $this->validateConfig(config: $call->config);

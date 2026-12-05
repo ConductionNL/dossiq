@@ -204,7 +204,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isRunningPhase(array $row, string $except): bool {
 		if ((new TermKind())->ofInstance($row) !== TermKind::PHASE) {
@@ -364,7 +364,7 @@ class PhaseTermService implements PhaseTermServiceInterface {
 	 *
 	 * @return array<int, int> Days spent, one per finished phase.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function spentPerPhase(string $caseId, array $finished): array {
 		$byPhase = [];

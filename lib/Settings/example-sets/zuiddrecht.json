@@ -4712,6 +4712,18 @@
 			}
 		},
 		{
+			"key": "iot-vergunning-document",
+			"register": "dossiq",
+			"schema": "informatieobjecttype",
+			"data": {
+				"description": "Document bij een vergunningaanvraag",
+				"informatieobjectcategorie": "incoming",
+				"vertrouwelijkheidaanduiding": "openbaar",
+				"schema": "informatieobject",
+				"startValidity": "{{date:-365}}"
+			}
+		},
+		{
 			"key": "jeugdwet-gezin-oosthaven",
 			"register": "dossiq",
 			"schema": "case",
@@ -4919,7 +4931,7 @@
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "openbaar",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "incoming",
 				"sender": "{{cast:henk.displayName}}",
 				"creatiedatum": "{{date:-12}}",
@@ -4955,7 +4967,7 @@
 				"format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 				"vertrouwelijkheidaanduiding": "openbaar",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "internal",
 				"sender": "Groenbeheer",
 				"creatiedatum": "{{date:-11}}",
@@ -4988,7 +5000,7 @@
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "vertrouwelijk",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "incoming",
 				"sender": "{{cast:groenenco.name}}",
 				"creatiedatum": "{{date:-10}}",
@@ -5029,7 +5041,7 @@
 				"format": "application/zip",
 				"vertrouwelijkheidaanduiding": "openbaar",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "incoming",
 				"sender": "{{cast:henk.displayName}}",
 				"creatiedatum": "{{date:-12}}",

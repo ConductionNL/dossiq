@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IRequest;
 /**
  * Holds the Documenten API's act helpers, all sharing one MappedObjectCalls.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcDocumentActs {
 
@@ -96,7 +96,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(ZgwServiceInterface $zgwService, IRequest $request, IL10N $l10n) {
 		$objects              = new MappedObjectCalls();
@@ -124,7 +124,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DocumentReferenceRules
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function referenceRules(): DocumentReferenceRules {
 		return $this->referenceRules;
@@ -135,7 +135,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentLocks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function locks(): DrcDocumentLocks {
 		return $this->locks;
@@ -146,7 +146,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentUpdate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function update(): DrcDocumentUpdate {
 		return $this->update;
@@ -157,7 +157,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcChunkedUpload
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function chunkedUpload(): DrcChunkedUpload {
 		return $this->chunkedUpload;
@@ -168,7 +168,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentCreate
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(): DrcDocumentCreate {
 		return $this->create;
@@ -179,7 +179,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentRemoval
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function removal(): DrcDocumentRemoval {
 		return $this->removal;
@@ -190,7 +190,7 @@ final class DrcDocumentActs {
 	 *
 	 * @return DrcDocumentDownload
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function download(): DrcDocumentDownload {
 		return $this->download;

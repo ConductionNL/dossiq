@@ -1,5 +1,5 @@
 {
-	"$comment": "A read-only access link for Sanne de Vries on the open Lindelaan Woo request (Openbare verlichting fietspad Lindelaan), so the Toegang card on the simple People tab (DqCaseParties) reads \"Link for Sanne de Vries\" with SV, \"Read only, without an account\" and an Expires pill (people-tab-access-card task 2.1). The board draws 15 November; the link expires two weeks after the set is loaded so the pill keeps reading as a live link. Pieter, the case's assignee, made it, so he sees the row. The share is example data only: no OpenRegister access link is minted for it, so it has no accessLinkId and a revoke from the card answers with its error text.",
+	"$comment": "A read-only access link for Sanne de Vries on the open Lindelaan Woo request (Openbare verlichting fietspad Lindelaan), so the Toegang card on the simple People tab (DqCaseParties) reads \"Link for Sanne de Vries\" with SV, \"Read only, without an account\" and an Expires pill (people-tab-access-card task 2.1). The board draws 15 November; the link expires two weeks after the set is loaded so the pill keeps reading as a live link. Pieter, the case's assignee, made it, so he sees the row. OpenRegister mints the link as Pieter (accessLinks, openregister example-set-access-links-and-grants 5.1) after the objects are written, and the change below names it on the caseShare, so the card's open and revoke act on a real link. The link's anchor is never written here or in the record; only its id, uuid and url reach the caseShare.",
 	"objects": [
 		{
 			"key": "woo-fietspad-besluitklaar-link-sanne",
@@ -14,6 +14,31 @@
 				"status": "active",
 				"expiresAt": "{{datetime:14 17:00}}",
 				"createdBy": "{{cast:pieter.uid}}"
+			}
+		}
+	],
+	"accessLinks": [
+		{
+			"key": "woo-fietspad-link-sanne",
+			"data": {
+				"object": "{{object:woo-fietspad-besluitklaar.id}}",
+				"createdBy": "{{cast:pieter.uid}}",
+				"expiresAt": "{{datetime:14 17:00}}",
+				"capabilities": ["read"],
+				"label": "Sanne de Vries"
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "woo-fietspad-link-sanne-names-the-link",
+			"register": "dossiq",
+			"schema": "caseShare",
+			"object": "woo-fietspad-besluitklaar-link-sanne",
+			"set": {
+				"accessLinkId": "{{accessLink:woo-fietspad-link-sanne.id}}",
+				"accessLinkUuid": "{{accessLink:woo-fietspad-link-sanne.uuid}}",
+				"accessLinkUrl": "{{accessLink:woo-fietspad-link-sanne.url}}"
 			}
 		}
 	]

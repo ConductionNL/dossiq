@@ -42,7 +42,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Middleware\MandateDeniedException;
 use OCA\Dossiq\Middleware\MandateValidationMiddleware;
 use OCA\Dossiq\Service\BeschikkingService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
@@ -113,7 +113,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			transitionEngine: $engine,
 			userSession: $this->session(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			caseAccessGuard: $this->createMock(originalClassName: CaseAccessGuard::class),
+			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),
 			l10n: $l10n,
 		);
 	}//end transitionController()
@@ -394,7 +394,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			decisionService: $service,
 			userSession: $this->session(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			accessGuard: $this->createMock(originalClassName: \OCA\Dossiq\Service\CaseAccessGuard::class),
+			accessGuard: $this->createMock(originalClassName: \OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 		);
 	}//end decisionController()
 

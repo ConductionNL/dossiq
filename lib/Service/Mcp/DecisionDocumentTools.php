@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Kernel\Contracts\DecisionDocumentToolsInterface;
 use OCA\Dossiq\Service\BeschikkingService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
 use RuntimeException;
@@ -49,12 +49,12 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession       $userSession The caller's session.
-	 * @param CaseAccessGuard    $caseAccess  Answers whether the caller may change the case.
+	 * @param CaseAccessQuestionInterface    $caseAccess  Answers whether the caller may change the case.
 	 * @param BeschikkingService $decisions   Composes the draft from a template.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly BeschikkingService $decisions,
 	) {
 	}//end __construct()
@@ -87,7 +87,7 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 			return $this->error(code: 'not_authenticated', message: 'No user session.');
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this case.');
 		}
 

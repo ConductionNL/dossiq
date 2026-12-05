@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ final class MatchRunReadiness {
 	 * @param int   $accountId Their configured Mail account.
 	 *
 	 * @return CaseEmailMatchRun|string The run, or the refusal code.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function prepare(IUser $owner, int $accountId): CaseEmailMatchRun|string {
 		$run = new CaseEmailMatchRun(owner: $owner, accountId: $accountId);
@@ -89,7 +89,7 @@ final class MatchRunReadiness {
 	 * @param CaseEmailMatchRun $run The run; receives the pattern.
 	 *
 	 * @return string|null The refusal code, or null to go on.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function mailboxRefusal(CaseEmailMatchRun $run): ?string {
 		if ($this->matching->messages->ownsAccount(accountId: $run->accountId, userId: $run->owner->getUID()) === false) {
@@ -116,7 +116,7 @@ final class MatchRunReadiness {
 	 * @param CaseEmailMatchRun $run The run; receives the register and schema.
 	 *
 	 * @return string|null The refusal code, or null to go on.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function configurationRefusal(CaseEmailMatchRun $run): ?string {
 		$register = $this->settingsService->getConfigValue('register');
@@ -141,7 +141,7 @@ final class MatchRunReadiness {
 	 * @param CaseEmailMatchRun $run The run; receives the object service.
 	 *
 	 * @return string|null The refusal code, or null to go on.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function objectServiceRefusal(CaseEmailMatchRun $run): ?string {
 		$objectService = $this->settingsService->getObjectService();
@@ -170,7 +170,7 @@ final class MatchRunReadiness {
 	 * @param CaseEmailMatchRun $run The run; receives the leaf.
 	 *
 	 * @return string|null The refusal code, or null to go on.
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function emailLeafRefusal(CaseEmailMatchRun $run): ?string {
 		try {

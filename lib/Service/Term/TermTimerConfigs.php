@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\TimerArmRun;
  * Builds the engine arm configuration of a term's timer.
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermTimerConfigs {
 
@@ -62,7 +62,7 @@ final class TermTimerConfigs {
 	 * @param ThresholdShares      $shares Resolves a declared ladder's rungs to offsets.
 	 * @param WorkingDayRoll|null  $roll   Counts a term in working days; null when not wired.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseDateNormaliser $dates,
@@ -82,7 +82,7 @@ final class TermTimerConfigs {
 	 * @return array<string, mixed> The configuration.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function beslistermijn(array $instance, array $definitie, string $instanceId, DateTimeImmutable $start): array {
 		$run = new TimerArmRun(instance: $instance, definitie: $definitie, instanceId: $instanceId, start: $start);
@@ -100,7 +100,7 @@ final class TermTimerConfigs {
 	 * @return array<string, mixed> The arm configuration.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function hersteltermijn(array $instance, array $chase): array {
 		return (new TermTimerFields())->subject(instance: $instance, label: 'Hersteltermijn') + [
@@ -165,7 +165,7 @@ final class TermTimerConfigs {
 	 *
 	 * @return array{value: int, unit: string} The SLA.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function slaFor(TimerArmRun $run): array {
 		$mode = (new TermDefinitionReadings())->countingModeOf(definitie: $run->definitie);

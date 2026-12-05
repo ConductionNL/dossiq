@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
@@ -67,13 +67,13 @@ class CaseResidentThread {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register and schemas.
-	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case read check.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard The per-case read check.
 	 * @param IUserSession             $userSession     Who is asking.
 	 * @param LoggerInterface          $logger          Where an unreadable store is reported.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -90,7 +90,7 @@ class CaseResidentThread {
 	 */
 	public function forReader(string $caseId): ?array {
 		$user = $this->userSession->getUser();
-		if ($user === null || $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return null;
 		}
 

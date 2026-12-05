@@ -47,7 +47,7 @@ use RuntimeException;
  * cycle detection per Awb 3:5-3:9.
  *
  * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ConsultationService implements ConsultationServiceInterface {
 

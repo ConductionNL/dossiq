@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ProgrammeConsumerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -59,7 +59,7 @@ class PipelinqProgrammeController extends Controller {
 	 * @param string            $appName     The app name.
 	 * @param IRequest          $request     The HTTP request.
 	 * @param ProgrammeConsumerInterface $programmes  The programme above the case.
-	 * @param CaseAccessGuardInterface   $access      Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface   $access      Per-case authorization (fails closed).
 	 * @param IUserSession      $userSession The current session.
 	 * @param IL10N             $l10n        The translations.
 	 */
@@ -67,7 +67,7 @@ class PipelinqProgrammeController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ProgrammeConsumerInterface $programmes,
-		private readonly CaseAccessGuardInterface $access,
+		private readonly CaseAccessQuestionInterface $access,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -90,7 +90,7 @@ class PipelinqProgrammeController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 
@@ -119,7 +119,7 @@ class PipelinqProgrammeController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->forbidden();
 		}
 

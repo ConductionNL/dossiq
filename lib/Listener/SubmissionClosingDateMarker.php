@@ -118,7 +118,7 @@ class SubmissionClosingDateMarker implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -160,7 +160,7 @@ class SubmissionClosingDateMarker implements IEventListener {
 	 *
 	 * @return array{case: string, closesOn: string, receivedAt: string}|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fieldsFor(array $submission): ?array {
 		foreach (self::SUBMISSIONS as $configKey => $fields) {

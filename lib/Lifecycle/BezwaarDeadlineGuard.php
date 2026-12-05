@@ -52,7 +52,7 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 	 * @return GuardResult Allow when the deadline is unset or not yet passed, deny otherwise.
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-migrate-status-engine-to-or-lifecycle/tasks.md#P-3.3
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
@@ -73,7 +73,7 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult The verdict.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function beforeDeadline(string $deadlineRaw): GuardResult {
 		try {
@@ -99,7 +99,7 @@ class BezwaarDeadlineGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardVerdict The verdict builder.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function verdict(): GuardVerdict {
 		return new GuardVerdict();

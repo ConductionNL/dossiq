@@ -100,11 +100,6 @@ class NoSecondPermissionEvaluatorTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const INHERITED = [
-		// Decides on a DOCUMENT's classification against the caller's clearance,
-		// which is the vertrouwelijkheidaanduiding ladder rather than an RBAC
-		// grant. It rides openregister's `sensitive-field-reveal-audit` and
-		// dossiq's `sensitive-fields-declared`, both out of scope here.
-		'Service/InformatieobjectAccessGuard.php' => 'canRead',
 		// Decides on a SUBSTITUTION ROW, whose holders are named on the row
 		// itself (absentee, substitute, creator). No object grant expresses it.
 		'Service/Substitution/SubstitutionAccessGuard.php' => 'mayView',

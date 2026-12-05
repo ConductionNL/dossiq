@@ -52,7 +52,7 @@ use RuntimeException;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class OutcomePublisher implements DisclosurePublicationServiceInterface {
 
@@ -139,7 +139,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 *        pages seen, the files readable and, for an empty disclosable set, that the case records nothing
 	 *        can be made public. Without it none of the optional checks is wired, as before.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -376,7 +376,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 *
 	 * @throws RuntimeException When the decision or case cannot be loaded.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function publicationSource(string $caseId, string $decisionId): array {
 		$objectService = $this->settingsService->getObjectService();

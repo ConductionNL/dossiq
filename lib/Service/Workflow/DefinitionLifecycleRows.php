@@ -20,7 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\Workflow;
  * Builds the rows of a workflow definition's lifecycle steps.
  *
  * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DefinitionLifecycleRows {
 
@@ -58,7 +58,7 @@ final class DefinitionLifecycleRows {
 	 * @return array<string, mixed> The row
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function draft(array $payload, int $version): array {
 		$stepsValue = $this->json->encode(value: ($payload['steps'] ?? []));
@@ -82,7 +82,7 @@ final class DefinitionLifecycleRows {
 	 * @return array<string, mixed> The row
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function cloned(array $source, int $version): array {
 		return [
@@ -111,7 +111,7 @@ final class DefinitionLifecycleRows {
 	 * @return array<string, mixed> The publish payload.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function published(?array $authoredTransitions): array {
 		$payload = [
@@ -133,7 +133,7 @@ final class DefinitionLifecycleRows {
 	 * @return array<string, mixed> The deprecation payload.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deprecated(): array {
 		return [

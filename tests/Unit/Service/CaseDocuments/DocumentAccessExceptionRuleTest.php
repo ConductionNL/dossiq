@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Listener\FileRestrictionAdmitListener;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\AccessExceptionNames;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
@@ -53,8 +53,8 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 		parent::setUp();
 		$this->store = $this->createMock(DocumentCaseIds::class);
 		$this->store->method('caseIdsOf')->willReturn(['case-1']);
-		$cases = $this->createMock(CaseAccessGuard::class);
-		$cases->method('hasCaseMutationAccess')->willReturnCallback(
+		$cases = $this->createMock(CaseAccessQuestion::class);
+		$cases->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => $caseId === 'case-1' && in_array($user->getUID(), ['hanna', 'root'], true)
 		);
 		$groupManager = $this->createMock(IGroupManager::class);
@@ -104,7 +104,7 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 		$store->method('caseIdsOf')->willThrowException(new RuntimeException('OpenRegister down'));
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $store,
-			cases: $this->createMock(CaseAccessGuard::class),
+			cases: $this->createMock(CaseAccessQuestion::class),
 			groupManager: $this->createMock(IGroupManager::class)
 		);
 
@@ -200,8 +200,8 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingGroupLookupFallsBackToTheCaseHandler(): void {
-		$cases = $this->createMock(CaseAccessGuard::class);
-		$cases->method('hasCaseMutationAccess')->willReturnCallback(
+		$cases = $this->createMock(CaseAccessQuestion::class);
+		$cases->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => $user->getUID() === 'hanna'
 		);
 		$groupManager = $this->createMock(IGroupManager::class);

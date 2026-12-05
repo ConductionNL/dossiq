@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal;
 use OCP\AppFramework\Controller;
@@ -47,14 +47,14 @@ class DecisionAdviceController extends Controller {
 	 * @param IRequest $request Request.
 	 * @param DecisionAdviceServiceInterface $advice Asks the table and records the choice.
 	 * @param IUserSession $userSession The session.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly DecisionAdviceServiceInterface $advice,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -83,7 +83,7 @@ class DecisionAdviceController extends Controller {
 			return $this->error(message: 'caseId is verplicht', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
 		}
 
@@ -116,7 +116,7 @@ class DecisionAdviceController extends Controller {
 			return $this->error(message: 'caseId en inputs zijn verplicht', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
 		}
 
@@ -150,7 +150,7 @@ class DecisionAdviceController extends Controller {
 
 		try {
 			$stored = $this->advice->find(adviceId: $adviceId);
-			if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: (string)$stored['case'], user: $user) === false) {
+			if ($this->caseAccessGuard->allowsHandle(caseId: (string)$stored['case'], user: $user) === false) {
 				return $this->error(message: 'Not authorized', status: Http::STATUS_FORBIDDEN);
 			}
 

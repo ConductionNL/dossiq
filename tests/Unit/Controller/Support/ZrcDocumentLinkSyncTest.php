@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -284,7 +284,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	/**
 	 * A zaak delete over a ZIO mapping that cannot be searched is refused with a 409 and searches nothing (zrc-023).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */
@@ -310,7 +310,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	/**
 	 * Without a ZIO mapping a zaak delete goes on with nothing to clean up; with a searchable one it pages its ZIOs first.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */

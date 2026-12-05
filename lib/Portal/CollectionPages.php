@@ -19,7 +19,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Portal;
  * Builds one portal page per listable collection.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CollectionPages {
 
@@ -53,7 +53,7 @@ class CollectionPages {
 	 * @return array<int, array<string, mixed>> The pages.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-dossiq-portal-page-names-its-menu-group
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function forCollections(array $collections, array $actions, string $group, array $labels=[]): array {
 		$pages = [];
@@ -77,7 +77,7 @@ class CollectionPages {
 	 *
 	 * @return array<int, array<string, mixed>> The listable collections.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function listable(array $collections): array {
 		$listable = [];
@@ -98,7 +98,7 @@ class CollectionPages {
 	 *
 	 * @return array<int, array<string, string>> The blocks.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function blocksFor(array $collection, array $actions): array {
 		$id = (string)$collection['id'];
@@ -117,7 +117,7 @@ class CollectionPages {
 	 *
 	 * @return array<int, array<string, string>> The action block, or none.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function createBlocks(array $collection, array $actions): array {
 		foreach ($actions as $action) {

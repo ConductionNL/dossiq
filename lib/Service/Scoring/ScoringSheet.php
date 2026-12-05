@@ -54,7 +54,7 @@ use OCP\IL10N;
  * @link     https://github.com/ConductionNL/dossiq
  *
  * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ScoringSheet implements ScoringSheetInterface {
 	use SearchesObjects;

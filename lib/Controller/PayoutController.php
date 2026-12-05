@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\PayoutServiceInterface;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
@@ -58,7 +58,7 @@ class PayoutController extends Controller {
 	 * @param IRequest $request Request.
 	 * @param PayoutServiceInterface $payouts Prepares the payout and hands it to finance.
 	 * @param IUserSession $userSession User session.
-	 * @param CaseAccessGuardInterface $caseAccess Per-case authorization guard.
+	 * @param CaseAccessQuestionInterface $caseAccess Per-case authorization guard.
 	 * @param OwningCaseResolverInterface $owningCase Resolves a calculation's owning case.
 	 */
 	public function __construct(
@@ -66,7 +66,7 @@ class PayoutController extends Controller {
 		IRequest $request,
 		private readonly PayoutServiceInterface $payouts,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly OwningCaseResolverInterface $owningCase,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -137,7 +137,7 @@ class PayoutController extends Controller {
 	 */
 	private function isDenied(?IUser $user, ?string $caseId): bool {
 		return $user === null || $caseId === null
-			|| $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false;
+			|| $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false;
 	}//end isDenied()
 
 	/**

@@ -47,7 +47,7 @@ use RuntimeException;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceInterface {
 
@@ -88,7 +88,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 *        null keeps every document needing a verdict.
 	 * @param OutstandingDocuments|null $outstanding The review's outstanding documents, as the container builds them
 	 *        (with the case type's drafted document types left out); null builds one from the collaborators above.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -130,7 +130,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bulkUpsert(string $caseId, array $assessments): array {
 		$tally = $this->batchWriter->write(
@@ -158,7 +158,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-dossiq-validates-assessments-against-the-list-req-wrg-005
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function validate(array $assessment): array {
 		return $this->batchWriter->validate(assessment: $assessment);
@@ -172,7 +172,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @return array<string, mixed> Array with 'count' and 'documents' list of unassessed doc IDs
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function getOutstanding(string $caseId): array {
 		return $this->outstandingDocuments->forCase(caseId: $caseId);
@@ -221,7 +221,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @return array<string, mixed>|null The assessment record, or null if not yet assessed.
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function findAssessment(string $caseId, string $documentRef): ?array {
 		return $this->records->find(caseId: $caseId, documentRef: $documentRef);
@@ -235,7 +235,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @return array<int, array<string, mixed>> The assessments.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function partlyPublicAssessments(string $caseId): array {
 		return $this->records->partlyPublic(caseId: $caseId);
@@ -255,7 +255,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md#requirement-a-move-may-require-every-partly-public-document-redacted
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function partlyPublicWithoutCopy(string $caseId): array {
 		return $this->records->partlyPublicWithoutCopy(caseId: $caseId);
@@ -283,7 +283,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function saveRedactionProposal(string $caseId, string $documentRef, array $proposal): array {
 		$savedObject = $this->records->update(caseId: $caseId, documentRef: $documentRef, fields: ['redactionProposal' => $proposal]);
@@ -315,7 +315,7 @@ class DisclosureDocumentAssessmentService implements DocumentAssessmentServiceIn
 	 * @throws RefusedException (403 `owned-by-another-reviewer`) When the caller may not change this assessment.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-a-redacted-copy-is-written-only-after-a-named-officer-checked-the-entities-req-drd-002
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function saveRedaction(string $caseId, string $documentRef, array $redaction, ?string $redactedDocumentRef = null): array {
 		$fields = ['redaction' => $redaction];

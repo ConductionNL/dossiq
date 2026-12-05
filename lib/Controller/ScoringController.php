@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\ScoringSheetInterface;
 use OCA\Dossiq\Service\Scoring\EvaluationMatrix;
 use OCP\AppFramework\Controller;
@@ -60,7 +60,7 @@ class ScoringController extends Controller {
 	 * @param IRequest                 $request     The request.
 	 * @param ScoringSheetInterface    $sheet       The scoring sheet.
 	 * @param IUserSession             $userSession The session.
-	 * @param CaseAccessGuardInterface $caseAccess  Decides who may read or change the case.
+	 * @param CaseAccessQuestionInterface $caseAccess  Decides who may read or change the case.
 	 * @param EvaluationMatrix         $matrix      The evaluation matrix of a tender.
 	 *
 	 * @return void
@@ -72,7 +72,7 @@ class ScoringController extends Controller {
 		IRequest $request,
 		private readonly ScoringSheetInterface $sheet,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly EvaluationMatrix $matrix,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -91,7 +91,7 @@ class ScoringController extends Controller {
 	public function sheet(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not read this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -115,7 +115,7 @@ class ScoringController extends Controller {
 	public function matrix(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not read this case.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -143,7 +143,7 @@ class ScoringController extends Controller {
 	public function score(string $caseId): JSONResponse {
 		$caseId = trim($caseId);
 		$user   = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not change this case.'], Http::STATUS_FORBIDDEN);
 		}
 

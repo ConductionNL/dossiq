@@ -18,7 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DocumentRedactionController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
@@ -71,8 +71,8 @@ class DocumentRedactionControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('pjansen');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$access = $this->createMock(CaseAccessGuard::class);
-		$access->method('hasCaseMutationAccess')->willReturn($handler);
+		$access = $this->createMock(CaseAccessQuestion::class);
+		$access->method('allowsHandle')->willReturn($handler);
 
 		return new DocumentRedactionController(
 			appName: 'dossiq',

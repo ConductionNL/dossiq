@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\CaseDocuments\DocumentDefaults
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DocumentDefaultsRecordUpdatesTest extends TestCase {
 
@@ -54,7 +54,7 @@ class DocumentDefaultsRecordUpdatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testASecondWriteRefreshesWhatFollowsTheFile(): void {
 		$file = $this->createMock(originalClassName: File::class);
@@ -82,7 +82,7 @@ class DocumentDefaultsRecordUpdatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testARenameMovesADerivedTitleAndKeepsAHandSetOne(): void {
 		$names = ['previous' => 'brief.pdf', 'current' => 'besluit.pdf'];
@@ -99,7 +99,7 @@ class DocumentDefaultsRecordUpdatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testARowsUuidIsReadFromItsIdFields(): void {
 		$defaults = $this->defaults();

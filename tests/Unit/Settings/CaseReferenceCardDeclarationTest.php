@@ -96,7 +96,7 @@ class CaseReferenceCardDeclarationTest extends TestCase {
 		$named = array_merge([$card['titleProperty']], $card['summary']);
 
 		$this->assertTrue(array_is_list($card['summary']));
-		$this->assertLessThanOrEqual(maximum: self::MAX_SUMMARY, actual: count($card['summary']));
+		$this->assertLessThanOrEqual(expected: self::MAX_SUMMARY, actual: count($card['summary']));
 		foreach ($named as $property) {
 			$this->assertArrayHasKey(key: $property, array: $case['properties']);
 			$this->assertSame(expected: 'string', actual: $case['properties'][$property]['type']);

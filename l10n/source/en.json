@@ -163,6 +163,10 @@
             "%1$s (%n complaint, from %2$s to %n)",
             "%1$s (%n complaints, from %2$s to %n)"
         ],
+        "_%n advice request is past the date it was asked for._::_%n advice requests are past the date they were asked for._": [
+            "%n advice request is past the date it was asked for.",
+            "%n advice requests are past the date they were asked for."
+        ],
         "_%n as substitute_::_%n as substitute_": [
             "%n as substitute",
             "%n as substitute"
@@ -6444,6 +6448,7 @@
         "No checklist items yet": "No checklist items yet",
         "No checklists": "No checklists",
         "No checklists configured for this case type.": "No checklists configured for this case type.",
+        "No company registry is connected, so only companies already known here are found.": "No company registry is connected, so only companies already known here are found.",
         "No complaint categories yet.": "No complaint categories yet.",
         "No complaint was handled this quarter": "No complaint was handled this quarter",
         "No complaints found.": "No complaints found.",
@@ -6608,6 +6613,7 @@
         "No participants assigned": "No participants assigned",
         "No parties on this case yet": "No parties on this case yet",
         "No penalty was forfeited in this year": "No penalty was forfeited in this year",
+        "No person registry is connected, so only people already known here are found.": "No person registry is connected, so only people already known here are found.",
         "No phase stands out in this period": "No phase stands out in this period",
         "No planned inspection next month has an address on the map": "No planned inspection next month has an address on the map",
         "no policy published": "no policy published",
@@ -10685,6 +10691,8 @@
         "The colour of the badge on the case, in the list and on the board.": "The colour of the badge on the case, in the list and on the board.",
         "The columns to show, in order, named by the key the Cases page declares them under.": "The columns to show, in order, named by the key the Cases page declares them under.",
         "The committee's advisory report": "The committee's advisory report",
+        "The company registry knows no company with this KvK number.": "The company registry knows no company with this KvK number.",
+        "The company was found in the registry but could not be added. Try again later.": "The company was found in the registry but could not be added. Try again later.",
         "The compare view needs Filinq. Open the two files separately.": "The compare view needs Filinq. Open the two files separately.",
         "The complaints coordinator has approved the verdict": "The complaints coordinator has approved the verdict",
         "The concept scheme wins over these choices.": "The concept scheme wins over these choices.",
@@ -10749,6 +10757,7 @@
         "The date the consent expires, if it expires at all": "The date the consent expires, if it expires at all",
         "The date the plan was drawn up": "The date the plan was drawn up",
         "The date the trajectory starts": "The date the trajectory starts",
+        "The date this case had to be decided by has passed.": "The date this case had to be decided by has passed.",
         "The date this intervention is meant to be finished": "The date this intervention is meant to be finished",
         "The date this plan is to be looked at again. The plan nobody ever reviews is exactly the plan that does harm (D-5), so this date is what makes staleness visible.": "The date this plan is to be looked at again. The plan nobody ever reviews is exactly the plan that does harm (D-5), so this date is what makes staleness visible.",
         "The date this triage item comes back to the queue. Until then it is out of the queue.": "The date this triage item comes back to the queue. Until then it is out of the queue.",
@@ -11371,9 +11380,11 @@
         "The person or function whose files are searched, as the plan names them.": "The person or function whose files are searched, as the plan names them.",
         "The person or function whose files this document came from.": "The person or function whose files this document came from.",
         "The person or organisation this moment is about, as a row in the brpPerson or kvkCompany register set. Same shape and same semantic type as case.requester, so one picker serves both.": "The person or organisation this moment is about, as a row in the brpPerson or kvkCompany register set. Same shape and same semantic type as case.requester, so one picker serves both.",
+        "The person registry knows nobody with this BSN.": "The person registry knows nobody with this BSN.",
         "The person the case was taken back from.": "The person the case was taken back from.",
         "The person the form named to do it.": "The person the form named to do it.",
         "The person this was placed on, as a user id. Empty when it went to a unit rather than to a named person.": "The person this was placed on, as a user id. Empty when it went to a unit rather than to a named person.",
+        "The person was found in the registry but could not be added. Try again later.": "The person was found in the registry but could not be added. Try again later.",
         "The person who held the seat before the handover.": "The person who held the seat before the handover.",
         "The person who holds it now.": "The person who holds it now.",
         "The person who received it.": "The person who received it.",
@@ -11952,6 +11963,7 @@
         "This case is not in the recovery window.": "This case is not in the recovery window.",
         "This case is not on a sign-off route": "This case is not on a sign-off route",
         "This case is not suspended.": "This case is not suspended.",
+        "This case is waiting on the applicant to complete their submission.": "This case is waiting on the applicant to complete their submission.",
         "This case may already exist": "This case may already exist",
         "This case moves to {status} once these are on file": "This case moves to {status} once these are on file",
         "This case names no scoring formula. Set the scoring formula on the case first.": "This case names no scoring formula. Set the scoring formula on the case first.",

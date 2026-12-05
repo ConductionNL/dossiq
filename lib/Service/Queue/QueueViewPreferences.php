@@ -219,7 +219,7 @@ class QueueViewPreferences implements QueueViewPreferencesInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storedHidden(string $userId): array {
 		try {

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
 /**
  * Builds and keeps the parts that read or check one zaak.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCaseParts {
 
@@ -98,7 +98,7 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcCaseBodyChecks
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bodyChecks(): ZrcCaseBodyChecks {
 		return $this->bodyChecks ??= new ZrcCaseBodyChecks(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
@@ -109,7 +109,7 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcRelatedCases
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function relatedCases(): ZrcRelatedCases {
 		return $this->relatedCases ??= new ZrcRelatedCases(
@@ -124,7 +124,7 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcCaseReadAccess
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseReadAccess(): ZrcCaseReadAccess {
 		return $this->caseReadAccess ??= new ZrcCaseReadAccess(
@@ -139,7 +139,7 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcDocumentLinkSync
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function documentLinks(): ZrcDocumentLinkSync {
 		return $this->documentLinks ??= new ZrcDocumentLinkSync(zgwService: $this->zgwService, request: $this->request, l10n: $this->l10n);
@@ -150,7 +150,7 @@ class ZrcCaseParts {
 	 *
 	 * @return ZrcCaseRemoval
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseRemoval(): ZrcCaseRemoval {
 		return new ZrcCaseRemoval(
@@ -166,7 +166,7 @@ class ZrcCaseParts {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deniedResponse(): JSONResponse {
 		$this->permissionDenied ??= new ZrcPermissionDenied(l10n: $this->l10n);

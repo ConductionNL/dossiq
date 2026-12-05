@@ -154,7 +154,7 @@ class CaseDocumentsLinkGateGoldenTest extends TestCase {
 		$user = $this->signIn();
 		$this->uploads->method('hasCaseUploadAccess')->willReturn(true);
 		$refusal = new JSONResponse(data: ['error' => 'Not found'], statusCode: 404);
-		$this->reader->expects(self::once())->method('guardReadable')->with($user, 'd-1')->willReturn($refusal);
+		$this->reader->expects(self::once())->method('guardReadable')->with('d-1')->willReturn($refusal);
 		$this->files->expects(self::never())->method($store);
 
 		self::assertSame(expected: $refusal, actual: $this->call(endpoint: $endpoint));
