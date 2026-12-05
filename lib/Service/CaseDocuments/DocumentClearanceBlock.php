@@ -45,9 +45,9 @@ final class DocumentClearanceBlock {
 	/**
 	 * The block with the tenant's clearances and default written in.
 	 *
-	 * @param array<string, mixed> $block    The block as stored; its `levels` decide what is valid.
-	 * @param string               $groupMap The `dossier_clearance_group_map` setting.
-	 * @param string               $default  The `dossier_default_clearance` setting.
+	 * @param array<string, mixed> $block The block as stored; its `levels` decide what is valid.
+	 * @param string $groupMap The `dossier_clearance_group_map` setting.
+	 * @param string $default The `dossier_default_clearance` setting.
 	 *
 	 * @return array<string, mixed> The block, every other key unchanged.
 	 *
@@ -69,9 +69,9 @@ final class DocumentClearanceBlock {
 	/**
 	 * The `{group, level}` list of the group map, at or above the default, one entry per group.
 	 *
-	 * @param string             $raw    The `group:level,group:level` setting.
+	 * @param string $raw The `group:level,group:level` setting.
 	 * @param array<int, string> $levels The block's levels, least restrictive first.
-	 * @param int                $floor  The default's rank.
+	 * @param int $floor The default's rank.
 	 *
 	 * @return array<int, array{group: string, level: string}>
 	 */

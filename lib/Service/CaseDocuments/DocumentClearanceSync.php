@@ -55,9 +55,9 @@ class DocumentClearanceSync {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig         $appConfig The tenant's settings.
+	 * @param IAppConfig $appConfig The tenant's settings.
 	 * @param ContainerInterface $container Resolves OpenRegister's schema mapper.
-	 * @param LoggerInterface    $logger    Where a failed write is named.
+	 * @param LoggerInterface $logger Where a failed write is named.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
