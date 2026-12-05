@@ -52,6 +52,7 @@ use TypeError;
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  */
 class OrContractRegressionTest extends TestCase {
