@@ -41,6 +41,7 @@ describe('always-available acts that name a declared action', () => {
 		expect(entry).toMatchObject({ id: 'hold', action: 'hold', label: 'On hold', explainer: 'Park the case.', disabled: false, reason: '', inputs })
 		expect(endpointFor(entry)).toBe('')
 		expect(inputsFor(entry)).toEqual({ reason: true, result: false, until: false, days: false })
+		expect(inputsFor({ ...entry, inputs: { properties: { reason: {}, until: { format: 'date' } } } })).toEqual({ reason: true, result: false, until: true, days: false })
 	})
 
 	it('keeps the label and description the case type wrote', () => {
@@ -105,5 +106,6 @@ describe('always-available acts that name a declared action', () => {
 		expect(declaredActionBody({ reason: 'Wacht op stukken', resultTypeId: '' })).toEqual({ inputs: { reason: 'Wacht op stukken' } })
 		expect(declaredActionBody({ reason: '' })).toEqual({ inputs: {} })
 		expect(declaredActionBody(undefined)).toEqual({ inputs: {} })
+		expect(declaredActionBody({ reason: 'r', until: '2026-12-20', days: '' })).toEqual({ inputs: { reason: 'r', until: '2026-12-20' } })
 	})
 })
