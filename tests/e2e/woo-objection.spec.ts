@@ -328,6 +328,13 @@ test.describe('An objection against a Woo decision', () => {
 		await dismissSupportDialog(page)
 		// The list has no case-type quick filters any more (All, My cases,
 		// Deadline this week); "under Bezwaar" is the Type column of its row.
+		// Found through the list's own search box, as a handler finds it: on an
+		// instance with more cases than one page holds the new case need not be
+		// on the first page.
+		await page
+			.getByPlaceholder(/^(Search by case|Zoek op zaak|Search in this list|Zoeken in deze lijst)/)
+			.first()
+			.fill(bezwaarTitle)
 		const row = page.getByRole('row').filter({ hasText: bezwaarTitle }).first()
 		await expect(row).toBeVisible(PAGE_LOAD)
 		await expect(row.getByRole('cell', { name: String(caseType.title ?? 'Bezwaar'), exact: true })).toBeVisible()
