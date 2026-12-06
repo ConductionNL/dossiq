@@ -1181,6 +1181,48 @@ export async function seedStateMachine(
 	}
 }
 
+/**
+ * Give a spec's own case type the lifecycle OpenRegister's edges need.
+ *
+ * Case status moves on OpenRegister's edges (dossiq#8543): a case type with no
+ * active workflow template has no moves at all, so a case can neither be seeded
+ * into a later status (seedCase's free-form move answers 'not a state this
+ * lifecycle knows') nor moved by a PATCH. Per the 6 Dec decision a spec seeds
+ * the template rather than expect free moves. The first status is where a case
+ * starts; the template walks the statuses in the order given, so every one of
+ * them is a state the lifecycle knows and each next one is one edge away.
+ *
+ * @param api        Authenticated request context.
+ * @param token      CSRF request-token.
+ * @param caseTypeId The spec's case type.
+ * @param statuses   Its status type ids, initial status first.
+ * @return The workflow template's id.
+ */
+export async function seedLinearLifecycle(
+	api: APIRequestContext,
+	token: string,
+	caseTypeId: string,
+	statuses: string[],
+): Promise<string> {
+	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: statuses[0] })
+	const transitions = statuses.slice(1).map((toStatus, index) => ({
+		id: `e2e-step-${index + 1}`,
+		label: `${RUN_PREFIX} step ${index + 1}`,
+		fromStatus: statuses[index],
+		toStatus,
+		guards: [],
+	}))
+	const template = await createObject(api, token, 'workflowTemplate', {
+		title: `${RUN_PREFIX} Lifecycle ${nextFixtureSuffix()}`,
+		caseType: caseTypeId,
+		isActive: true,
+		isDraft: false,
+		version: 1,
+		transitions: JSON.stringify(transitions),
+	})
+	return objectId(template)
+}
+
 const DOSSIQ_API = '/index.php/apps/dossiq/api'
 
 /**

@@ -858,6 +858,65 @@ class CaseTypeCopyServiceTest extends TestCase {
 	}//end testANewVersionCarriesTheWorkflowAndRepointsThePin()
 
 	/**
+	 * A copied template's moves name the new version's statuses, as the JSON string the schema stores.
+	 *
+	 * The read answers `transitions` decoded; written back as an array the
+	 * template was refused, and its moves named the old version's statuses.
+	 * A status the map does not know (here the wildcard) is kept.
+	 *
+	 * @return void
+	 */
+	public function testACopiedTemplateMovesBetweenTheNewVersionsStatuses(): void {
+		$store = $this->seedStore();
+		$store['workflow-v3']['data']['transitions'] = [
+			['id' => 't1', 'fromStatus' => 'st-1', 'toStatus' => 'st-2'],
+			['id' => 't2', 'fromStatus' => '*', 'toStatus' => 'st-1'],
+		];
+		$objectService = $this->makeObjectService(store: $store);
+		$this->settingsService->method('getObjectService')->willReturn($objectService);
+
+		$service = new CaseTypeCopyService(
+			settingsService: $this->settingsService,
+			store: new CaseTypeStore(settingsService: $this->settingsService),
+			payloads: new DerivedCaseTypePayload(),
+			references: new DerivedCaseTypeReferences(
+				store: new CaseTypeStore(settingsService: $this->settingsService),
+				logger: $this->logger,
+			),
+			logger: $this->logger
+		);
+
+		$next = $service->newVersion('ct-1');
+		$this->assertNotNull(actual: $next);
+		$newId = $next['id'];
+
+		$newStatus = [];
+		$copied = null;
+		foreach ($store as $entry) {
+			if (($entry['data']['caseType'] ?? null) !== $newId) {
+				continue;
+			}
+
+			if ($entry['__schema'] === 'statusType') {
+				$newStatus[$entry['data']['name']] = $entry['data']['id'];
+			}
+
+			if ($entry['__schema'] === 'workflowTemplate') {
+				$copied = $entry['data'];
+			}
+		}
+
+		$this->assertIsString(actual: $copied['transitions']);
+		$this->assertSame(
+			expected: [
+				['id' => 't1', 'fromStatus' => $newStatus['Received'], 'toStatus' => $newStatus['Besluit']],
+				['id' => 't2', 'fromStatus' => '*', 'toStatus' => $newStatus['Received']],
+			],
+			actual: json_decode($copied['transitions'], true)
+		);
+	}//end testACopiedTemplateMovesBetweenTheNewVersionsStatuses()
+
+	/**
 	 * A DUPLICATE carries no workflow, and that is a different gesture.
 	 *
 	 * A duplicate is a second case type and starts with no process. Copying the

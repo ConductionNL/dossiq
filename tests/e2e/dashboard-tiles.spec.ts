@@ -51,6 +51,7 @@ import {
 	REGISTER,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 } from './helpers/fixtures.ts'
 import { dateTokenPattern, dismissSupportDialog } from './helpers/nav.ts'
 
@@ -401,6 +402,9 @@ test.describe('Dashboard tiles', () => {
 			isFinal: true,
 		})
 		finalStatusId = objectId(done)
+		// A lifecycle on OpenRegister's edges (dossiq#8543): cases start Open
+		// and can be seeded Done.
+		await seedLinearLifecycle(api, token, caseTypeId, [objectId(open), finalStatusId])
 
 		const overdue = await seedCase(api, token, {
 			title: OVERDUE_CASE,
