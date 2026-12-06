@@ -50,9 +50,9 @@ final class SupervisionVisitRate {
 		}
 
 		if ($visitsPerYear > 1.0) {
-			return ['everyMonths' => max(1, (int)round(12 / $visitsPerYear))];
+			return ['everyMonths' => max(1, (int)round(12.0 / $visitsPerYear))];
 		}
 
-		return ['everyYears' => max(2, (int)round(1 / $visitsPerYear))];
+		return ['everyYears' => max(2, (int)round(1.0 / $visitsPerYear))];
 	}//end inWords()
 }//end class

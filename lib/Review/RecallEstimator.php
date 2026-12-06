@@ -72,7 +72,7 @@ class RecallEstimator {
 		$low = 0.0;
 		$high = 1.0;
 		for ($step = 0; $step < self::STEPS; $step++) {
-			$mid = (($low + $high) / 2);
+			$mid = (($low + $high) / 2.0);
 			// The CDF falls as p rises: above alpha means the bound lies higher.
 			if ($this->binomialCdf(k: $k, n: $n, prob: $mid) > $alpha) {
 				$low = $mid;

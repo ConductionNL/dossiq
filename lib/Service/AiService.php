@@ -420,7 +420,7 @@ class AiService implements AiServiceInterface {
 				'status' => 'connected',
 				'model' => $this->getModelIdentifier(),
 				'message' => 'Connected to ' . $this->getModelIdentifier(),
-				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000),
+				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000.0),
 			];
 		} catch (\Exception $e) {
 			return [
@@ -428,7 +428,7 @@ class AiService implements AiServiceInterface {
 				'status' => 'error',
 				'model' => $this->getModelIdentifier(),
 				'message' => $e->getMessage(),
-				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000),
+				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000.0),
 			];
 		}//end try
 	}//end testHealth()
@@ -695,7 +695,7 @@ class AiService implements AiServiceInterface {
 	 * @spec openspec/specs/ai-assistance/spec.md
 	 */
 	private function elapsedMs(float $startTime): int {
-		return (int)((microtime(true) - $startTime) * 1000);
+		return (int)((microtime(true) - $startTime) * 1000.0);
 	}//end elapsedMs()
 
 	/**

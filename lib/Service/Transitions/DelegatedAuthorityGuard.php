@@ -222,7 +222,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 			return null;
 		}
 
-		return ((float)$cents / 100);
+		return ((float)$cents / 100.0);
 	}//end amountOf()
 
 	/**
