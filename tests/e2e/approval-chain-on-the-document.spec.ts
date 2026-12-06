@@ -117,10 +117,17 @@ test.describe('dossiq reads the route and never decides it', () => {
 
 		const held = await api.post(`${DECIDIQ_API}/approval-routes/instantiate`, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			// decidiq holds an ad-hoc route from the people it names, in order;
+			// a bare `name` is refused with 400 'route, subject and
+			// subjectSchema are required' (ApprovalRouteController::instantiate).
 			data: {
+				route: {
+					origin: 'adhoc',
+					name: `${RUN_PREFIX} concept review`,
+					steps: [{ order: 1, actor: 'admin' }],
+				},
 				subject: documentId,
 				subjectSchema: 'informatieobject',
-				name: `${RUN_PREFIX} concept review`,
 			},
 		})
 		expect(held.ok(), `holding a route answered ${held.status()}`).toBeTruthy()
