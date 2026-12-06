@@ -104,8 +104,31 @@ async function seedDeclaringType(
 		isFinal: false,
 		phaseTermDays: PHASE_DAYS,
 	})
+	const phaseId = objectId(phase)
+	const done = await createObject(api, token, 'statusType', {
+		name: `${RUN_PREFIX} Afgehandeld`,
+		caseType: caseTypeId,
+		order: 2,
+		isFinal: true,
+	})
 
-	return { caseTypeId, phaseId: objectId(phase) }
+	// A case's status moves on OpenRegister's edges (dossiq#8543): a case type
+	// with no active workflow template has no moves at all, and a case is born
+	// in its type's initial status. So the phase is where a case starts, and
+	// one active template names the phase and the way out of it.
+	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: phaseId })
+	await createObject(api, token, 'workflowTemplate', {
+		title: `${RUN_PREFIX} Terms workflow ${suffix}`,
+		caseType: caseTypeId,
+		isActive: true,
+		isDraft: false,
+		version: 1,
+		transitions: JSON.stringify([
+			{ id: 't1', label: 'Afhandelen', fromStatus: phaseId, toStatus: objectId(done), guards: [] },
+		]),
+	})
+
+	return { caseTypeId, phaseId }
 }
 
 /**
