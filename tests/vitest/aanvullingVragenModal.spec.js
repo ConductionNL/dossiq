@@ -32,6 +32,7 @@ vi.mock('@nextcloud/axios', () => ({
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, one, many, count, vars = {}) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
 
 /**

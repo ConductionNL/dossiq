@@ -368,6 +368,10 @@
             "The erasure did not finish. {count} record still holds this person.",
             "The erasure did not finish. {count} records still hold this person."
         ],
+        "_This case type allows a suspension of at most {max} day._::_This case type allows a suspension of at most {max} days._": [
+            "This case type allows a suspension of at most {max} day.",
+            "This case type allows a suspension of at most {max} days."
+        ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing.",
             "This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing."
@@ -483,6 +487,10 @@
         "_{total} object, {shown} on this page_::_{total} objects, {shown} on this page_": [
             "{total} object, {shown} on this page",
             "{total} objects, {shown} on this page"
+        ],
+        "_{translated} of {total} label_::_{translated} of {total} labels_": [
+            "{translated} of {total} label",
+            "{translated} of {total} labels"
         ],
         "_{weeks} week_::_{weeks} weeks_": [
             "{weeks} week",
@@ -12127,6 +12135,7 @@
         "This case still has sub-cases.": "This case still has sub-cases.",
         "this case type": "this case type",
         "This case type accepts": "This case type accepts",
+        "This case type allows a suspension of at most {max} day.": "This case type allows a suspension of at most {max} day.",
         "This case type allows a suspension of at most {max} days.": "This case type allows a suspension of at most {max} days.",
         "This case type allows no sub-process to be started by hand.": "This case type allows no sub-process to be started by hand.",
         "This case type asks for a few things before the case exists. Answer them and the case is opened.": "This case type asks for a few things before the case exists. Answer them and the case is opened.",
@@ -14564,6 +14573,7 @@
         "{total} with access": "{total} with access",
         "{tradeName}": "{tradeName}",
         "{translated} of {total}": "{translated} of {total}",
+        "{translated} of {total} label": "{translated} of {total} label",
         "{translated} of {total} labels": "{translated} of {total} labels",
         "{type}": "{type}",
         "{type} asks for these in that status, and this case does not carry them yet.": "{type} asks for these in that status, and this case does not carry them yet.",
