@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.238.0",
+	"version": "2.239.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -3611,6 +3611,26 @@
 					"type": "string",
 					"description": "confirm: true: a CnIcon name drawn on the confirm button, e.g. 'Check'. Absent: no icon."
 				},
+				"confirmCounts": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "object",
+						"properties": {
+							"register": { "type": "string" },
+							"schema": { "type": "string" },
+							"filter": { "type": "object", "additionalProperties": true },
+							"url": { "type": "string" },
+							"params": { "type": "object", "additionalProperties": true },
+							"zeroWhenMissing": { "type": "boolean", "default": false, "description": "Count an unresolved filter token or a 404 answer as 0: nothing can point to a record that has no such key." }
+						},
+						"additionalProperties": false
+					},
+					"description": "confirm: true: what the act touches, counted when the confirmation opens. Key to an OpenRegister list ({ register, schema, filter }) or an endpoint ({ url, params }); filter and params run the action token grammar. Each count fills {count.<key>} in confirmMessage; {object.<path>} fills from the page's record."
+				},
+				"confirmMessageWithoutCounts": {
+					"type": "string",
+					"description": "confirm: true with confirmCounts: the message shown when a count cannot be known, so the reader never sees a raw token or a guessed number. Through the host translate."
+				},
 				"target": {
 					"type": "string",
 					"description": "Destination for open-modal (modal id), open-page (route name), or navigate (URL). Ignored for handler type."
@@ -3872,7 +3892,7 @@
 					"description": "open-form / agent / run-node: OpenRegister schema slug. open-form: the create dialog fetches this schema and saves the new object against it. agent / run-node: the schema the subject object belongs to — falls back to the page object context's @schema."
 				},
 				"onSuccessRoute": {
-					"description": "open-form only: optional post-save navigation target (#91). A bare route NAME (string) navigates with the saved object's id merged into the route params under `id` (harmless when the route has no `:id` segment — backward compatible). The object form { name, paramField?, objectParam? } names the id param (`paramField`, default `id`) and, when `objectParam` is set, also passes the whole saved object under that param key (for a props:true detail route to render without a refetch). The id is read from saved.id, then saved.uuid, then saved['@self'].id.",
+					"description": "open-form, and api-call: optional post-save navigation target (#91). An api-call (for example a DELETE that ends the page's record) navigates there instead of refreshing the page. A bare route NAME (string) navigates with the saved object's id merged into the route params under `id` (harmless when the route has no `:id` segment — backward compatible). The object form { name, paramField?, objectParam? } names the id param (`paramField`, default `id`) and, when `objectParam` is set, also passes the whole saved object under that param key (for a props:true detail route to render without a refetch). The id is read from saved.id, then saved.uuid, then saved['@self'].id.",
 					"oneOf": [
 						{ "type": "string" },
 						{
