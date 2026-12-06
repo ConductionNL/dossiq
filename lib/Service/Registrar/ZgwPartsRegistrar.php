@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Registers the ZGW caller check and field mapper; their OpenRegister services are optional (null without OpenRegister).
  *
- * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
  */
 class ZgwPartsRegistrar {
 	/**
@@ -49,7 +49,7 @@ class ZgwPartsRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerService(

@@ -27,13 +27,10 @@ namespace OCA\Dossiq\Controller\Support;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScope;
 use OCA\Dossiq\Service\Zgw\ZgwSearchScopes;
 use OCA\Dossiq\Support\NormalisesObjectRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -122,12 +119,10 @@ class ZrcDocumentLinkSync {
 
 		$englishData = $this->oioEnglishData(oioConfig: $oioConfig, caseUrl: $caseUrl, ioUrl: $ioUrl);
 
-		$this->openRegister->objectService()->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $oioConfig['sourceRegister'],
-					schema: $oioConfig['sourceSchema']
-				))
+		(new MappedObjectCalls())->save(
+			objectService: $this->openRegister->objectService(),
+			data: $englishData,
+			mapping: $oioConfig
 		);
 
 		$this->logger->info(
@@ -196,9 +191,10 @@ class ZrcDocumentLinkSync {
 			return null;
 		}
 
-		$zioObj = $this->openRegister->objectService()->find(
-			$uuid,
-			new ObjectFindOptions(register: $zioConfig['sourceRegister'], schema: $zioConfig['sourceSchema'])
+		$zioObj = (new MappedObjectCalls())->find(
+			objectService: $this->openRegister->objectService(),
+			uuid: $uuid,
+			mapping: $zioConfig
 		);
 		$zioData = $this->objectToArray(row: $zioObj);
 
@@ -351,7 +347,7 @@ class ZrcDocumentLinkSync {
 
 			$oioUuid = $oioData['id'] ?? ($oioData['@self']['id'] ?? '');
 			if ($oioUuid !== '') {
-				$this->openRegister->objectService()->deleteObject(new ObjectDeletion(uuid: $oioUuid));
+				(new MappedObjectCalls())->delete(objectService: $this->openRegister->objectService(), uuid: $oioUuid);
 				$this->logger->info(
 					'zrc-005b: Deleted ObjectInformatieObject ' . $oioUuid
 				);

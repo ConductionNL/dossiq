@@ -217,7 +217,7 @@ class ZgwFieldMappingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zgw-service-split-by-concern/tasks.md
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
 	public function testTheForRunsUseTheEntityOfTheirOwnConfiguration(): void {
 		$mapper = new class extends ZgwFieldMapping {

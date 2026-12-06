@@ -36,10 +36,6 @@ use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -214,12 +210,10 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	 * @return array<string, mixed> The stored BIO.
 	 */
 	private function saveCreated(BioRequest $bio, array $englishData): array {
-		$object = $bio->objectService->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $bio->mappingConfig['sourceRegister'],
-					schema: $bio->mappingConfig['sourceSchema']
-				))
+		$object = (new MappedObjectCalls())->save(
+			objectService: $bio->objectService,
+			data: $englishData,
+			mapping: $bio->mappingConfig
 		);
 
 		return $this->objectToArray(row: $object);
@@ -313,12 +307,10 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 	private function readBio(BioRequest $bio, string $uuid, string $object): mixed {
 		try {
 			// Read the BIO to get besluit URL before deletion.
-			$bioObj = $bio->objectService->find(
-				$uuid,
-				new ObjectFindOptions(
-					register: $bio->mappingConfig['sourceRegister'],
-					schema: $bio->mappingConfig['sourceSchema']
-				)
+			$bioObj = (new MappedObjectCalls())->find(
+				objectService: $bio->objectService,
+				uuid: $uuid,
+				mapping: $bio->mappingConfig
 			);
 		} catch (\Throwable $e) {
 			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete BIO', object: $object);
@@ -359,7 +351,7 @@ class BrcDocumentLinkHandler implements BrcDocumentLinkHandlerInterface {
 		$ioUrl = $bioData['document'] ?? '';
 
 		// Delete the BIO.
-		$bio->objectService->deleteObject(new ObjectDeletion(uuid: $uuid));
+		(new MappedObjectCalls())->delete(objectService: $bio->objectService, uuid: $uuid);
 
 		return [$decisionUrl, $ioUrl];
 	}//end deleteBio()

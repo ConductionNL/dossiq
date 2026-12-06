@@ -36,17 +36,12 @@ use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
 use OCA\Dossiq\Controller\Support\ZrcCaseParts;
 use OCA\Dossiq\Controller\Support\ZrcWriteParts;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
-use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -72,40 +67,18 @@ class ZrcController extends ZgwController {
 	private const ZGW_API = 'zaken';
 
 	/**
-	 * The parts that read or check one zaak, built on first use.
-	 *
-	 * @var ZrcCaseParts|null
-	 */
-	private ?ZrcCaseParts $caseParts = null;
-
-	/**
-	 * The paths that change a zaak or a sub-resource, built on first use.
-	 *
-	 * @var ZrcWriteParts|null
-	 */
-	private ?ZrcWriteParts $writeParts = null;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The incoming request
-	 * @param ZgwServiceInterface $zgwService The shared ZGW service
-	 * @param IL10N $l10n The localization service
-	 * @param CaseRelationServiceInterface $caseRelationService Typed peer-relation service
-	 * @param ZrcStatusEffectsInterface $statusEffects What a new status or resultaat does to its zaak
-	 * @param DocumentJoinHomingInterface $joinHoming Refuses a join to a case without a folder, and moves the file into it
-	 * @param ZgwMappingServiceInterface $mappings The ZGW mapping configurations, by resource key.
-	 * @param LoggerInterface $logger Where a failure of a zaak part is written.
-	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
+	 * @param IRequest            $request      The incoming request
+	 * @param ZgwServiceInterface $zgwService   The shared ZGW service
+	 * @param ZrcWriteParts       $writeParts   The paths that change a zaak, over the parts that read or check one.
+	 * @param LoggerInterface     $logger       Where a failure of a zaak part is written.
+	 * @param OpenRegisterBridge  $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
-		private readonly IL10N $l10n,
-		private readonly CaseRelationServiceInterface $caseRelationService,
-		private readonly ZrcStatusEffectsInterface $statusEffects,
-		private readonly DocumentJoinHomingInterface $joinHoming,
-		private readonly ZgwMappingServiceInterface $mappings,
+		private readonly ZrcWriteParts $writeParts,
 		private readonly LoggerInterface $logger,
 		private readonly OpenRegisterBridge $openRegister,
 	) {
@@ -493,36 +466,24 @@ class ZrcController extends ZgwController {
 	}//end permissionDeniedResponse()
 
 	/**
-	 * The parts that read or check one zaak, built on first use.
+	 * The parts that read or check one zaak.
 	 *
 	 * @return ZrcCaseParts
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function caseParts(): ZrcCaseParts {
-		return $this->caseParts ??= new ZrcCaseParts(
-			zgwService: $this->zgwService,
-			request: $this->request,
-			l10n: $this->l10n,
-			caseRelationService: $this->caseRelationService,
-			mappings: $this->mappings,
-			logger: $this->logger,
-			openRegister: $this->openRegister
-		);
+		return $this->writeParts->caseParts();
 	}//end caseParts()
 
 	/**
-	 * The paths that change a zaak or a sub-resource, built on first use.
+	 * The paths that change a zaak or a sub-resource.
 	 *
 	 * @return ZrcWriteParts
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeParts(): ZrcWriteParts {
-		return $this->writeParts ??= new ZrcWriteParts(
-			caseParts: $this->caseParts(),
-			statusEffects: $this->statusEffects,
-			joinHoming: $this->joinHoming
-		);
+		return $this->writeParts;
 	}//end writeParts()
 }//end class

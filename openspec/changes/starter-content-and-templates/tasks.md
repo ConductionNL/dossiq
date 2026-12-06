@@ -80,6 +80,12 @@ nothing.
     timeline text blocks. So the simple layout's Notes tab (`case-notes-tab`)
     carries no template source; the Email tab's notes card (`case-notes-panel`,
     composer behind Add note, not drawn open on DqCaseEmail) keeps it.
+  - Blocked (6 Dec 2026, app lane dossiq-4): the approval has no text to fill. dossiq's
+    'Ask for this approval' (`CaseLifecycleMenuDialog.askForApproval`) posts
+    `/api/case/{id}/approvals/{act}` with no body, and decidiq's `SendForApprovalDialog`
+    only picks a route; neither carries a request text a template could fill. Offering an
+    approval template first needs an approval that carries a message to its approvers, a
+    product choice for both apps (DECISION dossiq-4 in COORDINATOR-QUEUE.md).
 - [x] 7.3 The reusable process step: referenced, not copied, with both
   directions readable and deletion refused while in use (D-6).
   - `tests/unit/Service/ReusableProcessStepTest.php`

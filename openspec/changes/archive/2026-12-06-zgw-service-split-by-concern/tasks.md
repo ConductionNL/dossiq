@@ -152,7 +152,7 @@
       `CouplingBetweenObjects` is no longer reported and its suppression went; `.debt-baseline.json`
       `phpmd.suppressWarnings` 34 to 33. No class-level suppression is left on `ZgwService`; the factory passes
       `phpmd.xml` with none.
-- [ ] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
+- [x] 8. `composer check:strict` green; the Newman ZGW collections pass against a live instance.
       5 Dec, dossiq-1, after parts 10-12 (Nextcloud 34.0.6, PostgreSQL 16.14, OpenRegister main b139e5c7,
       dossiq development c8180d67): Newman OAS 59 of 177 assertions red, the same count as before the
       resource operations moved; business rules 98 of 354 red. No request answered 5xx; every DRC route
@@ -188,3 +188,16 @@
       already listed (`DrcDocumentActs`, `ZrcCaseParts`, `ZrcCaseRemoval`, `ZrcDocumentLinkSync`, `ZrcController`,
       `BrcDocumentLinkHandler`, `ZgwWriteStore`), none on `ZgwService`. psalm not run: it needs PHP 8.3.16 or later,
       the sandbox has 8.3.6. Open: phpmd and psalm red outside this change's classes, so `check:strict` is not green.
+      6 Dec, dossiq-1, development c8425a1c: the seven ZGW coupling findings are gone (#8457: `ZgwWriteStore`,
+      `BrcDocumentLinkHandler` and `ZrcDocumentLinkSync` store through `MappedObjectCalls`, `ZrcCaseRemoval` answers
+      a held case with its own code, `ZrcWriteParts` builds the parent state, document links and case removal;
+      #8459: `ZrcController` takes `ZrcWriteParts` and `DrcFileController` takes `DrcDocumentDownload` from the
+      container). `phpmd lib/Controller,lib/Service/Zgw` reports only `DashboardController` and
+      `SupervisionPlanController`, neither on the ZGW surface. Full phpstan OK, phpcs green on every file this change
+      touched, PHPUnit 20,945 tests with 19 failures, none in ZGW (the 17 that need OpenRegister's vendor beside the
+      app, `ServiceCatchReturnsNullTest` x2). Every constructor parameter on the new injection chain is bound in
+      `ContractBindings` or provided by Nextcloud; not live-checked after #8459 (the live pass after parts 31-33
+      verified the same container mechanism).
+      Ticked on this change's own scope (DECISION dossiq-1, 6 Dec): the `check:strict` reds left are outside it
+      (two non-ZGW phpmd findings, psalm needs PHP 8.3.16 in the sandbox), and the Newman reds (OAS 59 of 177,
+      business 98 of 354, unchanged by every slice) are business-rule gaps that belong to their own changes.

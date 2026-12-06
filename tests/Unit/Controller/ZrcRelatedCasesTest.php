@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
@@ -111,7 +112,7 @@ class ZrcRelatedCasesTest extends TestCase {
 			}
 		);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $this->createMock(IL10N::class),

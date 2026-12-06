@@ -59,6 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * Minimal OpenRegister ObjectService stub for the DRC contract tests.
@@ -181,7 +182,7 @@ class DrcControllerContractTest extends TestCase {
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 
-		$this->controller = new DrcController(
+		$this->controller = DrcControllers::documents(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,
@@ -191,7 +192,7 @@ class DrcControllerContractTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			openRegister: $this->bridgeOf($this->zgwService)
 		);
-		$this->files = new DrcFileController(
+		$this->files = DrcControllers::files(
 			appName: 'dossiq',
 			request: $this->request,
 			zgwService: $this->zgwService,

@@ -25,8 +25,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
@@ -81,12 +79,10 @@ class ZgwWriteStore {
 			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: $englishData);
 		}
 
-		$object = $this->objectService->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $write->mapping['sourceRegister'],
-					schema: $write->mapping['sourceSchema']
-				))
+		$object = (new MappedObjectCalls())->save(
+			objectService: $this->objectService,
+			data: $englishData,
+			mapping: $write->mapping
 		);
 
 		return $this->createdAnswer(write: $write, object: $object);
@@ -164,15 +160,11 @@ class ZgwWriteStore {
 			return $this->updatedAnswer(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));
 		}
 
-		$object = $this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $write->mapping['sourceRegister'],
-						schema: $write->mapping['sourceSchema']
-					),
-				uuid: $write->route->uuid
-			)
+		$object = (new MappedObjectCalls())->save(
+			objectService: $this->objectService,
+			data: $data,
+			mapping: $write->mapping,
+			uuid: $write->route->uuid
 		);
 
 		return $this->updatedAnswer(write: $write, object: $object);
