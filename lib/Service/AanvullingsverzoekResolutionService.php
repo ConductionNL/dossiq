@@ -54,7 +54,7 @@ namespace OCA\Dossiq\Service;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -63,7 +63,7 @@ use Throwable;
  *
  * @spec openspec/specs/termijn-pause-extension/spec.md
  */
-class AanvullingsverzoekResolutionService implements AanvullingsverzoekResolutionServiceInterface {
+class AanvullingsverzoekResolutionService implements SupplementRequestResolutionInterface {
 
 	/**
 	 * Constructor.

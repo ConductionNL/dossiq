@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BezwaarDecisionDelegationServiceInterface {
+interface ObjectionDecisionDelegationInterface {
 
 	/**
 	 * Raise a decidesk `bezwaar-decision` Decision for a beslissing op bezwaar.

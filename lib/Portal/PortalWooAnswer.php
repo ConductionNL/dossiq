@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Portal;
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentRecordStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\PortalWooAnswerInterface;
@@ -68,7 +68,7 @@ class PortalWooAnswer implements PortalWooAnswerInterface {
 	 *
 	 * @param SettingsServiceInterface                     $settings   Bridge to OpenRegister.
 	 * @param AanvullingsverzoekServiceInterface           $requests   The requests themselves.
-	 * @param AanvullingsverzoekResolutionServiceInterface $resolution Records the answer on the open request.
+	 * @param SupplementRequestResolutionInterface $resolution Records the answer on the open request.
 	 * @param ApplicantPortalActs                 $acts       Tells the handler.
 	 * @param LoggerInterface                     $logger     Logger.
 	 * @param DocumentRecordStoreInterface|null            $documents  Stores the requester's files on the case.
@@ -76,7 +76,7 @@ class PortalWooAnswer implements PortalWooAnswerInterface {
 	public function __construct(
 		private readonly SettingsServiceInterface $settings,
 		private readonly AanvullingsverzoekServiceInterface $requests,
-		private readonly AanvullingsverzoekResolutionServiceInterface $resolution,
+		private readonly SupplementRequestResolutionInterface $resolution,
 		private readonly ApplicantPortalActs $acts,
 		private readonly LoggerInterface $logger,
 		private readonly ?DocumentRecordStoreInterface $documents = null,

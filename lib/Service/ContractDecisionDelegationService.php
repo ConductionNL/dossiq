@@ -39,7 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -51,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/specs/contract-decision-delegation/spec.md
  */
-class ContractDecisionDelegationService implements ContractDecisionDelegationServiceInterface {
+class ContractDecisionDelegationService implements ContractDecisionDelegationInterface {
 	public const DECISION_TYPE_BEZWAAR = 'bezwaar-beslissing';
 
 	/**
