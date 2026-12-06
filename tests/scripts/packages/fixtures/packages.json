@@ -135,6 +135,16 @@
           ]
         }
       ]
+    },
+    "seed/c-terms.json": {
+      "schema": "termijn_definitie_schema",
+      "rows": [
+        {
+          "id": "t1",
+          "caseType": "c1",
+          "name": "A term the slug map names deadlineDefinition"
+        }
+      ]
     }
   },
   "draft-package": {

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * Draft a beschikking for a case.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 
@@ -64,12 +64,12 @@ class DecisionDocumentTools implements DecisionDocumentToolsInterface {
 	 *
 	 * @param string $caseId       The case UUID.
 	 * @param string $templateId   The template; the case type's default when empty.
-	 * @param string $decisionType The kind of decision, e.g. toewijzing.
+	 * @param string $decisionType The kind of decision: toekenning (a grant, e.g. a toewijzing), rejection, amendment or withdrawal.
 	 * @param string $rationale    The reasoning (motivering) to start from.
 	 *
 	 * @return array<string, mixed> The draft, with `_required` flags on missing fields, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'draftBeschikking',
