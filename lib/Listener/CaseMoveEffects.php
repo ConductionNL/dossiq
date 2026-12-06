@@ -135,19 +135,22 @@ class CaseMoveEffects implements IEventListener {
 		$case = $entity->getObject();
 		$caseId = (string)$entity->getUuid();
 		$case['id'] = ($case['id'] ?? $caseId);
-		if ($caseId === '' || $this->slugResolver->resolveFromPayload(payload: $case) !== 'case') {
+		// The entity's data carries no `@self`, so its schema is read off the entity.
+		$schemaOf = ['@self' => ['schema' => (string)$entity->getSchema()]];
+		if ($caseId === '' || $this->slugResolver->resolveFromPayload(payload: array_replace($schemaOf, $case)) !== 'case') {
 			return;
 		}
 
 		$transition = ($this->templates->getTransitionForCase(case: $case, transitionId: $event->getAction()) ?? []);
 		$actor = (string)($event->getUserId() ?? '');
 
-		$this->aftermath->follow(
+		$outcome = $this->aftermath->follow(
 			caseId: $caseId,
 			case: $case,
 			transition: $transition,
 			move: $this->move(event: $event, transition: $transition, actor: $actor, caseId: $caseId)
 		);
+		$this->notes->keepOutcome(caseId: $caseId, outcome: $outcome);
 	}//end carryOut()
 
 
@@ -172,15 +175,21 @@ class CaseMoveEffects implements IEventListener {
 			$via = self::VIA_AUTOMATIC;
 		}
 
-		return [
+		$comment = $this->notes->take(caseId: $caseId);
+
+		// A move dossiq's engine asked: its record says what the engine knew
+		// (label, guards evaluated, via, comment); from, to and actor are OpenRegister's.
+		$asked = ($this->notes->takeMove(caseId: $caseId) ?? []);
+
+		return array_replace([
 			'fromStatus' => $event->getFrom(),
 			'toStatus' => $event->getTo(),
 			'label' => $label,
-			'comment' => $this->notes->take(caseId: $caseId),
+			'comment' => $comment,
 			'actor' => $actor,
 			'via' => $via,
 			'evaluatedGuards' => [],
 			'noWorkflowTemplate' => false,
-		];
+		], $asked, ['fromStatus' => $event->getFrom(), 'toStatus' => $event->getTo()]);
 	}//end move()
 }//end class

@@ -77,7 +77,7 @@ class CaseLifecycleFinalDeclarationTest extends TestCase {
 	}//end testFinalIsTheStatusRowsIsFinal()
 
 	/**
-	 * The merge keeps the lifecycle's field, initial form and provider beside the new end.
+	 * The merge keeps the lifecycle's field, initial form and edges beside the new end.
 	 *
 	 * @return void
 	 */
@@ -85,7 +85,9 @@ class CaseLifecycleFinalDeclarationTest extends TestCase {
 		$lifecycle = $this->schemas['case']['configuration']['x-openregister-lifecycle'];
 
 		$this->assertSame(expected: ['from' => 'caseType', 'field' => 'initialStatus'], actual: $lifecycle['initial']);
-		$this->assertSame(expected: 'OCA\\Dossiq\\Lifecycle\\CaseActionProvider', actual: $lifecycle['provider']);
+		$this->assertArrayNotHasKey(key: 'provider', array: $lifecycle);
+		$this->assertSame(expected: 'workflowTemplate', actual: $lifecycle['edges']['schema']);
+		$this->assertSame(expected: 'OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard', actual: $lifecycle['edges']['defaults']['requires']);
 	}//end testTheRestOfTheLifecycleStands()
 
 	/**

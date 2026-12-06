@@ -185,4 +185,48 @@ class CaseMoveEffectsTest extends TestCase {
 
 		$this->assertNull($this->notes->take(caseId: 'case-1'));
 	}
+
+	/**
+	 * The entity's data carries no `@self`, so a case is told by the entity's own schema.
+	 */
+	public function testACaseIsToldByTheEntitysSchema(): void {
+		$entity = new ObjectEntity();
+		$entity->setUuid('case-1');
+		$entity->setSchema('50');
+		$entity->setObject(['caseType' => 'ct-1', 'status' => 'st-behandeling']);
+		$event = new ObjectTransitionedEvent(
+			object: $entity,
+			move: new TransitionMove(action: 'edge-start', from: 'st-ontvangen', to: 'st-behandeling'),
+			scope: new RegisterSchemaRef(register: 'dossiq', schema: 'case'),
+			actor: new TransitionActor(userId: 'behandelaar', automatic: false),
+		);
+		$this->slugs->expects($this->once())->method('resolveFromPayload')
+			->with($this->callback(static fn (array $payload): bool => ($payload['@self']['schema'] ?? null) === '50'))
+			->willReturn('decision');
+		$this->ledger->expects($this->never())->method('record');
+
+		$this->listener()->handle($event);
+	}
+
+	/**
+	 * A move dossiq's engine asked is recorded as the engine knew it, and its outcome goes back.
+	 */
+	public function testAnAskedMoveIsRecordedAsAskedAndItsOutcomeKept(): void {
+		$this->slugs->method('resolveFromPayload')->willReturn('case');
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->method('checklistActions')->willReturn([]);
+		$this->specReader->method('extractActions')->willReturn([]);
+		$guards = [['type' => 'role', 'passed' => true]];
+		$this->notes->keepMove(caseId: 'case-1', move: ['label' => 'Asked', 'evaluatedGuards' => $guards, 'via' => 'assistant', 'fromStatus' => 'stale', 'comment' => 'Klaar.']);
+		$this->ledger->expects($this->once())->method('record')
+			->with('case-1', $this->callback(static fn (array $move): bool => $move['label'] === 'Asked' && $move['evaluatedGuards'] === $guards && $move['via'] === 'assistant' && $move['fromStatus'] === 'st-ontvangen' && $move['comment'] === 'Klaar.'))
+			->willReturn(['id' => 'rec-1']);
+		$this->ledger->method('dispatch')->willReturn([]);
+		$this->ledger->method('writeBack')->willReturn(['id' => 'rec-1', 'dispatchedActions' => []]);
+
+		$this->listener()->handle($this->event());
+
+		$this->assertSame([['id' => 'rec-1', 'dispatchedActions' => []], []], $this->notes->takeOutcome(caseId: 'case-1'));
+		$this->assertNull($this->notes->takeMove(caseId: 'case-1'));
+	}
 }
