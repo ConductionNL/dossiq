@@ -270,4 +270,34 @@ class ConsultationSettingsReadersTest extends TestCase {
 		self::assertSame(expected: '2026-11-14', actual: $handed['consultation']['latestResponseDate']);
 		self::assertSame(expected: 'open', actual: $handed['consultation']['status']);
 	}//end testACreatedConsultationReachesTheTaskStore()
+
+	/**
+	 * An answer and a withdrawal reach the advice_store gateway with the row id and what was written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerAndAWithdrawalReachTheTaskStore(): void {
+		$handed = [];
+		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$taskStore->expects($this->exactly(2))->method('followConsultation')->willReturnCallback(
+			function (string $rowId, array $update) use (&$handed): bool {
+				$handed[] = ['rowId' => $rowId, 'status' => $update['status'], 'notes' => ($update['notes'] ?? null)];
+				return true;
+			}
+		);
+
+		$service = $this->service(store: new SettingsReadersObjectStore(), taskStore: $taskStore);
+		$service->submitResponse(consultationId: 'cn-1', response: ['advies' => 'positive', 'notes' => 'Akkoord']);
+		$service->updateStatus(consultationId: 'cn-2', newStatus: 'withdrawn');
+
+		self::assertSame(
+			expected: [
+				['rowId' => 'cn-1', 'status' => 'advice_uitgebracht', 'notes' => 'Akkoord'],
+				['rowId' => 'cn-2', 'status' => 'withdrawn', 'notes' => null],
+			],
+			actual: $handed
+		);
+	}//end testAnAnswerAndAWithdrawalReachTheTaskStore()
 }//end class

@@ -278,6 +278,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid status, invalid transition, or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function updateStatus(string $consultationId, string $newStatus): array {
 		$this->assertValidTransition(consultationId: $consultationId, newStatus: $newStatus);
@@ -290,6 +291,8 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->statusChanges(newStatus: $newStatus);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: an answer or a withdrawal follows onto the consultation's task while both stores are written.
+		$this->records->taskStore?->followConsultation(rowId: (string)$consultationId, update: $updateData);
 
 		// Meeting the obligation is what RELEASES the case, and it happens on
 		// the same act that answers the advice request rather than on a sweep
@@ -356,6 +359,7 @@ class ConsultationService implements ConsultationServiceInterface {
 	 * @throws \RuntimeException If invalid response type or OpenRegister unavailable
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-02
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function submitResponse(string $consultationId, array $response): array {
 		$advies = $this->rules->adviceOf(response: $response);
@@ -368,6 +372,8 @@ class ConsultationService implements ConsultationServiceInterface {
 		$updateData = $this->adviceChanges(advies: $advies, response: $response);
 
 		$this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: (string)$consultationId, changes: $updateData);
+		// Advice-onto-task 4.3: the answer completes the consultation's task while both stores are written.
+		$this->records->taskStore?->followConsultation(rowId: (string)$consultationId, update: $updateData);
 
 		$this->logger->info(
 			'Consultation ' . $consultationId . ' advice submitted: ' . $advies,
