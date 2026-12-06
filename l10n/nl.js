@@ -7989,7 +7989,7 @@ OC.L10N.register(
         "Questions": "Vragen",
         "Questions and answers": "Vragen en antwoorden",
         "Questions until": "Vragen tot",
-        "Queue": "Werkvoorraad",
+        "Queue": "Wachtrij",
         "Queue includes sub-teams": "Werkvoorraad omvat subteams",
         "Queue urgency": "Urgentie in de werkvoorraad",
         "Queued": "Wacht",

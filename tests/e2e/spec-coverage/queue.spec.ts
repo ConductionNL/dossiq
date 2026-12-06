@@ -193,7 +193,7 @@ test.describe('Queue', () => {
 		)
 
 		await expect(
-			page.getByRole('heading', { name: /^(Queue|Werkvoorraad)$/i }).first(),
+			page.getByRole('heading', { name: /^(Queue|Wachtrij)$/i }).first(),
 			'the deep link must land on the QUEUE page, not the shell default',
 		).toBeVisible({ timeout: 30_000 })
 
