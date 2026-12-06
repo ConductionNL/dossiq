@@ -16863,6 +16863,7 @@
 						"type": "integration",
 						"integrationId": "notes",
 						"title": "Notes",
+						"icon": "NoteTextOutline",
 						"_note": "Board DqContact Notities on the Overzicht: internal notes on the contact, added behind a button, with the note templates the administrator keeps (kind note, no case type) offered above the note box. OpenRegister stores a note as a comment on the contact.",
 						"props": {
 							"composer": "button",
