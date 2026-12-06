@@ -132,7 +132,9 @@ test.describe('A dependent term follows its predecessor', () => {
 		})
 		// Related sits in the case strip's overflow in the full baseline.
 		await openCaseTab(page, /^Related$/)
-		await expect(page.getByText('wacht op').first()).toBeVisible({
+		// The relation name follows the reader's language: Wacht op in Dutch,
+		// Waits on in English (the tab regex above already assumes English).
+		await expect(page.getByText(/wacht op|waits on/i).first()).toBeVisible({
 			timeout: 30_000,
 		})
 
@@ -142,7 +144,7 @@ test.describe('A dependent term follows its predecessor', () => {
 		})
 		// Related sits in the case strip's overflow in the full baseline.
 		await openCaseTab(page, /^Related$/)
-		await expect(page.getByText('blokkeert').first()).toBeVisible({
+		await expect(page.getByText(/blokkeert|blocks/i).first()).toBeVisible({
 			timeout: 30_000,
 		})
 	})
