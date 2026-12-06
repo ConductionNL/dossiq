@@ -172,7 +172,7 @@ class SchemaSlugResolver {
 			$register = $registerMapper->find($registerId, false, false);
 		} catch (\Throwable $e) {
 			$this->logger->debug('Dossiq: Could not read the register schema list for scoping', ['register' => $registerId, 'exception' => $e->getMessage()]);
-			return [];
+			return (array)$this->registerSchemaIds;
 		}
 
 		return $this->schemaIdsOf(register: $register);
