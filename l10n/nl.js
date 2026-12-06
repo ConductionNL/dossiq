@@ -5646,6 +5646,7 @@ OC.L10N.register(
         "Mails collected: {mails}. Headers that could not be read: {unreadable}.": "Verzamelde mails: {mails}. Berichtkoppen die niet te lezen waren: {unreadable}.",
         "Main activity": "Hoofdactiviteit",
         "Main contact": "Hoofdcontact",
+        "Make main contact": "Hoofdcontact maken",
         "Main establishment": "Hoofdvestiging",
         "Major": "Groot",
         "Major channel": "Kanaal grote zaak",
