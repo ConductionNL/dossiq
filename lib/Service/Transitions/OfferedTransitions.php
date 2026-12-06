@@ -3,7 +3,7 @@
 /**
  * Which moves a case offers, and which it withholds and why.
  *
- * Split out of {@see \OCA\Dossiq\Service\StatusTransitionService} because the
+ * Split out of the former `StatusTransitionService` because the
  * per-transition decision grew a fifth question and pushed that class over
  * PHPMD's complexity ceiling. The split is not an arithmetic dodge: the
  * questions asked here, is this move from the right status, is its destination

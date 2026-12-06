@@ -274,7 +274,7 @@ class StatusTransitionController extends Controller {
 	 * Execute an admin-only free-form transition.
 	 *
 	 * 🔑 THIS IS THE HAND-SET PATH, and REQ-LIFE-03 is enforced on it inside
-	 * {@see StatusTransitionService::executeFreeForm()} rather than here. The
+	 * {@see FreeFormMove::execute()} rather than here. The
 	 * engine owns the write, so any other caller it grows gets the rule too,
 	 * and this controller keeps one collaborator fewer.
 	 *

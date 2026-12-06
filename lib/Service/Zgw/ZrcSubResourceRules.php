@@ -42,10 +42,10 @@ class ZrcSubResourceRules extends ZgwRulesBase {
 	 * - zrc-016: Validate that statustype belongs to Zaak.zaaktype.statustypen.
 	 *
 	 * NOTE: From `status-transition-engine` onwards, the actual `case.status`
-	 * mutation is owned by `StatusTransitionService`. This method retains
+	 * mutation is owned by `GuardedMove`. This method retains
 	 * the zrc-016 ZGW request-shape validation only; callers that want a
 	 * `statusRecord` written for every status mutation should funnel through
-	 * `StatusTransitionService::execute()` or `executeFreeForm()`. The legacy
+	 * `GuardedMove::execute()` or `FreeFormMove::execute()`. The legacy
 	 * write path remains for ZGW API contract compatibility.
 	 *
 	 * @param array $body The ZGW request body
