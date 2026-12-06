@@ -19,6 +19,7 @@ import FederatedActivityPanel from '../../src/dialogs/FederatedActivityPanel.vue
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: { emits: ['click'], props: ['disabled'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcSelect: { template: '<div />' },
 	NcDateTimePicker: { template: '<div />' },
