@@ -60,3 +60,4 @@
 - [x] 5.2 ADR-005 drops their paths (`gate-23-exceptions-retired` task 3.1 then names only what is left).
   - 6 Dec 2026 (dossiq-5): nothing is left. `PlanItemStateMachine` and `BulkStatusTransitionService` were already deleted, so ADR-005 is marked Retired with a Retirement section naming where each path went.
 - [ ] 5.3 `composer check:strict` and `npm run lint` on development: no new findings in the touched files; full PHPUnit no new reds.
+  - 6 Dec 2026 (dossiq-5), on the 5.1 branch (development + the deletion, dossiq#8573): lint, refusal-grounds snapshot, phpmd and phpstan pass; phpcs 0 errors (8 warnings, all in untouched `lib/Flow/*Node.php`); PHPUnit 20987, 13 failures, all the sandbox's missing sibling openregister vendor; `npm run lint` 0 errors (5 warnings in untouched files). Still open: psalm does not start in the sandbox (needs PHP >= 8.3.16, the sandbox has 8.3.6); run it once on development after #8573 lands.
