@@ -13677,7 +13677,7 @@
         "Who wants to take the case over.": "Who wants to take the case over.",
         "Who was asked. The applicant on most cases, but a gemachtigde where one is on the case.": "Who was asked. The applicant on most cases, but a gemachtigde where one is on the case.",
         "Who works THIS incident. Its own owner, not the case's: the case sits with the area handler while one report inside it is worked by an inspector, and handing the incident over must leave the case's assignee exactly as it was.": "Who works THIS incident. Its own owner, not the case's: the case sits with the area handler while one report inside it is worked by an inspector, and handing the incident over must leave the case's assignee exactly as it was.",
-        "Whoever reads the BSN or another sensitive field is recorded in the processing log.": "Whoever reads the BSN or another sensitive field is recorded in the processing log.",
+        "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either.": "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either.",
         "Whole number": "Whole number",
         "whole number": "whole number",
         "Whole queue": "Whole queue",

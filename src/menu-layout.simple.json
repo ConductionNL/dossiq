@@ -7379,7 +7379,7 @@
 									"errorText": "Only the people this case is assigned to can see its links"
 								}
 							],
-							"footnote": "Whoever reads the BSN or another sensitive field is recorded in the processing log."
+							"footnote": "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either."
 						}
 					},
 					{
