@@ -16643,6 +16643,45 @@
 						}
 					},
 					{
+						"id": "contact-end-relation",
+						"type": "api-call",
+						"label": "End relationship",
+						"icon": "DeleteClockOutline",
+						"url": "/apps/openregister/api/objects/dossiq/brpPerson/@objectId",
+						"method": "PATCH",
+						"confirm": true,
+						"confirmMessage": "End the relationship with this contact today? The record is then due for destruction two years from now. If the contact comes back, restore the relationship and the destruction date goes.",
+						"confirmLabel": "End relationship",
+						"payload": {
+							"relationEndedOn": "@today",
+							"relationEndedBy": "@me.displayName"
+						},
+						"successMessage": "Relationship ended. The destruction date is set.",
+						"errorMessage": "The relationship could not be ended.",
+						"visibleWhen": {
+							"field": "relationEndedOn",
+							"op": "empty"
+						}
+					},
+					{
+						"id": "contact-restore-relation",
+						"type": "api-call",
+						"label": "Restore relationship",
+						"icon": "History",
+						"url": "/apps/openregister/api/objects/dossiq/brpPerson/@objectId",
+						"method": "PATCH",
+						"payload": {
+							"relationEndedOn": null,
+							"relationEndedBy": null
+						},
+						"successMessage": "Relationship restored. The destruction date is gone.",
+						"errorMessage": "The relationship could not be restored.",
+						"visibleWhen": {
+							"field": "relationEndedOn",
+							"op": "notEmpty"
+						}
+					},
+					{
 						"id": "contact-avg-export",
 						"type": "open-form",
 						"label": "Export data (access request)",
@@ -17424,6 +17463,53 @@
 									}
 								}
 							}
+						}
+					},
+					{
+						"id": "side-relation-ended",
+						"type": "facts",
+						"title": "Relationship ended",
+						"visibleWhen": {
+							"field": "relationEndedOn",
+							"op": "notEmpty"
+						},
+						"content": {
+							"fields": [
+								{
+									"from": "object",
+									"label": "Relationship ended",
+									"parts": [
+										{
+											"path": "relationEndedOn",
+											"format": "longdate"
+										},
+										{
+											"path": "relationEndedBy",
+											"label": "by"
+										}
+									],
+									"separator": ", "
+								},
+								{
+									"from": "object",
+									"label": "Destruction",
+									"parts": [
+										{
+											"path": "destructionDate",
+											"format": "longdate"
+										},
+										{
+											"text": "two years after the end"
+										}
+									],
+									"separator": ", "
+								},
+								{
+									"as": "line",
+									"from": "object",
+									"text": "An active contact has no destruction date; restore the relationship and this card goes."
+								}
+							]
 						}
 					},
 					{
