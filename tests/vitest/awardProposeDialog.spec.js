@@ -33,6 +33,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (...a) => mockSuccess(...a) 
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
