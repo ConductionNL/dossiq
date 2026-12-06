@@ -14,11 +14,12 @@
     },
     "schemas": {
       "brpPerson": {
+        "version": "1.10.0",
         "properties": {
           "relationEndedOn": {
             "matchType": "exact",
-            "inputControl": "date",
-            "type": ["string", "null"],
+            "inputControl": "date-range",
+            "type": "string",
             "format": "date",
             "title": "Relationship ended on",
             "description": "The day the relationship with this person ended. Empty while the relationship is active."
@@ -26,14 +27,14 @@
           "relationEndedBy": {
             "matchType": "exact",
             "inputControl": "text",
-            "type": ["string", "null"],
+            "type": "string",
             "title": "Relationship ended by",
             "description": "Who ended the relationship, by display name, as the End relationship action recorded it."
           },
           "destructionDate": {
             "matchType": "exact",
-            "inputControl": "date",
-            "type": ["string", "null"],
+            "inputControl": "date-range",
+            "type": "string",
             "readOnly": true,
             "title": "Destruction date",
             "description": "The day this person's record is due for destruction: two years after the relationship ended. Computed on save; empty while the relationship is active.",
