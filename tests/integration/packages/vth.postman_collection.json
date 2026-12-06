@@ -1791,7 +1791,7 @@
               "const row = pm.response.json();",
               "pm.test('title as shipped', () => pm.expect(row.title).to.eql(\"Handhavingszaak\"));",
               "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"9e4fe525-6aac-525c-978e-c3d74bc0213d\"));",
-              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"regulier\"));",
+              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"standaard\"));",
               "pm.test('lifecycleStatus as shipped', () => pm.expect(row.lifecycleStatus).to.eql(\"draft\"));",
               "pm.test('isActive as shipped', () => pm.expect(row.isActive).to.eql(false));",
               "pm.test('isDraft as shipped', () => pm.expect(row.isDraft).to.eql(true));"
@@ -1822,7 +1822,7 @@
               "const row = pm.response.json();",
               "pm.test('title as shipped', () => pm.expect(row.title).to.eql(\"Handhavingstraject\"));",
               "pm.test('caseType as shipped', () => pm.expect(row.caseType).to.eql(\"9e4fe525-6aac-525c-978e-c3d74bc0213d\"));",
-              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"regulier\"));",
+              "pm.test('variant as shipped', () => pm.expect(row.variant).to.eql(\"standaard\"));",
               "pm.test('lifecycleStatus as shipped', () => pm.expect(row.lifecycleStatus).to.eql(\"published\"));",
               "pm.test('isActive as shipped', () => pm.expect(row.isActive).to.eql(true));",
               "pm.test('isDraft as shipped', () => pm.expect(row.isDraft).to.eql(false));"
