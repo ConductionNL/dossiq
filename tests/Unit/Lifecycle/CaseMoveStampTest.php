@@ -79,4 +79,21 @@ class CaseMoveStampTest extends TestCase {
 
 		$this->assertSame(['id' => 'case-1', 'status' => 'st-ontvangen', 'title' => 'Dakkapel'], $saved);
 	}
+
+	/**
+	 * stamp() closes then stamps with what the engine hands it, the same as the save path.
+	 */
+	public function testStampClosesThenStampsWithTheGivenFields(): void {
+		$this->ledger->expects($this->once())->method('close')
+			->with(['status' => 'st-afgehandeld'], 'case-9', 'st-afgehandeld', 'rt-toegekend')
+			->willReturn(['status' => 'st-afgehandeld', 'result' => 'rt-toegekend']);
+		$this->declarations->expects($this->once())->method('stamp')
+			->with(['status' => 'st-afgehandeld', 'result' => 'rt-toegekend'], 'st-afgehandeld')
+			->willReturn(['status' => 'st-afgehandeld', 'result' => 'rt-toegekend', 'stamped' => true]);
+
+		$saved = (new CaseMoveStamp(ledger: $this->ledger, declarations: $this->declarations))
+			->stamp(case: ['status' => 'st-afgehandeld'], caseId: 'case-9', toStatus: 'st-afgehandeld', resultTypeId: 'rt-toegekend');
+
+		$this->assertTrue($saved['stamped']);
+	}
 }

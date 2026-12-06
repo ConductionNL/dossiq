@@ -43,4 +43,30 @@ final class EdgeJudgement {
 		public readonly array $evaluatedGuards = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the refusal is a failed guard, as opposed to a rule or no refusal at all.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function guardsFailed(): bool {
+		return $this->refusal instanceof GuardFailedException;
+	}//end guardsFailed()
+
+	/**
+	 * Throw the refusal when there is one.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException|GuardFailedException The first refusal.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function assertAllowed(): void {
+		if ($this->refusal !== null) {
+			throw $this->refusal;
+		}
+	}//end assertAllowed()
 }//end class

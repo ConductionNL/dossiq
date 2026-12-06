@@ -65,6 +65,8 @@ class CaseMoveEffects implements IEventListener {
 
 	/**
 	 * Retimes, records, dispatches and writes back, as the engine does.
+	 *
+	 * @var CaseMoveAftermath
 	 */
 	private readonly CaseMoveAftermath $aftermath;
 
