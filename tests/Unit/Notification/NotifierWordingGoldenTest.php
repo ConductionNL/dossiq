@@ -82,7 +82,7 @@ class NotifierWordingGoldenTest extends TestCase {
 			static fn (string $text, array $params = []): string => ($params === [] ? $text : vsprintf($text, $params))
 		);
 		$l10n->method('n')->willReturnCallback(
-			static fn (string $one, string $many, int $count, array $params = []): string => vsprintf(($count === 1 ? $one : $many), $params)
+			static fn (string $one, string $many, int $count, array $params = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $params)
 		);
 		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);

@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.124"
+        "version": "0.20.125"
     },
     "x-openregister": {
         "type": "application",
@@ -8371,7 +8371,7 @@
             "adviesAanvraag": {
                 "slug": "adviesAanvraag",
                 "icon": "CommentQuestionOutline",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:AskAction",
                 "title": "Advice request",
                 "description": "A request for internal or external advice on a case, with deadline tracking",
@@ -8453,16 +8453,16 @@
                         "field": "status",
                         "initial": "requested",
                         "final": [
-                            "received",
-                            "expired"
+                            "received"
                         ],
                         "transitions": {
                             "receive": {
                                 "from": [
-                                    "requested"
+                                    "requested",
+                                    "expired"
                                 ],
                                 "to": "received",
-                                "description": "Mark the advice as received."
+                                "description": "Mark the advice as received; a late answer also receives an expired request."
                             },
                             "expire": {
                                 "from": [

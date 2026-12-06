@@ -87,9 +87,11 @@ function collect(node, match, found = []) {
 describe('the create forms leave the receipt to dossiq', () => {
 	const createForms = caseForms().filter((form) => form.page !== EDIT_PAGE)
 
-	it('finds the five create surfaces', () => {
+	it('finds the seven create surfaces', () => {
 		expect(createForms.map((form) => form.where).sort()).toEqual([
 			'Cases.config',
+			'ContactDetail.headerActions.contact-avg-erasure',
+			'ContactDetail.headerActions.contact-avg-export',
 			'ContactDetail.headerActions.new-case-for-contact',
 			'Dashboard.headerActions.new-case',
 			'MyWorkHome.headerActions.new-case',

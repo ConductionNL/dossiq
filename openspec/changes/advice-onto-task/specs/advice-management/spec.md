@@ -43,6 +43,14 @@ The `advice-request-overdue` attention condition SHALL read the advice requests 
 - **WHEN** the case's attention markers are evaluated
 - **THEN** the `advice-request-overdue` marker SHALL be on
 
+#### Scenario: An expired advice stays overdue until a late answer
+
+- **GIVEN** a case with an advice request the advice timer stored as `expired`
+- **WHEN** the case's attention markers are evaluated
+- **THEN** the `advice-request-overdue` marker SHALL be on, because expiry is not an answer
+- **AND WHEN** the advice arrives late and the request moves from `expired` to `received`
+- **THEN** the marker SHALL clear on the next evaluation
+
 ### Requirement: The case advice card reads the store the setting names (REQ-ADV-TASK-04)
 
 `GET /api/cases/{id}/advice-requests` SHALL answer the case's advice requests from the task store when `advice_store` is `task`, and from the `adviesAanvraag` rows otherwise or when the task engine cannot be asked. A task read this way SHALL carry the id of the row it stands for (so a reminder or transition posted on it reaches that row while both stores are written), its own task uuid, the advisor (the external party of an external advice, else the assignee), when it was asked, its deadline, when the answer came and its status. A consultation's or an objection referral's task on the same case SHALL NOT be read as advice on the case. The closing guard SHALL keep reading the rows until external advice is answered through the portal task.

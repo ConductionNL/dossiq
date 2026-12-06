@@ -105,7 +105,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 	}//end testOnlyTheAdviceConditionNeedsContext()
 
 	/**
-	 * Open advice requests past their date are counted; answered, closed or undated ones and malformed rows are not.
+	 * Open advice requests past their date and expired ones are counted; answered, closed or undated open ones and malformed rows are not.
 	 *
 	 * @return void
 	 */
@@ -119,6 +119,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 				['status' => ' Received ', 'deadline' => '2026-10-01'],
 				['status' => 'withdrawn', 'deadline' => '2026-10-01'],
 				['status' => 'expired', 'deadline' => '2026-10-01'],
+				['status' => 'Expired'],
 				['status' => 'open', 'deadline' => ''],
 				['status' => 'open', 'deadline' => 'not a date'],
 				'not-a-row',
@@ -126,7 +127,7 @@ class CaseAttentionConditionServiceTest extends TestCase {
 		];
 
 		$this->assertSame(
-			expected: '2 advice requests are past the date they were asked for.',
+			expected: '4 advice requests are past the date they were asked for.',
 			actual: $service->reasonFor('advice-request-overdue', [], self::now(), $context)
 		);
 		$this->assertSame('', $service->reasonFor('advice-request-overdue', [], self::now(), ['adviceRequests' => 'broken']));

@@ -145,6 +145,9 @@ class ReviewBatchesTest extends TestCase {
 		$userManager->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $users, true));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $one, string $many, int $count, array $parameters = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $parameters)
+		);
 
 		return new ReviewBatches(
 			settingsService: $settings,
@@ -212,6 +215,7 @@ class ReviewBatchesTest extends TestCase {
 		$this->assertStringContainsString('Mail 2025', $this->handed[0]['task']['title']);
 		$this->assertSame('reviewer-b', $this->handed[1]['task']['assignee']);
 		$this->assertStringContainsString('Notities', $this->handed[1]['task']['title']);
+		$this->assertSame('25 documents to review in the batch "Mail 2025".', $this->handed[0]['task']['description']);
 		$this->assertSame('case-x', $this->handed[0]['caseId']);
 		$this->assertSame('handler-h', $this->handed[0]['actor']);
 		$this->assertSame('review-batch', $this->handed[0]['task']['metadata']['dossiq']['kind']);
@@ -352,6 +356,8 @@ class ReviewBatchesTest extends TestCase {
 		$made = $batches->create(caseId: 'case-x', name: 'Mail', assignee: 'reviewer-b', documents: ['doc-3'], userId: 'handler-h');
 
 		$this->assertSame(['recallSample' => 'sample-1'], $sample['filter']);
+		$this->assertSame('Recall sample of 2 documents', $sample['name']);
+		$this->assertSame('1 document to review in the batch "Mail".', $this->handed[1]['task']['description']);
 		$this->assertSame('failed', $made['access']['status']);
 		$this->assertCount(2, $this->store->all('reviewBatch'));
 	}//end testASampleBatchReconcilesAndAFailedReconcileKeepsTheBatch()
