@@ -40,6 +40,7 @@ import {
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
@@ -117,12 +118,17 @@ test.describe('A case type carries its versions, and a case can move along them'
 				order: 1,
 			}),
 		)
-		await createObject(api, token, 'statusType', {
-			name: 'Afgehandeld',
-			caseType: versionOne,
-			order: 2,
-			isFinal: true,
-		})
+		const statusOneAfgehandeld = objectId(
+			await createObject(api, token, 'statusType', {
+				name: 'Afgehandeld',
+				caseType: versionOne,
+				order: 2,
+				isFinal: true,
+			}),
+		)
+		// A lifecycle on OpenRegister's edges (dossiq#8543), which a new
+		// version carries along with the statuses.
+		await seedLinearLifecycle(api, token, versionOne, [statusOneOntvangen, statusOneAfgehandeld])
 
 		runningCase = objectId(
 			await seedCase(api, token, {
