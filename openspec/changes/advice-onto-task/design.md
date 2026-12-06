@@ -132,6 +132,13 @@ The portal task path (`flow-portal-task`) already lets an external party
 complete a task through the portal. The token moves there; the old link
 answers for one release, then the service retires with the schema.
 
+6 Dec 2026 (coordinator DECISION, option B now, A when eHerkenning lands):
+an external advisory body cannot identify at the portal yet, so the case link
+stays the external path and an answer given outside completes its task as
+`dossiq` through the engine's trusted transition path (task 4.5,
+REQ-ADV-TASK-07). The portal path is task 4.5b, gated on integriq's
+eHerkenning IdP adapter.
+
 ## Decisions
 
 Taken by lane dossiq-3 on 5 Dec 2026, the most conservative option each time,

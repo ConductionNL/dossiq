@@ -257,8 +257,38 @@ task 3.1. The five steps of `tenancy-onto-openregister-organisation`.
       OK; phpcs, phpstan, phpmd clean on the changed lib files
       (`DateTimeImmutable` gave way to `date()` to keep the class's coupling
       at 13). Live with 4.7.
-- [ ] 4.5 External advisors answer through the portal task (D7); the old
+- [x] 4.5 External advisors answer through the portal task (D7); the old
       secure link answers for one release.
+      6 Dec (b-dossiq), option B of the coordinator's DECISION (6 Dec
+      05:18Z, on b-dossiq's 04:58Z QUESTION): an external advisory body has
+      no portal identity until eHerkenning lands, so the case link stays the
+      only external path, and an answer given outside closes its task as
+      dossiq, so the task store stays true (REQ-ADV-TASK-07). The handler's
+      `received` on an external `adviesAanvraag` (`AdviceRepository::save`
+      reads `type: extern` from the saved row) and an answer collected from
+      the case link (`ExternalConsultationLinkService::collect`, which hands
+      `answeredOutside` to `ConsultationService::submitResponse`) complete
+      the task through `EngineTaskKeyedGateway::closeBySystem`: the engine's
+      trusted `transition:received` path, `dossiq` recorded as who completed
+      it, the reason on the audit, an already-closed task left as it ended.
+      `closeAsExpired` is now `closeBySystem` with outcome `expired`. The
+      HTTP answer (`POST /api/consultations/{id}/response`) drops
+      `answeredOutside` from the body, so only the link's collect says it.
+      Not sent on this path: the advice text as `resultText` (the transition
+      path records an outcome only; the row keeps the text). Unit:
+      `EngineTaskKeyedGatewayTest` +1, `AdviceTaskStoreTest` +1,
+      `AdviceRepositoryTest` +1, `ConsultationTaskFollowerTest` +1,
+      `ConsultationSettingsReadersTest` (outside answer),
+      `ExternalConsultationLinkServiceTest` (collect),
+      `ConsultationControllerActionsTest` +1; 7 of 7 mutations killed. Live
+      with 4.7.
+- [ ] 4.5b The portal path of D7, option A: the handler names a portal party
+      reference per external advisor at the request; the advice task is
+      `assignee: party:<ref>` with `metadata.completeVia` dossiq's portal
+      action, completed for the verified subject as
+      `ExternalInspectionRunService` does. GATED on integriq's eHerkenning IdP
+      adapter (an organisation cannot identify at the portal before it);
+      the case link keeps answering until this lands.
 - [x] 4.6 A repair step moves every `adviesAanvraag` and `consultation` row to
       a task, idempotent on `metadata.legacyRef`.
       5 Dec (helper-dossiq-2): `lib/Repair/MoveAdviceRequestsOntoTasks.php`
