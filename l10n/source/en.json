@@ -327,6 +327,10 @@
             "Exported %n case anonymised",
             "Exported %n cases anonymised"
         ],
+        "_Extend the term of {count} case_::_Extend the term of {count} cases_": [
+            "Extend the term of {count} case",
+            "Extend the term of {count} cases"
+        ],
         "_Link to %n document_::_Link to %n documents_": [
             "Link to %n document",
             "Link to %n documents"
@@ -336,17 +340,37 @@
             "Not linked yet: %n requests waiting"
         ],
         "_related[caseObject][case][objectUrl]": "Object",
+        "_Resume {count} case_::_Resume {count} cases_": [
+            "Resume {count} case",
+            "Resume {count} cases"
+        ],
+        "_Suspend {count} case_::_Suspend {count} cases_": [
+            "Suspend {count} case",
+            "Suspend {count} cases"
+        ],
         "_This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing._::_This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing._": [
             "This case type names a change nobody recognises as a reason to mark a case unread: %s. Nothing watches it, so the case type behaves as if it had named nothing.",
             "This case type names %n changes nobody recognises as a reason to mark a case unread: %s. Nothing watches them, so the case type behaves as if it had named nothing."
+        ],
+        "_What changes: {count} case_::_What changes: {count} cases_": [
+            "What changes: {count} case",
+            "What changes: {count} cases"
         ],
         "_You moved the case, but {count} automatic action did not run. Its status record shows which._::_You moved the case, but {count} automatic actions did not run. Its status record shows which._": [
             "You moved the case, but {count} automatic action did not run. Its status record shows which.",
             "You moved the case, but {count} automatic actions did not run. Its status record shows which."
         ],
+        "_{applied} of {total} case changed_::_{applied} of {total} cases changed_": [
+            "{applied} of {total} case changed",
+            "{applied} of {total} cases changed"
+        ],
         "_{count} case moved without all of its automatic actions. Its status record shows which._::_{count} cases moved without all of their automatic actions. Their status records show which._": [
             "{count} case moved without all of its automatic actions. Its status record shows which.",
             "{count} cases moved without all of their automatic actions. Their status records show which."
+        ],
+        "_{count} case selected · see first what changes_::_{count} cases selected · see first what changes_": [
+            "{count} case selected · see first what changes",
+            "{count} cases selected · see first what changes"
         ],
         "_{count} case_::_{count} cases_": [
             "{count} case",
@@ -375,6 +399,14 @@
         "_{days} calendar day, late from {date}_::_{days} calendar days, late from {date}_": [
             "{days} calendar day, late from {date}",
             "{days} calendar days, late from {date}"
+        ],
+        "_{days} day left_::_{days} days left_": [
+            "{days} day left",
+            "{days} days left"
+        ],
+        "_{days} day over_::_{days} days over_": [
+            "{days} day over",
+            "{days} days over"
         ],
         "_{hours} hour_::_{hours} hours_": [
             "{hours} hour",
@@ -4003,6 +4035,7 @@
         "Extend deadline": "Extend deadline",
         "Extend term": "Extend term",
         "Extend the term": "Extend the term",
+        "Extend the term of {count} case": "Extend the term of {count} case",
         "Extend the term of {count} cases": "Extend the term of {count} cases",
         "Extended permit procedure with public consultation, 26 week procedure": "Extended permit procedure with public consultation, 26 week procedure",
         "Extended procedure (26 weeks)": "Extended procedure (26 weeks)",
@@ -8888,6 +8921,7 @@
         "Results": "Results",
         "Resume": "Resume",
         "Resume this case": "Resume this case",
+        "Resume {count} case": "Resume {count} case",
         "Resume {count} cases": "Resume {count} cases",
         "Retain": "Retain",
         "retain": "retain",
@@ -10099,6 +10133,7 @@
         "Suspend the term": "Suspend the term",
         "Suspend the term, prepare the message Supplementary information": "Suspend the term, prepare the message Supplementary information",
         "Suspend this case": "Suspend this case",
+        "Suspend {count} case": "Suspend {count} case",
         "Suspend {count} cases": "Suspend {count} cases",
         "Suspend, resume or extend the term": "Suspend, resume or extend the term",
         "Suspended": "Suspended",
@@ -12753,8 +12788,6 @@
         "View all my work": "View all my work",
         "View all overdue": "View all overdue",
         "View all Woo cases": "View all Woo cases",
-        "View all {total} cases": "View all {total} cases",
-        "View all {total} tickets": "View all {total} tickets",
         "View as flow": "View as flow",
         "View case": "View case",
         "View contact details": "View contact details",
@@ -12768,6 +12801,8 @@
         "View task": "View task",
         "View the mail intake log": "View the mail intake log",
         "View usage": "View usage",
+        "View {total||all }{total} {total|case|cases}": "View {total||all }{total} {total|case|cases}",
+        "View {total||all }{total} {total|ticket|tickets}": "View {total||all }{total} {total|ticket|tickets}",
         "Viewed {changed.data.fileName}": "Viewed {changed.data.fileName}",
         "Viewing version {version}. Active version is {active}.": "Viewing version {version}. Active version is {active}.",
         "Violation class": "Violation class",
@@ -12933,6 +12968,7 @@
         "What can I arrange": "What can I arrange",
         "What can still be done about it, which is the only part of a refusal a handler can act on.": "What can still be done about it, which is the only part of a refusal a handler can act on.",
         "What changed": "What changed",
+        "What changes: {count} case": "What changes: {count} case",
         "What changes: {count} cases": "What changes: {count} cases",
         "What comes next": "What comes next",
         "What corrective action will be taken...": "What corrective action will be taken...",
@@ -13685,7 +13721,7 @@
         "Who wants to take the case over.": "Who wants to take the case over.",
         "Who was asked. The applicant on most cases, but a gemachtigde where one is on the case.": "Who was asked. The applicant on most cases, but a gemachtigde where one is on the case.",
         "Who works THIS incident. Its own owner, not the case's: the case sits with the area handler while one report inside it is worked by an inspector, and handing the incident over must leave the case's assignee exactly as it was.": "Who works THIS incident. Its own owner, not the case's: the case sits with the area handler while one report inside it is worked by an inspector, and handing the incident over must leave the case's assignee exactly as it was.",
-        "Whoever reads the BSN or another sensitive field is recorded in the processing log.": "Whoever reads the BSN or another sensitive field is recorded in the processing log.",
+        "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either.": "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either.",
         "Whole number": "Whole number",
         "whole number": "whole number",
         "Whole queue": "Whole queue",
@@ -14102,6 +14138,7 @@
         "{amount}, fixed": "{amount}, fixed",
         "{amount}, running since {date}": "{amount}, running since {date}",
         "{application, from}: the source number kept in formerReferences.": "{application, from}: the source number kept in formerReferences.",
+        "{applied} of {total} case changed": "{applied} of {total} case changed",
         "{applied} of {total} cases changed": "{applied} of {total} cases changed",
         "{asker} asks for this case": "{asker} asks for this case",
         "{assessed}/{total} documents assessed": "{assessed}/{total} documents assessed",
@@ -14137,6 +14174,7 @@
         "{count} case": "{count} case",
         "{count} case moved without all of its automatic actions. Its status record shows which.": "{count} case moved without all of its automatic actions. Its status record shows which.",
         "{count} case selected": "{count} case selected",
+        "{count} case selected · see first what changes": "{count} case selected · see first what changes",
         "{count} case types · version {version}": "{count} case types · version {version}",
         "{count} cases": "{count} cases",
         "{count} cases in selection": "{count} cases in selection",
@@ -14208,6 +14246,8 @@
         "{daysSinceActivity} days idle": "{daysSinceActivity} days idle",
         "{days} calendar day, late from {date}": "{days} calendar day, late from {date}",
         "{days} calendar days, late from {date}": "{days} calendar days, late from {date}",
+        "{days} day left": "{days} day left",
+        "{days} day over": "{days} day over",
         "{days} days": "{days} days",
         "{days} days ago": "{days} days ago",
         "{days} days left": "{days} days left",
