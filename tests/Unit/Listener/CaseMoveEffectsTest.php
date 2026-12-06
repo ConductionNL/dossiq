@@ -1,0 +1,155 @@
+<?php
+
+/**
+ * Unit tests for CaseMoveEffects.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Tests\Unit\Listener;
+
+use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
+use OCA\Dossiq\Listener\CaseMoveEffects;
+use OCA\Dossiq\Service\Transitions\CaseDeclarations;
+use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\TransitionLabel;
+use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
+use OCA\Dossiq\Service\WorkflowTemplateLoader;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * CaseMoveEffects runs a committed case move's after-effects in the engine's order.
+ */
+class CaseMoveEffectsTest extends TestCase {
+
+	private const EDGE = ['id' => 'edge-start', 'fromStatus' => 'st-ontvangen', 'toStatus' => 'st-behandeling', 'label' => 'In behandeling nemen'];
+
+	private ObjectSchemaSlugResolverInterface&MockObject $slugs;
+
+	private WorkflowTemplateLoader&MockObject $templates;
+
+	private CaseDeclarations&MockObject $declarations;
+
+	private TransitionSpecReader&MockObject $specReader;
+
+	private CaseMoveLedger&MockObject $ledger;
+
+	private TransitionLabel&MockObject $labels;
+
+	private LoggerInterface&MockObject $logger;
+
+	protected function setUp(): void {
+		$this->slugs = $this->createMock(ObjectSchemaSlugResolverInterface::class);
+		$this->templates = $this->createMock(WorkflowTemplateLoader::class);
+		$this->declarations = $this->createMock(CaseDeclarations::class);
+		$this->specReader = $this->createMock(TransitionSpecReader::class);
+		$this->ledger = $this->createMock(CaseMoveLedger::class);
+		$this->labels = $this->createMock(TransitionLabel::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+	}
+
+	private function listener(): CaseMoveEffects {
+		return new CaseMoveEffects(
+			slugResolver: $this->slugs,
+			templates: $this->templates,
+			declarations: $this->declarations,
+			specReader: $this->specReader,
+			ledger: $this->ledger,
+			labels: $this->labels,
+			logger: $this->logger,
+		);
+	}
+
+	private function event(bool $automatic=false, ?string $userId='behandelaar'): ObjectTransitionedEvent {
+		$entity = new ObjectEntity();
+		$entity->setUuid('case-1');
+		$entity->setObject(['caseType' => 'ct-1', 'status' => 'st-behandeling']);
+		return new ObjectTransitionedEvent(object: $entity, action: 'edge-start', from: 'st-ontvangen', to: 'st-behandeling', userId: $userId, automatic: $automatic);
+	}
+
+	/**
+	 * A committed case move retimes, records, dispatches checklist actions before the edge's, and writes back.
+	 */
+	public function testCommittedMoveRunsItsEffectsInOrder(): void {
+		$case = ['caseType' => 'ct-1', 'status' => 'st-behandeling', 'id' => 'case-1'];
+		$order = [];
+		$this->slugs->method('resolveFromPayload')->willReturn('case');
+		$this->templates->expects($this->once())->method('getTransitionForCase')->with($case, 'edge-start')->willReturn(self::EDGE);
+		$this->labels->method('source')->willReturn('In behandeling nemen');
+		$this->declarations->expects($this->once())->method('retime')->with('case-1', 'st-behandeling')
+			->willReturnCallback(static function () use (&$order): void {
+				$order[] = 'retime';
+			});
+		$this->declarations->method('checklistActions')->with('st-behandeling', $case, 'behandelaar')->willReturn([['type' => 'createTask', 'title' => 'Dossier compleet']]);
+		$this->specReader->method('extractActions')->with(self::EDGE)->willReturn([['type' => 'sendEmail']]);
+		$this->ledger->expects($this->once())->method('record')
+			->with('case-1', $this->callback(static fn (array $move): bool => $move['fromStatus'] === 'st-ontvangen' && $move['label'] === 'In behandeling nemen' && $move['actor'] === 'behandelaar' && $move['via'] === ''))
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'record';
+				return ['id' => 'rec-1'];
+			});
+		$this->ledger->expects($this->once())->method('dispatch')
+			->with([['type' => 'createTask', 'title' => 'Dossier compleet'], ['type' => 'sendEmail']], $case, $this->anything(), ['id' => 'rec-1'])
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'dispatch';
+				return [['type' => 'sendEmail', 'status' => 'failed']];
+			});
+		$this->ledger->expects($this->once())->method('writeBack')->with(['id' => 'rec-1'], [['type' => 'sendEmail', 'status' => 'failed']])
+			->willReturnCallback(static function () use (&$order): array {
+				$order[] = 'writeBack';
+				return [];
+			});
+
+		$this->listener()->handle($this->event());
+
+		$this->assertSame(['retime', 'record', 'dispatch', 'writeBack'], $order);
+	}
+
+	/**
+	 * A move a rule made is recorded as automatic.
+	 */
+	public function testAutomaticMoveIsRecordedAsSuch(): void {
+		$this->slugs->method('resolveFromPayload')->willReturn('case');
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->method('checklistActions')->willReturn([]);
+		$this->specReader->method('extractActions')->willReturn([]);
+		$this->ledger->expects($this->once())->method('record')
+			->with('case-1', $this->callback(static fn (array $move): bool => $move['via'] === CaseMoveEffects::VIA_AUTOMATIC && $move['actor'] === ''))
+			->willReturn([]);
+		$this->ledger->method('dispatch')->willReturn([]);
+
+		$this->listener()->handle($this->event(automatic: true, userId: null));
+	}
+
+	/**
+	 * Another object's transition, and any other event, does nothing.
+	 */
+	public function testOtherObjectsAndEventsAreIgnored(): void {
+		$this->slugs->method('resolveFromPayload')->willReturn('decision');
+		$this->ledger->expects($this->never())->method('record');
+
+		$this->listener()->handle($this->event());
+		$this->listener()->handle(new Event());
+	}
+
+	/**
+	 * A failing effect is logged and never thrown back into the committed move.
+	 */
+	public function testFailingEffectIsLoggedNotThrown(): void {
+		$this->slugs->method('resolveFromPayload')->willReturn('case');
+		$this->templates->method('getTransitionForCase')->willReturn(self::EDGE);
+		$this->declarations->method('retime')->willThrowException(new RuntimeException('timer store down'));
+		$this->logger->expects($this->once())->method('error');
+
+		$this->listener()->handle($this->event());
+	}
+}
