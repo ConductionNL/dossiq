@@ -77,11 +77,16 @@ class BespokeServiceRegistrar {
 	/**
 	 * Register the explicit factory for the real DashboardController.
 	 *
+	 * The controller gets the container too: its public entry points resolve
+	 * OpenRegister's public-page resolver through it, and a null container
+	 * made every declared public page a 404.
+	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-public-status-page-opens-without-a-session-req-cm-84
 	 */
 	private function registerDashboardController(IRegistrationContext $context): void {
 		$context->registerService(
@@ -91,7 +96,11 @@ class BespokeServiceRegistrar {
 					request: $c->get('OCP\\IRequest'),
 					initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
 					appConfig: $c->get('OCP\\IAppConfig'),
-					surfaces: new SurfaceLoadEvents(eventDispatcher: $c->get('OCP\\EventDispatcher\\IEventDispatcher'))
+					surfaces: new SurfaceLoadEvents(eventDispatcher: $c->get('OCP\\EventDispatcher\\IEventDispatcher')),
+					// The container is how the controller reaches OpenRegister's
+					// public-page resolver (PublicEntryPoints::publicPageResolver).
+					// Without it every /public/... page answered Nextcloud's 404.
+					container: $c
 				);
 			}
 		);
