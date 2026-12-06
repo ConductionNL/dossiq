@@ -12,6 +12,15 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'open'],
+		emits: ['update:open'],
+		template: '<div class="dlg"><h2 class="dlg-name">{{ name }}</h2><slot /><div class="dlg-actions"><slot name="actions" /></div><button class="dlg-x" @click="$emit(\'update:open\', false)" /><button class="dlg-keep" @click="$emit(\'update:open\', true)" /></div>',
+	},
+}))
+
 vi.mock('@nextcloud/vue', () => ({
 	NcDialog: {
 		name: 'NcDialog',
