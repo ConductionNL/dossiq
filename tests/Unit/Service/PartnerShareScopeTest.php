@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\Custody\CaseTransferConsentGate;
 use OCA\Dossiq\Service\Custody\ConsentRefusal;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Sharing\CaseAccessLinkService;
-use OCA\Dossiq\Service\Sharing\CaseAccessPolicy;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Sharing\CaseLinkShares;
 use OCA\Dossiq\Service\Sharing\FederatedCaseShareService;
 use OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway;
@@ -129,7 +129,7 @@ final class PssShareStore {
  * @uses \OCA\Dossiq\Service\Custody\ConsentStanding
  * @uses \OCA\Dossiq\Service\SettingsService
  * @uses \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
- * @uses \OCA\Dossiq\Service\Sharing\CaseAccessPolicy
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShares
  * @uses \OCA\Dossiq\Service\Sharing\CaseLinkShareRecord
  * @uses \OCA\Dossiq\Service\Sharing\FederatedCaseShareService
@@ -462,7 +462,7 @@ class PartnerShareScopeTest extends TestCase {
 		return new CaseSharingService(
 			settingsService: $settings,
 			gateway: $gateway,
-			accessPolicy: $this->createStub(CaseAccessPolicy::class),
+			caseAccess: $this->createStub(CaseAccessQuestionInterface::class),
 			accessLinks: $this->createStub(CaseAccessLinkService::class),
 			linkShares: $this->createStub(CaseLinkShares::class),
 			federatedShares: $this->createStub(FederatedCaseShareService::class),

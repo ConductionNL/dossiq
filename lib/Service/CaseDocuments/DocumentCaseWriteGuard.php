@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use OCA\Dossiq\Kernel\Contracts\DocumentCaseWriteGuardInterface;
 use OCP\IUser;
+use Override;
 
 /**
  * Names the case a document write is refused on, if any.
@@ -63,6 +64,7 @@ class DocumentCaseWriteGuard implements DocumentCaseWriteGuardInterface {
 	 *
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
 	 */
+	#[Override]
 	public function refusedCase(IUser $user, string $documentId): ?string {
 		foreach ($this->caseIds->caseIdsOf(recordId: $documentId) as $caseId) {
 			if ($this->uploads->hasCaseUploadAccess(user: $user, caseId: $caseId) === false) {

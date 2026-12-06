@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * Dossiq case facts listener registrar.
+ *
+ * The listeners that give a case the facts its case type holds: the opening
+ * defaults of a case written outside the intake, the case facts a request
+ * written without the send carries, and the handling teams a saved case type
+ * writes onto the case access rules. Wired by `CaseTypeListenerRegistrar`,
+ * after the case type's own save guards.
+ *
+ * @category AppInfo
+ * @package  OCA\Dossiq\Listener\Registrar
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/case-types/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Listener\Registrar;
+
+use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
+use OCA\Dossiq\Listener\CaseTeamAccessListener;
+use OCA\Dossiq\Listener\RequestCaseFactsListener;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+
+/**
+ * Registers the listeners that carry a case type's facts onto its cases.
+ *
+ * @spec openspec/specs/case-types/spec.md
+ */
+class CaseFactsListenerRegistrar {
+
+	/**
+	 * Register the case facts listeners, in the order they run at the same priority.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	public function register(IRegistrationContext $context): void {
+		// A case created through the API or a dialog opens the way the
+		// intake's cases do: its case type's team, handler and first status
+		// where the writer gave none (CaseOpeningDefaults).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
+
+		// A request written without the send (an example set, an import)
+		// carries its case's portal account, title and theme as a sent one
+		// does, the fields the portal reads it by.
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
+
+		// A saved case type writes its handling teams onto the case schema's
+		// access rules (case-access-by-handling-team). After the save, so the
+		// projector reads the row as it now is.
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: CaseTeamAccessListener::class);
+		}
+	}//end register()
+}//end class

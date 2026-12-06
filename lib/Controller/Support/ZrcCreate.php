@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,14 +32,16 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Controller\ZrcCreateRun;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates a ZRC resource whose refusals the controller already checked, and answers it.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcCreate {
 
@@ -71,16 +73,20 @@ class ZrcCreate {
 	 * @param IRequest            $request    The request, for its body, base URL and consumer.
 	 * @param ZrcCreateChecks     $checks     The business rules and the before-save checks.
 	 * @param ZrcCreateEffects    $effects    What a saved create does beside its own save.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IRequest $request,
 		private readonly ZrcCreateChecks $checks,
 		private readonly ZrcCreateEffects $effects,
+		LoggerInterface $logger,
+		OpenRegisterBridge $openRegister,
 	) {
-		$this->store      = new ZrcCreateStore(zgwService: $zgwService);
+		$this->store      = new ZrcCreateStore(zgwService: $zgwService, logger: $logger, openRegister: $openRegister);
 		$this->joinAnswer = new ZrcJoinAnswer();
 	}//end __construct()
 
@@ -94,14 +100,14 @@ class ZrcCreate {
 	 *
 	 * @throws \Throwable When validating, saving or a side effect fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function run(string $resource, array $mappingConfig): JSONResponse {
-		$originalBody = $this->zgwService->getRequestBody($this->request);
+		$originalBody = $this->zgwService->requestParts()->body($this->request);
 		$ruleResult = $this->checks->rulesResult(resource: $resource, body: $originalBody, mappingConfig: $mappingConfig);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}
@@ -120,7 +126,7 @@ class ZrcCreate {
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createFromBody(ZrcCreateRun $create): JSONResponse {
 		$saved = $this->saveCreate(create: $create);
@@ -130,7 +136,7 @@ class ZrcCreate {
 
 		[$objectData, $objectUuid] = $saved;
 
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $create->resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $create->resource);
 		$mapped = $this->store->mapCreatedOut(objectData: $objectData, mappingConfig: $create->mappingConfig, baseUrl: $baseUrl);
 		if ($create->resource === 'zaakinformatieobjecten') {
 			$mapped = $this->completeCreatedJoin(mapped: $mapped, create: $create);
@@ -142,7 +148,7 @@ class ZrcCreate {
 			$mapped['relevanteAndereZaken'] = $this->effects->relatedOf(mapped: $mapped);
 		}
 
-		$this->zgwService->publishNotification(self::ZGW_API, $create->resource, $baseUrl . '/' . $objectUuid, 'create');
+		$this->zgwService->notifications()->publish(self::ZGW_API, $create->resource, $baseUrl . '/' . $objectUuid, 'create');
 
 		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
 	}//end createFromBody()
@@ -156,7 +162,7 @@ class ZrcCreate {
 	 *
 	 * @throws \Throwable When saving or a side effect fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveCreate(ZrcCreateRun $create): JSONResponse|array {
 		$englishData = $this->store->inboundCreateData(body: $create->body, mappingConfig: $create->mappingConfig);
@@ -184,7 +190,7 @@ class ZrcCreate {
 	 *
 	 * @return array The enriched answer.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function completeCreatedJoin(array $mapped, ZrcCreateRun $create): array {
 		$mapped = $this->joinAnswer->enrichZioResponse(mapped: $mapped, body: $create->body);

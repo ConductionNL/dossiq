@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Guard: verifies checklist items on the case's tasks are complete.
@@ -72,6 +73,7 @@ class ChecklistGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$taskId = (string)($guardConfig['taskId'] ?? '');
 		if ($taskId !== '') {

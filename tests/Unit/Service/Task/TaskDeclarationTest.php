@@ -54,6 +54,7 @@ class TaskDeclarationTest extends TestCase {
 					'candidateUsers' => [42, ['nested'], null, ' anna ', 'anna'],
 					'form' => [],
 					'effects' => 'sendEmail',
+					'completionAction' => 7,
 				],
 			]
 		);
@@ -66,10 +67,22 @@ class TaskDeclarationTest extends TestCase {
 				'candidateUsers' => ['42', 'anna'],
 				'form' => null,
 				'effects' => [],
+				'completionAction' => '',
 			],
 			actual: $result
 		);
 	}//end testMalformedValuesCollapse()
+
+	/**
+	 * A completion action is read as a trimmed declared action key.
+	 *
+	 * @return void
+	 */
+	public function testACompletionActionIsATrimmedKey(): void {
+		$result = (new TaskDeclaration())->forStep(step: ['task' => ['completionAction' => ' send-decision ']]);
+
+		$this->assertSame(expected: 'send-decision', actual: $result['completionAction']);
+	}//end testACompletionActionIsATrimmedKey()
 
 	/**
 	 * Effects without a type, or that are not arrays, are dropped; types are trimmed.

@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/70-privacy-and-procurement.json'), 'utf8'))
 const contracts = fragment.pages.find((page) => page.id === 'Contracts')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the contracts header note (DqContracts)', () => {
 	it('counts every contract and every supplier', () => {

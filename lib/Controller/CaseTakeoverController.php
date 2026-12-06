@@ -38,7 +38,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTakeoverRequestInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -63,7 +63,7 @@ class CaseTakeoverController extends Controller {
 	 * @param string              $appName     The app name.
 	 * @param IRequest            $request     The request.
 	 * @param CaseTakeoverRequestInterface $takeovers   The pull and its answers.
-	 * @param CaseAccessGuardInterface     $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface     $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession        $userSession The session.
 	 * @param LoggerInterface     $logger      The logger.
 	 *
@@ -75,7 +75,7 @@ class CaseTakeoverController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseTakeoverRequestInterface $takeovers,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

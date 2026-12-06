@@ -11,7 +11,7 @@
  * @spec openspec/specs/new-case-board-hints/spec.md#requirement-the-new-case-form-carries-the-boards-helper-lines
  */
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import simple from '../../src/menu-layout.simple.json'
 
 const BOARD_HINTS = {

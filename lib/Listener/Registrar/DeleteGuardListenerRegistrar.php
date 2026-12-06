@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the guards that refuse a delete.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DeleteGuardListenerRegistrar {
 	/**
@@ -48,7 +48,7 @@ final class DeleteGuardListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerCaseDeleteGuard(context: $context);
@@ -73,7 +73,7 @@ final class DeleteGuardListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerCaseDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -94,7 +94,7 @@ final class DeleteGuardListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerWooRefusalGroundDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -115,7 +115,7 @@ final class DeleteGuardListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerCaseTypeDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(

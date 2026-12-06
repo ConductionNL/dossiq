@@ -53,6 +53,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Derive a case's priority, and record an override as a fact.
@@ -106,6 +107,7 @@ class CasePriorityDerivationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspectWithPrevious(event: $event, inspect: $this->apply(...));
 	}//end handle()

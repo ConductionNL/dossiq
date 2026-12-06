@@ -77,7 +77,7 @@ class DsoController extends Controller {
 	 * @param IUserSession $userSession The user session
 	 * @param LoggerInterface $logger The logger
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -104,7 +104,7 @@ class DsoController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function dashboard(): JSONResponse {
@@ -230,7 +230,7 @@ class DsoController extends Controller {
 	 *
 	 * @throws \Exception When reading or transitioning the case fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function applyStatusTransition(IUser $user, array $request): JSONResponse {
 		['caseId' => $caseId, 'body' => $body] = $request;
@@ -256,7 +256,7 @@ class DsoController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function generateBeschikking(string $caseId): JSONResponse {
@@ -304,7 +304,7 @@ class DsoController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function initiateSamenwerking(string $caseId): JSONResponse {
@@ -347,7 +347,7 @@ class DsoController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function respondSamenwerking(string $samenwerkId): JSONResponse {
@@ -419,7 +419,7 @@ class DsoController extends Controller {
 	 *
 	 * @throws \Exception When reading the case or dispatching fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function forwardCase(IUser $user, array $request): JSONResponse {
 		['caseId' => $caseId, 'body' => $body] = $request;
@@ -448,7 +448,7 @@ class DsoController extends Controller {
 	 * @return JSONResponse The mapped error response.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
-	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	private function failure(\Exception $exception, array $endpoint): JSONResponse {
 		['action' => $action, 'message' => $message] = $endpoint;

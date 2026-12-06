@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The findings on a case type's intake form binding.
@@ -94,6 +95,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
+	#[Override]
 	public function findingsFor(array $caseType): array {
 		if ($this->binding->formRef(caseType: $caseType) === '') {
 			return [];
@@ -294,6 +296,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
+	#[Override]
 	public function sentenceFor(array $findings): string {
 		$messages = [];
 		foreach ($findings as $finding) {

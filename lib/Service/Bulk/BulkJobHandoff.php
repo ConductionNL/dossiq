@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\Support\SerialisedResult;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * The whole of dossiq's side of a bulk act.
@@ -133,6 +134,7 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function create(
 		string $actionId,
 		array $parameters,
@@ -360,7 +362,7 @@ class BulkJobHandoff implements BulkJobHandoffInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function asArray(mixed $job): array {
 		return (new SerialisedResult())->arrayOf(value: $job);

@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Lifecycle\CaseClaimRule;
 use OCP\IL10N;
 use OCP\IUser;
@@ -41,8 +41,8 @@ class CaseClaimRuleTest extends TestCase {
 		$bob   = $this->createMock(originalClassName: IUser::class);
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->with('bob')->willReturn($bob);
-		$access = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$access->expects(self::once())->method('hasCaseMutationAccess')->with('case-1', $bob)->willReturn(false);
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->expects(self::once())->method('allowsHandle')->with('case-1', $bob)->willReturn(false);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: '.$text);
 		$rule = new CaseClaimRule(access: $access, users: $users, l10n: $l10n);
@@ -71,8 +71,8 @@ class CaseClaimRuleTest extends TestCase {
 	public function testTheHandlerKeepsTheMovesWithoutAnotherRead(): void {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->expects(self::never())->method('get');
-		$access = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$access->expects(self::never())->method('hasCaseMutationAccess');
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->expects(self::never())->method('allowsHandle');
 		$rule  = new CaseClaimRule(access: $access, users: $users);
 		$moves = [['action' => 'a', 'blocked' => false]];
 
@@ -93,8 +93,8 @@ class CaseClaimRuleTest extends TestCase {
 		$admin = $this->createMock(originalClassName: IUser::class);
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->with('admin')->willReturn($admin);
-		$access = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$access->method('hasCaseMutationAccess')->with('case-1', $admin)->willReturn(true);
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->method('allowsHandle')->with('case-1', $admin)->willReturn(true);
 		$rule  = new CaseClaimRule(access: $access, users: $users);
 		$moves = [['action' => 'a', 'blocked' => false]];
 		$case  = ['assignee' => 'bob'];
@@ -117,8 +117,8 @@ class CaseClaimRuleTest extends TestCase {
 	public function testAnUnknownCallerIsToldToClaimTheCaseFirst(): void {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturn(null);
-		$access = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$access->expects(self::never())->method('hasCaseMutationAccess');
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->expects(self::never())->method('allowsHandle');
 		$rule = new CaseClaimRule(access: $access, users: $users);
 
 		self::assertSame(

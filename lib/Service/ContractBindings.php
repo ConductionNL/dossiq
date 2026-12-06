@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
@@ -62,7 +62,7 @@ use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionPeriodArchiveTriggerInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
 use OCA\Dossiq\Kernel\Contracts\BrcCrossRegisterSyncInterface;
@@ -70,7 +70,7 @@ use OCA\Dossiq\Kernel\Contracts\BrcDocumentLinkHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BulkJobHandoffInterface;
 use OCA\Dossiq\Kernel\Contracts\BurgerIdentificationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessLinkServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessPurposeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActivityStampInterface;
@@ -112,6 +112,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseLifecycleServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseLinkSharesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseMatchSuggestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseMergeServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseApprovalRouteInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseNextStatusInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseNumberRecognizerInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseNumberServiceInterface;
@@ -180,11 +181,8 @@ use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
 use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
 use OCA\Dossiq\Kernel\Contracts\CommitteeDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CommunicationChannelInterface;
-use OCA\Dossiq\Kernel\Contracts\ComplaintAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\ComplaintAnalyticsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
-use OCA\Dossiq\Kernel\Contracts\ComplaintServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConflictResolutionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConnectedSystemCaseWriterInterface;
@@ -195,7 +193,7 @@ use OCA\Dossiq\Kernel\Contracts\ConsultationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentBridgeInterface;
 use OCA\Dossiq\Kernel\Contracts\ContactMomentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContentTemplateServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ContractDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\CoordinatorRequirementInterface;
 use OCA\Dossiq\Kernel\Contracts\CorrespondenceLanguageConsumerInterface;
 use OCA\Dossiq\Kernel\Contracts\CoveredWorkInterface;
@@ -208,7 +206,7 @@ use OCA\Dossiq\Kernel\Contracts\DataSubjectRequestCaseInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineComplianceCalculatorInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineEscalationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DeadlineMonitoringSeedDataInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineReportingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionAdviceServiceInterface;
@@ -223,7 +221,6 @@ use OCA\Dossiq\Kernel\Contracts\DependentTermOfferInterface;
 use OCA\Dossiq\Kernel\Contracts\DerivedStatusServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DigestDispatcherInterface;
 use OCA\Dossiq\Kernel\Contracts\DigestPreferencesInterface;
-use OCA\Dossiq\Kernel\Contracts\DispositionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentAccessExceptionRuleInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentAccessExceptionWriterInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentApprovalClearanceInterface;
@@ -241,8 +238,6 @@ use OCA\Dossiq\Kernel\Contracts\DoorverbindingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DsoDeadlineActsInterface;
-use OCA\Dossiq\Kernel\Contracts\DsoDeadlineTimerInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
 use OCA\Dossiq\Kernel\Contracts\DuplicatePolicyInterface;
@@ -277,7 +272,6 @@ use OCA\Dossiq\Kernel\Contracts\GemachtigdeRoleTypeSeederInterface;
 use OCA\Dossiq\Kernel\Contracts\GeneratedDocumentFilerInterface;
 use OCA\Dossiq\Kernel\Contracts\GuardedCitizenLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\HandlerActsAsSystemInterface;
-use OCA\Dossiq\Kernel\Contracts\HearingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\HermiqAiFeatureClientInterface;
 use OCA\Dossiq\Kernel\Contracts\HermiqAssistantClientInterface;
 use OCA\Dossiq\Kernel\Contracts\HouseholdCasesInterface;
@@ -331,7 +325,9 @@ use OCA\Dossiq\Kernel\Contracts\NeedsInputDispatcherInterface;
 use OCA\Dossiq\Kernel\Contracts\NoticeOfDefaultRowsInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectTypeCatalogueInterface;
+use OCA\Dossiq\Kernel\Contracts\LinkableObjectTypesInterface;
 use OCA\Dossiq\Kernel\Contracts\OnboardingStepGuideInterface;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenWorkloadAgeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\OptOutGateInterface;
@@ -359,6 +355,7 @@ use OCA\Dossiq\Kernel\Contracts\PersonalAgendaItemServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalQueueServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalStageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonLinkReaderInterface;
+use OCA\Dossiq\Kernel\Contracts\CompanyNumberLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonNumberLookupInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonReachabilityInterface;
 use OCA\Dossiq\Kernel\Contracts\PhaseTermServiceInterface;
@@ -419,7 +416,7 @@ use OCA\Dossiq\Kernel\Contracts\ShippedFlowAdoptionInterface;
 use OCA\Dossiq\Kernel\Contracts\SignedPayoutCallbackInterface;
 use OCA\Dossiq\Kernel\Contracts\SilenceCloseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SociaalDomeinStoreInterface;
-use OCA\Dossiq\Kernel\Contracts\StateMachineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\DecisionMovesInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusDeclarationsInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
@@ -450,6 +447,7 @@ use OCA\Dossiq\Kernel\Contracts\TermEndRollInterface;
 use OCA\Dossiq\Kernel\Contracts\TermNotificationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermTimerServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TermExpiryActsInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\TermsEndingFirstInterface;
 use OCA\Dossiq\Kernel\Contracts\TermStatusClockInterface;
@@ -485,12 +483,14 @@ use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcCrossReferenceEnricherInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcTypeNameResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\ZtcUrlValidityFilterInterface;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Access\CaseDecisionAccess;
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\CaseRecordGrantsBackfill;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
 use OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway;
+use OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves;
 use OCA\Dossiq\Service\Access\OrganisationRoles;
 use OCA\Dossiq\Service\Access\ReadableObjects;
 use OCA\Dossiq\Service\Access\RolePermissions;
@@ -513,13 +513,13 @@ use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Service\Objection\DecisionService;
-use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Board\CaseChangesFeed;
 use OCA\Dossiq\Service\Bulk\BulkJobHandoff;
 use OCA\Dossiq\Service\CaseDefinition\PackageAdminTabs;
 use OCA\Dossiq\Service\CaseDefinition\PackageInstaller;
 use OCA\Dossiq\Service\CasePlanDrain\CasePlanMigrationService;
 use OCA\Dossiq\Service\Cases\ApprovalRequest;
+use OCA\Dossiq\Service\Cases\CaseApprovalRoute;
 use OCA\Dossiq\Service\Cases\CaseNextStatus;
 use OCA\Dossiq\Service\Cases\CaseSplitExecutor;
 use OCA\Dossiq\Service\Cases\ConnectedSystemCaseWriter;
@@ -536,8 +536,8 @@ use OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow;
 use OCA\Dossiq\Service\CaseType\CaseVersionMove;
 use OCA\Dossiq\Service\CaseType\PortalWithdrawalTarget;
 use OCA\Dossiq\Service\Catalogue\ObjectTypeCatalogue;
+use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
-use OCA\Dossiq\Service\Complaint\ComplaintAccessGuard;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
@@ -558,8 +558,6 @@ use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
 use OCA\Dossiq\Service\Documents\ScanVerdictReader;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
-use OCA\Dossiq\Service\Dso\DsoDeadlineActs;
-use OCA\Dossiq\Service\Dso\DsoDeadlineTimer;
 use OCA\Dossiq\Service\Dso\DsoDoorsturenNotifier;
 use OCA\Dossiq\Service\Dso\DsoObjectRepository;
 use OCA\Dossiq\Service\Email\BounceAction;
@@ -664,6 +662,7 @@ use OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder;
 use OCA\Dossiq\Service\People\LeaverHandoverService;
 use OCA\Dossiq\Service\People\PartyIndicatorReader;
 use OCA\Dossiq\Service\People\PersonLinkReader;
+use OCA\Dossiq\Service\People\CompanyNumberLookup;
 use OCA\Dossiq\Service\People\PersonNumberLookup;
 use OCA\Dossiq\Service\People\PersonReachability;
 use OCA\Dossiq\Service\People\RequesterProjection;
@@ -762,6 +761,7 @@ use OCA\Dossiq\Service\Tenant\OnboardingStepGuide;
 use OCA\Dossiq\Service\Term\ApplicantTermNote;
 use OCA\Dossiq\Service\Term\DependentTermOffer;
 use OCA\Dossiq\Service\Term\FirstResponseOutcome;
+use OCA\Dossiq\Service\Term\RemedyExpiryActs;
 use OCA\Dossiq\Service\Term\TermResolution;
 use OCA\Dossiq\Service\Term\TermStatusClock;
 use OCA\Dossiq\Service\Term\CaseDeadlineMirror;
@@ -817,12 +817,28 @@ use OCA\Dossiq\Service\Zgw\ZtcCrossReferenceEnricher;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use Psr\Container\ContainerInterface;
 
 /**
  * Nextcloud autowires concrete classes but not interfaces, so every contract
  * in OCA\Dossiq\Kernel\Contracts that a caller type-hints needs an alias to
  * the class that implements it. An alias resolves to the same shared instance
  * as the implementation itself.
+ *
+ * The aliases are written into dossiq's container when the first contract is
+ * loaded, not in register(): register() runs on every Nextcloud request of
+ * every app, and writing ~460 aliases there cost about 1 ms on each of them,
+ * while most requests never touch a dossiq service. A contract is loaded
+ * when dossiq's container reflects on it to resolve it, so the aliases are
+ * there before that lookup falls back to them (DIContainer::query asks the
+ * server container, which asks dossiq's container again by name).
+ *
+ * The one way past this is asking for a contract by name through another
+ * container (\OCP\Server::get(SomeContractInterface::class)) before any
+ * contract was loaded: that lookup does not fall back. Resolve contracts by
+ * autowiring or through dossiq's own container (`$c->get()` in a registered
+ * factory); ContractBindingsTest keeps lib/ free of the other way.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -843,7 +859,7 @@ final class ContractBindings {
 	 * @var array<class-string, class-string>
 	 */
 	private const ALIASES = [
-		AanvullingsverzoekResolutionServiceInterface::class => AanvullingsverzoekResolutionService::class,
+		SupplementRequestResolutionInterface::class => AanvullingsverzoekResolutionService::class,
 		AanvullingsverzoekServiceInterface::class => AanvullingsverzoekService::class,
 		AccrualNoticeServiceInterface::class => AccrualNoticeService::class,
 		AccruingAmountSettlerInterface::class => AccruingAmountSettler::class,
@@ -884,7 +900,7 @@ final class ContractBindings {
 		ObjectionPeriodArchiveTimerInterface::class => ObjectionPeriodArchiveTimer::class,
 		ObjectionPeriodArchiveTriggerInterface::class => ObjectionPeriodArchiveTrigger::class,
 		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
-		BezwaarDecisionDelegationServiceInterface::class => BezwaarDecisionDelegationService::class,
+		ObjectionDecisionDelegationInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
 		BoundFormsCheckInterface::class => BoundFormsCheck::class,
 		BrcCrossRegisterSyncInterface::class => BrcCrossRegisterSync::class,
@@ -892,7 +908,7 @@ final class ContractBindings {
 		BulkJobHandoffInterface::class => BulkJobHandoff::class,
 		BurgerIdentificationServiceInterface::class => BurgerIdentificationService::class,
 		CallbackServiceInterface::class => CallbackService::class,
-		CaseAccessGuardInterface::class => CaseAccessGuard::class,
+		CaseAccessQuestionInterface::class => CaseAccessQuestion::class,
 		CaseAccessLinkServiceInterface::class => CaseAccessLinkService::class,
 		CaseAccessPurposeServiceInterface::class => CaseAccessPurposeService::class,
 		CaseActNoticesInterface::class => CaseActNotices::class,
@@ -935,6 +951,7 @@ final class ContractBindings {
 		CaseMatchSuggestionInterface::class => CaseMatchSuggestion::class,
 		FilingFollowUpsInterface::class => FilingFollowUps::class,
 		CaseMergeServiceInterface::class => CaseMergeService::class,
+		CaseApprovalRouteInterface::class => CaseApprovalRoute::class,
 		CaseNextStatusInterface::class => CaseNextStatus::class,
 		CaseNumberRecognizerInterface::class => CaseNumberRecognizer::class,
 		CaseNumberServiceInterface::class => CaseNumberService::class,
@@ -1003,11 +1020,8 @@ final class ContractBindings {
 		CollectionLinkQueueInterface::class => CollectionLinkQueue::class,
 		CommitteeDelegationServiceInterface::class => CommitteeDelegationService::class,
 		CommunicationChannelInterface::class => CommunicationChannel::class,
-		ComplaintAccessGuardInterface::class => ComplaintAccessGuard::class,
-		ComplaintAnalyticsServiceInterface::class => ComplaintAnalyticsService::class,
 		ComplaintPatternsInterface::class => ComplaintPatterns::class,
 		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
-		ComplaintServiceInterface::class => ComplaintService::class,
 		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
 		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,
 		ConnectedSystemCaseWriterInterface::class => ConnectedSystemCaseWriter::class,
@@ -1018,7 +1032,7 @@ final class ContractBindings {
 		ContactMomentBridgeInterface::class => ContactMomentBridge::class,
 		ContactMomentServiceInterface::class => ContactMomentService::class,
 		ContentTemplateServiceInterface::class => ContentTemplateService::class,
-		ContractDecisionDelegationServiceInterface::class => ContractDecisionDelegationService::class,
+		ContractDecisionDelegationInterface::class => ContractDecisionDelegationService::class,
 		CoordinatorRequirementInterface::class => CoordinatorRequirement::class,
 		CorrespondenceLanguageConsumerInterface::class => CorrespondenceLanguageConsumer::class,
 		CoveredWorkInterface::class => CoveredWork::class,
@@ -1031,7 +1045,7 @@ final class ContractBindings {
 		DeadlineComplianceCalculatorInterface::class => DeadlineComplianceCalculator::class,
 		DeadlineEscalationServiceInterface::class => DeadlineEscalationService::class,
 		DeadlineExtensionServiceInterface::class => DeadlineExtensionService::class,
-		DeadlineMonitoringSeedDataServiceInterface::class => DeadlineMonitoringSeedDataService::class,
+		DeadlineMonitoringSeedDataInterface::class => DeadlineMonitoringSeedDataService::class,
 		DeadlinePauseServiceInterface::class => DeadlinePauseService::class,
 		DeadlineReportingServiceInterface::class => DeadlineReportingService::class,
 		DecisionAdviceServiceInterface::class => DecisionAdviceService::class,
@@ -1046,7 +1060,6 @@ final class ContractBindings {
 		DerivedStatusServiceInterface::class => DerivedStatusService::class,
 		DigestDispatcherInterface::class => DigestDispatcher::class,
 		DigestPreferencesInterface::class => DigestPreferences::class,
-		DispositionServiceInterface::class => DispositionService::class,
 		DocumentAccessExceptionRuleInterface::class => DocumentAccessExceptionRule::class,
 		DocumentAccessExceptionWriterInterface::class => DocumentAccessExceptionWriter::class,
 		DocumentApprovalClearanceInterface::class => DocumentApprovalClearance::class,
@@ -1064,8 +1077,6 @@ final class ContractBindings {
 		DossierUploadHandlerInterface::class => DossierUploadHandler::class,
 		DossierZipExporterInterface::class => DossierZipExporter::class,
 		DsoCaseServiceInterface::class => DsoCaseService::class,
-		DsoDeadlineActsInterface::class => DsoDeadlineActs::class,
-		DsoDeadlineTimerInterface::class => DsoDeadlineTimer::class,
 		DsoDoorsturenNotifierInterface::class => DsoDoorsturenNotifier::class,
 		DsoObjectRepositoryInterface::class => DsoObjectRepository::class,
 		DuplicatePolicyInterface::class => DuplicatePolicy::class,
@@ -1099,7 +1110,6 @@ final class ContractBindings {
 		GeneratedDocumentFilerInterface::class => GeneratedDocumentFiler::class,
 		GuardedCitizenLookupInterface::class => GuardedCitizenLookup::class,
 		HandlerActsAsSystemInterface::class => HandlerActsAsSystem::class,
-		HearingServiceInterface::class => HearingService::class,
 		HermiqAiFeatureClientInterface::class => HermiqAiFeatureClient::class,
 		HermiqAssistantClientInterface::class => HermiqAssistantClient::class,
 		HouseholdCasesInterface::class => HouseholdCases::class,
@@ -1153,7 +1163,9 @@ final class ContractBindings {
 		NoticeOfDefaultRowsInterface::class => NoticeOfDefaultRows::class,
 		ObjectSchemaSlugResolverInterface::class => ObjectSchemaSlugResolver::class,
 		ObjectTypeCatalogueInterface::class => ObjectTypeCatalogue::class,
+		LinkableObjectTypesInterface::class => LinkableObjectTypes::class,
 		OnboardingStepGuideInterface::class => OnboardingStepGuide::class,
+		OpenRegisterCaseMovesInterface::class => OpenRegisterCaseMoves::class,
 		OpenRegisterGrantsGatewayInterface::class => OpenRegisterGrantsGateway::class,
 		OpenWorkloadAgeServiceInterface::class => OpenWorkloadAgeService::class,
 		OptOutGateInterface::class => OptOutGate::class,
@@ -1178,6 +1190,7 @@ final class ContractBindings {
 		PermitChangeRefusedInterface::class => PermitChangeRefused::class,
 		PermitPlateChangeInterface::class => PermitPlateChange::class,
 		PersonLinkReaderInterface::class => PersonLinkReader::class,
+		CompanyNumberLookupInterface::class => CompanyNumberLookup::class,
 		PersonNumberLookupInterface::class => PersonNumberLookup::class,
 		PersonReachabilityInterface::class => PersonReachability::class,
 		PersonalAgendaItemServiceInterface::class => PersonalAgendaItemService::class,
@@ -1241,7 +1254,7 @@ final class ContractBindings {
 		SignedPayoutCallbackInterface::class => SignedPayoutCallback::class,
 		SilenceCloseServiceInterface::class => SilenceCloseService::class,
 		SociaalDomeinStoreInterface::class => SociaalDomeinStore::class,
-		StateMachineServiceInterface::class => StateMachineService::class,
+		DecisionMovesInterface::class => DecisionMoves::class,
 		StatusDeclarationsInterface::class => StatusDeclarations::class,
 		StatusTransitionServiceInterface::class => StatusTransitionService::class,
 		StatusTypeLookupInterface::class => StatusTypeLookup::class,
@@ -1270,6 +1283,7 @@ final class ContractBindings {
 		TenantServiceInterface::class => TenantService::class,
 		TermEndRollInterface::class => TermEndRoll::class,
 		TermResolutionInterface::class => TermResolution::class,
+		TermExpiryActsInterface::class => RemedyExpiryActs::class,
 		TermStatusClockInterface::class => TermStatusClock::class,
 		TermToolsInterface::class => TermTools::class,
 		TermNotificationServiceInterface::class => TermNotificationService::class,
@@ -1310,17 +1324,72 @@ final class ContractBindings {
 	];
 
 	/**
-	 * Alias every contract to its implementation.
+	 * The namespace every contract lives in.
+	 */
+	public const CONTRACT_NAMESPACE = 'OCA\\Dossiq\\Kernel\\Contracts\\';
+
+	/**
+	 * Bind the contracts on first use, or through the context when the container cannot take aliases.
 	 *
-	 * @param IRegistrationContext $context Registration context
+	 * Nextcloud hands every app a container that takes aliases; the context is
+	 * the fallback for one that does not, at the old cost.
+	 *
+	 * @param IRegistrationContext $context   Registration context
+	 * @param ContainerInterface   $container Dossiq's own container
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
-	public function register(IRegistrationContext $context): void {
+	public function register(IRegistrationContext $context, ContainerInterface $container): void {
+		if ($container instanceof IContainer) {
+			$this->bindOnFirstUse(container: $container);
+			return;
+		}
+
 		foreach (self::ALIASES as $contract => $implementation) {
 			$context->registerServiceAlias($contract, $implementation);
 		}
 	}//end register()
+
+	/**
+	 * Alias every contract to its implementation once the first contract is loaded.
+	 *
+	 * Registers an autoloader ahead of the others that only watches; on the
+	 * first contract it unregisters itself, writes the aliases and lets the
+	 * regular autoloader load the file.
+	 *
+	 * @param IContainer $container Dossiq's own container
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function bindOnFirstUse(IContainer $container): void {
+		$watcher = null;
+		$watcher = function (string $class) use ($container, &$watcher): void {
+			if (str_starts_with($class, self::CONTRACT_NAMESPACE) === false) {
+				return;
+			}
+
+			spl_autoload_unregister($watcher);
+			$this->bind(container: $container);
+		};
+		spl_autoload_register($watcher, true, true);
+	}//end bindOnFirstUse()
+
+	/**
+	 * Alias every contract to its implementation now.
+	 *
+	 * @param IContainer $container Dossiq's own container
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function bind(IContainer $container): void {
+		foreach (self::ALIASES as $contract => $implementation) {
+			$container->registerAlias($contract, $implementation);
+		}
+	}//end bind()
 }//end class

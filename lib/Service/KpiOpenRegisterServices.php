@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/dashboard/spec.md#REQ-DASH-001
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  * Resolves OpenRegister's object and language services when it is installed.
  *
  * @spec openspec/specs/dashboard/spec.md#REQ-DASH-001
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class KpiOpenRegisterServices {
 
@@ -46,7 +46,7 @@ final class KpiOpenRegisterServices {
 	 * @param ContainerInterface $container  Resolves its services.
 	 * @param LoggerInterface    $logger     Logs an object service that did not resolve.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -63,7 +63,7 @@ final class KpiOpenRegisterServices {
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function languageService(): ?object {
 		if ($this->appManager->isInstalled('openregister') === false) {
@@ -98,7 +98,7 @@ final class KpiOpenRegisterServices {
 	 *
 	 * @psalm-return \OCA\OpenRegister\Service\ObjectService|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function objectService(): ?object {
 		if ($this->appManager->isInstalled('openregister') === false) {

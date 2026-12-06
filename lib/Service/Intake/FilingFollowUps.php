@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\IManager;
+use Override;
 
 /**
  * Puts a message's sender on the case and tells its handler.
@@ -80,8 +81,9 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function addSenderAsParty(string $caseId, string $address, string $name): string {
 		$participant = 'mailto:' . strtolower(trim($address));
 		$roles = $this->configuredSource(schemaKey: 'role_schema');
@@ -140,6 +142,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[Override]
 	public function notifyHandler(string $caseId, string $callerId, string $sender, string $subject): string {
 		$case = $this->caseOf(caseId: $caseId);
 		$handler = trim((string)($case['assignee'] ?? ''));
@@ -187,7 +190,7 @@ class FilingFollowUps implements FilingFollowUpsInterface {
 	 *
 	 * @return string The role type id.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function senderRoleType(string $caseTypeId): string {
 		$source = $this->configuredSource(schemaKey: 'role_type_schema');

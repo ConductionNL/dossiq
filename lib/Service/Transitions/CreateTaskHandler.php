@@ -59,6 +59,7 @@ use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Built-in handler for `createTask` automatic actions.
@@ -97,6 +98,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		try {
 			return $this->create(
@@ -402,7 +404,7 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 	}//end declared()
 
 	/**
-	 * The form and the effects, in the shapes their readers expect.
+	 * The form, the effects and the completion action, in the shapes their readers expect.
 	 *
 	 * `form` is OpenRegister's own declaration shape, read by its task form
 	 * resolver off `metadata.form`; `dossiq.effects` is dossiq's, read back by
@@ -425,6 +427,11 @@ class CreateTaskHandler implements ActionHandlerInterface, CreateTaskHandlerInte
 		$effects = ($declaration['effects'] ?? []);
 		if (is_array($effects) === true && $effects !== []) {
 			$metadata['dossiq'] = ['effects' => array_values($effects)];
+		}
+
+		$completionAction = trim((string)($declaration['completionAction'] ?? ''));
+		if ($completionAction !== '') {
+			$metadata['dossiq'] = (($metadata['dossiq'] ?? []) + ['completionAction' => $completionAction]);
 		}
 
 		return $metadata;

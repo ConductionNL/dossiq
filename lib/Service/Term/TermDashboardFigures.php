@@ -294,7 +294,7 @@ class TermDashboardFigures {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
 	private function onTime(array $perType): array {
-		$decided = array_filter($perType, static fn (array $row): bool => $row['binnenTermijnPct'] !== null);
+		$decided = array_filter($perType, static fn (array $row): bool => $row['withinTermPct'] !== null);
 
 		$labels = [];
 		foreach ($decided as $key => $row) {
@@ -306,7 +306,7 @@ class TermDashboardFigures {
 
 		return [
 			'labels' => $labels,
-			'shares' => array_values(array_map(static fn (array $row): float => (float)$row['binnenTermijnPct'], $decided)),
+			'shares' => array_values(array_map(static fn (array $row): float => (float)$row['withinTermPct'], $decided)),
 		];
 	}//end onTime()
 
@@ -319,7 +319,7 @@ class TermDashboardFigures {
 	 * @return array{total:int,within:int,missed:int,overrun:int,durations:array<int,int>} Counters plus the collected durations.
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function tally(array $rows, array $filters): array {
 		$totals = [

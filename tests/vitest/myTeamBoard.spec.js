@@ -5,7 +5,7 @@
  * Board DqMyTeam: the second tile reads Te laat, as on the Dashboard, and
  * the two bar lists carry their titles, Zaken per status and Zaken per type.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+ * @spec openspec/specs/analytics-dashboard-surface/spec.md
  */
 
 import fs from 'fs'

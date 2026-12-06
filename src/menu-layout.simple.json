@@ -125,7 +125,9 @@
 				"label": "New case",
 				"icon": "Plus",
 				"type": "open-form",
+				"formEyebrow": "All cases",
 				"formTitle": "New case",
+				"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 				"formConfirmLabel": "Create case",
 				"size": "large",
 				"columns": 2,
@@ -157,7 +159,7 @@
 						"widget": "textarea"
 					},
 					"requester": {
-						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 						"label": "Requester"
 					},
 					"confidentiality": {
@@ -177,6 +179,7 @@
 				"schema": "case",
 				"createOverride": "caseCreateWithDuplicateCheck",
 				"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+				"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
@@ -1998,6 +2001,58 @@
 						}
 					},
 					{
+						"id": "side-case-tasks",
+						"type": "tasks",
+						"title": "Tasks",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-tasks"
+						},
+						"_note": "DqNota Taken: the tasks on this case as a short checkbox list, open first and finished struck through, each with who holds it under its title. Shown on a case whose type lists it in its sideCards (the policy note does); the full task table stays on the Tasks tab.",
+						"content": {
+							"variant": "list",
+							"objectUuid": "@objectId",
+							"includeDone": true,
+							"limit": 6,
+							"rowRoute": "TaskDetail",
+							"completeUrl": "/apps/dossiq/api/case-tasks/{id}/complete",
+							"emptyText": "No tasks on this case yet"
+						}
+					},
+					{
+						"id": "side-case-course",
+						"type": "record-list",
+						"title": "Course of the case",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-course"
+						},
+						"_note": "DqNota Verloop: the latest entries of the case's timeline as one line each, when, what and who, newest first. Reads the same OpenRegister timeline as the History tab. Shown on a case whose type lists it in its sideCards (the policy note does).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
+								"responsePath": "results"
+							},
+							"presentation": "rows",
+							"density": "compact",
+							"sort": {
+								"field": "created",
+								"dir": "desc"
+							},
+							"limit": 7,
+							"title": "{message}",
+							"meta": {
+								"parts": [
+									"{created|date}",
+									"{author|user}"
+								]
+							},
+							"emptyText": "Nothing has happened on this case yet"
+						}
+					},
+					{
 						"id": "side-social-history",
 						"type": "audit-trail",
 						"title": "History",
@@ -2497,6 +2552,15 @@
 					"request-information": {
 						"group": "Case"
 					},
+					"route-sign": {
+						"group": "Case"
+					},
+					"route-sign-with-remark": {
+						"group": "Case"
+					},
+					"route-return": {
+						"group": "Case"
+					},
 					"link-object": {
 						"group": "Case"
 					},
@@ -2773,6 +2837,8 @@
 										"case-tender-material-change",
 										"case-tender-notices",
 										"case-overview-sections",
+										"case-approval-route",
+										"case-documents-list",
 										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
 										"case-payment-schedule",
@@ -2944,7 +3010,8 @@
 										"register": "dossiq",
 										"schema": "case",
 										"filter": {
-											"parentCase": "@objectId"
+											"parentCase": "@objectId",
+											"caseType": "@object.caseType"
 										}
 									}
 								},
@@ -3024,6 +3091,7 @@
 								{
 									"widgetId": "case-grant-advances",
 									"label": "Advances",
+									"icon": "CashFast",
 									"overflow": true,
 									"_overflowNote": "DqGrant draws Overzicht, Documenten, Rapportages, Besluiten, Historie and Meer; the advances stand on the overview as the payment schedule, so their list goes under More.",
 									"visibleWhen": {
@@ -3696,6 +3764,98 @@
 						"_note": "The cards a case type declares itself: a complaint, a tender and a grant are configuration, so their cards live on the case type and this one widget draws them."
 					},
 					{
+						"id": "case-approval-route",
+						"type": "record-list",
+						"title": "Sign-offs",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-approval-route"
+						},
+						"_note": "DqNota Parafen: the route the case travels for sign-off, one row per step in order: the signer's initials, name and role, when they signed or since when the step waits, the state as a toned word, and the signer's remark under it. dossiq reads, decidiq decides: the rows come from decidiq's route for the case (GET /api/cases/{id}/approval-route), nothing is stored on the case. Without decidiq, or for a case nobody routed, the card says so. Generic: shown on a case whose type lists it in its overviewCards (the policy note does).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/approval-route",
+								"responsePath": "steps"
+							},
+							"presentation": "rows",
+							"limit": 20,
+							"avatar": "{name}",
+							"title": ["{name}"],
+							"meta": {
+								"parts": [
+									"{role}",
+									"{at|relative}",
+									"{waitingSince|relative}"
+								]
+							},
+							"text": "{comment}",
+							"pill": {
+								"field": "state",
+								"labels": {
+									"submitted": "Submitted",
+									"approved": "Agreed",
+									"approvedWithRemark": "Agreed with a remark",
+									"returned": "Sent back",
+									"skipped": "Skipped",
+									"yours": "Your turn",
+									"active": "Waiting for sign-off",
+									"pending": "Not yet"
+								},
+								"colorMap": {
+									"submitted": "success",
+									"approved": "success",
+									"approvedWithRemark": "success",
+									"returned": "warning",
+									"yours": "primary",
+									"active": "primary"
+								},
+								"variant": "default"
+							},
+							"headerNote": "{count:signed=yes} of {total} signed",
+							"emptyText": "This case is not on a sign-off route",
+							"errorText": "The sign-off route of this case could not be read"
+						}
+					},
+					{
+						"id": "case-documents-list",
+						"type": "record-list",
+						"title": "Documents",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-documents-list"
+						},
+						"_note": "DqNota Documenten: the case's documents as a short list in the body, each with its file name, when it was made, by whom and a note (bijlage 1, 6 pagina's), and its document type as a chip. Reads the same dossier listing as the Files tab (GET /api/cases/{id}/dossier, the documents the reader may see), so it shows nothing the tab would hide. Add document opens the Files tab, where a document is uploaded with its metadata. Generic: shown on a case whose type lists it in its overviewCards (the policy note does).",
+						"headerActions": [
+							{ "label": "Add document", "icon": "Plus", "variant": "secondary", "action": { "type": "open-tab", "tab": "case-files" } }
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/dossier",
+								"responsePath": "informatieobjecten"
+							},
+							"presentation": "rows",
+							"iconTile": true,
+							"icon": "FileDocumentOutline",
+							"limit": 10,
+							"title": ["{fileName}", "{title}"],
+							"meta": {
+								"parts": [
+									"{creatiedatum|relative}",
+									"{sender}",
+									"{description}"
+								]
+							},
+							"pill": {
+								"field": "informatieobjecttype",
+								"variant": "default"
+							},
+							"emptyText": "No documents on this case yet",
+							"errorText": "The documents of this case could not be read"
+						}
+					},
+					{
 						"id": "case-type-terms-at-risk",
 						"type": "record-list",
 						"title": "About to expire and expired",
@@ -3868,7 +4028,7 @@
 									"editable": false
 								},
 								"requester": {
-									"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
+									"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
 									"label": "Requester",
 									"formatter": "requesterName",
 									"order": 4
@@ -5206,7 +5366,7 @@
 									"expected": "Expected",
 									"submitted": "Received",
 									"in_assessment": "Being assessed",
-									"approved": "Approved",
+									"approved": "Agreed",
 									"rejected": "Rejected",
 									"gedeeltelijk_approved": "Partly approved"
 								}
@@ -5794,7 +5954,8 @@
 							"register": "dossiq",
 							"schema": "case",
 							"filter": {
-								"parentCase": "@objectId"
+								"parentCase": "@objectId",
+								"caseType": "@object.caseType"
 							},
 							"sort": {
 								"field": "title",
@@ -5887,55 +6048,14 @@
 					},
 					{
 						"id": "case-tender-ranking",
-						"type": "object-list",
-						"title": "Evaluation",
-						"subtitle": "Every bid with the total its scoring formula gives, highest first",
+						"type": "tender-evaluation-matrix",
+						"title": "Evaluation matrix",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
 							"value": true
 						},
-						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to. A domain card on its own condition; the case type lists it in its overviewCards so the generic Overview cards step aside.",
-						"content": {
-							"register": "dossiq",
-							"schema": "evaluation",
-							"allowCreate": false,
-							"filter": {
-								"tender": "@objectId"
-							},
-							"sort": {
-								"field": "weightedTotal",
-								"dir": "desc"
-							},
-							"limit": 50,
-							"columns": [
-								{
-									"key": "bid",
-									"label": "Bid",
-									"widget": "fkResolve",
-									"widgetProps": {
-										"register": "dossiq",
-										"schema": "bid",
-										"labelField": "submissionRef"
-									}
-								},
-								{
-									"key": "evaluator",
-									"label": "Evaluated by"
-								},
-								{
-									"key": "weightedTotal",
-									"label": "Total"
-								},
-								{
-									"key": "state",
-									"label": "Status",
-									"widget": "badge"
-								}
-							],
-							"footnote": "The total is what the tender's scoring formula gives for the criterion scores.",
-							"emptyText": "No bid has been evaluated yet"
-						}
+						"_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix (REQ-EVA-001, REQ-EVA-003): per admissible bid the average of the handed-in scores per award criterion (the tender's awardCriterion records, one column each with its weight), the average total and the rank, the price under the bidder's name, Enter my scores (the Score bid dialog) and the formula under it. Rendered by TYPE (tender-evaluation-matrix in registry.js) over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; an object-list has fixed columns and lists one row per evaluation, and the board's columns are the tender's own criteria."
 					},
 					{
 						"id": "case-tender-award",
@@ -5983,7 +6103,7 @@
 						"id": "case-tender-material-change",
 						"type": "banner",
 						"title": "Material change after publication",
-						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender; Proceed without corrigendum records the required reason and the change it is for on the notice (materialChangeWaiverReason, materialChangeWaivedSummary), and the notice shows while the newest flagging notice's materialChangeOpen is true, so it stays quiet for the waived change and comes back on a further one. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
@@ -5992,8 +6112,10 @@
 						"content": {
 							"variant": "warning",
 							"icon": "AlertOutline",
-							"lead": "Material change: {subject.materialChangeSummary}",
-							"text": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
+							"layout": "attention",
+							"stacked": true,
+							"title": "Material change: {subject.materialChangeSummary}",
+							"reason": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
 							"visibleWhen": {
 								"source": {
 									"register": "dossiq",
@@ -6007,9 +6129,9 @@
 										"publishedAt": "desc"
 									}
 								},
-								"field": "@total",
-								"op": "gt",
-								"value": 0
+								"field": "materialChangeOpen",
+								"op": "eq",
+								"value": true
 							},
 							"actions": [
 								{
@@ -6029,6 +6151,38 @@
 											"noticeType": "rectificatie",
 											"targetPlatform": "@subject.targetPlatform",
 											"state": "draft"
+										}
+									}
+								},
+								{
+									"label": "Proceed without corrigendum (reason required)",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"props": {
+										"objectId": "@subject.id",
+										"config": {
+											"title": "Proceed without a corrigendum",
+											"subtitle": "Record why this change needs no corrigendum. The notice stays quiet for this change; a further change raises it again.",
+											"source": {
+												"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId"
+											},
+											"reason": {
+												"label": "Reason",
+												"required": true,
+												"field": "materialChangeWaiverReason",
+												"rows": 3
+											},
+											"confirm": {
+												"label": "Proceed without corrigendum",
+												"request": {
+													"method": "PATCH",
+													"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId",
+													"body": {
+														"materialChangeWaivedSummary": "{materialChangeSummary}"
+													}
+												}
+											},
+											"doneText": "Recorded: this change goes ahead without a corrigendum."
 										}
 									}
 								}
@@ -6563,6 +6717,7 @@
 													"id": "company",
 													"register": "dossiq",
 													"schema": "kvkCompany",
+													"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 													"label": "Organisation",
 													"title": "{tradeName}",
 													"secondary": "CoC {kvkNumber}"
@@ -6598,6 +6753,7 @@
 													"id": "company",
 													"register": "dossiq",
 													"schema": "kvkCompany",
+													"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 													"label": "Organisation",
 													"title": "{tradeName}",
 													"secondary": "CoC {kvkNumber}"
@@ -6665,6 +6821,7 @@
 											"id": "company",
 											"register": "dossiq",
 											"schema": "kvkCompany",
+											"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 											"label": "Organisation",
 											"title": "{tradeName}",
 											"secondary": "CoC {kvkNumber}"
@@ -7651,7 +7808,13 @@
 									},
 									"objectType": {
 										"description": "",
-										"order": 1
+										"order": 1,
+										"optionsFrom": {
+											"url": "/apps/dossiq/api/case-objects/types",
+											"responsePath": "results",
+											"valueField": "value",
+											"labelField": "label"
+										}
 									},
 									"objectIdentification": {
 										"description": "",
@@ -8285,7 +8448,7 @@
 							"title": "Advice on the case",
 							"subtitle": "Internal and external advice on this case",
 							"icon": "CommentQuestionOutline",
-							"_note": "DqCaseDecisions Adviezen: the internal and external advice requested on this case as rows: the advisor's initials, the subject and advisor, when it was asked and when the answer is due or came in, and the status pill in tone. Herinneren posts to dossiq's remind route on an open request only (record-list rowAction endpoint; on an older nextcloud-vue the button goes through the page dispatcher and does nothing). Advies vragen in the title row opens the request form with the case filled in; the line under the list says an open request holds the case back, which the side notice says too.",
+							"_note": "DqCaseDecisions Adviezen: the internal and external advice requested on this case as rows: the advisor's initials, the subject and advisor, when it was asked and when the answer is due or came in, and the status pill in tone. Herinneren posts to dossiq's remind route on an open request only (record-list rowAction endpoint; on an older nextcloud-vue the button goes through the page dispatcher and does nothing). The rows come from dossiq's case advice route, which answers from the store advice_store names (advice-onto-task 4.3), newest request first. Advies vragen in the title row opens the request form with the case filled in; the line under the list says an open request holds the case back, which the side notice says too.",
 							"headerActions": [
 								{
 									"label": "Ask for advice",
@@ -8318,14 +8481,8 @@
 								}
 							],
 							"content": {
-								"register": "dossiq",
-								"schema": "adviesAanvraag",
-								"filter": {
-									"case": "@objectId"
-								},
-								"sort": {
-									"field": "requestedAt",
-									"dir": "desc"
+								"endpointSource": {
+									"url": "/apps/dossiq/api/cases/@objectId/advice-requests"
 								},
 								"limit": 25,
 								"presentation": "rows",
@@ -8355,12 +8512,14 @@
 									"labels": {
 										"requested": "Waiting for answer",
 										"received": "Received",
-										"expired": "Expired"
+										"expired": "Expired",
+										"withdrawn": "Withdrawn"
 									},
 									"colorMap": {
 										"requested": "warning",
 										"received": "success",
-										"expired": "error"
+										"expired": "error",
+										"withdrawn": "default"
 									}
 								},
 								"rowAction": {
@@ -8373,7 +8532,8 @@
 										"field": "status",
 										"map": {
 											"received": "",
-											"expired": ""
+											"expired": "",
+											"withdrawn": ""
 										}
 									},
 									"errorText": "The reminder could not be sent"
@@ -8658,6 +8818,9 @@
 					"dso-forward",
 					"dso-collaborate",
 					"request-information",
+					"route-sign",
+					"route-sign-with-remark",
+					"route-return",
 					"remedy-lodge",
 					"start-enforcement",
 					"advice-from-decision-table",
@@ -9792,7 +9955,7 @@
 							},
 							"requester": {
 								"description": "",
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester",
 								"order": 3
 							},
@@ -9843,6 +10006,7 @@
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {

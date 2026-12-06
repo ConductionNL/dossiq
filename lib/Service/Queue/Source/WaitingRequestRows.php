@@ -66,7 +66,7 @@ final class WaitingRequestRows {
 	 *
 	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function routeOf(string $case, array $caseRoute): array {
 		if ($case === '') {

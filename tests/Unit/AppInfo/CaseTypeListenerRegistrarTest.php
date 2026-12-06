@@ -14,6 +14,8 @@ use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
+use OCA\Dossiq\Listener\RequestCaseFactsListener;
+use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
@@ -40,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  */
 class CaseTypeListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
@@ -59,11 +62,14 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		}
 
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
+		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];
 		$expected[] = [ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
 		$expected[] = [ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
 		$expected[] = [ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, -110];
+		$expected[] = [ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
+		$expected[] = [ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
 		$expected[] = [ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120];
 		$expected[] = [ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120];
 		foreach (RequestReadsForgetListener::EVENTS as $event) {

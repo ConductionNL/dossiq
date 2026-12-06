@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AppointmentServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,13 +46,13 @@ class AppointmentController extends Controller {
 	 * @param IRequest $request The request object.
 	 * @param AppointmentServiceInterface $appointmentService The appointment service.
 	 * @param IUserSession $userSession The user session.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 */
 	public function __construct(
 		IRequest $request,
 		private AppointmentServiceInterface $appointmentService,
 		private IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -81,7 +81,7 @@ class AppointmentController extends Controller {
 		}
 
 		// Appointment records carry the citizen's name, e-mail and phone.
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['success' => false, 'error' => 'Not authorized'],
 				Http::STATUS_FORBIDDEN
@@ -113,7 +113,7 @@ class AppointmentController extends Controller {
 		}
 
 		// Books onto an arbitrary case and stores citizen contact details.
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: (string)$caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: (string)$caseId, user: $user) === false) {
 			return new JSONResponse(
 				['success' => false, 'error' => 'Not authorized'],
 				Http::STATUS_FORBIDDEN
@@ -261,6 +261,6 @@ class AppointmentController extends Controller {
 			return false;
 		}
 
-		return $this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+		return $this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user);
 	}//end mayMutateAppointment()
 }//end class

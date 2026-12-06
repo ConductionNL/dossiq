@@ -42,6 +42,10 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: standIn('NcTextField'),
 }))
 
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: { name: 'CnDialog', emits: ['update:open'], template: '<div><slot /><slot name="actions" /></div>' },
+}))
+
 const { default: SubstitutionFormModal } = await import('../../src/modals/SubstitutionFormModal.vue')
 
 /**
@@ -107,7 +111,7 @@ describe('SubstitutionFormModal as rendered', () => {
 		const w = await render()
 
 		w.findAllComponents({ name: 'NcButton' }).find((c) => c.text() === 'Cancel').vm.$emit('click')
-		w.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		w.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 
 		expect(w.emitted('close').length).toBeGreaterThanOrEqual(2)
 	})

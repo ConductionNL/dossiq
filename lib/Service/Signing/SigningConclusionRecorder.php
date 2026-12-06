@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Signing;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\BeschikkingService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
 
 /**
@@ -65,12 +65,12 @@ class SigningConclusionRecorder {
 	 * Constructor.
 	 *
 	 * @param DecisionDocumentRepository $repository Decision persistence.
-	 * @param StateMachineService $stateMachine The state-machine guard and its log.
+	 * @param DecisionMoves $stateMachine The state-machine guard and its log.
 	 * @param RestrictedDocumentReaders|null $readers Gives a signed version its original's access exception.
 	 */
 	public function __construct(
 		private readonly DecisionDocumentRepository $repository,
-		private readonly StateMachineService $stateMachine,
+		private readonly DecisionMoves $stateMachine,
 		private readonly ?RestrictedDocumentReaders $readers = null,
 	) {
 	}//end __construct()
@@ -108,7 +108,7 @@ class SigningConclusionRecorder {
 		$signing['concludedAt'] = (new DateTimeImmutable())->format('c');
 		$signing['outcome'] = $status;
 		$current = (string)($decision['currentStatus'] ?? '');
-		if ($status !== 'signed' || $this->stateMachine->validateTransition($current, 'signed') === false) {
+		if ($status !== 'signed' || $this->stateMachine->allowsMove(decisionId: $decisionId, nextStatus: 'signed') === false) {
 			$signing['state'] = self::SIGNING_NOT_CONCLUDED;
 			$decision['signing'] = $signing;
 			$this->repository->save(decision: $decision);

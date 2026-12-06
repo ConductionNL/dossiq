@@ -260,7 +260,7 @@ describe('what the sociaal domein pages do not show', () => {
 
 describe('the supplier reads their own performance figures', () => {
 	const provider = fs.readFileSync(
-		path.join(ROOT, 'lib', 'Portal', 'PortalContributionProvider.php'),
+		path.join(ROOT, 'lib', 'Portal', 'SupplierPortalContribution.php'),
 		'utf8',
 	)
 
@@ -270,10 +270,10 @@ describe('the supplier reads their own performance figures', () => {
 		// The supplier collections are one constant, and every entry of it
 		// is emitted with the supplierRef scope.
 		const constant = provider.slice(
-			provider.indexOf('SUPPLIER_COLLECTIONS = ['),
+			provider.indexOf('COLLECTIONS = ['),
 		).split('];')[0]
 		const emitter = provider.slice(
-			provider.indexOf('foreach (self::SUPPLIER_COLLECTIONS'),
+			provider.indexOf('foreach (self::COLLECTIONS'),
 		).split('}')[0]
 		expect(constant).toContain("'schema' => 'supplierKpi'")
 		expect(emitter).toContain("'scopeField' => 'supplierRef'")

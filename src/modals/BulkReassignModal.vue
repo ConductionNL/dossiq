@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  Bulk reassignment modal (handler-vervanging-waarneming) — isolated NcDialog
+  Bulk reassignment modal (handler-vervanging-waarneming) — isolated CnDialog
   per ADR-004. Coordinator transfers all (or a case-type-filtered subset of) a
   departing handler's open cases and tasks to another handler. A mandatory
   non-mutating preview is shown before execute; per-item results are displayed
@@ -11,7 +11,7 @@
   @spec openspec/specs/handler-vervanging-waarneming/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('dossiq', 'Bulk reassign workload')"
 		:open="true"
 		size="large"
@@ -142,13 +142,13 @@
 				{{ t('dossiq', 'Reassign all') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcSelect,
@@ -164,7 +164,7 @@ export default {
 	name: 'BulkReassignModal',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcSelect,

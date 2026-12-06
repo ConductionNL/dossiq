@@ -13,7 +13,8 @@
   @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Record finding')"
 		data-testid="record-finding"
 		@closing="$emit('close')">
@@ -64,16 +65,16 @@ data-testid="record-finding-submit"
 				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Record') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
@@ -81,7 +82,7 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 export default {
 	name: 'RecordFindingDialog',
 
-	components: { Gavel, NcButton, NcDialog, NcSelect, NcTextArea },
+	components: { Gavel, NcButton, CnDialog, NcSelect, NcTextArea },
 
 	props: {
 		/** The case uuid the finding is recorded on. */

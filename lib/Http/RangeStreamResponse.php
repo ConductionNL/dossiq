@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Http;
 
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
+use Override;
 
 /**
  * Range-aware download response.
@@ -90,6 +91,7 @@ class RangeStreamResponse extends Response {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[Override]
 	public function render(): string {
 		return $this->body;
 	}//end render()

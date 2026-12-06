@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
+use OCA\Dossiq\Lifecycle\StatusEdgeMover;
 use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\SetStatusHandler;
@@ -208,10 +209,21 @@ class FlowHandlerSnapshotClobberTest extends TestCase {
 		$lookup = $this->createMock(StatusTypeLookup::class);
 		$lookup->method('idForName')->willReturn('status-uuid-9');
 
+		// OpenRegister's move along the edge, standing in: like its engine it
+		// writes the move's field on the STORED case, never the snapshot.
+		$edges = $this->createMock(StatusEdgeMover::class);
+		$edges->method('moveTo')->willReturnCallback(
+			static function (array $case, string $statusId) use ($store): ?string {
+				(new CaseFieldWriter())->write(objectService: $store, register: 'dossiq', schema: 'case', case: $case, changes: ['status' => $statusId]);
+
+				return null;
+			}
+		);
+
 		$handler = new SetStatusHandler(
 			$this->settingsOver($store),
 			$lookup,
-			new CaseFieldWriter(),
+			$edges,
 			new NullLogger()
 		);
 

@@ -20,10 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentJoinHoming;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -31,6 +33,9 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * A store that records the decision search and answers its hits.
@@ -88,6 +93,10 @@ class ZrcCaseListsStore {
  */
 class ZrcCaseListsTest extends TestCase {
 
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
+
 	/**
 	 * Error lines logged.
 	 *
@@ -127,6 +136,8 @@ class ZrcCaseListsTest extends TestCase {
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
 			zaken: $this->controllerOver(zgw: $zgw),
+			logger: $this->logger(),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end nested()
 
@@ -138,6 +149,26 @@ class ZrcCaseListsTest extends TestCase {
 	 * @return ZgwService
 	 */
 	private function zgw(ZrcCaseListsStore $store): ZgwService {
+		$zgw = $this->createMock(ZgwService::class);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/besluiten');
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(
+			fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . ($objectData['id'] ?? '?')]
+		);
+
+		return $zgw;
+	}//end zgw()
+
+	/**
+	 * A logger that records each error message.
+	 *
+	 * @return LoggerInterface
+	 */
+	private function logger(): LoggerInterface {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
@@ -145,20 +176,8 @@ class ZrcCaseListsTest extends TestCase {
 			}
 		);
 
-		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($logger);
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
-		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '4', 'sourceSchema' => '8']);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/besluiten');
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(
-			fn (array $objectData, $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . ($objectData['id'] ?? '?')]
-		);
-
-		return $zgw;
-	}//end zgw()
+		return $logger;
+	}//end logger()
 
 	/**
 	 * The controller over a ZGW service.
@@ -168,13 +187,16 @@ class ZrcCaseListsTest extends TestCase {
 	 * @return ZrcController
 	 */
 	private function controllerOver(ZgwService $zgw): ZrcController {
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $this->createMock(IL10N::class),
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->logger(),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controllerOver()
 

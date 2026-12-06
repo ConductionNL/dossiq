@@ -30,7 +30,7 @@
  *
  * @link https://dossiq.app
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
 /**
  * Consumes hermiq's report grouping for one case.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-identical-reports-collapse-on-the-case-and-dossiq-decides-what-a-group-means-req-aic-04
  */
 class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 
@@ -113,7 +113,7 @@ class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 	 *
 	 * @return array<string, mixed>|null The answer, or null when the case cannot be read.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
 	 */
 	public function placeCase(string $caseId): ?array {
 		$case = $this->readCase(caseId: $caseId);
@@ -147,7 +147,7 @@ class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 	 *
 	 * @return array<string, mixed>|null The answer, or null when the case cannot be read.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
 	 */
 	public function currentGroup(string $caseId): ?array {
 		$case = $this->readCase(caseId: $caseId);
@@ -185,7 +185,7 @@ class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
 	 */
 	public function groupFor(array $report, array $caseType): array {
 		if ($this->isDeclared(caseType: $caseType) === false) {
@@ -225,7 +225,7 @@ class ReportGroupingConsumer implements ReportGroupingConsumerInterface {
 	 *
 	 * @return int The confirmations owed.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-grouping-does-not-reduce-the-confirmations-owed
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-grouping-does-not-reduce-the-confirmations-owed
 	 */
 	public function confirmationsOwed(array $reports): int {
 		$seen = [];

@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Service\Email;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\JunkRulesInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * The rules that classify a message as junk, and their names.
@@ -74,6 +75,7 @@ class JunkRules implements JunkRulesInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function rules(): array {
 		$rules = [
 			[

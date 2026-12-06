@@ -57,6 +57,7 @@ use OCA\Dossiq\Kernel\Contracts\TimelineKindsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Tells the handler what the applicant did in the portal.
@@ -125,8 +126,9 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 * @return boolean True when the case is dossiq's and the act was recorded.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/site-business-and-authorisation/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function recordWrite(string $caseId, string $act, array $fields, string $occurredAt, array $mandate=[]): bool {
 		if ($this->isKnownAct(caseId: $caseId, act: $act) === false) {
 			return false;
@@ -260,6 +262,7 @@ class ApplicantPortalActs implements ApplicantPortalActsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function recordWithdrawal(string $caseId, string $status, string $reason, string $occurredAt): bool {
 		$case = $this->case(caseId: $caseId);
 		if ($case === null) {

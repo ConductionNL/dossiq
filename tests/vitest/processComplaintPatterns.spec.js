@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (...parts) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', ...parts), 'utf8'))
 const page = read('src', 'manifest.json').pages.find((entry) => entry.id === 'ProcessMiningDashboard')
-const nl = read('l10n', 'nl.json').translations
+const nl = read('l10n', 'source', 'nl.json').translations
 const URL = '/apps/dossiq/api/complaints/patterns'
 const IDS = ['pm-complaint-kpis', 'pm-complaint-finding', 'pm-complaints-by-category', 'pm-complaints-by-department', 'pm-complaints-by-channel', 'pm-complaints-by-month', 'pm-complaint-resolution']
 const widget = (id) => page.config.widgets.find((entry) => entry.id === id)

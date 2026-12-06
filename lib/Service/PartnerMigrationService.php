@@ -58,6 +58,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Migrates dossiq `partnerOrganization` objects to OR Organisations.
@@ -130,6 +131,7 @@ class PartnerMigrationService implements PartnerMigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
+	#[Override]
 	public function migrate(): array {
 		$summary = self::EMPTY_SUMMARY;
 
@@ -320,7 +322,7 @@ class PartnerMigrationService implements PartnerMigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function migratePartner(object $mapper, PartnerRow $partner): array {
 		$partnerUuid = $partner->partnerUuid;

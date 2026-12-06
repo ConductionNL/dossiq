@@ -1,0 +1,7 @@
+# Tasks
+
+- [x] Fragment `lib/Settings/example-sets/zuiddrecht.d/74-team-lead-own-cases.json` with four open cases for Marieke
+- [x] Unit test `tests/Unit/Settings/ZuiddrechtTeamLeadOwnCasesTest.php`
+- [ ] Measure LpDepartment (zuiddrecht, style baarn) on a pinned dossiq ref
+  - 6 Dec 2026 (live-5): measured on NC 34.0.6 + PG 16, OpenRegister main, dossiq/launchpad/thematiq/opencatalogi development, `launchpad:demo:load --seed zuiddrecht-boards`, then the zuiddrecht set. The card was empty: the cast key `marieke` is Marieke Visser (`marieke.visser`, application manager), not the team lead Marieke Jansen (uid `marieke`, launchpad's login for this board), and Marieke Jansen was in neither Gemeente Zuiddrecht nor `dossiq-medewerkers`. Fixed: openregister#13259 casts `mariekejansen` (uid `marieke`) and makes her a member of Gemeente Zuiddrecht; the fragment assigns the account `marieke` (the fix below) and `zuiddrecht.json` adds her to `dossiq-medewerkers` (cast key `mariekejansen`). After that, LpDepartment (`--ds zuiddrecht --login teamlead`, zuiddrecht style) lists her four cases: due Dec 6, 7, 9 and 22; In progress, Decision making, In progress, Received. Still open: the same measurement in style baarn. baarn is a restricted house style, and `thematiq:theme:set baarn` refuses until an administrator confirms its licence in the Thematiq admin settings. That is not done from a lane.
+- [x] Fix: assignee is the demo account `marieke`, not `{{cast:marieke.uid}}` (that resolves to marieke.visser; compdiff run 47645410088 showed My cases empty)

@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
+use Override;
 
 /**
  * Records the pages a reviewer displayed on a document's review, and answers which required pages are still unseen.
@@ -190,6 +191,7 @@ class PagesSeen implements PagesSeenInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
+	#[Override]
 	public function unseenFor(string $caseId, string $documentRef): array {
 		$review = ($this->reviews->forCase(caseId: $caseId)[$documentRef] ?? []);
 		if (($review['relevance'] ?? DocumentRelevance::UNMARKED) !== DocumentRelevance::IN_SCOPE) {
@@ -208,6 +210,7 @@ class PagesSeen implements PagesSeenInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
+	#[Override]
 	public function unseenInCase(string $caseId): array {
 		if ($this->reviews->isAvailable() === false) {
 			return [];
@@ -237,6 +240,7 @@ class PagesSeen implements PagesSeenInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
+	#[Override]
 	public function sentence(array $pages): string {
 		return 'Open these pages before giving a verdict: ' . implode(', ', $pages) . '.';
 	}//end sentence()
@@ -252,6 +256,7 @@ class PagesSeen implements PagesSeenInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
+	#[Override]
 	public function assertAllSeen(string $caseId): void {
 		if ($this->unseenInCase(caseId: $caseId) !== []) {
 			throw new RefusedException(
@@ -272,6 +277,7 @@ class PagesSeen implements PagesSeenInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
+	#[Override]
 	public function refusalFor(string $caseId, array $assessment): array {
 		if (empty($assessment['classification']) === true || empty($assessment['documentRef']) === true) {
 			return [];

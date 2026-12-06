@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
-use OCA\Dossiq\Service\CaseFieldWriter;
+use OCA\Dossiq\Lifecycle\StatusEdgeMover;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\SetStatusHandler;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
@@ -47,7 +47,7 @@ class SetStatusHandlerGoldenTest extends TestCase {
 	 *
 	 * @return SetStatusHandler The handler.
 	 */
-	private function handler(string $byRole, string $byName, ?\Throwable $failure = null): SetStatusHandler {
+	private function handler(string $byRole, string $byName, ?\Throwable $failure = null, ?string $refusal = null): SetStatusHandler {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn(new \stdClass());
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -58,13 +58,15 @@ class SetStatusHandlerGoldenTest extends TestCase {
 		$lookup->method('idForRole')->willReturn($byRole);
 		$lookup->method('idForName')->willReturn($byName);
 
-		$writer = $this->createMock(CaseFieldWriter::class);
-		$writer->method('write')->willReturnCallback(
-			function (object $objectService, string $register, string $schema, array $case, array $changes) use ($failure): void {
-				$this->writes[] = [$register, $schema, $case, $changes];
+		$edges = $this->createMock(StatusEdgeMover::class);
+		$edges->method('moveTo')->willReturnCallback(
+			function (array $case, string $statusId) use ($failure, $refusal): ?string {
+				$this->writes[] = [$case, $statusId];
 				if ($failure !== null) {
 					throw $failure;
 				}
+
+				return $refusal;
 			}
 		);
 
@@ -78,7 +80,7 @@ class SetStatusHandlerGoldenTest extends TestCase {
 			}
 		};
 
-		return new SetStatusHandler($settings, $lookup, $writer, $logger);
+		return new SetStatusHandler($settings, $lookup, $edges, $logger);
 	}//end handler()
 
 	public function testTheMoveWritesOnlyTheStatusAndAnswersWhatItResolved(): void {
@@ -89,7 +91,7 @@ class SetStatusHandlerGoldenTest extends TestCase {
 			transitionContext: []
 		);
 
-		self::assertSame([['reg', 'case-schema', $case, ['status' => 'st-9']]], $this->writes);
+		self::assertSame([[$case, 'st-9']], $this->writes);
 		self::assertTrue($result->succeeded);
 		self::assertNull($result->error);
 		self::assertSame(['status' => 'st-9', 'statusName' => 'In behandeling', 'statusRole' => ''], $result->data);
@@ -166,4 +168,20 @@ class SetStatusHandlerGoldenTest extends TestCase {
 		self::assertTrue($result->succeeded);
 		self::assertSame('12', $result->data['statusName']);
 	}//end testANonStringCaseTypeAndStatusAreReadAsText()
+
+	public function testAStatusNoEdgeLeadsToFailsTheStepAndSaysWhere(): void {
+		$result = $this->handler('', 'st-9', null, StatusEdgeMover::NO_EDGE)->handle(
+			actionConfig: ['status' => 'Afgehandeld'],
+			case: ['id' => 'case-1', 'caseType' => 'ct-1', 'status' => 'st-1'],
+			transitionContext: []
+		);
+
+		self::assertFalse($result->succeeded);
+		self::assertSame('no_edge_to_status', $result->error);
+		self::assertSame([], $result->caseChanges);
+		self::assertSame(
+			[['warning', 'Dossiq setStatus: no edge of the case\'s workflow leads from its status to the one asked', ['caseType' => 'ct-1', 'case' => 'case-1', 'status' => 'st-9']]],
+			$this->lines
+		);
+	}//end testAStatusNoEdgeLeadsToFailsTheStepAndSaysWhere()
 }//end class

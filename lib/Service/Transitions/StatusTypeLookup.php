@@ -101,6 +101,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function nameFor(string $statusTypeId): string {
 		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
 
@@ -159,6 +160,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function announcedLabelOf(string $statusTypeId): string {
 		$statusType = $this->rowFor(statusTypeId: $statusTypeId);
 
@@ -178,7 +180,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The row, or an empty array when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function rowFor(string $statusTypeId): array {
 		if ($statusTypeId === '') {
@@ -295,6 +297,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function statusesOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
 			return [];
@@ -356,6 +359,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function rowsOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
 			return [];
@@ -377,7 +381,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The stored row, or an empty array when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function storedRowFor(string $statusTypeId): array {
 		if ($statusTypeId === '') {
@@ -400,7 +404,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The object, or an empty array when unreadable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function read(string $id, string $view): array {
 		$objectService = $this->settingsService->getObjectService();

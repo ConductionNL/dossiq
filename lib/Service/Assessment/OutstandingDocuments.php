@@ -34,6 +34,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
+use Override;
 
 /**
  * Names the documents of a case that still wait for an assessment.
@@ -66,6 +67,7 @@ class OutstandingDocuments implements OutstandingDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$outstanding = $this->assessments->getOutstanding(caseId: $caseId);
 
@@ -97,6 +99,7 @@ class OutstandingDocuments implements OutstandingDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-which-documents-still-wait-for-an-assessment-req-das-001
 	 */
+	#[Override]
 	public function titleOf(string $documentId): string {
 		$row = $this->records->findRecord(recordId: $documentId);
 		if ($row === null) {

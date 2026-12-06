@@ -42,8 +42,9 @@ namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ClassificationSchemesInterface;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
+use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Which classification schemes resolve on this instance, and to what.
@@ -67,11 +68,16 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 * means a case type can mark its classification an access rule on a fresh
 	 * instance without an administrator first writing a list out by hand.
 	 *
-	 * @var array<string, array<int, string>>
+	 * The levels are read from the informatieobject schema's classification
+	 * block, the scale OpenRegister enforces.
+	 *
+	 * @return array<string, array<int, string>> Scheme name to allowed values.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md#3.4
 	 */
-	public const SHIPPED = [
-		'vertrouwelijkheidaanduiding' => InformatieobjectAccessGuard::HIERARCHY,
-	];
+	public static function shipped(): array {
+		return ['vertrouwelijkheidaanduiding' => (new DeclaredClassificationLevels())->ordered()];
+	}//end shipped()
 
 	/**
 	 * Constructor.
@@ -94,7 +100,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
 	public function schemes(): array {
-		return array_merge(self::SHIPPED, $this->administered());
+		return array_merge(self::shipped(), $this->administered());
 	}//end schemes()
 
 	/**
@@ -109,6 +115,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[Override]
 	public function resolves(string $scheme): bool {
 		$name = trim($scheme);
 		if ($name === '') {
@@ -127,6 +134,7 @@ class ClassificationSchemes implements ClassificationSchemesInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[Override]
 	public function valuesOf(string $scheme): array {
 		$schemes = $this->schemes();
 		$name = trim($scheme);

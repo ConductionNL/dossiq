@@ -22,7 +22,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const page = readJson('src', 'manifest.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
 const editor = page.config.widgets.find((entry) => entry.id === 'case-type-fields-editor')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the Velden table (DqCaseTypeFields)', () => {
 	it('reads Field, Kind, Fill in', () => {

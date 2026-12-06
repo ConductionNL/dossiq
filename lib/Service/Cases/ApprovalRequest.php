@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\Lifecycle\LoadsCaseOrRefuses;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use RuntimeException;
+use Override;
 
 /**
  * Raises the decidiq decision a gated act waits on, and links it to the case.
@@ -89,6 +90,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
+	#[Override]
 	public function raise(string $caseId, string $act, string $userId): array {
 		$case = $this->foundCase(caseId: $caseId);
 		$gate = $this->gateOf(case: $case, act: $act);
@@ -128,7 +130,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	/**
 	 * Refuse a gate that names no governance body.
 	 *
-	 * decidiq decides an approval under its governance body's domain. Raised
+	 * Decidiq decides an approval under its governance body's domain. Raised
 	 * without one it lands in the restricted domain, where it can never be
 	 * decided, and the act would wait forever. So the ask is refused, naming
 	 * the missing body (decision 30 Nov 2026, option a).
@@ -157,8 +159,8 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	/**
 	 * Raise the decidiq decision the gate waits on.
 	 *
-	 * @param array<string, mixed> $case    The case.
-	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
+	 * @param array<string, mixed>                                                                             $case    The case.
+	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate.
 	 *
 	 * @return string The decision reference.
 	 *

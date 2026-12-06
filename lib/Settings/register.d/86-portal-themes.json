@@ -20,7 +20,25 @@
               "titleLabel": {"type": "string", "maxLength": 120, "title": "Title question", "description": "What the form asks for the case's title."},
               "descriptionLabel": {"type": "string", "maxLength": 120, "title": "Description question", "description": "What the form asks for the case's description."},
               "icon": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$", "title": "Tile icon", "description": "A named icon of the portal's task-tile family, drawn before the tile's label."},
-              "iconPath": {"type": "string", "maxLength": 400, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$", "title": "Tile icon path", "description": "The tile's own icon as SVG path data on a 24 by 24 grid, drawn filled before its label; wins over icon."}
+              "iconPath": {"type": "string", "maxLength": 400, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$", "title": "Tile icon path", "description": "The tile's own icon as SVG path data on a 24 by 24 grid, drawn filled before its label; wins over icon."},
+              "form": {
+                "type": "object",
+                "title": "Own form",
+                "description": "The case type's own start form instead of the title, description and attachments questions (REQ-PPT-004): its fields and, optionally, which are required, their words, options, where each answer lands on the case, the steps, how long a saved form is kept, the confirmation, stamped values, and the submit button's words. A form without fields changes nothing.",
+                "properties": {
+                  "fields": {"type": "array", "items": {"type": "string"}, "title": "Fields", "description": "The questions, by name, in order."},
+                  "requiredFields": {"type": "array", "items": {"type": "string"}, "title": "Required fields", "description": "The questions the form refuses to send empty."},
+                  "fieldConfigs": {"type": "object", "title": "Field words", "description": "Per field its label, input, widget, size or prefill, as portaliq reads a field config."},
+                  "optionsProviders": {"type": "object", "title": "Options", "description": "Per choice field where its options come from, for example {type: static, options: [{value, label}]}."},
+                  "fieldMap": {"type": "object", "title": "Field map", "description": "Per field the path on the case its answer lands at, for example intakeAnswers.voorWie."},
+                  "steps": {"type": "array", "items": {"type": "object"}, "title": "Steps", "description": "The parts of the form: each {id, title, description?, fields} or a review step {id, title, review: true}."},
+                  "draft": {"type": "object", "title": "Saved form", "description": "Save and continue later: {retentionDays}, how long the portal keeps a saved form."},
+                  "confirmation": {"type": "object", "title": "Confirmation", "description": "What the resident reads once the request is in: title, body and next steps."},
+                  "defaults": {"type": "object", "title": "Stamped values", "description": "Values every case started from this form carries, for example its title; the case type and channel always win."},
+                  "submitLabel": {"type": "string", "maxLength": 60, "title": "Submit button", "description": "What the send button says."},
+                  "successMessage": {"type": "string", "maxLength": 200, "title": "Sent line", "description": "The line a portal without a confirmation page shows once the request is in."}
+                }
+              }
             }
           }
         }
@@ -28,6 +46,8 @@
       "case": {
         "properties": {
           "portalTheme": {
+            "matchType": "exact",
+            "inputControl": "select",
             "type": "string",
             "maxLength": 64,
             "title": "Portal theme",

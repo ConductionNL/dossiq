@@ -44,6 +44,7 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\Comments\CommentsEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Stamps `lastActivityAt` on the case the work was done on.
@@ -99,6 +100,7 @@ class CaseLastActivityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md#requirement-work-on-a-case-stamps-its-last-activity
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$caseId = $this->workedOnCase(event: $event);
 		if ($caseId !== '') {

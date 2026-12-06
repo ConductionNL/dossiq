@@ -50,7 +50,8 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
+use OCA\Dossiq\Tests\Unit\Fixtures\RegisterDeclaredMoves;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
 use OCA\Dossiq\Service\Signing\DocumentSigningRequester;
 use OCA\Dossiq\Service\Signing\SigningConclusion;
@@ -62,6 +63,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Unit\Fixtures\ShippedRegisterSchema;
+use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -156,10 +160,48 @@ class FakeObjectService {
 			$object['id'] = $schema . '-' . $this->seq;
 		}
 
+		if (isset($this->store[$schema][$object['id']]) === true) {
+			$this->refuseWhatTheDeclarationFreezes(schema: $schema, stored: $this->store[$schema][$object['id']], incoming: $object);
+		}
+
 		$this->store[$schema][$object['id']] = $object;
 
 		return $object;
 	}//end saveObject()
+
+	/**
+	 * Refuse an update the shipped schema declares frozen, as OpenRegister does.
+	 *
+	 * A field the stored state lists `readOnly` stops the save with the
+	 * `state-field-read-only` hook; an `immutable` field that holds a value
+	 * refuses a different one with a write-rule refusal.
+	 *
+	 * @param string               $schema   The schema slug.
+	 * @param array<string, mixed> $stored   The row as stored.
+	 * @param array<string, mixed> $incoming The row as it would be saved.
+	 *
+	 * @return void
+	 */
+	private function refuseWhatTheDeclarationFreezes(string $schema, array $stored, array $incoming): void {
+		$declared = ShippedRegisterSchema::schema($schema);
+		$lifecycle = ($declared['configuration']['x-openregister-lifecycle'] ?? ($declared['x-openregister-lifecycle'] ?? []));
+		$state = (string)($stored[(string)($lifecycle['field'] ?? '')] ?? '');
+		foreach (($lifecycle['states'][$state]['fields']['readOnly'] ?? []) as $rule) {
+			foreach ($rule['fields'] as $field) {
+				if (array_key_exists($field, $incoming) === true && ($stored[$field] ?? null) !== $incoming[$field]) {
+					throw new HookStoppedException((string)$rule['message'], ['code' => 'state-field-read-only', 'field' => $field, 'state' => $state]);
+				}
+			}
+		}
+
+		foreach (($declared['properties'] ?? []) as $field => $property) {
+			if (($property['immutable'] ?? false) === true && in_array(($stored[$field] ?? null), [null, ''], true) === false
+				&& array_key_exists($field, $incoming) === true && $incoming[$field] !== $stored[$field]
+			) {
+				throw new WriteRuleRefusedException('Cannot change immutable property: ' . $field, [['property' => $field, 'rule' => 'immutable', 'message' => 'immutable']]);
+			}
+		}
+	}//end refuseWhatTheDeclarationFreezes()
 }//end class
 
 /**
@@ -182,7 +224,7 @@ class FakeObjectService {
  * @uses \OCA\Dossiq\Service\Signing\SigningConclusion
  * @uses \OCA\Dossiq\Service\DecisionDocument\MockTemplateEngineAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\OpenRegisterArchivalAdapter
- * @uses \OCA\Dossiq\Service\StateMachineService
+ * @uses \OCA\Dossiq\Service\DecisionMoves
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
@@ -330,7 +372,14 @@ class BeschikkingServiceTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$stateMachine = new StateMachineService($settings, $logger);
+		$stateMachine = new DecisionMoves(
+			settingsService: $settings,
+			logger: $logger,
+			moves: new RegisterDeclaredMoves(
+				slug: 'beschikking',
+				statusOf: fn (string $id): ?string => ($this->objects->store['beschikking'][$id]['currentStatus'] ?? null),
+			),
+		);
 
 		// The real sender over a digital-post double: the transport is the
 		// one thing a unit test may not call, and what it answers is exactly
@@ -1199,7 +1248,7 @@ class BeschikkingServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testASuccessorIsWrittenFromTheOriginalsTemplate(): void {
 		$original = $this->composeWmo();

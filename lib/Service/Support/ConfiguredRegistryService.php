@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * List, save and delete objects of a config-key-named schema.
@@ -99,6 +100,7 @@ class ConfiguredRegistryService implements ConfiguredRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function list(string $schemaConfigKey, array $filters = []): array {
 		$context = $this->resolveContext(schemaConfigKey: $schemaConfigKey);
 		if ($context === null) {
@@ -138,6 +140,7 @@ class ConfiguredRegistryService implements ConfiguredRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function save(string $schemaConfigKey, array $data, ?string $id = null): array {
 		$context = $this->resolveContext(schemaConfigKey: $schemaConfigKey);
 		if ($context === null) {
@@ -236,6 +239,7 @@ class ConfiguredRegistryService implements ConfiguredRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function recordStoreStatus(string $registryUrl): void {
 		$status = 'unconfigured';
 		$message = 'Not checked yet';

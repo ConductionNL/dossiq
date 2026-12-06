@@ -46,6 +46,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Refuse a case type save that declares a joint filing nobody could be seated for.
@@ -93,6 +94,7 @@ class CaseTypePortalJointFilingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->judge(...));
 	}//end handle()

@@ -31,6 +31,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 
 /**
  * The scoring sheet of a case.
@@ -53,8 +54,8 @@ use OCP\IL10N;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ScoringSheet implements ScoringSheetInterface {
 	use SearchesObjects;
@@ -84,14 +85,14 @@ class ScoringSheet implements ScoringSheetInterface {
 	/**
 	 * The state an evaluation is created in: its lifecycle's initial state.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private const EVALUATION_INITIAL_STATE = 'draft';
 
 	/**
 	 * The state a scored evaluation is handed in to, through the `submit` transition.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private const EVALUATION_SUBMITTED_STATE = 'submitted';
 
@@ -105,10 +106,11 @@ class ScoringSheet implements ScoringSheetInterface {
 	 * @param FormulaScorer             $scorer        Evaluates a formula.
 	 * @param OpenRegisterRowNormaliser $rowNormaliser Reads a stored row as an array.
 	 * @param ScoringValue              $value         Reads numbers, case answers, ids and prices.
+	 * @param CriterionScorer|null      $criteria      Scores per award criterion; built from the l10n when null.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
@@ -118,7 +120,9 @@ class ScoringSheet implements ScoringSheetInterface {
 		private readonly FormulaScorer $scorer = new FormulaScorer(),
 		private readonly OpenRegisterRowNormaliser $rowNormaliser = new OpenRegisterRowNormaliser(),
 		private readonly ScoringValue $value = new ScoringValue(),
+		private ?CriterionScorer $criteria = null,
 	) {
+		$this->criteria ??= new CriterionScorer(l10n: $this->l10n);
 	}//end __construct()
 
 	/**
@@ -129,12 +133,14 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> The sheet.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
+	#[Override]
 	public function forCase(string $caseId, string $userId): array {
 		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
 		$formula     = $this->formulaFor(caseId: $caseId, submissions: $submissions);
-		if (isset($formula['refusal']) === true) {
+		$criteria    = $this->criteria->inputs(criteria: $this->records->criteriaOf(caseId: $caseId));
+		if (isset($formula['refusal']) === true && $criteria === []) {
 			return ['formula' => null, 'inputs' => [], 'fixed' => [], 'submissions' => [], 'refusal' => $formula['refusal']];
 		}
 
@@ -158,14 +164,33 @@ class ScoringSheet implements ScoringSheetInterface {
 			$refusal = $this->l10n->t('There is no admissible bid to score on this case.');
 		}
 
-		return [
-			'formula' => ['key' => $formula['key'], 'title' => (string)($formula['record']['title'] ?? $formula['key'])],
-			'inputs' => $formula['inputs'],
-			'fixed' => $formula['fixed'],
-			'submissions' => $rows,
-			'refusal' => $refusal,
-		];
+		return array_merge(
+			$this->methodOf(formula: $formula, criteria: $criteria),
+			['submissions' => $rows, 'refusal' => $refusal]
+		);
 	}//end forCase()
+
+	/**
+	 * What the evaluator enters: a score per award criterion when the tender
+	 * names its criteria (REQ-EVA-001), the formula's own inputs otherwise.
+	 *
+	 * @param array<string, mixed>  $formula  The formula, or its refusal.
+	 * @param array<string, string> $criteria Labels by criterion key; empty when the tender names none.
+	 *
+	 * @return array<string, mixed> `formula`, `inputs`, `inputLabels` and `fixed`.
+	 */
+	private function methodOf(array $formula, array $criteria): array {
+		$title = null;
+		if (isset($formula['refusal']) === false) {
+			$title = ['key' => $formula['key'], 'title' => (string)($formula['record']['title'] ?? $formula['key'])];
+		}
+
+		if ($criteria !== []) {
+			return ['formula' => $title, 'inputs' => array_keys($criteria), 'inputLabels' => $criteria, 'fixed' => []];
+		}
+
+		return ['formula' => $title, 'inputs' => $formula['inputs'], 'inputLabels' => [], 'fixed' => $formula['fixed']];
+	}//end methodOf()
 
 	/**
 	 * Score one submission and store the caller's evaluation of it.
@@ -177,13 +202,50 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{evaluationId, total}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
+	#[Override]
 	public function score(string $caseId, string $submissionId, array $scores, string $userId): array {
 		$submissions = $this->records->scorableSubmissions(caseId: $caseId);
 		$submission  = $this->submissionById(submissions: $submissions, submissionId: $submissionId);
 		if ($submission === null) {
 			return ['refusal' => $this->l10n->t('Only an admissible bid on this case can be scored.')];
+		}
+
+		$scored = $this->scored(caseId: $caseId, submission: $submission, submissions: $submissions, scores: $scores);
+		if (isset($scored['refusal']) === true) {
+			return ['refusal' => $scored['refusal']];
+		}
+
+		$stored = $this->storeEvaluation(
+			submission: $submission,
+			caseId: $caseId,
+			scores: $scored['entered'],
+			total: $scored['total'],
+			userId: $userId
+		);
+		if (isset($stored['refusal']) === true) {
+			return $stored;
+		}
+
+		return ['evaluationId' => $stored['id'], 'total' => $scored['total']];
+	}//end score()
+
+	/**
+	 * The entered scores and the total: per award criterion when the tender
+	 * names its criteria, with the formula otherwise.
+	 *
+	 * @param string                           $caseId      The case uuid.
+	 * @param array<string, mixed>             $submission  The bid.
+	 * @param array<int, array<string, mixed>> $submissions The admissible bids.
+	 * @param array<string, mixed>             $scores      The entered values.
+	 *
+	 * @return array{entered: array<string, float>, total: float}|array{refusal: string}
+	 */
+	private function scored(string $caseId, array $submission, array $submissions, array $scores): array {
+		$criteria = $this->records->criteriaOf(caseId: $caseId);
+		if ($criteria !== []) {
+			return $this->criteria->score(criteria: $criteria, scores: $scores);
 		}
 
 		$formula = $this->formulaFor(caseId: $caseId, submissions: $submissions);
@@ -202,18 +264,7 @@ class ScoringSheet implements ScoringSheetInterface {
 			return ['refusal' => $this->l10n->t('The scoring formula could not be applied: %s', [$e->getMessage()])];
 		}
 
-		$stored = $this->storeEvaluation(
-			submission: $submission,
-			caseId: $caseId,
-			scores: $values['entered'],
-			total: $total,
-			userId: $userId
-		);
-		if (isset($stored['refusal']) === true) {
-			return $stored;
-		}
-
-		return ['evaluationId' => $stored['id'], 'total' => $total];
+		return ['entered' => $values['entered'], 'total' => $total];
 	}//end score()
 
 	/**
@@ -224,7 +275,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{key, record, fixed, inputs}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function formulaFor(string $caseId, array $submissions): array {
 		$case = $this->formulaCase(caseId: $caseId, submissions: $submissions);
@@ -267,7 +318,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> The case, or [] when it cannot be read.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function formulaCase(string $caseId, array $submissions): array {
 		$case = ($this->cases->fetchCaseById(caseUuid: $caseId) ?? []);
@@ -295,7 +346,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{values, entered}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function valuesFor(array $formula, array $submission, array $submissions, array $scores): array {
 		$entered = [];
@@ -335,7 +386,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{id}` or `{refusal}`.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function storeEvaluation(array $submission, string $caseId, array $scores, float $total, string $userId): array {
 		$objectService = $this->settings->getObjectService();
@@ -406,7 +457,7 @@ class ScoringSheet implements ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed>|null The submission.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	private function submissionById(array $submissions, string $submissionId): ?array {
 		foreach ($submissions as $submission) {

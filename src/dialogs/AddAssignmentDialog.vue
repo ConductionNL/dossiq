@@ -3,7 +3,8 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="true"
 		:name="t('dossiq', 'Add role assignment')"
 		@update:open="
@@ -82,17 +83,18 @@
 				{{ t('dossiq', 'Add') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { formEditor } from '../mixins/formEditor.js'
 
 export default {
 	name: 'AddAssignmentDialog',
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 	mixins: [formEditor],
 	props: {
 		roleOptions: { type: Array, default: () => [] },

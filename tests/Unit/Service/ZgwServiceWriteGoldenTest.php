@@ -37,6 +37,8 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Tests\Support\PlainEntitiesFieldMapping;
 
 /**
  * Pins every store call, rule check, mapping, notification, log line and answer of a ZGW write.
@@ -256,9 +258,9 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 				$service->logger               = $logger;
 				$service->objectService        = (($world['service'] ?? true) === true ? $store : null);
 				$service->zgwMappingService    = $mappings;
-				$service->businessRulesService = $rules;
-				$service->notificationService  = $notifications;
-				$service->mappingService       = $mapper;
+				$service->operations = new \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory(pagination: (new \ReflectionClass(objectOrClass: \OCA\Dossiq\Service\ZgwPaginationHelper::class))->newInstanceWithoutConstructor(), rules: $rules, logger: $logger);
+				$service->notifications        = new \OCA\Dossiq\Service\Zgw\ZgwNotifications(notificationService: $notifications, logger: $logger);
+				$service->fieldMapping         = new ZgwFieldMapping(mappingService: $mapper);
 			},
 			null,
 			ZgwService::class
@@ -272,9 +274,9 @@ class ZgwServiceWriteGoldenTest extends TestCase {
 		};
 
 		$response = match ($handler) {
-			'create' => $service->handleCreate($request, ...$args),
-			'update' => $service->handleUpdate($request, ...$args),
-			'destroy' => $service->handleDestroy($request, ...$args),
+			'create' => $service->resources()->create($request, ...$args),
+			'update' => $service->resources()->update($request, ...$args),
+			'destroy' => $service->resources()->destroy($request, ...$args),
 		};
 
 		return ['status' => $response->getStatus(), 'data' => $response->getData(), 'calls' => $trace->getArrayCopy()];
@@ -334,20 +336,20 @@ class ZgwServiceWriteGoldenTest extends TestCase {
  */
 class ZgwServiceWithPlainMappings extends ZgwService {
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
+	 * The field mapping with plain entities.
 	 *
-	 * @return object The outbound mapping.
+	 * @var ZgwFieldMapping|null
 	 */
-	public function createOutboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'out', 'mapping' => $mappingConfig['propertyMapping'] ?? []];
-	}
+	private ?ZgwFieldMapping $plainMapping = null;
 
 	/**
-	 * @param array $mappingConfig The ZGW mapping configuration.
-	 *
-	 * @return object The inbound mapping.
+	 * @return ZgwFieldMapping The field mapping whose entities are plain objects.
 	 */
-	public function createInboundMapping(array $mappingConfig): object {
-		return (object)['name' => 'in', 'mapping' => $mappingConfig['reverseMapping'] ?? []];
+	public function fieldMapping(): ZgwFieldMapping {
+		return $this->plainMapping ??= new PlainEntitiesFieldMapping(
+			inner: parent::fieldMapping(),
+			outbound: fn (array $mappingConfig): object => (object)['name' => 'out', 'mapping' => $mappingConfig['propertyMapping'] ?? []],
+			inbound: fn (array $mappingConfig): object => (object)['name' => 'in', 'mapping' => $mappingConfig['reverseMapping'] ?? []],
+		);
 	}
 }//end class

@@ -70,6 +70,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The role check and the side effects, asked of one execute() call.
@@ -92,6 +93,8 @@ use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-transition-execution
  */
 class StatusTransitionServiceEnforcementTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -194,7 +197,7 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $templateLoader,
 			guardRegistry: $guardRegistry,
 			// The REAL gate, over a mocked membership lookup. A mocked
@@ -225,7 +228,8 @@ class StatusTransitionServiceEnforcementTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $this->createMock(LoggerInterface::class),
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 	}//end setUp()
 
 	/**

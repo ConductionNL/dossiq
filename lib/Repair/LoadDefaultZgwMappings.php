@@ -183,7 +183,7 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function reimportChangedFiles(array $defaults, IOutput $output): void {
 		$written = $this->defaults->reimportChanged(store: $this->zgwMappingService, defaults: $defaults);
@@ -369,7 +369,7 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	 * @return array<string, array> Mapping configurations keyed by resource key
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function getDefaultMappings(string $registerId): array {
 		return $this->defaults->forRegister(registerId: $registerId);
@@ -416,8 +416,9 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 			return;
 		}
 
-		$objectService = $this->kanaalObjectService(output: $output);
+		$objectService = $this->kanaalObjectService();
 		if ($objectService === null) {
+			$output->info('OpenRegister ObjectService not available. Skipping default channels.');
 			return;
 		}
 
@@ -429,18 +430,15 @@ class LoadDefaultZgwMappings implements IRepairStep, LoadDefaultZgwMappingsInter
 	/**
 	 * Resolve OpenRegister's ObjectService for the default channels.
 	 *
-	 * @param IOutput $output The output interface for progress reporting
-	 *
 	 * @return object|null The object service, or null when it is unavailable
 	 */
-	private function kanaalObjectService(IOutput $output): ?object {
+	private function kanaalObjectService(): ?object {
 		try {
 			$container = \OC::$server;
 			return $container->get(
 				'OCA\OpenRegister\Service\ObjectService'
 			);
 		} catch (\Throwable $e) {
-			$output->info('OpenRegister ObjectService not available. Skipping default channels.');
 			return null;
 		}
 	}//end kanaalObjectService()

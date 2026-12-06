@@ -54,6 +54,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Backfill the Awb legal holds the dead bezwaar listener never placed.
@@ -109,6 +110,7 @@ class BackfillLegalHoldsCommand extends Command {
 	 *
 	 * @spec openspec/specs/archief-edepot-handover/spec.md#requirement-legal-proceedings-must-suspend-archival-via-or-legal-holds
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:legal-hold:backfill')
 			->setDescription(
@@ -136,6 +138,7 @@ class BackfillLegalHoldsCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$includeDeleted = (bool)$input->getOption('include-deleted');

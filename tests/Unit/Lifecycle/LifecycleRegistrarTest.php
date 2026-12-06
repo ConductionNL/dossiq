@@ -45,13 +45,24 @@ class LifecycleRegistrarTest extends TestCase {
 	private array $services = [];
 
 	/**
+	 * The listeners registered, as [event, listener].
+	 *
+	 * @var array<int, array{0: string, 1: string}>
+	 */
+	private array $listeners = [];
+
+	/**
 	 * A context that records every service registered on it.
 	 *
 	 * @return IRegistrationContext The recording context.
 	 */
 	private function recordingContext(): IRegistrationContext {
 		$context = $this->createMock(originalClassName: IRegistrationContext::class);
-		$context->expects($this->never())->method('registerEventListener');
+		$context->method('registerEventListener')->willReturnCallback(
+			function (string $event, string $listener, int $priority = 0): void {
+				$this->listeners[] = [$event, $listener];
+			}
+		);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory, bool $shared = true): void {
 				$this->services[] = [$name, $factory];
@@ -64,9 +75,23 @@ class LifecycleRegistrarTest extends TestCase {
 	public function testOnlyTheCaseActionProviderIsRegistered(): void {
 		(new LifecycleRegistrar())->register(context: $this->recordingContext());
 
-		self::assertCount(1, $this->services);
-		self::assertSame(CaseActionProvider::class, $this->services[0][0]);
+		// The term guard is not registered: OpenRegister resolves another app's guard by class name only.
+		self::assertSame([CaseActionProvider::class], array_column($this->services, 0));
 	}//end testOnlyTheCaseActionProviderIsRegistered()
+
+	/**
+	 * A committed move on OpenRegister's edges lifecycle reaches the listener that records it.
+	 *
+	 * @return void
+	 */
+	public function testTheMoveEffectsListenerHearsTheTransitionedEvent(): void {
+		(new LifecycleRegistrar())->register(context: $this->recordingContext());
+
+		self::assertSame(
+			[['OCA\\OpenRegister\\Event\\ObjectTransitionedEvent', \OCA\Dossiq\Listener\CaseMoveEffects::class]],
+			$this->listeners
+		);
+	}//end testTheMoveEffectsListenerHearsTheTransitionedEvent()
 
 	public function testTheFactoryWiresEachCollaboratorIntoItsOwnSlot(): void {
 		$deps = [

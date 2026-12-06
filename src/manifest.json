@@ -642,6 +642,8 @@
 						"type": "open-form",
 						"label": "New case",
 						"formTitle": "New case",
+						"formEyebrow": "All cases",
+						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -673,7 +675,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -694,6 +696,7 @@
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -1191,6 +1194,8 @@
 						"type": "open-form",
 						"label": "New case",
 						"formTitle": "New case",
+						"formEyebrow": "All cases",
+						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
 						"size": "large",
 						"columns": 2,
@@ -1222,7 +1227,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -1243,6 +1248,7 @@
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -1945,7 +1951,8 @@
 							},
 							"hide": "/apps/dossiq/api/personal-queue/groups/{group}/hide",
 							"show": "/apps/dossiq/api/personal-queue/groups/{group}/show",
-							"emptyText": "Nothing is waiting on you."
+							"emptyText": "Nothing is waiting on you.",
+							"subField": "groupNote"
 						}
 					}
 				],
@@ -2837,7 +2844,7 @@
 									"widget": "textarea"
 								},
 								"requester": {
-									"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
+									"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
 									"label": "Requester"
 								}
 							},
@@ -2908,7 +2915,7 @@
 				"fieldOverrides": {
 					"gdprClassification": { "_note": "social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes; see the Dashboard new-case form.", "enumLabels": { "health": "Health", "ethnicity": "Racial or ethnic origin", "religion": "Religion or belief", "politicalOpinion": "Political opinions", "criminal": "Criminal convictions and offences" } },
 					"description": { "widget": "textarea" },
-					"requester": { "widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }], "label": "Requester" },
+					"requester": { "widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }], "label": "Requester" },
 					"confidentiality": { "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } }
 				},
 				"createDefaults": { "assignee": "@me", "confidentiality": "vertrouwelijk" },
@@ -3461,7 +3468,7 @@
 						"label": "Case handler"
 					},
 					"requester": {
-						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
+						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
 						"label": "Applicant"
 					},
 					"confidentiality": {
@@ -3805,7 +3812,7 @@
 													"editable": false
 												},
 												"requester": {
-													"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
+													"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
 													"label": "Requester",
 													"formatter": "requesterName"
 												},
@@ -4419,11 +4426,15 @@
 						"integrationId": "notes",
 						"title": "Notes",
 						"subtitle": "Internal notes, also visible in the history",
-						"_note": "The Notes tab of the case panels: the library notes tab with @mentions posted to dossiq's notification endpoint. A note is stored by OpenRegister as a comment on the case and stays in dossiq; there is no sync to an external case register. The sidebar Notes tab stays.",
+						"_note": "The Notes tab of the case panels: the library notes tab with @mentions posted to dossiq's notification endpoint. A note is stored by OpenRegister as a comment on the case and stays in dossiq; there is no sync to an external case register. The sidebar Notes tab stays. `templateSource` offers the note templates of the case's case type above the note box (starter-content-and-templates 7.2): a picked template fills an empty note.",
 						"props": {
 							"composer": "button",
 							"noteRows": "authored",
-							"mentionUrl": "/apps/dossiq/api/notes/mention"
+							"mentionUrl": "/apps/dossiq/api/notes/mention",
+							"templateSource": {
+								"url": "/apps/dossiq/api/content-templates/note",
+								"params": {"case": "@objectId"}
+							}
 						}
 					},
 					{
@@ -4483,6 +4494,7 @@
 															"id": "company",
 															"register": "dossiq",
 															"schema": "kvkCompany",
+															"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 															"label": "Organisation",
 															"title": "{tradeName}",
 															"secondary": "CoC {kvkNumber}"
@@ -4861,18 +4873,59 @@
 						"content": {
 							"sections": [
 								{
+									"label": "Decision",
+									"widget": {
+										"id": "case-recorded-decisions",
+										"type": "object-list",
+										"title": "Decision",
+										"_note": "The decisions recorded on this case in dossiq itself (schema decision, linked by its case), newest first: what a lifecycle step such as College-besluit's 'Besluit van het college vastleggen' writes when the case closes. Before this section the tab showed only decidiq's leaf, the advice and the decision letters, so a decision dossiq recorded was on no page. NO CREATE: a decision is written by its lifecycle step. Rows carry no rowRoute: there is no generic decision detail page.",
+										"content": {
+											"register": "dossiq",
+											"schema": "decision",
+											"allowCreate": false,
+											"filter": {
+												"case": "@objectId"
+											},
+											"sort": {
+												"field": "decisionDate",
+												"dir": "desc"
+											},
+											"limit": 25,
+											"columns": [
+												{
+													"key": "title",
+													"label": "Title"
+												},
+												{
+													"key": "decisionDate",
+													"label": "Decision date",
+													"format": "date"
+												},
+												{
+													"key": "governingBody",
+													"label": "Decided by"
+												}
+											],
+											"emptyText": "No decisions taken on this case yet"
+										}
+									}
+								},
+								{
 									"label": "Decisions",
 									"widget": {
 										"id": "case-decidiq-decisions",
 										"type": "integration",
 										"integrationId": "decidesk-decisions",
 										"appName": "Decidiq",
+										"visibleWhen": {
+											"appInstalled": "decidiq"
+										},
 										"props": {
 											"surface": "sidebar-tab"
 										},
 										"title": "Decisions",
 										"subtitle": "From decision making in decidiq, shown on the case",
-										"_note": "The Decisions tab: the decidiq decisions leaf (ADR-019/ADR-022), as the library integration widget. decidiq kept the leaf id `decidesk-decisions` across its rename, so that string is the contract, not the app id. A mount-mode leaf is mounted with `surface: sidebar-tab`, the look it had as a tab; when decidiq's leaf is not loaded the tab says \"Decidiq not available\". A decision is an OUTCOME of the case rather than correspondence or a related case, so it earns a tab rather than a section of one. A sidebar tab until the sidebar copies were retired. Labelled in English like every other tab: tab labels are read verbatim out of the manifest with no t() on the path, and the l10n gate refuses a key whose English value is the Dutch word. \"Decisions\" already maps to \"Besluiten\" in nl.json."
+										"_note": "The Decisions tab: the decidiq decisions leaf (ADR-019/ADR-022), as the library integration widget. decidiq kept the leaf id `decidesk-decisions` across its rename, so that string is the contract, not the app id. A mount-mode leaf is mounted with `surface: sidebar-tab`, the look it had as a tab; on an install without decidiq the section is left out (visibleWhen appInstalled, nextcloud-vue#2781), so a decision the case recorded itself is not followed by \"Decidiq not available\"; with decidiq installed but its leaf not loaded the section says \"Decidiq not available\". A decision is an OUTCOME of the case rather than correspondence or a related case, so it earns a tab rather than a section of one. A sidebar tab until the sidebar copies were retired. Labelled in English like every other tab: tab labels are read verbatim out of the manifest with no t() on the path, and the l10n gate refuses a key whose English value is the Dutch word. \"Decisions\" already maps to \"Besluiten\" in nl.json."
 									}
 								},
 								{
@@ -6002,7 +6055,8 @@
 											"register": "dossiq",
 											"schema": "case",
 											"filter": {
-												"parentCase": "@objectId"
+												"parentCase": "@objectId",
+												"caseType": "@object.caseType"
 											},
 											"sort": {
 												"field": "title",
@@ -6174,50 +6228,9 @@
 									"label": "Evaluation",
 									"widget": {
 										"id": "case-tender-ranking",
-										"type": "object-list",
-										"title": "Evaluation",
-										"subtitle": "Every bid with the total its scoring formula gives, highest first",
-										"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to.",
-										"content": {
-											"register": "dossiq",
-											"schema": "evaluation",
-											"allowCreate": false,
-											"filter": {
-												"tender": "@objectId"
-											},
-											"sort": {
-												"field": "weightedTotal",
-												"dir": "desc"
-											},
-											"limit": 50,
-											"columns": [
-												{
-													"key": "bid",
-													"label": "Bid",
-													"widget": "fkResolve",
-													"widgetProps": {
-														"register": "dossiq",
-														"schema": "bid",
-														"labelField": "submissionRef"
-													}
-												},
-												{
-													"key": "evaluator",
-													"label": "Evaluated by"
-												},
-												{
-													"key": "weightedTotal",
-													"label": "Total"
-												},
-												{
-													"key": "state",
-													"label": "Status",
-													"widget": "badge"
-												}
-											],
-											"footnote": "The total is what the tender's scoring formula gives for the criterion scores.",
-											"emptyText": "No bid has been evaluated yet"
-										}
+										"type": "tender-evaluation-matrix",
+										"title": "Evaluation matrix",
+										"_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix (REQ-EVA-001, REQ-EVA-003): per admissible bid the average of the handed-in scores per award criterion (the tender's awardCriterion records, one column each with its weight), the average total and the rank, the price under the bidder's name, Enter my scores (the Score bid dialog) and the formula under it. Rendered by TYPE (tender-evaluation-matrix in registry.js) over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; an object-list has fixed columns and lists one row per evaluation, and the board's columns are the tender's own criteria."
 									}
 								},
 								{
@@ -6601,6 +6614,7 @@
 				"_versionMoveNote": "case-version-move (case-type-version-chain): move this case to another version of its OWN case type, which nothing could do. A case filed the day before a correction was published had to be closed and refiled under a new number. It is a modal and not a confirm-gated api-call because the PREVIEW is the act's substance: the person moving the case is shown the status it lands in, the statuses and fields the other version adds and drops, and which of the dropped fields this case has already answered. Every one of those, and the refusal when the other version has no status by the name this case is sitting in, comes from the server, so the dialog cannot disagree with the write. Moving a case to a DIFFERENT case type is a rebind and is not this act: `case-type-rebind` owns that and declares this change as its dependency. Hidden on a closed case, like the other acts that rewrite what governs it.",
 				"_sendDigitalPostNote": "digital-post-consumes-integriq, the `send-digital-post` header action. It opens BerichtenboxComposeDialog, which was referenced NOWHERE in dossiq until 2026-09-18: not by src/registry.js, not by this file, not by another component, and the only occurrence of its name in the repository was its own `name:` line. So the compose surface worked, the routing service worked, the message was stored on the case, and nobody could press anything to reach any of it. `open: true` because CnAppRoot mounts a registry modal with the action's props verbatim and the dialog renders on `open`; `caseId` is passed for the same reason GenerateDocumentDialog's is and is IGNORED while it holds the unresolved `@objectId` token, because open-modal resolves no tokens and the route answers instead. `visibleWhen` tests `initiatorType`, a materialised field on the CASE and therefore readable by a local predicate, exactly as `case-reopen` tests `isFinalStatus`: only a person has a digital post box, and a company case would otherwise offer a gesture whose recipient field can only be filled with a KvK number. It is NOT gated on integriq being installed, and that is deliberate: an instance without integriq refuses the send and names the missing app, which is a sentence a handler can act on, while a button that is simply absent is a capability nobody can ask about.",
 				"_wooPublishNote": "woo-publish-decision-from-the-case D-4 and D-11. The Woo header actions replace the removed assessment view's publish and withdraw controls (#867), which no page reached; nothing else on the case page publishes. Publish is offered on a ready case only, so a withdrawn decision is published again through the same route, not from the header. Publish and withdraw show only to the case's assignee (`assignee` eq `@me`): the API (CaseAccessGuard::hasCaseMutationAccess) also lets an admin through, but every gate here is LOCAL on purpose. CnActionButtons evaluates header predicates one after another and renders an action whose predicate has not answered yet, so an `endpoint` condition (the admin probe) leaves Publish on screen for as long as that request is pending, and so does every action listed after an endpoint-gated one. That is why these three sit before case-rebind, the first endpoint-gated action. An admin who does not handle the case claims it first. A hidden button is not an authorization; the endpoint still checks. Publishing asks first, because it makes documents public; the dialog carries the action's label and the library's question, since the manifest schema (2.41.0) has no confirmTitle or confirmMessage though CnActionButtons reads both. Once published, the header carries a link to the publication (`woo-publication-open`), an external `navigate` the action bar renders as an anchor. A refusal shows the server's `message`, which the controller translates.",
+				"_routeActsNote": "Sign-off route acts (nota-paraaf-route-actions, board rijkshuisstijl/DqNota header): while the reader is the person on an open step of the route decidiq holds for the case (GET .../approval-route answers yourTurn), Initial, Initial with a remark and Back to the writer record the reader's act on that step through POST .../approval-route/actions; dossiq picks decidiq's completing verb for the stage type. The case does not move status: the route walks on to the next signer. A case type places them with headerActions / primaryAction.",
 				"_exportDossierNote": "document-acts-reach-a-surface REQ-ZAK-022, the `export-dossier` header action. The whole case file as one download, over CaseDocumentsDownloadController::downloadZip, which answers a DataDownloadResponse of a zip carrying manifest.csv at its root and one sub-folder per informatieobjecttype (ZipManifestBuilder). `download: true` is the shape that asks for the response as a blob and hands it to the browser; without it an api-call shows a success toast over a zip nobody receives. NOT `/api/dossier/{caseId}/export`, which the change's own tasks named: that route is DossierExportController and it answers a JSON export PLAN for a beroep dossier, not bytes, so an action declared on it would have downloaded a file called dossier.zip holding JSON. Both routes guard on CaseAccessGuard::hasCaseReadAccess and refuse with 403 and no bytes; the plan route had no test for that until this change and has one now. No `visibleWhen`: the export is offered on an open case and on a closed one, because the archive export of a CLOSED case is half of what this action is for. FolderZipOutline was not in src/icons.js and is registered now, because an unregistered name renders no icon at all rather than a fallback glyph (hydra gate-60).",
 				"headerActions": [
 					{
@@ -6664,6 +6678,7 @@
 										"id": "company",
 										"register": "dossiq",
 										"schema": "kvkCompany",
+										"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 										"label": "Organisation",
 										"title": "{tradeName}",
 										"secondary": "CoC {kvkNumber}"
@@ -6696,6 +6711,7 @@
 										"id": "company",
 										"register": "dossiq",
 										"schema": "kvkCompany",
+										"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 										"label": "Organisation",
 										"title": "{tradeName}",
 										"secondary": "CoC {kvkNumber}"
@@ -6753,7 +6769,13 @@
 							},
 							"objectType": {
 								"description": "",
-								"order": 1
+								"order": 1,
+								"optionsFrom": {
+									"url": "/apps/dossiq/api/case-objects/types",
+									"responsePath": "results",
+									"valueField": "value",
+									"labelField": "label"
+								}
 							},
 							"objectIdentification": {
 								"description": "",
@@ -7741,6 +7763,102 @@
 						"target": "CrossDomainLookupDialog"
 					},
 					{
+						"id": "route-return",
+						"type": "open-modal",
+						"label": "Back to the writer",
+						"icon": "ArrowULeftTop",
+						"target": "CnActionDialog",
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Back to the writer",
+								"subtitle": "The route goes back to the writer; your reason goes with it.",
+								"reason": {
+									"label": "What should the writer change?",
+									"hint": "The writer reads this with the note.",
+									"required": true,
+									"field": "comment"
+								},
+								"confirm": {
+									"label": "Send back",
+									"icon": "ArrowULeftTop",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/approval-route/actions",
+										"body": {
+											"act": "return"
+										}
+									}
+								},
+								"doneText": "The note went back to the writer.",
+								"closeOnDone": true
+							}
+						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/approval-route",
+							"field": "yourTurn",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
+						"id": "route-sign-with-remark",
+						"type": "open-modal",
+						"label": "Initial with a remark",
+						"icon": "CommentCheckOutline",
+						"target": "CnActionDialog",
+						"props": {
+							"objectId": "@objectId",
+							"config": {
+								"title": "Initial with a remark",
+								"subtitle": "Your initials go on your step of the route, with your remark under them.",
+								"reason": {
+									"label": "Your remark with the initials",
+									"hint": "Shown under your step in the sign-off route.",
+									"required": true,
+									"field": "comment"
+								},
+								"confirm": {
+									"label": "Initial",
+									"icon": "Check",
+									"request": {
+										"method": "POST",
+										"url": "/apps/dossiq/api/cases/@objectId/approval-route/actions",
+										"body": {
+											"act": "sign"
+										}
+									}
+								},
+								"doneText": "Your initials are on the note.",
+								"closeOnDone": true
+							}
+						},
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/approval-route",
+							"field": "yourTurn",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
+						"id": "route-sign",
+						"type": "api-call",
+						"label": "Initial",
+						"icon": "Check",
+						"url": "/apps/dossiq/api/cases/@objectId/approval-route/actions",
+						"method": "POST",
+						"payload": {
+							"act": "sign"
+						},
+						"successMessage": "Your initials are on the note.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/cases/@objectId/approval-route",
+							"field": "yourTurn",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
 						"id": "request-information",
 						"type": "open-modal",
 						"target": "AanvullingVragenModal",
@@ -8457,6 +8575,7 @@
 						"label": "Overdue",
 						"filter": {
 							"scope": "all",
+							"isTerminal": false,
 							"overdue": true
 						}
 					},
@@ -11680,6 +11799,7 @@
 			"type": "custom",
 			"title": "Public status",
 			"component": "PublicStatusPage",
+			"config": {"mode": "public"},
 			"_note": "Citizen 'track your case' page. Resolves anonymously through OpenRegister's shares-leaf #[PublicPage] endpoint GET /apps/openregister/api/public/case-tokens/{token} (ADR-022) — RBAC-respecting, public-safe fields only. Lib gap: anonymous public pages still have no v2 typed primitive; collapse when nc-vue adds public-page support."
 		},
 		{
@@ -14636,7 +14756,8 @@
 					"maxLength",
 					"order",
 					"group",
-					"placeholder"
+					"placeholder",
+					"portal"
 				],
 				"_folderSidebarNote": "`source: \"field\"` and not `source: \"facet\"`: CnFolderSidebar's validator takes custom, field and files only, and a sidebar declared as a facet falls through to `custom`, finds no `folders` array and renders an empty pane. The shape is the one `#CaseTypes` carries. Since nextcloud-vue 2.42.0 the `field` source PREFERS the facet, which OpenRegister computes over the whole query with pagination stripped, so a category is reachable even when all of its attributes sit on a later page; `facetable: true` on `propertyDefinition.category` plus this block is the whole contract and the object store adds `_facets=extend` on its own. AN ATTRIBUTE WITH NO CATEGORY GETS ITS FOLDER FROM THE SCHEMA DEFAULT, not from this pane: `fieldTree()` skips a row whose grouping value is null, undefined or empty, so there is nowhere here to name an empty bucket, and `category` defaults to Uncategorised on the register instead. ⚠️ The facet arrives up to an hour stale, because OpenRegister caches the response and no object write invalidates it (OpenRegister#3560), so a category added today may get no folder today.",
 				"folderSidebar": {
@@ -15994,7 +16115,7 @@
 				"toggleLabel": "fixed",
 				"metaParts": [],
 				"metaNote": "changes apply to new cases",
-				"_paletteNote": "Board DqFlow: steps in four groups per providing app, every other step behind More steps. Two calls against the board: 'Deelzaak of taak aanmaken' is two catalogue steps (createSubCase, createTask), and 'Bericht of e-mail' is dossiq's own sendMessage step, so it stands under Dossiq and its pill reads dossiq.",
+				"_paletteNote": "Board DqFlow: steps in four groups per providing app, every other step behind More steps. Two calls against the board: 'Deelzaak of taak aanmaken' is two catalogue steps (createSubCase, createTask), and 'Bericht of e-mail' is dossiq's own sendMessage step, so it stands under Dossiq and its pill reads dossiq. 'Persoon vragen' stands under Dossiq where the board draws it, but runs OpenRegister's user-task step: dossiq.askPerson is deprecated (change ask-person-onto-the-user-task-node).",
 				"paletteGroups": [
 					{
 						"app": "dossiq",
@@ -16004,7 +16125,7 @@
 							{ "type": "dossiq.setStatus", "label": "Set status" },
 							{ "type": "dossiq.createSubCase", "label": "Create a sub-case" },
 							{ "type": "dossiq.createTask", "label": "Create a task" },
-							{ "type": "dossiq.askPerson", "label": "Ask a person", "short": "ask a person" },
+							{ "type": "openregister.user-task", "label": "Ask a person", "short": "ask a person" },
 							{ "type": "dossiq.sendMessage", "label": "Message or e-mail", "short": "message" },
 							{ "type": "dossiq.besluitvormingPublish", "label": "Publish decision" }
 						]
@@ -16460,7 +16581,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -16478,6 +16599,7 @@
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17313,7 +17435,7 @@
 								"widget": "textarea"
 							},
 							"requester": {
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester"
 							},
 							"confidentiality": {
@@ -17331,6 +17453,7 @@
 						},
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"successMessage": "Case filed for this contact.",
 						"props": {
 							"requester": "@objectId"
@@ -17363,7 +17486,6 @@
 					},
 					{
 						"id": "create-portal-account",
-						"_note": "portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads. The claims are what board kvk/PtOverview's card 'Je organisatie' draws: legal form, the establishment's address on one line, the main activity as code and name, and the partners (officers whose role is Vennoot) joined (portaliq object-account-composed-claims).",
 						"type": "open-modal",
 						"target": "CnActionDialog",
 						"label": "Create account",
@@ -17977,6 +18099,7 @@
 				"config": {
 					"documentationUrl": "https://dossiq.conduction.nl",
 					"_headerMetaNote": "Board DqOrganisation: the open cases are named in the header line, \"· 1 lopende zaak\", where the contact page draws a pill.",
+					"_headerActionsNote": "create-portal-account: portaliq account-for-a-register-object (KVK movie step 4): the clerk gives the organisation a portal account. Generic: any record of any register can get one; portaliq writes the record's name, id and the mapped claims on the account. Shown only where portaliq answers available, which needs its setting object_account_portal (empty by default), so instances that name no portal draw nothing new. The account's audience is the portal's own (its authentication.registration.businessAudience, else supplier), so the portal decides which pages the organisation reads. The claims are what board kvk/PtOverview's card 'Je organisatie' draws: legal form, the establishment's address on one line, the main activity as code and name, and the partners (officers whose role is Vennoot) joined (portaliq object-account-composed-claims). The note sits here and not on the action: a header action takes no `_` keys in the schema the installed nextcloud-vue ships (unevaluatedProperties), so a note on it fails `npm run check:manifest`.",
 					"headerMetaCounts": {
 						"open": {
 							"register": "dossiq",

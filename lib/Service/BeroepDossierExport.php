@@ -41,6 +41,7 @@ namespace OCA\Dossiq\Service;
 use OCA\Dossiq\Kernel\Contracts\BeroepDossierExportInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Builds the ordered, numbered export plan for a beroep dossier.
@@ -83,6 +84,7 @@ class BeroepDossierExport implements BeroepDossierExportInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
 	 */
+	#[Override]
 	public function buildPlan(string $caseId): array {
 		$documents = $this->fileCompiler->compile(caseId: $caseId);
 

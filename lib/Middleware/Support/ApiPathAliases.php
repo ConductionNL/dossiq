@@ -86,9 +86,9 @@ final class ApiPathAliases {
 	 * @return bool True for a deprecated unversioned API path.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isDeprecated(string $path): bool {
 		$relative = (new StandardProtocolPaths())->appRelative(path: $path);
@@ -114,7 +114,7 @@ final class ApiPathAliases {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function successorOf(string $path): ?string {
 		if ($this->isDeprecated(path: $path) === false) {

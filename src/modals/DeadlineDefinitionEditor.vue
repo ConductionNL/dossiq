@@ -3,10 +3,12 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcModal :name="title" size="normal" @close="$emit('close')">
+	<CnDialog
+		:name="title"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="deadline-definition-editor">
-			<h2>{{ title }}</h2>
-
 			<div class="form-group">
 				<label class="required" for="td-zaaktype">{{
 					t('dossiq', 'Zaaktype')
@@ -119,34 +121,34 @@
 					}}
 				</p>
 			</div>
-
-			<div class="deadline-definition-editor__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" :disabled="saving" @click="save">
-					<template #icon>
-						<NcLoadingIcon v-if="saving" :size="18" />
-						<ContentSave v-else :size="18" />
-					</template>
-					{{
-						saving
-							? t('dossiq', 'Saving…')
-							: t('dossiq', 'Save new version')
-					}}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" :disabled="saving" @click="save">
+				<template #icon>
+					<NcLoadingIcon v-if="saving" :size="18" />
+					<ContentSave v-else :size="18" />
+				</template>
+				{{
+					saving
+						? t('dossiq', 'Saving…')
+						: t('dossiq', 'Save new version')
+				}}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
-	NcModal,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -156,7 +158,7 @@ import { savingFormEditor } from '../mixins/formEditor.js'
 export default {
 	name: 'DeadlineDefinitionEditor',
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcSelect,
@@ -313,12 +315,5 @@ export default {
 	background: var(--color-background-dark);
 	padding: 8px 10px;
 	border-radius: 6px;
-}
-
-.deadline-definition-editor__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 16px;
 }
 </style>

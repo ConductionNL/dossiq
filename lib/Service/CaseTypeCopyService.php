@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\CaseType\DerivedCaseTypePayload;
 use OCA\Dossiq\Service\CaseType\DerivedCaseTypeReferences;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for duplicating case type definitions and guarding their
@@ -132,6 +133,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T03
 	 * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T04
 	 */
+	#[Override]
 	public function copy(string $caseTypeId): ?array {
 		return $this->derive(caseTypeId: $caseTypeId, asVersion: false);
 	}//end copy()
@@ -235,6 +237,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function newVersion(string $caseTypeId): ?array {
 		return $this->derive(caseTypeId: $caseTypeId, asVersion: true);
 	}//end newVersion()
@@ -360,7 +363,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The created object.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveNew(CaseTypeDerivation $derivation, array $payload): ?array {
 		$target = $derivation->target;
@@ -470,7 +473,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return mixed What the store answers.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveChild(CaseTypeChildCopy $copy, array $child): mixed {
 		$payload = $this->stripIdentity(data: $child);
@@ -582,7 +585,7 @@ class CaseTypeCopyService implements CaseTypeCopyServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fetchObject(CaseTypeCopyTarget $target, string $id): ?array {
 		if ($id === '') {

@@ -7,7 +7,7 @@
  * under it. The template editor stays on the page, on a Message templates
  * tab under the tab strip's Actions menu, and Add a message opens it.
  *
- * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md#requirement-the-case-type-page-lists-its-messages
  */
 
 import fs from 'fs'
@@ -22,7 +22,7 @@ const widget = (id) => page.configAppend.widgets.find((entry) => entry.id === id
 const tabs = widget('case-type-panels').content.tabs
 const tab = (id) => tabs.find((entry) => entry.id === id)
 const schema = readJson('lib', 'Settings', 'register.d', '99-email-template-moment-and-channel.json').components.schemas.emailTemplate
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('Messages to the applicant (DqCaseType)', () => {
 	const messages = widget('case-type-messages')

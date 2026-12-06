@@ -19,7 +19,7 @@ const connections = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'connections.json'), 'utf8'),
 ).connections
 const nl = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
 ).translations
 
 describe('the connection declarations', () => {

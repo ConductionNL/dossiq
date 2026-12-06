@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,11 +37,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Deletes a besluit after its destroy rules, with its OIOs in DRC.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class BrcDecisionDeletion {
 	use NormalisesObjectRows;
@@ -65,12 +66,14 @@ final class BrcDecisionDeletion {
 	 *
 	 * @param ZgwServiceInterface           $zgwService The shared ZGW service.
 	 * @param BrcCrossRegisterSyncInterface $sync       Sync-deletes the besluit's OIOs in DRC.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly BrcCrossRegisterSyncInterface $sync,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -84,7 +87,7 @@ final class BrcDecisionDeletion {
 	 *
 	 * @return JSONResponse|null The failure, not-found or validation response, or null once deleted.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function delete(object $objectService, array $mappingConfig, string $uuid, IRequest $request): ?JSONResponse {
 		$object = self::DECISION_RESOURCE . ' ' . $uuid;
@@ -97,11 +100,11 @@ final class BrcDecisionDeletion {
 				)
 			);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete besluit', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete besluit', object: $object);
 		}
 
 		if ($existingObj === null) {
-			return $this->zgwService->notFoundResponse();
+			return $this->zgwService->errorAnswers()->notFound();
 		}
 
 		try {
@@ -111,7 +114,7 @@ final class BrcDecisionDeletion {
 				decision: ['uuid' => $uuid, 'request' => $request]
 			);
 		} catch (\Throwable $e) {
-			return $this->zgwService->storeFailureResponse(error: $e, operation: 'BRC delete besluit', object: $object);
+			return $this->zgwService->errorAnswers()->storeFailure(error: $e, operation: 'BRC delete besluit', object: $object);
 		}//end try
 	}//end delete()
 
@@ -126,7 +129,7 @@ final class BrcDecisionDeletion {
 	 *
 	 * @throws \Throwable When the sync or the delete fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function validateAndDeleteDecision(object $objectService, mixed $existingObj, array $decision): ?JSONResponse {
 		['uuid' => $uuid, 'request' => $request] = $decision;
@@ -135,16 +138,16 @@ final class BrcDecisionDeletion {
 		// Run destroy business rules.
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: self::DECISION_RESOURCE, action: 'destroy', body: []);
 		$check->existingObject = $existingData;
-		$ruleResult            = $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		$ruleResult            = $this->zgwService->resources()->rules()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}
 
 		// Build the besluit URL for OIO cleanup.
-		$decisionUrl = $this->zgwService->buildBaseUrl(
+		$decisionUrl = $this->zgwService->requestParts()->baseUrl(
 			$request,
 			self::ZGW_API,
 			'besluiten'
@@ -156,7 +159,7 @@ final class BrcDecisionDeletion {
 		try {
 			$this->deleteDocumentLinks(objectService: $objectService, uuid: $uuid);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->error(
+			$this->logger->error(
 				'brc-009: the besluitinformatieobjecten of a besluit were not all deleted: ' . $e->getMessage(),
 				['rule' => 'brc-009', 'resource' => 'besluitinformatieobjecten', 'decision' => $uuid, 'exception' => $e]
 			);
@@ -182,7 +185,7 @@ final class BrcDecisionDeletion {
 	 * @throws \Throwable When the search or a delete fails.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deleteDocumentLinks(object $objectService, string $uuid): void {
 		$scope = (new ZgwSearchScopes())->ofMapping(mappingConfig: $this->zgwService->loadMappingConfig(self::ZGW_API, 'besluitinformatieobjecten'));

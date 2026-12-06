@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const flowPage = read('src/manifest.json').pages.find((page) => page.id === 'FlowDetail')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the flow page path and notice (DqFlow)', () => {
 	it('reads Instellingen / Flows, each its own link', () => {

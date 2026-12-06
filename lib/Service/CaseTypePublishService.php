@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Validates a draft case type and publishes it.
@@ -99,6 +100,7 @@ class CaseTypePublishService implements CaseTypePublishServiceInterface {
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
+	#[Override]
 	public function warnings(string $caseTypeId): array {
 		return $this->checks->warnings(caseTypeId: $caseTypeId);
 	}//end warnings()
@@ -116,6 +118,7 @@ class CaseTypePublishService implements CaseTypePublishServiceInterface {
 	 *
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
+	#[Override]
 	public function validate(string $caseTypeId): array {
 		return $this->checks->validate(caseTypeId: $caseTypeId);
 	}//end validate()
@@ -135,6 +138,7 @@ class CaseTypePublishService implements CaseTypePublishServiceInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
 	 */
+	#[Override]
 	public function publish(string $caseTypeId, string $changeNote): array {
 		$findings = $this->validate(caseTypeId: $caseTypeId);
 		$warnings = $this->warnings(caseTypeId: $caseTypeId);

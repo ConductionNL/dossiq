@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\InspectionRunServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -60,25 +60,25 @@ class TaskChecklistController extends Controller {
 	 *
 	 * `IGroupManager` is deliberately NOT injected (#799). The only thing it
 	 * did here was the admin bypass in front of a guard that could never
-	 * refuse, and `CaseAccessGuard` performs that same bypass itself, in one
+	 * refuse, and `CaseAccessQuestion` performs that same bypass itself, in one
 	 * place, next to the per-case check it belongs to.
 	 *
 	 * @param string $appName The app name
 	 * @param IRequest $request The request
 	 * @param IUserSession $userSession User session
 	 * @param LoggerInterface $logger Logger
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
 	 * @param InspectionRunServiceInterface $runs Checklist runs as OpenRegister tasks
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly InspectionRunServiceInterface $runs,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -88,7 +88,7 @@ class TaskChecklistController extends Controller {
 	/**
 	 * Submit one filled-in checklist for a case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseMutationAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsHandle()`.
 	 *
 	 * WHAT THIS REPLACED, AND WHY THE REPLACEMENT IS A DIFFERENT KIND OF THING
 	 * (#799). The previous guard read:
@@ -114,7 +114,7 @@ class TaskChecklistController extends Controller {
 	 * the stored `assignee`. Admin still bypasses, as it does on every other
 	 * per-case surface in this app; everything else denies, including an
 	 * absent OpenRegister and an unresolvable case, because
-	 * `CaseAccessGuard` fails closed at every branch.
+	 * `CaseAccessQuestion` fails closed at every branch.
 	 *
 	 * MUTATION access, not read access, and the asymmetry with `runs()`
 	 * below is deliberate: submitting an inspection result writes an
@@ -181,7 +181,7 @@ class TaskChecklistController extends Controller {
 			throw new OCSForbiddenException('Not authenticated');
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
@@ -191,7 +191,7 @@ class TaskChecklistController extends Controller {
 	/**
 	 * Every checklist run of a case.
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`.
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`.
 	 *
 	 * `GET /api/cases/{id}/checklist-results` is a per-case sub-resource
 	 * and `$id` is the CASE uuid, so the case-membership predicate applies
@@ -215,7 +215,7 @@ class TaskChecklistController extends Controller {
 			throw new OCSForbiddenException('Not authenticated');
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $id, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $id, user: $user) === false) {
 			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 

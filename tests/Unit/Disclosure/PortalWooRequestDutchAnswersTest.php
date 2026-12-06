@@ -221,7 +221,7 @@ class PortalWooRequestDutchAnswersTest extends TestCase {
 			'verzoekerEmail' => ['onderwerp' => 'x', 'verzoekerEmail' => 'geen adres'],
 			'documentSoorten' => ['onderwerp' => 'x', 'documentSoorten' => ['notulen']],
 		];
-		$english = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/en.json'), true)['translations'];
+		$english = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/en.json'), true)['translations'];
 		foreach ($cases as $field => $body) {
 			$data = $this->route($body)->start()->getData();
 

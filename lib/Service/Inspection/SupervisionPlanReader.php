@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * One plan with its categories and, when asked, their inspections.
  *
- * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
  */
 class SupervisionPlanReader {
 	use SearchesObjects;
@@ -48,6 +48,11 @@ class SupervisionPlanReader {
 	public const BROKEN = 500;
 
 	public const UNCONFIGURED = 503;
+
+	/**
+	 * The app config key of the case-location schema (SchemaSlugMap).
+	 */
+	private const LOCATION_SCHEMA_KEY = 'location_schema';
 
 	/**
 	 * The app config keys of the three schemas (SchemaSlugMap).
@@ -67,7 +72,7 @@ class SupervisionPlanReader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settings,
@@ -85,7 +90,7 @@ class SupervisionPlanReader {
 	 * @return array<string, mixed> `status` FOUND with `plan`, `categories` and, when asked,
 	 *                              `inspections`; or only NOT_FOUND, UNCONFIGURED or BROKEN.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-1
 	 */
 	public function read(string $id, bool $withInspections): array {
 		$objectService = $this->settings->getObjectService();
@@ -131,7 +136,7 @@ class SupervisionPlanReader {
 	 *
 	 * @return array{status: int, id?: string} FOUND with the id, NOT_FOUND, BROKEN or UNCONFIGURED.
 	 *
-	 * @spec openspec/changes/supervision-plan-page/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
 	 */
 	public function idForYear(int $year): array {
 		$objectService = $this->settings->getObjectService();
@@ -157,6 +162,41 @@ class SupervisionPlanReader {
 
 		return ['status' => self::NOT_FOUND];
 	}//end idForYear()
+
+	/**
+	 * The case-location records of each case, read in the reader's own scope.
+	 *
+	 * @param list<string> $caseIds The case uuids.
+	 *
+	 * @return array<string, list<array<string, mixed>>> The records per case id; a case
+	 *                                                  without any, or a failed read, has none.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-supervision-plan-page/tasks.md#task-2
+	 */
+	public function locationsOfCases(array $caseIds): array {
+		$objectService = $this->settings->getObjectService();
+		$register      = $this->settings->getConfigValue('register');
+		$schema        = $this->settings->getConfigValue(self::LOCATION_SCHEMA_KEY);
+		if ($objectService === null || $register === '' || $schema === '') {
+			return [];
+		}
+
+		$locations = [];
+		foreach (array_unique(array_filter($caseIds, static fn (string $id): bool => $id !== '')) as $caseId) {
+			try {
+				$locations[$caseId] = $this->searchObjectsAsArrays(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: ['case' => $caseId]
+				);
+			} catch (Throwable $e) {
+				$this->logger->warning('dossiq: the location of a case could not be read', ['exception' => $e, 'case' => $caseId]);
+			}
+		}
+
+		return $locations;
+	}//end locationsOfCases()
 
 	/**
 	 * The field inspections that name one of the categories.

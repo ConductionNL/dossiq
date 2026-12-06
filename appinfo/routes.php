@@ -153,7 +153,11 @@ $extra = [
     ['name' => 'partyTicket#openTickets',      'url' => '/api/parties/open-tickets/list', 'verb' => 'GET'],
     ['name' => 'personReachability#show',      'url' => '/api/people/{id}/reachability',  'verb' => 'GET'],
     ['name' => 'personLookup#lookup',          'url' => '/api/people/lookup',             'verb' => 'POST'],
+    ['name' => 'companyLookup#lookup',         'url' => '/api/companies/lookup',          'verb' => 'POST'],
     ['name' => 'caseNextStatus#show',          'url' => '/api/cases/{caseId}/next-status', 'verb' => 'GET'],
+    // Board DqNota Parafen: the sign-off route decidiq holds for the case.
+    ['name' => 'caseApprovalRoute#show',       'url' => '/api/cases/{caseId}/approval-route', 'verb' => 'GET'],
+    ['name' => 'caseApprovalRoute#record',     'url' => '/api/cases/{caseId}/approval-route/actions', 'verb' => 'POST'],
     // The instalments of the payment schedules on a case's decisions, with their states and totals (grant-cases-from-application-to-settlement).
     ['name' => 'paymentSchedule#forCase', 'url' => '/api/cases/{caseId}/payment-schedule', 'verb' => 'GET'],
     // Pay an advance: raise the case's next open instalment with finance now (case-type-declares-its-header-actions 2, pay-advance).
@@ -172,7 +176,12 @@ $extra = [
     ['name' => 'caseSession#create', 'url' => '/api/cases/{caseId}/sessions', 'verb' => 'POST'],
     // Record a session's minutes from the case (complaints-are-a-case-type 4.2, board DqComplaints "Verslag vastleggen").
     ['name' => 'caseSession#minutes', 'url' => '/api/cases/{caseId}/sessions/{sessionId}/minutes', 'verb' => 'POST'],
+    // Waive a waivable session, and record a session's attendance (case-session-with-parties-and-minutes 2.3; replaces /api/bezwaar/hearings/{sessionId}/attendance).
+    ['name' => 'caseSession#waive', 'url' => '/api/cases/{caseId}/sessions/waive', 'verb' => 'POST'],
+    ['name' => 'caseSession#attendance', 'url' => '/api/cases/{caseId}/sessions/{sessionId}/attendance', 'verb' => 'POST'],
     // The scoring sheet of a case and the scoring of one submission with the case's formula (tenders-run-on-the-tender-case-type 3.2).
+    // The evaluation matrix of a tender: per bid the average score per award criterion, the total and the rank (tenders 4.2, board DqTender).
+    ['name' => 'scoring#matrix', 'url' => '/api/cases/{caseId}/scoring/matrix', 'verb' => 'GET'],
     ['name' => 'scoring#sheet', 'url' => '/api/cases/{caseId}/scoring', 'verb' => 'GET'],
     ['name' => 'scoring#score', 'url' => '/api/cases/{caseId}/scoring', 'verb' => 'POST'],
     ['name' => 'pipelinqContactMoment#contactMoments',      'url' => '/api/cases/{caseId}/pipelinq/contact-moments',                   'verb' => 'GET'],
@@ -762,6 +771,7 @@ $extra = [
         // A supervision plan's figures, counted from its inspections, and a
         // proposed schedule that is shown before anything is planned
         // (supervision-plan-page).
+    ['name' => 'supervisionPlan#plannedMap',       'url' => '/api/supervision-plans/planned-map',           'verb' => 'GET'],
     ['name' => 'supervisionPlan#progressForYear',  'url' => '/api/supervision-plans/year/{year}/progress',   'verb' => 'GET'],
     ['name' => 'supervisionPlan#scheduleProposalForYear', 'url' => '/api/supervision-plans/year/{year}/schedule-proposal', 'verb' => 'GET'],
     ['name' => 'supervisionPlan#progress',         'url' => '/api/supervision-plans/{id}/progress',          'verb' => 'GET'],
@@ -1045,42 +1055,14 @@ $extra = [
     ['name' => 'belplan#update',                  'url' => '/api/kcc/belplannen/{id}',                 'verb' => 'PUT'],
     ['name' => 'specialistBeschikbaarheid#index', 'url' => '/api/kcc/specialist-beschikbaarheid',      'verb' => 'GET'],
 
-        // ── Complaints (klachtafhandeling) — Awb chapter 9 ─────────────────
-    ['name' => 'complaint#index',              'url' => '/api/complaints',                             'verb' => 'GET'],
-    ['name' => 'complaint#create',             'url' => '/api/complaints',                             'verb' => 'POST'],
-        // Literal GET sub-paths MUST be registered before the `/{id}` wildcard,
-        // otherwise `complaint#show` captures `/complaints/deadline-alerts`,
-        // `/complaints/analytics` and `/complaints/kpi` as an `{id}` lookup.
-        // The analytics pair now lives on ComplaintAnalyticsController, but the
-        // ordering constraint is unchanged: they still precede `complaint#show`.
-    ['name' => 'complaint#deadlineAlerts',              'url' => '/api/complaints/deadline-alerts',    'verb' => 'GET'],
-    ['name' => 'complaintAnalytics#analytics',          'url' => '/api/complaints/analytics',          'verb' => 'GET'],
-    ['name' => 'complaintAnalytics#kpi',                'url' => '/api/complaints/kpi',                'verb' => 'GET'],
+        // ── Complaints: the recurring-pattern figures of the process analysis page.
+        // A complaint itself is a case of the klacht-behandeling case type
+        // (complaints-are-a-case-type); the /api/complaints CRUD, hearing,
+        // disposition and category routes retired with ComplaintService.
     ['name' => 'complaintPatterns#index',               'url' => '/api/complaints/patterns',           'verb' => 'GET'],
-    ['name' => 'complaint#show',               'url' => '/api/complaints/{id}',                        'verb' => 'GET'],
-    ['name' => 'complaint#update',             'url' => '/api/complaints/{id}',                        'verb' => 'PUT'],
-    ['name' => 'complaint#transition',         'url' => '/api/complaints/{id}/transition',             'verb' => 'POST'],
-    ['name' => 'complaint#verdaging',          'url' => '/api/complaints/{id}/verdaging',              'verb' => 'POST'],
-    ['name' => 'complaint#escalate',           'url' => '/api/complaints/{id}/escalate',               'verb' => 'POST'],
-        // Hearings.
-    ['name' => 'complaintHearing#hearings',             'url' => '/api/complaints/{id}/hearings',                  'verb' => 'GET'],
-    ['name' => 'complaintHearing#scheduleHearing',      'url' => '/api/complaints/{id}/hearings',                  'verb' => 'POST'],
-    ['name' => 'complaintHearing#recordHearingOutcome', 'url' => '/api/complaints/{id}/hearings/{hearingId}',      'verb' => 'PUT'],
-        // Dispositions.
-    ['name' => 'complaintDisposition#getDisposition',     'url' => '/api/complaints/{id}/disposition',           'verb' => 'GET'],
-    ['name' => 'complaintDisposition#submitDisposition',  'url' => '/api/complaints/{id}/disposition',           'verb' => 'POST'],
-    ['name' => 'complaintDisposition#approveDisposition', 'url' => '/api/complaints/{id}/disposition/approve',   'verb' => 'POST'],
-    ['name' => 'complaintDisposition#generateLetter',     'url' => '/api/complaints/{id}/disposition/letter',    'verb' => 'POST'],
-        // Categories (admin).
-    ['name' => 'complaintCategory#categories',     'url' => '/api/complaint-categories',              'verb' => 'GET'],
-    ['name' => 'complaintCategory#createCategory', 'url' => '/api/complaint-categories',              'verb' => 'POST'],
-    ['name' => 'complaintCategory#updateCategory', 'url' => '/api/complaint-categories/{id}',         'verb' => 'PUT'],
 
-        // ── Bezwaar hoorzitting (Awb art. 7:2) ────────────────────────────
-        // Attendance is append-only with a one-hour grace window and an
-        // awb-art-7:7 audit entry on late corrections; the `hearingSession`
-        // schema has no manifest page, so this is the only way in.
-    ['name' => 'bezwaarHearing#recordAttendance', 'url' => '/api/bezwaar/hearings/{sessionId}/attendance', 'verb' => 'POST'],
+        // ── Bezwaar hoorzitting (Awb art. 7:2): a session of the case type, planned,
+        // waived and attended through /api/cases/{caseId}/sessions (case-session-with-parties-and-minutes 2.3).
 
     // The advisory committee's move of an advice request (Awb 7:13). The only
     // writer DeliberationStartGuard lets into advice-issued or inadmissible.
@@ -1345,6 +1327,9 @@ $extra = [
         // The catalogue page's object types: the schemas in dossiq's own register.
     ['name' => 'catalogue#objectTypes', 'url' => '/api/catalogue/object-types', 'verb' => 'GET'],
 
+        // The object types the Link object form on a case offers.
+    ['name' => 'caseObjectTypes#index', 'url' => '/api/case-objects/types', 'verb' => 'GET'],
+
         // Case-configuration store (ADR-080). Consume-only: dossiq browses a
         // remote OpenRegister registry through AppHost's GenericStoreService and
         // installs locally. It never publishes, and it builds no registry URL of
@@ -1396,6 +1381,13 @@ $extra = [
 // `class_exists()` autoloads without fatalling when the class is unavailable.
 if (class_exists('OCA\OpenRegister\AppHost\Routes') === true) {
     // Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
+    // `dashboard#publicPage` on /public/{path} serves the pages the manifest
+    // declares public (the citizen status page); an OpenRegister without the
+    // public-page builder keeps the plain table.
+    if (method_exists('OCA\OpenRegister\AppHost\Routes', 'standardWithPublicPages') === true) {
+        return (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standardWithPublicPages($extra));
+    }
+
     return (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standard($extra));
 }
 

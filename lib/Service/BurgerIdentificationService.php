@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\BurgerIdentificationServiceInterface;
 use OCP\Contacts\IManager as IContactsManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Resolve and score burger identification for KCC contacts.
@@ -164,6 +165,7 @@ class BurgerIdentificationService implements BurgerIdentificationServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T05
 	 */
+	#[Override]
 	public function lookupByIdentifier(string $identifier): string {
 		$identifier = trim($identifier);
 		if ($identifier === '') {

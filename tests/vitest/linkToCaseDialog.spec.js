@@ -52,10 +52,10 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcCheckboxRadioSwitch: control('NcCheckboxRadioSwitch'),
-	NcModal: control('NcModal'),
 	NcTextField: control('NcTextField'),
 }))
 

@@ -52,6 +52,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The order of the engine's checks and writes.
@@ -65,9 +66,11 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class StatusTransitionServiceOrderTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	private const TRANSITION = ['id' => 't1', 'label' => 'Besluiten', 'fromStatus' => 'st-open', 'toStatus' => 'st-closed'];
 
 	/**
@@ -134,6 +137,12 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturnCallback(
 			static function () use (&$world): ?array {
+				// OpenRegister reads the case once more when it performs the move;
+				// the last case read stays the stored one.
+				if (count($world['cases']) === 1) {
+					return $world['cases'][0];
+				}
+
 				return array_shift($world['cases']);
 			}
 		);
@@ -251,7 +260,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 			}
 		);
 
-		return new StatusTransitionService(
+		return $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $loader,
 			guardRegistry: $guards,
 			authorizer: $authorizer,
@@ -272,8 +281,8 @@ class StatusTransitionServiceOrderTest extends TestCase {
 				dispatcher: $dispatcher,
 				logger: $logger,
 			),
-			labels: ($labels ?? new TransitionLabel()),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes, labels: ($labels ?? new TransitionLabel())),
+		));
 	}//end engine()
 
 	/**
@@ -416,7 +425,7 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$this->world['cases'] = [$case, (['status' => 'st-elsewhere'] + $case)];
 		$status               = $this->refusalOf(fn () => $this->engine()->execute('case-1', 't1', null, 'jan'));
 
-		$this->world['cases'] = [$case];
+		$this->world['cases'] = [$case, null];
 		$gone                 = $this->refusalOf(fn () => $this->engine()->execute('case-1', 't1', null, 'jan'));
 
 		$this->assertSame(['transition-conflict 409', 'transition-conflict 409', 'case_not_found'], [$version, $status, $gone]);
@@ -587,12 +596,16 @@ class StatusTransitionServiceOrderTest extends TestCase {
 		$this->world['final'] = true;
 		$answer               = $this->engine()->executeFreeForm('case-1', 'st-elsewhere', 'Hersteld.', 'jan');
 
-		$this->assertSame(['saveCase', 'retime', 'writeStatusRecord', 'dispatch'], $this->callNames());
-		$this->assertSame('st-elsewhere', $this->calls[0][1]['status']);
+		// Under the edges lifecycle: the stamped fields are saved with the status
+		// unchanged, then OpenRegister's audited move off the edges sets the status.
+		$this->assertSame(['saveCase', 'saveCase', 'retime', 'writeStatusRecord', 'dispatch'], $this->callNames());
+		$this->assertSame('st-open', $this->calls[0][1]['status']);
 		$this->assertSame('stamped for st-elsewhere', $this->calls[0][1]['statusEnteredAt']);
 		$this->assertArrayNotHasKey('result', $this->calls[0][1], 'a free-form move records no closing result');
-		$this->assertSame('Free-form transition', $this->calls[2][1]['label']);
-		$this->assertTrue($this->calls[2][1]['noWorkflowTemplate']);
+		$this->assertSame('st-elsewhere', $this->calls[1][1]['status']);
+		$this->assertSame(['moveOffTheEdges', 'case-1', 'st-elsewhere', 'Free-form status change by administrator jan', null], $this->fakeOpenRegister()->calls[0]);
+		$this->assertSame('Free-form transition', $this->calls[3][1]['label']);
+		$this->assertTrue($this->calls[3][1]['noWorkflowTemplate']);
 		$this->assertSame(['status', 'statusRecord', 'dispatchedActions', 'failedActions'], array_keys($answer));
 	}//end testTheFreeFormRefusalsAndTheFreeFormMove()
 

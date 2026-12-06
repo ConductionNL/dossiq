@@ -21,6 +21,6 @@ describe('the end of a representation on a case\'s parties', () => {
 		const roles = people.content.sections.map((section) => section.widget).find((widget) => widget.id === 'case-party-roles')
 
 		expect(roles.content.representationUntil).toBe('Authorisation until {date}')
-		expect(read('l10n/nl.json').translations['Authorisation until {date}']).toBe('Machtiging tot {date}')
+		expect(read('l10n/source/nl.json').translations['Authorisation until {date}']).toBe('Machtiging tot {date}')
 	})
 })

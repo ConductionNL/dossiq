@@ -302,6 +302,34 @@ class BrpKvkRegisterSetsTest extends TestCase {
 	}//end testPartySchemasImplementRequester()
 
 	/**
+	 * The KvK number carries OpenRegister's identifier annotation, so another
+	 * app (pipelinq's agent panel) finds a dossiq company by a caller's KvK
+	 * number through OpenRegister's identifier match and opens dossiq's own page.
+	 *
+	 * The BSN carries it too (Ruben, 5 Dec 2026: yes, but logged). It stays
+	 * shown only on request (`authorization.reveal: explicit`, audited);
+	 * OpenRegister matches on it as trusted server code, never returns it, and
+	 * writes every such match to the audit trail as a reveal (who asked, the
+	 * calling app, the schema, whether it matched).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contacts-domain/specs/kcc-klantcontact-integratie/spec.md
+	 */
+	public function testTheKvkNumberAndTheBsnAreFindableByIdentifier(): void {
+		$schemas = $this->fragment['components']['schemas'];
+
+		$this->assertSame(
+			expected: 'kvk',
+			actual: ($schemas['kvkCompany']['properties']['kvkNumber']['x-openregister-identifier'] ?? null)
+		);
+		$bsn = $schemas['brpPerson']['properties']['citizenServiceNumber'];
+		$this->assertSame(expected: 'bsn', actual: ($bsn['x-openregister-identifier'] ?? null));
+		$this->assertSame(expected: 'explicit', actual: ($bsn['authorization']['reveal'] ?? null), message: 'The BSN stays shown only on request');
+		$this->assertTrue(condition: ($bsn['authorization']['audit'] ?? false), message: 'Every BSN reveal, a match included, is logged');
+	}//end testTheKvkNumberAndTheBsnAreFindableByIdentifier()
+
+	/**
 	 * brpPerson carries the optional secrecy indication defaulting to
 	 * false, and logs every read so a BSN reveal is recorded by
 	 * OpenRegister rather than by dossiq (REQ-BRP-003).

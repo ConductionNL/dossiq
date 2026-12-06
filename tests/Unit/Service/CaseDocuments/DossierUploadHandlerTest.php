@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\QuotaGate;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
 use OCA\Dossiq\Service\CaseDocumentsService;
@@ -44,9 +44,9 @@ class DossierUploadHandlerTest extends TestCase {
 	/**
 	 * The case access guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard&MockObject $guard;
+	private CaseAccessQuestion&MockObject $guard;
 
 	/**
 	 * The tenant quota gate; it refuses nothing unless a test says so.
@@ -69,7 +69,7 @@ class DossierUploadHandlerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->files = $this->createMock(CaseDocumentsService::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->quota = $this->createMock(QuotaGate::class);
 	}//end setUp()
 
@@ -117,7 +117,7 @@ class DossierUploadHandlerTest extends TestCase {
 	 */
 	public function testUploadAccessIsTheCaseMutationAccess(): void {
 		$user = $this->createMock(IUser::class);
-		$this->guard->expects($this->exactly(2))->method('hasCaseMutationAccess')
+		$this->guard->expects($this->exactly(2))->method('allowsHandle')
 			->with('case-1', $user)
 			->willReturnOnConsecutiveCalls(true, false);
 

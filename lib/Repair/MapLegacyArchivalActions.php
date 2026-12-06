@@ -23,6 +23,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Map the archival actions stored as `retain` and `destroy` onto the enum.
@@ -101,6 +102,7 @@ class MapLegacyArchivalActions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Map Dossiq result type archival actions retain and destroy onto bewaren and vernietigen';
 	}//end getName()
@@ -114,6 +116,7 @@ class MapLegacyArchivalActions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->map(target: $target, output: $output));
 	}//end run()

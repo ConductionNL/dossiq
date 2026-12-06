@@ -49,6 +49,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Adds each user's pinned case types to their menu views, once.
@@ -100,6 +101,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Add the case types each user pinned to their menu views';
 	}//end getName()
@@ -113,6 +115,7 @@ class PinCaseTypesAsViews implements IRepairStep {
 	 *
 	 * @spec openspec/changes/case-type-pins-are-views/specs/case-type-navigation/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->written = 0;
 		$caseTypes = $this->readCaseTypes(output: $output);

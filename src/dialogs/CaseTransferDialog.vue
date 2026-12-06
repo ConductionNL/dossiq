@@ -1,5 +1,6 @@
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="open"
 		:name="t('dossiq', 'Transfer case')"
 		size="normal"
@@ -82,17 +83,18 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDateTimePicker, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcDateTimePicker, NcSelect } from '@nextcloud/vue'
 import { caseShareDialog } from '../mixins/caseShareDialog.js'
 
 export default {
 	name: 'CaseTransferDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcSelect,
 		NcDateTimePicker,

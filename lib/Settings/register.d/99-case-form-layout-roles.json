@@ -1,0 +1,25 @@
+{
+  "_note": "competitor-parity-2026-09 15.6 (field half of gap-register row B16): a case type's question carries order, group and placeholder on propertyDefinition; the case form now reads them through the extends-form map as OpenRegister's layout roles sort, group and placeholder (openregister#11163, ExtendingFormDeclarationInterface::FORM_ROLES). An OpenRegister without those roles refuses the case schema at import, so this needs OpenRegister main from 25 Nov 2026 (v2.2.0-dev builds) or later.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.76.0",
+        "properties": {
+          "caseType": {
+            "x-openregister-extends-form": {
+              "map": {
+                "sort": "order",
+                "group": "group",
+                "placeholder": "placeholder"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-a-move-may-require-every-partly-public-document-redacted
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Assessment;
  * The partly public rows of a case, and those still waiting for a redacted copy.
  *
  * @spec openspec/specs/status-transition-engine/spec.md#requirement-a-move-may-require-every-partly-public-document-redacted
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PartlyPublicRows {
 
@@ -54,7 +54,7 @@ final class PartlyPublicRows {
 	 * @return array<int, array<string, mixed>> The partly public assessments.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rowsOf(array $rows, string $caseId): array {
 		return array_values(
@@ -74,7 +74,7 @@ final class PartlyPublicRows {
 	 * @return array{partlyPublic: int, waiting: list<string>} The count and the documents still waiting.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md#requirement-a-move-may-require-every-partly-public-document-redacted
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function tally(array $rows, string $caseId): array {
 		$partlyPublic = 0;
@@ -101,7 +101,7 @@ final class PartlyPublicRows {
 	 *
 	 * @return bool True for a partly public assessment of the case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isPartlyPublicOf(array $row, string $caseId): bool {
 		return (string)($row['caseRef'] ?? '') === $caseId

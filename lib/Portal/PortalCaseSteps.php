@@ -31,9 +31,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\UnscopedObjectReader;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -58,6 +60,8 @@ class PortalCaseSteps {
 	 * @param SettingsServiceInterface           $settingsService Resolves the register, the schemas and the object service.
 	 * @param LoggerInterface           $logger          The logger.
 	 * @param UnscopedObjectReader|null $reader          Reads unscoped; a fresh one when null.
+	 * @param IFactory|null             $languages       Names the reader's language (the portal forces it for
+	 *                                                   the provider call); none reads the steps Dutch first.
 	 *
 	 * @spec openspec/changes/mandated-case-steps-read-unscoped/specs/portal-contribution/spec.md#requirement-a-case-read-under-a-mandate-shows-its-steps-and-documents-req-portal-023
 	 */
@@ -65,6 +69,7 @@ class PortalCaseSteps {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 		?UnscopedObjectReader $reader = null,
+		private readonly ?IFactory $languages = null,
 	) {
 		$this->reader = ($reader ?? new UnscopedObjectReader());
 	}//end __construct()
@@ -122,7 +127,11 @@ class PortalCaseSteps {
 
 		$statusTypes = $this->statusTypesOf(read: $read, statusSchema: $statusSchema, caseType: $caseType);
 
-		return (new CaseSteps())->forCase(case: $case, statusTypes: $statusTypes);
+		return (new CaseSteps())->forCase(
+			case: $case,
+			statusTypes: $statusTypes,
+			language: ($this->languages?->findLanguage(AppIdentity::APP_ID) ?? '')
+		);
 	}//end steps()
 
 	/**

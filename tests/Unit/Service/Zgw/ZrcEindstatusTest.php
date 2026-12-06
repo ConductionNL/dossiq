@@ -17,9 +17,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZrcEindstatus;
 use OCA\Dossiq\Service\ZgwMappingService;
-use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
 
@@ -55,10 +55,9 @@ class ZrcEindstatusTest extends TestCase {
 		};
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn($mapped === true ? ['sourceRegister' => '1', 'sourceSchema' => '2'] : null);
-		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->method('getObjectService')->willReturn($store);
-		return new ZrcEindstatus(zgwService: $zgw);
+		$zgw = $this->createMock(OpenRegisterBridge::class);
+				$zgw->method('objectService')->willReturn($store);
+		return new ZrcEindstatus(openRegister: $zgw, mappings: $mappings);
 	}
 
 	private function body(string $st): array {
@@ -116,10 +115,9 @@ class ZrcEindstatusTest extends TestCase {
 		};
 		$mappings = $this->createMock(ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->method('getObjectService')->willReturn($store);
-		$eindstatus = new ZrcEindstatus(zgwService: $zgw);
+		$zgw = $this->createMock(OpenRegisterBridge::class);
+				$zgw->method('objectService')->willReturn($store);
+		$eindstatus = new ZrcEindstatus(openRegister: $zgw, mappings: $mappings);
 
 		$this->assertFalse($eindstatus->finalState($this->body(self::ST1)), 'a lower volgnummer is not final');
 		$this->assertTrue($eindstatus->finalState($this->body(self::ST2)));

@@ -1,6 +1,6 @@
 # Proposal: gate-23-exceptions-retired
 
-Status: proposal for a decision. No code until Ruben picks an option per cluster.
+Status: decided on 5 December 2026 by app lane dossiq-3, the conservative way, while Ruben had not picked (see Decision below and `DECISION (dossiq-3)` in the coordinator queue). Ruben can overrule it; nothing in it is permanent.
 
 ## Why
 
@@ -108,3 +108,13 @@ Option C. It removes the one real duplicate now, stops relying on sunset dates, 
 1. Option A, B or C.
 2. Do the decision 2b satellites, the authentication matrix and the definition-driven status engine become permanent boundaries (no sunset), or do they stay sunsetting exceptions?
 3. Under option B or C: which OpenRegister capability comes first?
+
+## Decision (5 December 2026, app lane dossiq-3)
+
+Ruben had not answered, and the lane brief says to take the most conservative option and record it.
+
+1. **Option C.** It is the recommendation, and its first half removes no capability that has no target.
+2. **No permanent boundaries.** The decision 2b satellites, the authentication matrix and the definition-driven status engine stay sunsetting exceptions. Each is re-argued at its ADR's sunset. Making any of them permanent is Ruben's call, and leaving the sunsets in place keeps that call open.
+3. **The definition-driven lifecycle comes first** in OpenRegister, because it retires the largest file.
+
+One correction to option A, step 5. No ADR is needed for the audit cluster. Gate 23 already clears a class under rule 2 when it writes through OpenRegister's `AuditTrailMapper`, and ADR-004 says on purpose that it does not cover rule 2 ("If it ever stops doing that, rule 2 should fire"). `TenantAuditTrailService`, `ObjectionAuditTrail` and `CopyEmbeddedObjectionAuditTrail` all go through `AuditTrailMapper`, and `ZgwAuditTrail` only reads OpenRegister's trail. An exception ADR would license rule 2 for the day one of them stops doing that, which is the opposite of what the gate is for.

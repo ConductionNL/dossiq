@@ -14,6 +14,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/vue', async () => (await import('./helpers/ncFormStubs.js')).ncFormStubs())
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: { ...(await import('@nextcloud/vue')).NcDialog, name: 'CnDialog' } }))
 
 const objectStore = { fetchCollection: vi.fn() }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
@@ -128,7 +129,7 @@ describe('BulkReassignModal mounted', () => {
 		const wrapper = await mountModal()
 
 		await button(wrapper, 'Close').trigger('click')
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 		dialog.vm.$emit('closing')
 		dialog.vm.$emit('update:open', false)
 

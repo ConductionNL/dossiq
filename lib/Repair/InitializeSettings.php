@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Repair step that initializes Dossiq configuration via ConfigurationService.
@@ -64,6 +65,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Initialize Dossiq register and schemas via ConfigurationService';
 	}//end getName()
@@ -77,6 +79,7 @@ class InitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$output->info('Initializing Dossiq configuration...');
 
@@ -120,6 +123,8 @@ class InitializeSettings implements IRepairStep {
 	 * @param IOutput $output The output interface for progress reporting
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function reconcileAfterImport(IOutput $output): void {
 		// Always reconcile EVERY *_schema appconfig key directly from
@@ -163,6 +168,14 @@ class InitializeSettings implements IRepairStep {
 		// case type is saved (case-access-by-handling-team, REQ-ACC-10).
 		if ($this->teamAccess->reapply() === true) {
 			$output->info('Dossiq handling team rules written to the case schema');
+		}
+
+		// THE SAME IMPORT SHIPS THE DOCUMENT SCHEMA'S CLASSIFICATION BLOCK
+		// WITHOUT THE TENANT'S CLEARANCES. Without this a group mapped to
+		// `geheim` stops reading its secret documents through OpenRegister's
+		// object API, and through dossiq's caller reads, after an upgrade.
+		if ($this->settingsService->reapplyDocumentClearances() === true) {
+			$output->info('Dossiq document clearances written to the document schema');
 		}
 	}//end reconcileAfterImport()
 

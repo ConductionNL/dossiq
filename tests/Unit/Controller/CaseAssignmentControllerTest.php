@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseAssignmentController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -58,9 +58,9 @@ class CaseAssignmentControllerTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -76,7 +76,7 @@ class CaseAssignmentControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->assignment = $this->createMock(originalClassName: CaseAssignmentService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -206,6 +206,8 @@ class CaseAssignmentControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertTrue(condition: $response->getData()['mine']);
+		$this->assertSame(expected: 'true', actual: $response->getHeaders()['Deprecation']);
+		$this->assertSame(expected: 'x-openregister-action.claim', actual: $response->getHeaders()['X-Dossiq-Successor']);
 	}//end testClaimOnAFreeCaseRuns()
 
 	/**
@@ -231,7 +233,7 @@ class CaseAssignmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReleaseIsRefusedWithoutCaseAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->assignment->expects($this->never())->method('release');
 
 		$response = $this->controller()->release(caseId: 'case-1');
@@ -247,7 +249,7 @@ class CaseAssignmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReleaseOfSomebodyElsesCaseIsRefusedWithAStatus(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->assignment->method('release')->willThrowException(new RuntimeException('not_yours'));
 
 		$response = $this->controller()->release(caseId: 'case-1');
@@ -262,7 +264,7 @@ class CaseAssignmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReleaseOfYourOwnCaseRuns(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->assignment->expects($this->once())
 			->method('release')
 			->with('case-1', 'behandelaar')
@@ -286,7 +288,7 @@ class CaseAssignmentControllerTest extends TestCase {
 		$this->userSession = $session;
 		$this->assignment->expects($this->never())->method('state');
 		$this->assignment->expects($this->never())->method('claim');
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller()->claim(caseId: 'case-1')->getStatus());
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller()->release(caseId: 'case-1')->getStatus());

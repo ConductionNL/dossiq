@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md
+ * @spec openspec/specs/iv3-taakveld-2023-refinement/spec.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ class NoIv3CostReportInDossiqTest extends TestCase {
 	/**
 	 * No route serves an Iv3 report or a taakveld list.
 	 *
-	 * @spec openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#requirement-dossiq-exposes-classification-and-hours-never-a-sum-of-money-req-iv3-class-02
+	 * @spec openspec/specs/iv3-taakveld-2023-refinement/spec.md#requirement-dossiq-exposes-classification-and-hours-never-a-sum-of-money-req-iv3-class-02
 	 *
 	 * @return void
 	 */
@@ -102,7 +102,7 @@ class NoIv3CostReportInDossiqTest extends TestCase {
 	/**
 	 * No class or settings file under lib/ holds a taakveld list or an Iv3 report.
 	 *
-	 * @spec openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#requirement-dossiq-exposes-classification-and-hours-never-a-sum-of-money-req-iv3-class-02
+	 * @spec openspec/specs/iv3-taakveld-2023-refinement/spec.md#requirement-dossiq-exposes-classification-and-hours-never-a-sum-of-money-req-iv3-class-02
 	 *
 	 * @return void
 	 */
@@ -123,7 +123,7 @@ class NoIv3CostReportInDossiqTest extends TestCase {
 	/**
 	 * The case and case type hold no cost amount; the classification is a plain code.
 	 *
-	 * @spec openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#requirement-dossiq-exposes-classification-and-hours-never-a-sum-of-money-req-iv3-class-02
+	 * @spec openspec/specs/iv3-taakveld-2023-refinement/spec.md#requirement-dossiq-exposes-classification-and-hours-never-a-sum-of-money-req-iv3-class-02
 	 *
 	 * @return void
 	 */
@@ -145,7 +145,7 @@ class NoIv3CostReportInDossiqTest extends TestCase {
 	/**
 	 * The case type field picks from Shillinq's catalogue and falls back to a typed code.
 	 *
-	 * @spec openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#requirement-a-case-type-carries-its-iv3-taakveld-as-a-code-from-shillinqs-catalogue-req-iv3-class-01
+	 * @spec openspec/specs/iv3-taakveld-2023-refinement/spec.md#requirement-a-case-type-carries-its-iv3-taakveld-as-a-code-from-shillinqs-catalogue-req-iv3-class-01
 	 *
 	 * @return void
 	 */
@@ -160,14 +160,14 @@ class NoIv3CostReportInDossiqTest extends TestCase {
 		$this->assertSame(expected: 'shillinq', actual: $from['requiresApp']);
 		$this->assertSame(expected: 'Install Shillinq to choose from the BBV list.', actual: $from['missingText']);
 
-		$nl = $this->json(relative: 'l10n/nl.json')['translations'];
+		$nl = $this->json(relative: 'l10n/source/nl.json')['translations'];
 		$this->assertSame(expected: 'Installeer Shillinq om uit de BBV-lijst te kiezen.', actual: $nl[$from['missingText']] ?? null);
 	}//end testTheCaseTypeFieldReadsShillinqsCatalogue()
 
 	/**
 	 * The Reports page links out to Shillinq for costs and serves no cost report itself.
 	 *
-	 * @spec openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#requirement-the-reports-page-links-to-shillinq-for-costs-per-taakveld-req-iv3-class-03
+	 * @spec openspec/specs/iv3-taakveld-2023-refinement/spec.md#requirement-the-reports-page-links-to-shillinq-for-costs-per-taakveld-req-iv3-class-03
 	 *
 	 * @return void
 	 */

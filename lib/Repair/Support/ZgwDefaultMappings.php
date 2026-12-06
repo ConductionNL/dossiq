@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
  * them as they are, operator edits included. Only a version that differs from the remembered one asks
  * for a re-import, which replaces the stored mapping of each resource of that file by resource key.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class ZgwDefaultMappings {
 	/**
@@ -75,7 +75,7 @@ final class ZgwDefaultMappings {
 	 *
 	 * @return array<string, array<string, mixed>> Mapping configurations keyed by resource key
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function forRegister(string $registerId): array {
@@ -106,7 +106,7 @@ final class ZgwDefaultMappings {
 	 *
 	 * @return array<string, int> How many mappings each re-imported category wrote.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function reimportChanged(ZgwMappingServiceInterface $store, array $defaults): array {
 		$written = [];
@@ -129,7 +129,7 @@ final class ZgwDefaultMappings {
 	 *
 	 * @return list<string> The categories to re-import.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function changed(): array {
 		$imported = $this->imported();

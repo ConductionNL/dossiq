@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Reporting\WeeklyThroughput
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class WeeklyThroughputTest extends TestCase {
 
@@ -34,7 +34,7 @@ class WeeklyThroughputTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testEndDatesAreCountedInTheirIsoWeek(): void {
 		$rows = (new WeeklyThroughput())->rows(
@@ -64,7 +64,7 @@ class WeeklyThroughputTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNoCompletionsHaveNoWeeks(): void {
 		$this->assertSame(expected: [], actual: (new WeeklyThroughput())->rows(completed: [['endDate' => null]]));
@@ -75,7 +75,7 @@ class WeeklyThroughputTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAWeekAcrossNewYearCarriesItsIsoYear(): void {
 		$rows = (new WeeklyThroughput())->rows(completed: [['endDate' => '2027-01-01']], weeks: 1);

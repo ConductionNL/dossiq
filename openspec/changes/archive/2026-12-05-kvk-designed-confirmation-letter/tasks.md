@@ -1,0 +1,3 @@
+- [x] Replace the plain letter with the designed docx
+- [x] Default language nl-NL
+- [x] Update KvkRegistrationConfirmationLetterTest needles

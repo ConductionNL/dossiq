@@ -11,7 +11,7 @@
  * {@see \OCA\Dossiq\Service\SociaalDomein\CrossDomainExistence::assertGround()}
  * refuses without one before it reads anything at all. The plan's writes are
  * guarded by the case the plan belongs to, through the same
- * {@see CaseAccessGuard} every other write on a case uses, because a family
+ * {@see CaseAccessQuestion} every other write on a case uses, because a family
  * plan is the most sensitive record this app holds and an unguarded
  * `#[NoAdminRequired]` write on it is the IDOR gate 12 exists for.
  *

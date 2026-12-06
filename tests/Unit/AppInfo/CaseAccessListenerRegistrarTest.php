@@ -20,6 +20,7 @@ use OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars;
 use OCA\Dossiq\Listener\CaseDecisionAccessListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
+use OCA\Dossiq\Listener\CaseHandleVerbListener;
 use OCA\Dossiq\Listener\CaseTypeRightsRowsListener;
 use OCA\Dossiq\Listener\CaseTypeRightsSourcesListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -53,6 +54,7 @@ class CaseAccessListenerRegistrarTest extends TestCase {
 				['OCA\OpenRegister\Event\DecisionChangeRequestedEvent', CaseDecisionAccessListener::class],
 				['OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent', CaseDecisionAccessListener::class],
 				['OCA\OpenRegister\Event\MatrixRowsRequestedEvent', CaseTypeRightsRowsListener::class],
+				['OCA\OpenRegister\Event\PermissionsDeclaringEvent', CaseHandleVerbListener::class],
 				['OCA\OpenRegister\Event\ObjectCreatedEvent', CaseTypeRightsSourcesListener::class],
 				['OCA\OpenRegister\Event\ObjectUpdatedEvent', CaseTypeRightsSourcesListener::class],
 				['OCA\OpenRegister\Event\ObjectDeletedEvent', CaseTypeRightsSourcesListener::class],

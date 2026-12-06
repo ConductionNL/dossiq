@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Starter;
 use OCA\Dossiq\Kernel\Contracts\ReusableProcessStepServiceInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * A step several case types point at, rather than each keeping a copy.
@@ -115,6 +116,7 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
+	#[Override]
 	public function usedBy(string $stepId): ?array {
 		$caseTypes = $this->store->rows(configKey: self::CASE_TYPES);
 		if ($caseTypes === null) {
@@ -186,6 +188,7 @@ class ReusableProcessStepService implements ReusableProcessStepServiceInterface 
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
 	 */
+	#[Override]
 	public function delete(string $stepId): array {
 		$users = $this->usedBy(stepId: $stepId);
 		if ($users === null) {

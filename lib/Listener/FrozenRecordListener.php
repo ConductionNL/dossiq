@@ -40,6 +40,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The call site of the frozen-record capability.
@@ -78,6 +79,7 @@ class FrozenRecordListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/frozen-record/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			$this->onUpdating(event: $event);

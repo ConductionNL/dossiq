@@ -48,6 +48,7 @@ use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Minimal OpenRegister ObjectService shape used by StatusTransitionService.
@@ -82,6 +83,8 @@ interface ReplayObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -112,7 +115,7 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $this->createMock(WorkflowTemplateLoader::class),
 			guardRegistry: $this->createMock(GuardRegistry::class),
 			authorizer: new TransitionAuthorizer($this->createMock(IGroupManager::class), $this->logger),
@@ -137,7 +140,8 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 				dispatcher: $this->createMock(SideEffectDispatcher::class),
 				logger: $this->logger,
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 
 	}//end setUp()
 

@@ -45,6 +45,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCP\IL10N;
 use Throwable;
+use Override;
 
 /**
  * Guard: the status being entered is not already at its capacity.
@@ -81,6 +82,7 @@ class CapacityGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$targetId = trim((string)($guardConfig['toStatus'] ?? ''));
 		if ($targetId === '') {
@@ -382,7 +384,7 @@ class CapacityGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function arrayOf(mixed $row): array {
 		return (new SerialisedResult())->arrayOf(value: $row);

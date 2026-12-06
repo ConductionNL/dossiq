@@ -72,7 +72,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 * @param DisclosureCollection             $collection  Records a duplicate or unreadable pick as an exclusion.
 	 * @param ReviewWritesInterface|null $reviews    Opens an unmarked review for each added document.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CallerReadable $readable,
@@ -242,7 +242,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 *
 	 * @throws DisclosurePickRefused When the caller cannot read the file.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function addFile(DisclosurePickRun $run): string {
 		$fileId = (int)$run->key();
@@ -318,7 +318,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 *
 	 * @throws DisclosurePickRefused `already-on-case` or `not-readable`.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function assertLinkable(DisclosurePickRun $run, string $documentId): void {
 		$readable = false;

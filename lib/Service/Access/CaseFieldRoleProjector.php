@@ -75,6 +75,7 @@ use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Projects a case type's per-role field rules onto the live case schema.
@@ -177,6 +178,7 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
+	#[Override]
 	public function reapply(): bool {
 		return $this->write(caseTypeId: '', own: []);
 	}//end reapply()

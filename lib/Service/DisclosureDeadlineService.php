@@ -34,11 +34,9 @@ use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
-use OCA\Dossiq\Service\Notification\DeadlineWarningNotice;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Term\TermDefinitions;
-use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Service for WOO-mandated deadline calculation and tracking.
@@ -49,30 +47,14 @@ use Psr\Log\LoggerInterface;
  */
 class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 
-	use SearchesObjects;
-
 	/**
 	 * The case type slug the Woo term definition binds to (`td-woo-verzoek`).
 	 */
 	private const WOO_CASE_TYPE = 'woo-verzoek';
 
 	/**
-	 * Days before deadline at which T-7 warning is emitted.
-	 */
-	private const WARNING_THRESHOLD_DAYS = 7;
-
-	/**
-	 * Sends the warning, or the overdue notice, to the handler.
-	 *
-	 * @var DeadlineWarningNotice
-	 */
-	private readonly DeadlineWarningNotice $notices;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Settings service
-	 * @param INotificationManager $notificationManager Nextcloud notification manager
 	 * @param LoggerInterface $logger Logger
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 * @param TermDefinitions|null $definitions What `td-woo-verzoek` declares, and the
@@ -81,17 +63,14 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 	 *        ceiling and its roll. Required for {@see extendDeadline()}.
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
-		INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
 		private readonly CaseDateNormaliser $dates,
 		private readonly ?TermDefinitions $definitions = null,
 		private readonly ?DeadlineExtensionService $extensions = null,
 	) {
-		$this->notices = new DeadlineWarningNotice(notificationManager: $notificationManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -169,6 +148,7 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
+	#[Override]
 	public function extendDeadline(string $caseId, string $reason): array {
 		$this->refuseWithoutReason(reason: $reason);
 
@@ -263,118 +243,4 @@ class DisclosureDeadlineService implements DisclosureDeadlineServiceInterface {
 			)
 		);
 	}//end countedEndOf()
-
-	/**
-	 * Check case deadline and emit T-7 warning notifications.
-	 *
-	 * Should be called from a nightly background job. Emits a Nextcloud
-	 * notification to the assigned behandelaar when exactly 7 days remain.
-	 *
-	 * @param string $caseId The case UUID
-	 * @param string $handler The user ID of the behandelaar to notify
-	 *
-	 * @return array<string, mixed> Warning status with daysRemaining and isOverdue flags
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-4
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	public function checkAndWarn(string $caseId, string $handler): array {
-		$resolved = $this->resolveWarningDeadline(caseId: $caseId);
-		if ($resolved['deadline'] === null) {
-			return ['warned' => false, 'reason' => $resolved['reason']];
-		}
-
-		$daysRemaining = $this->signedDaysUntil(deadline: $resolved['deadline']);
-
-		$warning = [
-			'caseId' => $caseId,
-			'daysRemaining' => $daysRemaining,
-			'isOverdue' => ($daysRemaining < 0),
-		];
-		$warned = false;
-
-		if ($daysRemaining === self::WARNING_THRESHOLD_DAYS || $warning['isOverdue'] === true) {
-			$this->notices->send(userId: $handler, warning: $warning);
-			$warned = true;
-		}
-
-		return $warning + ['warned' => $warned];
-	}//end checkAndWarn()
-
-	/**
-	 * Load the case and resolve the deadline that the warning check operates on.
-	 *
-	 * @param string $caseId The case UUID
-	 *
-	 * @return array{deadline: \DateTimeImmutable|null, reason: string} The parsed deadline, or null with the blocking reason
-	 *
-	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
-	 */
-	private function resolveWarningDeadline(string $caseId): array {
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return ['deadline' => null, 'reason' => 'OpenRegister unavailable'];
-		}
-
-		$register = $this->settingsService->getConfigValue('register');
-		$caseSchema = $this->settingsService->getConfigValue('case_schema');
-
-		if (empty($register) === true || empty($caseSchema) === true) {
-			return ['deadline' => null, 'reason' => 'Case schema not configured'];
-		}
-
-		$case = $this->findObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $caseSchema,
-			id: $caseId
-		);
-		if ($case === null) {
-			return ['deadline' => null, 'reason' => 'Case not found'];
-		}
-
-		return $this->deadlineOf(case: $case);
-	}//end resolveWarningDeadline()
-
-	/**
-	 * The parsed deadline of a loaded case.
-	 *
-	 * @param array<string, mixed> $case The case
-	 *
-	 * @return array{deadline: \DateTimeImmutable|null, reason: string} The parsed deadline, or null with the blocking reason
-	 *
-	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
-	 */
-	private function deadlineOf(array $case): array {
-		$caseData = (array)$case;
-
-		// `deadline` only. It follows the statutory term, extension included
-		// (REQ-OTE-01); the undeclared `expectedResolution` is no longer written.
-		$deadlineStr = ($caseData['deadline'] ?? null);
-
-		if (empty($deadlineStr) === true) {
-			return ['deadline' => null, 'reason' => 'No deadline set'];
-		}
-
-		$deadline = $this->dates->tryParse($deadlineStr);
-		if ($deadline === null) {
-			return ['deadline' => null, 'reason' => 'Invalid deadline format'];
-		}
-
-		return ['deadline' => $deadline, 'reason' => ''];
-	}//end deadlineOf()
-
-	/**
-	 * Count the days between today and a deadline, negative once the deadline has passed.
-	 *
-	 * @param DateTimeImmutable $deadline The deadline to measure against
-	 *
-	 * @return int Days remaining, negative when overdue
-	 *
-	 * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
-	 */
-	private function signedDaysUntil(DateTimeImmutable $deadline): int {
-		return $this->dates->signedDaysBetween(from: $this->dates->today(), to: $deadline);
-	}//end signedDaysUntil()
-
 }//end class

@@ -31,6 +31,7 @@ use OCA\Dossiq\Tests\Unit\Settings\ShippedPackageCaseTypes;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 class CaseFlowDeclarationTest extends TestCase {
 	/**
@@ -184,6 +185,9 @@ class CaseFlowDeclarationTest extends TestCase {
 			// dossiq's, each registered in DossiqFlowNodeListener::NODES.
 			'dossiq.setStatus',
 			'dossiq.askPerson',
+			// OpenRegister's user-task node, which every shipped ask uses
+			// (change ask-person-onto-the-user-task-node).
+			'openregister.user-task',
 			// Their owners' (change flow-nodes-to-their-owners).
 			'decidiq.request-decision',
 			'filinq.generate-document',
@@ -462,7 +466,7 @@ class CaseFlowDeclarationTest extends TestCase {
 			['file' => $file, 'flow' => $flow] = $entry;
 
 			foreach ((array)($flow['nodes'] ?? []) as $node) {
-				if (($node['type'] ?? '') !== 'dossiq.askPerson') {
+				if (self::isAsk(node: $node) === false) {
 					continue;
 				}
 
@@ -471,19 +475,73 @@ class CaseFlowDeclarationTest extends TestCase {
 
 				$this->assertNotSame(
 					'',
-					trim((string)($node['config']['assignee'] ?? '')),
-					sprintf('%s names nobody. validateConfig refuses that, so the run dies at this step.', $where)
+					self::performerId(value: ($node['config']['assignee'] ?? '')),
+					sprintf('%s names nobody. An unassigned step is open to anyone.', $where)
 				);
 				$this->assertNotSame(
 					'',
-					trim((string)($node['config']['question'] ?? '')),
+					trim((string)($node['config']['title'] ?? $node['config']['question'] ?? '')),
 					sprintf('%s asks nothing.', $where)
 				);
+				if ($node['type'] === 'openregister.user-task') {
+					$this->assertTrue(
+						($node['config']['failOnWithdraw'] ?? false),
+						sprintf('%s continues on a cancelled task as if it were answered; set failOnWithdraw.', $where)
+					);
+				}
 			}
 		}
 
 		$this->assertGreaterThan(0, $asksSeen, 'The sweep found no shipped asks at all: the query, not the data, is broken.');
 	}//end testEveryAskNamesWhoIsBeingAsked()
+
+	/**
+	 * No shipped flow writes an advice request's outcome status itself.
+	 *
+	 * `advice-issued` and `inadmissible` are reached only through the advice
+	 * transition (AdvisoryCommitteeService::transitionAdviceStatus): it checks
+	 * the conclusion and the recommendation and that the caller chairs, and
+	 * DeliberationStartGuard refuses every other write into them. The bezwaar
+	 * advice flow ended on an object-write of `advice-issued`, so every run
+	 * failed on its last step after both asks had been answered (seen live,
+	 * 5 Dec 2026). The chair's signed transition writes the status; the flow
+	 * must not try to.
+	 *
+	 * @return void
+	 */
+	public function testNoShippedFlowWritesAnAdviceOutcomeStatus(): void {
+		$writesSeen = 0;
+
+		foreach ($this->shippedFlows() as $entry) {
+			['file' => $file, 'flow' => $flow] = $entry;
+
+			foreach ((array)($flow['nodes'] ?? []) as $node) {
+				if (($node['type'] ?? '') !== 'openregister.object-write'
+					|| ($node['config']['schema'] ?? '') !== 'bacAdviceRequest'
+				) {
+					continue;
+				}
+
+				$writesSeen++;
+				$this->assertNotContains(
+					needle: ($node['config']['fields']['status'] ?? null),
+					haystack: ['advice-issued', 'inadmissible'],
+					message: sprintf(
+						'%s, flow "%s", node "%s" writes an outcome status that only the advice transition may write.',
+						$file,
+						(string)($flow['name'] ?? '?'),
+						(string)($node['id'] ?? '?')
+					)
+				);
+			}
+		}
+
+		$this->assertGreaterThan(
+			expected: 0,
+			actual: $writesSeen,
+			message: 'The sweep found no advice request writes at all: the query, not the data, is broken.'
+		);
+	}//end testNoShippedFlowWritesAnAdviceOutcomeStatus()
 
 	/**
 	 * A templated assignee carries a literal fallback.
@@ -510,25 +568,25 @@ class CaseFlowDeclarationTest extends TestCase {
 			['file' => $file, 'flow' => $flow] = $entry;
 
 			foreach ((array)($flow['nodes'] ?? []) as $node) {
-				if (($node['type'] ?? '') !== 'dossiq.askPerson') {
+				if (self::isAsk(node: $node) === false) {
 					continue;
 				}
 
-				$assignee = trim((string)($node['config']['assignee'] ?? ''));
+				$assignee = self::performerId(value: ($node['config']['assignee'] ?? ''));
 				if (str_contains($assignee, '{{') === false) {
 					continue;
 				}
 
 				$checked++;
 				$where = sprintf('%s, flow "%s", node "%s"', $file, (string)($flow['name'] ?? '?'), (string)($node['id'] ?? '?'));
-				$fallback = trim((string)($node['config']['assigneeFallback'] ?? ''));
+				$fallback = self::performerId(value: ($node['config']['routingFallback'] ?? $node['config']['assigneeFallback'] ?? ''));
 
 				$this->assertNotSame(
 					'',
 					$fallback,
 					sprintf(
-						'%s names the template "%s" and no assigneeFallback. When it resolves to nobody the '
-						. 'step throws and the run dies, which is what a case filed with no assignee did.',
+						'%s names the template "%s" and no routingFallback. When it resolves to nobody the '
+						. 'task is open to anyone, and askPerson threw, which is what a case filed with no assignee did.',
 						$where,
 						$assignee
 					)
@@ -543,6 +601,32 @@ class CaseFlowDeclarationTest extends TestCase {
 
 		$this->assertGreaterThan(0, $checked, 'No shipped ask templates its assignee: the query, not the data, is broken.');
 	}//end testEveryTemplatedAssigneeDeclaresALiteralFallback()
+
+	/**
+	 * Whether a node asks a person: the user-task node, or the deprecated dossiq.askPerson.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 *
+	 * @return bool
+	 */
+	private static function isAsk(array $node): bool {
+		return in_array(($node['type'] ?? ''), ['openregister.user-task', 'dossiq.askPerson'], true);
+	}//end isAsk()
+
+	/**
+	 * The id a performer value names: a bare string, or the `id` of a `{type, id}` reference.
+	 *
+	 * @param mixed $value The configured performer.
+	 *
+	 * @return string The trimmed id, or ''.
+	 */
+	private static function performerId(mixed $value): string {
+		if (is_array($value) === true) {
+			return trim((string)($value['id'] ?? ''));
+		}
+
+		return trim((string)$value);
+	}//end performerId()
 
 	/**
 	 * Every flow declared in every shipped register file.
@@ -891,6 +975,12 @@ class CaseFlowDeclarationTest extends TestCase {
 			if ($signalKey !== '') {
 				$written[$signalKey] = $node['id'];
 			}
+
+			// The user-task node writes its outcome bag under outcomeKey.
+			$outcomeKey = trim((string)($config['outcomeKey'] ?? ''));
+			if ($type === 'openregister.user-task' && $outcomeKey !== '') {
+				$written[$outcomeKey] = $node['id'];
+			}
 		}//end foreach
 
 		$this->assertNotSame([], $written, 'The flow must write at least one case field.');
@@ -1121,7 +1211,7 @@ class CaseFlowDeclarationTest extends TestCase {
 					$roles[$role] = true;
 				}
 
-				$names[strtolower(trim((string)($status['name'] ?? '')))] = true;
+				$names[strtolower(trim(AuthoredText::plain($status['name'] ?? '')))] = true;
 			}
 
 			foreach ($required as $nodeId => $role) {

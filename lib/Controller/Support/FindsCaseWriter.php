@@ -5,7 +5,7 @@
  *
  * The caller lookup of the controllers that move a case (handover, version
  * move, rebind). The using class provides `$userSession` and `$accessGuard`
- * ({@see \OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface}).
+ * ({@see \OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface}).
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller\Support

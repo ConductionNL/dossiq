@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\Contracts\TransferredCaseFollowInterface;
 use OCA\Dossiq\Service\CaseTransfer\TransferStore;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Appends an act on a handed-over case to the sender activity of its accepted transfer.
@@ -91,6 +92,7 @@ class TransferredCaseFollow implements TransferredCaseFollowInterface {
 	 *
 	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
+	#[Override]
 	public function record(string $caseId, string $act, string $actor = ''): bool {
 		$caseId = trim($caseId);
 		if ($caseId === '' || in_array($act, self::ACTS, true) === false) {

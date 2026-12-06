@@ -47,6 +47,7 @@ use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\Dossiq\Service\WorkingDayCalculator;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Records and reports the first-response term.
@@ -101,6 +102,7 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
+	#[Override]
 	public function record(
 		string $caseId,
 		DateTimeImmutable $due,
@@ -140,6 +142,7 @@ class FirstResponseOutcome implements FirstResponseOutcomeInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-case-type-declares-a-first-response-term-and-the-overrun-is-stored-req-tcf-01
 	 */
+	#[Override]
 	public function report(array $filters = []): array {
 		$missed = 0;
 		$met = 0;

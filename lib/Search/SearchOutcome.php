@@ -37,7 +37,7 @@ use OCP\Search\SearchResultEntry;
  * @SuppressWarnings(PHPMD.StaticAccess) `SearchResult::complete()` and `::paginated()` are the only way Nextcloud's
  * search API builds a result; this class is the single place dossiq calls them.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class SearchOutcome {
 
@@ -49,7 +49,7 @@ final class SearchOutcome {
 	 *
 	 * @return SearchResult
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function complete(string $name, array $entries): SearchResult {
 		return SearchResult::complete(name: $name, entries: $entries);
@@ -64,7 +64,7 @@ final class SearchOutcome {
 	 *
 	 * @return SearchResult
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function paginated(string $name, array $entries, int|string $cursor): SearchResult {
 		return SearchResult::paginated(name: $name, entries: $entries, cursor: $cursor);

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Turns the failure a credential resolver or token validator raised into the refusal text.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CredentialRefusal {
 
@@ -63,7 +63,7 @@ class CredentialRefusal {
 	 * @return string The kind of credential that failed and why, without its value.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-public-api-access-with-keys-and-certificates/tasks.md#2.2
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function messageFor(Throwable $failure): string {
 		$message = $failure->getMessage();

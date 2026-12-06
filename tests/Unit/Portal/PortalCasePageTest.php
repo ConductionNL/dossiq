@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses   \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses   \OCA\Dossiq\Portal\CitizenManifest
  * @uses   \OCA\Dossiq\Portal\PortalConversation
  */
@@ -201,7 +202,7 @@ class PortalCasePageTest extends TestCase {
 		$pages = $this->pagesById(audience: $audience);
 
 		$this->assertSame(
-			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning'],
+			expected: ['overzicht', 'mijnZaken', 'berichten', 'verzoeken', 'sharedCases', 'startWooVerzoekAlgemeen', 'mijnVergunning', 'mijnDocumenten'],
 			actual: array_keys($pages)
 		);
 		$this->assertSame('Berichten', $pages['berichten']['label']);

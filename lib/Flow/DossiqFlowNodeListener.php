@@ -23,6 +23,7 @@ use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Presents dossiq's case actions to OpenRegister's flow engine.
@@ -54,7 +55,7 @@ use Throwable;
  *     check the template argument. The annotation is still correct and is what
  *     the engine actually dispatches; only the proof is unavailable here.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
 class DossiqFlowNodeListener implements IEventListener {
@@ -84,6 +85,11 @@ class DossiqFlowNodeListener implements IEventListener {
         DossiqTxSendMessageNode::class,
         DossiqTxSetCaseAnswerNode::class,
         DossiqTxWriteObjectNode::class,
+        DossiqCaseHoldNode::class,
+        DossiqCaseIncompletenessNode::class,
+        DossiqCaseApprovalNode::class,
+        DossiqCaseEndingNode::class,
+        DossiqCasePublicationNode::class,
     ];
 
 
@@ -116,8 +122,9 @@ class DossiqFlowNodeListener implements IEventListener {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
+    #[Override]
     public function handle(Event $event): void {
         if (($event instanceof RegisterFlowNodesEvent) === false) {
             return;

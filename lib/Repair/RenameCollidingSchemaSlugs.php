@@ -53,6 +53,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Renames this app's colliding schema slugs in place, ahead of the register import.
@@ -105,6 +106,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 *
 	 * @spec exclude No canonical spec covers the cross-app slug namespacing pass.
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Namespace the shillinq schema slugs that collided with another app';
 	}//end getName()
@@ -118,6 +120,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 *
 	 * @spec exclude No canonical spec covers the cross-app slug namespacing pass.
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		foreach (self::RENAMES as $from => $declared) {
 			$rename = new SlugRename(from: $from, to: $declared['to']);

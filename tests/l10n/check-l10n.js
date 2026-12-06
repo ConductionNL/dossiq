@@ -4,10 +4,10 @@
  *
  * Scans the frontend source for translation calls — t('<app>', '...'),
  * n('<app>', '...', '...', n) and the $t/$n template variants — and asserts
- * every literal source string is present as a key in l10n/en.json.
+ * every literal source string is present as a key in l10n/source/en.json.
  *
  * This is the i18n equivalent of the Nextcloud `l10n` extraction step: it
- * guarantees l10n/en.json can never silently drift from the t() calls a
+ * guarantees l10n/source/en.json can never silently drift from the t() calls a
  * component actually makes, so a translatable string can't ship with no
  * English source entry (and therefore no entry for translators to pick up).
  *
@@ -16,8 +16,8 @@
  * `node tests/l10n/check-l10n.js` from the app root.
  *
  * In addition to the used-key ⊂ en.json check, this script enforces
- * en.json ⇔ nl.json KEY-SET PARITY: every key in l10n/en.json MUST exist in
- * l10n/nl.json with a non-empty value (and vice versa). Without this, a new
+ * en.json ⇔ nl.json KEY-SET PARITY: every key in l10n/source/en.json MUST exist in
+ * l10n/source/nl.json with a non-empty value (and vice versa). Without this, a new
  * English source string can ship with no Dutch translation and a Dutch-locale
  * user silently sees the raw English key as fallback text — the gap that
  * `nl-locale-coverage-gap-and-dutch-keys` closed. It also FAILS on the
@@ -37,7 +37,7 @@
  * Modes:
  *   (default)  check only — exit non-zero if any used key is missing, the
  *              en/nl key sets diverge, OR a catalogue is out of order.
- *   --write    extraction — merge every missing used key into l10n/en.json
+ *   --write    extraction — merge every missing used key into l10n/source/en.json
  *              as `"<source>": "<source>"` (English source === key, the
  *              Nextcloud convention) and write BOTH catalogues back in
  *              canonical order. This is the reproducible "run extraction"
@@ -55,7 +55,7 @@
  * Env:
  *   L10N_APP_ID   override the app id (default: package.json "name")
  *   L10N_SRC_DIR  override the source dir to scan (default: src)
- *   L10N_FILE     override the en.json path (default: l10n/en.json)
+ *   L10N_FILE     override the en.json path (default: l10n/source/en.json)
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -115,7 +115,7 @@ if (!appId) {
 }
 
 const srcDir = path.join(ROOT, process.env.L10N_SRC_DIR || 'src')
-const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/en.json')
+const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/source/en.json')
 
 if (!fs.existsSync(srcDir)) {
 	console.error(`l10n-check: source dir not found: ${srcDir}`)
@@ -354,7 +354,7 @@ for (const file of manifestFiles) {
 // Dutch-as-key guard (REQ-I18N-04).
 //
 // A translation key is the ENGLISH SOURCE string. When a Dutch string is used as
-// the key, l10n/en.json maps it to itself and an English UI renders Dutch. The
+// the key, l10n/source/en.json maps it to itself and an English UI renders Dutch. The
 // docblock above claimed this was warned about since `nl-locale-coverage-gap-and-
 // dutch-keys`; it never was, and 23 live keys shipped that way: `Commissie` and
 // `Bezwaar` as column headers, `Kaartlaag` and `Subsidie` as page titles.
@@ -366,8 +366,8 @@ for (const file of manifestFiles) {
 // language-neutral-keys.json; everything else is the anti-pattern.
 //
 // The fix is NOT to change the key. Changing it orphans every other locale's
-// translation of it. Give the Dutch key an English VALUE in l10n/en.json and
-// leave the Dutch value in l10n/nl.json, the way 189 entries already do.
+// translation of it. Give the Dutch key an English VALUE in l10n/source/en.json and
+// leave the Dutch value in l10n/source/nl.json, the way 189 entries already do.
 // ---------------------------------------------------------------------------
 const neutralFile = path.join(ROOT, 'tests', 'l10n', 'language-neutral-keys.json')
 const dutchNlFile = path.join(path.dirname(enFile), 'nl.json')
@@ -467,7 +467,7 @@ if (WRITE && unsorted.length > 0) {
 const orderFail = unsorted.length > 0
 
 if (missing.length === 0 && !parityFail && !dutchFail && !orderFail) {
-	console.log('l10n-check: OK — every used translation key is present in l10n/en.json')
+	console.log('l10n-check: OK — every used translation key is present in l10n/source/en.json')
 	if (nlChecked) {
 		console.log('l10n-check: OK — en.json and nl.json key sets match (no missing Dutch translations)')
 	}
@@ -499,7 +499,8 @@ if (WRITE && missing.length > 0) {
 	fs.writeFileSync(enFile, JSON.stringify(full, null, 4) + '\n')
 	console.log(`l10n-check: WROTE ${missing.length} missing key(s) into `
 		+ `${path.relative(ROOT, enFile)} (source === English value, sorted). `
-		+ 'Review the diff and translate the nl.json side as needed.')
+		+ 'Review the diff, translate the nl.json side as needed, then run `npm run l10n:build` '
+		+ 'to regenerate l10n/<lang>.js and l10n/<lang>.json.')
 	// Fall through to the parity report so --write still surfaces nl gaps,
 	// but never auto-exits 0 while the Dutch side is incomplete.
 	if (!parityFail && !dutchFail) {
@@ -509,7 +510,7 @@ if (WRITE && missing.length > 0) {
 
 if (missing.length > 0 && !WRITE) {
 	console.error(`\nl10n-check: FAIL — ${missing.length} translation key(s) used in source `
-		+ 'but MISSING from l10n/en.json:')
+		+ 'but MISSING from l10n/source/en.json:')
 	for (const { key, locations } of missing.sort((a, b) => a.key.localeCompare(b.key))) {
 		console.error(`  • ${JSON.stringify(key)}`)
 		for (const loc of locations.slice(0, 5)) {
@@ -519,12 +520,12 @@ if (missing.length > 0 && !WRITE) {
 			console.error(`      … +${locations.length - 5} more`)
 		}
 	}
-	console.error('\nAdd the missing source strings to l10n/en.json (key === English source), '
+	console.error('\nAdd the missing source strings to l10n/source/en.json (key === English source), '
 		+ 'or run `node tests/l10n/check-l10n.js --write` to extract them automatically.')
 }
 
 if (parityFail) {
-	console.error('\nl10n-check: FAIL — l10n/en.json and l10n/nl.json key sets diverge.')
+	console.error('\nl10n-check: FAIL — l10n/source/en.json and l10n/source/nl.json key sets diverge.')
 	if (parityMissingInNl.length > 0) {
 		console.error(`\n  ${parityMissingInNl.length} key(s) in en.json but MISSING a Dutch translation in nl.json:`)
 		for (const key of parityMissingInNl.sort((a, b) => a.localeCompare(b)).slice(0, 40)) {
@@ -549,20 +550,20 @@ if (parityFail) {
 			console.error(`  … +${parityMissingInEn.length - 40} more`)
 		}
 	}
-	console.error('\nAdd the missing Dutch translations to l10n/nl.json so no Dutch-locale '
+	console.error('\nAdd the missing Dutch translations to l10n/source/nl.json so no Dutch-locale '
 		+ 'string falls back to the raw English key.')
 }
 
 if (dutchFail) {
 	console.error(`\nl10n-check: FAIL — ${dutchAsKey.length} used translation key(s) render Dutch to an English reader.`)
-	console.error('l10n/en.json maps each of these to the very same text l10n/nl.json does, so an English UI shows the Dutch string:')
+	console.error('l10n/source/en.json maps each of these to the very same text l10n/source/nl.json does, so an English UI shows the Dutch string:')
 	for (const key of dutchAsKey.sort((a, b) => a.localeCompare(b))) {
 		console.error(`  • ${JSON.stringify(key)}`)
 		for (const loc of [...used.get(key)].slice(0, 3)) {
 			console.error(`      ${loc}`)
 		}
 	}
-	console.error('\nGive each key an English VALUE in l10n/en.json and keep the Dutch value in l10n/nl.json.')
+	console.error('\nGive each key an English VALUE in l10n/source/en.json and keep the Dutch value in l10n/source/nl.json.')
 	console.error('Do NOT rename the key: that orphans every other locale\'s translation of it.')
 	console.error(`If the word really is identical in both languages, add it to ${path.relative(ROOT, neutralFile)}.`)
 }

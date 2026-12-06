@@ -14,7 +14,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import { caseTypeRuleRow, fromEditorCondition, ruleFields, toEditorCondition } from '../../src/services/caseTypeRules.js'
 
 vi.mock('@nextcloud/l10n', () => {
@@ -77,6 +77,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: stub('NcSelect'),
 	NcTextField: stub('NcTextField'),
 }))
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: stub('CnDialog') }))
 
 const INVENTORY = [
 	{ id: 'calculation:case:deadline', kind: 'calculation', key: 'deadline', label: 'deadline', enabled: true },

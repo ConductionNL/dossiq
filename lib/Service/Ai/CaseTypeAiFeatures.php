@@ -25,7 +25,7 @@
  *
  * @link https://dossiq.app
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
  */
 
 declare(strict_types=1);
@@ -33,11 +33,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Ai;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeAiFeaturesInterface;
+use Override;
 
 /**
  * Reads a case type's declared AI features.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
  */
 class CaseTypeAiFeatures implements CaseTypeAiFeaturesInterface {
 
@@ -82,8 +83,9 @@ class CaseTypeAiFeatures implements CaseTypeAiFeaturesInterface {
 	 * @return array<int, string> The feature slugs, in declaration order.
 	 *
 	 * @psalm-return list<string>
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
 	 */
+	#[Override]
 	public function onSurface(array $caseType, string $surface): array {
 		$features = [];
 		foreach ($this->declared(caseType: $caseType) as $slug => $declaredSurface) {
@@ -105,7 +107,7 @@ class CaseTypeAiFeatures implements CaseTypeAiFeaturesInterface {
 	 * @param array<string, mixed> $caseType The case type record.
 	 *
 	 * @return bool True when at least one feature is placed on a surface.
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
 	 */
 	public function anyDeclared(array $caseType): bool {
 		foreach ($this->declared(caseType: $caseType) as $surface) {
@@ -128,7 +130,7 @@ class CaseTypeAiFeatures implements CaseTypeAiFeaturesInterface {
 	 * @param array<string, mixed> $caseType The case type record.
 	 *
 	 * @return array<string, string> slug => surface.
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
 	 */
 	public function declared(array $caseType): array {
 		$raw = ($caseType[self::DECLARATION] ?? null);

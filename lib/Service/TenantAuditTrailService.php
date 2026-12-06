@@ -47,6 +47,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Tenant-stamped audit-trail emitter.
@@ -104,6 +105,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-compliance/spec.md
 	 */
+	#[Override]
 	public function emit(array $payload): array {
 		$entry = [
 			'ts' => (new DateTimeImmutable('now'))->format(DATE_ATOM),
@@ -154,7 +156,7 @@ class TenantAuditTrailService implements TenantAuditTrailServiceInterface {
 	 *
 	 * @return bool True when a durable audit row was written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeRow(array $entry, string $tenantId): bool {
 		$mapper = $this->getAuditTrailMapper();

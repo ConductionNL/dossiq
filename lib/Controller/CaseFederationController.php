@@ -88,7 +88,7 @@ class CaseFederationController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerFailedShareToken(): void {
 		$this->tokens->registerFailedToken(request: $this->request, action: self::THROTTLE_ACTION);
@@ -105,7 +105,7 @@ class CaseFederationController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -241,7 +241,7 @@ class CaseFederationController extends Controller {
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#a-remote-org-accepts-a-transfer-addressed-to-it-via-its-scoped-token
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.217.0",
+	"version": "2.238.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -446,6 +446,94 @@
 			"items": { "$ref": "#/$defs/adminSettingsEntry" },
 			"description": "Admin-only settings sections rendered by CnAppRoot's generic admin NcAppSettingsDialog, gated on app-owner-group membership (not OC.isUserAdmin()). An absent key or an empty array yields no admin nav entry and no admin dialog. See the manifest-admin-settings and admin-settings-owner-gating capabilities."
 		},
+		"connectors": {
+			"type": "array",
+			"default": [],
+			"description": "Connector adapters this app ships (ADR-024), one entry per adapter, so a consuming app can find an adapter without reading PHP. The entry is the contract (ADR-031): the adapter reads its capabilities and auth modes from it, never from a PHP constant. Consumed by the app's own backend, NOT by the Vue renderer. Optional and additive.",
+			"items": {
+				"type": "object",
+				"required": ["id", "category", "subCategory", "adapterClass", "label", "icon", "authModes", "capabilities", "rateLimits", "pollingMode", "schemaDiscovery", "documentationUrl"],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Stable kebab-case slot slug. Sibling apps reference the adapter by this literal value."
+					},
+					"category": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Connector category, e.g. \"data-infra\"."
+					},
+					"subCategory": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Sub-category within the category, e.g. \"rdbms\" or \"objectstore\" for data-infra."
+					},
+					"adapterClass": {
+						"type": "string",
+						"pattern": "^\\\\?[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$",
+						"description": "Fully qualified PHP class implementing the adapter."
+					},
+					"label": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Display name, as a translation key (ADR-024 §6), not a literal."
+					},
+					"icon": {
+						"type": "string",
+						"minLength": 1,
+						"description": "MDI glyph name or asset path."
+					},
+					"authModes": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"enum": ["apiKey", "basicAuth", "bearerToken", "serviceAccountJwt", "oauth2", "tls-client-cert", "aws-sigv4", "gcp-adc", "azure-msi", "none"]
+						},
+						"description": "How the adapter authenticates. \"none\" only for a read-only public source."
+					},
+					"capabilities": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+						},
+						"description": "What the adapter can do, e.g. read, write, schema-discover, subscribe-cdc, subscribe-events, bulk-export, bulk-import, query."
+					},
+					"rateLimits": {
+						"type": "object",
+						"required": ["requestsPerSecond", "burst", "dailyQuota"],
+						"additionalProperties": false,
+						"properties": {
+							"requestsPerSecond": { "type": ["integer", "null"], "minimum": 0, "description": "Sustained requests per second; null for unlimited." },
+							"burst": { "type": ["integer", "null"], "minimum": 0, "description": "Burst size; null for unlimited." },
+							"dailyQuota": { "type": ["integer", "null"], "minimum": 0, "description": "Requests per day; null for unlimited." }
+						},
+						"description": "Upstream rate limits the adapter honours."
+					},
+					"pollingMode": {
+						"type": "string",
+						"enum": ["pull", "push", "hybrid"],
+						"description": "Whether the adapter polls, is pushed to, or both."
+					},
+					"schemaDiscovery": {
+						"type": "string",
+						"enum": ["introspection", "manifest", "none"],
+						"description": "How the adapter learns the shape of the upstream data."
+					},
+					"documentationUrl": {
+						"type": "string",
+						"pattern": "^https?://",
+						"description": "Link to the upstream vendor documentation the adapter targets."
+					}
+				}
+			}
+		},
 		"credentials": {
 			"type": "array",
 			"description": "External-provider credentials this app can use via the OpenRegister credential broker (github, gitlab, …). Each entry declares which provider, why, and at what scope; the app never receives the secret — the broker performs the outbound call on the user's behalf. See the credential-broker capability.",
@@ -620,6 +708,26 @@
 		}
 	},
 	"$defs": {
+		"expressionCondition": {
+			"type": "object",
+			"required": ["expression"],
+			"additionalProperties": false,
+			"description": "sandboxed-code-frame: a form field's visibility from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A failed evaluation hides the field. Only a form field's `visibleWhen` takes it; everywhere else `visibleWhen` refuses `expression`.",
+			"properties": {
+				"expression": { "type": "string", "minLength": 1 }
+			}
+		},
+		"codeBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Maker code that runs only in a sandboxed frame (sandboxed-code-frame). `html`, `css` and `js` are the document's parts; the host serves the document (CnAppRoot codeFrameUrl), the library never writes it. `inputs` names what the page posts into the frame, a subset of object, rows, route and user. On a page it lives in `config.code` of a `type: custom` page without `component`; on a widget it sits beside `widgetKey: \"code-frame\"`, which then needs an `id` (`code` is the QR / barcode widget).",
+			"properties": {
+				"html": { "type": "string" },
+				"css": { "type": "string" },
+				"js": { "type": "string" },
+				"inputs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "enum": ["object", "rows", "route", "user"] } }
+			}
+		},
 		"recordListFooterAction": {
 			"type": "object",
 			"additionalProperties": true,
@@ -2207,6 +2315,7 @@
 					"type": "string",
 					"description": "Registry key identifying the widget component. Resolved against the customComponents map passed to CnAppRoot at boot."
 				},
+				"code": { "$ref": "#/$defs/codeBlock" },
 				"slot": {
 					"$ref": "#/$defs/slotValue",
 					"description": "Placement slot. Valid values: body, sidebar, header-actions, footer, modal (literals) or tab:<id> / section:<id> (pattern). Per-slot grid constraints are enforced via allOf/if-then below."
@@ -2523,10 +2632,15 @@
 										"type": "string",
 										"description": "Attention card: the line that says why this needs attention. `{value}` is replaced by the value visibleWhen read."
 									},
+									"maxActions": {
+										"type": "integer",
+										"minimum": 1,
+										"description": "Attention card: how many actions it shows. Default two, four under the board look (screens-banner-actions-parity, 2.237.0)."
+									},
 									"actions": {
 										"type": "array",
-										"maxItems": 2,
-										"description": "Attention card: at most two actions. The first is the primary one unless an action sets `primary: true`.",
+										"maxItems": 4,
+										"description": "Attention card: up to four actions; it shows `maxActions` of them (default two, four under the board look). The first is the primary one unless an action sets `primary: true`.",
 										"items": {
 											"type": "object",
 											"required": ["label"],
@@ -3520,6 +3634,16 @@
 					},
 					"additionalProperties": false
 				},
+				"draftFrom": {
+					"type": "object",
+					"description": "open-form: a draft kept elsewhere for the value one field holds, offered on the create form like a draft from an earlier visit. Whenever the form's `key` field changes, the registry handler named by `handler` is called with (value, formData) and answers { values, updated } or null. Offered with Restore and Discard, never applied by itself. Absent, a null answer or a failed call: nothing is offered.",
+					"required": ["key", "handler"],
+					"properties": {
+						"key": { "type": "string", "description": "The field whose value the draft is asked for, e.g. caseType." },
+						"handler": { "type": "string", "description": "Registry handler name (a kind:'handler' entry, a function-valued entry, or a legacy customComponents function)." }
+					},
+					"additionalProperties": false
+				},
 				"includeFields": {
 					"type": "array",
 					"items": { "type": "string" },
@@ -3891,7 +4015,8 @@
 				"properties": {
 					"children": { "items": { "$ref": "#/$defs/headerAction" } },
 					"tabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button shows (2.155.0)." },
-					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." }
+					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." },
+					"labelFrom": { "type": "string", "minLength": 1, "description": "On a detail page: a path in the record's context (`@context.caseType.sessions.0.actionLabel`, `@object.kind`) whose value, a string or a language map read in the user's language, the action shows as its label; `label` stays the fallback when the path answers nothing (header-action-label-from)." }
 				},
 				"unevaluatedProperties": false
 			}
@@ -3917,7 +4042,8 @@
 				"adminOnly": { "type": "boolean", "default": false, "description": "Detail page header actions only: show the link to instance admins alone, as on any action." },
 				"visibleWhen": { "$ref": "#/$defs/visibleWhen", "description": "An optional predicate gating whether the link renders, as on any action." },
 				"children": { "type": "array", "description": "Sub-actions in the link's own chevron dropdown, as on any action.", "items": { "$ref": "#/$defs/headerAction" } },
-				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." }
+				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." },
+				"placement": { "type": "string", "enum": ["description"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\")." }
 			}
 		},
 		"fieldValidation": {
@@ -4491,6 +4617,13 @@
 						}
 					],
 					"properties": {
+						"code": { "$ref": "#/$defs/codeBlock" },
+						"slotColumns": {
+							"type": "object",
+							"additionalProperties": { "type": "integer", "minimum": 1 },
+							"description": "Per-page column count for a widget slot (slot name to a positive integer), overriding the slot's default (12 for body, header-actions, footer, tab:* and section:*). CnPageRenderer provides it to CnWidgetGrid; a grid's own `columns` prop still wins. The bound gridX + gridWidth <= the resolved count is checked by validateManifestV2 after the schema, through resolveSlotColumns.",
+							"examples": [{ "body": 16 }]
+						},
 						"favourite": {
 							"type": "boolean",
 							"description": "Deprecated and ignored: there is no star any more, a favourite is a follow with notifications off. Kept so existing manifests stay valid; use follow."
@@ -4566,7 +4699,8 @@
 											"labelField": { "type": "string" },
 											"colorField": { "type": "string" },
 											"warnWhenPast": { "type": "boolean" },
-											"widgetProps": { "type": "object", "description": "`format: steps` only: the step progress configuration, as the `steps` cell's widgetProps ({ stepsSource, currentField, missedWhenSkipped, label, dots })." },
+											"widgetProps": { "type": "object", "description": "`format: steps` only: the step progress configuration, as the `steps` cell's widgetProps ({ stepsSource, currentField, missedWhenSkipped, label, text, dots }); `text` is a template with {current}, {total} and {name} that replaces the visible label (\"stap {current} van {total}\")." },
+											"text": { "type": "string", "description": "A template filled from the record as headerMeta is (`{path}`, `{path|user}`, ...), shown instead of the field's value: \"behandelaar {assignee|user}\". No chip when no token has a value." },
 											"visibleWhen": { "type": "object", "description": "A local visibleWhen condition read off the record (and `@context.<name>` records); the chip shows only while it holds." }
 										}
 									}
@@ -4776,13 +4910,21 @@
 								"additionalProperties": true,
 								"properties": {
 									"visibleWhen": {
-										"$ref": "#/$defs/visibleWhen",
+										"oneOf": [{ "$ref": "#/$defs/expressionCondition" }, { "$ref": "#/$defs/visibleWhen" }],
 										"description": "manifest-form-logic: optional conditional-visibility predicate. LOCAL mode (neither `endpoint` nor `source`) resolves `field` as a dot-path into the live form data — the first dot-segment MUST match a declared `config.fields[].key` (validateManifestV2 post-schema check). `endpoint` / `source` modes keep their existing fail-safe, evaluated-once-at-mount semantics."
 									},
+									"expressionDefault": { "type": "string", "minLength": 1, "description": "sandboxed-code-frame: the field's starting value from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A timeout or error leaves the field empty." },
 									"validation": {
 										"$ref": "#/$defs/fieldValidation",
 										"description": "manifest-form-logic: optional per-field validation rules, enforced client-side by CnFormPage before dispatch. See `$defs/fieldValidation` for the per-type semantics table."
-									}
+									},
+									"allowTyped": { "type": "boolean", "description": "type='signature': offer typing the name, sent as a PNG image in the signature font." },
+									"allowDrawn": { "type": "boolean", "description": "type='signature': offer the drawing pad (default true). A signature field must allow drawing or typing." },
+									"maxSeconds": { "type": "integer", "minimum": 5, "maximum": 120, "description": "type='audio': longest clip in seconds; recording stops by itself at the limit." },
+									"latField": { "type": "string", "minLength": 1, "description": "type='location': the property the latitude is written to (required)." },
+									"lngField": { "type": "string", "minLength": 1, "description": "type='location': the property the longitude is written to (required)." },
+									"accuracyField": { "type": "string", "minLength": 1, "description": "type='location': the property the accuracy in metres is written to." },
+									"allowMapPick": { "type": "boolean", "description": "type='location': offer a map where a click places the pin (default true)." }
 								}
 							}
 						},
@@ -4970,7 +5112,7 @@
 								"stagesFrom": {
 									"type": "string",
 									"minLength": 1,
-									"description": "A field path, read like a `visibleWhen` field, whose value holds the stages in the `stages` shape, e.g. `@context.caseType.nextStep`, so each case type keeps its own stage texts and checklist. The declared `stages` apply otherwise (2.129.0)."
+									"description": "A field path, read like a `visibleWhen` field, whose value holds the stages in the `stages` shape, e.g. `@context.caseType.nextStep`, so each case type keeps its own stage texts and checklist. The declared `stages` apply otherwise (2.129.0). An object with `stages` may also name `field`, the dot-path its stages are keyed on."
 								},
 								"variants": {
 									"type": "array",
@@ -4987,6 +5129,7 @@
 										}
 									}
 								},
+								"source": { "type": "object", "additionalProperties": false, "required": ["url"], "description": "next-step-checklist-tokens: for every stage that names none of its own, an endpoint whose answer (at `responsePath`) the card reads under `@source`, for counts the record does not hold (bids received, evaluators who scored). `url` and `params` take `@objectId` and `@object.<field>`. Read again for another record and after each save; while it reads, or after a failed read, tokens over `@source` stay empty.", "properties": { "url": { "type": "string", "minLength": 1 }, "method": { "type": "string", "enum": ["GET", "POST"], "default": "GET" }, "params": { "type": "object", "additionalProperties": true }, "responsePath": { "type": "string" } } },
 								"title": {
 									"anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }],
 									"description": "i18n key / heading used by a stage that names none. May name record fields as `{path}` tokens; a list is candidates, the first whose fields all have a value is used."
@@ -5002,6 +5145,7 @@
 											"title": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / heading of the card for this stage. May name record fields as `{path}` tokens (`What now? Step 2: {statusPublicLabel|lower}`); a list is candidates, the first whose fields all have a value is used." },
 											"after": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / one line under the button saying what follows. Takes `{path}` tokens and candidates as `title` does." },
 											"afterTitle": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / a bold sentence above `after`, for a stage whose side states something instead of offering a button (contact-moment-parts). Takes tokens and candidates as `after` does." },
+											"source": { "type": "object", "additionalProperties": false, "required": ["url"], "description": "next-step-checklist-tokens: an endpoint whose answer (at `responsePath`) the card reads under `@source`, for counts the record does not hold (bids received, evaluators who scored). `url` and `params` take `@objectId` and `@object.<field>`. Read again for another record and after each save; while it reads, or after a failed read, tokens over `@source` stay empty.", "properties": { "url": { "type": "string", "minLength": 1 }, "method": { "type": "string", "enum": ["GET", "POST"], "default": "GET" }, "params": { "type": "object", "additionalProperties": true }, "responsePath": { "type": "string" } } },
 											"checklist": {
 												"type": "array",
 												"description": "What this stage still needs. An empty list shows no card.",
@@ -5010,8 +5154,8 @@
 													"additionalProperties": false,
 													"required": ["label"],
 													"properties": {
-														"label": { "type": "string", "minLength": 1, "description": "i18n key / text of the item." },
-														"hint": { "type": "string", "description": "i18n key / short note after the label, for example '2 of 5 done'." },
+														"label": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / text of the item. Takes `{path}` tokens and candidates as `title` does, also over `@source.<path>` when the stage reads a `source` (`[\"{@source.submissions} bids received\", \"The bids are in\"]`); an item none of whose candidates fills is left out (next-step-checklist-tokens, 2.220.0)." },
+														"hint": { "anyOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }], "description": "i18n key / short note after the label, for example '2 of 5 done'. Takes tokens and candidates as `label` does." },
 														"doneField": { "type": "string", "minLength": 1, "description": "Dot-path on the record. The item is done when it holds a value; a list counts when it is not empty." },
 														"doneWhen": { "type": "object", "description": "A local visibleWhen condition ({ field, op, value } or { all | any }). The item is done when it is true. Wins over `doneField`." },
 														"done": { "type": "boolean", "description": "A fixed state, for an item the record cannot answer." }
@@ -5105,7 +5249,7 @@
 						"tabsFrom": {
 							"type": "string",
 							"minLength": 1,
-							"description": "type='detail': a field path, read like a `visibleWhen` field, whose value picks the tabs of the page's tabs widgets and their order for this record, e.g. `@context.caseType.tabs` (DqAanbesteding). A non-empty list of tab ids keeps those tabs in that order; otherwise the declared tabs stay, and edit mode shows them all (2.128.0)."
+							"description": "type='detail': a field path, read like a `visibleWhen` field, whose value picks the tabs of the page's tabs widgets and their order for this record, e.g. `@context.caseType.tabs` (DqAanbesteding). A non-empty list of tab ids keeps those tabs in that order; otherwise the declared tabs stay, and edit mode shows them all (2.128.0). A tab declared `pinned: true` stays when the pick leaves it out, right after the picked tab declared before it."
 						},
 						"quickActionsFrom": {
 							"oneOf": [
@@ -5146,6 +5290,16 @@
 							"description": "Bulk actions rendered in the contextual selection strip that appears while rows are selected. Same shape as the row-level `actions[]` ($ref action), but the handler receives the SELECTION rather than a row: `{ actionId, selectedIds, count }`. For `type: \"open-modal\"` the selection is merged into the modal's props as `selectedIds` and `count`, so a manifest-declared modal component can act on the selection without the page hand-writing anything. Reserved ids (`copy`, `delete`) are dropped at render time: the strip already ships both as built-ins. Before this existed the strip had only a `#selection-actions` slot, which only a hand-written host component could fill \u2014 so a page declared in a manifest could carry row actions and header actions but never a bulk one.",
 							"items": { "$ref": "#/$defs/action" }
 						},
+						"bulkEdit": {
+							"type": "object",
+							"description": "type='index': adds the built-in Change a field to the selection strip. `fields` names the properties a user may set on every selected row at once, as one previewed OpenRegister bulk job (CnBulkEditDialog). Hidden when the instance's /api/bulk-actions lacks openregister:set-properties. Maps to CnIndexPage `bulkEdit`.",
+							"properties": {
+								"fields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The property keys offered, in this order." }
+							},
+							"required": ["fields"],
+							"additionalProperties": false
+						},
+						"bulkTransitions": { "type": "boolean", "description": "type='index': adds the built-in Run a step to the selection strip: one lifecycle action, from those the selected rows allow, as one previewed bulk job. Hidden when the instance lacks openregister:transition. Maps to CnIndexPage `bulkTransitions`." },
 						"actions": {
 							"type": "array",
 							"items": {
@@ -5332,6 +5486,13 @@
 							"type": "object",
 							"additionalProperties": { "$ref": "#/$defs/fieldOverride" },
 							"description": "Per-field overrides merged over the schema-derived field descriptors in the page's built-in Add/Edit form dialog (e.g. `{ \"description\": { \"widget\": \"textarea\" } }`). Which widget a field renders as belongs to the surface, not to the schema. Maps to CnIndexPage / CnDetailPage `fieldOverrides`."
+						},
+						"requiredFields": {
+							"oneOf": [
+								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+							],
+							"description": "Extra required property names for the page's built-in Add/Edit form dialog, merged with the schema's `required` for marking and checking: a list, or a map from schema slug (or id) to a list. The server stays the enforcement. Maps to CnIndexPage `requiredFields`."
 						},
 						"createDefaults": {
 							"type": "object",
@@ -5547,12 +5708,13 @@
 												"type": ["array", "null"],
 												"items": {
 													"type": "object",
-													"required": ["field"],
+													"anyOf": [{ "required": ["field"] }, { "required": ["kind"] }],
 													"properties": {
 														"field": { "type": "string", "minLength": 1 },
+"kind": { "type": "string", "enum": ["quickFilters", "sort"], "description": "quickFilters: the select picks the quick filter; sort: it picks the order from options (each with an optional order)." },
 														"label": { "type": "string" },
 														"allLabel": { "type": "string" },
-														"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" } } } },
+														"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" }, "order": { "type": ["string", "object", "array"] } } } },
 														"source": { "type": "object", "properties": { "register": { "type": "string" }, "schema": { "type": "string" }, "labelField": { "type": "string" }, "filter": { "type": "object" } } }
 													}
 												},
@@ -5965,6 +6127,7 @@
 									"label": { "type": "string", "description": "Control label (i18n key or plain text)." },
 									"type": { "type": "string", "enum": ["select", "quarter", "year"], "default": "select", "description": "Control type, carried over from v1. \"quarter\" and \"year\" generate their options: the current quarter or year first, then `count - 1` before it, valued YYYY-Qn or YYYY." },
 									"count": { "type": "integer", "minimum": 1, "description": "With type \"quarter\" or \"year\": how many to offer (default 8 quarters, 5 years)." },
+									"ahead": { "type": "integer", "minimum": 0, "default": 0, "description": "With type \"year\": how many coming years to offer above the current one; the filter still starts on the current year (supervision-plan-board-gaps, board DqSupervisionPlan)." },
 									"control": { "type": "string", "enum": ["select", "segmented", "none"], "default": "select", "description": "How the filter is drawn: a select, a compact segmented group, or none (the value is seeded for the widgets and the description, and no control is drawn)." },
 									"clearable": { "type": "boolean", "default": false, "description": "Lets the reader clear the select back to all; `placeholder` names that state (2.130.0)." },
 									"placeholder": { "type": "string", "description": "What a cleared select shows, e.g. \"All case types\", through the app's translate (2.130.0)." },
@@ -6174,7 +6337,7 @@
 									"headerButtons": { "type": "array", "description": "The header buttons while the preset applies; same shape as config.headerButtons (index-scope-presentation)." },
 									"breadcrumb": { "description": "The breadcrumb while the preset applies; same shape as config.breadcrumb (index-scope-presentation).", "anyOf": [{ "$ref": "#/$defs/breadcrumbCrumb" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/breadcrumbCrumb" } }] },
 									"headerMeta": { "type": "string", "minLength": 1, "description": "The note after the breadcrumb while the preset applies (index-scope-presentation)." },
-									"afterList": { "type": "array", "description": "The cards after the list while the preset applies; same shape as config.afterList (index-scope-presentation).", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" } } } }
+									"afterList": { "type": "array", "description": "The cards after the list while the preset applies; same shape as config.afterList (index-scope-presentation).", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" }, "selectionFrom": { "type": "string", "minLength": 1 } } } }
 								}
 							}
 						},
@@ -6264,7 +6427,8 @@
 								"chips": { "type": "array", "description": "Pills under the description, one per entry whose field holds a value; the text reads through the entry's formatter, `colorMap` and `labels` work as on a pill (2.132.0). With `each`, a list field gives one pill per entry: `each` names the entry's field or is a template filled from the entry (card-list-chips).", "items": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "object", "additionalProperties": false, "required": ["field"], "properties": { "field": { "type": "string", "minLength": 1 }, "each": { "type": "string", "minLength": 1 }, "tones": { "type": "array", "description": "On a list chip (each): the first tone whose `when` (a visibleWhen condition read on the list entry) holds gives the chip its variant (card-list-chip-tones, 2.159.0).", "items": { "type": "object", "additionalProperties": false, "required": ["when", "variant"], "properties": { "when": { "type": "object" }, "variant": { "type": "string", "enum": ["default", "primary", "success", "warning", "error", "info", "purple", "teal"] } } } }, "resolve": { "type": "object", "additionalProperties": false, "description": "pill-color-field: the field holds the id of a record; the pill takes the tone that record's colour maps onto and shows its icon. Register and schema default to the field's reference.", "properties": { "register": { "type": "string", "minLength": 1 }, "schema": { "type": "string", "minLength": 1 }, "colorField": { "type": "string", "minLength": 1 }, "iconField": { "type": "string", "minLength": 1 } } }, "formatter": { "type": "string", "minLength": 1 }, "formatterOptions": { "type": "object" }, "colorMap": { "type": "object", "additionalProperties": { "type": "string", "enum": ["default", "primary", "success", "warning", "error", "info", "purple", "teal"] } }, "labels": { "type": "object", "additionalProperties": { "type": "string" } }, "variant": { "type": "string", "enum": ["default", "primary", "success", "warning", "error", "info", "purple", "teal"] } } }] } }
 							}
 						},
-						"afterList": { "type": "array", "description": "type='index': cards after the list, stacked full width in the listed order, the counterpart of statRow above it (index-scope-presentation). Each entry is a widget definition resolved like statRow's. A query preset or a folder scope can set its own. Maps to CnIndexPage `afterList`.", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" } } } },
+						"afterList": { "type": "array", "description": "type='index': cards after the list, stacked full width in the listed order, the counterpart of statRow above it (index-scope-presentation). Each entry is a widget definition resolved like statRow's. A query preset or a folder scope can set its own. Maps to CnIndexPage `afterList`.", "items": { "type": "object", "required": ["id", "type"], "properties": { "id": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "subtitle": { "type": "string" }, "content": { "type": "object" }, "headerLink": { "type": "object" }, "selectionFrom": { "type": "string", "minLength": 1, "description": "The id of a record list (content.selects) after the same list: this card shows the record that list chose, as on that record's detail page (@objectId, @object.<field>, {field} in the title), and waits until it has chosen one (list-chooses-the-record-beside-it)." } } } },
+						"afterListSection": { "type": "object", "additionalProperties": false, "description": "type='index': the section the cards after the list form: a title draws a heading with the subtitle under it; columns 'auto' sets the cards side by side, at least 300px each (list-chooses-the-record-beside-it, board DqContracts). Maps to CnIndexPage `afterListSection`.", "properties": { "title": { "type": "string" }, "subtitle": { "type": "string" }, "columns": { "type": "string", "enum": ["auto"] } } },
 						"statRow": {
 							"type": "array",
 							"default": [],
@@ -6349,6 +6513,86 @@
 								{ "$ref": "#/$defs/breadcrumbCrumb" },
 								{ "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/breadcrumbCrumb" } }
 							]
+						},
+						"breadcrumbPlacement": {
+							"type": "string",
+							"enum": ["row2", "above"],
+							"default": "row2",
+							"description": "type='detail', board look: where the breadcrumb is drawn; 'row2' in the header's second row beside the pills (DqZaak), 'above' on a line of its own above the header (the KVK detail boards; detail-breadcrumb-above-header). Maps to CnDetailPage `breadcrumbPlacement`."
+						},
+						"headerLine": {
+							"description": "type='detail': a line under the record's name filled from the record (detail-header-line-tile-state), as the KVK case boards draw who filed the case and when. A template like headerMeta's, or a list of { when?, text } where the first entry whose local visibleWhen holds (or that has no when) gives the template. Maps to CnDetailPage `headerLine`.",
+							"oneOf": [
+								{ "type": "string", "minLength": 1 },
+								{
+									"type": "array",
+									"minItems": 1,
+									"items": {
+										"type": "object",
+										"additionalProperties": false,
+										"required": ["text"],
+										"properties": {
+											"when": { "type": "object" },
+											"text": { "type": "string" }
+										}
+									}
+								}
+							]
+						},
+						"tabsInHeader": {
+							"type": "boolean",
+							"description": "type='detail': draw the tab strip of the body's tabs widget at the foot of the header card, across its full width above the body and the side column, as kvk/DqCompany draws it (detail-tabs-in-header). The widget keeps its panels and open tab; every tab is drawn in that strip and the widget's Actions menu beside the strip is not. Maps to CnDetailPage `tabsInHeader`."
+						},
+						"headerFacts": {
+							"type": "array",
+							"description": "type='detail': labelled facts under the record's name (detail-header-facts), a muted label and a bold value each, side by side, as kvk/DqCompany draws KVK-nummer, Hoofdvestiging and Bezoekadres. Each { key?, label, text, when? }: text a template like headerLine's ({path}, {path|format}, {path|postcode}), when an optional local visibleWhen; a fact whose when fails or whose text fills no token is left out. Maps to CnDetailPage `headerFacts`.",
+							"items": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["label", "text"],
+								"properties": {
+									"key": { "type": "string", "minLength": 1 },
+									"label": { "type": "string", "minLength": 1 },
+									"text": { "type": "string", "minLength": 1 },
+									"when": { "type": "object" }
+								}
+							}
+						},
+						"headerTile": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["icon"],
+							"description": "type='detail': a 64px tile with an icon beside the record's name (detail-header-line-tile-state), as kvk/DqCompany draws the company's building. `icon` an icon name CnIcon resolves; `when` an optional local visibleWhen on the record. Maps to CnDetailPage `headerTile`.",
+							"properties": {
+								"icon": { "type": "string", "minLength": 1 },
+								"when": { "type": "object" }
+							}
+						},
+						"headerStateWhen": {
+							"type": "array",
+							"description": "type='detail': states the header carries for the record (detail-header-line-tile-state). Every { when, state } whose local visibleWhen holds adds the class cn-detail-page__header--state-<state> and the name to data-header-state, so a theme can draw a late case's header (kvk/DqCaseAnnualAccounts). Maps to CnDetailPage `headerStateWhen`.",
+							"items": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["when", "state"],
+								"properties": {
+									"when": { "type": "object" },
+									"state": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+								}
+							}
+						},
+						"layoutLeaf": {
+							"type": "string",
+							"description": "type='detail': leaf id of a page-layout provider, for example buildiq-page-layout (runtime-detail-layout). Once the record loads the page reads that leaf for it and lets the first answered layout replace, part by part, headerFields (header.fields), the order and labels of sidebarTabs (tabs) and the body widgets (widgets); a part the answer does not carry keeps this config's. No answer or a failing read renders this config unchanged. Maps to CnDetailPage `layoutLeaf`."
+						},
+						"headerFieldsPlain": {
+							"type": "boolean",
+							"default": false,
+							"description": "type='detail': draw headerFields as one plain line of muted text with a middle dot between the values, without chip frames (detail-header-fields-plain), as the KVK case boards draw 'HR-2026-0412 · stap 4 van 5 · behandelaar Sanne Verhoeven' beside the pills. Maps to CnDetailPage `headerFieldsPlain`."
+						},
+						"headerActionsBelowWhen": {
+							"type": "object",
+							"description": "type='detail': put the header buttons on a row under the title only for the records this local visibleWhen holds for (detail-header-line-tile-state), so one page follows two boards: kvk/DqCaseAnnualAccounts draws a filing case's actions under the header line, kvk/DqCaseSoleProprietorship on the pills row. headerActionsBelow true puts them below for every record. Maps to CnDetailPage `headerActionsBelowWhen`."
 						},
 						"headerCard": {
 							"type": "boolean",
@@ -6497,16 +6741,17 @@
 							"type": ["array", "null"],
 							"items": {
 								"type": "object",
-								"required": ["field"],
+								"anyOf": [{ "required": ["field"] }, { "required": ["kind"] }],
 								"properties": {
 									"field": { "type": "string", "minLength": 1 },
+"kind": { "type": "string", "enum": ["quickFilters", "sort"], "description": "quickFilters: the select picks the quick filter; sort: it picks the order from options (each with an optional order)." },
 									"label": { "type": "string" },
 									"allLabel": { "type": "string" },
-									"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" } } } },
+									"options": { "type": "array", "items": { "type": "object", "required": ["value"], "properties": { "value": { "type": ["string", "number", "boolean"] }, "label": { "type": "string" }, "order": { "type": ["string", "object", "array"] } } } },
 									"source": { "type": "object", "properties": { "register": { "type": "string" }, "schema": { "type": "string" }, "labelField": { "type": "string" }, "filter": { "type": "object" } } }
 								}
 												},
-							"description": "type='index': selects before the search field, after the segment switch, `[{ field, label?, allLabel?, options?, source? }]`. Each reads '<label>: All'; a choice sets the page filter on its field, All takes it off. Options: the declared ones, else the field's enum, else the records the field references (`source` or the property's $ref) by `labelField` (default title). Absent draws nothing (index-page-filter-selects)."
+							"description": "type='index': selects before the search field, after the segment switch, `[{ field, label?, allLabel?, options?, source? }]`. Each reads '<label>: All'; a choice sets the page filter on its field, All takes it off. Options: the declared ones, else the field's enum, else the records the field references (`source` or the property's $ref) by `labelField` (default title). Absent draws nothing (index-page-filter-selects). An entry `{ kind: 'quickFilters', label? }` picks the quick filter instead, `{ kind: 'sort', label?, options: [{ value, label, order? }] }` the order; neither offers All (filter-select-quick-filters-and-sort)."
 						},
 						"actionToggles": {
 							"type": "object",

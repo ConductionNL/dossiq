@@ -317,6 +317,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -625,6 +626,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -634,6 +636,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -998,6 +1001,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -1006,7 +1010,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -1118,6 +1123,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -1127,6 +1133,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -1368,6 +1375,7 @@
                 "waitingOnApplicant",
                 "waitingOn",
                 "assignedGroupPublicName",
+                "organisationPublicName",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -1377,6 +1385,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -1536,6 +1545,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "minTrust": "low",
                 "fields": [
                     "title",
@@ -1593,6 +1603,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "minTrust": "low",
                 "fields": [
                     "title",
@@ -1958,6 +1969,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -2266,6 +2278,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2275,6 +2288,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -2640,6 +2654,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2648,7 +2663,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -2760,6 +2776,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2769,6 +2786,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -3010,6 +3028,7 @@
                 "waitingOnApplicant",
                 "waitingOn",
                 "assignedGroupPublicName",
+                "organisationPublicName",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -3019,6 +3038,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -3482,6 +3502,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -3776,6 +3797,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "minTrust": "substantial",
                 "fields": [
                     "title",
@@ -3844,6 +3866,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -3853,6 +3876,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -4217,6 +4241,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -4225,7 +4250,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -4337,6 +4363,7 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "organisationPublicName",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -4346,6 +4373,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -4587,6 +4615,7 @@
                 "waitingOnApplicant",
                 "waitingOn",
                 "assignedGroupPublicName",
+                "organisationPublicName",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -4596,6 +4625,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],

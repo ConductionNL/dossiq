@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const task = read('src/manifest.json').pages.find((page) => page.id === 'TaskDetail').config
 const card = task.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-case')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the task\'s Zaak card owner line (DqTask)', () => {
 	it('names the case\'s term as the board writes it', () => {

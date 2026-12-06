@@ -18,7 +18,7 @@ const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id 
 const widgets = simple.configAppend.widgets
 const card = widgets.find((widget) => widget.id === 'case-related-cases-card')
 const tabs = simple.configPatch.widgets['case-panels'].content.tabs
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const relationTypes = fs.readFileSync(path.join(ROOT, 'lib/Service/CaseRelationService.php'), 'utf8')
 	.match(/RELATION_TYPES = \[([^\]]*)\]/)[1].match(/'([^']+)'/g).map((quoted) => quoted.slice(1, -1))
 const roles = read('lib/Settings/dossiq_register.json').components.schemas.statusType.properties.role.enum

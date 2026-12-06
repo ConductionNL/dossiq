@@ -210,6 +210,8 @@ class SchemaSlugMap {
 		'overdrachtAuditLog' => 'overdracht_audit_log_schema',
 		// Case-email integration (case-email-integration spec).
 		'emailTemplate' => 'email_template_schema',
+		// The wording of the notices to a resident (one-term-capability D5).
+		'noticeTemplate' => 'notice_template_schema',
 		// Consultation management (consultation-management spec).
 		'consultation' => 'consultation_schema',
 		// One declared mechanism for everything a case waits on somebody else
@@ -250,6 +252,8 @@ class SchemaSlugMap {
 		// A tender's notices and what counts as a material change after publication (REQ-PPP-004).
 		'publicationNotice' => 'publication_notice_schema',
 		'materialChangeRule' => 'material_change_rule_schema',
+		// A tender's award criteria and their weights, the columns of its evaluation matrix.
+		'awardCriterion' => 'award_criterion_schema',
 		'besluitinformatieobject' => 'dossier_besluitinformatieobject_schema',
 		'informatieobjecttype' => 'dossier_informatieobjecttype_schema',
 		// CMMN adaptive case-plan definitions (cmmn-adaptive-case spec).

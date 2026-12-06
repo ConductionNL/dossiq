@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ class ZgwWriteCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheConstructorSetsTheFourFactsOfAWrite(): void {
 		$write = new ZgwWriteCheck(zgwApi: 'zaken', resource: 'statussen', action: 'create', body: ['zaak' => 'z-1']);
@@ -67,7 +67,7 @@ class ZgwWriteCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testValidateTakesTheCheckWhole(): void {
 		foreach ([ZgwBusinessRulesServiceInterface::class, ZgwBusinessRulesService::class] as $class) {

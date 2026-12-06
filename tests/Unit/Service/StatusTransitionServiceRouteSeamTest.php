@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The OpenRegister ObjectService shape CaseStatusStore reads through.
@@ -92,6 +93,8 @@ interface RouteSeamObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class StatusTransitionServiceRouteSeamTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -192,7 +195,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		$this->statusChecklist = $this->createMock(StatusChecklist::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new StatusTransitionService(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $this->guardRegistry,
 			authorizer: new TransitionAuthorizer($this->groupManager, $logger),
@@ -217,7 +220,8 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $logger,
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 	}//end setUp()
 
 	/**

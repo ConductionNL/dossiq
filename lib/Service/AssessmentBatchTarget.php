@@ -64,7 +64,7 @@ final class AssessmentBatchTarget {
 	 *                              1 for a new assessment, and the document it judged.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(array $assessment, ?string $uuid): array {
 		$saved = $this->objectService->saveObject(

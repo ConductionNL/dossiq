@@ -35,6 +35,7 @@ use RuntimeException;
  * teamOf() / teamsOf() read the roles through the configured register and schema.
  *
  * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
+ * @uses \OCA\Dossiq\Service\Team\RoleTree
  */
 class PrimaryTeamServiceReadTest extends TestCase {
 

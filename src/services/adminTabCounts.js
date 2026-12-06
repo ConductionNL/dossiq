@@ -29,7 +29,7 @@ const SOURCES = {
  *
  * @param {{path: string, params: object}} source The list.
  * @return {Promise<number|null>} The total, or null when it could not be read.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 async function countOf(source) {
 	try {

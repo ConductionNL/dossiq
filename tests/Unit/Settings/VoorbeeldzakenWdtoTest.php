@@ -73,13 +73,35 @@ class VoorbeeldzakenWdtoTest extends TestCase {
 		$this->assertSame(expected: 'Ter besluitvorming', actual: $nota['lookups']['status-ter-besluitvorming']['where']['name']);
 		$this->assertStringContainsString(needle: 'Wdto', haystack: $nota['data']['title']);
 
-		// The route's paraaf on this nota is the director's; Hans Koster's parafen on other stukken in the Wdto dossier are not.
-		$onNota = static fn (array $row): bool => $row['data']['objectUuid'] === '{{object:'.self::NOTA.'.id}}' && $row['data']['assignee'] !== '{{cast:hans.uid}}';
+		// The route's open paraaf on this nota is the director's; Hans Koster's parafen on other stukken in the Wdto dossier are not,
+		// and the legislative check and the regulator's advice are finished tasks of the route (DqNota Taken).
+		$onNota = static fn (array $row): bool => $row['data']['objectUuid'] === '{{object:'.self::NOTA.'.id}}' && $row['data']['assignee'] !== '{{cast:hans.uid}}' && $row['data']['state'] !== 'completed';
 		$paraaf = array_values(array_filter($this->set()['tasks'], $onNota));
 		$this->assertCount(expectedCount: 1, haystack: $paraaf);
 		$this->assertSame(expected: '{{cast:annemiek.uid}}', actual: $paraaf[0]['data']['assignee']);
 		$this->assertSame(expected: '{{date:0}}', actual: $paraaf[0]['data']['dueAt']);
 	}//end testTheNoteWaitsForTheMinisterstaf()
+
+	/**
+	 * At the paraaf step the note is the director's to act on, while Wouter stays its writer (Ruben, 5 Dec: option a).
+	 *
+	 * @return void
+	 */
+	public function testTheDirectorHoldsTheNoteAndWouterWroteIt(): void {
+		$nota = $this->object(key: self::NOTA);
+		$this->assertSame(expected: '{{cast:annemiek.uid}}', actual: $nota['data']['assignee']);
+
+		$writer = $this->object(key: 'mvz-nota-wdto-opsteller');
+		$this->assertSame(expected: 'role', actual: $writer['schema']);
+		$this->assertSame(expected: 'Opsteller', actual: $writer['lookups']['roleType']['where']['name']);
+		$this->assertSame(expected: '{{object:'.self::NOTA.'.id}}', actual: $writer['data']['case']);
+		$this->assertSame(expected: '{{cast:wouter.uid}}', actual: $writer['data']['participant']);
+
+		// The role type the lookup names ships with the beleidsnota package.
+		$caseType = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/packages/beleidsnota/case-type.json'), true);
+		$names    = array_map(static fn (array $type): string => $type['name']['nl'], $caseType['roleTypes']);
+		$this->assertContains(needle: 'Opsteller', haystack: $names);
+	}//end testTheDirectorHoldsTheNoteAndWouterWroteIt()
 
 	/**
 	 * Each Kamervraag on the Wdto and the note name each other, so the case pages link both ways.

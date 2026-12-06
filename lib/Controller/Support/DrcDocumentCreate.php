@@ -22,25 +22,28 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\ZgwWriteCheck;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Creates a document from a validated ZGW body.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcDocumentCreate {
 	use MapsAndStoresDocumentContent;
@@ -57,17 +60,23 @@ final class DrcDocumentCreate {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService    The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents     Stores and reads the document files.
 	 * @param IRequest            $request       The incoming request: its body and its base URL.
 	 * @param MappedObjectCalls   $objects       The calls on the object service for an object of a mapped schema.
 	 * @param DrcChunkedUpload    $chunkedUpload The marker and the parts of an upload in parts.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		private readonly MappedObjectCalls $objects,
 		private readonly DrcChunkedUpload $chunkedUpload,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -81,7 +90,7 @@ final class DrcDocumentCreate {
 	 *
 	 * @throws \Throwable When validating, saving or storing fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function create(string $resource, array $mappingConfig): JSONResponse {
 		$body = $this->validatedEioBody(resource: $resource, mappingConfig: $mappingConfig);
@@ -92,13 +101,13 @@ final class DrcDocumentCreate {
 		$bestandsomvang = (int)($body['bestandsomvang'] ?? 0);
 		[$objectData, $objectUuid] = $this->saveNewEio(body: $body, mappingConfig: $mappingConfig);
 
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
 		$mapped = $this->mapEioOut(objectData: $objectData, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
 		// Add bestandsdelen for chunked upload responses.
 		$mapped['bestandsdelen'] = $this->chunkedUpload->pendingBestandsdelen(objectData: $objectData, uuid: $objectUuid, fileSize: $bestandsomvang);
 
-		$this->zgwService->publishNotification(self::ZGW_API, $resource, $baseUrl . '/' . $objectUuid, 'create');
+		$this->zgwService->notifications()->publish(self::ZGW_API, $resource, $baseUrl . '/' . $objectUuid, 'create');
 
 		return new JSONResponse(data: $mapped, statusCode: Http::STATUS_CREATED);
 	}//end create()
@@ -112,15 +121,15 @@ final class DrcDocumentCreate {
 	 * @return array|JSONResponse The enriched body, or the validation error.
 	 */
 	private function validatedEioBody(string $resource, array $mappingConfig): array|JSONResponse {
-		$body = $this->zgwService->getRequestBody($this->request);
+		$body = $this->zgwService->requestParts()->body($this->request);
 
 		$check = new ZgwWriteCheck(zgwApi: self::ZGW_API, resource: $resource, action: 'create', body: $body);
-		$check->objectService = $this->zgwService->getObjectService();
+		$check->objectService = $this->openRegister->objectService();
 		$check->mappingConfig = $mappingConfig;
-		$ruleResult           = $this->zgwService->getBusinessRulesService()->validate(write: $check);
+		$ruleResult           = $this->zgwService->resources()->rules()->validate(write: $check);
 		if ($ruleResult['valid'] === false) {
 			return new JSONResponse(
-				data: $this->zgwService->buildValidationError($ruleResult),
+				data: $this->zgwService->errorAnswers()->validationError($ruleResult),
 				statusCode: $ruleResult['status']
 			);
 		}
@@ -141,7 +150,7 @@ final class DrcDocumentCreate {
 
 		$englishData = $this->eioEnglishData(body: $body, mappingConfig: $mappingConfig);
 
-		$object = $this->objects->save(objectService: $this->zgwService->getObjectService(), data: $englishData, mapping: $mappingConfig);
+		$object = $this->objects->save(objectService: $this->openRegister->objectService(), data: $englishData, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $object);
 
 		$objectUuid = $objectData['id'] ?? ($objectData['@self']['id'] ?? '');

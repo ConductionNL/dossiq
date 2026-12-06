@@ -70,7 +70,7 @@ class VoorbeeldzakenCasesTest extends TestCase {
 	 */
 	private function names(): array {
 		$names = [];
-		foreach (['kamervragen', 'beleidsnota', 'subsidie'] as $package) {
+		foreach (['kamervragen', 'beleidsnota', 'beleidsdossier', 'subsidie'] as $package) {
 			$document = $this->json(path: "packages/$package/case-type.json");
 			$byId     = [];
 			$types    = $document['caseType'];
@@ -229,7 +229,7 @@ class VoorbeeldzakenCasesTest extends TestCase {
 	}//end testEstherHasTheWooRequestThePortalShows()
 
 	/**
-	 * Case numbers are unique MVZ numbers and only the newest Woo request waits without a handler.
+	 * Case numbers are unique MVZ numbers, a policy dossier a DOS number, and only the newest Woo request waits without a handler.
 	 *
 	 * @return void
 	 */
@@ -238,7 +238,7 @@ class VoorbeeldzakenCasesTest extends TestCase {
 		$numbers = array_map(static fn (array $c): string => $c['data']['identifier'], $cases);
 		$this->assertSame(expected: count($numbers), actual: count(array_unique($numbers)));
 		foreach ($numbers as $number) {
-			$this->assertMatchesRegularExpression(pattern: '/^MVZ-2026-\d{4}$/', string: $number);
+			$this->assertMatchesRegularExpression(pattern: '/^(MVZ-2026-\d{4}|DOS-2026-\d{3})$/', string: $number);
 		}
 
 		$unassigned = array_keys(array_filter($cases, static fn (array $c): bool => isset($c['data']['assignee']) === false));

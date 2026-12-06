@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * An informatieobjecttype named by its omschrijving is replaced by its uuid (ztc-010m).
@@ -33,9 +35,11 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Zgw\ZtcTypeNameResolver
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZtcTypeNameResolverTest extends TestCase {
+
+	use StubsZgwServiceParts;
 	/**
 	 * The searches made, as their request parameters.
 	 *
@@ -78,18 +82,18 @@ final class ZtcTypeNameResolverTest extends TestCase {
 		}
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getObjectService')->willReturn($store);
+		$bridge = $this->createMock(OpenRegisterBridge::class);
+		$bridge->method('objectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => ($api === 'catalogi' && $resource === 'informatieobjecttypen') ? $mapping : null
 		);
-		$zgw->method('getLogger')->willReturn($logger ?? $this->createMock(LoggerInterface::class));
-		$zgw->method('updateCachedBodyField')->willReturnCallback(
+		$this->partsOf($zgw)->method('replaceField')->willReturnCallback(
 			function (string $key, mixed $value): void {
 				$this->written[] = [$key, $value];
 			}
 		);
 
-		return new ZtcTypeNameResolver(zgwService: $zgw);
+		return new ZtcTypeNameResolver(zgwService: $zgw, openRegister: $bridge, logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class));
 	}//end resolver()
 
 	/**

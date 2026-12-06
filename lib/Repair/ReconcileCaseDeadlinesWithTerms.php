@@ -43,6 +43,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes every case's deadline from its statutory term, once.
@@ -78,6 +79,7 @@ class ReconcileCaseDeadlinesWithTerms implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Write every Dossiq case deadline from its statutory term';
 	}//end getName()
@@ -91,6 +93,7 @@ class ReconcileCaseDeadlinesWithTerms implements IRepairStep {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-existing-cases-are-repaired-once-req-ote-08
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister is not available. Skipping the case deadline repair.');

@@ -32,10 +32,11 @@ namespace OCA\Dossiq\Service\Substitution;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CoveredWorkInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\SubstitutionService;
 use OCP\IUser;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Lists the covered cases a substitute may read, each marked with its absentee.
@@ -53,12 +54,12 @@ class CoveredWork implements CoveredWorkInterface {
 	 * Constructor.
 	 *
 	 * @param SubstitutionService $substitutions   The active substitutions and the work they route.
-	 * @param CaseAccessGuard     $caseAccessGuard Per-case read authorization.
+	 * @param CaseAccessQuestionInterface     $caseAccessGuard Per-case read authorization.
 	 * @param IUserManager        $userManager     The absentee's display name.
 	 */
 	public function __construct(
 		private readonly SubstitutionService $substitutions,
-		private readonly CaseAccessGuard $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserManager $userManager,
 	) {
 	}//end __construct()
@@ -73,6 +74,7 @@ class CoveredWork implements CoveredWorkInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function casesFor(IUser $user, ?DateTimeImmutable $date = null): array {
 		$work = $this->substitutions->getSubstitutedWorkFor(userId: $user->getUID(), date: $date);
 
@@ -80,7 +82,7 @@ class CoveredWork implements CoveredWorkInterface {
 		foreach (($work['cases'] ?? []) as $case) {
 			$caseId = (string)($case['id'] ?? ($case['uuid'] ?? ''));
 			if ($caseId === '' || $this->isOpenInLists(case: $case) === false
-				|| $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false
+				|| $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false
 			) {
 				continue;
 			}

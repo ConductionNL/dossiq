@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses   \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AcknowledgementPiecesTest extends TestCase {
 
@@ -43,7 +43,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCaseSaysWhetherItIsADraftAndWhatItsDutyIs(): void {
 		$onCase = new AcknowledgementOnCase();
@@ -61,7 +61,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testADutyMetByHandNamesWhoHowAndWhen(): void {
 		$duty = (new AcknowledgementOnCase())->metByHand(recordedBy: 'behandelaar', how: 'Per post', status: 'met');
@@ -79,7 +79,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testHowReceiptWasConfirmedMustBeSaid(): void {
 		$refusals = new AcknowledgementRefusals();
@@ -100,7 +100,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testANoticeNoTransportTookIsRefusedByItsReason(): void {
 		$refusals = new AcknowledgementRefusals();
