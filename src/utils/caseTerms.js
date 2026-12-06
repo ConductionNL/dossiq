@@ -18,6 +18,8 @@
  * @spec openspec/specs/termijn-binding/spec.md
  */
 
+import { translatePlural as n } from '@nextcloud/l10n'
+
 /** The order the clocks are read in on a case page. */
 export const KIND_ORDER = ['statutory', 'planned', 'internal', 'phase']
 
@@ -123,12 +125,13 @@ export function daysLeftSentence(term, t) {
 		return t('dossiq', 'No end date')
 	}
 	if (term.overdue === true) {
-		return t('dossiq', '{days} days over', { days: Math.abs(term.daysLeft) })
+		const over = Math.abs(term.daysLeft)
+		return n('dossiq', '{days} day over', '{days} days over', over, { days: over })
 	}
 	if (term.daysLeft === 0) {
 		return t('dossiq', 'Due today')
 	}
-	return t('dossiq', '{days} days left', { days: term.daysLeft })
+	return n('dossiq', '{days} day left', '{days} days left', term.daysLeft, { days: term.daysLeft })
 }
 
 /**
