@@ -26,6 +26,7 @@ use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Lifecycle\CaseEdgeGuard;
 use OCA\Dossiq\Lifecycle\CaseMoveNotes;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
-final class GuardedMove {
+class GuardedMove {
 
 	/**
 	 * The checks before a move.
@@ -64,6 +65,7 @@ final class GuardedMove {
 	 * @param LoggerInterface        $logger        Notes a move its guards refused
 	 * @param OpenRegisterCaseMovesInterface $moves OpenRegister's moves along the case's edges
 	 * @param CaseMoveNotes          $notes         Carries the move to the listener and its record back
+	 * @param IUserSession           $userSession   The acting user when none is named
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templates,
@@ -76,6 +78,7 @@ final class GuardedMove {
 		private readonly LoggerInterface $logger,
 		private readonly OpenRegisterCaseMovesInterface $moves,
 		private readonly CaseMoveNotes $notes,
+		private readonly IUserSession $userSession,
 	) {
 		$this->edgeGuard = new CaseEdgeGuard(
 			templates: $templates,
@@ -85,6 +88,65 @@ final class GuardedMove {
 			specReader: $specReader,
 		);
 	}//end __construct()
+
+	/**
+	 * Carry out a guarded transition, by the named user or the session's.
+	 *
+	 * @param string      $caseId       Case UUID
+	 * @param string      $transitionId Transition id from the workflow the case runs on
+	 * @param string|null $comment      Optional free-form comment
+	 * @param string|null $userId       Optional explicit user UID; defaults to the session's
+	 * @param string|null $resultTypeId ResultType chosen for a closing transition
+	 *
+	 * @return array<string, mixed> As executeAsked().
+	 *
+	 * Fails: As perform().
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function execute(
+		string $caseId,
+		string $transitionId,
+		?string $comment,
+		?string $userId = null,
+		?string $resultTypeId = null,
+	): array {
+		$actor = ActingUser::uid(session: $this->userSession, explicit: $userId);
+
+		return $this->executeAsked(
+			ask: new TransitionAsk(caseId: $caseId, transitionId: $transitionId, userId: $actor, resultTypeId: $resultTypeId),
+			comment: $comment,
+		);
+	}//end execute()
+
+	/**
+	 * Carry out a guarded transition as asked, and say what it did.
+	 *
+	 * The way in for a caller that says more about the move than execute()
+	 * takes: the assistant's tool asks with `via` set, so the record says the
+	 * handler made the move through the assistant (REQ-CRS-24).
+	 *
+	 * @param TransitionAsk $ask     The move as asked, with its acting user.
+	 * @param string|null   $comment Optional free-form comment
+	 *
+	 * @return array{
+	 *     status: string,
+	 *     statusRecord: array<string, mixed>,
+	 *     dispatchedActions: array<int, array<string, mixed>>,
+	 *     failedActions: array<int, array{type: string, error: string}>,
+	 *     version: int,
+	 * }
+	 *         `status` is `ok`, or `partial` when the case moved and an action it should have brought did not run.
+	 *
+	 * Fails: As perform().
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function executeAsked(TransitionAsk $ask, ?string $comment): array {
+		[$recorded, $version] = $this->perform(ask: $ask, comment: $comment);
+
+		return ((new MoveOutcome(logger: $this->logger))->of(caseId: $ask->caseId, recorded: $recorded) + ['version' => $version]);
+	}//end executeAsked()
 
 	/**
 	 * Perform a move as asked, by the user the ask names.

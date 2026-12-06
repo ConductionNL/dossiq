@@ -347,4 +347,31 @@ class CaseMoveLedger {
 	public function history(string $caseId): ?array {
 		return $this->store->findStatusRecords(caseId: $caseId);
 	}//end history()
+
+	/**
+	 * The chronological history of a case's moves.
+	 *
+	 * @param string $caseId Case UUID
+	 *
+	 * @return array{history: array<int, array<string, mixed>>, replayable: bool}
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function replay(string $caseId): array {
+		$list = $this->history(caseId: $caseId);
+		if ($list === null) {
+			return ['history' => [], 'replayable' => false];
+		}
+
+		usort(
+			$list,
+			static function (array $left, array $right): int {
+				$leftAt = (string)($left['createdAt'] ?? ($left['@self']['createdAt'] ?? ''));
+				$rightAt = (string)($right['createdAt'] ?? ($right['@self']['createdAt'] ?? ''));
+				return strcmp($leftAt, $rightAt);
+			},
+		);
+
+		return ['history' => $list, 'replayable' => true];
+	}//end replay()
 }//end class
