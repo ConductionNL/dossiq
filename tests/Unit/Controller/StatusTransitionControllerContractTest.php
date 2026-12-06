@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
-use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
@@ -122,10 +122,7 @@ class StatusTransitionControllerContractTest extends TestCase {
 		$this->controller = new StatusTransitionController(
 			appName: 'dossiq',
 			request: $this->request,
-			panel: $this->createMock(CaseStatusPanel::class),
-			moves: $this->createMock(GuardedMove::class),
-			freeForm: $this->transitionEngine,
-			ledger: $this->createMock(CaseMoveLedger::class),
+			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $this->createMock(GuardedMove::class), freeForm: $this->transitionEngine),
 			userSession: $this->userSession,
 			logger: $this->logger,
 			caseAccessGuard: $this->caseAccessGuard,

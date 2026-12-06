@@ -48,7 +48,7 @@ use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
 use OCA\Dossiq\Service\MandaatImportService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
@@ -113,10 +113,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $request,
-			panel: $this->createMock(CaseStatusPanel::class),
-			moves: $engine,
-			freeForm: $this->createMock(FreeFormMove::class),
-			ledger: $this->createMock(CaseMoveLedger::class),
+			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $engine, freeForm: $this->createMock(FreeFormMove::class)),
 			userSession: $this->session(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			caseAccessGuard: $this->createMock(originalClassName: CaseAccessQuestion::class),

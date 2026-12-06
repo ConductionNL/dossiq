@@ -119,15 +119,7 @@ class DecisionService implements DecisionServiceInterface {
 	 *
 	 * @param SettingsService $settingsService Schema/register bridge.
 	 * @param IUserSession $userSession Acting identity source.
-	 * @param GuardedMove $transitions Engine used by
-	 *                                             applyToBezwaar()
-	 *                                             to transition
-	 *                                             the linked
-	 *                                             bezwaar
-	 *                                             without
-	 *                                             bespoke
-	 *                                             transition
-	 *                                             logic.
+	 * @param GuardedMove $transitions Moves the linked bezwaar through applyToBezwaar(), without bespoke transition logic.
 	 * @param LoggerInterface $logger Logger.
 	 * @param BezwaarDecisionDelegationService $decisionDelegation Decision delegation to decidesk (event dispatch).
 	 * @param DecisionValidator $validator The Awb validity matrix (REQ-PDRD-004).

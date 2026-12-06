@@ -65,7 +65,7 @@ final class MoveOutcome {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	public function of(string $caseId, array $recorded): array {
+	public function answer(string $caseId, array $recorded): array {
 		[$record, $dispatched] = $recorded;
 		$failed = $this->failedActions(dispatched: $dispatched);
 
@@ -84,7 +84,7 @@ final class MoveOutcome {
 			'dispatchedActions' => $dispatched,
 			'failedActions' => $failed,
 		];
-	}//end of()
+	}//end answer()
 
 	/**
 	 * The dispatched actions that did not run, in dispatch order.

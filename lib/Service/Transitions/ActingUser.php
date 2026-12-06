@@ -29,22 +29,33 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
-final class ActingUser {
+class ActingUser {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IUserSession $session The current session
+	 */
+	public function __construct(
+		private readonly IUserSession $session,
+	) {
+	}//end __construct()
 
 	/**
 	 * The acting user's UID.
 	 *
-	 * @param IUserSession $session  The current session
-	 * @param string|null  $explicit Caller-supplied UID, or null
+	 * @param string|null $explicit Caller-supplied UID, or null
 	 *
 	 * @return string The UID, or '' without one.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
-	public static function uid(IUserSession $session, ?string $explicit): string {
+	public function uid(?string $explicit): string {
 		if ($explicit !== null && $explicit !== '') {
 			return $explicit;
 		}
 
-		$user = $session->getUser();
+		$user = $this->session->getUser();
 		if ($user === null) {
 			return '';
 		}

@@ -22,11 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
-use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Lifecycle\CaseEdgeGuard;
-use OCA\Dossiq\Lifecycle\CaseMoveNotes;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -61,11 +59,9 @@ class GuardedMove {
 	 * @param GuardRegistry          $guardRegistry Evaluates the typed guards
 	 * @param TransitionSpecReader   $specReader    The edge's guards and actions
 	 * @param CaseMoveLedger         $ledger        Reads the case, and re-reads it before the move
-	 * @param TransitionLabel        $labels        A transition's label as text
-	 * @param LoggerInterface        $logger        Notes a move its guards refused
-	 * @param OpenRegisterCaseMovesInterface $moves OpenRegister's moves along the case's edges
-	 * @param CaseMoveNotes          $notes         Carries the move to the listener and its record back
-	 * @param IUserSession           $userSession   The acting user when none is named
+	 * @param LoggerInterface         $logger        Notes a move its guards refused
+	 * @param OpenRegisterMoveHandoff $openRegister  OpenRegister's moves, the labels, and the notes a move carries to its listener
+	 * @param ActingUser              $actingUser    The acting user when none is named
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templates,
@@ -74,11 +70,9 @@ class GuardedMove {
 		GuardRegistry $guardRegistry,
 		TransitionSpecReader $specReader,
 		private readonly CaseMoveLedger $ledger,
-		private readonly TransitionLabel $labels,
 		private readonly LoggerInterface $logger,
-		private readonly OpenRegisterCaseMovesInterface $moves,
-		private readonly CaseMoveNotes $notes,
-		private readonly IUserSession $userSession,
+		private readonly OpenRegisterMoveHandoff $openRegister,
+		private readonly ActingUser $actingUser,
 	) {
 		$this->edgeGuard = new CaseEdgeGuard(
 			templates: $templates,
@@ -111,7 +105,7 @@ class GuardedMove {
 		?string $userId = null,
 		?string $resultTypeId = null,
 	): array {
-		$actor = ActingUser::uid(session: $this->userSession, explicit: $userId);
+		$actor = $this->actingUser->uid(explicit: $userId);
 
 		return $this->executeAsked(
 			ask: new TransitionAsk(caseId: $caseId, transitionId: $transitionId, userId: $actor, resultTypeId: $resultTypeId),
@@ -145,7 +139,7 @@ class GuardedMove {
 	public function executeAsked(TransitionAsk $ask, ?string $comment): array {
 		[$recorded, $version] = $this->perform(ask: $ask, comment: $comment);
 
-		return ((new MoveOutcome(logger: $this->logger))->of(caseId: $ask->caseId, recorded: $recorded) + ['version' => $version]);
+		return ((new MoveOutcome(logger: $this->logger))->answer(caseId: $ask->caseId, recorded: $recorded) + ['version' => $version]);
 	}//end executeAsked()
 
 	/**
@@ -173,19 +167,19 @@ class GuardedMove {
 		// asking and abort if its status changed since we read it.
 		$this->ledger->reloadUnchanged(caseId: $ask->caseId, readVersion: $step->readVersion(), currentId: $step->currentId());
 
-		$this->notes->keepMove(caseId: $ask->caseId, move: $step->move(comment: $comment, evaluatedGuards: $evaluatedGuards));
+		$this->openRegister->notes->keepMove(caseId: $ask->caseId, move: $step->move(comment: $comment, evaluatedGuards: $evaluatedGuards));
 		try {
 			$saved = $this->askOpenRegister(ask: $ask, comment: $comment);
 		} finally {
 			// Taken by the listener on a committed move; dropped when the move was refused.
-			$this->notes->takeMove(caseId: $ask->caseId);
+			$this->openRegister->notes->takeMove(caseId: $ask->caseId);
 		}
 
 		$savedVersion = (int)(($saved['@self']['version'] ?? ($saved['version'] ?? 0)));
 
 		// The listener wrote the record and dispatched the actions; without its
 		// outcome (an effect failed, it logged why) the move still stands.
-		$recorded = ($this->notes->takeOutcome(caseId: $ask->caseId) ?? [[], []]);
+		$recorded = ($this->openRegister->notes->takeOutcome(caseId: $ask->caseId) ?? [[], []]);
 
 		return [$recorded, $savedVersion];
 	}//end perform()
@@ -210,7 +204,7 @@ class GuardedMove {
 		// names an act (FourEyesRule reads who performed it), so it must not
 		// depend on the language of the person who moved the case.
 		if (array_key_exists('label', $transition) === true) {
-			$transition['label'] = $this->labels->source(transition: $transition);
+			$transition['label'] = $this->openRegister->labels->source(transition: $transition);
 		}
 
 		return new TransitionStep(ask: $ask, caseData: $loaded, transition: $transition);
@@ -269,9 +263,9 @@ class GuardedMove {
 		}
 
 		if ($ask->userId === '') {
-			return $this->moves->moveAsSystem(caseId: $ask->caseId, edgeId: $ask->transitionId, inputs: $inputs);
+			return $this->openRegister->moves->moveAsSystem(caseId: $ask->caseId, edgeId: $ask->transitionId, inputs: $inputs);
 		}
 
-		return $this->moves->move(caseId: $ask->caseId, edgeId: $ask->transitionId, inputs: $inputs, userId: $ask->userId);
+		return $this->openRegister->moves->move(caseId: $ask->caseId, edgeId: $ask->transitionId, inputs: $inputs, userId: $ask->userId);
 	}//end askOpenRegister()
 }//end class

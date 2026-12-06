@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Support;
 
 use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Service\Transitions\ActingUser;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * of collaborators, so a test drives the same graph the controller, the bulk
  * action and the assistant's tools each take a part of.
  */
-final class CaseStatusMoves {
+final class ComposedCaseMoves {
 
 	/**
 	 * The status panel.
@@ -91,11 +92,12 @@ final class CaseStatusMoves {
 		private readonly CaseMoveLedger $ledger,
 		OpenRegisterMoveHandoff $openRegister,
 	) {
+		$actingUser = new ActingUser(session: $userSession);
 		$this->panel = new CaseStatusPanel(
 			templateLoader: $templateLoader,
 			declarations: $declarations,
 			ledger: $ledger,
-			userSession: $userSession,
+			actingUser: $actingUser,
 		);
 		$this->guardedMove = new GuardedMove(
 			templates: $templateLoader,
@@ -104,11 +106,9 @@ final class CaseStatusMoves {
 			guardRegistry: $guardRegistry,
 			specReader: $specReader,
 			ledger: $ledger,
-			labels: $openRegister->labels,
 			logger: $logger,
-			moves: $openRegister->moves,
-			notes: $openRegister->notes,
-			userSession: $userSession,
+			openRegister: $openRegister,
+			actingUser: $actingUser,
 		);
 		$this->freeForm = new FreeFormMove(
 			authorizer: $authorizer,
@@ -116,7 +116,7 @@ final class CaseStatusMoves {
 			declarations: $declarations,
 			ledger: $ledger,
 			moves: $openRegister->moves,
-			userSession: $userSession,
+			actingUser: $actingUser,
 			logger: $logger,
 		);
 	}//end __construct()
@@ -175,14 +175,14 @@ final class CaseStatusMoves {
 	}//end executeFreeForm()
 
 	/**
-	 * As CaseMoveLedger::replay().
+	 * As CaseStatusPanel::replay().
 	 *
 	 * @param string $caseId Case UUID
 	 *
 	 * @return array<string, mixed>
 	 */
 	public function replay(string $caseId): array {
-		return $this->ledger->replay(caseId: $caseId);
+		return $this->panel->replay(caseId: $caseId);
 	}//end replay()
 
 	/**

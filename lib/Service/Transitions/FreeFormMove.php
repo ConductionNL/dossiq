@@ -24,7 +24,6 @@ namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -63,7 +62,7 @@ class FreeFormMove {
 	 * @param CaseDeclarations               $declarations       What the case declares about its status
 	 * @param CaseMoveLedger                 $ledger             Reads and writes the case and its records
 	 * @param OpenRegisterCaseMovesInterface $moves              OpenRegister's move off the edges
-	 * @param IUserSession                   $userSession        The acting user when none is named
+	 * @param ActingUser                    $actingUser       The acting user when none is named
 	 * @param LoggerInterface                $logger             Notes a move whose actions did not all run
 	 */
 	public function __construct(
@@ -72,7 +71,7 @@ class FreeFormMove {
 		private readonly CaseDeclarations $declarations,
 		private readonly CaseMoveLedger $ledger,
 		private readonly OpenRegisterCaseMovesInterface $moves,
-		private readonly IUserSession $userSession,
+		private readonly ActingUser $actingUser,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -97,7 +96,7 @@ class FreeFormMove {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function execute(string $caseId, string $toStatusId, ?string $comment, ?string $userId = null): array {
-		$userId = ActingUser::uid(session: $this->userSession, explicit: $userId);
+		$userId = $this->actingUser->uid(explicit: $userId);
 		$case = $this->caseForAdmin(caseId: $caseId, userId: $userId);
 		$this->assertHandSettable(case: $case, toStatusId: $toStatusId);
 
@@ -128,7 +127,7 @@ class FreeFormMove {
 			record: $record,
 		);
 
-		return (new MoveOutcome(logger: $this->logger))->of(caseId: $caseId, recorded: [$record, $dispatched]);
+		return (new MoveOutcome(logger: $this->logger))->answer(caseId: $caseId, recorded: [$record, $dispatched]);
 	}//end execute()
 
 	/**

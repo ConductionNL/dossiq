@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
-use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
@@ -52,13 +52,6 @@ class StatusTransitionControllerReadTest extends TestCase {
 	 * @var CaseStatusPanel&MockObject
 	 */
 	private CaseStatusPanel $engine;
-
-	/**
-	 * The move history double.
-	 *
-	 * @var CaseMoveLedger&\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private CaseMoveLedger $ledger;
 
 	/**
 	 * The session double.
@@ -88,7 +81,6 @@ class StatusTransitionControllerReadTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->engine = $this->createMock(CaseStatusPanel::class);
-		$this->ledger = $this->createMock(CaseMoveLedger::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
@@ -103,10 +95,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
-			panel: $this->engine,
-			moves: $this->createMock(GuardedMove::class),
-			freeForm: $this->createMock(FreeFormMove::class),
-			ledger: $this->ledger,
+			moves: new CaseStatusMoves(panel: $this->engine, guarded: $this->createMock(GuardedMove::class), freeForm: $this->createMock(FreeFormMove::class)),
 			userSession: $this->session,
 			logger: $this->logger,
 			caseAccessGuard: $this->guard,
@@ -136,7 +125,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 		$this->session->method('getUser')->willReturn(null);
 		$this->guard->expects($this->never())->method('allowsRead');
 		$this->engine->expects($this->never())->method('getAvailableTransitions');
-		$this->ledger->expects($this->never())->method('replay');
+		$this->engine->expects($this->never())->method('replay');
 
 		$available = $this->controller()->available(caseId: 'case-1');
 		$history = $this->controller()->history(caseId: 'case-1');
@@ -154,7 +143,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 	public function testWithoutReadAccessBothReadsAreForbidden(): void {
 		$this->signIn(mayRead: false);
 		$this->engine->expects($this->never())->method('getAvailableTransitions');
-		$this->ledger->expects($this->never())->method('replay');
+		$this->engine->expects($this->never())->method('replay');
 
 		$available = $this->controller()->available(caseId: 'case-1');
 		$history = $this->controller()->history(caseId: 'case-1');
@@ -174,7 +163,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 		$this->signIn(mayRead: true);
 		$this->engine->expects($this->once())->method('getAvailableTransitions')->with('case-1')
 			->willReturn([['to' => 'in-behandeling']]);
-		$this->ledger->expects($this->once())->method('replay')->with('case-1')
+		$this->engine->expects($this->once())->method('replay')->with('case-1')
 			->willReturn([['from' => 'ontvangen', 'to' => 'in-behandeling']]);
 
 		$this->assertSame([['to' => 'in-behandeling']], $this->controller()->available(caseId: 'case-1')->getData());
@@ -192,7 +181,7 @@ class StatusTransitionControllerReadTest extends TestCase {
 	public function testAnEngineFailureIsALogged500(): void {
 		$this->signIn(mayRead: true);
 		$this->engine->method('getAvailableTransitions')->willThrowException(new RuntimeException('schema gone'));
-		$this->ledger->method('replay')->willThrowException(new RuntimeException('audit gone'));
+		$this->engine->method('replay')->willThrowException(new RuntimeException('audit gone'));
 		$logged = [];
 		$this->logger->expects($this->exactly(2))->method('error')
 			->willReturnCallback(function (string $message, array $context) use (&$logged): void {

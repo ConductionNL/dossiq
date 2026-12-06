@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
-use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
@@ -90,10 +90,7 @@ class StatusTransitionControllerBodyRegressionTest extends TestCase {
 		$this->controller = new StatusTransitionController(
 			'dossiq',
 			$this->request,
-			$this->createMock(CaseStatusPanel::class),
-			$this->transitionEngine,
-			$this->createMock(FreeFormMove::class),
-			$this->createMock(CaseMoveLedger::class),
+			new CaseStatusMoves($this->createMock(CaseStatusPanel::class), $this->transitionEngine, $this->createMock(FreeFormMove::class)),
 			$this->userSession,
 			$this->logger,
 			$caseAccessGuard,

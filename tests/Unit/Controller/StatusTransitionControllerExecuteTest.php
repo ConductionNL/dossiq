@@ -30,7 +30,7 @@ use LogicException;
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
-use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
 use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
@@ -122,10 +122,7 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $this->request,
-			panel: $this->createMock(CaseStatusPanel::class),
-			moves: $this->engine,
-			freeForm: $this->freeForm,
-			ledger: $this->createMock(CaseMoveLedger::class),
+			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $this->engine, freeForm: $this->freeForm),
 			userSession: $this->session,
 			logger: $this->logger,
 			caseAccessGuard: $this->createMock(CaseAccessQuestion::class),

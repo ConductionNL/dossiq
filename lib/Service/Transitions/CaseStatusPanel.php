@@ -23,10 +23,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Service\WorkflowTemplateLoader;
-use OCP\IUserSession;
 
 /**
- * The status panel of a case: where it is, and which moves are offered or withheld and why.
+ * The status panel of a case: where it is, which moves are offered or withheld and why, and how it got there.
  *
  * Which moves are offered, and which are withheld and why, is ONE decision
  * about one transition asked several ways ({@see CaseDeclarations::offered()}).
@@ -42,14 +41,14 @@ class CaseStatusPanel {
 	 *
 	 * @param WorkflowTemplateLoader $templateLoader The workflow template the case runs on
 	 * @param CaseDeclarations       $declarations   What the case declares about its status and its moves
-	 * @param CaseMoveLedger         $ledger         Reads the case
-	 * @param IUserSession           $userSession    The reader when none is named
+	 * @param CaseMoveLedger         $ledger         Reads the case and its status records
+	 * @param ActingUser            $actingUser   The reader when none is named
 	 */
 	public function __construct(
 		private readonly WorkflowTemplateLoader $templateLoader,
 		private readonly CaseDeclarations $declarations,
 		private readonly CaseMoveLedger $ledger,
-		private readonly IUserSession $userSession,
+		private readonly ActingUser $actingUser,
 	) {
 	}//end __construct()
 
@@ -64,7 +63,7 @@ class CaseStatusPanel {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function getAvailableTransitions(string $caseId, ?string $userId = null): array {
-		$userId = ActingUser::uid(session: $this->userSession, explicit: $userId);
+		$userId = $this->actingUser->uid(explicit: $userId);
 		$case = $this->ledger->load(caseId: $caseId);
 		if ($case === null) {
 			return ['transitions' => [], 'current' => []];
@@ -89,6 +88,33 @@ class CaseStatusPanel {
 
 		return $result;
 	}//end getAvailableTransitions()
+
+	/**
+	 * The chronological history of a case's moves.
+	 *
+	 * @param string $caseId Case UUID
+	 *
+	 * @return array{history: array<int, array<string, mixed>>, replayable: bool}
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function replay(string $caseId): array {
+		$list = $this->ledger->history(caseId: $caseId);
+		if ($list === null) {
+			return ['history' => [], 'replayable' => false];
+		}
+
+		usort(
+			$list,
+			static function (array $left, array $right): int {
+				$leftAt = (string)($left['createdAt'] ?? ($left['@self']['createdAt'] ?? ''));
+				$rightAt = (string)($right['createdAt'] ?? ($right['@self']['createdAt'] ?? ''));
+				return strcmp($leftAt, $rightAt);
+			},
+		);
+
+		return ['history' => $list, 'replayable' => true];
+	}//end replay()
 
 	/**
 	 * The transitions of the workflow a case runs on, or null when it runs on none.

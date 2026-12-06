@@ -28,7 +28,9 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseAssignmentService;
 use OCA\Dossiq\Service\Mcp\CaseTools;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
 use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
@@ -98,11 +100,10 @@ class CaseToolsTest extends TestCase {
 		$this->tools = new CaseTools(
 			userSession: $this->session,
 			caseAccess: $this->guard,
-			transitions: $this->transitions,
+			transitions: new CaseStatusMoves(panel: $this->panel, guarded: $this->transitions, freeForm: $this->createMock(FreeFormMove::class)),
 			assignment: $this->assignment,
 			tasks: $this->tasks,
 			groupManager: $this->groups,
-			panel: $this->panel,
 		);
 	}//end setUp()
 

@@ -40,10 +40,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
-use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
-use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
-use OCA\Dossiq\Service\Transitions\FreeFormMove;
-use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -67,10 +64,7 @@ class StatusTransitionController extends Controller {
 	 *
 	 * @param string $appName The app name
 	 * @param IRequest $request The HTTP request
-	 * @param CaseStatusPanel $panel The moves a case offers, and the status it is in
-	 * @param GuardedMove $moves Carries out a guarded move along the case's edges
-	 * @param FreeFormMove $freeForm An administrator's status change off the edges
-	 * @param CaseMoveLedger $ledger The case's move history
+	 * @param CaseStatusMoves $moves The status panel, the guarded move and the free-form move
 	 * @param IUserSession $userSession The current session
 	 * @param LoggerInterface $logger The logger
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
@@ -79,10 +73,7 @@ class StatusTransitionController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly CaseStatusPanel $panel,
-		private readonly GuardedMove $moves,
-		private readonly FreeFormMove $freeForm,
-		private readonly CaseMoveLedger $ledger,
+		private readonly CaseStatusMoves $moves,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
@@ -113,7 +104,7 @@ class StatusTransitionController extends Controller {
 		}
 
 		try {
-			$result = $this->panel->getAvailableTransitions(caseId: $caseId);
+			$result = $this->moves->panel->getAvailableTransitions(caseId: $caseId);
 			return new JSONResponse($result);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -172,7 +163,7 @@ class StatusTransitionController extends Controller {
 			// REQ-STE-12: the result the case closes with, when the target status
 			// is final. The engine decides whether it is needed; the controller
 			// only carries it.
-			$result = $this->moves->execute(
+			$result = $this->moves->guarded->execute(
 				caseId: $caseId,
 				transitionId: $transitionId,
 				comment: $this->optionalString(body: $body, key: 'comment'),
@@ -322,7 +313,7 @@ class StatusTransitionController extends Controller {
 		$toStatusId = (string)($body['toStatusId'] ?? '');
 
 		try {
-			$result = $this->freeForm->execute(
+			$result = $this->moves->freeForm->execute(
 				caseId: $caseId,
 				toStatusId: $toStatusId,
 				comment: $this->optionalString(body: $body, key: 'comment'),
@@ -380,7 +371,7 @@ class StatusTransitionController extends Controller {
 		}
 
 		try {
-			$result = $this->ledger->replay(caseId: $caseId);
+			$result = $this->moves->panel->replay(caseId: $caseId);
 			return new JSONResponse($result);
 		} catch (\Throwable $e) {
 			$this->logger->error(

@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Tests\Support\CaseStatusMoves;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
@@ -112,9 +112,9 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var CaseStatusMoves
+	 * @var ComposedCaseMoves
 	 */
-	private CaseStatusMoves $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * @var SideEffectDispatcher&MockObject
@@ -195,7 +195,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		$this->statusChecklist = $this->createMock(StatusChecklist::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$this->service = $this->fakeOpenRegister()->bindTo(new CaseStatusMoves(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $this->guardRegistry,
 			authorizer: new TransitionAuthorizer($this->groupManager, $logger),

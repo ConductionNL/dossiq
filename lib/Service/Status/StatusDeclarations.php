@@ -3,7 +3,7 @@
 /**
  * The one door the transition engine knocks on for what a status declares.
  *
- * the former `StatusTransitionService` carried ten collaborators, and each of the
+ * The former `StatusTransitionService` carried ten collaborators, and each of the
  * three declarations this change adds would have been an eleventh, a twelfth
  * and a thirteenth. They arrive together on the same row and they are read at
  * the same two moments — when the engine lists what a handler may do, and when

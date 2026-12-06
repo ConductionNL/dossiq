@@ -33,8 +33,7 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseToolsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseAssignmentService;
-use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
-use OCA\Dossiq\Service\Transitions\GuardedMove;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -62,20 +61,18 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @param IUserSession            $userSession  The caller's session.
 	 * @param CaseAccessQuestionInterface         $caseAccess   Answers whether the caller may read or change the case.
-	 * @param GuardedMove             $transitions  Carries out a status move.
+	 * @param CaseStatusMoves         $transitions  The status moves a case offers, and the guarded move.
 	 * @param CaseAssignmentService   $assignment   Owns who holds a case.
 	 * @param CaseTaskActions         $tasks        The engine's task verbs, as the case page uses them.
 	 * @param IGroupManager           $groupManager Answers the coordinator (administrator) check.
-	 * @param CaseStatusPanel         $panel        The status changes offered on a case.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly CaseAccessQuestionInterface $caseAccess,
-		private readonly GuardedMove $transitions,
+		private readonly CaseStatusMoves $transitions,
 		private readonly CaseAssignmentService $assignment,
 		private readonly CaseTaskActions $tasks,
 		private readonly IGroupManager $groupManager,
-		private readonly CaseStatusPanel $panel,
 	) {
 	}//end __construct()
 
@@ -110,7 +107,7 @@ class CaseTools implements CaseToolsInterface {
 			return $this->error(code: 'forbidden', message: 'You may not read this case.');
 		}
 
-		return $this->panel->getAvailableTransitions(caseId: $caseId, userId: $user->getUID());
+		return $this->transitions->panel->getAvailableTransitions(caseId: $caseId, userId: $user->getUID());
 	}//end listAvailableTransitions()
 
 	/**
@@ -177,7 +174,7 @@ class CaseTools implements CaseToolsInterface {
 				resultTypeId: $this->orNull(value: $move['resultTypeId']),
 			);
 
-			return $this->transitions->executeAsked(
+			return $this->transitions->guarded->executeAsked(
 				ask: $ask->withVia(via: TransitionAsk::VIA_ASSISTANT),
 				comment: $this->orNull(value: $move['comment']),
 			);
